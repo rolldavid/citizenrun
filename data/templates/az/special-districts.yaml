@@ -52,6 +52,17 @@ special_districts:
           quote: "Thereafter, the term of office of each district board member shall be four years from the first day of the month next following such member's election."
           citation: 'A.R.S. § 48-852(E)'
         term_limit_terms: null
+        # O-D: the regular election is in November (48-802(D)(3)), so the month next following it is
+        # December.
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://www.azleg.gov/ars/48/00852.htm'
+          quote: "Thereafter, the term of office of each district board member shall be four years from the first day of the month next following such member's election."
+          citation: 'A.R.S. § 48-852(E)'
         schedule: 'az_district_fire'
         track_set: 'az_district_nonpartisan'
         partisan:
@@ -59,7 +70,19 @@ special_districts:
           source_url: 'https://www.azleg.gov/ars/48/00802.htm'
           quote: 'The names of all nominated persons for office within the district or precinct, as applicable, shall appear on the ballot without partisan designation.'
           citation: 'A.R.S. § 48-802(D)(6)'
-        powers: []
+        # D-942: the board of supervisors levies on the district's budget (48-805.02(C)), and a
+        # three-person board sets the rate where a municipality serves the district (48-853(A)(9)).
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/48/00853.htm'
+            quote: 'Assess and levy a secondary property tax to pay for the costs of the fire protection service or emergency medical service except for those services regulated by title 36, chapter 21.1.'
+            citation: 'A.R.S. § 48-853(A)(12)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/48/00805.htm'
+            quote: 'Determine the compensation payable to district personnel.'
+            citation: 'A.R.S. § 48-805(A)(2)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -171,8 +194,26 @@ special_districts:
         schedule: 'az_district_hospital'
         track_set: 'az_district_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        # D-942: the board estimates what taxation must raise and the board of supervisors levies it
+        # (48-1914(B)).
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/48/01907.htm'
+            quote: 'Provide for the operation and maintenance at a single location within the district of a hospital, urgent care center, combined hospital and ambulance service when authorized to do so pursuant to title 36, chapter 21.1, article 2, or combined urgent care center and ambulance service, when authorized to do so pursuant to title 36, chapter 21.1, article 2, owned or operated by the district.'
+            citation: 'A.R.S. § 48-1907(A)(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/48/01914.htm'
+            quote: 'Annually, not later than July 15, the board of directors shall furnish to the board of supervisors of the county in which the district or any part thereof is located a report of the operation of the district for the past year together with an estimate in writing of the amount of money needed to be raised by taxation for all purposes required or authorized by this article during the next fiscal year.'
+            citation: 'A.R.S. § 48-1914(A)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.azleg.gov/ars/48/01909.htm'
+          quote: 'Members of the board of directors shall serve without compensation, but each shall be allowed necessary travel and incidental expenses actually incurred in the performance of official business of the district as approved by the board, and statutory per diem when away from the district on business of the district.'
+          citation: 'A.R.S. § 48-1909'
         pay_range: null
         benefits: null
         eligibility:
@@ -238,7 +279,20 @@ special_districts:
         schedule: 'az_district_general'
         track_set: 'az_district_nonpartisan'
         partisan: null
-        powers: []
+        # D-942: the district certifies the amount and the board of supervisors levies it (48-5563(B)).
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/48/05541.htm'
+            quote: 'Operate and maintain, or provide for the operation and maintenance of, at one or more locations in the district, a hospital, freestanding urgent care centers, medical clinics, nursing care institutions, a combined hospital and nursing care institution'
+            citation: 'A.R.S. § 48-5541(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/48/05565.htm'
+            quote: "A special health care district shall certify to the county board of supervisors an amount to levy as a secondary property tax on all taxable property in the district for expenses of the district, for maintaining and operating the district's facilities and for payments for professional and other services to the district."
+            citation: 'A.R.S. § 48-5565(A)'
+        # O-C: directors serve without compensation but may draw a meeting per diem up to the cap of
+        # 32-1604 (48-5505(3)); the amount each board pays is not in the statute.
         pay: null
         pay_range: null
         benefits: null
@@ -288,7 +342,20 @@ special_districts:
         schedule: 'az_district_general'
         track_set: 'az_district_nonpartisan'
         partisan: null
-        powers: []
+        # D-942: the district certifies the amount and the board of supervisors levies it (48-5563(B)).
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/48/05541.htm'
+            quote: 'Operate and maintain, or provide for the operation and maintenance of, at one or more locations in the district, a hospital, freestanding urgent care centers, medical clinics, nursing care institutions, a combined hospital and nursing care institution'
+            citation: 'A.R.S. § 48-5541(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/48/05565.htm'
+            quote: "A special health care district shall certify to the county board of supervisors an amount to levy as a secondary property tax on all taxable property in the district for expenses of the district, for maintaining and operating the district's facilities and for payments for professional and other services to the district."
+            citation: 'A.R.S. § 48-5565(A)'
+        # O-C: directors serve without compensation but may draw a meeting per diem up to the cap of
+        # 32-1604 (48-5505(3)); the amount each board pays is not in the statute.
         pay: null
         pay_range: null
         benefits: null

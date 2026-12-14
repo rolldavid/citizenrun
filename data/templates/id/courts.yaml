@@ -59,7 +59,12 @@ statewide:
         source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-615/'
         quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least ten (10) continuous years immediately preceding such election or appointment'
         citation: 'Idaho Code § 34-615(2)'
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any other state office of trust or profit during the term'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect7/'
+        quote: 'No justice of the Supreme Court shall be eligible to any other office of trust or profit under the laws of this state during the term for which he was elected.'
+        citation: 'Idaho Const. art. V, sec. 7'
     district: null
     wikidata_position: null
     roster_url: 'https://isc.idaho.gov/about-the-courts/sc-justices'
@@ -89,6 +94,11 @@ statewide:
       quote: 'Thereafter, the term of office of a judge of the court of appeals shall be six (6) years.'
       citation: 'Idaho Code § 1-2404(4)(a)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2404/'
+      quote: '(a) Judges of the court of appeals shall be appointed by the governor effective the first Monday of January, 1982, for the following initial terms: one (1) judge shall be appointed for a term to expire on the first Monday of January, 1985, one (1) judge shall be appointed for a term expiring two (2) years later, and one (1) judge shall be appointed for a term expiring two (2) further years later. Thereafter, the term of office of a judge of the court of appeals shall be six (6) years.'
+      citation: 'Idaho Code § 1-2404(4)(a)'
     schedule: 'id_court_appellate'
     track_set: 'id_court_judicial'
     partisan:
@@ -156,6 +166,11 @@ statewide:
       quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
       citation: 'Idaho Const. art. V, sec. 11'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH7/SECT1-702/'
+      quote: 'such judge shall be appointed to hold office until the first Monday in January following the next judicial nominating election for district judges'
+      citation: 'Idaho Code § 1-702'
     schedule: 'id_court_district'
     track_set: 'id_court_judicial'
     partisan:
@@ -163,7 +178,17 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
       quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
       citation: 'Idaho Code § 34-905'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect20/'
+        quote: 'The district court shall have original jurisdiction in all cases, both at law and in equity, and such appellate jurisdiction as may be conferred by law.'
+        citation: 'Idaho Const. art. V, sec. 20'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
+        quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
+        citation: 'Idaho Code § 6-305'
     pay: null
     pay_range: null
     benefits: null
@@ -218,6 +243,11 @@ statewide:
       quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
       citation: 'Idaho Const. art. V, sec. 11'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH7/SECT1-702/'
+      quote: 'such judge shall be appointed to hold office until the first Monday in January following the next judicial nominating election for district judges'
+      citation: 'Idaho Code § 1-702'
     schedule: 'id_court_district'
     track_set: 'id_court_judicial'
     partisan:
@@ -225,7 +255,17 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
       quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
       citation: 'Idaho Code § 34-905'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect20/'
+        quote: 'The district court shall have original jurisdiction in all cases, both at law and in equity, and such appellate jurisdiction as may be conferred by law.'
+        citation: 'Idaho Const. art. V, sec. 20'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
+        quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
+        citation: 'Idaho Code § 6-305'
     pay: null
     pay_range: null
     benefits: null
@@ -280,6 +320,11 @@ statewide:
       quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
       citation: 'Idaho Const. art. V, sec. 11'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH7/SECT1-702/'
+      quote: 'such judge shall be appointed to hold office until the first Monday in January following the next judicial nominating election for district judges'
+      citation: 'Idaho Code § 1-702'
     schedule: 'id_court_district'
     track_set: 'id_court_judicial'
     partisan:
@@ -287,7 +332,17 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
       quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
       citation: 'Idaho Code § 34-905'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect20/'
+        quote: 'The district court shall have original jurisdiction in all cases, both at law and in equity, and such appellate jurisdiction as may be conferred by law.'
+        citation: 'Idaho Const. art. V, sec. 20'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
+        quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
+        citation: 'Idaho Code § 6-305'
     pay: null
     pay_range: null
     benefits: null
@@ -342,6 +397,11 @@ statewide:
       quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
       citation: 'Idaho Const. art. V, sec. 11'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH7/SECT1-702/'
+      quote: 'such judge shall be appointed to hold office until the first Monday in January following the next judicial nominating election for district judges'
+      citation: 'Idaho Code § 1-702'
     schedule: 'id_court_district'
     track_set: 'id_court_judicial'
     partisan:
@@ -349,7 +409,17 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
       quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
       citation: 'Idaho Code § 34-905'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect20/'
+        quote: 'The district court shall have original jurisdiction in all cases, both at law and in equity, and such appellate jurisdiction as may be conferred by law.'
+        citation: 'Idaho Const. art. V, sec. 20'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
+        quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
+        citation: 'Idaho Code § 6-305'
     pay: null
     pay_range: null
     benefits: null
@@ -404,6 +474,11 @@ statewide:
       quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
       citation: 'Idaho Const. art. V, sec. 11'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH7/SECT1-702/'
+      quote: 'such judge shall be appointed to hold office until the first Monday in January following the next judicial nominating election for district judges'
+      citation: 'Idaho Code § 1-702'
     schedule: 'id_court_district'
     track_set: 'id_court_judicial'
     partisan:
@@ -411,7 +486,17 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
       quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
       citation: 'Idaho Code § 34-905'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect20/'
+        quote: 'The district court shall have original jurisdiction in all cases, both at law and in equity, and such appellate jurisdiction as may be conferred by law.'
+        citation: 'Idaho Const. art. V, sec. 20'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
+        quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
+        citation: 'Idaho Code § 6-305'
     pay: null
     pay_range: null
     benefits: null
@@ -466,6 +551,11 @@ statewide:
       quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
       citation: 'Idaho Const. art. V, sec. 11'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH7/SECT1-702/'
+      quote: 'such judge shall be appointed to hold office until the first Monday in January following the next judicial nominating election for district judges'
+      citation: 'Idaho Code § 1-702'
     schedule: 'id_court_district'
     track_set: 'id_court_judicial'
     partisan:
@@ -473,7 +563,17 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
       quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
       citation: 'Idaho Code § 34-905'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect20/'
+        quote: 'The district court shall have original jurisdiction in all cases, both at law and in equity, and such appellate jurisdiction as may be conferred by law.'
+        citation: 'Idaho Const. art. V, sec. 20'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
+        quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
+        citation: 'Idaho Code § 6-305'
     pay: null
     pay_range: null
     benefits: null
@@ -528,6 +628,11 @@ statewide:
       quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
       citation: 'Idaho Const. art. V, sec. 11'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH7/SECT1-702/'
+      quote: 'such judge shall be appointed to hold office until the first Monday in January following the next judicial nominating election for district judges'
+      citation: 'Idaho Code § 1-702'
     schedule: 'id_court_district'
     track_set: 'id_court_judicial'
     partisan:
@@ -535,7 +640,17 @@ statewide:
       source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
       quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
       citation: 'Idaho Code § 34-905'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect20/'
+        quote: 'The district court shall have original jurisdiction in all cases, both at law and in equity, and such appellate jurisdiction as may be conferred by law.'
+        citation: 'Idaho Const. art. V, sec. 20'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title6/T6CH3/SECT6-305/'
+        quote: 'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.'
+        citation: 'Idaho Code § 6-305'
     pay: null
     pay_range: null
     benefits: null
@@ -652,11 +767,56 @@ government_types:
           source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
           quote: 'on a nonpartisan judicial ballot, without party designation'
           citation: 'Idaho Code § 1-2220'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(d) Proceedings for the preliminary examination to determine probable cause, commitment prior to trial or the release on bail of persons charged with criminal offenses.'
+            citation: 'Idaho Code § 1-2208(3)(d)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2208/'
+            quote: '(b) Proceedings in forcible entry, forcible detainer, and unlawful detainer;'
+            citation: 'Idaho Code § 1-2208(1)(b)'
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(a) Be at least thirty (30) years of age;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'registered_voter'
+            value: 'an elector (registered voter) of Idaho'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'resident of the county for which the magistrate is appointed, throughout the term'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(1) A magistrate shall be an elector of the state of Idaho and shall reside in the county for which the appointment is made throughout the term of service as magistrate.'
+            citation: 'Idaho Code § 1-2206(1)'
+          - kind: 'residency'
+            value: 'legal resident of Idaho for at least two continuous years immediately before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such appointment;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(b) Be a citizen of the United States;'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such appointment; and'
+            citation: 'Idaho Code § 1-2206(2)'
+          - kind: 'other'
+            value: 'licensed to practise law or holding a judicial office for at least five continuous years before the appointment'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2206/'
+            quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least five (5) continuous years immediately preceding such appointment.'
+            citation: 'Idaho Code § 1-2206(2)'
         job_restrictions: []
         district: null
         wikidata_position: null

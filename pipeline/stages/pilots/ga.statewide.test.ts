@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
+import { gaRules } from '@citizenrun/rules/states/ga';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { gaHolidays } from '@citizenrun/rules/states/ga/holidays';
 import { gaStatewidePart } from '@citizenrun/rules/states/ga/statewide';
@@ -17,7 +18,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -366,5 +369,220 @@ describe('GA statewide family', () => {
       ['tiger:sldu:13001', 1, 'ga_biennial', 2],
       ['tiger:sldu:13056', 1, 'ga_biennial', 2],
     ]);
+  });
+});
+
+// D-942: the statute pass, on the merged template (every family's fragment) with the composed
+// module, over this family's saved state unit. Each expected value is copied by hand from the
+// fragment and the cited sections.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ga');
+const LIBRARY =
+  'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/';
+const CONSTITUTION = `${LIBRARY}2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0`;
+const TITLE_21 = `${LIBRARY}t21-(v18)-2023-pdf.pdf`;
+const TITLE_33 = `${LIBRARY}t33-ch1-22-(v24)-pdf.pdf`;
+const TITLE_34 = `${LIBRARY}t34-(v26)-pdf.pdf`;
+const TITLE_45 = `${LIBRARY}t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0`;
+const TITLE_46 = `${LIBRARY}t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0`;
+const BOARD_OF_EDUCATION =
+  '(a) There shall be a State Board of Education which shall consist of one member from each congressional district in the state appointed by the Governor and confirmed by the Senate.';
+const LEGISLATIVE_POWER =
+  'The legislative power of the state shall be vested in a General Assembly which shall consist of a Senate and a House of Representatives.';
+const COMMISSION_RATES =
+  '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.';
+const RESIGN_TO_RUN =
+  'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends';
+
+describe('Georgia statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: gaRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The office's power rows, by power id, as [id, relevance, source_url, quote]. */
+  function powersOf(title: string): unknown[][] {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const slug = found[0]?.slug ?? '';
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0))
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // The Governor: reviews and may veto every bill (art. V, § II, ¶ IV; the General Assembly
+    // passes it and may override), and appoints the State Board of Education with the Senate's
+    // consent (art. VIII, § II, ¶ I(a); relevance 1: appoints whoever decides).
+    expect(powersOf('Governor of Georgia')).toEqual([
+      ['state-education-policy', 1, CONSTITUTION, BOARD_OF_EDUCATION],
+      [
+        'state-legislation',
+        2,
+        CONSTITUTION,
+        'The Governor may veto, approve, or take no action on any such bill or resolution.',
+      ],
+    ]);
+    // The Secretary of State keeps the state's list of voters beside the county registrars
+    // (§ 21-2-50(a)(14)); the State Election Board, which the Secretary left in 2024, makes the
+    // election rules (§§ 21-2-30, 21-2-31), so that default is not carried.
+    expect(powersOf('Secretary of State of Georgia')).toEqual([
+      [
+        'election-administration',
+        2,
+        TITLE_21,
+        '(14) To maintain the official list of registered voters for this state and the list of inactive voters required by this chapter; and',
+      ],
+    ]);
+    // The Attorney General prosecutes crimes against the state beside the district attorneys
+    // (§ 45-15-10(1), (2)); no section read gives the office the labor-law default.
+    expect(powersOf('Attorney General of Georgia')).toEqual([
+      [
+        'charging-decisions',
+        2,
+        TITLE_45,
+        '(1) Prosecute in the criminal courts of this state any official, person, firm, or corporation which violates any criminal statute while dealing with or for the state or any official, employee, department, agency, board, bureau, commission, institution, or appointee thereof;',
+      ],
+    ]);
+    expect(powersOf('Commissioner of Insurance of Georgia')).toEqual([
+      [
+        'insurance-rate-review',
+        2,
+        TITLE_33,
+        'no such rate, rating plan, rating system, or underwriting rule shall become effective, nor may any premium be collected by any insurer thereunder, unless the filing has been received by the Commissioner in his or her office and such filing has been approved by the Commissioner or a period of 45 days has elapsed from the date such filing was received by the Commissioner during which time such filing has not been disapproved by the Commissioner.',
+      ],
+    ]);
+    expect(powersOf('Commissioner of Labor of Georgia')).toEqual([
+      [
+        'labor-law-enforcement',
+        2,
+        TITLE_34,
+        '(1) To superintend the enforcement of all labor laws in the State of Georgia, the enforcement of which is not otherwise specifically provided for, and all rules and regulations made pursuant to this title;',
+      ],
+    ]);
+    // Each commission seat: the commission alone sets every rate and charge, a large user's
+    // included (§ 46-2-23(a)), and approves each utility's resource plan (§ 46-3A-2(c)).
+    for (const n of [1, 2, 3, 4, 5]) {
+      expect(powersOf(`Public Service Commissioner, District ${String(n)}`), String(n)).toEqual([
+        ['large-load-contracts', 3, TITLE_46, COMMISSION_RATES],
+        ['utility-rates', 3, TITLE_46, COMMISSION_RATES],
+        [
+          'utility-resource-plans',
+          3,
+          TITLE_46,
+          '(c) Within 120 days after the filing of each integrated resource plan, the commission shall approve and adopt an integrated resource plan.',
+        ],
+      ]);
+    }
+    // The Lieutenant Governor presides over the Senate (art. V, § I, ¶ III) and the Commissioner of
+    // Agriculture's duties match no power id; their type has no default: no row.
+    expect(powersOf('Lieutenant Governor of Georgia')).toEqual([]);
+    expect(powersOf('Commissioner of Agriculture of Georgia')).toEqual([]);
+    // Chambers (stage 2): the Senate's consent to the State Board of Education is a power beyond
+    // lawmaking, so its list replaces the defaults; the House keeps the national defaults.
+    const [senate, house] = merged.template.template.legislature;
+    expect(senate?.office_type).toBe('state-senate');
+    expect(senate?.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote])).toEqual([
+      ['state-legislation', 2, CONSTITUTION, LEGISLATIVE_POWER],
+      ['state-health-law', 2, CONSTITUTION, LEGISLATIVE_POWER],
+      ['state-education-policy', 1, CONSTITUTION, BOARD_OF_EDUCATION],
+    ]);
+    expect(house?.office_type).toBe('state-house');
+    expect(house?.powers).toEqual([]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. III, § II, ¶ III: age, citizenship and residence; art. II, § II, ¶ III (the template's
+    // common row): a registered voter; art. III, § II, ¶ IV(a) and (b): no member on active duty
+    // and none holding a paid civil office; art. II, § II, ¶ V: resign to run.
+    const items = (type: 'state-senate' | 'state-house') =>
+      chamberEligibility(merged.template, type, `state:GA|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+    const residency = [
+      'residency',
+      'a citizen of the United States, a citizen of Georgia for two years and a legal resident of the district for one year at the election',
+      CONSTITUTION,
+    ];
+    const common = [
+      'registered_voter',
+      'a registered voter; not convicted of a felony involving moral turpitude unless civil rights are restored and ten years have passed since the sentence',
+      CONSTITUTION,
+    ];
+    const tail = [
+      [
+        'outside_employment_ban',
+        'holds no civil appointment or office with pay under the United States, Georgia or any other state',
+        CONSTITUTION,
+      ],
+      ['resign_to_run', RESIGN_TO_RUN, CONSTITUTION],
+      [
+        'other',
+        'not on active duty with any branch of the armed forces of the United States, unless a law provides otherwise',
+        CONSTITUTION,
+      ],
+    ];
+    expect(items('state-senate')).toEqual([
+      ['min_age', '25', CONSTITUTION],
+      residency,
+      common,
+      ...tail,
+    ]);
+    expect(items('state-house')).toEqual([
+      ['min_age', '21', CONSTITUTION],
+      residency,
+      common,
+      ...tail,
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Art. III, § II, ¶ V(a): a member serves until the next General Assembly convenes; § IV,
+    // ¶ I(a): it organizes each odd-numbered year and meets on the second Monday in January.
+    const secondMonday = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    };
+    for (const chamber of merged.template.template.legislature) {
+      const rule = chamber.term_start;
+      if (rule === null) {
+        throw new Error(`no term start for ${chamber.office_type}`);
+      }
+      expect(rule.value, chamber.office_type).toEqual(secondMonday);
+      expect(rule.source_url, chamber.office_type).toBe(CONSTITUTION);
+      expect(termStartDate(rule.value, 2024), chamber.office_type).toBe('2025-01-13');
+      expect(termStartDate(rule.value, 2026), chamber.office_type).toBe('2027-01-11');
+    }
+    // A commissioner takes office on 1 January after the election (§ 46-2-1(d)(2)).
+    const byKey = new Map(merged.template.template.statewide.map((e) => [e.key, e]));
+    const seat = byKey.get('public-service-commission-district-5')?.term_start;
+    if (seat === null || seat === undefined) {
+      throw new Error('no term start for the commission seat');
+    }
+    expect([seat.source_url, termStartDate(seat.value, 2026)]).toEqual([TITLE_46, '2027-01-01']);
+    // The Governor-elect is installed "at the next session of the General Assembly" (art. V, § I,
+    // ¶ II), a day no rule states, and the other executives serve the Governor's term: none.
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'secretary-of-state',
+      'attorney-general',
+      'commissioner-of-agriculture',
+      'commissioner-of-insurance',
+      'commissioner-of-labor',
+    ]) {
+      expect(byKey.get(key)?.term_start, key).toBeNull();
+    }
   });
 });

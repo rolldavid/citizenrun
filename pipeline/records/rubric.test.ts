@@ -10,6 +10,7 @@ import { BIssueFamilySchema } from '@citizenrun/shared/kinds';
 import { fixtureRubricFile } from './label-queue.fixtures.ts';
 import {
   SPIKE_REQUIRED_FAMILIES,
+  familyCountryMap,
   familyVersionMap,
   issueFamilyRows,
   labelVocabulary,
@@ -342,6 +343,18 @@ describe('PIPE-rubric', () => {
     for (const family of families) {
       expect(versions.get(family.familyId)).toBe(family.version);
     }
+  });
+
+  it('family countries', async () => {
+    const files = await loadRubricFiles();
+    const countries = familyCountryMap(files);
+    const families = await committed();
+    expect(countries.size).toBe(families.length);
+    for (const family of families) {
+      expect(countries.get(family.familyId)).toBe(family.country);
+    }
+    expect(countries.get('foreign-wars.ukraine-aid')).toBe('UA');
+    expect(countries.get('foreign-wars.military-spending')).toBeNull();
   });
 
   it('issue family rows parse', async () => {

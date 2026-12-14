@@ -1,0 +1,210 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-11 20:06:18.624474+00",
+      "2026-11-19 09:49:50.405153+00",
+      "{}",
+      "ocd-vote/37031efe-0f77-405c-b469-6e95b05a6259",
+      "Senate Vote #535 - 2025-2026 Regular Session",
+      "SHALL THE RULING OF THE CHAIR BE SUSTAINED",
+      "{}",
+      "2026-02-10",
+      "pass",
+      "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "HB 54 in 2025_26#2026-02-10#Senate Vote #535 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "cb11fb10-09f0-4917-88e1-2aa6ce515f00",
+        "yes",
+        "30",
+        "ocd-vote/37031efe-0f77-405c-b469-6e95b05a6259"
+      ],
+      [
+        "5988c177-0e6b-447f-a444-c1a5b72a0738",
+        "no",
+        "17",
+        "ocd-vote/37031efe-0f77-405c-b469-6e95b05a6259"
+      ],
+      [
+        "ab3779dd-618a-4bd2-a092-4e6b2babc227",
+        "other",
+        "7",
+        "ocd-vote/37031efe-0f77-405c-b469-6e95b05a6259"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-15 06:09:00.091761+00",
+      "2026-11-19 09:31:44.18687+00",
+      "{\"guid\": 69352}",
+      "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+      "HB 54",
+      "Health; advanced practice registered nurses and physician assistants to order home healthcare services; authorize",
+      "{bill}",
+      "{\"CRIMES AND OFFENSES (CRIMINAL CODE)\",HEALTH,\"PROFESSIONS AND BUSINESSES\"}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-01-14",
+      "2026-02-10",
+      "Senate Agreed House Amend or Sub As Amended",
+      "2025-04-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bad3c693-3e30-400d-96a5-7c4d28abe0c5",
+        "Floor Amendment AM 33 2112",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 20, \"_internal_document_id\": 239197}",
+        ""
+      ],
+      [
+        "469934f4-0d27-4721-80c8-6769affa81c0",
+        "HB 54/SFA",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 18, \"_internal_document_id\": 242270}",
+        ""
+      ],
+      [
+        "bc59982e-50bd-49a2-99e9-80d302de03d1",
+        "Sen Floor Amend 1 AM 33 2114",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 17, \"_internal_document_id\": 242188}",
+        ""
+      ],
+      [
+        "59c48103-fc5a-43fc-a93a-d12c413371f1",
+        "Sen Floor Amend 1A AM 49 0283",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 15, \"_internal_document_id\": 242189}",
+        ""
+      ],
+      [
+        "e3d98917-caed-4482-a325-304d7234ab10",
+        "SCSFA to HB 54",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 13, \"_internal_document_id\": 238883}",
+        ""
+      ],
+      [
+        "59522be8-9405-4f03-b1f8-cd84a9bc6b15",
+        "Sen Ctee Sub LC 52 0844S",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 11, \"_internal_document_id\": 236827}",
+        ""
+      ],
+      [
+        "9ecfd3c6-60d0-4309-b2ab-fd6bb2695283",
+        "Sen Floor Amend 2",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 10, \"_internal_document_id\": 238819}",
+        ""
+      ],
+      [
+        "f1ef7208-7574-4109-bf40-177aaf67bb39",
+        "Sen Floor Amend 1 AM 52 0071",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 9, \"_internal_document_id\": 238793}",
+        ""
+      ],
+      [
+        "b11f529d-2d8e-4c59-af07-79ee96de2dae",
+        "Sen Floor Amend 1A",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 8, \"_internal_document_id\": 238817}",
+        ""
+      ],
+      [
+        "aef2f864-acea-43c8-8fcd-b378c63197a2",
+        "LC 52 0773S/hcs",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 5, \"_internal_document_id\": 235554}",
+        ""
+      ],
+      [
+        "f4227d30-86dd-4df2-aacd-b08bd9645d05",
+        "LC 52 0773S/hs",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 4, \"_internal_document_id\": 233762}",
+        ""
+      ],
+      [
+        "a14f7bcc-9aba-4f31-a3dc-34155c751050",
+        "LC 52 0588/a",
+        "",
+        "ocd-bill/f2deb6b6-6ce4-4dc5-9c6a-790fabe07291",
+        "{\"_version_id\": 2, \"_internal_document_id\": 229917}",
+        ""
+      ]
+    ]
+  }
+}

@@ -9,7 +9,7 @@ import {
 } from '@citizenrun/ai';
 import { IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
-import { LabelQueueEntrySchema, Sha256 } from '../records/label-queue-entry.ts';
+import { LABEL_KINDS, LabelQueueEntrySchema, Sha256 } from '../records/label-queue-entry.ts';
 import { QueueEntrySchema, QueueRefSchema } from './queue.ts';
 
 const PageCustomIdSchema = z.string().regex(/^[0-9a-f]{40}[AB]$/);
@@ -40,8 +40,8 @@ export const PageManifestSchema = z.strictObject({
 });
 
 export const LabelManifestItemSchema = z.strictObject({
-  custom_id: z.string().regex(/^([LS][0-9a-f]{40}[AB]?|W[0-9a-f]{40})$/),
-  kind: z.enum(['label_a', 'label_b', 'issue_screen', 'own_words']),
+  custom_id: z.string().regex(/^([LS][0-9a-f]{40}[AB]?|[WT][0-9a-f]{40})$/),
+  kind: z.enum(LABEL_KINDS),
   text_sha256: Sha256,
   version_key: z.string().nullable(),
   body: z.string().nullable(),

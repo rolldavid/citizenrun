@@ -12,11 +12,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { gaRules } from '@citizenrun/rules/states/ga';
 import { gaCourtsPart } from '@citizenrun/rules/states/ga/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -256,10 +260,12 @@ describe('Georgia courts family', () => {
       '13173',
     ]);
     expect(byId.get('court-atlanta-circuit')?.counties).toEqual(['13121']);
-    // The Workload Assessment's Table 1 gives 227 superior court judgeships statewide.
+    // The Workload Assessment's Table 1 gives 227 superior court judgeships statewide; O.C.G.A.
+    // § 15-6-2 as the 2025 acts amended it gives three more (Alapaha 3, Augusta 6, Douglas 4), and
+    // the statute's counts are the template's.
     const superior = familyEntries().filter((e) => e.key.startsWith('superior-court-judge-'));
     expect(superior).toHaveLength(51);
-    expect(superior.reduce((sum, e) => sum + (e.seats.count?.value ?? 0), 0)).toBe(227);
+    expect(superior.reduce((sum, e) => sum + (e.seats.count?.value ?? 0), 0)).toBe(230);
     // Each circuit has one superior court entry and one district attorney entry on its set, and no
     // county of a circuit gets a copy.
     for (const set of sets) {
@@ -281,11 +287,12 @@ describe('Georgia courts family', () => {
 
   it('each saved unit expands to its offices', () => {
     expect(familyOffices('state:GA')).toEqual([
+      // The Constitution's four-year term of a district attorney (Art. VI, Sec. VIII, Para. I(a)).
       [
         'District Attorney, Alapaha Judicial Circuit',
         'district-attorney',
         1,
-        null,
+        4,
         null,
         'county_union:GA:court-alapaha-circuit',
       ],
@@ -293,7 +300,7 @@ describe('Georgia courts family', () => {
         'District Attorney, Atlanta Judicial Circuit',
         'district-attorney',
         1,
-        null,
+        4,
         null,
         'county_union:GA:court-atlanta-circuit',
       ],
@@ -308,7 +315,7 @@ describe('Georgia courts family', () => {
       [
         'Judge of the Superior Court, Alapaha Judicial Circuit',
         'trial-judge',
-        2,
+        3,
         4,
         false,
         'county_union:GA:court-alapaha-circuit',
@@ -443,6 +450,302 @@ describe('Georgia courts family', () => {
       ),
     ).toEqual([
       ['nonpartisan', '2026-03-02', '2026-03-06', 'Election superintendent of the county'],
+    ]);
+  });
+});
+
+describe('Georgia statute pass, court', () => {
+  // The merged template (data/templates/ga/) with the registered module, over the family's capture
+  // of Fulton (the Atlanta circuit), Atkinson (the Alapaha circuit), Macon-Bibb and the state.
+  const TEMPLATE_DIR = join(repoRoot(), 'data', 'templates', 'ga');
+  const LIBRARY =
+    'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library';
+  const CONSTITUTION = `${LIBRARY}/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0`;
+  const TITLE_15 = `${LIBRARY}/t15-ch1-11a-(v13)-pdf.pdf`;
+  const STATE = 'state:GA';
+  const SUPERIOR_FELONIES = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'The superior courts shall have jurisdiction in all cases, except as otherwise provided in this Constitution. They shall have exclusive jurisdiction over trials in felony cases, except in the case of juvenile offenders as provided by law; in cases respecting title to land; in divorce cases; and in equity cases.',
+    source_url: CONSTITUTION,
+  };
+  const SUPREME_DEATH_CASES = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'Unless otherwise provided by law, the Supreme Court shall have appellate jurisdiction of the following classes of cases: (1) Cases involving title to land; (2) All equity cases; (3) All cases involving wills; (4) All habeas corpus cases; (5) All cases involving extraordinary remedies; (6) All divorce and alimony cases; (7) All cases certified to it by the Court of Appeals; and (8) All cases in which a sentence of death was imposed or could be imposed.',
+    source_url: CONSTITUTION,
+  };
+  const STATE_COURT_MISDEMEANORS = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      '(a) Each state court shall have jurisdiction, within the territorial limits of the county or counties for which it was created and concurrent with the superior courts, over the following matters: (1) The trial of criminal cases below the grade of felony;',
+    source_url: TITLE_15,
+  };
+  const PROBATE_TRAFFIC = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'the probate courts shall have the power to carry out the following duties as assigned by specific laws: (1) Perform county governmental administration duties; (2) Fill vacancies in public offices by appointment; (3) Administer oaths to public officers; (4) Accept, file, approve, and record bonds of public officers; (5) Register and permit certain enterprises; (6) Issue marriage licenses; (7) Hear traffic cases; (8) Hear cases of violations of game and fish laws; (9) Hold criminal commitment hearings;',
+    source_url: TITLE_15,
+  };
+  const MAGISTRATE_BAIL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      '(9) The granting of bail in all cases where the granting of bail is not exclusively committed to some other court or officer;',
+    source_url: TITLE_15,
+  };
+  const MAGISTRATE_EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      '(6) The issuance of summons, trial of issues, and issuance of writs and judgments in dispossessory proceedings and distress warrant proceedings as provided in Articles 3 and 4 of Chapter 7 of Title 44;',
+    source_url: TITLE_15,
+  };
+  const PROSECUTION = {
+    power_id: 'charging-decisions',
+    relevance: 3,
+    quote:
+      'It shall be the duty of the district attorney to represent the state in all criminal cases in the superior court of such district attorney’s circuit and in all cases appealed from the superior court and the juvenile courts of that circuit to the Supreme Court and the Court of Appeals and to perform such other duties as shall be required by law.',
+    source_url: CONSTITUTION,
+  };
+  const JANUARY_1_AFTER = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(TEMPLATE_DIR)));
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE_DIR,
+      rules: gaRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function office(jurisdictionKey: string, title: string) {
+    return only(officesOf(merged, jurisdictionKey).filter((o) => o.title === title));
+  }
+
+  function powersOf(jurisdictionKey: string, title: string) {
+    const slug = office(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  /** This family's entries of the merged template: the counties family's solicitors-general aside. */
+  function courtEntries(): readonly OfficeEntry[] {
+    return templateOfficeEntries(template)
+      .map(({ entry }) => entry)
+      .filter(
+        (e) =>
+          FAMILY_OFFICE_TYPES.courts.includes(e.office_type) ||
+          e.key.startsWith('district-attorney-'),
+      );
+  }
+
+  function entry(key: string): OfficeEntry {
+    return only(courtEntries().filter((e) => e.key === key));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Ga. Const. Art. VI, Sec. IV, Para. I: felony trials belong to the superior courts alone.
+    for (const title of [
+      'Judge of the Superior Court, Alapaha Judicial Circuit',
+      'Judge of the Superior Court, Atlanta Judicial Circuit',
+    ]) {
+      expect(powersOf(STATE, title), title).toEqual([SUPERIOR_FELONIES]);
+    }
+    // Art. VI, Sec. VI, Para. III(8): the Supreme Court reviews every death sentence.
+    expect(powersOf(STATE, 'Justice of the Supreme Court of Georgia')).toEqual([
+      SUPREME_DEATH_CASES,
+    ]);
+    // Art. VI, Sec. VIII, Para. I(d): the district attorney represents the state in every criminal
+    // case of the circuit's superior court.
+    expect(powersOf(STATE, 'District Attorney, Atlanta Judicial Circuit')).toEqual([PROSECUTION]);
+    // O.C.G.A. § 15-7-4(a)(1): misdemeanours, concurrently with the superior court.
+    expect(powersOf(FULTON, 'Judge of the State Court of Fulton County')).toEqual([
+      STATE_COURT_MISDEMEANORS,
+    ]);
+    expect(powersOf(MACON_BIBB, 'Judge of the State Court of Bibb County')).toEqual([
+      STATE_COURT_MISDEMEANORS,
+    ]);
+    // § 15-9-30(b): traffic, game and fish cases and commitment hearings where a law assigns them.
+    expect(powersOf(ATKINSON, 'Judge of the Probate Court of Atkinson County')).toEqual([
+      PROBATE_TRAFFIC,
+    ]);
+    // § 15-10-2(a)(9) and (6): bail not committed to another court, and dispossessory proceedings.
+    for (const [unit, title] of [
+      [FULTON, 'Chief Magistrate of Fulton County'],
+      [MACON_BIBB, 'Chief Magistrate of Bibb County'],
+    ] as const) {
+      expect(powersOf(unit, title), title).toEqual([MAGISTRATE_BAIL, MAGISTRATE_EVICTIONS]);
+    }
+    // Every circuit's entries carry the same powers, each with its citation.
+    const superior = courtEntries().filter((e) => e.key.startsWith('superior-court-judge-'));
+    const attorneys = courtEntries().filter((e) => e.office_type === 'district-attorney');
+    expect([superior.length, attorneys.length]).toEqual([51, 51]);
+    for (const e of superior) {
+      expect(
+        e.powers.map((p) => [p.power, p.relevance, p.citation]),
+        e.key,
+      ).toEqual([['bail-and-sentencing', 3, 'Ga. Const. Art. VI, Sec. IV, Para. I']]);
+    }
+    for (const e of attorneys) {
+      expect(
+        e.powers.map((p) => [p.power, p.relevance, p.citation]),
+        e.key,
+      ).toEqual([['charging-decisions', 3, 'Ga. Const. Art. VI, Sec. VIII, Para. I(d)']]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Court of Appeals' jurisdiction (Art. VI, Sec. V, Para. III) names no power an id covers,
+    // and its type has no default: no rows.
+    expect(entry('court-of-appeals-judge').powers).toEqual([]);
+    expect(powersOf(STATE, 'Judge of the Court of Appeals of Georgia')).toEqual([]);
+    // The trial judge's default housing-court is carried only where a section read gives it: the
+    // magistrates (§ 15-10-2(a)(6)), not the superior, state or probate courts.
+    const carried = (key: string) => entry(key).powers.map((p) => p.power);
+    expect(carried('superior-court-judge-atlanta')).toEqual(['bail-and-sentencing']);
+    expect(carried('state-court-judge-fulton')).toEqual(['bail-and-sentencing']);
+    expect(carried('probate-judge')).toEqual(['bail-and-sentencing']);
+    expect(carried('chief-magistrate')).toEqual(['bail-and-sentencing', 'housing-court']);
+    // Every court entry but the Court of Appeals now has its own list.
+    expect(
+      courtEntries()
+        .filter((e) => e.powers.length === 0)
+        .map((e) => e.key),
+    ).toEqual(['court-of-appeals-judge']);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // O.C.G.A. § 15-6-1(1): Atkinson is one of the Alapaha circuit's five counties; § 15-6-2(1),
+    // as a 2025 act amended it, gives the circuit three judges.
+    const alapaha = office(STATE, 'Judge of the Superior Court, Alapaha Judicial Circuit');
+    expect([
+      alapaha.office_type_id,
+      alapaha.seats,
+      alapaha.term_years,
+      alapaha.partisan,
+      alapaha.district_key,
+    ]).toEqual(['trial-judge', 3, 4, false, 'county_union:GA:court-alapaha-circuit']);
+    expect(template.county_sets.find((s) => s.id === 'court-alapaha-circuit')?.counties).toContain(
+      '13003',
+    );
+    const counted = entry('superior-court-judge-alapaha').seats.count;
+    expect([counted?.value, counted?.source_url, counted?.citation]).toEqual([
+      3,
+      TITLE_15,
+      'O.C.G.A. § 15-6-2(1)',
+    ]);
+    // The statute's counts of the other two circuits a 2025 act enlarged.
+    expect(
+      ['augusta', 'douglas'].map((c) => entry(`superior-court-judge-${c}`).seats.count?.value),
+    ).toEqual([6, 4]);
+    // § 15-6-2(3): the Atlanta circuit (Fulton) keeps twenty, as the Workload Assessment gives.
+    const atlanta = office(STATE, 'Judge of the Superior Court, Atlanta Judicial Circuit');
+    expect([atlanta.seats, atlanta.district_key]).toEqual([
+      20,
+      'county_union:GA:court-atlanta-circuit',
+    ]);
+    // The district attorney of a circuit sits on the same union, for the Constitution's four years.
+    const attorney = office(STATE, 'District Attorney, Alapaha Judicial Circuit');
+    expect([attorney.term_years, attorney.district_key]).toEqual([
+      4,
+      'county_union:GA:court-alapaha-circuit',
+    ]);
+  });
+
+  it('courts of one county are county offices', () => {
+    // Fulton's state court, probate judge and chief magistrate on the county's own district; Bibb
+    // County's on the consolidated government's city unit.
+    const courtsOn = (unit: string) =>
+      officesOf(merged, unit)
+        .filter((o) => FAMILY_OFFICE_TYPES.courts.includes(o.office_type_id))
+        .map((o) => [o.title, o.seats, o.district_key])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    expect(courtsOn(FULTON)).toEqual([
+      ['Chief Magistrate of Fulton County', 1, 'tiger:county:13121'],
+      ['Judge of the Probate Court of Fulton County', 1, 'tiger:county:13121'],
+      ['Judge of the State Court of Fulton County', 10, 'tiger:county:13121'],
+    ]);
+    expect(courtsOn(MACON_BIBB)).toEqual([
+      ['Chief Magistrate of Bibb County', 1, 'tiger:place:1349008'],
+      ['Judge of the Probate Court of Bibb County', 1, 'tiger:place:1349008'],
+      ['Judge of the State Court of Bibb County', 2, 'tiger:place:1349008'],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    const startOf = (key: string) => {
+      const found = entry(key);
+      return [found.term_start?.value ?? null, found.term_start?.citation ?? null];
+    };
+    // § 15-10-20(c): a chief magistrate's term begins on the first day of January after the
+    // election, on the county type and on each consolidated government.
+    for (const key of ['chief-magistrate', 'chief-magistrate-bibb', 'chief-magistrate-webster']) {
+      expect(startOf(key), key).toEqual([JANUARY_1_AFTER, 'O.C.G.A. § 15-10-20(c)']);
+    }
+    // Art. VI, Sec. VII, Para. I(a): the next January 1 after the election, for the judges the
+    // Constitution elects.
+    for (const key of [
+      'supreme-court-justice',
+      'superior-court-judge-alapaha',
+      'state-court-judge-fulton',
+    ]) {
+      expect(startOf(key), key).toEqual([
+        JANUARY_1_AFTER,
+        'Ga. Const. Art. VI, Sec. VII, Para. I(a)',
+      ]);
+    }
+    // No section read fixes the day a probate judge's or a district attorney's term begins.
+    expect(startOf('probate-judge')).toEqual([null, null]);
+    expect(startOf('district-attorney-atlanta')).toEqual([null, null]);
+  });
+
+  it('judges meet the qualifications of the Constitution and the code', () => {
+    const kinds = (key: string) => entry(key).eligibility.map((e) => [e.kind, e.citation]);
+    expect(kinds('supreme-court-justice')).toEqual([
+      ['other', 'Ga. Const. Art. VI, Sec. VII, Para. II(a)'],
+      ['residency', 'Ga. Const. Art. VI, Sec. VII, Para. II(d)'],
+    ]);
+    expect(kinds('state-court-judge-fulton')).toEqual([
+      ['other', 'Ga. Const. Art. VI, Sec. VII, Para. II(b)'],
+      ['residency', 'Ga. Const. Art. VI, Sec. VII, Para. II(d)'],
+    ]);
+    expect(kinds('district-attorney-atlanta')).toEqual([
+      ['other', 'Ga. Const. Art. VI, Sec. VIII, Para. I(b)'],
+    ]);
+    // § 15-10-22(a): a magistrate is 25, two years a resident of the county, a citizen, a
+    // registered voter and a high school graduate.
+    expect(entry('chief-magistrate').eligibility.map((e) => [e.kind, e.value])).toEqual([
+      ['min_age', '25'],
+      ['residency', 'a resident of the county for two years before the term begins'],
+      ['other', 'a citizen of the United States'],
+      ['registered_voter', 'a registered voter'],
+      [
+        'other',
+        'a state accredited high school diploma or a state approved high school equivalency diploma',
+      ],
+    ]);
+    // The superior courts keep the wave's three rows and add the circuit residence.
+    expect(entry('superior-court-judge-alapaha').eligibility.map((e) => e.kind)).toEqual([
+      'min_age',
+      'residency',
+      'other',
+      'residency',
     ]);
   });
 });

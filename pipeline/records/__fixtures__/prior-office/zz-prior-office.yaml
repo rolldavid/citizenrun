@@ -1,0 +1,8 @@
+# A fixture earlier-office link in the shape of data/records/prior-office.yaml: Fixture Member 1,
+# now in zz-house, sat in zz-senate under the key that body's source uses.
+- person: openstates:ocd-person/00000000-0000-4000-8000-000000000001
+  earlier_person: openstates:ocd-person/00000000-0000-4000-8000-000000000011
+  body: zz-senate
+  from: '2023-01-09'
+  to: '2024-12-31'
+  reviewed_on: '2026-12-10'

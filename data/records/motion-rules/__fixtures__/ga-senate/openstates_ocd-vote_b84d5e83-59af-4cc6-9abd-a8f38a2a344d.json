@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-13 06:39:18.672143+00",
+      "2026-11-19 09:52:02.662509+00",
+      "{}",
+      "ocd-vote/b84d5e83-59af-4cc6-9abd-a8f38a2a344d",
+      "Senate Vote #48 - 2025-2026 Regular Session",
+      "PASSAGE BY SUBSTITUTE",
+      "{passage}",
+      "2025-02-12",
+      "pass",
+      "ocd-bill/e9677974-749c-425c-afd7-af5a48fb7b2b",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SB 47 in 2025_26#2025-02-12#Senate Vote #48 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dc05f494-6707-4b25-b3db-b2b796fc8c6e",
+        "yes",
+        "31",
+        "ocd-vote/b84d5e83-59af-4cc6-9abd-a8f38a2a344d"
+      ],
+      [
+        "33524316-b786-4194-ac29-31c6a47d061c",
+        "no",
+        "21",
+        "ocd-vote/b84d5e83-59af-4cc6-9abd-a8f38a2a344d"
+      ],
+      [
+        "b6bed41c-41bc-4678-a224-2122467c8320",
+        "other",
+        "4",
+        "ocd-vote/b84d5e83-59af-4cc6-9abd-a8f38a2a344d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-29 06:16:42.610387+00",
+      "2026-11-19 09:01:33.843868+00",
+      "{\"guid\": 69583}",
+      "ocd-bill/e9677974-749c-425c-afd7-af5a48fb7b2b",
+      "SB 47",
+      "Sales and Use Taxes; sales of firearms, ammunition, gun safes, and related accessories during an 11 day period each year; exempt",
+      "{bill}",
+      "{\"REVENUE AND TAXATION\"}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-01-28",
+      "2025-02-18",
+      "House Second Readers",
+      "2025-02-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "583df8aa-da6d-45b8-bb8e-e4ca1d02df73",
+        "As Passed Senate",
+        "",
+        "ocd-bill/e9677974-749c-425c-afd7-af5a48fb7b2b",
+        "{\"_version_id\": 8, \"_internal_document_id\": 232337}",
+        ""
+      ],
+      [
+        "ed13cd34-e44b-4e24-a7a8-efdb8cb5be1b",
+        "Committee sub LC 50 1064S",
+        "",
+        "ocd-bill/e9677974-749c-425c-afd7-af5a48fb7b2b",
+        "{\"_version_id\": 7, \"_internal_document_id\": 231559}",
+        ""
+      ],
+      [
+        "2f36f2cb-ae1c-469b-b630-6bd9a111338b",
+        "Floor Amend 1 AM 50 0097",
+        "",
+        "ocd-bill/e9677974-749c-425c-afd7-af5a48fb7b2b",
+        "{\"_version_id\": 6, \"_internal_document_id\": 232203}",
+        ""
+      ],
+      [
+        "39b6f1bc-e4d8-43e9-b8b0-82e713deb6a5",
+        "LC 50 1064S Fiscal Note",
+        "",
+        "ocd-bill/e9677974-749c-425c-afd7-af5a48fb7b2b",
+        "{\"_version_id\": 4, \"_internal_document_id\": 231754}",
+        ""
+      ],
+      [
+        "e1661510-5f5a-47be-be41-dbefde4eb61d",
+        "As introduced LC 50 0968",
+        "",
+        "ocd-bill/e9677974-749c-425c-afd7-af5a48fb7b2b",
+        "{\"_version_id\": 2, \"_internal_document_id\": 230463}",
+        ""
+      ]
+    ]
+  }
+}

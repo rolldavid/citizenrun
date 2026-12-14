@@ -1,0 +1,560 @@
+// The join of a state's persons to its adapter's filers, the used links and the link queue
+// (PIPE-money-state step 2). Pure: it reads nothing and writes nothing. Names are compared as whole
+// tokens and name keys, never as substrings or similarity scores; a proposal is never a link
+// (D-583), and a nickname hit only proposes (D-291).
+import { nameKey, parseName } from '@citizenrun/shared';
+import { nameTokens } from '../inputs.ts';
+import { cycleOfDate } from '../period.ts';
+import type { StatePerson } from './inputs.ts';
+import type {
+  Chamber,
+  JoinTier,
+  LinksFileEntry,
+  StateAdapterProfile,
+  StateFiler,
+  StateWindowRule,
+} from './types.ts';
+
+// ---------------------------------------------------------------------------------------------
+// Given names
+
+const canonicalIndexes = new WeakMap<ReadonlySet<string>, ReadonlyMap<string, readonly string[]>>();
+
+/** alias -> every canonical name it is listed under, built once per pair set. */
+function canonicalsByAlias(pairs: ReadonlySet<string>): ReadonlyMap<string, readonly string[]> {
+  const known = canonicalIndexes.get(pairs);
+  if (known !== undefined) {
+    return known;
+  }
+  const index = new Map<string, string[]>();
+  for (const pair of pairs) {
+    const bar = pair.indexOf('|');
+    if (bar <= 0) {
+      continue;
+    }
+    const canonical = pair.slice(0, bar);
+    const alias = pair.slice(bar + 1);
+    const list = index.get(alias);
+    if (list === undefined) {
+      index.set(alias, [canonical]);
+    } else {
+      list.push(canonical);
+    }
+  }
+  canonicalIndexes.set(pairs, index);
+  return index;
+}
+
+function givenKey(name: string | null): string | null {
+  return name === null ? null : nameKey(name, null);
+}
+
+/**
+ * L-nickname-hit: true when two different first names are a listed pair, two nicknames of one
+ * name, or a quoted nickname equals the other's first name; names compared as `nameKey(x, null)`.
+ */
+export function nicknameHit(
+  firstA: string | null,
+  firstB: string | null,
+  nicknameA: string | null,
+  nicknameB: string | null,
+  pairs: ReadonlySet<string>,
+): boolean {
+  const a = givenKey(firstA);
+  const b = givenKey(firstB);
+  if (a !== null && b !== null && a === b) {
+    return false;
+  }
+  const nickA = givenKey(nicknameA);
+  const nickB = givenKey(nicknameB);
+  if ((nickA !== null && nickA === b) || (nickB !== null && nickB === a)) {
+    return true;
+  }
+  if (a === null || b === null) {
+    return false;
+  }
+  if (pairs.has(`${a}|${b}`) || pairs.has(`${b}|${a}`)) {
+    return true;
+  }
+  const index = canonicalsByAlias(pairs);
+  const ofA = index.get(a) ?? [];
+  const ofB = new Set(index.get(b) ?? []);
+  return ofA.some((canonical) => ofB.has(canonical));
+}
+
+export type NameVariant = {
+  readonly first: string | null;
+  readonly last: string | null;
+  readonly nickname: string | null;
+  readonly tokens: readonly string[];
+};
+
+/** L-name-parse of a filer's name; a parenthetical second name of two or more words is a second variant. */
+export function filerNameVariants(
+  candidateName: string,
+  format: 'first_last' | 'last_first',
+): NameVariant[] {
+  const tokens = nameTokens(candidateName);
+  const parts = parseName(candidateName, format);
+  const variants: NameVariant[] = [
+    { first: parts.first, last: parts.last, nickname: parts.nickname, tokens },
+  ];
+  if (parts.nickname !== null && parts.nickname.trim().split(/\s+/u).length >= 2) {
+    const second = parseName(parts.nickname, 'auto');
+    variants.push({ first: second.first, last: second.last, nickname: second.nickname, tokens });
+  }
+  return variants;
+}
+
+/** `exact` when a variant's first name has the person's name key, `nickname` on a nickname hit, else `none`. */
+export function givenNameRule(
+  firstName: string | null,
+  variants: readonly NameVariant[],
+  pairs: ReadonlySet<string>,
+): 'exact' | 'nickname' | 'none' {
+  const key = givenKey(firstName);
+  if (key !== null && variants.some((variant) => givenKey(variant.first) === key)) {
+    return 'exact';
+  }
+  if (variants.some((v) => nicknameHit(firstName, v.first, null, v.nickname, pairs))) {
+    return 'nickname';
+  }
+  return 'none';
+}
+
+// ---------------------------------------------------------------------------------------------
+// Proposals
+
+export type LinkProposal = {
+  readonly personKey: string;
+  readonly filerId: string;
+  readonly cycle: number | null;
+  readonly tier: JoinTier;
+  readonly outcome: 'proposed' | 'given_name_disagrees' | 'ambiguous' | 'unique_name_match';
+  readonly evidence: {
+    readonly officeText: string | null;
+    readonly district: string | null;
+    readonly filerName: string;
+    readonly electionYear: number | null;
+    readonly agreeingTokens: readonly string[];
+    readonly givenNameRule: 'exact' | 'nickname' | 'none' | 'not_required';
+  };
+};
+
+type FilerView = {
+  readonly filer: StateFiler;
+  readonly chamber: Chamber | null;
+  readonly district: number | null;
+  readonly variants: readonly NameVariant[];
+  readonly tokens: ReadonlySet<string>;
+};
+
+function districtNumber(text: string | null): number | null {
+  return text !== null && /^\d+$/u.test(text) ? Number(text) : null;
+}
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function nullableNumberOrder(a: number | null, b: number | null): number {
+  if (a === b) return 0;
+  if (a === null) return -1;
+  if (b === null) return 1;
+  return a - b;
+}
+
+function nullableStringOrder(a: string | null, b: string | null): number {
+  if (a === b) return 0;
+  if (a === null) return -1;
+  if (b === null) return 1;
+  return byteOrder(a, b);
+}
+
+/** Person key, then filer id, then cycle. */
+function keyOrder(
+  a: { personKey: string; filerId: string | null; cycle: number | null },
+  b: { personKey: string; filerId: string | null; cycle: number | null },
+): number {
+  return (
+    byteOrder(a.personKey, b.personKey) ||
+    nullableStringOrder(a.filerId, b.filerId) ||
+    nullableNumberOrder(a.cycle, b.cycle)
+  );
+}
+
+function familyMatch(person: StatePerson, view: FilerView): boolean {
+  const family = nameTokens(person.lastName ?? '');
+  return family.length > 0 && family.every((token) => view.tokens.has(token));
+}
+
+function fullNameMatch(person: StatePerson, view: FilerView): boolean {
+  const given = nameTokens(person.firstName ?? '');
+  return (
+    given.length > 0 && familyMatch(person, view) && given.every((token) => view.tokens.has(token))
+  );
+}
+
+function sameSeat(person: StatePerson, view: FilerView): boolean {
+  return (
+    view.chamber === person.chamber && person.district !== null && view.district === person.district
+  );
+}
+
+function satisfiesTier(
+  tier: JoinTier,
+  person: StatePerson,
+  view: FilerView,
+  pairs: ReadonlySet<string>,
+): boolean {
+  switch (tier) {
+    case 'chamber_district_family':
+      return sameSeat(person, view) && familyMatch(person, view);
+    case 'chamber_full_name':
+      return view.chamber === person.chamber && fullNameMatch(person, view);
+    case 'full_name':
+      return fullNameMatch(person, view);
+    case 'name_office_district_unique':
+      return (
+        sameSeat(person, view) &&
+        familyMatch(person, view) &&
+        givenNameRule(person.firstName, view.variants, pairs) !== 'none'
+      );
+  }
+}
+
+function agreeingTokens(person: StatePerson, view: FilerView): string[] {
+  return [...new Set(nameTokens(person.name))].filter((token) => view.tokens.has(token));
+}
+
+/** Proposes each person's filer by the profile's tiers, in order; the first tier with a match decides. */
+export function proposeLinks(input: {
+  persons: readonly StatePerson[];
+  filers: readonly StateFiler[];
+  profile: StateAdapterProfile;
+  rule: StateWindowRule;
+  pairs: ReadonlySet<string>;
+  today: string;
+}): { proposals: LinkProposal[]; noFiler: string[] } {
+  const { profile, pairs } = input;
+  const views: FilerView[] = [...input.filers]
+    .sort((a, b) => byteOrder(a.filerId, b.filerId))
+    .map((filer) => {
+      const variants = filerNameVariants(filer.candidateName, profile.nameFormat);
+      return {
+        filer,
+        chamber: profile.chamberOf(filer.officeText),
+        district: districtNumber(filer.district),
+        variants,
+        tokens: new Set(variants.flatMap((variant) => variant.tokens)),
+      };
+    });
+  const datedCycle = input.rule === 'two_year_dated' ? cycleOfDate(input.today) : null;
+  const currentYear = Number(input.today.slice(0, 4));
+  const proposal = (
+    person: StatePerson,
+    view: FilerView,
+    tier: JoinTier,
+    outcome: LinkProposal['outcome'],
+    rule: LinkProposal['evidence']['givenNameRule'],
+  ): LinkProposal => ({
+    personKey: person.personKey,
+    filerId: view.filer.filerId,
+    cycle: view.filer.electionYear ?? datedCycle,
+    tier,
+    outcome,
+    evidence: {
+      officeText: view.filer.officeText,
+      district: view.filer.district,
+      filerName: view.filer.candidateName,
+      electionYear: view.filer.electionYear,
+      agreeingTokens: agreeingTokens(person, view),
+      givenNameRule: rule,
+    },
+  });
+
+  const proposals: LinkProposal[] = [];
+  const noFiler: string[] = [];
+  for (const person of input.persons) {
+    // A filed candidate is matched only to a campaign of the filing's year, or one with no year.
+    const yearRestricted = person.role === 'candidate' && person.electionYear !== null;
+    const eligible = yearRestricted
+      ? views.filter(
+          (v) => v.filer.electionYear === null || v.filer.electionYear === person.electionYear,
+        )
+      : views;
+    // The campaign for the seat now held is never one for a later election: a committee
+    // registered early for a later year is left out of every tier but the unique one (D-1011).
+    const held = yearRestricted
+      ? eligible
+      : eligible.filter(
+          (v) => v.filer.electionYear === null || v.filer.electionYear <= currentYear,
+        );
+    let decided = false;
+    for (const tier of profile.tiers) {
+      if (tier === 'name_office_district_unique') {
+        // Every filer that satisfies the tier counts; the latest-campaign rule is not applied.
+        const matched = eligible.filter((view) => satisfiesTier(tier, person, view, pairs));
+        if (matched.length === 0) {
+          continue;
+        }
+        decided = true;
+        for (const view of matched) {
+          const rule = givenNameRule(person.firstName, view.variants, pairs);
+          proposals.push(
+            proposal(
+              person,
+              view,
+              tier,
+              matched.length === 1 ? 'unique_name_match' : 'ambiguous',
+              rule,
+            ),
+          );
+        }
+        break;
+      }
+      const matched = held.filter((view) => satisfiesTier(tier, person, view, pairs));
+      if (matched.length === 0) {
+        continue;
+      }
+      decided = true;
+      // Each person's latest campaign: the greatest election year not after this year, null lowest.
+      const latest = matched.reduce<number | null>(
+        (max, view) =>
+          nullableNumberOrder(view.filer.electionYear, max) > 0 ? view.filer.electionYear : max,
+        matched[0]?.filer.electionYear ?? null,
+      );
+      const kept = matched.filter((view) => view.filer.electionYear === latest);
+      for (const view of kept) {
+        const rule = givenNameRule(person.firstName, view.variants, pairs);
+        const outcome =
+          kept.length > 1 ? 'ambiguous' : rule === 'none' ? 'given_name_disagrees' : 'proposed';
+        proposals.push(proposal(person, view, tier, outcome, rule));
+      }
+      break;
+    }
+    if (!decided) {
+      noFiler.push(person.personKey);
+    }
+  }
+
+  // One filer, one person: a filer that is the single proposal of two persons is ambiguous for both.
+  const single = new Map<string, number>();
+  const perPerson = new Map<string, number>();
+  for (const p of proposals) {
+    perPerson.set(p.personKey, (perPerson.get(p.personKey) ?? 0) + 1);
+  }
+  for (const p of proposals) {
+    if (perPerson.get(p.personKey) === 1) {
+      single.set(p.filerId, (single.get(p.filerId) ?? 0) + 1);
+    }
+  }
+  const out = proposals.map((p) =>
+    perPerson.get(p.personKey) === 1 && (single.get(p.filerId) ?? 0) > 1
+      ? { ...p, outcome: 'ambiguous' as const }
+      : p,
+  );
+  return { proposals: out.sort(keyOrder), noFiler: [...new Set(noFiler)].sort(byteOrder) };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Used links and the queue
+
+export type UsedLink = {
+  readonly personKey: string;
+  readonly filerId: string;
+  readonly cycle: number;
+  readonly method: 'state_rule' | 'name_match';
+  readonly reviewedOn: string | null;
+  readonly committeeName: string;
+};
+
+export type StateLinkQueueItem = {
+  readonly kind:
+    | 'state_link_proposed'
+    | 'state_given_name_disagrees'
+    | 'state_ambiguous'
+    | 'state_no_filer'
+    | 'state_reviewed_filer_absent';
+  readonly personKey: string;
+  readonly cycle: number | null;
+  readonly filerId: string | null;
+  readonly evidence: {
+    readonly officeText: string | null;
+    readonly district: string | null;
+    readonly tier: JoinTier | null;
+    readonly givenNameRule: 'exact' | 'nickname' | 'none' | 'not_required' | null;
+    readonly agreeingTokenCount: number;
+  };
+};
+
+/** The counts `usedLinks` always reports, each present with 0 when nothing was counted. */
+export const USED_LINK_COUNTS = [
+  'state_rule',
+  'name_match',
+  'no_link_removed',
+  'link_cycle_missing',
+  'link_cycle_invalid',
+  'state_link_proposed',
+  'state_given_name_disagrees',
+  'state_ambiguous',
+  'state_no_filer',
+  'state_reviewed_filer_absent',
+] as const;
+
+const QUEUE_KIND: Readonly<
+  Record<Exclude<LinkProposal['outcome'], 'unique_name_match'>, StateLinkQueueItem['kind']>
+> = {
+  proposed: 'state_link_proposed',
+  given_name_disagrees: 'state_given_name_disagrees',
+  ambiguous: 'state_ambiguous',
+};
+
+function tripleKey(personKey: string, filerId: string, cycle: number | null): string {
+  return JSON.stringify([personKey, filerId, cycle]);
+}
+
+const NO_EVIDENCE: StateLinkQueueItem['evidence'] = {
+  officeText: null,
+  district: null,
+  tier: null,
+  givenNameRule: null,
+  agreeingTokenCount: 0,
+};
+
+/**
+ * The links the run uses (a reviewed `links.yaml` state entry as `state_rule`, a unique three-way
+ * name match as `name_match`) and the queue of everything else. No unreviewed proposal is used.
+ */
+export function usedLinks(input: {
+  state: string;
+  rule: StateWindowRule;
+  proposals: readonly LinkProposal[];
+  noFiler: readonly string[];
+  entries: readonly LinksFileEntry[];
+  filers: ReadonlyMap<string, StateFiler>;
+}): { links: UsedLink[]; queue: StateLinkQueueItem[]; counts: Record<string, number> } {
+  const counts: Record<string, number> = Object.fromEntries(
+    USED_LINK_COUNTS.map((key) => [key, 0]),
+  );
+  const add = (key: string): void => {
+    counts[key] = (counts[key] ?? 0) + 1;
+  };
+  const stateEntries = input.entries.filter(
+    (entry) => entry.scope === input.state && entry.state_filer_id !== null,
+  );
+  const covered = new Set<string>();
+  const noLink = new Set<string>();
+  for (const entry of stateEntries) {
+    const key = tripleKey(entry.person, entry.state_filer_id ?? '', entry.cycle);
+    covered.add(key);
+    if (entry.decision === 'no_link') {
+      noLink.add(key);
+    }
+  }
+
+  const candidates = new Map<string, UsedLink>();
+  const absent: StateLinkQueueItem[] = [];
+  for (const entry of stateEntries) {
+    const filerId = entry.state_filer_id;
+    if (entry.decision !== 'link' || filerId === null) {
+      continue;
+    }
+    const filer = input.filers.get(filerId);
+    if (filer === undefined) {
+      // Its name is not known, so the link cannot be written.
+      absent.push({
+        kind: 'state_reviewed_filer_absent',
+        personKey: entry.person,
+        cycle: entry.cycle,
+        filerId,
+        evidence: NO_EVIDENCE,
+      });
+      continue;
+    }
+    candidates.set(tripleKey(entry.person, filerId, entry.cycle), {
+      personKey: entry.person,
+      filerId,
+      cycle: entry.cycle,
+      method: 'state_rule',
+      reviewedOn: entry.decided_on,
+      committeeName: filer.candidateName,
+    });
+  }
+  for (const p of input.proposals) {
+    if (p.outcome !== 'unique_name_match') {
+      continue;
+    }
+    if (p.cycle === null) {
+      add('link_cycle_missing');
+      continue;
+    }
+    const key = tripleKey(p.personKey, p.filerId, p.cycle);
+    if (candidates.has(key)) {
+      continue; // a reviewed entry of the same person, filer and cycle is used instead
+    }
+    candidates.set(key, {
+      personKey: p.personKey,
+      filerId: p.filerId,
+      cycle: p.cycle,
+      method: 'name_match',
+      reviewedOn: null,
+      committeeName: input.filers.get(p.filerId)?.candidateName ?? p.evidence.filerName,
+    });
+  }
+
+  const links: UsedLink[] = [];
+  for (const [key, link] of candidates) {
+    if (noLink.has(key)) {
+      add('no_link_removed');
+      continue;
+    }
+    if (input.rule === 'two_year_dated' && link.cycle % 2 !== 0) {
+      add('link_cycle_invalid');
+      continue;
+    }
+    links.push(link);
+    add(link.method);
+  }
+
+  const queue: StateLinkQueueItem[] = [];
+  for (const p of input.proposals) {
+    if (
+      p.outcome === 'unique_name_match' ||
+      covered.has(tripleKey(p.personKey, p.filerId, p.cycle))
+    ) {
+      continue;
+    }
+    queue.push({
+      kind: QUEUE_KIND[p.outcome],
+      personKey: p.personKey,
+      cycle: p.cycle,
+      filerId: p.filerId,
+      evidence: {
+        officeText: p.evidence.officeText,
+        district: p.evidence.district,
+        tier: p.tier,
+        givenNameRule: p.evidence.givenNameRule,
+        agreeingTokenCount: p.evidence.agreeingTokens.length,
+      },
+    });
+  }
+  for (const personKey of input.noFiler) {
+    queue.push({
+      kind: 'state_no_filer',
+      personKey,
+      cycle: null,
+      filerId: null,
+      evidence: NO_EVIDENCE,
+    });
+  }
+  queue.push(...absent);
+  for (const item of queue) {
+    add(item.kind);
+  }
+  return {
+    links: links.sort(keyOrder),
+    queue: queue.sort((a, b) => keyOrder(a, b) || byteOrder(a.kind, b.kind)),
+    counts,
+  };
+}

@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-12 03:14:05.630247+00",
+      "2025-12-05 10:13:18.670641+00",
+      "{}",
+      "ocd-vote/5172ba3d-9f51-4cf0-aa77-e1646d987af5",
+      "",
+      "Shall the Decision of the President Stand",
+      "{passage}",
+      "2025-03-06T00:00:00-05:00",
+      "pass",
+      "ocd-bill/93ba997a-d753-490a-93f8-74415c81b95b",
+      null,
+      "646c1839-7bde-4c66-8204-e281b45a42e0",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2025S19"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "cc8284cc-dc2b-4696-8c95-d8e38b203f66",
+        "yes",
+        "16",
+        "ocd-vote/5172ba3d-9f51-4cf0-aa77-e1646d987af5"
+      ],
+      [
+        "dfb68e78-1910-4937-8c97-4b004cc13bd8",
+        "no",
+        "8",
+        "ocd-vote/5172ba3d-9f51-4cf0-aa77-e1646d987af5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-23 03:05:48.399448+00",
+      "2025-11-29 10:11:04.019403+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/93ba997a-d753-490a-93f8-74415c81b95b",
+      "SB 119",
+      "relative to Medicaid pharmaceutical services and relative to standing orders for Ivermectin.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "646c1839-7bde-4c66-8204-e281b45a42e0",
+      "2025-01-22",
+      "2025-06-12",
+      "Sen. Rochefort Moved Nonconcur with the House Amendment, MA, VV; 06/12/2025;  SJ 16",
+      "2025-05-22",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c5a29f4b-441b-4300-89cd-952e1bd5fdcc",
+        "Amendment #2025-1867h",
+        "",
+        "ocd-bill/93ba997a-d753-490a-93f8-74415c81b95b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

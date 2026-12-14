@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-16 23:58:01.058839+00",
+      "2026-06-16 23:58:01.058862+00",
+      "{}",
+      "ocd-vote/3b4cd586-013b-4542-a826-ae9e79d55417",
+      "31-H",
+      "House/ passed 3rd reading",
+      "{passage}",
+      "2026-01-21T18:54:02+00:00",
+      "pass",
+      "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6bd7aff5-c586-456b-b06a-17872db4b86c",
+        "yes",
+        "63",
+        "ocd-vote/3b4cd586-013b-4542-a826-ae9e79d55417"
+      ],
+      [
+        "13d4aa5f-e1c0-4ede-80d6-3d4be97449ef",
+        "no",
+        "12",
+        "ocd-vote/3b4cd586-013b-4542-a826-ae9e79d55417"
+      ],
+      [
+        "f4dabc77-c6a6-4536-ba70-401e04b09378",
+        "other",
+        "0",
+        "ocd-vote/3b4cd586-013b-4542-a826-ae9e79d55417"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-30 21:06:53.282489+00",
+      "2026-10-27 13:50:24.047765+00",
+      "{}",
+      "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+      "HB 49",
+      "Law Enforcement Salary Amendments",
+      "{bill}",
+      "{\"Department of Natural Resources\",\"Division of Human Resource Management\",\"Government Operations (State Issues)\",\"Labor and Employment\",\"Law Enforcement and Criminal Justice\",\"State Officers and Employees\",Wages}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2025-12-19T21:50:50+00:00",
+      "2026-03-07T06:59:59+00:00",
+      "House/ filed",
+      "2026-01-21T18:54:02+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"63A-17-110\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63A-17-110\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63A-17-110\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63A-17-110\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63A-17-110\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "98dc710b-a559-4130-84e5-0dad94bb6687",
+        "Introduced",
+        "",
+        "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+        "{}",
+        ""
+      ],
+      [
+        "ff9da8c7-8738-4a66-87fc-8139a1ec9d6b",
+        "Comparison to Original Bill",
+        "",
+        "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+        "{}",
+        ""
+      ],
+      [
+        "7fb68775-065e-4b92-8ab6-412e18720971",
+        "Substitute #1",
+        "",
+        "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+        "{}",
+        ""
+      ],
+      [
+        "6c0e9e5c-5695-436b-8eb3-c6bc52f40eaa",
+        "Comparison to Sub #1",
+        "",
+        "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+        "{}",
+        ""
+      ],
+      [
+        "e8e95911-7d6d-479f-aae6-d87df7eb5f80",
+        "Substitute #2",
+        "",
+        "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+        "{}",
+        ""
+      ],
+      [
+        "0d8438a4-88d4-4724-b9b7-27f1f609a2c1",
+        "Comparison to Sub #2",
+        "",
+        "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+        "{}",
+        ""
+      ],
+      [
+        "99751734-6ac0-419b-b67b-7de623f67ae5",
+        "Substitute #3",
+        "",
+        "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+        "{}",
+        ""
+      ],
+      [
+        "5609ca19-75c0-46fb-baf0-d273d7327343",
+        "Comparison to Sub #3",
+        "",
+        "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+        "{}",
+        ""
+      ],
+      [
+        "be323af4-93fd-4882-87d2-1b18dd1318b6",
+        "Substitute #4",
+        "",
+        "ocd-bill/9be67b16-60cb-4981-a232-c9ee11e890bf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

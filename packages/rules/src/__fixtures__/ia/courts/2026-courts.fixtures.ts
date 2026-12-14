@@ -8,7 +8,7 @@ const ELECTION = 'November 3: Polls open 7 AM to 8 PM.';
 const LAST_DAY =
   'Judges standing for retention needed to file a declaration of candidacy with the Secretary of State by July 22.';
 
-const GENERAL = { date: '2026-11-03', kind: 'general', party: null } as const;
+const GENERAL = { date: '2026-11-03', kind: 'retention', party: null } as const;
 
 export const fixture: RulesFixture = {
   state: 'IA',

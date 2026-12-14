@@ -1,5 +1,6 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,6 +88,7 @@ import {
   validateDataFiles,
 } from './lib/data-files.ts';
 import type {
+  LoadedRecordsFiles,
   RecordsBodyEntry,
   RecordsFiles,
   SnapshotSource,
@@ -140,7 +142,7 @@ import {
   writeRunRecord,
 } from './lib/run-record.ts';
 import { NO_FETCHER, createRunContext, readStageMeta, runStage } from './lib/runner.ts';
-import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
+import type { RunContext, StageModule, StageOptions, StageResult } from './lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
 import { runWaves } from './lib/waves.ts';
 import { DataFileError } from './lib/yaml.ts';
@@ -188,12 +190,31 @@ import { loadDailyFiles } from './records/daily-file.ts';
 import { runDailyPlan } from './records/daily-plan.ts';
 import { commitLocalDaily, localDaily } from './records/local-daily.ts';
 import { LocalDailyReportSchema } from './records/local-daily.ts';
+import { LocalScopeError, localPlanStates, runRecordsLocal } from './records/local.ts';
+import type { LocalRunOptions } from './records/local.ts';
+import { discoverLine, runLocalDiscoverWithResult } from './records/local-discover.ts';
+import type { LocalDiscoverOptions, LocalDiscoverResult } from './records/local-discover.ts';
+import { intakeLines, runLocalIntakeWithResult } from './records/local-intake.ts';
+import type { LocalIntakeOptions, LocalIntakeResult } from './records/local-intake.ts';
+import { ClientSlugSchema } from './records/rows.ts';
 import { runOpenstatesDaily } from './records/openstates.ts';
+import {
+  RECORDS_INTAKE_FIXTURES_USAGE,
+  RECORDS_INTAKE_USAGE,
+  intakeOutRefusal,
+  intakeUsageExit,
+  intakeUsageLine,
+  parseIntakeArgs,
+  runRecordsIntake,
+} from './records/intake.ts';
 import { writeRecordsState } from './records/io.ts';
 import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
 import { DOCUMENT_SCOPES, isDocumentScope } from './records/documents.ts';
 import type { DocumentsStageOptions } from './records/documents.ts';
 import { documentsStage } from './records/documents-inputs.ts';
+import { committeesStage } from './records/committees.ts';
+import { EXECUTIVE_SCOPES, createRecordsExecutiveStage } from './records/executive.ts';
+import type { RecordsExecutiveOptions, RecordsExecutiveStage } from './records/executive.ts';
 import {
   RECORDS_AUDIT_USAGE,
   auditCommandProblem,
@@ -233,6 +254,8 @@ import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
 import { moneyWindowCommand } from './money/window-check.ts';
+import { runMoneyStateDraft } from './money/state/draft.ts';
+import { moneyStateCommand } from './money/state/run.ts';
 import {
   moneyBuildCommand,
   moneyBulkCommand,
@@ -323,6 +346,24 @@ export type CliDeps = {
   ) => Promise<RecordsBundleOutcome>;
   /** `records-documents`: the documents stage with the real readers unless a test gives another. */
   readonly recordsDocuments?: (opts: DocumentsStageOptions) => StageModule;
+  /** `records-executive`: the executive stage with the real readers unless a test gives another. */
+  readonly recordsExecutive?: (opts: RecordsExecutiveOptions) => RecordsExecutiveStage;
+  /** `records-local --state`: runRecordsLocal unless a test gives another. */
+  readonly runRecordsLocal?: (ctx: RunContext, opts: LocalRunOptions) => Promise<StageResult>;
+  /** `records-local --state` and `--plan`: the repository's records files unless a test gives others. */
+  readonly recordsLocalFiles?: () => LoadedRecordsFiles;
+  /** `records-local --discover`: runLocalDiscoverWithResult unless a test gives another. */
+  readonly runLocalDiscover?: (
+    ctx: RunContext,
+    opts: LocalDiscoverOptions,
+  ) => Promise<LocalDiscoverResult>;
+  /** `records-local --intake`: runLocalIntakeWithResult unless a test gives another. */
+  readonly runLocalIntake?: (
+    ctx: RunContext,
+    opts: LocalIntakeOptions,
+  ) => Promise<LocalIntakeResult>;
+  /** `records-committees`: the committees stage with the real readers unless a test gives another. */
+  readonly recordsCommittees?: () => StageModule;
   /** `money-lobbying`: the registered adapters, reviewed tables and people unless a test gives others. */
   readonly stateLobbying?: () => StateLobbyingDeps;
   /** `money-lobbying --draft`: the draft's inputs unless a test gives others. */
@@ -2481,7 +2522,24 @@ const opsSnapshotCommand: Command = {
 
 const RECORDS_CONGRESS_USAGE = 'records-congress [--today] [--dry-run]';
 const RECORDS_DAILY_PLAN_USAGE = 'records-daily-plan';
-const RECORDS_LOCAL_USAGE = 'records-local --daily [--dry-run]';
+const RECORDS_LOCAL_USAGE =
+  'records-local --state <ST,ST|all> [--dry-run], records-local --plan, records-local --daily [--dry-run], records-local --discover --out <dir> [--names-file <path>], or records-local --intake --client <slug> --out <dir> [--save-fixtures]';
+const RECORDS_LOCAL = 'records-local';
+/** `records-local --discover`, `--intake` and `--save-fixtures`, renamed before parseArgs. */
+const LOCAL_DISCOVER = 'local-discover';
+const LOCAL_INTAKE = 'local-intake';
+const LOCAL_SAVE_FIXTURES = 'local-save-fixtures';
+const LOCAL_TOOL_SWITCHES: ReadonlyMap<string, string> = new Map([
+  ['--discover', LOCAL_DISCOVER],
+  ['--intake', LOCAL_INTAKE],
+  ['--save-fixtures', LOCAL_SAVE_FIXTURES],
+]);
+const NAMES_FILE = 'names-file';
+const CLIENT = 'client';
+/** `records-local --state <v>` and `--plan`, renamed before parseArgs (any two-letter code passes). */
+const LOCAL_STATES = 'local-states';
+const LOCAL_PLAN = 'local-plan';
+const LOCAL_STATE_VALUE = /^(all|[A-Z]{2}(,[A-Z]{2})*)$/;
 /** `records-congress --today` and `records-openstates --daily`, `records-local --daily` (D-945). */
 const TODAY = 'today';
 const DAILY = 'daily';
@@ -2703,6 +2761,101 @@ function recordsOpenstatesCommand(deps: CliDeps): Command {
   };
 }
 
+// --- the records intake (records-intake) ---
+
+const RECORDS_INTAKE = 'records-intake';
+
+/** True when git ignores `path` in the checkout at `root` (`git -C <root> check-ignore -q <path>` exits 0). */
+function gitIgnores(root: string, path: string): Promise<boolean> {
+  const result = spawnSync('git', ['-C', root, 'check-ignore', '-q', path], { stdio: 'ignore' });
+  return Promise.resolve(result.status === 0);
+}
+
+/**
+ * `records-intake`: listed in the usage text; `main` hands its words to `recordsIntakeMain` before
+ * the shared parser, since the command takes a switch (`--with-text`) and checks its own states.
+ */
+function recordsIntakeCommand(): Command {
+  return {
+    name: RECORDS_INTAKE,
+    usage: `${RECORDS_INTAKE_USAGE}\n  ${RECORDS_INTAKE_FIXTURES_USAGE}`,
+    description:
+      "read a state's Open States records into a git-ignored folder for its package; writes nothing to the bucket",
+    needsFetcher: () => false,
+    // Reached only through `--help` routing; `main` runs the command before the shared parser.
+    run: () => Promise.resolve(2),
+    runWithoutEnv: () => Promise.resolve(2),
+  };
+}
+
+/**
+ * Runs `records-intake` with its own words: a usage error exits 2 before anything is read; a
+ * restore source runs with no environment, bucket or fetcher; the dump is read through the run
+ * context the other commands build, whose fetcher is closed at the end. No run record is written:
+ * the command leaves nothing in the bucket but the fetcher's own state.
+ */
+async function recordsIntakeMain(argv: readonly string[], deps: CliDeps): Promise<number> {
+  const early = deps.makeLogger('info');
+  const print = (line: string): void => {
+    console.log(line);
+  };
+  const printError = (line: string): void => {
+    console.error(line);
+  };
+  const root = repoRoot();
+  const parsed = parseIntakeArgs(argv, root);
+  if ('error' in parsed) {
+    return intakeUsageExit(parsed.error, { log: early, printError }, intakeUsageLine(argv));
+  }
+  const isIgnored = (path: string) => gitIgnores(root, path);
+  const refusal = await intakeOutRefusal(parsed, root, isIgnored);
+  if (refusal !== null) {
+    return intakeUsageExit(refusal, { log: early, printError }, intakeUsageLine(argv));
+  }
+  if (parsed.fromRestore !== null) {
+    return runRecordsIntake(parsed, {
+      repoRoot: root,
+      now: new Date(),
+      ctx: null,
+      isIgnored,
+      log: early,
+      print,
+      printError,
+    });
+  }
+  let made: CommandContext;
+  try {
+    made = await commandContext(deps, { dryRun: false, fetcher: true });
+  } catch (error) {
+    if (error instanceof EnvError) {
+      console.error(error.message);
+      return 2;
+    }
+    throw error;
+  }
+  try {
+    return await runRecordsIntake(parsed, {
+      repoRoot: root,
+      now: made.started,
+      ctx: made.ctx,
+      isIgnored,
+      log: made.log,
+      print,
+      printError,
+    });
+  } finally {
+    if (made.fetcher !== null) {
+      try {
+        await made.fetcher.close();
+      } catch (error) {
+        made.log.warn('fetch.close_failed', {
+          error: error instanceof Error ? error.name : 'Error',
+        });
+      }
+    }
+  }
+}
+
 /**
  * Before `parseArgs`: the `--state` value of `records-openstates` (`--state <v>` or `--state=<v>`)
  * is checked against `bodies.yaml`, and `pilots` becomes the pilot states in `sort` order. Returns
@@ -2795,26 +2948,250 @@ function recordsDailyPlanCommand(deps: CliDeps): Command {
 }
 
 /**
- * `records-local --daily` (PIPE-records-legistar, D-945): never on a Saturday (UTC); the Legistar events changed since each
- * client's cursor when the local adapter exists, and the minutes and agenda change events since
- * the last run, written as the run report `pipeline-state/records/local-daily/<day>.json`, then
- * the cursor. Prints `states=<JSON array>`, the states whose local output changed.
+ * Before `parseArgs`: `records-local --state <v>` (or `--state=<v>`) is checked against
+ * `^(all|[A-Z]{2}(,[A-Z]{2})*)$` and handed on as the flag `local-states`, so a state code the
+ * pipeline's own list lacks reaches the stage, which refuses one with no local body; `--plan`
+ * becomes the flag `local-plan`. A missing or malformed value, or a word naming either inner
+ * flag, prints the usage and returns 2. Any other command's words are unchanged.
  */
-function recordsLocalCommand(): Command {
+function recordsLocalBeforeParse(argv: readonly string[]): readonly string[] | 2 {
+  if (argv[0] !== RECORDS_LOCAL) {
+    return argv;
+  }
+  const usageCode = (): 2 => {
+    console.error(`usage: pnpm run pipeline ${RECORDS_LOCAL_USAGE}`);
+    return 2;
+  };
+  const out: string[] = [];
+  for (let at = 0; at < argv.length; at += 1) {
+    const word = argv[at] ?? '';
+    if (word === '--plan') {
+      out.push(`--${LOCAL_PLAN}=on`);
+      continue;
+    }
+    if (word.startsWith(`--${LOCAL_STATES}`) || word.startsWith(`--${LOCAL_PLAN}`)) {
+      return usageCode();
+    }
+    const named = /^--states?(=|$)/.exec(word);
+    if (named === null) {
+      out.push(word);
+      continue;
+    }
+    const inline = named[1] === '=';
+    const value = inline ? word.slice(word.indexOf('=') + 1) : argv[at + 1];
+    if (value === undefined || !LOCAL_STATE_VALUE.test(value)) {
+      return usageCode();
+    }
+    out.push(`--${LOCAL_STATES}=${value}`);
+    if (!inline) at += 1;
+  }
+  return out;
+}
+
+/**
+ * Before `parseArgs`: `records-local`'s switches `--discover`, `--intake` and `--save-fixtures`
+ * take no value and become the flags `local-discover`, `local-intake` and `local-save-fixtures`;
+ * a word naming one of those inner flags prints the usage and returns 2. Any other command's
+ * words are unchanged.
+ */
+function recordsLocalToolsBeforeParse(argv: readonly string[]): readonly string[] | 2 {
+  if (argv[0] !== RECORDS_LOCAL) {
+    return argv;
+  }
+  const out: string[] = [];
+  for (const word of argv) {
+    const inner = LOCAL_TOOL_SWITCHES.get(word);
+    if (inner !== undefined) {
+      out.push(`--${inner}=on`);
+      continue;
+    }
+    if ([...LOCAL_TOOL_SWITCHES.values()].some((name) => word.startsWith(`--${name}`))) {
+      console.error(`usage: pnpm run pipeline ${RECORDS_LOCAL_USAGE}`);
+      return 2;
+    }
+    out.push(word);
+  }
+  return out;
+}
+
+/** A path option of `records-local`: absolute, or relative to the repository root. */
+function repoPath(value: string): string {
+  return isAbsolute(value) ? value : resolve(repoRoot(), value);
+}
+
+/**
+ * True when `path` is outside the repository, or inside it at a path git ignores
+ * (`git check-ignore -q`), such as a git-ignored scratch folder. Discovery and
+ * intake write what the sources publish, which never belongs in a commit unread.
+ */
+function outIgnored(path: string): boolean {
+  const root = realpathSync(repoRoot());
+  const rel = relative(root, realPathOf(path));
+  if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+    return true;
+  }
+  if (rel === '') {
+    return false;
+  }
+  const checked = spawnSync('git', ['check-ignore', '-q', '--', rel.split(sep).join('/')], {
+    cwd: root,
+    stdio: 'ignore',
+  });
+  return checked.status === 0;
+}
+
+/**
+ * `records-local --discover` and `--intake` before the environment is read: exactly one of the
+ * four forms with only its own options, `--out` git-ignored inside the repository
+ * (`out_not_ignored`), and `--client` a client slug; else exit 2. Null goes on to `run`.
+ */
+function localToolBeforeEnv(args: ParsedArgs): number | null {
+  const discover = args.flags.has(LOCAL_DISCOVER);
+  const allowed: ReadonlySet<string> = discover
+    ? new Set([LOCAL_DISCOVER, 'out', NAMES_FILE])
+    : new Set([LOCAL_INTAKE, 'out', CLIENT, LOCAL_SAVE_FIXTURES]);
+  const out = args.flags.get('out');
+  const client = args.flags.get(CLIENT);
+  if (
+    args.states !== null ||
+    args.dryRun ||
+    [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+    out === undefined ||
+    (!discover && (client === undefined || !ClientSlugSchema.safeParse(client).success))
+  ) {
+    console.error(`usage: pnpm run pipeline ${RECORDS_LOCAL_USAGE}`);
+    return 2;
+  }
+  if (!outIgnored(repoPath(out))) {
+    console.error(`${RECORDS_LOCAL}: out_not_ignored`);
+    return 2;
+  }
+  return null;
+}
+
+/**
+ * `records-local --discover --out <dir> [--names-file <path>]` and `records-local --intake
+ * --client <slug> --out <dir> [--save-fixtures]` (PIPE-records-legistar step 1): each writes only
+ * to `--out` (and intake, with `--save-fixtures`, to the client's fixture folder). Intake's last
+ * line with `--save-fixtures` is `fixtures_saved=<n> privacy_read=pending`.
+ */
+async function runLocalTool(deps: CliDeps, ctx: RunContext, args: ParsedArgs): Promise<number> {
+  const out = repoPath(args.flags.get('out') ?? '');
+  if (args.flags.has(LOCAL_DISCOVER)) {
+    const namesFile = args.flags.get(NAMES_FILE);
+    const result = await (deps.runLocalDiscover ?? runLocalDiscoverWithResult)(ctx, {
+      out,
+      namesFile: namesFile === undefined ? null : repoPath(namesFile),
+    });
+    const line = discoverLine(result);
+    if (result.exitCode === 0) {
+      console.log(line);
+    } else {
+      console.error(line);
+    }
+    return result.exitCode;
+  }
+  const saveFixtures = args.flags.has(LOCAL_SAVE_FIXTURES);
+  const result = await (deps.runLocalIntake ?? runLocalIntakeWithResult)(ctx, {
+    client: args.flags.get(CLIENT) ?? '',
+    out,
+    saveFixtures,
+    repoRoot: repoRoot(),
+  });
+  for (const line of intakeLines(result, saveFixtures)) {
+    if (result.report === null) {
+      console.error(line);
+    } else {
+      console.log(line);
+    }
+  }
+  return result.exitCode;
+}
+
+/**
+ * `records-local --state <ST,ST|all>` (PIPE-records-legistar steps 2 to 5): stage
+ * `s13-records-local` for those states in one process and one request budget; exit 2 for a state
+ * with no local body (`records.unknown_scope`), 1 with no published full bundle
+ * (`full_bundle_missing`) or when a state's output failed to write. `records-local --plan`: one
+ * line `states=<JSON array>`, the states of the local bodies in body `sort` order; no request,
+ * nothing written. `records-local --daily` (D-945): never on a Saturday (UTC); the Legistar events
+ * changed since each client's cursor when the local adapter exists, and the minutes and agenda
+ * change events since the last run, written as the run report
+ * `pipeline-state/records/local-daily/<day>.json`, then the cursor. Prints `states=<JSON array>`,
+ * the states whose local output changed.
+ */
+function recordsLocalCommand(deps: CliDeps): Command {
+  const filesOf = (): LoadedRecordsFiles | null => {
+    if (deps.recordsLocalFiles !== undefined) return deps.recordsLocalFiles();
+    try {
+      return loadRecordsFiles(repoRoot());
+    } catch (error) {
+      if (error instanceof DataFileError) {
+        for (const problem of error.problems) console.error(problem);
+        return null;
+      }
+      throw error;
+    }
+  };
+  const statesOf = (args: ParsedArgs): readonly string[] | 'all' => {
+    const value = args.flags.get(LOCAL_STATES) ?? '';
+    return value === 'all' ? 'all' : value.split(',');
+  };
   return {
-    name: 'records-local',
+    name: RECORDS_LOCAL,
     usage: RECORDS_LOCAL_USAGE,
     description:
-      "read the local bodies' changed Legistar events and the minutes and agenda changes of the day",
-    needsFetcher: () => true,
+      "read every local body of the states asked into the local stage output (--state), print the states with local bodies (--plan), read the day's changed Legistar events and minutes (--daily), probe for Legistar clients into a folder (--discover), or report one client's actions and save its fixtures (--intake)",
+    needsFetcher: (args) => !args.flags.has(LOCAL_PLAN),
     beforeEnv(args) {
-      if (args.states !== null || args.flags.size !== 1 || args.flags.get(DAILY) !== SWITCH_ON) {
-        console.error(`usage: pnpm run pipeline ${RECORDS_LOCAL_USAGE}`);
-        return Promise.resolve(2);
+      if (args.flags.has(LOCAL_DISCOVER) || args.flags.has(LOCAL_INTAKE)) {
+        return Promise.resolve(localToolBeforeEnv(args));
+      }
+      const usageCode = () => usageExit(RECORDS_LOCAL_USAGE);
+      if (args.states !== null || args.flags.size !== 1) {
+        return usageCode();
+      }
+      if (args.flags.has(LOCAL_PLAN)) {
+        if (args.dryRun) return usageCode();
+        const files = filesOf();
+        if (files === null) return Promise.resolve(1);
+        console.log(`states=${JSON.stringify(localPlanStates(files))}`);
+        return Promise.resolve(0);
+      }
+      if (args.flags.has(LOCAL_STATES)) {
+        return Promise.resolve(filesOf() === null ? 1 : null);
+      }
+      if (args.flags.get(DAILY) !== SWITCH_ON) {
+        return usageCode();
       }
       return Promise.resolve(null);
     },
-    async run(ctx) {
+    async run(ctx, args) {
+      if (args.flags.has(LOCAL_DISCOVER) || args.flags.has(LOCAL_INTAKE)) {
+        return runLocalTool(deps, ctx, args);
+      }
+      if (args.flags.has(LOCAL_STATES)) {
+        const files = filesOf();
+        if (files === null) return 1;
+        try {
+          const result = await (deps.runRecordsLocal ?? runRecordsLocal)(ctx, {
+            states: statesOf(args),
+            files,
+          });
+          if (args.dryRun) {
+            console.log(
+              `dry run ${RECORDS_LOCAL}: ${result.files.length.toString()} files; ${result.checks.map((check) => `${check.name}=${check.detail}`).join(' ')}`,
+            );
+          }
+          return result.checks.some((check) => !check.passed) ? 1 : 0;
+        } catch (error) {
+          if (error instanceof LocalScopeError) {
+            ctx.log.error('records.unknown_scope', {});
+            return 2;
+          }
+          return fullBundleMissing(ctx, error);
+        }
+      }
       const result = await localDaily(ctx, ctx.now);
       if (result.skipped !== null) {
         console.log('states=[]');
@@ -2847,6 +3224,10 @@ const MONEY_NOTICE_LIST_USAGE = 'money-notice-list';
 const RECORDS_DUMP_CHECK_USAGE = 'records-dump-check';
 const RECORDS_DOCUMENTS_USAGE =
   'records-documents --scope <US|ST[,ST...]|all> [--if-changed] [--dry-run]';
+const RECORDS_EXECUTIVE_USAGE =
+  'records-executive --scope <US|ST[,ST...]|all> [--daily] [--checks-only] [--dry-run]';
+const CHECKS_ONLY = 'checks-only';
+const RECORDS_COMMITTEES_USAGE = 'records-committees --scope <US|ST[,ST...]|all> [--dry-run]';
 const SCOPE_CODE = /^(US|[A-Z]{2})$/;
 const AUDIT_DRAWS: readonly NonNullable<AuditCommand['draw']>[] = [
   'golive',
@@ -2894,6 +3275,39 @@ function documentScopes(args: ParsedArgs): readonly string[] | 'all' | 'unknown'
     return undefined;
   }
   return codes.every((code) => isDocumentScope(code)) ? codes : 'unknown';
+}
+
+/** The `--scope` of `records-executive`: its scopes in order, `unknown`, or undefined when not valid. */
+function executiveScopes(args: ParsedArgs): readonly string[] | 'unknown' | undefined {
+  const value = args.flags.get('scope');
+  if (value === undefined) return undefined;
+  if (value === 'all') return EXECUTIVE_SCOPES;
+  const codes = value.split(',');
+  if (codes.some((code) => !SCOPE_CODE.test(code)) || new Set(codes).size !== codes.length) {
+    return undefined;
+  }
+  return codes.every((code) => EXECUTIVE_SCOPES.includes(code)) ? codes : 'unknown';
+}
+
+/** One line per scope the run built: its rows, then its rows of each kind, as `kind=<n>`. */
+function executiveCountLines(stage: RecordsExecutiveStage): string[] {
+  return [...stage.reports.entries()].map(([scope, report]) => {
+    const kinds = Object.entries(report.by_kind)
+      .filter(([, count]) => count > 0)
+      .map(([kind, count]) => `${kind}=${String(count)}`);
+    return [`scope=${scope}`, `rows=${String(report.rows)}`, ...kinds].join(' ');
+  });
+}
+
+/** The `--scope` of `records-committees`: `all`, or a comma list of distinct scope codes; undefined when absent or not valid. */
+function committeeScopes(args: ParsedArgs): readonly string[] | 'all' | undefined {
+  const value = args.flags.get('scope');
+  if (value === undefined) return undefined;
+  if (value === 'all') return 'all';
+  const codes = value.split(',');
+  return codes.some((code) => !SCOPE_CODE.test(code)) || new Set(codes).size !== codes.length
+    ? undefined
+    : codes;
 }
 
 /** The `--state` of `own-words`: one state code, or null for scope `US`; undefined when not valid. */
@@ -3144,6 +3558,91 @@ function recordsCommands(deps: CliDeps): Command[] {
         }
         const changed = summaries.some((summary) => summary.status === 'done');
         console.log(`changed=${String(changed)}`);
+        return exitCode;
+      },
+    },
+    {
+      name: 'records-executive',
+      usage: RECORDS_EXECUTIVE_USAGE,
+      description:
+        "read the President's, Vice President's, governors', sheriffs' and mayors' actions for the scopes; prints counts per kind, and with --checks-only changed=<true|false>, scopes=<JSON array> and build=<JSON array>",
+      needsFetcher: () => true,
+      beforeEnv(args) {
+        const scopes = executiveScopes(args);
+        const daily = args.flags.get(DAILY);
+        const checksOnly = args.flags.get(CHECKS_ONLY);
+        if (
+          !onlyFlags(args, ['scope', DAILY, CHECKS_ONLY]) ||
+          scopes === undefined ||
+          (daily !== undefined && daily !== SWITCH_ON) ||
+          (checksOnly !== undefined && checksOnly !== SWITCH_ON) ||
+          (daily !== undefined && checksOnly !== undefined)
+        ) {
+          return usageExit(RECORDS_EXECUTIVE_USAGE);
+        }
+        if (scopes === 'unknown') {
+          deps.makeLogger('info').error('records.unknown_scope', {});
+          return Promise.resolve(2);
+        }
+        return Promise.resolve(null);
+      },
+      async run(ctx, args) {
+        const scopes = executiveScopes(args);
+        const list = scopes === undefined || scopes === 'unknown' ? EXECUTIVE_SCOPES : scopes;
+        const checksOnly = args.flags.get(CHECKS_ONLY) === SWITCH_ON;
+        const stage = (deps.recordsExecutive ?? createRecordsExecutiveStage)({
+          scopes: list,
+          daily: args.flags.get(DAILY) === SWITCH_ON,
+          checksOnly,
+        });
+        const { exitCode, summaries } = await runStage(stage, ctx, list, { dryRun: args.dryRun });
+        if (args.dryRun) {
+          printDryRunSummaries(summaries);
+        }
+        for (const line of executiveCountLines(stage)) {
+          console.log(line);
+        }
+        for (const summary of summaries) {
+          if (summary.status !== 'done') console.log(`scope=${summary.state} ${summary.status}`);
+        }
+        if (!args.dryRun) {
+          await stage.commitChecks(ctx);
+          await notePolls(ctx, [...stage.polled].sort());
+        }
+        if (checksOnly) {
+          // build= lists the written scopes that have records bodies: records-build copies their
+          // part; the bundle reads every other scope's part itself.
+          const written = summaries
+            .filter((summary) => summary.status === 'done')
+            .map((summary) => summary.state);
+          const built = recordScopes(ctx.log) ?? new Set<string>();
+          console.log(`changed=${String(written.length > 0)}`);
+          console.log(`scopes=${JSON.stringify(written)}`);
+          console.log(`build=${JSON.stringify(written.filter((scope) => built.has(scope)))}`);
+        }
+        return exitCode;
+      },
+    },
+    {
+      name: 'records-committees',
+      usage: RECORDS_COMMITTEES_USAGE,
+      description:
+        'read the committees and their members of Congress and of each state; a dry run prints the counts',
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        onlyFlags(args, ['scope']) && committeeScopes(args) !== undefined
+          ? Promise.resolve(null)
+          : usageExit(RECORDS_COMMITTEES_USAGE),
+      async run(ctx, args) {
+        const scopes = committeeScopes(args);
+        if (scopes === undefined) return usageExit(RECORDS_COMMITTEES_USAGE);
+        const module = (deps.recordsCommittees ?? committeesStage)();
+        const { exitCode, summaries } = await runStage(module, ctx, scopes, {
+          dryRun: args.dryRun,
+        });
+        if (args.dryRun) {
+          printDryRunSummaries(summaries);
+        }
         return exitCode;
       },
     },
@@ -3740,8 +4239,9 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     sampleCommand(deps),
     recordsCongressCommand(deps),
     recordsOpenstatesCommand(deps),
+    recordsIntakeCommand(),
     recordsDailyPlanCommand(deps),
-    recordsLocalCommand(),
+    recordsLocalCommand(deps),
     ...recordsCommands(deps),
     ...aiCommands({
       aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY),
@@ -3988,6 +4488,13 @@ const MONEY_BUILD_USAGE = 'money-build [--spending-only] [--dry-run]';
 const MONEY_BUNDLE_USAGE = 'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
+const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
+const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
+/**
+ * The switch of `money-state` (the draft donor table and link proposals) and of `money-lobbying`
+ * (the draft employer table); it takes no value.
+ */
+const DRAFT = 'draft';
 /** The largest `--days` of `money-window`. */
 const MONEY_WINDOW_MAX_DAYS = 366;
 
@@ -4054,6 +4561,44 @@ function folderFlag(args: ParsedArgs, name: string): string | null | undefined {
   return isAbsolute(value) ? value : resolve(repoRoot(), value);
 }
 
+/** The `--state` of `money-state`: `all` or one two-letter code; undefined when absent or not valid. */
+function moneyStateScope(args: ParsedArgs): string | undefined {
+  if (args.states === 'all') {
+    return 'all';
+  }
+  if (args.states === null || args.states.length !== 1) {
+    return undefined;
+  }
+  const [state] = args.states;
+  return state !== undefined && /^[A-Z]{2}$/.test(state) ? state : undefined;
+}
+
+/**
+ * `money-state`'s arguments: `--state <ST|all>` alone, or `--state <ST> --draft --out <dir>`
+ * (never `all`); undefined for any other form, `--out` without `--draft` among them.
+ */
+function moneyStateArgs(
+  args: ParsedArgs,
+): { state: string; draft: null } | { state: string; draft: { out: string } } | undefined {
+  const state = moneyStateScope(args);
+  if (args.dryRun || state === undefined) {
+    return undefined;
+  }
+  if (args.flags.size === 0) {
+    return { state, draft: null };
+  }
+  const out = folderFlag(args, 'out');
+  if (
+    args.flags.get(DRAFT) !== SWITCH_ON ||
+    typeof out !== 'string' ||
+    args.flags.size !== 2 ||
+    state === 'all'
+  ) {
+    return undefined;
+  }
+  return { state, draft: { out } };
+}
+
 /** The `--days` of `money-window`: an integer from 0 to 366; undefined when absent or not valid. */
 function moneyWindowDays(args: ParsedArgs): number | undefined {
   const value = args.flags.get('days');
@@ -4064,7 +4609,7 @@ function moneyWindowDays(args: ParsedArgs): number | undefined {
   return days <= MONEY_WINDOW_MAX_DAYS ? days : undefined;
 }
 
-/** The money commands: the five that write stage outputs, the bundle, the window test and the exports pull. */
+/** The money commands: the six that write stage outputs, the bundle, the window test and the exports pull. */
 function moneyCommands(): Command[] {
   return [
     {
@@ -4087,7 +4632,8 @@ function moneyCommands(): Command[] {
     {
       name: 'money-links',
       usage: MONEY_LINKS_USAGE,
-      needsFetcher: () => false,
+      // Leadership PAC sponsor proposals read the FEC API and Form 1 (PIPE-money-links).
+      needsFetcher: () => true,
       beforeEnv: (args) => moneyUsage(args, MONEY_LINKS_USAGE, []),
       run: (ctx) => moneyLinksCommand(ctx),
     },
@@ -4162,6 +4708,31 @@ function moneyCommands(): Command[] {
       run: (ctx, args) => moneyWindowCommand(ctx, moneyWindowDays(args) ?? 0),
     },
     {
+      name: 'money-state',
+      usage: `${MONEY_STATE_USAGE} [--draft --out <dir>]`,
+      description:
+        "build one state's funding scope, or every state whose donor table is reviewed; with --draft, write one state's draft donor table and link proposals to a git-ignored folder",
+      // A state's adapter reads its agency's datasets through the fetcher (PIPE-fetch).
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyStateArgs(args) !== undefined
+          ? Promise.resolve(null)
+          : usageExit(
+              args.flags.has(DRAFT) || args.flags.has('out')
+                ? MONEY_STATE_DRAFT_USAGE
+                : MONEY_STATE_USAGE,
+            ),
+      run(ctx, args) {
+        const parsed = moneyStateArgs(args);
+        if (parsed === undefined) {
+          return Promise.resolve(2);
+        }
+        return parsed.draft === null
+          ? moneyStateCommand(ctx, { state: parsed.state })
+          : runMoneyStateDraft(ctx, parsed.state, parsed.draft.out);
+      },
+    },
+    {
       name: 'money-exports pull',
       usage: MONEY_EXPORTS_USAGE,
       needsFetcher: () => false,
@@ -4186,7 +4757,6 @@ function moneyCommands(): Command[] {
 
 const MONEY_LOBBYING_USAGE =
   'money-lobbying --state <ST[,ST...]|all> [--if-changed] [--dry-run] | money-lobbying --state <ST> --draft --out <dir>';
-const DRAFT = 'draft';
 
 /** What `money-lobbying` was asked to do (PIPE-money-lobbying-state). */
 export type MoneyLobbyingArgs =
@@ -4673,7 +5243,18 @@ export async function main(
     }
     throw error;
   }
-  const expanded = recordsStatesBeforeParse(argv, deps.makeLogger('info'));
+  if (argv[0] === RECORDS_INTAKE && !argv.includes('--help')) {
+    return recordsIntakeMain(argv.slice(1), deps);
+  }
+  const local = recordsLocalBeforeParse(argv);
+  if (local === 2) {
+    return local;
+  }
+  const localTools = recordsLocalToolsBeforeParse(local);
+  if (localTools === 2) {
+    return localTools;
+  }
+  const expanded = recordsStatesBeforeParse(localTools, deps.makeLogger('info'));
   if (expanded === 1 || expanded === 2) {
     return expanded;
   }
@@ -4699,7 +5280,8 @@ export async function main(
     ifChangedSwitch === null ? null : takeSwitch(ifChangedSwitch.argv, FROM_REGISTER);
   const todaySwitch = fromRegister === null ? null : takeSwitch(fromRegister.argv, TODAY);
   const dailySwitch = todaySwitch === null ? null : takeSwitch(todaySwitch.argv, DAILY);
-  const draftSwitch = dailySwitch === null ? null : takeSwitch(dailySwitch.argv, DRAFT);
+  const checksOnlySwitch = dailySwitch === null ? null : takeSwitch(dailySwitch.argv, CHECKS_ONLY);
+  const draftSwitch = checksOnlySwitch === null ? null : takeSwitch(checksOnlySwitch.argv, DRAFT);
   const replayState = draftSwitch === null ? null : takeReplayState(draftSwitch.argv);
   if (
     help === null ||
@@ -4722,6 +5304,7 @@ export async function main(
     fromRegister === null ||
     todaySwitch === null ||
     dailySwitch === null ||
+    checksOnlySwitch === null ||
     draftSwitch === null ||
     replayState === null
   ) {
@@ -4769,6 +5352,7 @@ export async function main(
       [fromRegister.on, FROM_REGISTER],
       [todaySwitch.on, TODAY],
       [dailySwitch.on, DAILY],
+      [checksOnlySwitch.on, CHECKS_ONLY],
       [draftSwitch.on, DRAFT],
     ] as const) {
       if (on) {

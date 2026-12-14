@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mdRules } from '@citizenrun/rules/states/md';
 import { mdCourtsPart } from '@citizenrun/rules/states/md/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -472,5 +477,187 @@ describe('Maryland courts family', () => {
     ] as const) {
       expect(electionView(officeSlug(key, title)), title).toEqual([]);
     }
+  });
+});
+
+describe('Maryland statute pass, court', () => {
+  // The merged template (data/templates/md/) with the registered module, over the family's saved
+  // units of Allegany, Carroll and Montgomery counties and Baltimore city.
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(join(repoRoot(), 'data', 'templates', 'md'));
+    template = StateTemplateSchema.parse(parseYaml(text));
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'md'),
+      rules: mdRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  const STATUTE = 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText';
+  const CRIMINAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'Each has full common-law and equity powers and jurisdiction in all civil and criminal cases within its county',
+    source_url: `${STATUTE}?article=gcj&section=1-501&enactments=false`,
+  };
+  const EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'The tenant or the landlord may appeal from the judgment of the District Court to the circuit court for any county at any time within 4 days from the rendition of the judgment.',
+    source_url: `${STATUTE}?article=grp&section=8-401&enactments=false`,
+  };
+
+  function mergedCourts(key: string) {
+    return officesOf(merged, key).filter((o) => COURT_TYPES.has(o.office_type_id));
+  }
+
+  function mergedOffice(key: string, title: string) {
+    return only(mergedCourts(key).filter((o) => o.title === title));
+  }
+
+  function powersOf(key: string, title: string) {
+    const slug = mergedOffice(key, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  const mergedCourtEntries = () =>
+    templateOfficeEntries(template)
+      .map(({ entry }) => entry)
+      .filter((e) => COURT_TYPES.has(e.office_type));
+
+  it('statute powers carry their quotes', () => {
+    // Courts and Judicial Proceedings § 1-501 gives each circuit court every criminal case of its
+    // county; Real Property § 8-401(i)(1) brings the District Court's eviction judgments to it on
+    // appeal, so it decides housing cases as one of two courts.
+    for (const [key, title] of [
+      [ALLEGANY, 'Judge of the Circuit Court for Allegany County'],
+      [MONTGOMERY, 'Judge of the Circuit Court for Montgomery County'],
+      [BALTIMORE_CITY, 'Judge of the Circuit Court for Baltimore City'],
+    ] as const) {
+      expect(powersOf(key, title), title).toEqual([CRIMINAL, EVICTIONS]);
+    }
+    const circuit = mergedCourtEntries().filter((e) => e.key.startsWith('circuit-judge-'));
+    expect(circuit).toHaveLength(COUNTY_GEOIDS.length);
+    for (const entry of circuit) {
+      expect(
+        entry.powers.map((p) => [p.power, p.relevance, p.citation]),
+        entry.key,
+      ).toEqual([
+        ['bail-and-sentencing', 3, 'Md. Code, Courts and Judicial Proceedings § 1-501'],
+        ['housing-court', 2, 'Md. Code, Real Property § 8-401(i)(1)'],
+      ]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No id covers an orphans' court's probate jurisdiction (Estates and Trusts § 2-102), so the
+    // trial judge's national defaults stand, unquoted.
+    expect(powersOf(CARROLL, "Judge of the Orphans' Court for Carroll County")).toEqual([
+      { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
+      { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
+    ]);
+    // The appellate type has no default and no id covers appellate review (§§ 12-307, 12-308).
+    expect(
+      powersOf(
+        STATE_KEY,
+        'Justice of the Supreme Court of Maryland, Seventh Appellate Judicial Circuit',
+      ),
+    ).toEqual([]);
+    expect(powersOf(STATE_KEY, 'Judge of the Appellate Court of Maryland, At Large')).toEqual([]);
+    for (const entry of mergedCourtEntries().filter((e) => !e.key.startsWith('circuit-judge-'))) {
+      expect(entry.powers, entry.key).toEqual([]);
+    }
+  });
+
+  it('courts of one county are county offices', () => {
+    // Art. IV, § 20(a): a circuit court for each county and for Baltimore City; § 40: an orphans'
+    // court in each but Harford, Howard and Montgomery. § 1-503(a)(15): Montgomery 24 judges.
+    const view = (key: string) =>
+      mergedCourts(key)
+        .map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.district_key])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    expect(view(MONTGOMERY)).toEqual([
+      [
+        'Judge of the Circuit Court for Montgomery County',
+        'trial-judge',
+        24,
+        15,
+        'tiger:county:24031',
+      ],
+    ]);
+    expect(view(CARROLL)).toEqual([
+      ['Judge of the Circuit Court for Carroll County', 'trial-judge', 4, 15, 'tiger:county:24013'],
+      ["Judge of the Orphans' Court for Carroll County", 'trial-judge', 3, 4, 'tiger:county:24013'],
+    ]);
+    expect(view(BALTIMORE_CITY)).toEqual([
+      [
+        'Judge of the Circuit Court for Baltimore City',
+        'trial-judge',
+        35,
+        15,
+        'tiger:place:2404000',
+      ],
+      [
+        "Judge of the Orphans' Court for Baltimore City",
+        'trial-judge',
+        3,
+        4,
+        'tiger:place:2404000',
+      ],
+    ]);
+    // Maryland elects no trial court by a group of counties: no trial judge sits on a union.
+    expect(mergedCourts(STATE_KEY).filter((o) => o.office_type_id === 'trial-judge')).toEqual([]);
+  });
+
+  it('a term start the schema cannot state is not written', () => {
+    // Art. XVII, § 4: a judge's term "shall ... commence from the time of their Election", the
+    // Tuesday next after the first Monday of November (§ 2), which is no fixed day and no nth
+    // weekday of a month; art. IV, § 14: a justice's term begins on the day the justice qualifies.
+    for (const entry of mergedCourtEntries()) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('the registered rules give the appellate courts a retention question and no seat a year', () => {
+    const justice = mergedOffice(
+      STATE_KEY,
+      'Justice of the Supreme Court of Maryland, Seventh Appellate Judicial Circuit',
+    );
+    const ref = {
+      state: 'MD',
+      templateKey: 'supreme-court-justice-7',
+      officeTypeId: 'state-appellate-judge',
+      jurisdictionKind: 'state' as const,
+      countyGeoid: null,
+      partisan: false,
+      schedule: 'md_court_appellate',
+      trackSet: 'md_court_retention',
+      staggerGroup: null,
+      termYears: 10,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: null,
+    };
+    expect(
+      mdRules.contests({ office: ref, year: 2026 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([['2026-11-03', 'retention', null]]);
+    expect(mdRules.contests({ office: ref, year: 2027 })).toEqual([]);
+    // No source gives a seat's year (art. IV, § 5A(c): a year after the appointment, then every
+    // ten years): no election in the expansion (D-923).
+    expect(electionsOf(merged, justice.slug)).toEqual([]);
   });
 });

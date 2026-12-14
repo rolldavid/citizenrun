@@ -1280,6 +1280,71 @@ describe('receipt refinements', () => {
   });
 });
 
+describe('state receipt rows', () => {
+  const STATE_DIRECT = {
+    ...DIRECT_RECEIPT,
+    source_key: 'ZZ:2025:FIX001:state:ZZ:fixture-donor-association:state_direct',
+    scope: 'ZZ',
+    cycle: 2025,
+    channel: 'state_direct',
+    entity_key: 'state:ZZ:fixture-donor-association',
+    committee_id: null,
+    recipient_committee_id: null,
+    state_filer_id: 'FIX001',
+    recipient_kind: 'campaign',
+    amount_net_cents: 150_000,
+    gross_cents: 150_000,
+    voids_cents: 0,
+    refunds_cents: 0,
+    refund_source: null,
+    voids_unloaded_cents: null,
+    count: 2,
+    built_from: 'state_file',
+    max_single_cents: null,
+    through: '2025-06-30',
+    source_files: null,
+    source_url: 'https://money.example.test/report/1',
+    filer_status: 'complete',
+  };
+  const STATE_IE = {
+    ...STATE_DIRECT,
+    source_key: 'ZZ:2025:FIX001:state:ZZ:fixture-donor-association:state_ie:support',
+    channel: 'state_ie',
+    election_year: 2025,
+    position: 'support',
+    recipient_kind: null,
+    count: null,
+    count_kind: 'none',
+    max_single_cents: 150_000,
+  };
+
+  it('a state_direct row with source_files null parses', () => {
+    expect(messages(BMoneyReceiptSchema, STATE_DIRECT)).toEqual([]);
+  });
+
+  it('a state_direct row with source_files [1] fails money_receipts_small_group_check', () => {
+    expect(messages(BMoneyReceiptSchema, { ...STATE_DIRECT, source_files: [1] })).toEqual([
+      'money_receipts_small_group_check',
+    ]);
+  });
+
+  it('a direct row with source_files null fails money_receipts_small_group_check', () => {
+    expect(messages(BMoneyReceiptSchema, { ...DIRECT_RECEIPT, source_files: null })).toEqual([
+      'money_receipts_small_group_check',
+    ]);
+    expect(
+      messages(BMoneyReceiptSchema, { ...DIRECT_RECEIPT, source_files: [] }).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('a state_ie row with position support, election_year and source_files null parses', () => {
+    expect(messages(BMoneyReceiptSchema, STATE_IE)).toEqual([]);
+    expect(messages(BMoneyReceiptSchema, { ...STATE_IE, source_files: [90_000_001] })).toEqual([
+      'money_receipts_small_group_check',
+    ]);
+  });
+});
+
 describe('person cycle refinements', () => {
   failsWith([
     [

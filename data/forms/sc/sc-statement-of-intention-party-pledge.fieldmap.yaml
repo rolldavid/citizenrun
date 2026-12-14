@@ -1,0 +1,76 @@
+form_id: sc-statement-of-intention-party-pledge
+sha256: 9ba6b0ee080d6b100efcef0030f6f4859f6a7f2382a212bc10656ae577a51de6
+flatten: true
+rows_per_sheet: null
+# The signature, the date beside it, the receiving official's block and the notary's block.
+never_fill:
+  - Candidate Signature
+  - Date
+  - Election Official Signature
+  - Date Received
+  - Time Received
+  - undefined
+  - SEC
+  - Name of Notary Public
+  - My Commission Expires
+  - Signature of Notary Public
+  - Date_2
+fields:
+  - { pdf_name: Name, type: text, source: name, option_value: null, max_length: null, note: null }
+  - { pdf_name: Party, type: text, source: party, option_value: null, max_length: null, note: null }
+  - {
+      pdf_name: Office,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: District,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Election Date,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: 'The general election; the primary or convention date has its own box, left for the candidate.',
+    }
+  - {
+      pdf_name: Name on Ballot,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'A nickname may not exceed 15 letters.',
+    }
+  - {
+      pdf_name: Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'A contact address, not necessarily the residence; city and ZIP have their own boxes, left for the candidate.',
+    }
+  - {
+      pdf_name: I hereby file my notice as a candidate for the nomination as,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The party pledge: the office whose nomination is sought.',
+    }
+  - {
+      pdf_name: Party and I hereby pledge myself to abide by the results of the,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party pledge: the party the candidate affiliates with.',
+    }

@@ -56,6 +56,7 @@ const SPENDING_CHANNELS: ReadonlySet<string> = new Set([
   'ec',
 ]);
 const LINK_DESIGNATIONS: ReadonlySet<string> = new Set(['P', 'A', 'D', 'J']);
+const STATE_CHANNELS: ReadonlySet<string> = new Set(['state_direct', 'state_ie']);
 
 type PersonCycleRow = MoneyRows['money_person_cycles'][number];
 
@@ -90,7 +91,7 @@ function gate(name: string, checked: number, failing: readonly string[]): GateRe
 
 const filerKeyOf = (entityKey: string, cycle: number) => `${entityKey}|${String(cycle)}`;
 
-/** The finance links a receipt resolves through: its recipient committee's, or its candidate's. */
+/** The finance links a receipt resolves through: its recipient committee's, its candidate's, or its state filer's. */
 function linksOf(
   row: BMoneyReceipt,
   rows: MoneyRows,
@@ -110,8 +111,33 @@ function linksOf(
     if (SPENDING_CHANNELS.has(row.channel)) {
       return link.filer_kind === 'fec_candidate' && link.fec_candidate_id === row.candidate_id;
     }
+    if (STATE_CHANNELS.has(row.channel)) {
+      return link.filer_kind === 'state_filer' && link.state_filer_id === row.state_filer_id;
+    }
     return false;
   });
+}
+
+/**
+ * money_gate_01 on a state row (money_receipts_small_group_check): it resolves its entity and a
+ * state filer's link of its scope and cycle (which names its person); it needs no money_filers row;
+ * its link is on one of its scope's official hosts (a scope the bundle does not carry has none);
+ * its source_files is null; and its matched_by_name agrees with each link's method.
+ */
+function stateRowResolves(
+  row: BMoneyReceipt,
+  rows: MoneyRows,
+  entities: ReadonlySet<string>,
+  hosts: ReadonlyMap<string, readonly string[]>,
+): boolean {
+  const links = linksOf(row, rows, true);
+  return (
+    entities.has(row.entity_key) &&
+    links.length > 0 &&
+    hostAllowed(row.source_url, hosts.get(row.scope) ?? []) &&
+    row.source_files === null &&
+    links.every((link) => row.matched_by_name === (link.method === 'name_match'))
+  );
 }
 
 /** money_gate_01: every receipt resolves its entity, filer, link and filings, and cites an FEC host. */
@@ -119,8 +145,19 @@ export function gate01(rows: MoneyRows): GateResult {
   const entities = new Set(rows.donor_entities.map((e) => e.source_key));
   const filers = new Set(rows.money_filers.map((f) => filerKeyOf(f.entity_key, f.cycle)));
   const filings = new Set(rows.money_filings.map((f) => f.source_key));
+  const hosts = new Map(
+    rows.money_scopes
+      .filter((scope) => scope.scope !== 'federal')
+      .map((scope) => [scope.scope, scope.official_hosts ?? []]),
+  );
   const failing: string[] = [];
   for (const row of rows.money_receipts) {
+    if (STATE_CHANNELS.has(row.channel)) {
+      if (!stateRowResolves(row, rows, entities, hosts)) {
+        failing.push(row.source_key);
+      }
+      continue;
+    }
     const resolves =
       entities.has(row.entity_key) &&
       filers.has(filerKeyOf(row.entity_key, row.cycle)) &&
@@ -146,11 +183,20 @@ function statusFor(row: BMoneyReceipt, filer: MoneyRows['money_filers'][number])
   return SPENDING_CHANNELS.has(row.channel) ? filer.spend_status : null;
 }
 
-/** money_gate_02: no row of an unreconciled or held filer, and every row carries its filer's status. */
+/**
+ * money_gate_02: no row of an unreconciled or held filer, and every row carries its filer's status;
+ * a state row is joined to no filer and is complete (money_receipts_small_group_check).
+ */
 export function gate02(rows: MoneyRows): GateResult {
   const filers = new Map(rows.money_filers.map((f) => [filerKeyOf(f.entity_key, f.cycle), f]));
   const failing: string[] = [];
   for (const row of rows.money_receipts) {
+    if (STATE_CHANNELS.has(row.channel)) {
+      if (row.filer_status !== 'complete') {
+        failing.push(row.source_key);
+      }
+      continue;
+    }
     const filer = filers.get(filerKeyOf(row.entity_key, row.cycle));
     if (filer === undefined) {
       continue; // money_gate_01's case
@@ -364,6 +410,7 @@ const OTHER_GATES_CHECKS: ReadonlySet<string> = new Set([
   'money_receipts_individuals_count_check', // 07
   'money_filers_receipts_mix_check', // 07
   'money_person_cycles_form3l_check', // 07
+  'money_scopes_state_topics_check', // 11
 ]);
 
 /** Field names no money row may carry (the same list as the shared schemas' own test). */
@@ -595,7 +642,11 @@ export function topicReferencesCheck(
   return { name: 'topic_references', passed: result.passed, detail: result.detail };
 }
 
-/** money_gate_12: every person with rows has a person cycle, a covered federal cycle has a campaign link, and a race is covered for all or none. */
+/**
+ * money_gate_12: every person with rows has a person cycle of the row's scope and cycle (a state
+ * row's person through its state filer's link), a covered federal cycle has a campaign link, and a
+ * race is covered for all or none in every scope.
+ */
 export function gate12(rows: MoneyRows): GateResult {
   const cycles = new Set(
     rows.money_person_cycles.map((p) => `${p.person_key}|${p.scope}|${String(p.cycle)}`),
@@ -671,15 +722,18 @@ export function spendersOf(rows: MoneyRows): ComparisonSpender[] {
   return out;
 }
 
-/** The comparisons recomputed from the bundle's own receipts, links and filers with the build's own builder. */
+/**
+ * The comparisons recomputed from the bundle's own federal receipts, links and filers with the
+ * build's own builder; comparisons exclude the state channels.
+ */
 export function recomputeComparisons(
   rows: MoneyRows,
   currentOfficeholders: GateContext['currentOfficeholders'],
   now: string,
 ): BMoneyComparison[] {
   return buildComparisons({
-    rows: rows.money_receipts,
-    links: rows.finance_filer_links,
+    rows: rows.money_receipts.filter((row) => row.scope === 'federal'),
+    links: rows.finance_filer_links.filter((link) => link.scope === 'federal'),
     currentOfficeholders,
     spenders: spendersOf(rows),
     now,

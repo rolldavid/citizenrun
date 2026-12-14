@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { idRules } from '@citizenrun/rules/states/id';
 import { idCourtsPart } from '@citizenrun/rules/states/id/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -341,5 +346,267 @@ describe('Idaho courts family', () => {
     // A magistrate's retention year is its own: the placeholder has no election.
     const placeholders = [...officesOf(run, 'census:162014'), ...officesOf(run, 'census:102366')];
     expect(placeholders.flatMap((o) => electionsOf(run, o.slug))).toEqual([]);
+  });
+});
+
+describe('Idaho statute pass, court', () => {
+  // The merged template (data/templates/id/) with the registered module, over the family's capture
+  // of Ada (the 4th judicial district) and Clark (the 7th).
+  const TEMPLATE_DIR = join(repoRoot(), 'data', 'templates', 'id');
+  const LAW = 'https://legislature.idaho.gov/statutesrules';
+  const ADA = 'census:162014';
+  const CLARK = 'census:102366';
+  const STATE = 'state:ID';
+  const DISTRICT_CRIMINAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'The district court shall have original jurisdiction in all cases, both at law and in equity, and such appellate jurisdiction as may be conferred by law.',
+    source_url: `${LAW}/idconst/ArtV/Sect20/`,
+  };
+  const DISTRICT_EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'The district court of the county in which the property, or some part of it, is situated, has jurisdiction of proceedings under this chapter.',
+    source_url: `${LAW}/idstat/Title6/T6CH3/SECT6-305/`,
+  };
+  const MAGISTRATE_BAIL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      '(d) Proceedings for the preliminary examination to determine probable cause, commitment prior to trial or the release on bail of persons charged with criminal offenses.',
+    source_url: `${LAW}/idstat/Title1/T1CH22/SECT1-2208/`,
+  };
+  const MAGISTRATE_EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote: '(b) Proceedings in forcible entry, forcible detainer, and unlawful detainer;',
+    source_url: `${LAW}/idstat/Title1/T1CH22/SECT1-2208/`,
+  };
+  const FIRST_MONDAY_OF_JANUARY_AFTER = {
+    month: 1,
+    day: null,
+    nth_weekday: { n: 1, weekday: 'mon' },
+    year_offset: 1,
+  };
+
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(TEMPLATE_DIR)));
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE_DIR,
+      rules: idRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function office(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(jurisdictionKey: string, title: string) {
+    const slug = office(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  function courtEntriesOf(t: StateTemplate) {
+    return templateOfficeEntries(t)
+      .map(({ entry }) => entry)
+      .filter((e) => COURT_TYPES.has(e.office_type));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Idaho Const. art. V, sec. 20 gives the district court every case; 6-305 the eviction
+    // proceedings, which 1-2208(1)(b) lets the district assign to its magistrates.
+    for (const title of [
+      'Idaho District Judge, Fourth Judicial District',
+      'Idaho District Judge, Seventh Judicial District',
+    ]) {
+      expect(powersOf(STATE, title), title).toEqual([DISTRICT_CRIMINAL, DISTRICT_EVICTIONS]);
+    }
+    const district = template.statewide.filter((e) => e.office_type === 'trial-judge');
+    expect(district).toHaveLength(7);
+    for (const entry of district) {
+      expect(
+        entry.powers.map((p) => [p.power, p.relevance, p.citation]),
+        entry.key,
+      ).toEqual([
+        ['bail-and-sentencing', 3, 'Idaho Const. art. V, sec. 20'],
+        ['housing-court', 2, 'Idaho Code § 6-305'],
+      ]);
+    }
+    // A magistrate holds both by the district's assignment (1-2208): one of several, so 2. The
+    // entry is a `placeholder: true` body each county sets, whose office carries no powers
+    // (PIPE-expand step 2), so the quotes stay on the entry.
+    const county = template.government_types.find((t) => t.key === 'county');
+    const magistrate = county?.offices.find((o) => o.key === 'magistrate-judge');
+    expect(
+      magistrate?.powers.map((p) => ({
+        power_id: p.power,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      })),
+    ).toEqual([MAGISTRATE_BAIL, MAGISTRATE_EVICTIONS]);
+    expect(magistrate?.powers.map((p) => p.citation)).toEqual([
+      'Idaho Code § 1-2208(3)(d)',
+      'Idaho Code § 1-2208(1)(b)',
+    ]);
+    expect(powersOf(ADA, 'Ada County Magistrate Judge')).toEqual([]);
+    expect(powersOf(CLARK, 'Clark County Magistrate Judge')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The appellate type has no default, and no power of 1-203 or 1-204 has an id: no rows.
+    expect(powersOf(STATE, 'Justice of the Idaho Supreme Court')).toEqual([]);
+    expect(powersOf(STATE, 'Judge of the Idaho Court of Appeals')).toEqual([]);
+    expect(
+      template.statewide
+        .filter((e) => e.office_type === 'state-appellate-judge')
+        .map((e) => [e.key, e.powers]),
+    ).toEqual([
+      ['supreme-court-justice', []],
+      ['court-of-appeals-judge', []],
+    ]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // 1-805: the Fourth Judicial District is Valley, Boise, Ada and Elmore, with 13 district judges;
+    // the judicial branch's list of districts gives the same four counties.
+    const fourth = office(STATE, 'Idaho District Judge, Fourth Judicial District');
+    expect([fourth.office_type_id, fourth.seats, fourth.term_years, fourth.district_key]).toEqual([
+      'trial-judge',
+      13,
+      4,
+      'county_union:ID:court-district-4',
+    ]);
+    expect(template.county_sets.find((s) => s.id === 'court-district-4')?.counties).toContain(
+      '16001',
+    );
+    // 1-808: Clark County lies in the Seventh, with seven district judges.
+    const seventh = office(STATE, 'Idaho District Judge, Seventh Judicial District');
+    expect([seventh.seats, seventh.term_years, seventh.district_key]).toEqual([
+      7,
+      4,
+      'county_union:ID:court-district-7',
+    ]);
+    expect(template.county_sets.find((s) => s.id === 'court-district-7')?.counties).toContain(
+      '16033',
+    );
+    for (const key of ['county_union:ID:court-district-4', 'county_union:ID:court-district-7']) {
+      expect(
+        merged.expand.districts.some((d) => d.source_key === key),
+        key,
+      ).toBe(true);
+    }
+  });
+
+  it('courts of one county are county offices', () => {
+    // A magistrate stands for retention by the voters of the county for which he is appointed
+    // (1-2220): the county type's entry, one placeholder office on each county's district.
+    for (const [unit, title, district] of [
+      [ADA, 'Ada County Magistrate Judge', 'tiger:county:16001'],
+      [CLARK, 'Clark County Magistrate Judge', 'tiger:county:16033'],
+    ] as const) {
+      const magistrate = office(unit, title);
+      expect([magistrate.office_type_id, magistrate.placeholder, magistrate.district_key]).toEqual([
+        'trial-judge',
+        true,
+        district,
+      ]);
+    }
+    // No court office sits on a county but the magistrates.
+    expect(
+      officesOf(merged, ADA)
+        .filter((o) => COURT_TYPES.has(o.office_type_id))
+        .map((o) => o.title),
+    ).toEqual(['Ada County Magistrate Judge']);
+    const county = template.government_types.find((t) => t.key === 'county');
+    const entry = county?.offices.find((o) => o.key === 'magistrate-judge');
+    expect([entry?.retention?.threshold_pct.value, entry?.retention?.comparison]).toEqual([
+      50,
+      'more_than',
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    const courts = courtEntriesOf(template);
+    const startOf = (key: string) => {
+      const entry = courts.find((e) => e.key === key);
+      return [entry?.term_start?.value ?? null, entry?.term_start?.citation ?? null];
+    };
+    // 1-702: an appointed district judge holds office "until the first Monday in January following
+    // the next judicial nominating election for district judges".
+    for (let n = 1; n <= 7; n++) {
+      expect(startOf(`district-judge-${String(n)}`), String(n)).toEqual([
+        FIRST_MONDAY_OF_JANUARY_AFTER,
+        'Idaho Code § 1-702',
+      ]);
+    }
+    // 1-2404(4)(a): the court of appeals' terms run from the first Monday of January.
+    expect(startOf('court-of-appeals-judge')).toEqual([
+      FIRST_MONDAY_OF_JANUARY_AFTER,
+      'Idaho Code § 1-2404(4)(a)',
+    ]);
+    // 1-2207(1): a magistrate's term begins on the second Monday of January of the odd year after.
+    expect(startOf('magistrate-judge')).toEqual([
+      { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+      'Idaho Code § 1-2207(1)',
+    ]);
+    // No section read fixes the day a justice's term begins: not known yet.
+    expect(startOf('supreme-court-justice')).toEqual([null, null]);
+  });
+
+  it('a justice holds no other state office during the term', () => {
+    const justice = template.statewide.find((e) => e.key === 'supreme-court-justice');
+    expect(justice?.job_restrictions.map((r) => [r.kind, r.citation])).toEqual([
+      ['outside_employment_ban', 'Idaho Const. art. V, sec. 7'],
+    ]);
+  });
+
+  it('a magistrate meets the qualifications of 1-2206', () => {
+    const county = template.government_types.find((t) => t.key === 'county');
+    const entry = county?.offices.find((o) => o.key === 'magistrate-judge');
+    expect(entry?.eligibility.map((e) => [e.kind, e.value])).toEqual([
+      ['min_age', '30'],
+      ['registered_voter', 'an elector (registered voter) of Idaho'],
+      [
+        'residency',
+        'resident of the county for which the magistrate is appointed, throughout the term',
+      ],
+      [
+        'residency',
+        'legal resident of Idaho for at least two continuous years immediately before the appointment',
+      ],
+      ['other', 'citizen of the United States'],
+      [
+        'other',
+        'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years before the appointment',
+      ],
+      [
+        'other',
+        'licensed to practise law or holding a judicial office for at least five continuous years before the appointment',
+      ],
+    ]);
+    expect(new Set(entry?.eligibility.map((e) => e.source_url))).toEqual(
+      new Set([`${LAW}/idstat/Title1/T1CH22/SECT1-2206/`]),
+    );
   });
 });

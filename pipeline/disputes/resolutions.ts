@@ -19,7 +19,7 @@ import type {
   BOverrideResolution,
   BRecordReportResolution,
 } from '../money/types.ts';
-import { CheckResultSchema, MONEY_TARGETS, checkReport } from './check.ts';
+import { CheckResultSchema, MONEY_TARGETS, checkReport, isStateTarget } from './check.ts';
 import type { CheckResult } from './check.ts';
 import { readOverrideExport, readReportExports } from './exports.ts';
 import { topicOverrideResolution } from './records-resolutions.ts';
@@ -127,6 +127,8 @@ export function overrideResolution(
       break;
     case 'finance_link': {
       const parsed = parseFinanceLinkKey(target);
+      // A state filer's link (`<ST>:<id>`) through a no_link entry of the same scope and filer.
+      const state = parsed === null ? null : /^([A-Z]{2}):(.+)$/.exec(parsed.filerId);
       repository =
         parsed !== null &&
         files.links.some(
@@ -134,7 +136,9 @@ export function overrideResolution(
             e.decision === 'no_link' &&
             e.person === parsed.personKey &&
             e.cycle === parsed.cycle &&
-            (e.fec_candidate_id === parsed.filerId || e.fec_committee_id === parsed.filerId) &&
+            (state === null
+              ? e.fec_candidate_id === parsed.filerId || e.fec_committee_id === parsed.filerId
+              : e.scope === state[1] && e.state_filer_id === state[2]) &&
             dated(e.decided_on),
         );
       break;
@@ -208,6 +212,11 @@ export async function runDisputeLoop(
     const topic = topics !== undefined && TOPIC_TARGETS.has(report.target_type);
     if (!MONEY_TARGETS.has(report.target_type) && !topic) {
       bump(counts, 'record_targets_ignored');
+      continue;
+    }
+    if (isStateTarget(report)) {
+      // No check exists for a state target: no resolution row, nothing fetched; the admin keeps it.
+      bump(counts, 'state_target_unchecked');
       continue;
     }
     let check = known[report.report_id];

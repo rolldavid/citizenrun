@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:37:24.121205+00",
+      "2026-10-30 23:37:24.121221+00",
+      "{}",
+      "ocd-vote/b62550d1-dd7c-46fb-8ccb-19fe5ed0d98a",
+      "",
+      "Gudger Concur In and Adopt Executive Amendment - Adopted Roll Call 749",
+      "{}",
+      "2026-03-10",
+      "pass",
+      "ocd-bill/921ffc20-0363-4440-82a6-e641219aff29",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "0",
+      "SB228#upper#749"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "123ca47f-3569-42d4-b345-e2609f56f942",
+        "yes",
+        "33",
+        "ocd-vote/b62550d1-dd7c-46fb-8ccb-19fe5ed0d98a"
+      ],
+      [
+        "e281c248-5d07-4b0b-970b-0629400b770c",
+        "no",
+        "0",
+        "ocd-vote/b62550d1-dd7c-46fb-8ccb-19fe5ed0d98a"
+      ],
+      [
+        "640bdc9a-b7e7-4b14-bee2-2701c7f79811",
+        "abstain",
+        "0",
+        "ocd-vote/b62550d1-dd7c-46fb-8ccb-19fe5ed0d98a"
+      ],
+      [
+        "6b017c2d-ca70-4512-a13d-bbe7c85515e0",
+        "not voting",
+        "2",
+        "ocd-vote/b62550d1-dd7c-46fb-8ccb-19fe5ed0d98a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-29 20:15:55.716567+00",
+      "2026-09-11 22:28:58.648347+00",
+      "{\"AL_BILL_ID\": \"22284705\"}",
+      "ocd-bill/921ffc20-0363-4440-82a6-e641219aff29",
+      "SB 228",
+      "Alabama Space Authority, renamed Alabama Aerospace Authority; membership increased; duties and powers increased",
+      "{bill}",
+      "{Authorities}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-01-29T05:00:00+00:00",
+      "2026-04-02T04:00:00+00:00",
+      "Enacted",
+      "2026-02-26T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b39c3619-7d3f-4aa8-982d-4951c388f8f6",
+        "Introduced",
+        "",
+        "ocd-bill/921ffc20-0363-4440-82a6-e641219aff29",
+        "{}",
+        ""
+      ],
+      [
+        "3ad95ee9-a7bc-4991-822d-fc68875c3333",
+        "Enrolled",
+        "",
+        "ocd-bill/921ffc20-0363-4440-82a6-e641219aff29",
+        "{}",
+        ""
+      ],
+      [
+        "e7826d21-e521-4b34-b932-7f5e6927a064",
+        "Motion to Adopt - Adopted Roll Call 643",
+        "",
+        "ocd-bill/921ffc20-0363-4440-82a6-e641219aff29",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

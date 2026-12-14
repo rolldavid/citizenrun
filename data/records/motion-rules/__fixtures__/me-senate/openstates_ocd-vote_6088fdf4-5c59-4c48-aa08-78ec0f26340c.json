@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 04:57:04.728564+00",
+      "2024-03-08 00:16:41.931894+00",
+      "{}",
+      "ocd-vote/6088fdf4-5c59-4c48-aa08-78ec0f26340c",
+      "",
+      "PASS TO BE ENGROSSED AS AMENDED",
+      "{passage}",
+      "2023-05-16",
+      "pass",
+      "ocd-bill/741aeb01-1a37-4a79-a4d1-36785d8ac42e",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280086994&chamber=Senate&serialnumber=146"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7928754d-1171-4bc9-b8e2-8b8bf8f132fe",
+        "yes",
+        "17",
+        "ocd-vote/6088fdf4-5c59-4c48-aa08-78ec0f26340c"
+      ],
+      [
+        "a80799ac-0e5c-4894-80dc-61a2e0e9b6aa",
+        "no",
+        "15",
+        "ocd-vote/6088fdf4-5c59-4c48-aa08-78ec0f26340c"
+      ],
+      [
+        "c5f8ff4f-1f8e-4789-9c3c-c994855f2074",
+        "other",
+        "3",
+        "ocd-vote/6088fdf4-5c59-4c48-aa08-78ec0f26340c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-06 17:21:22.032595+00",
+      "2024-02-23 01:24:25.911079+00",
+      "{\"ld_number\": \"LD 1051\"}",
+      "ocd-bill/741aeb01-1a37-4a79-a4d1-36785d8ac42e",
+      "LD 1051",
+      "An Act To Protect Maine People From Inflation By Exempting Gold And Silver Coins And Bullion From The State Sales And Use Tax",
+      "{bill}",
+      "{\"EXEMPT ITEMS\",\"GOLD AND SILVER COINS\",\"SALES AND USE TAX\"}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-03-07",
+      "2023-05-25",
+      "Placed in Legislative Files (DEAD)",
+      "2023-05-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d258cd77-bc59-4c25-bde0-f602a8da1271",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/741aeb01-1a37-4a79-a4d1-36785d8ac42e",
+        "{}",
+        ""
+      ],
+      [
+        "3a154f29-39d9-4cfa-bbf5-0f1e5d387769",
+        "Final Disposition",
+        "",
+        "ocd-bill/741aeb01-1a37-4a79-a4d1-36785d8ac42e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

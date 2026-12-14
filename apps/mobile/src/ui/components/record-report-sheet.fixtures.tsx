@@ -37,6 +37,7 @@ const IDLE = {
   onReasonChange: type,
   source: SOURCE,
   note: NOTE,
+  helper: null,
   submitLabel: 'Send report',
   onSubmit: press,
   busy: false,
@@ -66,6 +67,17 @@ export const STATES = {
     reasons: [],
     reason: 'wrong_value',
     testID: 'gallery.record-report-sheet-one-reason',
+  },
+  // A family's lines: one reason, so no choice is drawn, and the line that says where one vote or
+  // one measure is reported instead.
+  claimHelper: {
+    ...IDLE,
+    subject: 'Fixture topic A, Fixture Senate',
+    accepted: 'Accepted: the official roll-call page, journal page or bill text for this measure.',
+    reasons: [],
+    reason: 'wrong_value',
+    helper: 'To report one vote or one measure, use Report a problem on its row.',
+    testID: 'gallery.record-report-sheet-claim-helper',
   },
   // The link was refused: the sentence stands under the link field.
   invalidLink: {

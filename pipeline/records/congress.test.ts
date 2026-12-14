@@ -352,20 +352,20 @@ describe('the Congress ingest', { timeout: STAGE_CASE_MS }, () => {
   });
 
   it('a same-day roll call Voteview lacks is kept, then replaced by Voteview', async () => {
-    // Roll 323 of 2026 is Voteview's House 683, roll 346 of 2025 its House 345.
+    // Roll 323 of 2026 is Voteview's House 683, roll 190 of 2025 its House 189.
     const first = await runCongress({ now: new Date('2026-11-22T12:00:00.000Z'), runId: 'run-a' });
     expect(first.exitCode).toBe(0);
     const shown = await rollCall(first.bucket, 'house:119:2:323');
     expect(shown.cross_check).toBe('clerk');
     expect(shown.checked_at).toBe('2026-11-22T12:00:00.000Z');
-    expect((await rollCall(first.bucket, 'house:119:1:346')).cross_check).toBe('clerk');
+    expect((await rollCall(first.bucket, 'house:119:1:190')).cross_check).toBe('clerk');
 
     const kept = await runCongress({
       bucket: first.bucket,
       now: new Date('2026-11-22T14:00:00.000Z'),
       runId: 'run-b',
       voteview: (name, text) =>
-        name.startsWith('HS119_') ? text.replace(/^119,House,(683|345),[^\n]*\n/gm, '') : text,
+        name.startsWith('HS119_') ? text.replace(/^119,House,(683|189),[^\n]*\n/gm, '') : text,
     });
     expect(kept.exitCode).toBe(0);
     // The previous row stands as it was written, with its member votes.
@@ -375,11 +375,13 @@ describe('the Congress ingest', { timeout: STAGE_CASE_MS }, () => {
     expect(keptRow.yes_count).toBe(shown.yes_count);
     const keptVotes = await rows(kept.bucket, 'member_votes', RecordsMemberVoteRowSchema);
     expect(keptVotes.filter((row) => row.roll_call_key === 'house:119:2:323')).toHaveLength(433);
-    // Only the current session's roll calls are kept: 2025's goes with Voteview's file.
+    // An earlier session's roll call below the highest Voteview carries for that session (346)
+    // is one Voteview passed over: it goes with Voteview's file.
     const keys = (await rows(kept.bucket, 'roll_calls', RecordsRollCallRowSchema)).map(
       (row) => row.source_key,
     );
-    expect(keys).not.toContain('house:119:1:346');
+    expect(keys).not.toContain('house:119:1:190');
+    expect(keys).toContain('house:119:1:346');
 
     const replaced = await runCongress({
       bucket: kept.bucket,
@@ -394,6 +396,55 @@ describe('the Congress ingest', { timeout: STAGE_CASE_MS }, () => {
     expect(again.cross_check).toBe('clerk');
     const votes = await rows(replaced.bucket, 'member_votes', RecordsMemberVoteRowSchema);
     expect(votes.filter((row) => row.roll_call_key === 'house:119:2:323')).toHaveLength(433);
+  });
+
+  it('the last roll call of a session that Voteview has not issued is kept into the next session', async () => {
+    // Roll 346 of 2025 (Voteview's House 345) is the session's last House roll in the saved files.
+    const first = await runCongress({
+      now: new Date('2026-11-22T12:00:00.000Z'),
+      runId: 'run-a',
+    });
+    expect(first.exitCode).toBe(0);
+    const shown = await rollCall(first.bucket, 'house:119:1:346');
+    expect(shown.cross_check).toBe('clerk');
+    const shownVotes = (
+      await rows(first.bucket, 'member_votes', RecordsMemberVoteRowSchema)
+    ).filter((row) => row.roll_call_key === 'house:119:1:346').length;
+    expect(shownVotes).toBeGreaterThan(400);
+
+    const kept = await runCongress({
+      bucket: first.bucket,
+      now: new Date('2026-11-22T14:00:00.000Z'),
+      runId: 'run-b',
+      voteview: (name, text) =>
+        name.startsWith('HS119_') ? text.replace(/^119,House,345,[^\n]*\n/gm, '') : text,
+    });
+    expect(kept.exitCode).toBe(0);
+    // Voteview's 2025 file now ends at roll 190: roll 346 is above it, so it is kept as written.
+    const keptRow = await rollCall(kept.bucket, 'house:119:1:346');
+    expect(keptRow.cross_check).toBe('clerk');
+    expect(keptRow.session).toBe('119-1');
+    expect(keptRow.vote_date).toBe(shown.vote_date);
+    expect(keptRow.yes_count).toBe(shown.yes_count);
+    const keptVotes = await rows(kept.bucket, 'member_votes', RecordsMemberVoteRowSchema);
+    expect(keptVotes.filter((row) => row.roll_call_key === 'house:119:1:346')).toHaveLength(
+      shownVotes,
+    );
+    expect((await rollCall(kept.bucket, 'house:119:1:190')).cross_check).toBe('clerk');
+    // The run says how many it kept, by count only.
+    expect(kept.lines.some((line) => line.includes('records.same_day_kept'))).toBe(true);
+
+    const replaced = await runCongress({
+      bucket: kept.bucket,
+      now: new Date('2026-11-22T16:00:00.000Z'),
+      runId: 'run-c',
+      voteview: (_name, text) => text,
+    });
+    expect(replaced.exitCode).toBe(0);
+    // Voteview carries it again, so nothing is kept from the previous output by the same-day rule;
+    // the Clerk check older than 14 days is reused as for every other roll call.
+    expect(replaced.lines.some((line) => line.includes('records.same_day_kept'))).toBe(false);
+    expect((await rollCall(replaced.bucket, 'house:119:1:346')).cross_check).toBe('clerk');
   });
 
   it('daily cap', async () => {

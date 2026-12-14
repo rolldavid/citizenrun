@@ -10,8 +10,10 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r14 the records kind and the money topic files (D-958), r15 the finance_report_deadlines and campaign_links files (D-945),
  *  r16 the records kind's person_documents file with the manifest's document publishers and texts (D-942),
  *  r17 the legislative_committees and committee_memberships files from Open States people data,
- *  r19 the money kind's state_lobbying_rows file (D-942). */
-export const STATE_LOBBYING_REVISION = 19;
+ *  r18 the records kind's executive_actions file (D-943),
+ *  r19 the records kind's record_committees, committee_seats and member_attendance files (D-942 O-N, D-1014),
+ *  r20 the money kind's state_lobbying_rows file (D-942, D-1015). */
+export const STATE_LOBBYING_REVISION = 20;
 export const BUNDLE_SCHEMA_REVISION = STATE_LOBBYING_REVISION;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;

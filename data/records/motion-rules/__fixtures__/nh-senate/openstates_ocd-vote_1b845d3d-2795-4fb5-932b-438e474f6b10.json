@@ -1,0 +1,107 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-24 02:04:50.040933+00",
+      "2023-12-07 08:11:36.474669+00",
+      "{}",
+      "ocd-vote/1b845d3d-2795-4fb5-932b-438e474f6b10",
+      "",
+      "Inexpedient to Legislate",
+      "{passage}",
+      "2023-02-22T00:00:00-05:00",
+      "pass",
+      "ocd-bill/a1b66bec-fc6e-4d3d-a0fc-9015841008e5",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2023S6"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "99cba0b9-fc9c-4660-9471-c645a10d4817",
+        "yes",
+        "14",
+        "ocd-vote/1b845d3d-2795-4fb5-932b-438e474f6b10"
+      ],
+      [
+        "213a67e9-3597-48ab-96a5-749301d28647",
+        "no",
+        "10",
+        "ocd-vote/1b845d3d-2795-4fb5-932b-438e474f6b10"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-20 09:02:54.446608+00",
+      "2023-11-27 06:01:40.137447+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/a1b66bec-fc6e-4d3d-a0fc-9015841008e5",
+      "SB 144",
+      "relative to the state minimum hourly rate.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-19",
+      "2023-02-22",
+      "Inexpedient to Legislate, RC 14Y-10N, MA === BILL KILLED ===; 02/22/2023;  SJ 8",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

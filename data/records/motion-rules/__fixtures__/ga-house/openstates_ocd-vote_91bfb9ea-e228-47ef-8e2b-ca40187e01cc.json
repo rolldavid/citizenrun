@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-03 11:04:28.169735+00",
+      "2026-11-19 09:59:55.002221+00",
+      "{}",
+      "ocd-vote/91bfb9ea-e228-47ef-8e2b-ca40187e01cc",
+      "House Vote #845 - 2025-2026 Regular Session",
+      "Remove from Local Cal/Vote Separately",
+      "{}",
+      "2026-04-02",
+      "fail",
+      "ocd-bill/146fbfae-552b-471d-a8cb-56636b3e9ed5",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "HB 1567 in 2025_26#2026-04-02#House Vote #845 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b5f12af8-f62e-4ef6-8d38-84459ff684ca",
+        "yes",
+        "75",
+        "ocd-vote/91bfb9ea-e228-47ef-8e2b-ca40187e01cc"
+      ],
+      [
+        "6838c418-5bb0-4eac-8d1b-0b6c006a0a64",
+        "no",
+        "97",
+        "ocd-vote/91bfb9ea-e228-47ef-8e2b-ca40187e01cc"
+      ],
+      [
+        "2157a8f8-2490-4d4d-ad69-22d6640935a0",
+        "other",
+        "4",
+        "ocd-vote/91bfb9ea-e228-47ef-8e2b-ca40187e01cc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-19 09:44:45.580864+00",
+      "2026-11-19 09:10:58.776409+00",
+      "{\"guid\": 74184}",
+      "ocd-bill/146fbfae-552b-471d-a8cb-56636b3e9ed5",
+      "HB 1567",
+      "Quitman, City of; transfer of all legal rights, privileges, and assets to Brooks County; provide",
+      "{bill}",
+      "{}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2026-03-18",
+      "2026-05-12",
+      "Effective Date",
+      "2026-03-31",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 681\", \"effective\": null, \"publication\": \"Acts of Georgia, 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8b4a69ee-36c6-4cd5-b758-d2fcfc30a9cb",
+        "HB 1567/AP*",
+        "",
+        "ocd-bill/146fbfae-552b-471d-a8cb-56636b3e9ed5",
+        "{\"_version_id\": 12, \"_internal_document_id\": 249042}",
+        ""
+      ],
+      [
+        "ae2a55d4-6333-4c94-89c5-d066b2c04bb4",
+        "Sen Ctee Sub LC 44 3569S",
+        "",
+        "ocd-bill/146fbfae-552b-471d-a8cb-56636b3e9ed5",
+        "{\"_version_id\": 11, \"_internal_document_id\": 248110}",
+        ""
+      ],
+      [
+        "a6d83e1d-782d-4c40-a268-518075b0c85c",
+        "LC 47 4308S/hcs",
+        "",
+        "ocd-bill/146fbfae-552b-471d-a8cb-56636b3e9ed5",
+        "{\"_version_id\": 9, \"_internal_document_id\": 247423}",
+        ""
+      ],
+      [
+        "62ccde98-b825-4c06-9e3b-05d3d9a8ccf7",
+        "LC 47 4308S/hs",
+        "",
+        "ocd-bill/146fbfae-552b-471d-a8cb-56636b3e9ed5",
+        "{\"_version_id\": 8, \"_internal_document_id\": 247422}",
+        ""
+      ],
+      [
+        "8e29e782-0798-4f86-bd0c-0e75433c09e3",
+        "LC 47 4305S/hs",
+        "",
+        "ocd-bill/146fbfae-552b-471d-a8cb-56636b3e9ed5",
+        "{\"_version_id\": 5, \"_internal_document_id\": 247309}",
+        ""
+      ],
+      [
+        "678156bf-0a12-43d9-900f-b5c17364c8eb",
+        "LC 47 3962/a",
+        "",
+        "ocd-bill/146fbfae-552b-471d-a8cb-56636b3e9ed5",
+        "{\"_version_id\": 3, \"_internal_document_id\": 246316}",
+        ""
+      ],
+      [
+        "6ccdcf37-70c1-4935-b70c-5bfbf9c44c0e",
+        "Local Ad",
+        "",
+        "ocd-bill/146fbfae-552b-471d-a8cb-56636b3e9ed5",
+        "{\"_version_id\": 2, \"_internal_document_id\": 246372}",
+        ""
+      ]
+    ]
+  }
+}

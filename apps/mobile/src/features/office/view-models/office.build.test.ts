@@ -8,7 +8,7 @@ import type { FieldReportState } from '../data/use-field-report';
 import { buildOffice, declaredRunnerEntry } from './office.build';
 import type { OfficeBuildInput } from './office.build';
 import * as officeFixtures from './office.fixtures';
-import { officeCandidates, officeReady } from './office.fixtures';
+import { officeCandidates, officeReady, officeRecordPointer } from './office.fixtures';
 
 function officeOf(vm: typeof officeReady): OfficeDetail {
   if (vm.status !== 'ready') throw new Error('expected a ready fixture');
@@ -229,5 +229,18 @@ describe('buildOffice', () => {
 
   it('the map row has no tap without an outline', () => {
     expect(buildOffice(input({ office: { ...OFFICE, outline: null } })).mapRow.onOpen).toBeNull();
+  });
+
+  it('record pointers pass through unchanged', () => {
+    const office = officeOf(officeRecordPointer);
+    const built = buildOffice(input({ office, allCandidates: null }));
+    expect(built.officeholders.map(({ holder }) => holder.recordPointer)).toEqual([
+      { countedVotes: 48, issuesCounted: 3 },
+    ]);
+    expect(built.officeholders.map(({ holder }) => holder)).toEqual(office.officeholders);
+    expect(built.candidates.entries.map(({ candidacy }) => candidacy.recordPointer)).toEqual(
+      office.candidates.map((each) => each.recordPointer),
+    );
+    expect(built.candidates.entries.map(({ candidacy }) => candidacy)).toEqual(office.candidates);
   });
 });

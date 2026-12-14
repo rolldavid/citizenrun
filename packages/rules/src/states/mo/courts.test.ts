@@ -6,6 +6,7 @@ import {
   CIRCUIT_36_JUDGE,
   SUPREME_COURT_JUDGE,
 } from '../../__fixtures__/mo/courts/offices.ts';
+import { novemberElectionDay } from '../../dates.ts';
 import { fixtureOffice, runStateRulesSuite } from '../../testing/check-fixtures.ts';
 import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import { fixtureDerivedCycle } from '../../testing/derived-cycle.ts';
@@ -337,5 +338,121 @@ describe('Missouri courts part', () => {
       expect(text.includes('2027-12-14'), fixture.source.url).toBe(false);
       expect(text.includes('2028-'), fixture.source.url).toBe(false);
     }
+  });
+});
+
+describe('Missouri statute pass, court rules', () => {
+  // Mo. Const. art. V, sec. 25(c)(1): a judge under the nonpartisan court plan stands at the
+  // general election before the term ends, on a separate judicial ballot without party
+  // designation. Each judge's term ends on the December 31 after the first general election
+  // following a year in office, so no section read names the year a seat is voted on: only a
+  // result-derived cycle (D-942) anchors one, else none (D-923).
+  type Fields = Parameters<typeof fixtureOffice>[1];
+  const supreme: Fields = SUPREME_COURT_JUDGE;
+  const planCircuit: Fields = {
+    ...SUPREME_COURT_JUDGE,
+    templateKey: 'circuit-6-judge-retention',
+    officeTypeId: 'trial-judge',
+  };
+  const planAssociate: Fields = {
+    ...SUPREME_COURT_JUDGE,
+    templateKey: 'associate-circuit-judge-retention-3',
+    officeTypeId: 'trial-judge',
+    jurisdictionKind: 'county',
+  };
+  const retained: readonly (readonly [Fields, string, number, number])[] = [
+    [supreme, 'supreme', 2026, 12],
+    [planCircuit, 'plan circuit', 2028, 6],
+    [planAssociate, 'plan associate', 2026, 4],
+  ];
+
+  it('retention contests are retention', () => {
+    for (const [fields, label, first, every] of retained) {
+      const o = office({ ...fields, derivedCycle: fixtureDerivedCycle(first, every) }, label);
+      expect(
+        rules
+          .contests({ office: o, year: first })
+          .map((c) => [c.date, c.kind, c.party, c.electsOutright, c.dateCitation.citation]),
+        label,
+      ).toEqual([[novemberElectionDay(first), 'retention', null, false, 'RSMo 115.121']]);
+      // The judge's declaration to succeed himself is no track the part writes: no calendar read
+      // states its day.
+      expect(
+        rules.filingTracks({
+          office: o,
+          contest: { date: novemberElectionDay(first), kind: 'retention', party: null },
+        }),
+        label,
+      ).toEqual([]);
+      // Every contest of every year is a retention question with no party, on the general.
+      for (let year = 2022; year <= 2070; year += 1) {
+        for (const contest of rules.contests({ office: o, year })) {
+          expect([contest.date, contest.kind, contest.party], `${label} ${String(year)}`).toEqual([
+            novemberElectionDay(year),
+            'retention',
+            null,
+          ]);
+        }
+      }
+    }
+    // The plan county's question is certified by the county's verification board, the appellate
+    // court's by the board of state canvassers.
+    const at = (fields: Fields) =>
+      rules.certificationDate({
+        office: office(fields, 'cert'),
+        contest: { date: '2026-11-03', kind: 'retention', party: null },
+      })?.value;
+    expect([at(supreme), at(planAssociate)]).toEqual(['2026-12-08', '2026-11-17']);
+  });
+
+  it('no retention without an anchored year', () => {
+    for (const [fields, label, first, every] of retained) {
+      // No derived cycle: no year at all.
+      expect(contestYears(office(fields, `${label} bare`)), label).toEqual([]);
+      // A derived cycle: only its own years.
+      const o = office({ ...fields, derivedCycle: fixtureDerivedCycle(first, every) }, label);
+      const years = contestYears(o);
+      expect(years.length, label).toBeGreaterThan(0);
+      for (const year of years) {
+        expect(Math.abs((year - first) % every), `${label} ${String(year)}`).toBe(0);
+      }
+      expect(rules.contests({ office: o, year: first + 2 }), label).toEqual([]);
+      // A derived cycle in odd years elects none: Missouri's general election is in even years.
+      expect(
+        contestYears(
+          office(
+            { ...fields, derivedCycle: fixtureDerivedCycle(first + 1, every) },
+            `${label} odd`,
+          ),
+        ),
+        label,
+      ).toEqual([]);
+    }
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // RSMo 478.010.2: the First Circuit's judge in 1980 and every six years, so 2028 and not 2026.
+    const circuit = office(CIRCUIT_1_JUDGE, 'circuit 1');
+    expect(
+      rules.contests({ office: circuit, year: 2028 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([
+      ['2028-08-08', 'primary', 'democratic'],
+      ['2028-08-08', 'primary', 'libertarian'],
+      ['2028-08-08', 'primary', 'republican'],
+      ['2028-11-07', 'general', null],
+    ]);
+    expect(rules.contests({ office: circuit, year: 2026 })).toEqual([]);
+    // A cited cycle wins over a derived one.
+    expect(
+      contestYears(
+        office({ ...CIRCUIT_1_JUDGE, derivedCycle: fixtureDerivedCycle(2026, 6) }, 'c1'),
+      ),
+    ).toEqual(contestYears(circuit));
+    // A two-judge county's associate seats: no cited year, so none without a derived cycle.
+    expect(
+      contestYears(
+        office({ ...ASSOCIATE_JUDGE, templateKey: 'associate-circuit-judge-2' }, 'two judges'),
+      ),
+    ).toEqual([]);
   });
 });

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-04 20:08:53.103095+00",
+      "2026-10-27 00:11:55.833574+00",
+      "{}",
+      "ocd-vote/897c11a6-4603-436c-b4b4-b16cfe98d703",
+      "",
+      "H. 4307 On passing to be engrossed",
+      "{passage}",
+      "2025-07-23T17:58:00+00:00",
+      "pass",
+      "ocd-bill/f3a968d4-6039-40c1-ba3d-896d6ac7bd22",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "19474384-a28d-4694-b813-bdd4036dbe56",
+        "yes",
+        "156",
+        "ocd-vote/897c11a6-4603-436c-b4b4-b16cfe98d703"
+      ],
+      [
+        "f4781c2d-50be-42be-9dde-a36f7596dcfe",
+        "no",
+        "0",
+        "ocd-vote/897c11a6-4603-436c-b4b4-b16cfe98d703"
+      ],
+      [
+        "3f1c7580-162e-48e9-ba89-e03fda6dc9c8",
+        "not voting",
+        "4",
+        "ocd-vote/897c11a6-4603-436c-b4b4-b16cfe98d703"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-07-24 04:41:20.882643+00",
+      "2026-03-17 21:46:43.98799+00",
+      "{}",
+      "ocd-bill/f3a968d4-6039-40c1-ba3d-896d6ac7bd22",
+      "H 4307",
+      "An Act financing long-term improvements to municipal roads and bridges",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-07-23",
+      "2025-08-08",
+      "Signed by the Governor, Chapter 17 of the Acts of 2025",
+      "2025-07-31",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fef2258e-56d3-4fb8-9ccb-78a1f2844704",
+        "Bill Text",
+        "",
+        "ocd-bill/f3a968d4-6039-40c1-ba3d-896d6ac7bd22",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

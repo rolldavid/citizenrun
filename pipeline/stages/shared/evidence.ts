@@ -105,6 +105,7 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's07-money-conduits':
     case 's07-money-raw':
     case 's07-funding':
+    case 's07-money-state':
     case 's07-registration':
     case 's07-lobbying-state':
     case 's08-filings':
@@ -116,9 +117,12 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's12-forms':
     case 's13-records-congress':
     case 's13-records-openstates':
+    case 's13-records-local':
     case 's13-records':
     case 's13-own-words':
     case 's13-records-documents':
+    case 's13-records-executive':
+    case 's13-records-committees':
       throw new EvidenceOriginError(origin);
     default:
       return assertNever(origin);

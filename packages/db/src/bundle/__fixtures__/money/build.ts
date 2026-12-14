@@ -47,6 +47,7 @@ export type MoneyFixtureOptions = {
   kind?: string;
   checks?: KindManifest['checks'];
   createdAt?: string;
+  scopes?: string[];
 };
 
 /** The money kind's first revision, the fixture's default: no topic file (D-958). */
@@ -642,7 +643,7 @@ export function buildMoneyFixture(rows: MoneyFixtureRows, opts: MoneyFixtureOpti
     schema_revision: opts.schemaRevision ?? MONEY_FIRST_REVISION,
     created_at: opts.createdAt ?? FIXTURE_MONEY_CREATED_AT,
     git_sha: GIT_SHA,
-    scopes: ['federal'],
+    scopes: opts.scopes ?? ['federal'],
     bodies: [],
     rule_version: null,
     rubric_version: null,
@@ -974,3 +975,373 @@ export const MONEY_GATE_CASES: readonly MoneyGateCase[] = [
     }),
   },
 ];
+
+// The state variants --------------------------------------------------------------------------
+
+/** The fixture state, its one campaign account and its reviewed donor. */
+export const FIXTURE_STATE = 'ZZ';
+export const FIXTURE_STATE_FILER = 'FIXTURE-0001';
+export const FIXTURE_STATE_CYCLE = 2025;
+export const FIXTURE_STATE_HOST = 'fixture.example';
+/** The date the fixture state's donor table and links were reviewed. */
+export const FIXTURE_STATE_REVIEWED_ON = '2026-05-01';
+const STATE_DONOR_SLUG = 'fixture-donor-association';
+const STATE_SPELLING = 'FIXTURE DONOR ASSN';
+
+/** The state donor entity key of a scope. */
+export const stateDonorKey = (scope: string): string => `state:${scope}:${STATE_DONOR_SLUG}`;
+
+/** A state money scope: one window year, its receipts linked on `fixture.example`. */
+export function stateScope(scope: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    source_key: moneyScopeKey(scope),
+    scope,
+    topic_lines_live: false,
+    topics_matched_on: null,
+    cycles: [FIXTURE_STATE_CYCLE],
+    current_cycle: FIXTURE_STATE_CYCLE,
+    through: '2025-12-31',
+    periods: [{ cycle: FIXTURE_STATE_CYCLE, summary_through: null, spending_through: null }],
+    window_rule: 'latest_campaign',
+    rule_m: null,
+    official_hosts: [FIXTURE_STATE_HOST],
+    totals_as_filed: false,
+    state_site_url: `https://${FIXTURE_STATE_HOST}/search`,
+    checked_at: FIXTURE_CHECKED_AT,
+    ...overrides,
+  };
+}
+
+/** A reviewed state donor of a scope, with no FEC fact. */
+export function stateDonorEntity(scope: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    ...committeeEntity(FIXTURE_GIVER, STATE_SPELLING),
+    source_key: stateDonorKey(scope),
+    entity_type: 'state_donor',
+    scope,
+    fec_committee_id: null,
+    display_name: 'FIXTURE DONOR ASSOCIATION',
+    display_name_on: FIXTURE_STATE_REVIEWED_ON,
+    fec_committee_type: null,
+    fec_designation: null,
+    is_lobbyist_registrant: null,
+    is_conduit: null,
+    is_platform: null,
+    is_major: null,
+    reviewed_on: FIXTURE_STATE_REVIEWED_ON,
+    ...overrides,
+  };
+}
+
+/** The state campaign link of a person: reviewed by the state rule unless `overrides` says otherwise. */
+export function stateLink(
+  personKey: string,
+  scope: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: financeLinkKey({
+      personKey,
+      filerId: `${scope}:${FIXTURE_STATE_FILER}`,
+      cycle: FIXTURE_STATE_CYCLE,
+    }),
+    person_key: personKey,
+    scope,
+    cycle: FIXTURE_STATE_CYCLE,
+    filer_kind: 'state_filer',
+    fec_candidate_id: null,
+    fec_committee_id: null,
+    state_filer_id: FIXTURE_STATE_FILER,
+    committee_name: 'FIXTURE STATE CAMPAIGN',
+    fec_committee_type: null,
+    fec_designation: null,
+    link_kind: 'campaign',
+    campaign_group: null,
+    method: 'state_rule',
+    reviewed_on: FIXTURE_STATE_REVIEWED_ON,
+    checked_at: FIXTURE_CHECKED_AT,
+    ...overrides,
+  };
+}
+
+/** A state row of the scope's donor to the fixture campaign account: `state_direct`, or `state_ie` with a position. */
+export function stateReceipt(
+  scope: string,
+  channel: 'state_direct' | 'state_ie',
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  const ie = channel === 'state_ie';
+  const amount = ie ? 80_000 : 150_000;
+  return {
+    source_key: moneyRowKey({
+      form: 'state',
+      state: scope,
+      cycle: FIXTURE_STATE_CYCLE,
+      stateFilerId: FIXTURE_STATE_FILER,
+      entityKey: stateDonorKey(scope),
+      channel,
+      position: ie ? 'support' : null,
+    }),
+    scope,
+    cycle: FIXTURE_STATE_CYCLE,
+    channel,
+    election: null,
+    election_year: ie ? FIXTURE_STATE_CYCLE : null,
+    position: ie ? 'support' : null,
+    entity_key: stateDonorKey(scope),
+    committee_id: null,
+    recipient_committee_id: null,
+    candidate_id: null,
+    state_filer_id: FIXTURE_STATE_FILER,
+    recipient_kind: ie ? null : 'campaign',
+    via_committee_id: null,
+    via_committee_name: null,
+    jfc_own_cents: null,
+    amount_net_cents: amount,
+    gross_cents: amount,
+    voids_cents: 0,
+    refunds_cents: 0,
+    refund_source: null,
+    voids_unloaded_cents: null,
+    count: ie ? null : 2,
+    count_kind: ie ? 'none' : 'contributions',
+    small_group: false,
+    built_from: 'state_file',
+    earmark_text: false,
+    notice_cents: null,
+    notices_from: null,
+    max_single_cents: ie ? amount : null,
+    matched_by_name: false,
+    through: '2025-06-30',
+    source_files: null,
+    source_url: `https://${FIXTURE_STATE_HOST}/report/${ie ? '2' : '1'}`,
+    filer_status: 'complete',
+    checked_at: FIXTURE_CHECKED_AT,
+    ...overrides,
+  };
+}
+
+/** A person's state person cycle, covered through the fixture campaign account. */
+export function statePersonCycle(
+  personKey: string,
+  scope: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  // Built on a federal cycle, whose key needs an even year, then given the state's window year.
+  return personCycle(personKey, 2026, {
+    source_key: personCycleKey({ personKey, scope, cycle: FIXTURE_STATE_CYCLE }),
+    scope,
+    cycle: FIXTURE_STATE_CYCLE,
+    window_first_cycle: FIXTURE_STATE_CYCLE,
+    window_from: '2024-01-01',
+    window_to: '2025-12-31',
+    linked_committees: [{ filer_id: FIXTURE_STATE_FILER, link_kind: 'campaign' }],
+    candidate_ids: [],
+    candidate_ids_checked: false,
+    elections_in_cycle: null,
+    total_receipts_cents: 1_000_000,
+    committee_money_cents: 150_000,
+    individual_itemised_cents: 700_000,
+    through: '2025-06-30',
+    ...overrides,
+  });
+}
+
+export type StateVariantOptions = {
+  /** The scope: `ZZ`, or `LA` for the name-match variant. */
+  scope?: string;
+  /** The state person; person B when not given. */
+  personKey?: string;
+};
+
+/**
+ * The base rows plus one state scope and its rows: the scope, its reviewed donor and one filed
+ * spelling, the person's link and person cycle, and a `state_direct` row of 150,000 cents and a
+ * `state_ie` row in support. No money_filers or money_filings row names the state donor. The
+ * `LA` variant copies totals as filed, links by name match with no review date, and has one
+ * `state_direct` row matched by name.
+ */
+export function stateMoneyRows(w: MoneyFixtureWorld, opts: StateVariantOptions = {}): Rows {
+  const scope = opts.scope ?? FIXTURE_STATE;
+  const person = opts.personKey ?? w.personB;
+  const byName = scope === 'LA';
+  return withChange(w, (rows) => {
+    rows.money_scopes.push(stateScope(scope, { totals_as_filed: byName }));
+    rows.donor_entities.push(stateDonorEntity(scope));
+    rows.donor_entity_names.push({
+      source_key: entitySpellingKey(stateDonorKey(scope), STATE_SPELLING),
+      entity_key: stateDonorKey(scope),
+      spelling: STATE_SPELLING,
+      source: 'state_filed',
+    });
+    rows.finance_filer_links.push(
+      stateLink(person, scope, byName ? { method: 'name_match', reviewed_on: null } : {}),
+    );
+    rows.money_receipts.push(stateReceipt(scope, 'state_direct', { matched_by_name: byName }));
+    if (!byName) {
+      rows.money_receipts.push(stateReceipt(scope, 'state_ie'));
+    }
+    rows.money_person_cycles.push(statePersonCycle(person, scope));
+  });
+}
+
+/** The manifest options of a state variant: the federal scope and the state's. */
+export const stateOptions = (scope: string = FIXTURE_STATE): MoneyFixtureOptions => ({
+  scopes: ['federal', scope],
+});
+
+/** Replaces a state variant's row of `channel`. */
+export function replaceStateReceipt(
+  rows: Rows,
+  scope: string,
+  channel: 'state_direct' | 'state_ie',
+  next: (row: Record<string, unknown>) => Record<string, unknown>,
+): void {
+  replaceRow(rows, 'money_receipts', String(stateReceipt(scope, channel).source_key), next);
+}
+
+export type StateBreakingVariant = {
+  readonly gate: 'money_gate_01' | 'money_gate_02';
+  readonly build: (w: MoneyFixtureWorld) => Rows;
+  readonly scope: string;
+};
+
+/** One failing state variant per rule of money_gate_01 and money_gate_02 on a state row. */
+export const STATE_BREAKING_VARIANTS = {
+  sourceFilesSet: {
+    gate: 'money_gate_01',
+    scope: FIXTURE_STATE,
+    build: (w) => {
+      const rows = stateMoneyRows(w);
+      replaceStateReceipt(rows, FIXTURE_STATE, 'state_direct', (row) => ({
+        ...row,
+        source_files: [90000001],
+      }));
+      return rows;
+    },
+  },
+  noLinkOfCycle: {
+    gate: 'money_gate_01',
+    scope: FIXTURE_STATE,
+    build: (w) => {
+      // The state account's one link is of the year before the rows' window year.
+      const rows = stateMoneyRows(w);
+      replaceRow(rows, 'finance_filer_links', String(stateLink(w.personB, FIXTURE_STATE).source_key), (row) => ({
+        ...row,
+        cycle: FIXTURE_STATE_CYCLE - 1,
+        source_key: financeLinkKey({
+          personKey: w.personB,
+          filerId: `${FIXTURE_STATE}:${FIXTURE_STATE_FILER}`,
+          cycle: FIXTURE_STATE_CYCLE - 1,
+        }),
+      }));
+      return rows;
+    },
+  },
+  offHost: {
+    gate: 'money_gate_01',
+    scope: FIXTURE_STATE,
+    build: (w) => {
+      const rows = stateMoneyRows(w);
+      replaceStateReceipt(rows, FIXTURE_STATE, 'state_direct', (row) => ({
+        ...row,
+        source_url: 'https://elsewhere.example/report/1',
+      }));
+      return rows;
+    },
+  },
+  nameMatchNotFlagged: {
+    gate: 'money_gate_01',
+    scope: 'LA',
+    build: (w) => {
+      const rows = stateMoneyRows(w, { scope: 'LA' });
+      replaceStateReceipt(rows, 'LA', 'state_direct', (row) => ({ ...row, matched_by_name: false }));
+      return rows;
+    },
+  },
+  stateRuleFlagged: {
+    gate: 'money_gate_01',
+    scope: 'LA',
+    build: (w) => {
+      const rows = stateMoneyRows(w, { scope: 'LA' });
+      replaceRow(rows, 'finance_filer_links', String(stateLink(w.personB, 'LA').source_key), (row) => ({
+        ...row,
+        method: 'state_rule',
+        reviewed_on: FIXTURE_STATE_REVIEWED_ON,
+      }));
+      return rows;
+    },
+  },
+  partialStatus: {
+    gate: 'money_gate_02',
+    scope: FIXTURE_STATE,
+    build: (w) => {
+      const rows = stateMoneyRows(w);
+      replaceStateReceipt(rows, FIXTURE_STATE, 'state_direct', (row) => ({
+        ...row,
+        filer_status: 'partial',
+      }));
+      return rows;
+    },
+  },
+} as const satisfies Readonly<Record<string, StateBreakingVariant>>;
+
+// The platform-totals variants -----------------------------------------------------------------
+
+/** The fixture payment platform: a committee with no receipt. */
+export const FIXTURE_PLATFORM = 'C99999903';
+
+/** A platform total of person A's 2026 person cycle. */
+export function platformTotal(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    entity_key: fec(FIXTURE_PLATFORM),
+    amount_cents: 250_000,
+    contribution_count: 6,
+    ...overrides,
+  };
+}
+
+/** Person A's 2026 person cycle with one platform total. */
+export function platformPersonCycle(
+  w: MoneyFixtureWorld,
+  entry: Record<string, unknown> = platformTotal(),
+): Record<string, unknown> {
+  return personCycle(w.personA, 2026, {
+    office_key: w.officeKey,
+    election_key: w.electionKey,
+    platform_totals: [entry],
+  });
+}
+
+/** The base rows plus a staged platform with one spelling and no receipt, and person A's 2026 platform total of six contributions. */
+export function platformMoneyRows(
+  w: MoneyFixtureWorld,
+  entry: Record<string, unknown> = platformTotal(),
+): Rows {
+  return withChange(w, (rows) => {
+    rows.donor_entities.push(
+      committeeEntity(FIXTURE_PLATFORM, 'FIXTURE PLATFORM', {
+        is_platform: true,
+        platform_basis: 'recipient_count',
+      }),
+    );
+    rows.donor_entity_names.push({
+      source_key: entitySpellingKey(fec(FIXTURE_PLATFORM), 'FIXTURE PLATFORM'),
+      entity_key: fec(FIXTURE_PLATFORM),
+      spelling: 'FIXTURE PLATFORM',
+      source: 'fec_master',
+    });
+    replaceRow(
+      rows,
+      'money_person_cycles',
+      personCycleKey({ personKey: w.personA, scope: 'federal', cycle: 2026 }),
+      () => platformPersonCycle(w, entry),
+    );
+  });
+}
+
+/** Breaking variant (a): the platform total rests on four contributions. */
+export const platformTotalOfFour = (): Record<string, unknown> => platformTotal({ contribution_count: 4 });
+/** Breaking variant (b): the platform total names the giver, which is staged with is_platform false. */
+export const platformTotalOfGiver = (): Record<string, unknown> =>
+  platformTotal({ entity_key: fec(FIXTURE_GIVER) });

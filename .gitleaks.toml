@@ -23,6 +23,8 @@ regexes = [
   '''^fixture-api-key-[0-9]+$''',
   # Made-up values of the fixture world, such as fixture-keyed-api-key-1 and fixture-council-district-1.
   '''^fixture-[0-9a-z-]+$''',
+  # The office key of the second fixture city in the people facts tests, other-city-council-1.
+  '''^other-city-council-[0-9]+$''',
   # The made-up object key of the upload ticket in the post upload tests.
   '''^incoming/fixture$''',
   # The webhook signing secret of Svix's published verification example, which the signature
@@ -44,7 +46,7 @@ condition = "AND"
 # An office or template key is lowercase words and numbers joined by hyphens, such as
 # austin-council-district-2; no segment mixes letters and digits.
 regexes = [
-  '''^(key|templateKey|office_key): '?(?:[a-z]+|[0-9]+)(?:-(?:[a-z]+|[0-9]+))+'?$''',
+  '''^(key|templateKey|template_key|office_key|source_key): '?(?:[a-z]+|[0-9]+)(?:-(?:[a-z]+|[0-9]+))+'?$''',
   # A pilot test comparing an office's key, such as o.key === 'district-attorney-2'.
   '''^(?:[a-z]+\.)?key === '(?:[a-z]+|[0-9]+)(?:-(?:[a-z]+|[0-9]+))+'$''',
 ]
@@ -55,4 +57,8 @@ paths = [
   '''^packages/rules/src/states/[a-z]{2}(/[a-z-]+)?\.test\.ts$''',
   '''^pipeline/stages/s[0-9]{2}-[a-z-]+\.test\.ts$''',
   '''^pipeline/stages/pilots/[a-z]{2}(\.[a-z-]+)?\.test\.ts$''',
+  # The expansion tests name a seat's template key, such as circuit-23-judge-retention.
+  '''^pipeline/stages/expand/[a-z-]+\.test\.ts$''',
+  # The records tests name an office by its source key, such as collier-county-sheriff-2.
+  '''^pipeline/records/[a-z0-9-]+\.test\.ts$''',
 ]

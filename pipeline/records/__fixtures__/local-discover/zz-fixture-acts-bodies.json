@@ -1,0 +1,26 @@
+[
+  {
+    "BodyId": 1,
+    "BodyName": "Fixture City Council",
+    "BodyTypeId": 1,
+    "BodyTypeName": "City Council",
+    "BodyActiveFlag": 1,
+    "BodyDescription": null,
+    "BodyContactNameId": null,
+    "BodyContactFullName": null,
+    "BodyContactPhone": null,
+    "BodyContactEmail": null
+  },
+  {
+    "BodyId": 2,
+    "BodyName": "Fixture Planning Committee",
+    "BodyTypeId": 2,
+    "BodyTypeName": "Committee",
+    "BodyActiveFlag": 1,
+    "BodyDescription": null,
+    "BodyContactNameId": null,
+    "BodyContactFullName": null,
+    "BodyContactPhone": null,
+    "BodyContactEmail": null
+  }
+]

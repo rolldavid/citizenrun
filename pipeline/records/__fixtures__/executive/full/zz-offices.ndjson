@@ -1,0 +1,7 @@
+{"source_key": "president-of-the-united-states", "office_type_id": "us-president", "jurisdiction_key": "nation:US"}
+{"source_key": "vice-president-of-the-united-states", "office_type_id": "us-vice-president", "jurisdiction_key": "nation:US"}
+{"source_key": "governor-of-north-carolina", "office_type_id": "governor", "jurisdiction_key": "state:NC"}
+{"source_key": "collier-county-sheriff", "office_type_id": "sheriff", "jurisdiction_key": "census:990001"}
+{"source_key": "lafourche-parish-sheriff", "office_type_id": "sheriff", "jurisdiction_key": "census:990002"}
+{"source_key": "durham-mayor", "office_type_id": "mayor", "jurisdiction_key": "census:990003"}
+{"source_key": "durham-county-sheriff", "office_type_id": "sheriff", "jurisdiction_key": "census:990004"}

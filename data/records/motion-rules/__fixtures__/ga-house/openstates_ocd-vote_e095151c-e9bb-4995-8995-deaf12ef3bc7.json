@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-05 06:54:06.316225+00",
+      "2026-11-19 09:53:17.921855+00",
+      "{}",
+      "ocd-vote/e095151c-e9bb-4995-8995-deaf12ef3bc7",
+      "House Vote #428 - 2025-2026 Regular Session",
+      "TABLE",
+      "{}",
+      "2025-04-04",
+      "fail",
+      "ocd-bill/04598b76-b335-4ea4-a4e2-87ac6618ec22",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "SB 204 in 2025_26#2025-04-04#House Vote #428 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "94a647cb-e210-4044-acec-009ec13dc166",
+        "yes",
+        "75",
+        "ocd-vote/e095151c-e9bb-4995-8995-deaf12ef3bc7"
+      ],
+      [
+        "26b0a708-e819-4d17-8bfd-960d3b892ead",
+        "no",
+        "95",
+        "ocd-vote/e095151c-e9bb-4995-8995-deaf12ef3bc7"
+      ],
+      [
+        "29d39efe-1549-4b10-8af3-7d6a748ad4ec",
+        "other",
+        "10",
+        "ocd-vote/e095151c-e9bb-4995-8995-deaf12ef3bc7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-20 06:42:36.253538+00",
+      "2026-11-19 09:15:56.336852+00",
+      "{\"guid\": 70476}",
+      "ocd-bill/04598b76-b335-4ea4-a4e2-87ac6618ec22",
+      "SB 204",
+      "Criminal Procedure; offenses that are not serious violent felonies, sexual felonies, or other certain offenses to be charged by accusation of the district attorney; allow",
+      "{bill}",
+      "{\"CRIMES AND OFFENSES (CRIMINAL CODE)\",\"CRIMINAL PROCEDURE\"}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-02-19",
+      "2026-05-12",
+      "Veto V10",
+      "2025-04-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0911c289-1a18-49d0-9fa9-843fe7bf332c",
+        "SB 204/AP*",
+        "",
+        "ocd-bill/04598b76-b335-4ea4-a4e2-87ac6618ec22",
+        "{\"_version_id\": 12, \"_internal_document_id\": 239795}",
+        ""
+      ],
+      [
+        "6d9ccc9f-0ab8-4a12-b267-174ebac62414",
+        "LC 49 2425S/hrcs",
+        "",
+        "ocd-bill/04598b76-b335-4ea4-a4e2-87ac6618ec22",
+        "{\"_version_id\": 11, \"_internal_document_id\": 239165}",
+        ""
+      ],
+      [
+        "ebf60324-a9bd-48ff-825b-929e143a3dd1",
+        "Sen Floor Amend 1 AM 39 0496",
+        "",
+        "ocd-bill/04598b76-b335-4ea4-a4e2-87ac6618ec22",
+        "{\"_version_id\": 9, \"_internal_document_id\": 239656}",
+        ""
+      ],
+      [
+        "6e0e8865-22ca-4622-80df-73ca44f9777f",
+        "LC 48 1608S/hss",
+        "",
+        "ocd-bill/04598b76-b335-4ea4-a4e2-87ac6618ec22",
+        "{\"_version_id\": 5, \"_internal_document_id\": 237462}",
+        ""
+      ],
+      [
+        "02fe9bc4-c7d1-4f73-906e-4985ba106526",
+        "As Passed Senate",
+        "",
+        "ocd-bill/04598b76-b335-4ea4-a4e2-87ac6618ec22",
+        "{\"_version_id\": 3, \"_internal_document_id\": 235647}",
+        ""
+      ],
+      [
+        "49f92bac-a81a-47bb-995f-858e2c0f1611",
+        "As Introduced LC 49 2247",
+        "",
+        "ocd-bill/04598b76-b335-4ea4-a4e2-87ac6618ec22",
+        "{\"_version_id\": 2, \"_internal_document_id\": 232872}",
+        ""
+      ]
+    ]
+  }
+}

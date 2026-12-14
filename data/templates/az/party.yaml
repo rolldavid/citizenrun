@@ -86,6 +86,13 @@ party_committee:
           source_url: 'https://www.azleg.gov/ars/16/00822.htm'
           quote: 'Any member of a recognized political party who is a registered voter in the precinct is eligible to seek the office of precinct committeeman of that party in that precinct.'
           citation: 'A.R.S. § 16-822(A)'
+        # D-942: the precinct committeeman is one of the party's members residing in the precinct
+        # (16-821(A)); 16-822(D) makes the office vacant when the holder moves from the precinct.
+        - kind: 'residency'
+          value: 'a resident of the precinct'
+          source_url: 'https://www.azleg.gov/ars/16/00821.htm'
+          quote: 'the members of a political party entitled to representation pursuant to section 16-804 residing in each precinct shall choose one of their number as a county precinct committeeman'
+          citation: 'A.R.S. § 16-821(A)'
       job_restrictions: []
       district: null
       wikidata_position: null

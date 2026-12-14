@@ -163,6 +163,53 @@ describe('derivedCycles', () => {
     expect(derivedCycles({ refs: [inventory], results: [result('2024-11-05')] }).size).toBe(0);
   });
 
+  it('a certified retention question that retained its judge anchors the next one', () => {
+    const judge = ref({ schedule: 'zz_retention', term_years: 6, office_type_id: 'trial-judge' });
+    const question = (date: string, retained: boolean) =>
+      result(date, {
+        kind: 'retention',
+        winner_votes: null,
+        margin_votes: null,
+        contested: null,
+        yes_votes: retained ? 700 : 400,
+        no_votes: retained ? 300 : 600,
+        retained,
+        candidates: null,
+      });
+    const cycles = derivedCycles({
+      refs: [judge],
+      results: [result('2016-11-08'), question('2022-11-08', true)],
+    });
+    expect(cycles.get(SLUG)).toEqual({
+      first: 2022,
+      every: 6,
+      citation: {
+        citation: 'Certified results, 2022-11-08 retention',
+        sourceUrl: URL,
+        quote: 'retained: yes 700; no 300',
+        validFrom: '2022-11-08',
+        validTo: null,
+      },
+      result_key: `${SLUG}|2022-11-08|retention|`,
+      checked_at: '2026-11-01T00:00:00.000Z',
+    });
+    // A newer question that did not retain its judge anchors nothing, nor does what came before.
+    expect(
+      derivedCycles({
+        refs: [judge],
+        results: [question('2022-11-08', true), question('2028-11-07', false)],
+      }).size,
+    ).toBe(0);
+    // An office with no schedule takes its November cycle from generals only.
+    const inventory = ref({ schedule: null, track_set: null, term_years: null });
+    expect(
+      derivedCycles({
+        refs: [inventory],
+        results: [question('2020-11-03', true), question('2022-11-08', true)],
+      }).size,
+    ).toBe(0);
+  });
+
   it('a general off its November election day gives no November cycle', () => {
     expect(novemberCycle([result('2021-04-06'), result('2025-04-01')])).toBeNull();
     expect(novemberCycle([result('2021-11-02'), result('2025-11-04')])).toEqual({

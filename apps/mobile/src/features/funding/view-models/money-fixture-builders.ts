@@ -430,6 +430,7 @@ export function sectionData(
     onSelectCycle: noop,
     all: {},
     onShowAll: noop,
+    committees: null,
     focus: null,
     report: reportFlowStates.reportIdleSignedIn,
     share: { onShare: noop },

@@ -1,0 +1,311 @@
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { loadRecordsFiles, loadRubricFilesSync } from '../lib/data-files-records.ts';
+import type { LoadedRecordsFiles, RubricFile } from '../lib/data-files-records.ts';
+import { repoRoot } from '../lib/paths.ts';
+import { censusState, mergeAliases } from './intake-census.ts';
+import type { IntakeStateResult } from './intake-census.ts';
+import { IntakeReportSchema } from './intake-schemas.ts';
+import type { IntakeChamber } from './intake-schemas.ts';
+import { readRestoreTables } from './intake-source.ts';
+import type { IntakeTables } from './intake-source.ts';
+import { createRecordsMethod } from './ingest.ts';
+
+const FIXTURES = join(import.meta.dirname, '__fixtures__', 'intake', 'zz-restore');
+const AT = '2026-12-03T12:00:00.000Z';
+const P = (n: number) =>
+  `openstates:ocd-person/00000000-0000-4000-a000-0000000000${String(n).padStart(2, '0')}`;
+
+const RULES = [
+  'body: zz-house',
+  "version: '2026.1'",
+  'rules:',
+  '  - id: zz-committee',
+  "    match: { question_pattern: '^Do pass' }",
+  '    kind: committee',
+  '  - id: zz-passage',
+  "    match: { question_pattern: '^Third reading' }",
+  '    kind: passage',
+  '  - id: zz-procedure',
+  "    match: { question_pattern: '^Second reading' }",
+  '    kind: procedure',
+  'default: unknown',
+  '',
+].join('\n');
+
+let work: string;
+let tables: IntakeTables;
+let rubric: ReadonlyMap<string, RubricFile>;
+let noRules: LoadedRecordsFiles;
+let withRules: LoadedRecordsFiles;
+
+/** The fixture set in the restore layout: each `zz-<table>.copy` as `<table>.copy`. */
+function restoreCopy(into: string): string {
+  mkdirSync(into, { recursive: true });
+  for (const file of readdirSync(FIXTURES)) {
+    copyFileSync(join(FIXTURES, file), join(into, file.replace(/^zz-/, '')));
+  }
+  return into;
+}
+
+async function census(
+  files: LoadedRecordsFiles,
+  proposed: { source_name: string; person: string; evidence: string }[] | null = null,
+): Promise<IntakeStateResult> {
+  return censusState({
+    state: 'ZZ',
+    tables,
+    bodies: [],
+    files,
+    method: createRecordsMethod(files, rubric),
+    aliasesCommitted: null,
+    aliasesProposed: proposed,
+    checkedAt: AT,
+  });
+}
+
+const house = (result: IntakeStateResult): IntakeChamber => {
+  const found = result.report.chambers.find((c) => c.body === 'zz-house');
+  if (found === undefined) throw new Error('no zz-house');
+  return found;
+};
+
+beforeAll(async () => {
+  work = mkdtempSync(join(tmpdir(), 'intake-census-'));
+  const read = await readRestoreTables(restoreCopy(join(work, 'restore')), '2026-11', ['ZZ'], {
+    extractTo: null,
+    withText: false,
+    fetchedAt: null,
+  });
+  const zz = read.tables.get('ZZ');
+  if (zz === undefined) throw new Error('no ZZ tables');
+  tables = zz;
+  rubric = loadRubricFilesSync(join(repoRoot(), 'data'));
+  noRules = loadRecordsFiles(join(work, 'none'));
+  mkdirSync(join(work, 'rules', 'data', 'records', 'motion-rules'), { recursive: true });
+  writeFileSync(join(work, 'rules', 'data', 'records', 'motion-rules', 'zz-house.yaml'), RULES);
+  withRules = loadRecordsFiles(join(work, 'rules'));
+});
+
+afterAll(() => {
+  rmSync(work, { recursive: true, force: true });
+});
+
+describe('censusState', () => {
+  it('finds the chambers of the jurisdiction and counts the vote events of each', async () => {
+    const result = await census(noRules);
+    expect(result.report.state).toBe('ZZ');
+    expect(result.report.chambers.map((c) => [c.body, c.registered, c.rule_file])).toEqual([
+      ['zz-house', false, false],
+      ['zz-senate', false, false],
+    ]);
+    const c = house(result);
+    expect(c.window_from).toBe('2023-01-01');
+    expect(c.newest_vote_date).toBe('2023-09-06');
+    expect(c.vote_events).toEqual({
+      total: 23,
+      before_window: 1,
+      in_window: 22,
+      with_member_votes: 20,
+      tally_only: 1,
+      no_counts: 1,
+    });
+    // The committee's vote event is on another organization of the state.
+    expect(result.report.other_org_vote_events).toBe(1);
+  });
+
+  it('without a rule file every roll call is unknown', async () => {
+    const c = house(await census(noRules));
+    expect(c.contest).toEqual({ contested: 5, lopsided: 1, unanimous: 15 });
+    expect(c.kinds.unknown).toBe(22);
+    expect(c.contested_unknown).toBe(5);
+    expect(c.unknown_share).toBe(1);
+    expect(c.bills).toEqual({
+      with_contested_floor_vote: 3,
+      with_abstract: 1,
+      with_dated_version: 2,
+    });
+  });
+
+  it('with a rule file the kinds, the contest and the bills follow the rules', async () => {
+    const result = await census(withRules);
+    const c = house(result);
+    expect(c.rule_file).toBe(true);
+    expect(c.rule_file_version).toBe('2026.1');
+    expect(c.kinds).toMatchObject({ committee: 1, passage: 4, procedure: 1, unknown: 16 });
+    // The committee's roll call is not a floor vote.
+    expect(c.contest).toEqual({ contested: 4, lopsided: 1, unanimous: 15 });
+    expect(c.contested_unknown).toBe(1);
+    expect(c.unknown_share).toBeCloseTo(16 / 21, 10);
+    expect(c.bills.with_contested_floor_vote).toBe(2);
+    const groups = result.motions.get('zz-house') ?? [];
+    expect(groups[0]).toMatchObject({
+      motionText: 'Motion to adjourn',
+      events: 15,
+      kind: 'unknown',
+    });
+    const third = groups.find((g) => g.motionText === 'Third reading');
+    expect(third).toMatchObject({
+      procedure: 'passage',
+      measureType: 'bill',
+      events: 4,
+      contested: 3,
+      kind: 'passage',
+      ruleId: 'zz-passage',
+      openStatesPassage: true,
+    });
+    expect(third?.voteIds).toEqual([
+      'ocd-vote/00000000-0000-4000-8000-000000000101',
+      'ocd-vote/00000000-0000-4000-8000-000000000105',
+      'ocd-vote/00000000-0000-4000-8000-000000000106',
+    ]);
+    const samples = result.samples.get('zz-house') ?? [];
+    expect(
+      samples.filter((s) => s.set === 'kind' && s.kind === 'passage').map((s) => s.contest),
+    ).toEqual(['contested', 'contested', 'contested', 'unanimous']);
+    // HB 1 has two passage roll calls.
+    expect(samples.filter((s) => s.set === 'repeat_passage').map((s) => [s.bill, s.date])).toEqual([
+      ['HB 1', '2023-01-10'],
+      ['HB 1', '2023-02-01'],
+    ]);
+  });
+
+  it('counts the member-vote rows, links and artefacts the stage would', async () => {
+    const c = house(await census(noRules));
+    expect(c.member_votes).toEqual({
+      rows: 81,
+      linked_ids: 72,
+      linked_aliases: 0,
+      artefact_rows: 3,
+      unlinked_rows: 6,
+      link_rate: 72 / 81,
+      link_rate_with_aliases: 72 / 81,
+      artefacts_by_word: { present: 1, absent: 2 },
+    });
+    // A former member has a row only through a reviewed earlier-office link, which the census has none of.
+    expect(c.members).toEqual({
+      count: 4,
+      serving: 4,
+      complete_serving: 2,
+      more_than_half: false,
+      with_aliases: null,
+    });
+  });
+
+  it('lists the unlinked names with their outcomes', async () => {
+    const result = await census(noRules);
+    const rows = result.unlinked.get('zz-house') ?? [];
+    expect(rows.map((r) => [r.sourceName, r.rows, r.outcome])).toEqual([
+      ['Fixture', 2, 'ambiguous'],
+      ['Four, F.', 2, 'proposed'],
+      ['Fixture, O.', 1, 'proposed'],
+      ['Nobody', 1, 'no_candidate'],
+    ]);
+    expect(rows[1]?.candidates).toEqual([
+      { person: P(4), basis: ['name_match'], sourceLinkedRows: 0 },
+    ]);
+    expect(rows[2]?.candidates).toEqual([
+      { person: P(1), basis: ['source_linked', 'name_match'], sourceLinkedRows: 19 },
+    ]);
+    expect(result.unlinked.get('zz-senate')).toEqual([]);
+  });
+
+  it('a proposed alias file gives the with_aliases figures beside the plain ones', async () => {
+    const result = await census(noRules, [
+      { source_name: 'Four, F.', person: P(4), evidence: 'The journal names the member.' },
+    ]);
+    const c = house(result);
+    expect(c.member_votes.linked_ids).toBe(72);
+    expect(c.member_votes.linked_aliases).toBe(2);
+    expect(c.member_votes.link_rate).toBe(72 / 81);
+    expect(c.member_votes.link_rate_with_aliases).toBe(74 / 81);
+    expect(c.members.complete_serving).toBe(2);
+    expect(c.members.with_aliases).toEqual({
+      count: 4,
+      serving: 4,
+      complete_serving: 3,
+      more_than_half: true,
+    });
+    const four = (result.members.get('zz-house') ?? []).find((m) => m.person === P(4));
+    expect(four).toMatchObject({
+      basis: 'chamber_membership',
+      serving: true,
+      counts: { rollCallsInService: 20, rollCallsLinked: 18, complete: false },
+      withAliases: { rollCallsInService: 20, rollCallsLinked: 20, complete: true },
+    });
+  });
+
+  it('reads the sessions, the gap and the 2023 dates', async () => {
+    const result = await census(noRules);
+    expect(
+      result.report.sessions.map((s) => [s.identifier, s.start_date, s.end_date, s.bills, s.gap]),
+    ).toEqual([
+      ['2022S', '2022-12-07', '2023-06-30', 3, false],
+      ['2023B', '2023-09-01', '2023-12-31', 1, false],
+      ['2025A', '2025-01-08', '2025-05-30', 2, true],
+    ]);
+    expect(result.report.sessions[0]?.vote_events).toEqual({ 'zz-house': 21, 'zz-senate': 2 });
+    expect(result.report.sessions[0]?.with_member_votes).toEqual({
+      'zz-house': 20,
+      'zz-senate': 2,
+    });
+    expect(result.report.first_2023_session_start).toBe('2023-09-01');
+    expect(result.report.session_begun_in_2022_with_2023_votes).toBe('2022S');
+  });
+
+  it('counts the hosts of the vote and bill sources, lower-cased', async () => {
+    const result = await census(noRules);
+    expect(result.hosts.map((h) => [h.source, h.host, h.count])).toEqual([
+      ['vote_source', 'www.zzleg.example', 22],
+      ['vote_source', 'journal.zzleg.example', 2],
+      ['bill_source', 'www.zzleg.example', 4],
+    ]);
+  });
+
+  it('gives a state report the report schema accepts', async () => {
+    const result = await census(noRules);
+    expect(() =>
+      IntakeReportSchema.parse({
+        source: {
+          transport: 'restore',
+          month: '2026-11',
+          url: 'https://data.openstates.org/postgres/monthly/2026-11-public.pgdump',
+          last_modified: null,
+          fetched_at: null,
+        },
+        ran_at: AT,
+        from: '2022-11-01',
+        aliases_file: false,
+        states: [result.report],
+      }),
+    ).not.toThrow();
+  });
+});
+
+describe('mergeAliases', () => {
+  it('keeps the committed aliases and adds the proposed ones', () => {
+    expect(
+      mergeAliases(
+        [{ source_name: 'Fixture, O.', person: P(1) }],
+        [
+          { source_name: 'Four, F.', person: P(4), evidence: 'The journal names the member.' },
+          { source_name: ' Fixture,  O.', person: P(1), evidence: 'The same person.' },
+        ],
+      ),
+    ).toEqual([
+      { source_name: ' Fixture,  O.', person: P(1) },
+      { source_name: 'Four, F.', person: P(4) },
+    ]);
+  });
+
+  it('refuses a name given two people', () => {
+    expect(() =>
+      mergeAliases(
+        [{ source_name: 'Fixture, O.', person: P(1) }],
+        [{ source_name: 'Fixture, O.', person: P(2), evidence: 'Another person.' }],
+      ),
+    ).toThrow('intake.alias_conflict');
+  });
+});

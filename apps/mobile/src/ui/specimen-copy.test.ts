@@ -20,11 +20,14 @@ const LONG_MONTH =
 const LONG_WEEKDAY = '(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)';
 // A card's alt text is read aloud and spells its date out, weekday first ("Friday, November 27").
 const DATED = new RegExp(
-  `${WEEKDAY}, ${MONTH} \\d{1,2}\\b|${LONG_WEEKDAY}, ${LONG_MONTH} \\d{1,2}\\b`,
+  `${WEEKDAY}, ${MONTH} \\d{1,2}\\b|${LONG_WEEKDAY}, (?:${LONG_MONTH}|May) \\d{1,2}\\b`,
 );
-/** A month and a day with no weekday before them, or with the month spelled out and no weekday spelled out before it. */
+/**
+ * A month and a day with no weekday before them, or with the month spelled out and no weekday
+ * spelled out before it. May is spelled the same either way, so either weekday may stand before it.
+ */
 const BARE_DATE = new RegExp(
-  `(?<!${WEEKDAY}, )\\b${MONTH} \\d{1,2}\\b|(?<!${LONG_WEEKDAY}, )\\b${LONG_MONTH} \\d{1,2}\\b`,
+  `(?<!${WEEKDAY}, )\\b(?!May\\b)${MONTH} \\d{1,2}\\b|(?<!${LONG_WEEKDAY}, )\\b${LONG_MONTH} \\d{1,2}\\b|(?<!${WEEKDAY}, )(?<!${LONG_WEEKDAY}, )\\bMay \\d{1,2}\\b`,
 );
 
 /** The words a fixtures file gives a specimen: its quoted strings and its JSX text, comments left out. */
@@ -65,6 +68,9 @@ describe('the specimens’ words', () => {
     );
     expect(faultOf('Filing closes on Fri, November 27.')).toBe('writes a date without its weekday');
     expect(faultOf('Filing opens in March and closes in May.')).toBeNull();
+    expect(faultOf('Said on Monday, May 4, 2026.')).toBeNull();
+    expect(faultOf('Said on Mon, May 4.')).toBeNull();
+    expect(faultOf('Said on May 4, 2026.')).toBe('writes a date without its weekday');
     expect(faultOf('The steps you ticked are kept for 30 days.')).toBeNull();
   });
 

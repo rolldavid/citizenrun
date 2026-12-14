@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-20 06:49:37.785587+00",
+      "2026-11-19 09:49:39.647231+00",
+      "{}",
+      "ocd-vote/cc16b2a1-a936-4931-a09b-5b007c1d7036",
+      "Senate Vote #63 - 2025-2026 Regular Session",
+      "MOTION TO ENGROSS: SB 45, SB 59, SB 89, AND SR 56",
+      "{}",
+      "2025-02-19",
+      "pass",
+      "ocd-bill/88f3f6c1-657a-4f5b-968c-3a677293473a",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SR 56 in 2025_26#2025-02-19#Senate Vote #63 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5fa8be51-4374-4277-aa3f-ec728536b745",
+        "yes",
+        "31",
+        "ocd-vote/cc16b2a1-a936-4931-a09b-5b007c1d7036"
+      ],
+      [
+        "688de119-896f-446b-8141-c62ea0df2ebf",
+        "no",
+        "21",
+        "ocd-vote/cc16b2a1-a936-4931-a09b-5b007c1d7036"
+      ],
+      [
+        "b14861c6-da1f-48b7-aeaf-d57592dc1eb3",
+        "other",
+        "4",
+        "ocd-vote/cc16b2a1-a936-4931-a09b-5b007c1d7036"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-29 06:16:54.437641+00",
+      "2026-11-19 09:00:14.555047+00",
+      "{\"guid\": 69578}",
+      "ocd-bill/88f3f6c1-657a-4f5b-968c-3a677293473a",
+      "SR 56",
+      "Bona Fide Conservation Use Property; maximum acreage to qualify for assessment and taxation; increase -CA",
+      "{resolution}",
+      "{\"REVENUE AND TAXATION\"}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-01-28",
+      "2026-03-31",
+      "House Committee Favorably Reported By Substitute",
+      "2025-02-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8c188cd1-c2bd-48ed-8b8f-faabd7bb61ee",
+        "LC 33 9919S/hss",
+        "",
+        "ocd-bill/88f3f6c1-657a-4f5b-968c-3a677293473a",
+        "{\"_version_id\": 5, \"_internal_document_id\": 248188}",
+        ""
+      ],
+      [
+        "dd79415a-8f2d-49f2-9e00-1195b283ee54",
+        "Adopted Senate",
+        "",
+        "ocd-bill/88f3f6c1-657a-4f5b-968c-3a677293473a",
+        "{\"_version_id\": 3, \"_internal_document_id\": 232935}",
+        ""
+      ],
+      [
+        "d9396dfd-8770-4c10-a168-4157cbf8b8f8",
+        "As introduced LC 44 2940",
+        "",
+        "ocd-bill/88f3f6c1-657a-4f5b-968c-3a677293473a",
+        "{\"_version_id\": 2, \"_internal_document_id\": 230453}",
+        ""
+      ]
+    ]
+  }
+}

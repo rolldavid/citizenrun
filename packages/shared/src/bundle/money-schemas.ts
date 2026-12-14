@@ -786,8 +786,9 @@ export const BMoneyReceiptSchema = z
             r.gross_cents !== null &&
             r.voids_cents !== null &&
             r.refunds_cents !== null &&
-            r.source_files !== null &&
-            r.source_files.length > 0,
+            (r.channel === 'state_direct' || r.channel === 'state_ie'
+              ? r.source_files === null
+              : r.source_files !== null && r.source_files.length > 0),
       'money_receipts_small_group_check',
     );
     check(

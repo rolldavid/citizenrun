@@ -1,0 +1,33 @@
+# Hand count of Fixture Member 1's earlier office over the five zz-senate roll calls, once the
+# fixture link moves the votes of the earlier key to the person:
+#   SB 1 advances, yes, passed     SB 2 advances, yes, passed     SB 3 advances, yes, failed
+#   SB 4 reverses, no, failed      SB 5 reverses, no, passed
+# advances 3 of 3 for (2 passed), reverses 0 of 2 for (1 passed), k_side 3 + (2 - 0) = 5 of 5,
+# which the Wilson rule reads as mostly_for.
+member: Fixture Member 1
+person_key: 'openstates:ocd-person/00000000-0000-4000-8000-000000000001'
+earlier_person: 'openstates:ocd-person/00000000-0000-4000-8000-000000000011'
+member_row:
+  body_key: zz-senate
+  office_key: null
+  first_day: '2023-01-09'
+  last_day: '2024-12-31'
+  is_current: false
+  roll_calls_in_service: 5
+  roll_calls_linked: 5
+  complete: true
+  votes_cast: 5
+claim:
+  source_key: 'openstates:ocd-person/00000000-0000-4000-8000-000000000001|zz-senate|climate.emission-limits|prior_office_votes'
+  body_key: zz-senate
+  office_key: null
+  family_id: climate.emission-limits
+  kind: prior_office_votes
+  advances: { for: 3, of: 3, passed: 2 }
+  reverses: { for: 0, of: 2, passed: 1 }
+  k_side: 5
+  m_counted: 5
+  fast_track: 0
+  not_voting: 0
+  category: mostly_for
+  window: { from: '2023-03-01', to: '2024-06-12' }

@@ -349,6 +349,28 @@ describe('MoneyRowDetail', () => {
     expect(within(bare).queryByTestId(`${STATES.raw.testID}-share`)).toBeNull();
   });
 
+  it('offline form is disabled', () => {
+    setViewport(...COMPACT);
+    const onClose = vi.fn<() => void>();
+    const frame = draw({
+      ...STATES.raw,
+      onClose,
+      report: { label: 'Needs a connection', disabled: true },
+    });
+    // The control keeps its id, says why it cannot be used, and takes no press.
+    const control = within(frame).getByTestId(`${STATES.raw.testID}-report`);
+    expect(control.getAttribute('role')).toBe('button');
+    expect(control.getAttribute('aria-disabled')).toBe('true');
+    expect(control.getAttribute('href')).toBeNull();
+    expect(control.textContent).toBe('Needs a connection');
+    fireEvent.click(control);
+    expect(onClose).not.toHaveBeenCalled();
+    // The row's own link is still shared.
+    expect(
+      within(frame).getByTestId(`${STATES.raw.testID}-share`).getAttribute('aria-disabled'),
+    ).not.toBe('true');
+  });
+
   it('following the committee page or the correction form closes the sheet', () => {
     setViewport(...COMPACT);
     const onClose = vi.fn<() => void>();

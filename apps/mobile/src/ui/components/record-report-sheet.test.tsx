@@ -33,13 +33,14 @@ type StateName = keyof typeof STATES;
 const STATE_NAMES = [
   'idle',
   'oneReason',
+  'claimHelper',
   'invalidLink',
   'sending',
   'error',
   'sentHeld',
   'sentQueued',
 ] as const;
-const FORMS = ['idle', 'oneReason', 'invalidLink', 'sending', 'error'] as const;
+const FORMS = ['idle', 'oneReason', 'claimHelper', 'invalidLink', 'sending', 'error'] as const;
 const SENT = ['sentHeld', 'sentQueued'] as const;
 
 const ALL: Readonly<Record<StateName, RecordReportSheetProps>> = STATES;
@@ -158,6 +159,13 @@ describe('RecordReportSheet', () => {
     expect(STATES.idle.reason).toBeNull();
     expect(STATES.idle.source.value).toBe('');
     expect(STATES.oneReason.reasons).toHaveLength(0);
+    // A report on a family's lines has one reason and the line that says where a vote is reported.
+    expect(STATES.claimHelper.reasons).toHaveLength(0);
+    expect(STATES.claimHelper.reason).toBe('wrong_value');
+    expect(STATES.claimHelper.helper).not.toBeNull();
+    for (const state of STATE_NAMES) {
+      expect(ALL[state].helper === null, state).toBe(state !== 'claimHelper');
+    }
     expect(STATES.invalidLink.source.error).not.toBeNull();
     expect(STATES.sending.busy).toBe(true);
     expect(STATES.error.error).not.toBeNull();
@@ -451,6 +459,33 @@ describe('RecordReportSheet', () => {
     expect(onSubmit).not.toHaveBeenCalled();
     expect(inside.getByTestId(`${STATES.sending.testID}-source`)).toHaveProperty('disabled', true);
     expect(inside.getByTestId(`${STATES.sending.testID}-note`)).toHaveProperty('disabled', true);
+  });
+
+  it('claim helper shows', () => {
+    setViewport(...COMPACT);
+    for (const theme of ['light', 'dark'] as const) {
+      const fixture = STATES.claimHelper;
+      const frame = draw(fixture, { theme });
+      const inside = within(frame);
+      // The line stands between the note and the button that sends, in the secondary caption.
+      const helper = inside.getByText(fixture.helper);
+      expect(helper.style.fontSize, theme).toBe('13px');
+      expect(helper.style.color, theme).toBe(written(color[theme].textSecondary));
+      expect(follows(inside.getByTestId(`${fixture.testID}-note`), helper), theme).toBe(true);
+      expect(follows(helper, inside.getByTestId(`${fixture.testID}-send`)), theme).toBe(true);
+      // One reason: no choice is drawn.
+      expect(inside.queryByRole('radiogroup'), theme).toBeNull();
+      expect(inside.queryByTestId(`${fixture.testID}-reason`), theme).toBeNull();
+    }
+    // A report on anything else has no such line.
+    const idle = draw(STATES.idle);
+    expect(within(idle).queryByText(STATES.claimHelper.helper)).toBeNull();
+    // The line is the caller's words: without them nothing is drawn in its place.
+    const without = draw({ ...STATES.claimHelper, helper: null });
+    expect(within(without).queryByText(STATES.claimHelper.helper)).toBeNull();
+    // After sending, the form gives way and the line goes with it.
+    const sent = draw({ ...STATES.sentQueued, helper: STATES.claimHelper.helper });
+    expect(within(sent).queryByText(STATES.claimHelper.helper)).toBeNull();
   });
 
   it('closed draws nothing', () => {

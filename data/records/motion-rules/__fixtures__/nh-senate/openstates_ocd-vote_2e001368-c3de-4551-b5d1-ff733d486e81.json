@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-27 11:12:44.565716+00",
+      "2026-11-30 17:05:35.388257+00",
+      "{}",
+      "ocd-vote/2e001368-c3de-4551-b5d1-ff733d486e81",
+      "79",
+      "VETO MESSAGE - Roll Call Required",
+      "{passage}",
+      "2026-08-19T00:00:00-04:00",
+      "pass",
+      "ocd-bill/16e14c79-db5d-4182-9e4d-0ca7d57fc383",
+      null,
+      "12bf1a92-df05-4962-ae48-ae665e0f01ef",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2026S79"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7852941b-3abd-4813-9c49-326caf8efd97",
+        "yes",
+        "16",
+        "ocd-vote/2e001368-c3de-4551-b5d1-ff733d486e81"
+      ],
+      [
+        "0d698457-dd17-4881-b594-9d43150038fc",
+        "no",
+        "8",
+        "ocd-vote/2e001368-c3de-4551-b5d1-ff733d486e81"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-09 21:08:55.918589+00",
+      "2026-10-31 10:48:44.006977+00",
+      "{\"LSR\": \"2030\", \"_code\": \"\"}",
+      "ocd-bill/16e14c79-db5d-4182-9e4d-0ca7d57fc383",
+      "SB 434",
+      "relative to regulation of public school materials.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "12bf1a92-df05-4962-ae48-ae665e0f01ef",
+      "2025-11-21",
+      "2026-08-19",
+      "Notwithstanding the Governor's Veto, Shall SB 434 Become Law: RC 16Y-8N, Veto Overridden by necessary two-thirds vote; 08/19/2026;  SJ 15",
+      "2026-05-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c81f3378-b5a1-4f69-824d-58b9d9064e64",
+        "Introduced",
+        "",
+        "ocd-bill/16e14c79-db5d-4182-9e4d-0ca7d57fc383",
+        "{}",
+        ""
+      ],
+      [
+        "ec6b6bc7-62e0-4157-9b57-eb49f7ad620c",
+        "As Amended by the Senate",
+        "",
+        "ocd-bill/16e14c79-db5d-4182-9e4d-0ca7d57fc383",
+        "{}",
+        ""
+      ],
+      [
+        "8cc67d08-b127-431e-bdcf-6853b1794781",
+        "As Amended by the House",
+        "",
+        "ocd-bill/16e14c79-db5d-4182-9e4d-0ca7d57fc383",
+        "{}",
+        ""
+      ],
+      [
+        "a35338fd-eaae-4447-a1ef-880bb52d5d3c",
+        "Version adopted by both bodies",
+        "",
+        "ocd-bill/16e14c79-db5d-4182-9e4d-0ca7d57fc383",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
