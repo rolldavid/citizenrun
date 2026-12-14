@@ -24,6 +24,8 @@ import { dataDir, repoRoot } from './lib/paths.ts';
 import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
 import type { LocalRunOptions } from './records/local.ts';
+import type { LocalDiscoverOptions } from './records/local-discover.ts';
+import type { IntakeReport, LocalIntakeOptions } from './records/local-intake.ts';
 import { localFiles } from './records/__fixtures__/local/zz-local.ts';
 import type { RecordsBundleOptions } from './records/bundle.ts';
 import { makeDocumentsStage } from './records/documents.ts';
@@ -2043,7 +2045,7 @@ describe('the records ingest commands', () => {
     );
     expect(help).toContain('  records-daily-plan\n');
     expect(help).toContain(
-      '  records-local --state <ST,ST|all> [--dry-run], records-local --plan, or records-local --daily [--dry-run]\n',
+      '  records-local --state <ST,ST|all> [--dry-run], records-local --plan, records-local --daily [--dry-run], records-local --discover --out <dir> [--names-file <path>], or records-local --intake --client <slug> --out <dir> [--save-fixtures]\n',
     );
   });
 
@@ -2461,5 +2463,194 @@ describe('records-local --state and --plan', () => {
       recordsLocalFiles: () => localFiles(),
     });
     expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(1);
+  });
+});
+
+describe('records-local --discover and --intake', () => {
+  const INTAKE_REPORT: IntakeReport = {
+    client: 'fixture-city',
+    source: 'legistar',
+    main_body: null,
+    bodies: [],
+    action_names: [],
+    vote_values: [],
+    sample_items: [],
+    hosts: ['webapi.legistar.com'],
+    window: { first_event_on: null, last_event_on: null },
+    requests: 3,
+    saved_fixtures: [
+      {
+        roll_call: 'legistar:fixture-city:1',
+        action_name: 'Passed',
+        files: ['fixture/a.items.json', 'fixture/a.items.json.meta.json'],
+      },
+    ],
+  };
+
+  /** Deps with every records-local run stubbed and kept, and the fixture tree's records files. */
+  function toolDeps(opts: { refuseEnv?: boolean } = {}) {
+    const discovers: LocalDiscoverOptions[] = [];
+    const intakes: LocalIntakeOptions[] = [];
+    const states: LocalRunOptions[] = [];
+    const { deps } = fixtureDeps({
+      // These cases read the command line only; the data files are checked by their own tests.
+      validateDataFiles: () => Promise.resolve(),
+      runRecordsLocal: (_ctx: RunContext, run: LocalRunOptions) => {
+        states.push(run);
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+      recordsLocalFiles: () => localFiles(),
+      runLocalDiscover: (_ctx: RunContext, run: LocalDiscoverOptions) => {
+        discovers.push(run);
+        return Promise.resolve({
+          exitCode: 0,
+          stopped: 'budget',
+          next: 5,
+          total: 12,
+          probed: 5,
+          clients: 1,
+          requests: 9,
+        });
+      },
+      runLocalIntake: (_ctx: RunContext, run: LocalIntakeOptions) => {
+        intakes.push(run);
+        return Promise.resolve({
+          exitCode: 0,
+          reason: null,
+          report: INTAKE_REPORT,
+          officeRecords: 9,
+        });
+      },
+      ...(opts.refuseEnv === true
+        ? {
+            loadEnv: () => {
+              throw new Error('a refused argument reads no environment');
+            },
+          }
+        : {}),
+    });
+    return { deps, discovers, intakes, states };
+  }
+
+  it('the four records-local forms parse', async () => {
+    bucketCalls.memory = true;
+    const { deps, discovers, intakes, states } = toolDeps();
+    const out = join(dir, 'discover');
+    expect(await main(['records-local', '--discover', '--out', out], deps)).toBe(0);
+    expect(printed.at(-1)).toBe(
+      'records-local --discover: stopped=budget next=5/12 probed=5 clients=1 requests=9',
+    );
+    const names = join(dir, 'names.txt');
+    expect(
+      await main(['records-local', '--discover', '--out', out, '--names-file', names], deps),
+    ).toBe(0);
+    expect(discovers).toEqual([
+      { out, namesFile: null },
+      { out, namesFile: names },
+    ]);
+    expect(
+      await main(
+        ['records-local', '--intake', '--client', 'fixture-city', '--out', join(dir, 'intake')],
+        deps,
+      ),
+    ).toBe(0);
+    expect(printed.some((line) => line.startsWith('fixtures_saved='))).toBe(false);
+    expect(
+      await main(
+        [
+          'records-local',
+          '--intake',
+          '--client=fixture-city',
+          '--out',
+          join(dir, 'intake'),
+          '--save-fixtures',
+        ],
+        deps,
+      ),
+    ).toBe(0);
+    expect(printed.at(-1)).toBe('fixtures_saved=1 privacy_read=pending');
+    expect(intakes).toEqual([
+      {
+        client: 'fixture-city',
+        out: join(dir, 'intake'),
+        saveFixtures: false,
+        repoRoot: repoRoot(),
+      },
+      {
+        client: 'fixture-city',
+        out: join(dir, 'intake'),
+        saveFixtures: true,
+        repoRoot: repoRoot(),
+      },
+    ]);
+    // A relative --out is read from the repository root; a git-ignored folder there is accepted.
+    expect(
+      await main(['records-local', '--discover', '--out', '.review-evidence/zz-discover'], deps),
+    ).toBe(0);
+    expect(discovers.at(-1)?.out).toBe(join(repoRoot(), '.review-evidence', 'zz-discover'));
+    expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(0);
+    expect(await main(['records-local', '--plan'], deps)).toBe(0);
+    expect(states.map((run) => run.states)).toEqual([['ZZ']]);
+  });
+
+  it('two forms at once exit 2', async () => {
+    const { deps, discovers, intakes, states } = toolDeps({ refuseEnv: true });
+    const out = join(dir, 'out');
+    for (const argv of [
+      ['records-local', '--discover', '--intake', '--client', 'fixture-city', '--out', out],
+      ['records-local', '--discover', '--out', out, '--state', 'ZZ'],
+      ['records-local', '--discover', '--out', out, '--plan'],
+      ['records-local', '--discover', '--out', out, '--daily'],
+      ['records-local', '--intake', '--client', 'fixture-city', '--out', out, '--plan'],
+      ['records-local', '--intake', '--client', 'fixture-city', '--out', out, '--state', 'all'],
+      ['records-local', '--discover', '--out', out, '--save-fixtures'],
+      ['records-local', '--intake', '--client', 'fixture-city', '--out', out, '--names-file', out],
+      ['records-local', '--discover', '--discover', '--out', out],
+      ['records-local', '--discover', '--out', out, '--dry-run'],
+      ['records-local', '--discover'],
+      ['records-local', '--intake', '--out', out],
+      ['records-local', '--save-fixtures'],
+      ['records-local', '--plan', '--save-fixtures'],
+      ['records-local', '--local-discover=on', '--out', out],
+      ['records-local', '--local-save-fixtures', 'on'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(discovers).toEqual([]);
+    expect(intakes).toEqual([]);
+    expect(states).toEqual([]);
+  });
+
+  it('an out folder git does not ignore exits 2', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    const { deps, discovers, intakes } = toolDeps({ refuseEnv: true });
+    for (const argv of [
+      ['records-local', '--discover', '--out', 'pipeline/records/zz-discover-out'],
+      ['records-local', '--discover', '--out', '.'],
+      ['records-local', '--discover', '--out', join(repoRoot(), 'data', 'zz-out')],
+      ['records-local', '--intake', '--client', 'fixture-city', '--out', 'pipeline'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(errors.filter((line) => line === 'records-local: out_not_ignored')).toHaveLength(4);
+    expect(discovers).toEqual([]);
+    expect(intakes).toEqual([]);
+  });
+
+  it('--client Fixture_City exits 2', async () => {
+    const { deps, intakes } = toolDeps({ refuseEnv: true });
+    for (const client of ['Fixture_City', 'fixture_city', '-fixture', 'fixture--city']) {
+      expect(
+        await main(
+          ['records-local', '--intake', '--client', client, '--out', join(dir, 'o')],
+          deps,
+        ),
+        client,
+      ).toBe(2);
+    }
+    expect(intakes).toEqual([]);
   });
 });

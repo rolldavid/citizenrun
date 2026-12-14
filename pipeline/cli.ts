@@ -1,5 +1,6 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -191,6 +192,11 @@ import { commitLocalDaily, localDaily } from './records/local-daily.ts';
 import { LocalDailyReportSchema } from './records/local-daily.ts';
 import { LocalScopeError, localPlanStates, runRecordsLocal } from './records/local.ts';
 import type { LocalRunOptions } from './records/local.ts';
+import { discoverLine, runLocalDiscoverWithResult } from './records/local-discover.ts';
+import type { LocalDiscoverOptions, LocalDiscoverResult } from './records/local-discover.ts';
+import { intakeLines, runLocalIntakeWithResult } from './records/local-intake.ts';
+import type { LocalIntakeOptions, LocalIntakeResult } from './records/local-intake.ts';
+import { ClientSlugSchema } from './records/rows.ts';
 import { runOpenstatesDaily } from './records/openstates.ts';
 import { writeRecordsState } from './records/io.ts';
 import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
@@ -320,6 +326,16 @@ export type CliDeps = {
   readonly runRecordsLocal?: (ctx: RunContext, opts: LocalRunOptions) => Promise<StageResult>;
   /** `records-local --state` and `--plan`: the repository's records files unless a test gives others. */
   readonly recordsLocalFiles?: () => LoadedRecordsFiles;
+  /** `records-local --discover`: runLocalDiscoverWithResult unless a test gives another. */
+  readonly runLocalDiscover?: (
+    ctx: RunContext,
+    opts: LocalDiscoverOptions,
+  ) => Promise<LocalDiscoverResult>;
+  /** `records-local --intake`: runLocalIntakeWithResult unless a test gives another. */
+  readonly runLocalIntake?: (
+    ctx: RunContext,
+    opts: LocalIntakeOptions,
+  ) => Promise<LocalIntakeResult>;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -2475,8 +2491,19 @@ const opsSnapshotCommand: Command = {
 const RECORDS_CONGRESS_USAGE = 'records-congress [--today] [--dry-run]';
 const RECORDS_DAILY_PLAN_USAGE = 'records-daily-plan';
 const RECORDS_LOCAL_USAGE =
-  'records-local --state <ST,ST|all> [--dry-run], records-local --plan, or records-local --daily [--dry-run]';
+  'records-local --state <ST,ST|all> [--dry-run], records-local --plan, records-local --daily [--dry-run], records-local --discover --out <dir> [--names-file <path>], or records-local --intake --client <slug> --out <dir> [--save-fixtures]';
 const RECORDS_LOCAL = 'records-local';
+/** `records-local --discover`, `--intake` and `--save-fixtures`, renamed before parseArgs. */
+const LOCAL_DISCOVER = 'local-discover';
+const LOCAL_INTAKE = 'local-intake';
+const LOCAL_SAVE_FIXTURES = 'local-save-fixtures';
+const LOCAL_TOOL_SWITCHES: ReadonlyMap<string, string> = new Map([
+  ['--discover', LOCAL_DISCOVER],
+  ['--intake', LOCAL_INTAKE],
+  ['--save-fixtures', LOCAL_SAVE_FIXTURES],
+]);
+const NAMES_FILE = 'names-file';
+const CLIENT = 'client';
 /** `records-local --state <v>` and `--plan`, renamed before parseArgs (any two-letter code passes). */
 const LOCAL_STATES = 'local-states';
 const LOCAL_PLAN = 'local-plan';
@@ -2835,6 +2862,126 @@ function recordsLocalBeforeParse(argv: readonly string[]): readonly string[] | 2
 }
 
 /**
+ * Before `parseArgs`: `records-local`'s switches `--discover`, `--intake` and `--save-fixtures`
+ * take no value and become the flags `local-discover`, `local-intake` and `local-save-fixtures`;
+ * a word naming one of those inner flags prints the usage and returns 2. Any other command's
+ * words are unchanged.
+ */
+function recordsLocalToolsBeforeParse(argv: readonly string[]): readonly string[] | 2 {
+  if (argv[0] !== RECORDS_LOCAL) {
+    return argv;
+  }
+  const out: string[] = [];
+  for (const word of argv) {
+    const inner = LOCAL_TOOL_SWITCHES.get(word);
+    if (inner !== undefined) {
+      out.push(`--${inner}=on`);
+      continue;
+    }
+    if ([...LOCAL_TOOL_SWITCHES.values()].some((name) => word.startsWith(`--${name}`))) {
+      console.error(`usage: pnpm run pipeline ${RECORDS_LOCAL_USAGE}`);
+      return 2;
+    }
+    out.push(word);
+  }
+  return out;
+}
+
+/** A path option of `records-local`: absolute, or relative to the repository root. */
+function repoPath(value: string): string {
+  return isAbsolute(value) ? value : resolve(repoRoot(), value);
+}
+
+/**
+ * True when `path` is outside the repository, or inside it at a path git ignores
+ * (`git check-ignore -q`), such as a git-ignored scratch folder. Discovery and
+ * intake write what the sources publish, which never belongs in a commit unread.
+ */
+function outIgnored(path: string): boolean {
+  const root = realpathSync(repoRoot());
+  const rel = relative(root, realPathOf(path));
+  if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+    return true;
+  }
+  if (rel === '') {
+    return false;
+  }
+  const checked = spawnSync('git', ['check-ignore', '-q', '--', rel.split(sep).join('/')], {
+    cwd: root,
+    stdio: 'ignore',
+  });
+  return checked.status === 0;
+}
+
+/**
+ * `records-local --discover` and `--intake` before the environment is read: exactly one of the
+ * four forms with only its own options, `--out` git-ignored inside the repository
+ * (`out_not_ignored`), and `--client` a client slug; else exit 2. Null goes on to `run`.
+ */
+function localToolBeforeEnv(args: ParsedArgs): number | null {
+  const discover = args.flags.has(LOCAL_DISCOVER);
+  const allowed: ReadonlySet<string> = discover
+    ? new Set([LOCAL_DISCOVER, 'out', NAMES_FILE])
+    : new Set([LOCAL_INTAKE, 'out', CLIENT, LOCAL_SAVE_FIXTURES]);
+  const out = args.flags.get('out');
+  const client = args.flags.get(CLIENT);
+  if (
+    args.states !== null ||
+    args.dryRun ||
+    [...args.flags.keys()].some((flag) => !allowed.has(flag)) ||
+    out === undefined ||
+    (!discover && (client === undefined || !ClientSlugSchema.safeParse(client).success))
+  ) {
+    console.error(`usage: pnpm run pipeline ${RECORDS_LOCAL_USAGE}`);
+    return 2;
+  }
+  if (!outIgnored(repoPath(out))) {
+    console.error(`${RECORDS_LOCAL}: out_not_ignored`);
+    return 2;
+  }
+  return null;
+}
+
+/**
+ * `records-local --discover --out <dir> [--names-file <path>]` and `records-local --intake
+ * --client <slug> --out <dir> [--save-fixtures]` (PIPE-records-legistar step 1): each writes only
+ * to `--out` (and intake, with `--save-fixtures`, to the client's fixture folder). Intake's last
+ * line with `--save-fixtures` is `fixtures_saved=<n> privacy_read=pending`.
+ */
+async function runLocalTool(deps: CliDeps, ctx: RunContext, args: ParsedArgs): Promise<number> {
+  const out = repoPath(args.flags.get('out') ?? '');
+  if (args.flags.has(LOCAL_DISCOVER)) {
+    const namesFile = args.flags.get(NAMES_FILE);
+    const result = await (deps.runLocalDiscover ?? runLocalDiscoverWithResult)(ctx, {
+      out,
+      namesFile: namesFile === undefined ? null : repoPath(namesFile),
+    });
+    const line = discoverLine(result);
+    if (result.exitCode === 0) {
+      console.log(line);
+    } else {
+      console.error(line);
+    }
+    return result.exitCode;
+  }
+  const saveFixtures = args.flags.has(LOCAL_SAVE_FIXTURES);
+  const result = await (deps.runLocalIntake ?? runLocalIntakeWithResult)(ctx, {
+    client: args.flags.get(CLIENT) ?? '',
+    out,
+    saveFixtures,
+    repoRoot: repoRoot(),
+  });
+  for (const line of intakeLines(result, saveFixtures)) {
+    if (result.report === null) {
+      console.error(line);
+    } else {
+      console.log(line);
+    }
+  }
+  return result.exitCode;
+}
+
+/**
  * `records-local --state <ST,ST|all>` (PIPE-records-legistar steps 2 to 5): stage
  * `s13-records-local` for those states in one process and one request budget; exit 2 for a state
  * with no local body (`records.unknown_scope`), 1 with no published full bundle
@@ -2867,9 +3014,12 @@ function recordsLocalCommand(deps: CliDeps): Command {
     name: RECORDS_LOCAL,
     usage: RECORDS_LOCAL_USAGE,
     description:
-      "read every local body of the states asked into the local stage output (--state), print the states with local bodies (--plan), or read the day's changed Legistar events and minutes (--daily)",
+      "read every local body of the states asked into the local stage output (--state), print the states with local bodies (--plan), read the day's changed Legistar events and minutes (--daily), probe for Legistar clients into a folder (--discover), or report one client's actions and save its fixtures (--intake)",
     needsFetcher: (args) => !args.flags.has(LOCAL_PLAN),
     beforeEnv(args) {
+      if (args.flags.has(LOCAL_DISCOVER) || args.flags.has(LOCAL_INTAKE)) {
+        return Promise.resolve(localToolBeforeEnv(args));
+      }
       const usageCode = () => usageExit(RECORDS_LOCAL_USAGE);
       if (args.states !== null || args.flags.size !== 1) {
         return usageCode();
@@ -2890,6 +3040,9 @@ function recordsLocalCommand(deps: CliDeps): Command {
       return Promise.resolve(null);
     },
     async run(ctx, args) {
+      if (args.flags.has(LOCAL_DISCOVER) || args.flags.has(LOCAL_INTAKE)) {
+        return runLocalTool(deps, ctx, args);
+      }
       if (args.flags.has(LOCAL_STATES)) {
         const files = filesOf();
         if (files === null) return 1;
@@ -4625,7 +4778,11 @@ export async function main(
   if (local === 2) {
     return local;
   }
-  const expanded = recordsStatesBeforeParse(local, deps.makeLogger('info'));
+  const localTools = recordsLocalToolsBeforeParse(local);
+  if (localTools === 2) {
+    return localTools;
+  }
+  const expanded = recordsStatesBeforeParse(localTools, deps.makeLogger('info'));
   if (expanded === 1 || expanded === 2) {
     return expanded;
   }
