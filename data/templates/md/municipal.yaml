@@ -82,7 +82,22 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-201&enactments=false
           quote: (b) In Baltimore City, there shall be a primary election for municipal offices on the fourth Tuesday in April in the year in which the President of the United States is elected.
           citation: Md. Code, Election Law § 8-201(b)
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/VI/index.full.html
+            quote: 'The Mayor shall submit to the City Council the proposed Ordinance of Estimates for the next fiscal year'
+            citation: 'Baltimore City Charter, Art. VI, § 1(b)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/IV/index.full.html
+            quote: 'If the Mayor does not approve of an ordinance or resolution passed by the City Council, the Mayor shall return it with written objections to the City Council within three actual regular meetings'
+            citation: 'Baltimore City Charter, Art. IV, § 5(b)(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/II/index.full.html
+            quote: 'To provide by ordinance an orderly procedure for participation by municipal employees and their representatives in the formulation of labor relations and personnel policies, recognizing the right of employees to organize and bargain collectively through representatives of their own choosing and generally authorizing the Mayor and City Council of Baltimore to provide for'
+            citation: 'Baltimore City Charter, Art. II, § (55)(a)'
         pay:
           local: true
         pay_range: null
@@ -183,7 +198,22 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-201&enactments=false
           quote: (b) In Baltimore City, there shall be a primary election for municipal offices on the fourth Tuesday in April in the year in which the President of the United States is elected.
           citation: Md. Code, Election Law § 8-201(b)
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+            quote: 'It shall be the President’s duty to preside over the City Council, vote on all questions and perform such other duties as may be prescribed by law.'
+            citation: 'Baltimore City Charter, Art. III, § 3(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+            quote: 'It shall be the President’s duty to preside over the City Council, vote on all questions and perform such other duties as may be prescribed by law.'
+            citation: 'Baltimore City Charter, Art. III, § 3(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+            quote: 'It shall be the President’s duty to preside over the City Council, vote on all questions and perform such other duties as may be prescribed by law.'
+            citation: 'Baltimore City Charter, Art. III, § 3(a)'
         pay:
           local: true
         pay_range: null
@@ -233,7 +263,22 @@ government_types:
           source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-201&enactments=false
           quote: (b) In Baltimore City, there shall be a primary election for municipal offices on the fourth Tuesday in April in the year in which the President of the United States is elected.
           citation: Md. Code, Election Law § 8-201(b)
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/VI/index.full.html
+            quote: 'By a majority vote of its members, the City Council may reduce or eliminate any of the amounts in the proposed Ordinance of Estimates'
+            citation: 'Baltimore City Charter, Art. VI, § 4(a)(2)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false
+            quote: 'in each year after the date of finality and before the following June 20, the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/II/index.full.html
+            quote: 'To provide by ordinance an orderly procedure for participation by municipal employees and their representatives in the formulation of labor relations and personnel policies, recognizing the right of employees to organize and bargain collectively through representatives of their own choosing and generally authorizing the Mayor and City Council of Baltimore to provide for'
+            citation: 'Baltimore City Charter, Art. II, § (55)(a)'
         pay:
           local: true
         pay_range: null
@@ -282,6 +327,11 @@ government_types:
           quote: All executive powers of the City are vested in a Mayor, who will be elected as provided in this Charter and who shall hold office for a term of four years or until a successor is elected and
           citation: Charter of the City of Frederick, Art. III, § 1
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: 'thu' }, year_offset: 0 }
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+          quote: 'The regular term of the Mayor expires on the second Thursday in December of each regular City election year, when the newly elected Mayor shall take office.'
+          citation: 'Charter of the City of Frederick, Art. III, § 1'
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan:
@@ -289,7 +339,22 @@ government_types:
           source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
           quote: (a) Candidates for Mayor or Alderman affiliated with either of the two principal political parties, as defined by Maryland law, will be nominated by direct primary election.
           citation: Charter of the City of Frederick, Art. V, § 6(a)
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+            quote: 'On or before April 1 each year, the Mayor shall submit to the Board of Aldermen an initial proposed budget for the following fiscal year.'
+            citation: 'Charter of the City of Frederick, Art. VII, § 3(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+            quote: 'Every ordinance passed by the Board of Aldermen will be delivered promptly by the Legislative Clerk to the Mayor. The Mayor shall either approve and sign an ordinance or veto it.'
+            citation: 'Charter of the City of Frederick, Art. II, § 15(b)'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+            quote: 'Every ordinance passed by the Board of Aldermen will be delivered promptly by the Legislative Clerk to the Mayor. The Mayor shall either approve and sign an ordinance or veto it.'
+            citation: 'Charter of the City of Frederick, Art. II, § 15(b)'
         pay: null
         pay_range: null
         benefits: null
@@ -322,6 +387,11 @@ government_types:
           quote: The legislative powers of the City are vested in a Board of Aldermen consisting of five Aldermen elected as provided in this Charter, who shall hold office for a term of four years or until their successors are elected and qualified.
           citation: Charter of the City of Frederick, Art. II, § 1
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: 'thu' }, year_offset: 0 }
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+          quote: 'The regular term of each Alderman expires on the second Thursday in December of each regular City election year, when the newly elected Board of Aldermen shall take office.'
+          citation: 'Charter of the City of Frederick, Art. II, § 1'
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan:
@@ -329,7 +399,32 @@ government_types:
           source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
           quote: (a) Candidates for Mayor or Alderman affiliated with either of the two principal political parties, as defined by Maryland law, will be nominated by direct primary election.
           citation: Charter of the City of Frederick, Art. V, § 6(a)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+            quote: 'The Board of Aldermen may divide the City into districts and zones in accordance with the Land Use Article of the Annotated Code of Maryland.'
+            citation: 'Charter of the City of Frederick, Art. XIV, § 4'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+            quote: 'Immediately after the levy is made by the Board of Aldermen in each tax year, the Director of Finance shall ensure that a bill or account of the taxes due from each taxpayer is prepared and mailed to each taxpayer.'
+            citation: 'Charter of the City of Frederick, Art. VII, § 11(c)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+            quote: 'The Board of Aldermen may exempt from taxation for municipal purposes the buildings and equipment owned and operated by any manufacturing company or association within the City Boundary.'
+            citation: 'Charter of the City of Frederick, Art. VII, § 10(c)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+            quote: 'Beginning on May 15, the Board of Aldermen will have the sole power to revise the budget in accordance with § 5 of this article.'
+            citation: 'Charter of the City of Frederick, Art. VII, § 3(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+            quote: 'The Board of Aldermen, by ordinance, may provide for collective bargaining for City employees, in appropriate units, of wages, hours and other terms and conditions of employment.'
+            citation: 'Charter of the City of Frederick, Art. VIII, § 11'
         pay: null
         pay_range: null
         benefits: null
@@ -362,6 +457,11 @@ government_types:
           quote: The mayor shall be elected as hereinafter provided and accept [except] as hereinafter provided shall hold office for a term of four years or until his successor shall take office.
           citation: Gaithersburg City Charter, § 14
         term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 0 }
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+          quote: 'Each mayor hereafter elected shall take office on the first Monday following his election.'
+          citation: 'Gaithersburg City Charter, § 14'
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan:
@@ -369,7 +469,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
           quote: Candidates’ names shall appear in alphabetical order for the office sought on the ballots or on the voting machine labels, with no party designations of any kind.
           citation: Gaithersburg City Charter, § 30(a)
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+            quote: 'Each ordinance adopted by the council shall within three days after adoption, be delivered by the city manager to the mayor for his approval or veto.'
+            citation: 'Gaithersburg City Charter, § 11(b)'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+            quote: 'Each ordinance adopted by the council shall within three days after adoption, be delivered by the city manager to the mayor for his approval or veto.'
+            citation: 'Gaithersburg City Charter, § 11(b)'
         pay: null
         pay_range: null
         benefits: null
@@ -414,6 +524,11 @@ government_types:
           quote: All legislative powers of the city shall be vested in a council consisting of five council members who shall be elected as hereinafter provided and who shall hold office for a term of four years or until their successors shall take office.
           citation: Gaithersburg City Charter, § 3
         term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 0 }
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+          quote: 'The regular term of each council member shall expire on the first Monday following the election of his successor.'
+          citation: 'Gaithersburg City Charter, § 3'
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan:
@@ -421,7 +536,22 @@ government_types:
           source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
           quote: Candidates’ names shall appear in alphabetical order for the office sought on the ballots or on the voting machine labels, with no party designations of any kind.
           citation: Gaithersburg City Charter, § 30(a)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false
+            quote: '(a) A legislative body may divide the local jurisdiction into districts and zones of any number, shape, and area that the legislative body considers best suited to carry out the purposes of this division.'
+            citation: 'Md. Code, Land Use § 4-201(a)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+            quote: '(19) To levy, assess, and collect ad valorem property taxes; to expend municipal funds for any public purpose;'
+            citation: 'Gaithersburg City Charter, § 19(19)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+            quote: 'The following actions may be taken by the council only by ordinance, as that word is used in sections 9, 11, 12 and 13 of this Charter: (1) Adoption of the budget and fixing of the ad valorem tax rate.'
+            citation: 'Gaithersburg City Charter, § 11(e)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -457,7 +587,17 @@ government_types:
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan: null
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: 'The Mayor shall preside at all meetings of the Council and may take part in all discussions and shall participate, when present, in all votes of the Council.'
+            citation: 'Charter of the City of Rockville, Art. II, § 2(c)'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: 'The Mayor shall preside at all meetings of the Council and may take part in all discussions and shall participate, when present, in all votes of the Council.'
+            citation: 'Charter of the City of Rockville, Art. II, § 2(c)'
         pay:
           local: true
         pay_range: null
@@ -504,7 +644,22 @@ government_types:
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: '(62) Zoning – To exercise such powers as to planning and zoning, as are conferred upon the City by the Annotated Code of Maryland, or other applicable authority.'
+            citation: 'Charter of the City of Rockville, Art. IV, § 1(b)(62)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: '(24) Finances – To levy, assess, and collect ad valorem property taxes; to expend municipal funds for any public purpose; to have general management and control of the finances of the City.'
+            citation: 'Charter of the City of Rockville, Art. IV, § 1(b)(24)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+            quote: 'After at least one public hearing on the recommended budget, the Council shall adopt a final budget for the year.'
+            citation: 'Charter of the City of Rockville, Art. VII, § 2'
         pay:
           local: true
         pay_range: null
@@ -548,6 +703,11 @@ government_types:
           quote: The Mayor shall be elected as provided in this Charter and beginning with the Mayor elected in 2015 shall hold office for a term of four years or until his successor is elected and sworn in, whichever is later.
           citation: Bowie City Charter, § 14
         term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 3, weekday: 'mon' }, year_offset: 0 }
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+          quote: 'Except as provided in Section 35A, the newly elected Mayor shall take office on the second Monday following the election.'
+          citation: 'Bowie City Charter, § 14'
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan:
@@ -555,7 +715,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
           quote: All municipal elections in the City shall be conducted on a nonpartisan basis, and no ballot shall carry any party affiliation.
           citation: Bowie City Charter, § 31A
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: 'All legislative powers of the City shall be vested in a Council consisting of a Mayor and six Councilmembers.'
+            citation: 'Bowie City Charter, § 3'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: 'All legislative powers of the City shall be vested in a Council consisting of a Mayor and six Councilmembers.'
+            citation: 'Bowie City Charter, § 3'
         pay:
           local: true
         pay_range: null
@@ -589,6 +759,11 @@ government_types:
           quote: Such Councilmembers shall be elected as provided in this charter and, beginning with the officials elected in 2015, shall hold office for a term of four years or until Councilmembers elected to succeed them take office, whichever is later.
           citation: Bowie City Charter, § 3
         term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 3, weekday: 'mon' }, year_offset: 0 }
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+          quote: 'Except as provided in Section 35B, newly elected Councilmembers shall take office at a meeting on the second Monday following the election.'
+          citation: 'Bowie City Charter, § 3'
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan:
@@ -596,7 +771,22 @@ government_types:
           source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
           quote: All municipal elections in the City shall be conducted on a nonpartisan basis, and no ballot shall carry any party affiliation.
           citation: Bowie City Charter, § 31A
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: '45. ZONING: To exercise the planning and zoning powers conferred upon municipal corporations generally or to the City specifically.'
+            citation: 'Bowie City Charter, § 18A(45)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: '20. FINANCES: To levy, assess and collect taxes; to expend municipal funds for public purposes; and to have general management and control of the finances of the City.'
+            citation: 'Bowie City Charter, § 18A(20)'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: 'The City Council shall approve any collective bargaining agreements with said collective bargaining representatives and no such agreement shall be effective unless and until it has been so approved.'
+            citation: 'Bowie City Charter, § 18A(39)(b)'
         pay:
           local: true
         pay_range: null
@@ -630,6 +820,11 @@ government_types:
           quote: Such Councilmembers shall be elected as provided in this charter and, beginning with the officials elected in 2015, shall hold office for a term of four years or until Councilmembers elected to succeed them take office, whichever is later.
           citation: Bowie City Charter, § 3
         term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 3, weekday: 'mon' }, year_offset: 0 }
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+          quote: 'Except as provided in Section 35B, newly elected Councilmembers shall take office at a meeting on the second Monday following the election.'
+          citation: 'Bowie City Charter, § 3'
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan:
@@ -637,7 +832,22 @@ government_types:
           source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
           quote: All municipal elections in the City shall be conducted on a nonpartisan basis, and no ballot shall carry any party affiliation.
           citation: Bowie City Charter, § 31A
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: '45. ZONING: To exercise the planning and zoning powers conferred upon municipal corporations generally or to the City specifically.'
+            citation: 'Bowie City Charter, § 18A(45)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: '20. FINANCES: To levy, assess and collect taxes; to expend municipal funds for public purposes; and to have general management and control of the finances of the City.'
+            citation: 'Bowie City Charter, § 18A(20)'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+            quote: 'The City Council shall approve any collective bargaining agreements with said collective bargaining representatives and no such agreement shall be effective unless and until it has been so approved.'
+            citation: 'Bowie City Charter, § 18A(39)(b)'
         pay:
           local: true
         pay_range: null
@@ -671,6 +881,11 @@ government_types:
           quote: The qualified voters of the City shall elect five persons as Councilmembers, and one person for Mayor, to serve for the term of four years or until their successor or successors are duly elected and qualified.
           citation: Charter of the City of Hagerstown, § 504
         term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 4, weekday: 'mon' }, year_offset: 0 }
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+          quote: 'The newly elected Mayor shall take office on the third Monday following the date of the general election.'
+          citation: 'Charter of the City of Hagerstown, § 301'
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan:
@@ -678,7 +893,17 @@ government_types:
           source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
           quote: The two persons with the highest number of votes for Mayor in a non–partisan primary election shall become candidates for Mayor in a non–partisan general election.
           citation: Charter of the City of Hagerstown, § 503
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+            quote: 'c. Veto – The Mayor shall have the power to veto ordinances passed by the Council as provided in Section 208.'
+            citation: 'Charter of the City of Hagerstown, § 304(c)'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+            quote: 'c. Veto – The Mayor shall have the power to veto ordinances passed by the Council as provided in Section 208.'
+            citation: 'Charter of the City of Hagerstown, § 304(c)'
         pay: null
         pay_range: null
         benefits: null
@@ -711,6 +936,11 @@ government_types:
           quote: The qualified voters of the City shall elect five persons as Councilmembers, and one person for Mayor, to serve for the term of four years or until their successor or successors are duly elected and qualified.
           citation: Charter of the City of Hagerstown, § 504
         term_limit_terms: null
+        term_start:
+          value: { month: 11, day: null, nth_weekday: { n: 4, weekday: 'mon' }, year_offset: 0 }
+          source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+          quote: 'The newly elected Councilmembers shall take office on the third Monday following the date of the general election.'
+          citation: 'Charter of the City of Hagerstown, § 201'
         schedule: md_muni_charter_date
         track_set: md_muni_charter_filing
         partisan:
@@ -718,7 +948,22 @@ government_types:
           source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
           quote: Beginning in 2016, the ten persons with the highest number of votes for City Council in a non–partisan primary election shall become candidates for City Council in a non–partisan general election.
           citation: Charter of the City of Hagerstown, § 503
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+            quote: '55. Zoning. – To exercise the powers as to planning and zoning, conferred upon municipal corporations generally in Article 66B of the Annotated Code of Maryland, subject to the limitations and provisions of said article.'
+            citation: 'Charter of the City of Hagerstown, § 401(b)(55)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+            quote: '21. Finances. – To levy, assess, and collect ad valorem property taxes; to expend municipal funds for any public purpose; to have general management and control of the finances of the city.'
+            citation: 'Charter of the City of Hagerstown, § 401(b)(21)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+            quote: 'The council may insert new items or may increase or decrease the items of the budget.'
+            citation: 'Charter of the City of Hagerstown, § 704'
         pay: null
         pay_range: null
         benefits: null
