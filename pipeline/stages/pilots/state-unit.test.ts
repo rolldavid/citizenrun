@@ -1,8 +1,8 @@
 // The five pilot state units, Illinois, California and Ohio, Nebraska, Minnesota, Maine, South
 // Dakota, Mississippi, Utah and Tennessee, West Virginia, Indiana, Montana, Colorado, Pennsylvania,
 // the District of Columbia and Hawaii, New Mexico, Maryland, Massachusetts, Idaho, Missouri and New
-// York, and Georgia, Iowa, Nevada, Arizona, South Carolina and New Jersey (PIPE-state-unit items 1,
-// 2, 3, 6 and 7): each
+// York, Georgia, Iowa, Nevada, Arizona, South Carolina and New Jersey, and Oregon, Alabama, Arkansas,
+// Kentucky and Wisconsin (PIPE-state-unit items 1, 2, 3, 6 and 7): each
 // state's template, registered rules module, fixtures, time-zone entry and legislator mapping, read
 // from the committed files and the rules package's public entry. PILOT_EXPECT is written by hand
 // from the states' unit records, never computed by the code under test.
@@ -105,7 +105,12 @@ const PILOT_EXPECT: Readonly<
     | 'NV'
     | 'AZ'
     | 'SC'
-    | 'NJ',
+    | 'NJ'
+    | 'OR'
+    | 'AL'
+    | 'AR'
+    | 'KY'
+    | 'WI',
     PilotExpect
   >
 > = {
@@ -1107,6 +1112,147 @@ const PILOT_EXPECT: Readonly<
     // N.J.S.A. 19:21-1 sets the Board of State Canvassers' last day to meet, not a day the results
     // are final.
     certificationNotFixed: ['nj_federal'],
+  },
+  OR: {
+    name: 'Oregon',
+    fips: '41',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'labor-commissioner',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL, FIRE_AND_WATER],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 30 },
+      { officeType: 'state-house', highest: 60 },
+    ],
+    pensionBoard: false,
+    // ORS 254.555(1) leaves out the Governor after the general election, whose returns the
+    // Legislative Assembly opens (Or. Const. art. V, § 4), and no section read fixes the judges' day.
+    certificationNotFixed: ['or_governor', 'or_court_judicial'],
+  },
+  AL: {
+    name: 'Alabama',
+    fips: '01',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL, FIRE_AND_WATER],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 35 },
+      { officeType: 'state-house', highest: 105 },
+    ],
+    pensionBoard: true,
+    // A circuit office's and a State Board member's result is the state's to declare, by a section
+    // not read (Ala. Code § 17-12-15 covers the county canvassing board only).
+    certificationNotFixed: ['al_county_partisan', 'al_school_partisan'],
+  },
+  AR: {
+    name: 'Arkansas',
+    fips: '05',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'oil-gas-land-commission',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL, FIRE_AND_WATER],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 35 },
+      { officeType: 'state-house', highest: 100 },
+    ],
+    pensionBoard: true,
+    // The texts read give no computable day for the state canvass of the statewide, federal,
+    // prosecuting attorney and judicial offices.
+    certificationNotFixed: ['ar_preferential_primary', 'ar_county_prosecutor', 'ar_court_judicial'],
+  },
+  KY: {
+    name: 'Kentucky',
+    fips: '21',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL, FIRE_AND_WATER],
+    partySelection: 'party_meeting',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 38 },
+      { officeType: 'state-house', highest: 100 },
+    ],
+    pensionBoard: true,
+  },
+  WI: {
+    name: 'Wisconsin',
+    fips: '55',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 33 },
+      { officeType: 'state-house', highest: 99 },
+    ],
+    pensionBoard: true,
   },
 };
 
