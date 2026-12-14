@@ -16,7 +16,7 @@ import { STATES as SHELL_STATES } from '@/ui/shells/app-shell.fixtures';
 import { useBottomChromeHeight } from '@/ui/shells/bottom-chrome';
 import { emitReselect } from '@/ui/shells/reselect';
 import { layoutFor, useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { color, gutter, size, space } from '@/ui/tokens';
+import { color, gutter, rule, size, space } from '@/ui/tokens';
 
 import { BannerSlotContext } from './banner';
 import { Hero } from './hero';
@@ -713,6 +713,31 @@ describe('Screen', () => {
     view.unmount();
     emitReselect('home');
     expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('its scroll area is a Tab stop that draws the focus ring inside its edge while it has focus', () => {
+    setViewport(...COMPACT);
+    for (const theme of ['light', 'dark'] as const) {
+      drawState('screenAppBar', { theme });
+      const area = scrollOf(STATES.screenAppBar.testID);
+      expect(area.getAttribute('tabindex'), theme).toBe('0');
+      expect(area.style.outlineStyle, theme).toBe('');
+      act(() => {
+        area.focus();
+      });
+      expect(document.activeElement, theme).toBe(area);
+      expect(area.style.outlineStyle, theme).toBe('solid');
+      expect(area.style.outlineWidth, theme).toBe(`${String(rule.focus)}px`);
+      expect(area.style.outlineColor, theme).toBe(written(color[theme].focusRing));
+      expect(area.style.outlineOffset, theme).toBe(`${String(-(rule.focus + rule.focusGap))}px`);
+      act(() => {
+        area.blur();
+      });
+      expect(area.style.outlineStyle, theme).toBe('');
+      // The ring changes nothing else of the area: it still scrolls one way and fills its row.
+      expect(window.getComputedStyle(area).overflowY, theme).toBe('auto');
+      expect(area.style.flexGrow, theme).toBe('1');
+    }
   });
 
   it('scrolls in one direction, in one container, and lets a child that scrolls fill it', () => {
