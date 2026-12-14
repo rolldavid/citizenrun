@@ -245,7 +245,11 @@ const vp = alias(posts, 'vp');
 const vau = alias(users, 'vau');
 
 /** The ids of the window's posts that still pass visiblePost(viewer) (T:641, 02 section 10.1). */
-async function visiblePostIds(tx: Tx, viewerId: string, ids: ReadonlySet<string>): Promise<string[]> {
+async function visiblePostIds(
+  tx: Tx,
+  viewerId: string,
+  ids: ReadonlySet<string>,
+): Promise<string[]> {
   if (ids.size === 0) {
     return [];
   }
@@ -260,7 +264,11 @@ async function visiblePostIds(tx: Tx, viewerId: string, ids: ReadonlySet<string>
   return rows.map((row) => row.id);
 }
 
-async function hiddenKeys(tx: Tx, viewerId: string, keys: ReadonlySet<string>): Promise<Set<string>> {
+async function hiddenKeys(
+  tx: Tx,
+  viewerId: string,
+  keys: ReadonlySet<string>,
+): Promise<Set<string>> {
   if (keys.size === 0) {
     return new Set();
   }

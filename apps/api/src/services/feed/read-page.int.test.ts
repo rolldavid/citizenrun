@@ -1,4 +1,13 @@
-import { feedHides, issues, officeTypes, offices, people, posts, suggestions, users } from '@citizenrun/db';
+import {
+  feedHides,
+  issues,
+  officeTypes,
+  offices,
+  people,
+  posts,
+  suggestions,
+  users,
+} from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   getTestDb,
@@ -325,7 +334,9 @@ describe('readFeedPage', () => {
       const postIds = await bulkPosts(40);
       await db
         .insert(feedHides)
-        .values(postIds.slice(0, 36).map((id) => ({ userId: viewer.id, itemKey: postItemKey(id) })));
+        .values(
+          postIds.slice(0, 36).map((id) => ({ userId: viewer.id, itemKey: postItemKey(id) })),
+        );
       const snapshot = await storeSnapshot(
         viewer.id,
         postIds.map((id) => postItem(id)),
@@ -384,7 +395,9 @@ describe('readFeedPage', () => {
         result.id,
       );
       expect(itemOf(page, officeItemKey(withoutResult.id), 'run_against').lastResult).toBeNull();
-      expect(itemOf(page, officeItemKey(withoutResult.id), 'run_against').featuredPerson).toBeNull();
+      expect(
+        itemOf(page, officeItemKey(withoutResult.id), 'run_against').featuredPerson,
+      ).toBeNull();
       const filing = itemOf(page, filingKey, 'new_filing');
       expect(filing.filedCount).toBe(4);
       expect(filing.candidacy.id).toBe(subject.id);
@@ -474,7 +487,9 @@ describe('readFeedPage', () => {
           },
         },
       ]);
-      async function counts(): Promise<[number | null, number | null, number | null, number | null]> {
+      async function counts(): Promise<
+        [number | null, number | null, number | null, number | null]
+      > {
         const page = await readPage(snapshot, 0, 12);
         const story = itemOf(page, storyKey, 'nationwide_story');
         const empty = itemOf(page, emptyKey, 'nationwide_story');
@@ -654,7 +669,12 @@ describe('readFeedPage', () => {
           reason: { code: 'follow', labelKey: 'feed:why.suggestions', params: none },
         },
         {
-          item: { ...stored({ reason: 'district' }), key: SET_LOCATION_ITEM_KEY, type: 'set_location', ref: {} },
+          item: {
+            ...stored({ reason: 'district' }),
+            key: SET_LOCATION_ITEM_KEY,
+            type: 'set_location',
+            ref: {},
+          },
           reason: { code: 'district', labelKey: 'feed:why.setLocation', params: none },
         },
         {
@@ -713,11 +733,18 @@ describe('readFeedPage', () => {
             reason: 'issue',
             reason_ref: { type: 'issue', id: issue.id },
           }),
-          reason: { code: 'issue', labelKey: 'feed:why.issue', params: { ...none, issue: issue.name } },
+          reason: {
+            code: 'issue',
+            labelKey: 'feed:why.issue',
+            params: { ...none, issue: issue.name },
+          },
         },
         {
           item: {
-            ...stored({ reason: 'deadline', reason_ref: { type: 'office', id: deadlineOffice.id } }),
+            ...stored({
+              reason: 'deadline',
+              reason_ref: { type: 'office', id: deadlineOffice.id },
+            }),
             key: deadlineItemKey(election.id),
             type: 'deadline',
             ref: {
