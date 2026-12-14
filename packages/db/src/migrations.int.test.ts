@@ -1635,7 +1635,7 @@ describe('the migrations', () => {
       firstName: 'José',
       lastName: "O'Brien-García",
     });
-    expect(person.nameKey).toBe('jose obriengarcia');
+    expect(person.nameKey).toBe('jose obrien garcia');
     const error = await getTestDb()
       .execute(sql`update people set name_key = 'fixture' where id = ${person.id}`)
       .then(
@@ -1646,7 +1646,7 @@ describe('the migrations', () => {
     const [stored] = await rows<{ key: string | null }>(
       sql`select name_key as key from people where id = ${person.id}`,
     );
-    expect(stored?.key).toBe('jose obriengarcia');
+    expect(stored?.key).toBe('jose obrien garcia');
   });
 
   it('app events are partitioned by month', async () => {
@@ -1832,9 +1832,9 @@ describe('the migrations', () => {
                  os_name_key('', '') as empty`,
     );
     expect(found).toEqual({
-      accented: 'jose obriengarcia',
+      accented: 'jose obrien garcia',
       lastOnly: 'cher',
-      spaced: 'marykate olsen',
+      spaced: 'mary kate olsen',
       nulls: null,
       empty: null,
     });

@@ -113,13 +113,61 @@ export class MedslHeaderError extends Error {
 
 /** A line the CSV parser cannot read; names the line number and never its text. */
 export class MedslFormatError extends Error {
-  override readonly name = 'MedslFormatError';
+  override readonly name: string = 'MedslFormatError';
   readonly line: number | null;
 
   constructor(line: number | null) {
     super(`malformed MEDSL file${line === null ? '' : ` at line ${String(line)}`}`);
     this.line = line;
   }
+}
+
+/**
+ * The lines a spreadsheet sheet holds. A state file of exactly this many lines was cut there when
+ * it was saved from a spreadsheet (California's 2022 file is), so its totals are not the count.
+ */
+export const SPREADSHEET_SHEET_LINES = 1_048_576;
+
+/** A file cut at SPREADSHEET_SHEET_LINES: its year fails as a malformed file does. */
+export class MedslTruncatedError extends MedslFormatError {
+  override readonly name: string = 'MedslTruncatedError';
+}
+
+/**
+ * A row's date as YYYY-MM-DD: written so, or written M/D/YY or M/D/YYYY (California's 2022 file
+ * writes `11/8/22`) when that year is the row's `year`; null for anything else.
+ */
+export function medslDate(date: string, year: string): string | null {
+  const text = date.trim();
+  const yearText = year.trim();
+  if (!/^\d{4}$/.test(yearText)) {
+    return null;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return text;
+  }
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(text);
+  if (match === null) {
+    return null;
+  }
+  const [, monthText = '', dayText = '', writtenYear = ''] = match;
+  const rowYear = Number(yearText);
+  const fullYear =
+    writtenYear.length === 4
+      ? Number(writtenYear)
+      : rowYear % 100 === Number(writtenYear)
+        ? rowYear
+        : null;
+  if (fullYear !== rowYear) {
+    return null;
+  }
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const when = new Date(Date.UTC(fullYear, month - 1, day));
+  if (when.getUTCMonth() !== month - 1 || when.getUTCDate() !== day) {
+    return null;
+  }
+  return when.toISOString().slice(0, 10);
 }
 
 /**
@@ -194,9 +242,9 @@ function toRow(
   if (votes === null) {
     return { skip: 'bad_votes' };
   }
-  const date = field('date').trim();
   const yearText = field('year').trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{4}$/.test(yearText)) {
+  const date = medslDate(field('date'), yearText);
+  if (date === null) {
     return { skip: 'bad_date' };
   }
   const seats = wholeNumber(field('magnitude'));
@@ -342,15 +390,34 @@ export type DataverseDataset = {
   readonly files: readonly DataverseFile[];
 };
 
+/** Each state's name as file-name tokens (`south_carolina`), the longest names first. */
+const STATE_NAME_TOKENS: readonly { readonly code: string; readonly tokens: readonly string[] }[] =
+  PIPELINE_STATES.map((row) => ({
+    code: row.code,
+    tokens: row.name.toLowerCase().split(' '),
+  })).sort((a, b) => b.tokens.length - a.tokens.length);
+
 /**
  * The state codes a file name holds as tokens (D-922): on the name without its extension, the
  * lower- or upper-case code bounded by `-`, `_`, `.` or either end, directly followed or not by a
- * two-digit year (`nc24`).
+ * two-digit year (`nc24`), or the state's whole name in any case (`colorado_cleaned`,
+ * `south_carolina_cleaned`; a name's words are taken once, so `west_virginia` is not Virginia).
  */
 function stateTokens(name: string, codes: ReadonlySet<string>): readonly string[] {
   const found = new Set<string>();
-  for (const part of tokens(stem(name))) {
-    const match = /^([a-z]{2}|[A-Z]{2})(\d{2})?$/.exec(part);
+  const parts = tokens(stem(name));
+  for (let i = 0; i < parts.length; i += 1) {
+    const named = STATE_NAME_TOKENS.find(
+      (entry) =>
+        codes.has(entry.code) &&
+        entry.tokens.every((word, offset) => parts[i + offset]?.toLowerCase() === word),
+    );
+    if (named !== undefined) {
+      found.add(named.code);
+      i += named.tokens.length - 1;
+      continue;
+    }
+    const match = /^([a-z]{2}|[A-Z]{2})(\d{2})?$/.exec(parts[i] ?? '');
     const code = match?.[1]?.toUpperCase();
     if (code !== undefined && codes.has(code)) {
       found.add(code);
@@ -362,6 +429,30 @@ function stateTokens(name: string, codes: ReadonlySet<string>): readonly string[
 /** The files a pick reads: local returns and documents dropped. */
 function candidateFiles(dataset: DataverseDataset): readonly DataverseFile[] {
   return dataset.files.filter((file) => !isLocal(file.name) && !isDocument(file.name));
+}
+
+/**
+ * The state's files of a release: those of candidateFiles naming it; when none does, its files
+ * named `local`. A release can publish a state's one file under a `local` name (the 2022 release
+ * does for eight states), and that file holds every contest of the state.
+ */
+function stateFiles(
+  dataset: DataverseDataset,
+  state: string,
+  codes: ReadonlySet<string>,
+): readonly DataverseFile[] {
+  const files = candidateFiles(dataset).filter((entry) =>
+    stateTokens(entry.name, codes).includes(state),
+  );
+  if (files.length > 0) {
+    return files;
+  }
+  return dataset.files.filter(
+    (entry) =>
+      isLocal(entry.name) &&
+      !isDocument(entry.name) &&
+      stateTokens(entry.name, codes).includes(state),
+  );
 }
 
 /**
@@ -426,9 +517,7 @@ export function pickDataverseFile(
     };
   }
   const release = first.dataset;
-  const files = candidateFiles(release).filter((entry) =>
-    stateTokens(entry.name, codes).includes(state),
-  );
+  const files = stateFiles(release, state, codes);
   const shortest = Math.min(...files.map((entry) => stem(entry.name).length));
   const picked = files.filter((entry) => stem(entry.name).length === shortest);
   const [file] = picked;
@@ -590,22 +679,27 @@ function storedLines(ctx: RunContext, key: string, name: string): () => AsyncIte
 /**
  * A year's lines whose header is checked against that year's columns first (MedslHeaderError), so
  * a file from MEDSL_PARTY_DETAILED_FROM on without `party_detailed` fails its year for the state.
+ * A file of exactly SPREADSHEET_SHEET_LINES lines fails at its end (MedslTruncatedError), so no
+ * row of a cut file is counted.
  */
-function yearChecked(
+export function yearChecked(
   lines: () => AsyncIterable<string>,
   year: MedslYear,
 ): () => AsyncIterable<string> {
   return async function* checked(): AsyncIterable<string> {
-    let first = true;
+    let count = 0;
     for await (const line of lines()) {
-      if (first) {
-        first = false;
+      count += 1;
+      if (count === 1) {
         const missing = missingMedslColumns(parseHeader(line).header, year);
         if (missing.length > 0) {
           throw new MedslHeaderError(missing);
         }
       }
       yield line;
+    }
+    if (count === SPREADSHEET_SHEET_LINES) {
+      throw new MedslTruncatedError(count);
     }
   };
 }
