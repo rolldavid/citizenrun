@@ -177,6 +177,8 @@ describe('Arkansas special districts', () => {
       ['solid-waste-disposal-authority', false],
       ['port-authority', false],
       ['public-transportation-authority', false],
+      ['regional-mobility-authority', false],
+      ['public-facilities-board', false],
     ]);
     // Every block is cited to the Census Bureau's description of Arkansas's districts.
     for (const block of template.special_districts) {

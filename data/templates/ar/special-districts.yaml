@@ -389,3 +389,39 @@ special_districts:
         - '94 - PUBLIC MASS TRANSIT UTILITY'
       name_patterns: []
     offices: []
+  # Regional mobility authorities.
+  - key: 'regional-mobility-authority'
+    enabling_statute:
+      value: 'Regional mobility authorities created by one or more contiguous counties by ordinance and joint agreement'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Regional mobility authorities may be created by one county or a combination of contiguous counties by adopting an ordinance and entering into a joint agreement with the other participating counties.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'A board of directors (having no fewer than five members including the county judge) or designated representative of each member county and the mayor or designated representative of each member first-class city, govern the authority.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+      name_patterns:
+        - '\bregional mobility authority\b'
+    offices: []
+  # Public facilities boards of a county or municipality.
+  - key: 'public-facilities-board'
+    enabling_statute:
+      value: 'Public facilities boards created by ordinance of a municipality or county'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'The governing body of any municipality or county may create by ordinance public facilities boards to acquire, construct, equip, operate, and maintain facilities for health care, residential housing, off-street parking, recreation, tourism, hydroelectric, waterworks, transit, energy facilities, education facilities, and sewers.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Each board consists of five members who are initially appointed; thereafter, the remaining board members fill vacancies on the board.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - '\bpublic facilities board\b'
+    offices: []
