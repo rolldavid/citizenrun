@@ -1,0 +1,6 @@
+{
+  "url": "https://datahub.austintexas.gov/resource/3c89-i35a.json?$where=meeting_date%20%3E%3D%20%272025-11-20T00:00:00%27%20AND%20meeting_date%20%3C%20%272025-11-21T00:00:00%27%20AND%20item_id%20%3E%3D%20%27251120_RG_041%27&$order=meeting_date,item_id,voter_name&$limit=200",
+  "fetchedAt": "2026-12-14T04:35:16.197Z",
+  "sha256": "2b07f0c4850847fbffe4a46376822d3a4018f43e9e9f7b935cdf157c6cf620a8",
+  "contentType": "application/json;charset=utf-8"
+}

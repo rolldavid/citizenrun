@@ -1,7 +1,10 @@
 // The Legistar Web API (https://webapi.legistar.com/v1/<client>/): each government client's
-// bodies, the office records of a body, persons and events. Every request goes through the
-// pipeline's fetcher as `api` class (D-331, D-796); replies are capped at 1,000 rows, so the
-// list readers page with `$top` and `$skip`, ordered by the entity's id.
+// bodies, the office records of a body, persons, events, their agenda items, each acted item's
+// member votes and a matter's text at a version. Every request goes through the pipeline's
+// fetcher as `api` class (D-331, D-796); replies are capped at 1,000 rows, so the list readers
+// page with `$top` and `$skip`, ordered by the entity's id. A Legistar "roll call" is attendance,
+// so an item's roll calls and a person's whole voting history are never requested
+// (PIPE-records-legistar).
 import { assertNever } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { FetchResult } from '../lib/fetch/types.ts';
@@ -11,6 +14,9 @@ import type {
   LegistarEvent,
   LegistarOfficeRecord,
   LegistarPerson,
+  LocalItem,
+  LocalMatterText,
+  LocalVoteRow,
 } from './legistar-model.ts';
 import { appendAll } from '../lib/arrays.ts';
 
@@ -19,6 +25,9 @@ export type {
   LegistarEvent,
   LegistarOfficeRecord,
   LegistarPerson,
+  LocalItem,
+  LocalMatterText,
+  LocalVoteRow,
 } from './legistar-model.ts';
 
 export const SOURCE_IDS = ['legistar'] as const;
@@ -567,4 +576,247 @@ export async function legistarEvents(
       (body === null || row.bodyId === body) &&
       changedSince(row.lastModified, since),
   );
+}
+
+// --- agenda items, votes and matter texts ---
+
+const FlagSchema = z.union([z.number(), z.string()]).nullish();
+
+/** `EventItemPassedFlag`: 1 passed, 0 failed, anything else unknown. */
+function passedFlag(value: number | string | null | undefined): boolean | null {
+  const text = value === null || value === undefined ? '' : String(value).trim();
+  if (text === '1') {
+    return true;
+  }
+  return text === '0' ? false : null;
+}
+
+const EventItemRowSchema = z.object({
+  EventItemId: IdSchema,
+  EventItemEventId: IdSchema.nullish(),
+  EventItemAgendaNumber: TextSchema,
+  EventItemVersion: TextSchema,
+  EventItemActionName: TextSchema,
+  EventItemPassedFlag: FlagSchema,
+  EventItemPassedFlagName: TextSchema,
+  EventItemTitle: TextSchema,
+  EventItemLastModifiedUtc: TextSchema,
+  EventItemMatterId: IdSchema.nullish(),
+  EventItemMatterFile: TextSchema,
+  EventItemMatterName: TextSchema,
+});
+
+/**
+ * `Events/<id>/EventItems`: one item per row of `event`, with the action name trimmed, the pass
+ * flag, the matter's id, file, title and the version the item acted on, as written. A row of
+ * another event is not kept. Nothing marks an item final: that is the client's action table's.
+ */
+export function parseLegistarEventItems(json: unknown, event: LegistarEvent): LocalItem[] {
+  return parseList(json, EventItemRowSchema, (row) => {
+    const eventId = row.EventItemEventId ?? null;
+    if (eventId !== null && eventId !== event.id) {
+      return null;
+    }
+    return {
+      itemId: row.EventItemId,
+      eventId: event.id,
+      eventDate: event.date,
+      bodyId: event.bodyId,
+      actionName: trimmed(row.EventItemActionName),
+      passed: passedFlag(row.EventItemPassedFlag),
+      resultText: asWritten(row.EventItemPassedFlagName),
+      matterId: row.EventItemMatterId ?? null,
+      matterFile: asWritten(row.EventItemMatterFile),
+      matterTitle: asWritten(row.EventItemTitle) ?? asWritten(row.EventItemMatterName),
+      matterVersion: asWritten(row.EventItemVersion),
+      agendaNumber: asWritten(row.EventItemAgendaNumber),
+      eventUrl: event.url,
+      lastModified: utcInstant(row.EventItemLastModifiedUtc),
+    };
+  });
+}
+
+const VoteRowSchema = z.object({
+  VoteEventItemId: IdSchema.nullish(),
+  VotePersonId: IdSchema.nullish(),
+  VotePersonName: z.string(),
+  VoteValueName: TextSchema,
+});
+
+/**
+ * `EventItems/<id>/Votes`: the member, the person id and the value as written (trimmed; an empty
+ * string when the client left it blank, never a guessed value). With `itemId`, a row of another
+ * item is not kept and a row without its item takes `itemId`; without it, such a row is dropped.
+ */
+export function parseLegistarVotes(json: unknown, itemId?: string): LocalVoteRow[] {
+  return parseList(json, VoteRowSchema, (row) => {
+    const personName = trimmed(row.VotePersonName);
+    const rowItem = row.VoteEventItemId ?? null;
+    const item = rowItem ?? itemId ?? null;
+    if (personName === null || item === null || (itemId !== undefined && item !== itemId)) {
+      return null;
+    }
+    return {
+      itemId: item,
+      personId: row.VotePersonId ?? null,
+      personName,
+      value: row.VoteValueName?.trim() ?? '',
+    };
+  });
+}
+
+const VersionRowSchema = z.object({
+  Key: IdSchema,
+  Value: z.union([z.string(), z.number()]).transform((value) => String(value).trim()),
+});
+
+/** `Matters/<id>/Versions`: each text id with its version name, in the order the client lists. */
+export function parseLegistarMatterVersions(
+  json: unknown,
+): { readonly textId: string; readonly version: string }[] {
+  return parseList(json, VersionRowSchema, (row) => ({ textId: row.Key, version: row.Value }));
+}
+
+/**
+ * `Matters/<id>/Texts/<text id>`: `MatterTextPlain` with line ends as LF, in NFC, trimmed; null
+ * when it is empty. An RTF-only text is null: no RTF is parsed.
+ */
+export function parseLegistarMatterText(json: unknown): string | null {
+  if (typeof json !== 'object' || json === null || Array.isArray(json)) {
+    throw new LegistarError({ kind: 'error', status: 200 }, 'invalid_shape');
+  }
+  const plain: unknown = (json as Record<string, unknown>)['MatterTextPlain']; // a JSON object read by key
+  if (typeof plain !== 'string') {
+    return null;
+  }
+  const text = plain.replace(/\r\n?/g, '\n').normalize('NFC').trim();
+  return text === '' ? null : text;
+}
+
+/**
+ * The agenda items of `event`, without notes and attachments (`AgendaNote=0&MinutesNote=0&
+ * Attachments=0`: public-comment speakers can sit in the notes), paged by `EventItemId`.
+ */
+export async function legistarEventItems(
+  ctx: RunContext,
+  client: string,
+  event: LegistarEvent,
+): Promise<LocalItem[]> {
+  const id = numericId(event.id, 'event');
+  return legistarPaged(
+    ctx,
+    client,
+    `Events/${id}/EventItems`,
+    { AgendaNote: '0', MinutesNote: '0', Attachments: '0', $orderby: 'EventItemId' },
+    (json) => parseLegistarEventItems(json, event),
+  );
+}
+
+/** The member votes of item `itemId`, paged by `VoteId`. An item with none was a voice vote. */
+export async function legistarItemVotes(
+  ctx: RunContext,
+  client: string,
+  itemId: string,
+): Promise<LocalVoteRow[]> {
+  const id = numericId(itemId, 'event item');
+  return legistarPaged(ctx, client, `EventItems/${id}/Votes`, { $orderby: 'VoteId' }, (json) =>
+    parseLegistarVotes(json, id),
+  );
+}
+
+/**
+ * The text of matter `matterId` at `version`: the text id whose version name is `version` (the
+ * last one the client lists when `version` is null or not listed), then that text. `sourceUrl` is
+ * the text's request; a matter with no version gives a null text at the versions request.
+ */
+export async function legistarMatterText(
+  ctx: RunContext,
+  client: string,
+  matterId: string,
+  version: string | null,
+): Promise<LocalMatterText> {
+  const id = numericId(matterId, 'matter');
+  const versionsUrl = legistarUrl(client, `Matters/${id}/Versions`, {});
+  const pairs = parseLegistarMatterVersions(await getJson(ctx, versionsUrl));
+  const wanted = version?.trim() ?? null;
+  const chosen =
+    (wanted === null ? undefined : pairs.find((pair) => pair.version === wanted)) ?? pairs.at(-1);
+  if (chosen === undefined) {
+    return { matterId: id, version, text: null, sourceUrl: versionsUrl };
+  }
+  const url = legistarUrl(client, `Matters/${id}/Texts/${chosen.textId}`, {});
+  const text = parseLegistarMatterText(await getJson(ctx, url));
+  return { matterId: id, version: chosen.version, text, sourceUrl: url };
+}
+
+// --- one JSON request to another local vote source (CivicClerk, Socrata) ---
+
+/** A local source request that gave no JSON: an error status, a refusal or an unreadable body. */
+export class LocalSourceError extends Error {
+  override readonly name = 'LocalSourceError';
+  readonly host: string;
+  readonly status: number | null;
+  readonly reason: string;
+
+  constructor(host: string, status: number | null, reason: string) {
+    super(
+      `the local source ${host} gave no rows (${reason}${status === null ? '' : ` ${String(status)}`})`,
+    );
+    this.host = host;
+    this.status = status;
+    this.reason = reason;
+  }
+}
+
+/**
+ * One GET of `url` through the fetcher as `api` class, parsed as JSON (a leading byte-order mark
+ * dropped). Anything but a 2xx JSON body throws `LocalSourceError`; nothing is retried beyond the
+ * fetcher's own back-off.
+ */
+export async function fetchLocalJson(ctx: RunContext, url: string): Promise<unknown> {
+  const host = new URL(url).host;
+  const result = await ctx.fetcher.fetch({
+    url,
+    class: 'api',
+    headers: { Accept: 'application/json' },
+  });
+  switch (result.kind) {
+    case 'ok':
+      break;
+    case 'error':
+      throw new LocalSourceError(host, result.status, result.reason);
+    case 'not_modified':
+      throw new LocalSourceError(host, 304, 'not_modified');
+    case 'challenge':
+      throw new LocalSourceError(host, result.status, 'challenge');
+    case 'disallowed':
+      throw new LocalSourceError(host, null, result.reason);
+    default:
+      return assertNever(result);
+  }
+  const bytes = await ctx.bucket.getBytes(result.cacheKey);
+  if (bytes === null) {
+    throw new LocalSourceError(host, result.status, 'not_cached');
+  }
+  const decoded = Buffer.from(bytes).toString('utf8');
+  const text = decoded.charCodeAt(0) === BYTE_ORDER_MARK ? decoded.slice(1) : decoded;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new LocalSourceError(host, result.status, 'invalid_json');
+  }
+}
+
+/**
+ * `https://<host>/<path>?<query>` with each value encoded by `encodeURIComponent` and `$` keys
+ * written as they are (OData and SoQL parameters).
+ */
+export function apiUrl(base: string, query: Readonly<Record<string, string>>): string {
+  const pairs = Object.entries(query).map(([key, value]) => {
+    const name = key.startsWith('$')
+      ? `$${encodeURIComponent(key.slice(1))}`
+      : encodeURIComponent(key);
+    return `${name}=${encodeURIComponent(value)}`;
+  });
+  return pairs.length === 0 ? base : `${base}?${pairs.join('&')}`;
 }
