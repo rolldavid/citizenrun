@@ -119,9 +119,9 @@ government_types:
         stagger: []
         term_years:
           value: 4
-          source_url: https://www.tulsacouncil.org/faqs
-          quote: The mayor holds a four-year term, and City Councilors and the City Auditor hold two-year terms.
-          citation: Tulsa City Council, Frequently asked questions
+          source_url: https://www.tulsacouncil.org/_files/ugd/555e67_3fb5fc7d4c5c42519759ea7f816cc5b8.pdf
+          quote: The mayor holds a four-year term.
+          citation: Tulsa City Council, City of Tulsa Government Guide
         term_limit_terms: null
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
@@ -158,15 +158,15 @@ government_types:
           label_pattern: District {n}
         body_size:
           value: 9
-          source_url: https://www.tulsacouncil.org/faqs
-          quote: There are nine Council Districts in Tulsa and each is home to about 44,000 citizens.
-          citation: Tulsa City Council, Frequently asked questions
+          source_url: https://www.tulsacouncil.org/about
+          quote: Today, the elected officials of Tulsa include the mayor, the city auditor and nine city councilors.
+          citation: Tulsa City Council, About
         stagger: []
         term_years:
           value: 2
-          source_url: https://www.tulsacouncil.org/faqs
-          quote: The mayor holds a four-year term, and City Councilors and the City Auditor hold two-year terms.
-          citation: Tulsa City Council, Frequently asked questions
+          source_url: https://www.tulsacouncil.org/_files/ugd/555e67_3fb5fc7d4c5c42519759ea7f816cc5b8.pdf
+          quote: City Councilors hold two-year terms.
+          citation: Tulsa City Council, City of Tulsa Government Guide
         term_limit_terms: null
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
@@ -183,9 +183,9 @@ government_types:
         eligibility:
           - kind: residency
             value: lived in the council district for 365 days before the election
-            source_url: https://www.tulsacouncil.org/faqs
-            quote: To run for office in a Council District, a citizen must reside in that District for 365 days prior to the election.
-            citation: Tulsa City Council, Frequently asked questions
+            source_url: https://www.tulsacouncil.org/_files/ugd/555e67_3fb5fc7d4c5c42519759ea7f816cc5b8.pdf
+            quote: To run for office in a Council District, a resident must reside in that District for 365 days prior to the election.
+            citation: Tulsa City Council, City of Tulsa Government Guide
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -210,9 +210,9 @@ government_types:
         stagger: []
         term_years:
           value: 2
-          source_url: https://www.tulsacouncil.org/faqs
-          quote: The mayor holds a four-year term, and City Councilors and the City Auditor hold two-year terms.
-          citation: Tulsa City Council, Frequently asked questions
+          source_url: https://www.tulsacouncil.org/_files/ugd/555e67_3fb5fc7d4c5c42519759ea7f816cc5b8.pdf
+          quote: The City Auditor holds a two-year term.
+          citation: Tulsa City Council, City of Tulsa Government Guide
         term_limit_terms: null
         schedule: ok_muni_local
         track_set: ok_muni_local_filing
