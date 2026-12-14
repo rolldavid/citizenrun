@@ -2134,7 +2134,8 @@ describe('the state, local and lobbying reference files', () => {
     const records = loadRecordsFiles(repoRoot());
     expect(funding.ldaRegistrants).toEqual([]);
     expect(funding.form3lThresholds.length).toBeGreaterThan(0);
-    expect(funding.stateDonors.size).toBe(0);
+    expect([...funding.stateDonors.keys()]).toEqual(['WA']);
+    expect(funding.stateDonors.get('WA')?.reviewed_on).not.toBeNull();
     expect(records.legistarClients).toEqual([]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);
