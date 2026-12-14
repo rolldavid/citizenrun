@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:38:42.195633+00",
+      "2026-10-30 23:38:42.195719+00",
+      "{}",
+      "ocd-vote/6ccf4932-4c10-4ba8-a764-11b89ac16a55",
+      "",
+      "Third Reading in House of Origin",
+      "{}",
+      "2026-02-10",
+      "pass",
+      "ocd-bill/6236da22-6d41-4fbe-b91f-af3f2892b095",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "0",
+      "SB26#upper#312"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "aac988b1-02fa-47a9-bc05-a96a8da6d0a5",
+        "yes",
+        "26",
+        "ocd-vote/6ccf4932-4c10-4ba8-a764-11b89ac16a55"
+      ],
+      [
+        "45d68622-cdce-4bc3-a07a-5e7f7cbdc1f9",
+        "no",
+        "5",
+        "ocd-vote/6ccf4932-4c10-4ba8-a764-11b89ac16a55"
+      ],
+      [
+        "a8168793-45e9-42e0-9e2a-6f54db66f16c",
+        "abstain",
+        "0",
+        "ocd-vote/6ccf4932-4c10-4ba8-a764-11b89ac16a55"
+      ],
+      [
+        "e917c7d0-fe7b-4df0-9ba3-6cbbc9a02f7e",
+        "not voting",
+        "4",
+        "ocd-vote/6ccf4932-4c10-4ba8-a764-11b89ac16a55"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-08 18:04:27.86034+00",
+      "2026-11-25 23:23:24.86288+00",
+      "{\"AL_BILL_ID\": \"22163576\"}",
+      "ocd-bill/6236da22-6d41-4fbe-b91f-af3f2892b095",
+      "SB 26",
+      "Libraries; further provides for the appointment of local library boards",
+      "{bill}",
+      "{\"Counties & Municipalities\"}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2025-12-04T05:00:00+00:00",
+      "2026-02-19T05:00:00+00:00",
+      "Read for the Second Time and placed on the Calendar (County and Municipal Government)",
+      "2026-02-10T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8d990e4d-1d2d-457b-9fd1-88eb07b0d545",
+        "Introduced",
+        "",
+        "ocd-bill/6236da22-6d41-4fbe-b91f-af3f2892b095",
+        "{}",
+        ""
+      ],
+      [
+        "af695d7c-0d02-4cf9-b0ea-0fad66b168b6",
+        "Engrossed",
+        "",
+        "ocd-bill/6236da22-6d41-4fbe-b91f-af3f2892b095",
+        "{}",
+        ""
+      ],
+      [
+        "22dcc4e2-e6ab-4d3f-bab1-c5b347deed47",
+        "Reported Out of Committee Second House",
+        "",
+        "ocd-bill/6236da22-6d41-4fbe-b91f-af3f2892b095",
+        "{}",
+        ""
+      ],
+      [
+        "e97813f0-342a-4e9d-9bbf-b87a20b6bf6a",
+        "Elliott motion to Adopt - Adopted Roll Call 313",
+        "",
+        "ocd-bill/6236da22-6d41-4fbe-b91f-af3f2892b095",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

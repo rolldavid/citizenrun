@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:37:54.012103+00",
+      "2026-10-30 23:37:54.012122+00",
+      "{}",
+      "ocd-vote/91b72d47-bdb6-406a-aae2-6f5b6c814530",
+      "",
+      "LocalCertificationResolutionAdopted",
+      "{}",
+      "2026-01-21",
+      "pass",
+      "ocd-bill/5b1ad2c3-cd55-4d56-807c-c2faf8d21117",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "HB208#lower#96"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1b5e19ad-6364-4703-82df-188d31ee3a6d",
+        "yes",
+        "41",
+        "ocd-vote/91b72d47-bdb6-406a-aae2-6f5b6c814530"
+      ],
+      [
+        "93dbf911-443b-4e2c-83c3-427650b75e4e",
+        "no",
+        "5",
+        "ocd-vote/91b72d47-bdb6-406a-aae2-6f5b6c814530"
+      ],
+      [
+        "95ae4988-a432-4f10-bafb-77ce7d9e8ba0",
+        "abstain",
+        "56",
+        "ocd-vote/91b72d47-bdb6-406a-aae2-6f5b6c814530"
+      ],
+      [
+        "d631c9e1-504d-4e5d-a994-e15525bf96f0",
+        "not voting",
+        "2",
+        "ocd-vote/91b72d47-bdb6-406a-aae2-6f5b6c814530"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-14 20:10:25.739911+00",
+      "2026-07-09 22:34:26.0529+00",
+      "{\"AL_BILL_ID\": \"22164074\"}",
+      "ocd-bill/5b1ad2c3-cd55-4d56-807c-c2faf8d21117",
+      "HB 208",
+      "Walker County; constitutional amendment, age to qualify for election or appointment as judge of probate increased to age 75",
+      "{bill}",
+      "{\"Walker County\"}",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-01-14T05:00:00+00:00",
+      "2026-02-03T05:00:00+00:00",
+      "Signature Requested",
+      "2026-01-29T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "270d9168-38c9-429c-8af4-745a83f1afd7",
+        "Introduced",
+        "",
+        "ocd-bill/5b1ad2c3-cd55-4d56-807c-c2faf8d21117",
+        "{}",
+        ""
+      ],
+      [
+        "e0cf8ba3-ce39-4975-867d-a60c126cfa4c",
+        "Enrolled",
+        "",
+        "ocd-bill/5b1ad2c3-cd55-4d56-807c-c2faf8d21117",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
