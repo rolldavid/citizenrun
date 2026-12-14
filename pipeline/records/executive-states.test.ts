@@ -28,7 +28,7 @@ const FIXTURE = join(
   'sources',
   '__fixtures__',
   'openstates-billaction',
-  'opencivicdata_billaction.copy',
+  'zz-opencivicdata_billaction.copy',
 );
 const index = fixtureHolderIndex();
 const NOW = '2026-12-13T06:00:00.000Z';

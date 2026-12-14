@@ -327,7 +327,7 @@ describe('the bill actions table', () => {
     '..',
     '__fixtures__',
     'openstates-billaction',
-    'opencivicdata_billaction.copy',
+    'zz-opencivicdata_billaction.copy',
   );
   const HEADER = join(
     import.meta.dirname,

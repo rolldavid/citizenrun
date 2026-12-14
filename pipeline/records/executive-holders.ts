@@ -19,6 +19,7 @@ import {
 import type { BundleManifest } from '@citizenrun/shared';
 import { executiveActionKey } from '@citizenrun/shared/record';
 import { z } from 'zod';
+import { appendAll } from '../lib/arrays.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -592,8 +593,8 @@ export function mergeExecutiveOutputs(
       }
       rows.set(row.key, row);
     }
-    conflicts.push(...output.queues.holderConflicts);
-    agencies.push(...output.queues.agenciesUnmatched);
+    appendAll(conflicts, output.queues.holderConflicts);
+    appendAll(agencies, output.queues.agenciesUnmatched);
     for (const [name, count] of Object.entries(output.report.dropped)) {
       dropped.set(name, (dropped.get(name) ?? 0) + count);
     }

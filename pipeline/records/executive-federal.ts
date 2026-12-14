@@ -4,6 +4,7 @@
 // states it; the Federal Register's President is compared with the holder by name and never links
 // anyone on its own (D-944).
 import { rollCallKey } from '@citizenrun/shared/record';
+import { appendAll } from '../lib/arrays.ts';
 import type { BillPresidentActions } from '../sources/govinfo.ts';
 import { billStatusFileUrl } from '../sources/govinfo-bill.ts';
 import type { ExecutiveOrder, OrdersSkipped } from '../sources/federal-register.ts';
@@ -143,7 +144,7 @@ export function federalDrafts(input: FederalExecutiveInput): {
 
   for (const [name, count] of Object.entries(input.billStatus.counts ?? {})) add(name, count);
   for (const bill of input.billStatus.bills) {
-    drafts.push(...billDrafts(bill, input.presidentOfficeKey));
+    appendAll(drafts, billDrafts(bill, input.presidentOfficeKey));
   }
 
   if (input.orders.status === 'ok') {

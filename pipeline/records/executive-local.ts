@@ -5,6 +5,7 @@
 // veto action names, as written. Each row is tied to the city's `mayor` office; the holder on the
 // date comes from the holder rule (R1). Nothing is guessed: a city with no mayor office, or more
 // than one, gives no rows and is counted.
+import { appendAll } from '../lib/arrays.ts';
 import type { Fetcher, FetchRequest } from '../lib/fetch/types.ts';
 import type { LegistarClientsFile, LegistarExecutiveActions } from '../lib/data-files.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -318,7 +319,7 @@ export async function readLocalVetoes(
       continue;
     }
     for (const [name, count] of own) dropped.set(name, (dropped.get(name) ?? 0) + count);
-    drafts.push(...got);
+    appendAll(drafts, got);
     done.push(client.client);
   }
   if (waiting.length > 0) dropped.set('legistar_client_waiting', waiting.length);
