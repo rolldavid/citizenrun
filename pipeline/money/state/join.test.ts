@@ -205,6 +205,39 @@ describe('the join of persons to state filers', () => {
     expect(proposals[0]).toMatchObject({ filerId: 'F2024', cycle: 2024, outcome: 'proposed' });
   });
 
+  it('a 2024 filer and a registered 2028 filer give the 2024 filer while the current year is before 2028', () => {
+    const filers = [filer('F2024', 'Jane Fixture', 2024), filer('F2028', 'Jane Fixture', 2028)];
+    const { proposals, noFiler } = propose([JANE], filers);
+    expect(proposals.map((p) => [p.filerId, p.cycle, p.outcome])).toEqual([
+      ['F2024', 2024, 'proposed'],
+    ]);
+    expect(noFiler).toEqual([]);
+  });
+
+  it('a campaign of the current year is the campaign for the seat held', () => {
+    const filers = [filer('F2022', 'Jane Fixture', 2022), filer('F2026', 'Jane Fixture', 2026)];
+    expect(propose([JANE], filers).proposals.map((p) => [p.filerId, p.cycle])).toEqual([
+      ['F2026', 2026],
+    ]);
+  });
+
+  it('a person whose only campaign is registered for a later election has no filer', () => {
+    const { proposals, noFiler } = propose([JANE], [filer('F2028', 'Jane Fixture', 2028)]);
+    expect(proposals).toEqual([]);
+    expect(noFiler).toEqual([JANE.personKey]);
+  });
+
+  it('a filed candidate for a later election is still matched to that election year', () => {
+    const candidate = person('filing:zz-sos|2028|fixture', 'Jane', 'Fixture', {
+      role: 'candidate',
+      electionYear: 2028,
+    });
+    const filers = [filer('F2024', 'Jane Fixture', 2024), filer('F2028', 'Jane Fixture', 2028)];
+    expect(propose([candidate], filers).proposals.map((p) => [p.filerId, p.cycle])).toEqual([
+      ['F2028', 2028],
+    ]);
+  });
+
   it('two campaigns of one year for one person are ambiguous', () => {
     const filers = [filer('FA', 'Jane Fixture', 2024), filer('FB', 'Jane Fixture', 2024)];
     const { proposals } = propose([JANE], filers);

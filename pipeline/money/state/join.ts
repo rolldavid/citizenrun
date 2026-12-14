@@ -250,6 +250,7 @@ export function proposeLinks(input: {
       };
     });
   const datedCycle = input.rule === 'two_year_dated' ? cycleOfDate(input.today) : null;
+  const currentYear = Number(input.today.slice(0, 4));
   const proposal = (
     person: StatePerson,
     view: FilerView,
@@ -276,21 +277,28 @@ export function proposeLinks(input: {
   const noFiler: string[] = [];
   for (const person of input.persons) {
     // A filed candidate is matched only to a campaign of the filing's year, or one with no year.
-    const eligible =
-      person.role === 'candidate' && person.electionYear !== null
-        ? views.filter(
-            (v) => v.filer.electionYear === null || v.filer.electionYear === person.electionYear,
-          )
-        : views;
+    const yearRestricted = person.role === 'candidate' && person.electionYear !== null;
+    const eligible = yearRestricted
+      ? views.filter(
+          (v) => v.filer.electionYear === null || v.filer.electionYear === person.electionYear,
+        )
+      : views;
+    // The campaign for the seat now held is never one for a later election: a committee
+    // registered early for a later year is left out of every tier but the unique one (D-1011).
+    const held = yearRestricted
+      ? eligible
+      : eligible.filter(
+          (v) => v.filer.electionYear === null || v.filer.electionYear <= currentYear,
+        );
     let decided = false;
     for (const tier of profile.tiers) {
-      const matched = eligible.filter((view) => satisfiesTier(tier, person, view, pairs));
-      if (matched.length === 0) {
-        continue;
-      }
-      decided = true;
       if (tier === 'name_office_district_unique') {
         // Every filer that satisfies the tier counts; the latest-campaign rule is not applied.
+        const matched = eligible.filter((view) => satisfiesTier(tier, person, view, pairs));
+        if (matched.length === 0) {
+          continue;
+        }
+        decided = true;
         for (const view of matched) {
           const rule = givenNameRule(person.firstName, view.variants, pairs);
           proposals.push(
@@ -305,7 +313,12 @@ export function proposeLinks(input: {
         }
         break;
       }
-      // Each person's latest campaign: the greatest election year, null lowest.
+      const matched = held.filter((view) => satisfiesTier(tier, person, view, pairs));
+      if (matched.length === 0) {
+        continue;
+      }
+      decided = true;
+      // Each person's latest campaign: the greatest election year not after this year, null lowest.
       const latest = matched.reduce<number | null>(
         (max, view) =>
           nullableNumberOrder(view.filer.electionYear, max) > 0 ? view.filer.electionYear : max,

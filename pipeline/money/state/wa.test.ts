@@ -7,7 +7,7 @@ import { Readable } from 'node:stream';
 import { looksPersonal } from '@citizenrun/shared';
 import { hostAllowed } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
-import { loadFundingFiles } from '../../lib/data-files.ts';
+import { loadFundingFiles, loadSources } from '../../lib/data-files.ts';
 import type {
   FetchRequest,
   FetchResult,
@@ -20,6 +20,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import {
   DatasetFieldsChanged,
   SOCRATA_PAGE_ROWS,
+  WA_PDC_COLUMNS,
   WA_PDC_CONTRIBUTIONS,
   WA_PDC_IE,
   WA_PDC_METADATA,
@@ -915,6 +916,20 @@ describe('the wa-pdc registry entry', () => {
     expect(waPdcEntry.profile).toBe(waPdcProfile);
     expect(waPdcProfile.datasets).toEqual(['wa-pdc-contributions', 'wa-pdc-ie']);
     expect(waPdcEntry.create()).not.toBe(waPdcEntry.create());
+  });
+
+  it('every column the adapter names is in the fields list data/sources.yaml records for its dataset', async () => {
+    const sources = await loadSources();
+    for (const [datasetId, sourceId] of [
+      ['kv7h-kjye', 'wa-pdc-contributions'],
+      ['67cp-h962', 'wa-pdc-ie'],
+    ] as const) {
+      const fields = sources.find((entry) => entry.id === sourceId)?.fields ?? null;
+      expect(fields).not.toBeNull();
+      const recorded = new Set(fields ?? []);
+      expect(WA_PDC_COLUMNS[datasetId].length).toBeGreaterThan(0);
+      expect(WA_PDC_COLUMNS[datasetId].filter((column) => !recorded.has(column))).toEqual([]);
+    }
   });
 
   it("every committed fixture under __fixtures__/wa that is not named zz- has a sidecar holding only url, fetchedAt, sha256, contentType and, together or not at all, originalSha256 and transformations; each full-row fixture's sidecar holds an originalSha256 of 64 lower-case hex characters different from its sha256 and a transformations entry beginning `redacted: `", async () => {
