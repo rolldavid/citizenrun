@@ -159,7 +159,9 @@ describe('Kentucky party part', () => {
     expect(CONTENDING_COMMITTEES.quote).toContain(
       'recognized by the written certificate of the chair of the state central committee',
     );
-    expect(PRIMARY_NOMINATES.quote).toContain('nominate all of its candidates for elective offices');
+    expect(PRIMARY_NOMINATES.quote).toContain(
+      'nominate all of its candidates for elective offices',
+    );
     expect(
       [PARTY_SELF_GOVERNED, COUNTY_COMMITTEE, CONTENDING_COMMITTEES, PRIMARY_NOMINATES].map((b) => [
         new URL(b.sourceUrl).hostname,
