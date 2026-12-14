@@ -1,0 +1,487 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "dd00d167-dc40-40e2-8171-d6f32bc96ec4",
+  "prevIds": [
+    "bcb25b34-b182-4901-9cc4-88a0249dd452",
+    "9a54da9e-f3a8-4380-805c-5a85cc665224"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_attendance"
+      ],
+      "writes": [
+        "s|tbl|public.member_attendance",
+        "n|tbl|public.member_attendance",
+        "e|tbl|public.member_attendance",
+        "n|rel|public.member_attendance",
+        "n|type|public.member_attendance",
+        "n|rel|public.member_attendance_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_attendance",
+        "member_attendance_person"
+      ],
+      "writes": [
+        "s|idx|public.member_attendance_person",
+        "n|idx|public.member_attendance_person",
+        "e|idx|public.member_attendance_person",
+        "n|rel|public.member_attendance_person"
+      ],
+      "reads": [
+        "n|tbl|public.member_attendance",
+        "n|sch|public",
+        "n|col|public.member_attendance.person_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_attendance"
+      ],
+      "writes": [
+        "s|fk|public.member_attendance.member_attendance_body_id_fkey",
+        "n|fk|public.member_attendance.member_attendance_body_id_fkey",
+        "e|fk|public.member_attendance.member_attendance_body_id_fkey",
+        "n|con|public.member_attendance.member_attendance_body_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.member_attendance",
+        "n|sch|public",
+        "n|tbl|public.record_bodies",
+        "n|sch|public",
+        "n|col|public.member_attendance.body_id",
+        "n|col|public.record_bodies.id",
+        "e|uniqueness|public.record_bodies.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_attendance"
+      ],
+      "writes": [
+        "s|fk|public.member_attendance.member_attendance_person_id_fkey",
+        "n|fk|public.member_attendance.member_attendance_person_id_fkey",
+        "e|fk|public.member_attendance.member_attendance_person_id_fkey",
+        "n|con|public.member_attendance.member_attendance_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.member_attendance",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.member_attendance.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "member_attendance",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "body_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "period_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "period_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "period_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "period_to",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "roll_calls_held",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "recorded",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "present",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "missed",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "excused",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "complete",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "as_of",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "member_attendance_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "member_attendance_body_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "body_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "record_bodies",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "member_attendance_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "member_attendance_pkey",
+        "columns": [
+          "body_id",
+          "person_id",
+          "period_key"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "member_attendance_kind_check",
+        "value": "period_kind in ('congress', 'session', 'term')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "member_attendance_key_check",
+        "value": "period_key ~ '^(c[0-9]{1,3}|s[A-Za-z0-9._-]{1,60}|term)$'\n    and ((period_kind = 'congress') = (period_key like 'c%'))\n    and ((period_kind = 'term') = (period_key = 'term'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "member_attendance_dates_check",
+        "value": "period_from <= period_to",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "member_attendance_counts_check",
+        "value": "roll_calls_held >= 1 and recorded between 0 and roll_calls_held\n    and present >= 0 and missed >= 0 and coalesce(excused, 0) >= 0\n    and present + missed + coalesce(excused, 0) = recorded",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "member_attendance_complete_check",
+        "value": "complete = (recorded * 20 >= roll_calls_held * 19)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_attendance",
+        "name": "member_attendance_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

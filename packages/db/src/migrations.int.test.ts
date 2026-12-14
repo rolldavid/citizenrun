@@ -28,6 +28,7 @@ import {
   insertPerson,
   insertPushTicket,
   insertPushToken,
+  insertRecordBody,
   insertResult,
   insertTileVersion,
   insertUser,
@@ -2975,5 +2976,179 @@ describe('the person documents migration', () => {
         constraint,
       });
     }
+  });
+});
+
+// T-member_attendance: the table the attendance migration adds, its names and its checks.
+describe('the committees and attendance migration', () => {
+  const MIGRATION = '_add_committees_attendance';
+  const CONSTRAINTS = [
+    'member_attendance_kind_check',
+    'member_attendance_key_check',
+    'member_attendance_dates_check',
+    'member_attendance_counts_check',
+    'member_attendance_complete_check',
+    'member_attendance_source_url_check',
+  ];
+
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const before = await client.query(
+        `select 1 from information_schema.tables where table_name = 'member_attendance'`,
+      );
+      expect(before.rowCount).toBe(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      const after = await client.query<{ name: string }>(
+        `select conname as name from pg_constraint
+         where conrelid = 'member_attendance'::regclass order by conname`,
+      );
+      expect(after.rows.map((row) => row.name)).toEqual(
+        [
+          ...CONSTRAINTS,
+          'member_attendance_pkey',
+          'member_attendance_body_id_fkey',
+          'member_attendance_person_id_fkey',
+        ].sort(),
+      );
+      const index = await client.query(
+        `select 1 from pg_indexes where indexname = 'member_attendance_person'`,
+      );
+      expect(index.rowCount).toBe(1);
+    } finally {
+      await client.end();
+    }
+  });
+
+  it('member_attendance stores a row and every check rejects a bad one', async () => {
+    const db = getTestDb();
+    const body = await insertRecordBody(db);
+    const person = await insertPerson(db);
+    type AttendanceValues = {
+      period_key: string;
+      period_kind: string;
+      period_from: string;
+      period_to: string;
+      roll_calls_held: number;
+      recorded: number;
+      present: number;
+      missed: number;
+      excused: number | null;
+      complete: boolean;
+      source_url: string;
+    };
+    const insert = (values: Partial<AttendanceValues>): Promise<unknown> => {
+      const row: AttendanceValues = {
+        period_key: 'c119',
+        period_kind: 'congress',
+        period_from: '2025-01-03',
+        period_to: '2026-12-12',
+        roll_calls_held: 20,
+        recorded: 19,
+        present: 17,
+        missed: 1,
+        excused: 1,
+        complete: true,
+        source_url: 'https://fixture.example.test/votes',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into member_attendance (body_id, person_id, period_key, period_kind, period_from,
+                                           period_to, roll_calls_held, recorded, present, missed,
+                                           excused, complete, source_url, as_of)
+            values (${body.id}::uuid, ${person.id}::uuid, ${row.period_key}, ${row.period_kind},
+                    ${row.period_from}::date, ${row.period_to}::date, ${row.roll_calls_held},
+                    ${row.recorded}, ${row.present}, ${row.missed}, ${row.excused}, ${row.complete},
+                    ${row.source_url}, '2026-12-12'::date)`,
+      );
+    };
+    await insert({});
+    await insert({ period_key: 'term', period_kind: 'term', excused: null, present: 18 });
+    await insert({
+      period_key: 's2025-R',
+      period_kind: 'session',
+      recorded: 18,
+      present: 16,
+      complete: false,
+    });
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from member_attendance`),
+    ).toEqual([{ n: 3 }]);
+    const cases: [Partial<AttendanceValues>, string][] = [
+      [{}, 'member_attendance_pkey'],
+      [{ period_key: 's1', period_kind: 'unknown' }, 'member_attendance_kind_check'],
+      [{ period_key: 'c1191' }, 'member_attendance_key_check'],
+      [{ period_key: 's a', period_kind: 'session' }, 'member_attendance_key_check'],
+      [{ period_key: 's2026', period_kind: 'congress' }, 'member_attendance_key_check'],
+      [{ period_key: 'c118', period_kind: 'session' }, 'member_attendance_key_check'],
+      [{ period_key: 'sterm', period_kind: 'term' }, 'member_attendance_key_check'],
+      [{ period_key: 'c117', period_to: '2025-01-02' }, 'member_attendance_dates_check'],
+      [
+        {
+          period_key: 'c116',
+          roll_calls_held: 0,
+          recorded: 0,
+          present: 0,
+          missed: 0,
+          excused: null,
+        },
+        'member_attendance_counts_check',
+      ],
+      [{ period_key: 'c115', recorded: 21, present: 19 }, 'member_attendance_counts_check'],
+      [{ period_key: 'c114', present: 18 }, 'member_attendance_counts_check'],
+      [{ period_key: 'c113', excused: -1, present: 19 }, 'member_attendance_counts_check'],
+      [{ period_key: 'c112', complete: false }, 'member_attendance_complete_check'],
+      [
+        { period_key: 'c111', recorded: 18, present: 16, complete: true },
+        'member_attendance_complete_check',
+      ],
+      [
+        { period_key: 'c110', source_url: 'http://fixture.example.test/votes' },
+        'member_attendance_source_url_check',
+      ],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_pkey') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    const missingBody = await violation(
+      db.execute(
+        sql`insert into member_attendance (body_id, person_id, period_key, period_kind, period_from,
+                                           period_to, roll_calls_held, recorded, present, missed,
+                                           excused, complete, source_url, as_of)
+            values (${newId()}::uuid, ${person.id}::uuid, 'term', 'term', '2025-01-03', '2025-01-04',
+                    1, 1, 1, 0, null, true, 'https://fixture.example.test/votes', '2025-01-04')`,
+      ),
+    );
+    expect(missingBody).toEqual({ code: '23503', constraint: 'member_attendance_body_id_fkey' });
   });
 });

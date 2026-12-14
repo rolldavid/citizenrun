@@ -21,6 +21,11 @@ import {
   stageRecordsFiles,
   stagedRowCounts,
 } from './load-records-stage.ts';
+import {
+  MEMBER_ATTENDANCE_FILE,
+  loadRecordsService,
+  stagedPartsOf,
+} from './load-records-service.ts';
 import { applyRecordsUpsert } from './load-records-upsert.ts';
 import { recordsGate10, runRecordsGates } from './records-gates.ts';
 import { runRecordsAssertions } from './records-asserts.ts';
@@ -249,6 +254,15 @@ export async function loadRecordsBundle(
           stagedParts: choice.stagedParts,
           rows,
         });
+        // After record_body_members, which the attendance rows stand on.
+        Object.assign(
+          counts,
+          await loadRecordsService(
+            tx,
+            { bundleId, persons: persons.resolved },
+            { attendanceBodies: stagedPartsOf(choice.stagedParts, MEMBER_ATTENDANCE_FILE) },
+          ),
+        );
       } catch (error) {
         const constraint = foreignKeyViolation(error);
         if (constraint === null) {
