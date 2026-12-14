@@ -80,10 +80,10 @@ function dispatchInputs(file: string): YamlMap {
 const BOTH = [RECORDS, MONEY] as const;
 
 describe('pipeline-records workflow', () => {
-  it('the records workflow has exactly the three crons and workflow_dispatch, and no push trigger', () => {
+  it('the records workflow has exactly the four crons and workflow_dispatch, and no push trigger', () => {
     const on = asMap(workflow(RECORDS).on, 'on');
     expect(Object.keys(on).sort()).toEqual(['schedule', 'workflow_dispatch']);
-    expect(crons(RECORDS)).toEqual(['11 7 * * *', '19 8 * * 3', '47 16 * * *']);
+    expect(crons(RECORDS)).toEqual(['11 7 * * *', '19 8 * * 3', '47 16 * * *', '43 6 * * *']);
     expect(on.push).toBeUndefined();
     expect(workflow(RECORDS).concurrency).toEqual({
       group: 'pipeline-records',
@@ -121,6 +121,7 @@ describe('pipeline-records workflow', () => {
       'weekly-words',
       'weekly-words-states',
       'documents',
+      'committees',
       'dispatch',
     ]) {
       expect(job(RECORDS, id).environment, id).toBe('staging');
@@ -538,6 +539,30 @@ describe('pipeline-records workflow', () => {
       if (id !== 'documents') {
         expect(JSON.stringify(steps(value)), id).not.toContain('records-documents');
       }
+    }
+  });
+
+  it('the committees job runs records-committees --scope all daily on staging, apart from every votes job', () => {
+    const committees = job(RECORDS, 'committees');
+    expect(condition(committees)).toBe(
+      `\${{ ${STAGING_READY} && github.event.schedule == '43 6 * * *' }}`,
+    );
+    expect(committees.environment).toBe('staging');
+    expect(committees['timeout-minutes']).toBe(60);
+    // It waits on no job, and no job waits on it.
+    expect(committees.needs).toBeUndefined();
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      expect([value.needs].flat(), id).not.toContain('committees');
+    }
+    const runs = steps(committees)
+      .map(runOf)
+      .filter((run) => run !== '');
+    expect(runs).toEqual(['pnpm run pipeline records-committees --scope all']);
+    // No other job runs the committees command, and no other job answers its cron.
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      if (id === 'committees') continue;
+      expect(JSON.stringify(steps(value)), id).not.toContain('records-committees');
+      expect(condition(value), id).not.toContain('43 6 * * *');
     }
   });
 

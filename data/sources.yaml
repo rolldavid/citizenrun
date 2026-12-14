@@ -860,6 +860,108 @@
   fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
 
+- id: congress-committees
+  kind: dataset
+  name: congress-legislators, committees-current.yaml
+  publisher: The unitedstates project
+  url: https://unitedstates.github.io/congress-legislators/committees-current.yaml
+  terms_url: https://github.com/unitedstates/congress-legislators
+  terms_read_on: 2026-12-04
+  basis: The repository is published under CC0-1.0.
+  licence_spdx: CC0-1.0
+  attribution: The unitedstates project, congress-legislators
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Read on 2026-12-14: a YAML list of the current House, Senate and joint committees, each with its subcommittees. unitedstates.github.io has no robots.txt (404). Only the keys listed in fields are read; a subcommittee's id is its parent's thomas_id followed by its own two digits. Fetched with a conditional request, so an unchanged file costs one request."
+  hosts: [unitedstates.github.io]
+  cadence: daily
+  fetch_class: dataset
+  fields:
+    - type
+    - name
+    - url
+    - thomas_id
+    - house_committee_id
+    - subcommittees[].name
+    - subcommittees[].thomas_id
+  credit: false
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+
+- id: congress-committee-membership
+  kind: dataset
+  name: congress-legislators, committee-membership-current.yaml
+  publisher: The unitedstates project
+  url: https://unitedstates.github.io/congress-legislators/committee-membership-current.yaml
+  terms_url: https://github.com/unitedstates/congress-legislators
+  terms_read_on: 2026-12-04
+  basis: The repository is published under CC0-1.0.
+  licence_spdx: CC0-1.0
+  attribution: The unitedstates project, congress-legislators
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Read on 2026-12-14: a YAML map from a committee's or subcommittee's full thomas id to its members. unitedstates.github.io has no robots.txt (404). Each member's bioguide id, side (the key party, majority or minority), rank and title are read; the name is dropped at parse. Fetched with a conditional request, so an unchanged file costs one request."
+  hosts: [unitedstates.github.io]
+  cadence: daily
+  fetch_class: dataset
+  fields:
+    - <thomas id>[].bioguide
+    - <thomas id>[].party
+    - <thomas id>[].rank
+    - <thomas id>[].title
+  credit: false
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+
+- id: house-clerk-members
+  kind: dataset
+  name: House member data with committee assignments (MemberData.xml)
+  publisher: Office of the Clerk, U.S. House of Representatives
+  url: https://clerk.house.gov/xml/lists/MemberData.xml
+  terms_url: https://www.house.gov/terms-of-use
+  terms_read_on: 2026-12-09
+  basis: U.S. government work, public domain (17 U.S.C. 105)
+  licence_spdx: null
+  attribution: Office of the Clerk, U.S. House of Representatives
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "HTTP 200 with the XML file from a local run on 2026-12-14 (557,942 bytes, publish-date December 3, 2026); the host has no robots.txt. Used only to cross-check the House seats of congress-committee-membership; a committee code maps through committees-current.yaml's house_committee_id (IG00 is HLIG, EC00 the joint JSEC), a subcommittee code to its parent's id and digits. Only the element paths in fields are read; names, offices, phones and every other element are dropped. A refused host is queued for a hand save (OI-local-fetches)."
+  hosts: [clerk.house.gov]
+  cadence: daily
+  fetch_class: adapter
+  fields:
+    - MemberData/members/member/member-info/bioguideID
+    - MemberData/members/member/committee-assignments/committee/@comcode
+    - MemberData/members/member/committee-assignments/committee/@rank
+    - MemberData/members/member/committee-assignments/committee/@leadership
+    - MemberData/members/member/committee-assignments/subcommittee/@subcomcode
+    - MemberData/members/member/committee-assignments/subcommittee/@rank
+    - MemberData/members/member/committee-assignments/subcommittee/@leadership
+  credit: false
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+
+- id: senate-committee-membership
+  kind: dataset
+  name: Senate committee membership (XML)
+  publisher: U.S. Senate
+  url: https://www.senate.gov/general/committee_membership/committee_memberships_<code>.xml
+  terms_url: https://www.senate.gov/usage/internetpolicy.htm
+  terms_read_on: 2026-12-09
+  basis: U.S. government work, public domain
+  licence_spdx: null
+  attribution: U.S. Senate
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'HTTP 200 with the XML file from a local run on 2026-12-14 (21 committee files, each answered 200; robots.txt of www.senate.gov allows them); one file per Senate committee, holding its subcommittees. The file names each member by name, state and party and carries no bioguide or LIS member id, so a seat is matched only where a member element carries one of those ids; every other Senate seat is counted unmatched and no Senate omission is raised for its committee. Used only to cross-check congress-committee-membership. A refused host is queued for a hand save (OI-local-fetches).'
+  hosts: [www.senate.gov]
+  cadence: daily
+  fetch_class: adapter
+  fields:
+    - committee_membership/committees/committee_code
+    - committee_membership/committees/members/member/position
+    - committee_membership/committees/subcommittee/committee_code
+    - committee_membership/committees/subcommittee/members/member/position
+  credit: false
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+
 - id: congress-legislators-terms
   kind: dataset
   name: congress-legislators, legislators-current.yaml
@@ -1028,6 +1130,17 @@
   hosts: [github.com, codeload.github.com, api.github.com]
   cadence: daily
   fetch_class: dataset
+  fields:
+    - 'data/<st>/committees/*.yml: id'
+    - 'data/<st>/committees/*.yml: name'
+    - 'data/<st>/committees/*.yml: chamber'
+    - 'data/<st>/committees/*.yml: classification'
+    - 'data/<st>/committees/*.yml: parent'
+    - 'data/<st>/committees/*.yml: members[].name'
+    - 'data/<st>/committees/*.yml: members[].role'
+    - 'data/<st>/committees/*.yml: members[].person_id'
+    - 'data/<st>/committees/*.yml: links[].url'
+    - 'data/<st>/committees/*.yml: sources[].url'
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: wikidata
