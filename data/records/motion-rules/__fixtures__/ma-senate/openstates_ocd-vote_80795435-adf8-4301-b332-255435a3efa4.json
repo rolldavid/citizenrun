@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:12:36.642304+00",
+      "2026-10-27 00:12:36.642329+00",
+      "{}",
+      "ocd-vote/80795435-adf8-4301-b332-255435a3efa4",
+      "105",
+      "Adoption of the resolutions, mr. tarr moved to amend the resolutions by inserting in line 18 after the word, “supersedes” the following:- “into perpetuity”.  8  article v applications,-rescind.  \funcorrected proof. after debate, the question on adoption of the amendment",
+      "{amendment}",
+      "2025-11-19",
+      "fail",
+      "ocd-bill/c29d1da1-7fc2-43ef-ba7c-c63b8284acab",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "57255212-799a-4fd9-8234-626a7997894f",
+        "yes",
+        "5",
+        "ocd-vote/80795435-adf8-4301-b332-255435a3efa4"
+      ],
+      [
+        "494138bb-769a-4a4a-b211-363db79e37a6",
+        "no",
+        "33",
+        "ocd-vote/80795435-adf8-4301-b332-255435a3efa4"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-10-31 00:05:28.109798+00",
+      "2026-07-09 09:46:49.868356+00",
+      "{}",
+      "ocd-bill/c29d1da1-7fc2-43ef-ba7c-c63b8284acab",
+      "S 2684",
+      "Resolutions rescinding previous Article V convention applications",
+      "{bill}",
+      "{}",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-10-30",
+      "2025-11-19",
+      "Accompanied H4692",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7c5ccb65-ad02-43c2-a1cf-d3a0ca77559e",
+        "Bill Text",
+        "",
+        "ocd-bill/c29d1da1-7fc2-43ef-ba7c-c63b8284acab",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

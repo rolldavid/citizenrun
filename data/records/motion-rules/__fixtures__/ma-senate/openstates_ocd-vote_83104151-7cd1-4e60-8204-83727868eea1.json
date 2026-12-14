@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:12:13.178472+00",
+      "2026-10-27 00:12:13.178499+00",
+      "{}",
+      "ocd-vote/83104151-7cd1-4e60-8204-83727868eea1",
+      "213",
+      "Adoption of the amendment 14",
+      "{amendment}",
+      "2026-07-22",
+      "pass",
+      "ocd-bill/36ce9c7e-9d48-446d-a64c-444d650fbd55",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3e317298-af58-4f8e-af79-6dcfcc76d284",
+        "yes",
+        "31",
+        "ocd-vote/83104151-7cd1-4e60-8204-83727868eea1"
+      ],
+      [
+        "8ae15fbe-1484-4c0b-a9dd-6e6a722787bf",
+        "no",
+        "8",
+        "ocd-vote/83104151-7cd1-4e60-8204-83727868eea1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-07-13 23:51:54.001908+00",
+      "2026-11-20 00:08:34.934101+00",
+      "{}",
+      "ocd-bill/36ce9c7e-9d48-446d-a64c-444d650fbd55",
+      "H 5576",
+      "An Act relative to economic development in the commonwealth",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2026-07-08",
+      "2026-07-30",
+      "Committee of conference appointed (Finegold-Rodrigues-Durant), in concurrence",
+      "2026-07-24",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "39ddb408-547d-43c9-a7a2-834580f5906d",
+        "Bill Text",
+        "",
+        "ocd-bill/36ce9c7e-9d48-446d-a64c-444d650fbd55",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
