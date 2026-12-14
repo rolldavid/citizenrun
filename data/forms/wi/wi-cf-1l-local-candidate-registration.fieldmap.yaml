@@ -40,7 +40,7 @@ fields:
       source: name,
       option_value: null,
       max_length: null,
-      note: 'Page 1, section B, the candidate''s name.',
+      note: "Page 1, section B, the candidate's name.",
     }
   - {
       pdf_name: B7 Mailing Address,
@@ -48,5 +48,5 @@ fields:
       source: address,
       option_value: null,
       max_length: null,
-      note: 'Page 1, section B, the candidate''s mailing address.',
+      note: "Page 1, section B, the candidate's mailing address.",
     }
