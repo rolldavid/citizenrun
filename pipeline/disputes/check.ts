@@ -70,6 +70,32 @@ export const MONEY_TARGETS: ReadonlySet<string> = new Set([
   'entity_platform',
 ]);
 
+/** The leading `<ST>:` of a state money row key or of a state filer id. */
+const STATE_PREFIX = /^[A-Z]{2}:/;
+
+/**
+ * True for a report on a state target: a state money row, a state filer's finance link, or a state
+ * scope's Funding "none". No check exists for one, so the loop never fetches it and writes no
+ * resolution for it; it stays open with the admin.
+ */
+export function isStateTarget(
+  report: Pick<RecordReportExportRow, 'target_type' | 'target_key'>,
+): boolean {
+  const key = report.target_key;
+  if (report.target_type === 'money_row') {
+    return parseMoneyRowKey(key)?.form === 'state' || STATE_PREFIX.test(key);
+  }
+  if (report.target_type === 'finance_link') {
+    const parsed = parseFinanceLinkKey(key);
+    return parsed !== null && STATE_PREFIX.test(parsed.filerId);
+  }
+  if (report.target_type === 'funding_none') {
+    const parsed = parseFundingNoneTargetKey(key);
+    return parsed !== null && parsed.scope !== 'federal';
+  }
+  return false;
+}
+
 const BULK_STAGE = 's07-money-bulk' as const;
 const LINK_DESIGNATIONS: ReadonlySet<string> = new Set(['P', 'A', 'D', 'J']);
 const COMMITTEE_ID = /^C\d{8}$/;
@@ -592,6 +618,10 @@ export async function checkReport(
   previous: PreviousBundle | null,
   files: FundingFiles,
 ): Promise<CheckResult> {
+  if (isStateTarget(report)) {
+    // The loop never brings a state target here; nothing is fetched for one.
+    return result(report, ctx, 'not_supported');
+  }
   const entity = entityOfTarget(report);
   const allowed = allowedHostsFor(report.target_type, {
     bodyHosts: [],

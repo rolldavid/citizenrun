@@ -1,0 +1,2 @@
+{"report_id":"00000000-0000-4000-8000-000000000901","target_type":"money_row","target_key":"ZZ:2026:ZZ-F-100:state:ZZ:fixture-builders-association:state_direct","measure_key":null,"reason":"wrong_value","source_url":"https://fixture.example/report/R100-3","created_at":"2026-12-01T10:00:00.000Z"}
+{"report_id":"00000000-0000-4000-8000-000000000001","target_type":"money_row","target_key":"fec:2026:C99999201:C99999101:direct","measure_key":null,"reason":"wrong_value","source_url":"https://docquery.fec.gov/cgi-bin/forms/C99999101/1000001/","created_at":"2026-12-01T10:00:00.000Z"}
