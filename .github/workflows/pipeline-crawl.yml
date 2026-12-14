@@ -24,8 +24,11 @@ on:
 permissions:
   contents: read
 
+# A dispatch of crawl or bodies for named states runs in a group of its own state list, beside other
+# lists; the schedules, a dispatch for all states and every other command share the workflow's group.
+# Each crawl and bodies job also holds its state's group, so no two runs read one state's sites at once.
 concurrency:
-  group: pipeline-crawl
+  group: ${{ (github.event_name == 'workflow_dispatch' && (inputs.command == 'crawl' || inputs.command == 'bodies') && inputs.states != 'all' && inputs.states != '') && format('pipeline-crawl-{0}', inputs.states) || 'pipeline-crawl' }}
   cancel-in-progress: false
 
 # Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
@@ -75,6 +78,10 @@ jobs:
         state: ${{ fromJSON(needs.plan.outputs.states) }}
       max-parallel: 20
       fail-fast: false
+    # The state's sites are read by one job at a time, whichever run it belongs to.
+    concurrency:
+      group: pipeline-crawl-state-${{ matrix.state }}
+      cancel-in-progress: false
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -262,6 +269,10 @@ jobs:
         state: ${{ fromJSON(needs.bodies-plan.outputs.states) }}
       max-parallel: 20
       fail-fast: false
+    # The crawl job's state group: discovery reads the same sites the crawl does.
+    concurrency:
+      group: pipeline-crawl-state-${{ matrix.state }}
+      cancel-in-progress: false
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

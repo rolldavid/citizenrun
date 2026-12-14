@@ -439,7 +439,7 @@ describe('pipeline-base.yml', () => {
  */
 function holds(
   expression: string,
-  event: { schedule: string; name: string; command: string; planResult?: string },
+  event: { schedule: string; name: string; command: string; planResult?: string; states?: string },
 ): boolean {
   const values: Record<string, string> = {
     '!cancelled()': 'true',
@@ -448,6 +448,7 @@ function holds(
     'github.event.schedule': `'${event.schedule}'`,
     'github.event_name': `'${event.name}'`,
     'inputs.command': `'${event.command}'`,
+    'inputs.states': `'${event.states ?? 'all'}'`,
     'needs.plan.outputs.states': `'["NC"]'`,
     'needs.plan.result': `'${event.planResult ?? 'success'}'`,
     'needs.reports-pull.result': "'skipped'",
@@ -514,6 +515,23 @@ function holds(
   const result = or();
   if (at !== tokens.length) throw new Error(`an unread end of: ${expression}`);
   return Boolean(result);
+}
+
+/**
+ * The concurrency group a workflow-level `group:` gives an event: a plain name as it is, or the
+ * dispatch split `${{ (<condition>) && format('<prefix>{0}', inputs.states) || '<name>' }}` that
+ * check-workflows admits, its condition read by `holds`.
+ */
+function groupOf(
+  group: unknown,
+  event: { schedule: string; name: string; command: string; states: string },
+): string {
+  if (typeof group !== 'string') throw new Error('no group');
+  const split =
+    /^\$\{\{ (\(.*\)) && format\('([^']*)\{0\}', inputs\.states\) \|\| '([^']*)' \}\}$/.exec(group);
+  if (split === null) return group;
+  const [, condition = '', prefix = '', fallback = ''] = split;
+  return holds(condition, event) ? `${prefix}${event.states}` : fallback;
 }
 
 describe('the lean job of pipeline-base.yml', () => {
@@ -1058,19 +1076,64 @@ describe('the stage 6 workflows', () => {
   });
 
   it("the crawl's group is its file name and both AI workflows share pipeline-ai, never cancelling in progress", () => {
-    // check-workflows requires a scheduled workflow's own group to be its name.
-    for (const [file, flow] of STAGE6) {
+    // check-workflows requires a scheduled workflow's own group to be its name; the crawl sends a
+    // dispatch of crawl or bodies for named states to a group of its own list.
+    for (const [file, flow] of [
+      ['pipeline-ai-submit.yml', submit],
+      ['pipeline-ai-collect.yml', collect],
+    ] as const) {
       expect(flow.concurrency, file).toEqual({ group: flow.name, 'cancel-in-progress': false });
     }
-    // The crawl writes no AI queue or ledger object, so it runs beside the AI jobs.
-    for (const entry of Object.values(crawl.jobs)) {
-      expect(entry.concurrency).toBeUndefined();
+    expect(crawl.concurrency).toEqual({
+      group:
+        "${{ (github.event_name == 'workflow_dispatch' && (inputs.command == 'crawl' || inputs.command == 'bodies') && inputs.states != 'all' && inputs.states != '') && format('pipeline-crawl-{0}', inputs.states) || 'pipeline-crawl' }}",
+      'cancel-in-progress': false,
+    });
+    // The crawl writes no AI queue or ledger object, so it runs beside the AI jobs. Its crawl and
+    // bodies jobs hold their state's group, so no two runs read one state's sites at once.
+    for (const [id, entry] of Object.entries(crawl.jobs)) {
+      expect(entry.concurrency, id).toEqual(
+        id === 'crawl' || id === 'bodies'
+          ? { group: 'pipeline-crawl-state-${{ matrix.state }}', 'cancel-in-progress': false }
+          : undefined,
+      );
     }
     // Every AI job joins one group across both files, so the ledger has one writer (D-283).
     for (const flow of [submit, collect]) {
       for (const [id, entry] of Object.entries(flow.jobs)) {
         expect(entry.concurrency, `${flow.name} ${id}`).toEqual(ONE_WRITER);
       }
+    }
+  });
+
+  it('only a dispatch of crawl or bodies for named states leaves the serial group', () => {
+    const group = (event: { schedule?: string; name?: string; command?: string; states: string }) =>
+      groupOf((crawl.concurrency as { group: unknown }).group, {
+        schedule: event.schedule ?? '',
+        name: event.name ?? 'workflow_dispatch',
+        command: event.command ?? '',
+        states: event.states,
+      });
+    // Every schedule, whatever its states would be.
+    for (const cron of ['11 6 * * *', COLLECT_CRON, BODIES_CRON]) {
+      expect(group({ schedule: cron, name: 'schedule', states: '' }), cron).toBe('pipeline-crawl');
+      expect(group({ schedule: cron, name: 'schedule', states: 'CA' }), cron).toBe(
+        'pipeline-crawl',
+      );
+    }
+    expect(group({ command: 'crawl', states: 'NC,VA' })).toBe('pipeline-crawl-NC,VA');
+    expect(group({ command: 'bodies', states: 'CA' })).toBe('pipeline-crawl-CA');
+    // A dispatch of crawl and one of bodies for the same list share its group.
+    expect(group({ command: 'crawl', states: 'CA' })).toBe(
+      group({ command: 'bodies', states: 'CA' }),
+    );
+    for (const states of ['all', '']) {
+      expect(group({ command: 'crawl', states }), states).toBe('pipeline-crawl');
+      expect(group({ command: 'bodies', states }), states).toBe('pipeline-crawl');
+    }
+    // The commands that group hosts across states, or write one file for every state, stay serial.
+    for (const command of ['forms', 'browser-probe', 'collect']) {
+      expect(group({ command, states: 'CA' }), command).toBe('pipeline-crawl');
     }
   });
 
@@ -1776,12 +1839,43 @@ describe('pipeline-results.yml', () => {
 
   it('permissions are read-only and the concurrency group is the file name', () => {
     expect(results.permissions).toEqual({ contents: 'read' });
-    // check-workflows requires the group to equal the workflow's name, the file name without `.yml`.
+    // check-workflows requires the group to be the workflow's name, the file name without `.yml`,
+    // for every schedule; a dispatch of results for named states has a group of its own list.
     expect(results.name).toBe('pipeline-results');
-    expect(results.concurrency).toEqual({ group: 'pipeline-results', 'cancel-in-progress': false });
+    expect(results.concurrency).toEqual({
+      group:
+        "${{ (github.event_name == 'workflow_dispatch' && inputs.command == 'results' && inputs.states != 'all' && inputs.states != '') && format('pipeline-results-{0}', inputs.states) || 'pipeline-results' }}",
+      'cancel-in-progress': false,
+    });
+    // The results job holds its state's group, so no two runs read one state's exports at once.
     for (const [id, entry] of Object.entries(results.jobs)) {
       expect(entry.permissions, id).toBeUndefined();
-      expect(entry.concurrency, id).toBeUndefined();
+      expect(entry.concurrency, id).toEqual(
+        id === 'results'
+          ? { group: 'pipeline-results-state-${{ matrix.state }}', 'cancel-in-progress': false }
+          : undefined,
+      );
+    }
+  });
+
+  it('only a dispatch of results for named states leaves the serial group', () => {
+    const group = (event: { name: string; command: string; states: string }) =>
+      groupOf((results.concurrency as { group: unknown }).group, { schedule: '', ...event });
+    expect(group({ name: 'schedule', command: '', states: '' })).toBe('pipeline-results');
+    expect(group({ name: 'schedule', command: '', states: 'CA' })).toBe('pipeline-results');
+    expect(group({ name: 'workflow_dispatch', command: 'results', states: 'CA,NV' })).toBe(
+      'pipeline-results-CA,NV',
+    );
+    for (const states of ['all', '']) {
+      expect(group({ name: 'workflow_dispatch', command: 'results', states }), states).toBe(
+        'pipeline-results',
+      );
+    }
+    // The money job's FEC key keeps one hourly budget, so every command that runs it stays serial.
+    for (const command of ['all', 'money', 'spike-fec-selftest']) {
+      expect(group({ name: 'workflow_dispatch', command, states: 'CA' }), command).toBe(
+        'pipeline-results',
+      );
     }
   });
 
