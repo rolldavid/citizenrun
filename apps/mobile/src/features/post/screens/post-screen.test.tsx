@@ -348,6 +348,52 @@ describe('PostScreenView', () => {
     }
   });
 
+  it('the card is as wide as the column and nothing round it cuts it', () => {
+    for (const viewport of [COMPACT, MEDIUM] as const) {
+      draw(fixtures.postPhoto, viewport);
+      const where = String(viewport[0]);
+      const root = screen.getByTestId('post.screen');
+      // No box between the card and the screen pulls it sideways or keeps a gutter it would be
+      // cut at: the list that scrolls it is as wide as the column.
+      for (
+        let box = screen.getByTestId('post.card').parentElement;
+        box !== null && box !== root;
+        box = box.parentElement
+      ) {
+        expect(['', '0px'], where).toContain(box.style.marginLeft);
+        expect(['', '0px'], where).toContain(box.style.paddingLeft);
+        expect(['', '0px'], where).toContain(box.style.paddingRight);
+      }
+      // What stands under the card keeps the gutter itself.
+      for (const part of [
+        screen.getByTestId('post.tag-row-office'),
+        screen.getByRole('heading', { name: 'Comments' }),
+        screen.getAllByTestId('post.comment-row')[0] as HTMLElement,
+      ]) {
+        let box = part.parentElement;
+        while (box !== null && box !== root && box.style.paddingLeft !== '24px') {
+          box = box.parentElement;
+        }
+        expect(box === null || box === root, where).toBe(false);
+        expect(box?.style.paddingRight, where).toBe('24px');
+      }
+    }
+  });
+
+  it('the loading card stands where the post does', () => {
+    draw(fixtures.postLoading, COMPACT);
+    const phone = screen
+      .getByTestId('post.screen')
+      .querySelector<HTMLElement>('[style*="margin-left"]');
+    // The feed gap inside each edge of a phone: the gutter is 24 and the gap is 12.
+    expect(phone?.style.marginLeft).toBe(`${String(space.feedGap - 24)}px`);
+    draw(fixtures.postLoading, MEDIUM);
+    const wide = screen
+      .getByTestId('post.screen')
+      .querySelector<HTMLElement>('[style*="margin-left"]');
+    expect(wide?.style.marginLeft).toBe('-24px');
+  });
+
   it('a post with no comments says so in one line', () => {
     draw(fixtures.postNoComments);
     expect(screen.getByTestId('post.no-comments').textContent).toBe('No comments yet.');

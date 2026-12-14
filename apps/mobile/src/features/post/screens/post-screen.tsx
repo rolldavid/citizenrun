@@ -67,8 +67,13 @@ function PostLoading(): JSX.Element {
       appBar={{ variant: 'screen', title: t('post:title'), onBack: leave }}
       testID={TEST_IDS.screen}
     >
-      {/* The card runs to the edges of the column, as the post's own does. */}
-      <View style={{ marginHorizontal: -layout.gutter }}>
+      {/* The card stands where the post's own does: the feed gap inside each edge of a phone, and
+          the width of the column from medium up. */}
+      <View
+        style={{
+          marginHorizontal: (layout.breakpoint === 'compact' ? space.feedGap : 0) - layout.gutter,
+        }}
+      >
         <Skeleton shape="card" />
       </View>
       <View style={ROWS}>
