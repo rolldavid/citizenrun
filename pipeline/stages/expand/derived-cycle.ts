@@ -1,14 +1,42 @@
-// The election cycle a certified regular general result gives an office (PIPE-expand before step 8,
-// D-923 as amended by D-942 O-A). Pure: stage 4 reads stage 7's newest results and sets each office
-// reference's `derived_cycle` from it before its elections are made.
+// The election cycle a certified anchoring result gives an office (PIPE-expand before step 8, D-923
+// as amended by D-942 O-A and D-1016 A2). Pure: stage 4 reads every result of stage 7's newest
+// output, of every year, and sets each office reference's `derived_cycle` from it before its
+// elections are made.
 import { novemberElectionDay } from '@citizenrun/rules';
+import type { Citation, ContestOut, DerivedCycle, OfficeRef, StateRules } from '@citizenrun/rules';
 import type { BResult } from '@citizenrun/shared';
+import { toRulesOfficeRef } from '../shared/office-ref.ts';
 import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
 
 /** The longest quote a citation holds (DerivedCycleRowSchema). */
 const QUOTE_MAX = 2000;
 /** The longest spacing a cycle holds: the longest term an office reference holds. */
 const EVERY_MAX = 15;
+/** A template key no module's table holds (template keys are kebab-case words). */
+const NO_TEMPLATE_KEY = '';
+
+/**
+ * The kinds that anchor only when the rules give a contest of that date and kind that elects
+ * outright and the result names a winner with more than half the votes cast (A2).
+ */
+const OUTRIGHT_KINDS: ReadonlySet<BResult['kind']> = new Set([
+  'primary',
+  'primary_runoff',
+  'general_runoff',
+]);
+
+/**
+ * The citation of a probe cycle. A probe cycle only makes a module that elects an office in its
+ * cycle's years answer for the year asked; a probe's contests give dates, kinds and
+ * `electsOutright`, and nothing of it is ever written.
+ */
+const PROBE_CITATION: Citation = {
+  citation: 'probe',
+  sourceUrl: 'https://probe.invalid/',
+  quote: 'probe',
+  validFrom: '1789-01-01',
+  validTo: null,
+};
 
 function yearOf(date: string): number {
   return Number(date.slice(0, 4));
@@ -16,6 +44,11 @@ function yearOf(date: string): number {
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
+}
+
+/** A cycle that elects in every year from `year`: the module answers for that year. */
+function probeCycle(year: number): DerivedCycle {
+  return { first: year, every: 1, citation: PROBE_CITATION };
 }
 
 /** A certified regular general: kind `general` (not special, not a runoff) with no party. */
@@ -26,6 +59,27 @@ function isRegularGeneral(result: BResult): boolean {
 /** A certified retention question (O-E): kind `retention` with no party, retained or not. */
 function isRetention(result: BResult): boolean {
   return result.certified && result.kind === 'retention' && result.party === null;
+}
+
+/** A winner with more than half the votes cast (the row's total, else the candidates' sum). */
+export function hasMajorityWinner(result: BResult): boolean {
+  const candidates = result.candidates ?? [];
+  const cast = result.total_votes ?? candidates.reduce((sum, c) => sum + c.votes, 0);
+  return cast > 0 && candidates.some((c) => c.winner && c.votes * 2 > cast);
+}
+
+/** A certified primary or runoff with a majority winner: it anchors when the rules say it elects. */
+function isOutrightCandidate(result: BResult): boolean {
+  return result.certified && OUTRIGHT_KINDS.has(result.kind) && hasMajorityWinner(result);
+}
+
+/** The rules' contest is the result's: the same date, kind and party. */
+function sameContest(contest: ContestOut, result: BResult): boolean {
+  return (
+    contest.date === result.election_date &&
+    contest.kind === result.kind &&
+    (contest.party ?? null) === result.party
+  );
 }
 
 /** Newest first, ties by source key. */
@@ -39,9 +93,90 @@ function newestFirst(results: readonly BResult[]): BResult[] {
   );
 }
 
-/** The office's certified regular generals, newest first (ties by source key). */
-function regularGenerals(results: readonly BResult[]): BResult[] {
-  return newestFirst(results.filter(isRegularGeneral));
+/**
+ * The rules' contests of `office` in `year`. A module that refuses the question (any error: a year
+ * it does not serve, or a probe office it was never written for) gives none.
+ */
+export function probeContests(
+  rules: StateRules,
+  office: OfficeRef,
+  year: number,
+): readonly ContestOut[] {
+  try {
+    return rules.contests({ office, year });
+  } catch {
+    // A refused probe is a schedule that gives no date in that year; nothing is guessed.
+    return [];
+  }
+}
+
+/**
+ * The rules' office for an office reference with no schedule of its own, asked about `schedule`:
+ * its type, kind, county, partisanship, term and population, no template key and the given cycle.
+ */
+export function probeOffice(
+  ref: OfficeRefRow,
+  state: string,
+  rules: StateRules,
+  schedule: string,
+  cycle: DerivedCycle,
+): OfficeRef {
+  return {
+    state,
+    templateKey: NO_TEMPLATE_KEY,
+    officeTypeId: ref.office_type_id,
+    jurisdictionKind: ref.jurisdiction_kind,
+    countyGeoid: ref.county_geoid,
+    partisan: ref.partisan,
+    schedule,
+    trackSet: rules.trackSets[0] ?? schedule,
+    staggerGroup: null,
+    termYears: ref.term_years,
+    payAnnualCents: null,
+    population: ref.population,
+    derivedCycle: cycle,
+  };
+}
+
+export type ScheduleContest = { readonly schedule: string; readonly contest: ContestOut };
+
+/** Every schedule's contests of a year for an office like a reference, each question asked once. */
+export type ScheduleProber = (ref: OfficeRefRow, year: number) => readonly ScheduleContest[];
+
+/**
+ * The prober of a state's module: for an office with no schedule, every contest any schedule of
+ * the module gives an office of its type, kind, county, partisanship, term and population in a
+ * year (A2: "a date the rules module gives for any contest of their year"). With no module, none.
+ */
+export function scheduleProber(rules: StateRules | null, state: string): ScheduleProber {
+  const cache = new Map<string, readonly ScheduleContest[]>();
+  return (ref, year) => {
+    if (rules === null) {
+      return [];
+    }
+    const key = JSON.stringify([
+      year,
+      ref.office_type_id,
+      ref.jurisdiction_kind,
+      ref.county_geoid,
+      ref.partisan,
+      ref.term_years,
+      ref.population,
+    ]);
+    let found = cache.get(key);
+    if (found === undefined) {
+      const list: ScheduleContest[] = [];
+      for (const schedule of rules.schedules) {
+        const office = probeOffice(ref, state, rules, schedule, probeCycle(year));
+        for (const contest of probeContests(rules, office, year)) {
+          list.push({ schedule, contest });
+        }
+      }
+      found = list;
+      cache.set(key, found);
+    }
+    return found;
+  };
 }
 
 /**
@@ -77,10 +212,16 @@ function retainedQuote(result: BResult): string | null {
 }
 
 /**
- * The cycle row anchored on `result`; null when the result has no source URL, or a general names no
- * winner, or a retention question did not retain its judge.
+ * The cycle row anchored on `result`; null when the result has no source URL, or a contest names no
+ * winner, or a retention question did not retain its judge. `dateSchedule` is written only for an
+ * office with no schedule (undefined leaves it out).
  */
-function cycleRow(result: BResult, first: number, every: number): DerivedCycleRow | null {
+function cycleRow(
+  result: BResult,
+  first: number,
+  every: number,
+  dateSchedule?: string | null,
+): DerivedCycleRow | null {
   const quote = result.kind === 'retention' ? retainedQuote(result) : winnersQuote(result);
   if (result.source_url === null || quote === null) {
     return null;
@@ -97,93 +238,165 @@ function cycleRow(result: BResult, first: number, every: number): DerivedCycleRo
     },
     result_key: result.source_key,
     checked_at: result.checked_at,
+    basis: 'result',
+    ...(dateSchedule === undefined ? {} : { date_schedule: dateSchedule }),
   };
 }
 
 /**
- * D-923's rule for an office with no schedule, over one office's results: its two newest certified
- * regular generals were each on their year's November election day; the newer one's year is
- * `first` and the spacing of their years is `every`. Otherwise null.
+ * A2's rule for an office with no schedule, over one office's anchoring results: the newest
+ * anchoring result of each year, and of those the two newest each fall on a date the rules give
+ * for a contest of their year (November's election day included); the newer one's year is `first`
+ * and the spacing of their years is `every`. Otherwise null.
  */
-export function novemberCycle(
-  results: readonly BResult[],
-): { readonly first: number; readonly every: number } | null {
-  const [newest, previous] = regularGenerals(results);
+export function ruleDateCycle(
+  anchors: readonly BResult[],
+  onRuleDate: (date: string) => boolean,
+): { readonly first: number; readonly every: number; readonly newest: BResult } | null {
+  const byYear: BResult[] = [];
+  for (const result of newestFirst(anchors)) {
+    if (byYear.every((kept) => yearOf(kept.election_date) !== yearOf(result.election_date))) {
+      byYear.push(result);
+    }
+  }
+  const [newest, previous] = byYear;
   if (newest === undefined || previous === undefined) {
     return null;
   }
-  const first = yearOf(newest.election_date);
-  const before = yearOf(previous.election_date);
-  if (
-    newest.election_date !== novemberElectionDay(first) ||
-    previous.election_date !== novemberElectionDay(before)
-  ) {
+  if (!onRuleDate(newest.election_date) || !onRuleDate(previous.election_date)) {
     return null;
   }
-  const every = first - before;
-  return every >= 1 && every <= EVERY_MAX ? { first, every } : null;
+  const first = yearOf(newest.election_date);
+  const every = first - yearOf(previous.election_date);
+  return every >= 1 && every <= EVERY_MAX ? { first, every, newest } : null;
+}
+
+/** Whether the scheduled office's rules give the result's contest as one that elects outright. */
+function electsOutrightScheduled(
+  ref: OfficeRefRow,
+  state: string,
+  rules: StateRules | null,
+  result: BResult,
+): boolean {
+  if (rules === null || ref.schedule === null || ref.track_set === null) {
+    return false;
+  }
+  const year = yearOf(result.election_date);
+  const office = {
+    ...toRulesOfficeRef({ ...ref, derived_cycle: null }, state),
+    derivedCycle: probeCycle(year),
+  };
+  return probeContests(rules, office, year).some(
+    (contest) => contest.electsOutright && sameContest(contest, result),
+  );
+}
+
+/** The year's schedule contests the result's contest is, electing outright. */
+function electsOutrightAnySchedule(
+  probe: ScheduleProber,
+  ref: OfficeRefRow,
+  result: BResult,
+): boolean {
+  return probe(ref, yearOf(result.election_date)).some(
+    ({ contest }) => contest.electsOutright && sameContest(contest, result),
+  );
 }
 
 /**
- * The derived cycle of each office reference, by slug (D-923, D-942 O-A). A reference with a
- * schedule and a `term_years` that is a whole number is elected every `term_years` from the year
- * of its newest certified regular general or certified retention question: a judge retained for a
- * term stands again when it ends, and a question that did not retain its judge anchors nothing (the
- * next judge's year follows an appointment). A reference with no schedule takes `novemberCycle` of
- * its results, kept only when its spacing equals `term_years` or `term_years` is unknown. A
- * reference with neither, or whose anchoring result has no source URL or names no winner, has
- * none.
+ * The derived cycle of each office reference, by slug (D-923, D-942 O-A, D-1016 A2), from every
+ * result of every year. The anchoring results are a certified regular general, a certified
+ * retention question, and a certified primary or runoff whose contest the rules give, on that date
+ * and of that kind, as one that elects outright and whose result names a majority winner.
+ *
+ * A reference with a schedule and a `term_years` that is a whole number is elected every
+ * `term_years` from the year of its newest anchoring result: a judge retained for a term stands
+ * again when it ends, and a newest question that did not retain its judge anchors nothing (the
+ * next judge's year follows an appointment). A reference with no schedule takes `ruleDateCycle` of
+ * its anchoring results (a primary or runoff anchors when any schedule of the module gives its
+ * contest as one that elects outright), kept only when its spacing equals `term_years` or
+ * `term_years` is unknown; its `date_schedule` is null when the newest anchoring result fell on
+ * November's election day, else the first schedule of the module that gives its date. A reference
+ * with neither, or whose anchoring result has no source URL or names no winner, has none. With no
+ * rules module (`rules` absent or null) no primary or runoff anchors and November's election day
+ * is the only rule date.
  */
 export function derivedCycles(input: {
   readonly refs: readonly OfficeRefRow[];
   readonly results: readonly BResult[];
+  readonly rules?: StateRules | null;
+  readonly state?: string;
 }): ReadonlyMap<string, DerivedCycleRow> {
+  const rules = input.rules ?? null;
+  const state = input.state ?? '';
   const byOffice = new Map<string, BResult[]>();
   for (const result of input.results) {
-    if (!isRegularGeneral(result) && !isRetention(result)) {
+    if (!isRegularGeneral(result) && !isRetention(result) && !isOutrightCandidate(result)) {
       continue;
     }
     const list = byOffice.get(result.office_key) ?? [];
     list.push(result);
     byOffice.set(result.office_key, list);
   }
+  const probe = scheduleProber(rules, state);
   const cycles = new Map<string, DerivedCycleRow>();
   for (const ref of input.refs) {
     const results = byOffice.get(ref.slug);
     if (results === undefined) {
       continue;
     }
-    let row: DerivedCycleRow | null = null;
-    if (ref.schedule === null) {
-      const newest = regularGenerals(results)[0];
-      const cycle = novemberCycle(results);
-      if (
-        newest !== undefined &&
-        cycle !== null &&
-        (ref.term_years === null || ref.term_years === cycle.every)
-      ) {
-        row = cycleRow(newest, cycle.first, cycle.every);
-      }
-      if (row !== null) {
-        cycles.set(ref.slug, row);
-      }
-      continue;
-    }
-    const newest = newestFirst(results)[0];
-    if (newest === undefined) {
-      continue;
-    }
-    if (
-      ref.term_years !== null &&
-      Number.isInteger(ref.term_years) &&
-      ref.term_years >= 1 &&
-      ref.term_years <= EVERY_MAX
-    ) {
-      row = cycleRow(newest, yearOf(newest.election_date), ref.term_years);
-    }
+    const row =
+      ref.schedule === null
+        ? unscheduledCycle(ref, results, probe)
+        : scheduledCycle(ref, results, rules, state);
     if (row !== null) {
       cycles.set(ref.slug, row);
     }
   }
   return cycles;
+}
+
+function scheduledCycle(
+  ref: OfficeRefRow,
+  results: readonly BResult[],
+  rules: StateRules | null,
+  state: string,
+): DerivedCycleRow | null {
+  const term = ref.term_years;
+  if (term === null || !Number.isInteger(term) || term < 1 || term > EVERY_MAX) {
+    return null;
+  }
+  const anchors = results.filter(
+    (result) =>
+      isRegularGeneral(result) ||
+      isRetention(result) ||
+      electsOutrightScheduled(ref, state, rules, result),
+  );
+  const newest = newestFirst(anchors)[0];
+  return newest === undefined ? null : cycleRow(newest, yearOf(newest.election_date), term);
+}
+
+function unscheduledCycle(
+  ref: OfficeRefRow,
+  results: readonly BResult[],
+  probe: ScheduleProber,
+): DerivedCycleRow | null {
+  const anchors = results.filter(
+    (result) =>
+      isRegularGeneral(result) ||
+      isRetention(result) ||
+      electsOutrightAnySchedule(probe, ref, result),
+  );
+  const onRuleDate = (date: string): boolean =>
+    date === novemberElectionDay(yearOf(date)) ||
+    probe(ref, yearOf(date)).some(({ contest }) => contest.date === date);
+  const cycle = ruleDateCycle(anchors, onRuleDate);
+  if (cycle === null || (ref.term_years !== null && ref.term_years !== cycle.every)) {
+    return null;
+  }
+  const date = cycle.newest.election_date;
+  const dateSchedule =
+    date === novemberElectionDay(cycle.first)
+      ? null
+      : (probe(ref, cycle.first).find(({ contest }) => contest.date === date)?.schedule ?? null);
+  return cycleRow(cycle.newest, cycle.first, cycle.every, dateSchedule);
 }

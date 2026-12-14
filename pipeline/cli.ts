@@ -158,6 +158,8 @@ import { CONTESTS_CHECK, s03Contests } from './stages/s03-contests.ts';
 import { s03Pay } from './stages/s03-pay.ts';
 import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
+import { checkLocalCycles, readLocalCycles } from './stages/expand/local-cycles.ts';
+import type { LocalCycleRow } from './stages/expand/local-cycles.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
 import { s05FinanceReports } from './stages/s05-finance-reports.ts';
 import { s08CampaignLinks } from './campaign/stage.ts';
@@ -2187,6 +2189,114 @@ const templatesRegroundCommand: Command = {
       `states=${String(regrounded)} skipped=${String(results.length - regrounded)} ${regroundLine(total)} listed=${String(listed)}`,
     );
     return 0;
+  },
+};
+
+const LOCAL_CYCLES = 'local-cycles';
+const LOCAL_CYCLES_USAGE = 'local-cycles [--check] --state <ST,ST|all> [--dry-run]';
+
+/** The states `local-cycles` reads, in order; null when `--state` is missing or names US. */
+function localCycleStates(args: ParsedArgs): readonly string[] | null {
+  const { states } = args;
+  if (states === null) {
+    return null;
+  }
+  if (states === 'all') {
+    return PIPELINE_STATES.map((row) => row.code);
+  }
+  return states.includes('US') ? null : states;
+}
+
+/**
+ * Each state's rows of `data/local-cycles/<st>.yaml` that has a file, validated; null (with every
+ * problem printed) when any file is invalid.
+ */
+async function localCycleFiles(
+  states: readonly string[],
+): Promise<readonly { readonly state: string; readonly rows: readonly LocalCycleRow[] }[] | null> {
+  const files: { state: string; rows: readonly LocalCycleRow[] }[] = [];
+  let valid = true;
+  for (const state of states) {
+    try {
+      const rows = await readLocalCycles(state);
+      if (rows.length > 0) {
+        files.push({ state, rows });
+      }
+    } catch (error) {
+      if (!(error instanceof DataFileError)) {
+        throw error;
+      }
+      for (const problem of error.problems) {
+        console.error(problem);
+      }
+      valid = false;
+    }
+  }
+  return valid ? files : null;
+}
+
+/**
+ * `local-cycles` (D-1016 A2): validates the cited cycles of `data/local-cycles/<st>.yaml` for the
+ * states, one line per state with a file. With `--check`, also grounds each row's quote against
+ * its page fetched through the fetcher (PIPE-grounding) and records the marks stage 4 reads: one
+ * line per state, one per row whose page holds no quote (`failed`) and one per row whose page could
+ * not be fetched (`unchecked`, never a failure). Exit 1 when a file is invalid or a row failed.
+ */
+const localCyclesCommand: Command = {
+  name: LOCAL_CYCLES,
+  usage: LOCAL_CYCLES_USAGE,
+  description:
+    'validate the cited cycles of data/local-cycles/<st>.yaml; with --check, ground each quote against its page through the fetcher',
+  needsFetcher: (args) => args.flags.has(CHECK),
+  async beforeEnv(args) {
+    const states = localCycleStates(args);
+    if (states === null || [...args.flags.keys()].some((flag) => flag !== CHECK)) {
+      console.error(`usage: pnpm run pipeline ${LOCAL_CYCLES_USAGE}`);
+      return 2;
+    }
+    const files = await localCycleFiles(states);
+    if (files === null) {
+      return 1;
+    }
+    if (args.flags.has(CHECK) && files.length > 0) {
+      return null;
+    }
+    // With no file there is nothing to ground: no environment, bucket or fetcher is needed.
+    let rows = 0;
+    for (const file of files) {
+      rows += file.rows.length;
+      console.log(`local-cycles state=${file.state} rows=${String(file.rows.length)}`);
+    }
+    console.log(`local-cycles states=${String(files.length)} rows=${String(rows)} valid`);
+    return 0;
+  },
+  async run(ctx, args) {
+    const states = localCycleStates(args);
+    const files = states === null ? null : await localCycleFiles(states);
+    if (files === null) {
+      return 1;
+    }
+    const total = { rows: 0, grounded: 0, failed: 0, unchecked: 0 };
+    for (const { state, rows } of files) {
+      const result = await checkLocalCycles(ctx, state, rows);
+      console.log(
+        `local-cycles state=${state} rows=${String(result.rows)} grounded=${String(result.grounded)} failed=${String(result.failed.length)} unchecked=${String(result.unchecked.length)}`,
+      );
+      for (const { key, reason } of result.failed) {
+        console.log(`local-cycles state=${state} failed ${key} ${reason}`);
+      }
+      for (const { key, reason } of result.unchecked) {
+        console.log(`local-cycles state=${state} unchecked ${key} ${reason}`);
+      }
+      total.rows += result.rows;
+      total.grounded += result.grounded;
+      total.failed += result.failed.length;
+      total.unchecked += result.unchecked.length;
+    }
+    console.log(
+      `local-cycles states=${String(files.length)} rows=${String(total.rows)} grounded=${String(total.grounded)} failed=${String(total.failed)} unchecked=${String(total.unchecked)}`,
+    );
+    return total.failed === 0 ? 0 : 1;
   },
 };
 
@@ -4417,6 +4527,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     payDiscoverCommand,
     payCommand(),
     templatesRegroundCommand,
+    localCyclesCommand,
     secondPassCommand,
     legistarDiscoverCommand(),
     ownerSavesLoadCommand,
@@ -5168,8 +5279,9 @@ export async function main(
     throw error;
   }
   const name = args.command.join(' ');
-  if (check.on && (name === FRESHNESS || name === RECORDS_AUDIT)) {
-    // `freshness --check` and `records-audit --check` read the switch as their flag `check`.
+  if (check.on && (name === FRESHNESS || name === RECORDS_AUDIT || name === LOCAL_CYCLES)) {
+    // `freshness --check`, `records-audit --check` and `local-cycles --check` read the switch as
+    // their flag `check`.
     args = { ...args, flags: new Map([...args.flags, [CHECK, SWITCH_ON]]) };
   } else if (check.on) {
     if (name !== 'templates' || args.states !== null || args.dryRun || args.flags.size > 0) {

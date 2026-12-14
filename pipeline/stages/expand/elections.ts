@@ -2,8 +2,9 @@
 // legislative and congressional offices of stage 2, each contest of the window an election row
 // with its turnout class and the proof of its date. A congressional office whose next regular
 // general lies beyond the window gets that one election too (D-940). A contest the rules give only
-// through the office's result-derived cycle, and step 8b's November generals of an office with no
-// schedule, carry the derived mark (D-942 O-A).
+// through the office's result-derived cycle, and step 8b's contests of an office with no schedule,
+// carry the derived mark (D-942 O-A); one given only through a cited election page's cycle carries
+// that page and its quote (D-1016 A2).
 import { BElectionSchema } from '@citizenrun/shared';
 import type { BElection, FieldMetaRow } from '@citizenrun/shared';
 import { novemberElectionDay } from '@citizenrun/rules';
@@ -14,6 +15,7 @@ import { electionWindow, officeContests } from '../shared/contests.ts';
 import type { OfficeContests, WindowContest } from '../shared/contests.ts';
 import { computedEvidence } from '../shared/evidence.ts';
 import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
+import { probeContests, probeOffice } from './derived-cycle.ts';
 import { turnoutClasses, turnoutKey } from './turnout.ts';
 import type { DatedContest } from './turnout.ts';
 
@@ -94,23 +96,86 @@ function novemberContests(
   return contests;
 }
 
-/** The proof of a derived election's date (D-942 O-A): low, no quote, the result as its source. */
-function derivedMeta(via: DerivedVia, fallbackCheckedAt: string): FieldMetaRow {
+/** The years a cycle's elections are looked for past the window, as officeContests probes. */
+const BEYOND_YEARS = 15;
+
+/**
+ * Step 8b for a cycle whose anchoring results fell on a date the rules give other than November's
+ * (D-1016 A2): the contests the cycle's `date_schedule` gives an office like this one in each cycle
+ * year after the anchoring result inside the window, and those after `today` of the first cycle
+ * year that has any when none in the window is. A year the module refuses gives none.
+ */
+function ruleDateContests(
+  ref: OfficeRefRow,
+  cycle: DerivedCycleRow,
+  schedule: string,
+  rules: StateRules,
+  state: string,
+  today: string,
+): WindowContest[] {
+  const window = electionWindow(today);
+  const lastYear = Number(window.to.slice(0, 4));
+  const office = probeOffice(ref, state, rules, schedule, {
+    first: cycle.first,
+    every: cycle.every,
+    citation: cycle.citation,
+  });
+  const contests: WindowContest[] = [];
+  let year = cycle.first + cycle.every;
+  for (; year <= lastYear; year += cycle.every) {
+    for (const contest of probeContests(rules, office, year)) {
+      if (contest.date >= window.from && contest.date <= window.to) {
+        contests.push({ ...contest, seatsUp: ref.seats });
+      }
+    }
+  }
+  if (contests.some((c) => c.date > today)) {
+    return contests;
+  }
+  for (; year <= lastYear + BEYOND_YEARS; year += cycle.every) {
+    const next = probeContests(rules, office, year).filter((c) => c.date > today);
+    if (next.length > 0) {
+      for (const contest of next) {
+        contests.push({ ...contest, seatsUp: ref.seats });
+      }
+      break;
+    }
+  }
+  return contests;
+}
+
+/**
+ * The proof of a cycle election's date. From a result (D-942 O-A): low, no quote, the result as
+ * its source and the derived mark. From a cited election page whose quote was grounded (D-1016
+ * A2): the page and its quote at medium, one grounded source.
+ */
+function cycleMeta(via: DerivedVia, fallbackCheckedAt: string): FieldMetaRow {
+  const ruleCitation = via.ruleCitation === null ? {} : { rule_citation: via.ruleCitation };
+  const resultKey = via.cycle.result_key;
+  if (via.cycle.basis === 'page' || resultKey === null) {
+    return {
+      source_url: via.cycle.citation.sourceUrl,
+      quote: via.cycle.citation.quote,
+      confidence: 'medium',
+      checked_at: via.cycle.checked_at ?? fallbackCheckedAt,
+      ...ruleCitation,
+    };
+  }
   return {
     source_url: via.cycle.citation.sourceUrl,
     quote: null,
     confidence: 'low',
     checked_at: via.cycle.checked_at ?? fallbackCheckedAt,
-    ...(via.ruleCitation === null ? {} : { rule_citation: via.ruleCitation }),
-    derived: { rule: 'result_cycle', inputs: [via.cycle.result_key] },
+    ...ruleCitation,
+    derived: { rule: 'result_cycle', inputs: [resultKey] },
   };
 }
 
 /**
  * The election rows of `refs`, each office's contests by slug for its seats up next, the number
- * of offices whose election years no cited source gives (D-923), the number of rows marked derived
- * and the number of offices whose derived cycle still gives no dated contest. With no rules module
- * there are none.
+ * of offices whose election years no cited source gives (D-923), the number of rows marked derived,
+ * the number of rows dated through a cited election page's cycle and the number of offices whose
+ * cycle still gives no dated contest. With no rules module there are none.
  */
 export function buildElections(input: {
   readonly refs: readonly ElectionRef[];
@@ -124,6 +189,7 @@ export function buildElections(input: {
   readonly contestsBySlug: ReadonlyMap<string, readonly WindowContest[]>;
   readonly yearsUnknown: number;
   readonly derivedElections: number;
+  readonly pageCycleElections: number;
   readonly derivedCycleDateUnknown: number;
 } {
   const contestsBySlug = new Map<string, readonly WindowContest[]>();
@@ -134,6 +200,7 @@ export function buildElections(input: {
       contestsBySlug,
       yearsUnknown: 0,
       derivedElections: 0,
+      pageCycleElections: 0,
       derivedCycleDateUnknown: 0,
     };
   }
@@ -146,8 +213,20 @@ export function buildElections(input: {
     let contests: readonly WindowContest[];
     let viaOf: (contest: WindowContest) => DerivedVia | null = () => null;
     if (ref.schedule === null && cycle !== null) {
-      contests = novemberContests(ref, cycle, input.today);
-      viaOf = () => ({ cycle, ruleCitation: null });
+      const dateSchedule = cycle.date_schedule ?? null;
+      if (cycle.basis === 'page') {
+        // A page gives years, never the date of an office no schedule dates.
+        contests = [];
+      } else if (dateSchedule === null) {
+        contests = novemberContests(ref, cycle, input.today);
+        viaOf = () => ({ cycle, ruleCitation: null });
+      } else {
+        contests = ruleDateContests(ref, cycle, dateSchedule, rules, input.state, input.today);
+        viaOf = (contest) => ({ cycle, ruleCitation: contest.dateCitation.citation });
+      }
+      if (contests.length === 0) {
+        derivedCycleDateUnknown += 1;
+      }
     } else {
       const { office, derived } = scheduledContests(ref, input.state, rules, input.today);
       if (office.yearsUnknown) {
@@ -179,6 +258,7 @@ export function buildElections(input: {
   const elections: BElection[] = [];
   const seen = new Set<string>();
   let derivedElections = 0;
+  let pageCycleElections = 0;
   for (const { ref, contest, via } of pending) {
     const sourceKey = `${ref.slug}|${turnoutKey(contest)}`;
     if (seen.has(sourceKey)) {
@@ -195,8 +275,12 @@ export function buildElections(input: {
     if (via === null) {
       meta = resolve('election_date', [evidence], input.now).meta;
     } else {
-      meta = derivedMeta(via, evidence.checked_at);
-      derivedElections += 1;
+      meta = cycleMeta(via, evidence.checked_at);
+      if (meta.derived === undefined) {
+        pageCycleElections += 1;
+      } else {
+        derivedElections += 1;
+      }
     }
     elections.push(
       BElectionSchema.parse({
@@ -211,5 +295,12 @@ export function buildElections(input: {
       }),
     );
   }
-  return { elections, contestsBySlug, yearsUnknown, derivedElections, derivedCycleDateUnknown };
+  return {
+    elections,
+    contestsBySlug,
+    yearsUnknown,
+    derivedElections,
+    pageCycleElections,
+    derivedCycleDateUnknown,
+  };
 }
