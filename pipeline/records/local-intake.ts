@@ -339,10 +339,17 @@ async function gatherSocrata(ctx: RunContext, set: SocrataVoteSet): Promise<Gath
     );
   }
   const c = set.columns;
+  // A set is one body's voting record, so the set is its own main body: its dataset id, its
+  // source id for a name, and its meetings in the window.
+  const mainBody = {
+    id: new URL(set.resourceUrl).pathname.replace(/^\/resource\//, '').replace(/\.json$/, ''),
+    name: set.source,
+    events_365: new Set(rows.items.map((item) => item.eventId)).size,
+  };
   return {
     source: 'socrata',
-    mainBody: null,
-    bodies: [],
+    mainBody,
+    bodies: [{ ...mainBody, matches_pattern: MAIN_BODY_PATTERN.test(mainBody.name) }],
     items: rows.items,
     votesRead,
     hosts: new Set([new URL(set.resourceUrl).host.toLowerCase()]),
