@@ -2962,8 +2962,7 @@
     - cast_code
     - prob
   cadence: daily
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: congress, cron: '11 7 * * *' }
 
 - id: voteview-members
   kind: dataset
@@ -3199,8 +3198,7 @@
     - 'opencivicdata_votecount: id, option, value, vote_event_id'
     - 'opencivicdata_searchablebill: id, bill_id, raw_text'
   cadence: monthly
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: states-ingest, cron: '19 8 * * 3' }
 
 - id: openstates-api
   kind: dataset
