@@ -701,14 +701,12 @@ describe('the record wording (TEST-record-wording)', () => {
         id,
       ).toEqual([]);
     }
+    expect(funding).toContain('ui.topicRows');
+    expect(funding).toContain('ui.topicLine.unchecked');
     expect(
       funding.filter(
         (key) =>
-          key === 'ui.topicRows' ||
-          key.startsWith('ui.topicLine.') ||
-          key.startsWith('ui.scope.') ||
-          key.startsWith('ui.state.') ||
-          key.startsWith('ui.basis.'),
+          key.startsWith('ui.scope.') || key.startsWith('ui.state.') || key.startsWith('ui.basis.'),
       ),
     ).toEqual([]);
     const record = [...(catalogs.get('record')?.keys() ?? [])];
