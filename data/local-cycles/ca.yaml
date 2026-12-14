@@ -1,0 +1,633 @@
+# Cited election cycles of single seats (D-1016 A2, PIPE-data-registers): for a seat staggered by
+# district, the years it is elected (`first`, then every `every` years), from the county election
+# office's own page, with the words of that page. `pnpm run pipeline local-cycles --check --state CA`
+# grounds each quote against its page through the fetcher; stage 4 uses a row only when its quote is
+# grounded, and a cycle derived from results wins when both exist and agree.
+
+# Los Angeles County
+- state: CA
+  unit_key: 'census:123085'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2026
+  every: 4
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/office-to-be-elected-primary-2026-v-5.pdf'
+  quote: 'Supervisor (1st and 3rd Districts)'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:123085'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2024
+  every: 4
+  source_url: 'https://www.lavote.gov/docs/rrcc/election-info/03052024_list-of-offices-to-be-filled.pdf?v=7'
+  quote: 'PRESIDENTIAL PRIMARY ELECTION – MARCH 5, 2024 OFFICE INCUMBENT LOS ANGELES COUNTY County Supervisor, 2nd District'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:123085'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2026
+  every: 4
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/office-to-be-elected-primary-2026-v-5.pdf'
+  quote: 'Supervisor (1st and 3rd Districts)'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:123085'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2024
+  every: 4
+  source_url: 'https://www.lavote.gov/docs/rrcc/election-info/03052024_list-of-offices-to-be-filled.pdf?v=7'
+  quote: 'County Supervisor, 4th District'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:123085'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2024
+  every: 4
+  source_url: 'https://www.lavote.gov/docs/rrcc/election-info/03052024_list-of-offices-to-be-filled.pdf?v=7'
+  quote: 'County Supervisor, 5th District'
+  read_on: '2026-12-14'
+
+# San Diego County
+- state: CA
+  unit_key: 'census:161111'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: 'https://www.sdvote.com/content/dam/rov/en/election/2024-nov-presidential-general/FAQsEng.pdf'
+  quote: 'There will also be contests for nonpartisan offices on the ballot, including the County Board of Supervisors (Districts 1, 2, and 3)'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161111'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2024
+  every: 4
+  source_url: 'https://www.sdvote.com/content/dam/rov/en/election/2024-nov-presidential-general/FAQsEng.pdf'
+  quote: 'There will also be contests for nonpartisan offices on the ballot, including the County Board of Supervisors (Districts 1, 2, and 3)'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161111'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2024
+  every: 4
+  source_url: 'https://www.sdvote.com/content/dam/rov/en/election/2024-nov-presidential-general/FAQsEng.pdf'
+  quote: 'There will also be contests for nonpartisan offices on the ballot, including the County Board of Supervisors (Districts 1, 2, and 3)'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161111'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://www.sdvote.com/content/dam/rov/en/election/directory-of-public-officials.pdf'
+  quote: 'County Board of Supervisors - Districts 4 & 5'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161111'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2026
+  every: 4
+  source_url: 'https://www.sdvote.com/content/dam/rov/en/election/directory-of-public-officials.pdf'
+  quote: 'County Board of Supervisors - Districts 4 & 5'
+  read_on: '2026-12-14'
+
+# Orange County
+- state: CA
+  unit_key: 'census:207576'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: 'https://ocvote.gov/elections/2024-presidential-primary-election/legal-election-documents/notice-of-election'
+  quote: 'Orange County Supervisorial Districts – 1st and 3rd'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:207576'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2026
+  every: 4
+  source_url: 'https://ocvote.gov/elections/notice-of-election-2026-statewide-direct-primary-election'
+  quote: 'Orange County Supervisorial Districts – 2nd, 4th, and 5th'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:207576'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2024
+  every: 4
+  source_url: 'https://ocvote.gov/elections/2024-presidential-primary-election/legal-election-documents/notice-of-election'
+  quote: 'Orange County Supervisorial Districts – 1st and 3rd'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:207576'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://ocvote.gov/elections/notice-of-election-2026-statewide-direct-primary-election'
+  quote: 'Orange County Supervisorial Districts – 2nd, 4th, and 5th'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:207576'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2026
+  every: 4
+  source_url: 'https://ocvote.gov/elections/notice-of-election-2026-statewide-direct-primary-election'
+  quote: 'Orange County Supervisorial Districts – 2nd, 4th, and 5th'
+  read_on: '2026-12-14'
+
+# Sacramento County
+- state: CA
+  unit_key: 'census:161109'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2026
+  every: 4
+  source_url: 'https://elections.saccounty.gov/us/en/list-of-elected-officials/list-of-elected-officials--county.html'
+  quote: 'Board of Supervisors, District 1 | Phil Serna | 06/07/2022* | 06/02/2026'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161109'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2026
+  every: 4
+  source_url: 'https://elections.saccounty.gov/us/en/list-of-elected-officials/list-of-elected-officials--county.html'
+  quote: 'Board of Supervisors, District 2 | Patrick Kennedy | 06/02/2026 | 06/04/2030'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161109'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2024
+  every: 4
+  source_url: 'https://elections.saccounty.gov/us/en/list-of-elected-officials/list-of-elected-officials--county.html'
+  quote: 'Board of Supervisors, District 3 | Rich Desmond | 03/05/2024 | 03/07/2028'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161109'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2024
+  every: 4
+  source_url: 'https://elections.saccounty.gov/us/en/list-of-elected-officials/list-of-elected-officials--county.html'
+  quote: 'Board of Supervisors, District 4 | Rosario Rodriguez | 03/05/2024 | 03/07/2028'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161109'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2026
+  every: 4
+  source_url: 'https://elections.saccounty.gov/us/en/list-of-elected-officials/list-of-elected-officials--county.html'
+  quote: 'Board of Supervisors, District 5 | Pat Hume | 06/02/2026* | 06/04/2030'
+  read_on: '2026-12-14'
+
+# Fresno County
+- state: CA
+  unit_key: 'census:161098'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2026
+  every: 4
+  source_url: 'https://www.fresnocountyca.gov/files/sharedassets/county/v/1/county-clerk-registrar-of-voters/1_election-pages/2026_02_june-primary/important-information/fact-sheet.pdf'
+  quote: 'County Supervisor Districts 1 and 4'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161098'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2024
+  every: 4
+  source_url: 'https://www.fresnocountyca.gov/files/sharedassets/county/v/1/county-clerk-registrar-of-voters/1_election-pages/2024_03-march-primary/2024-3-05-fact-sheet.pdf'
+  quote: 'County Supervisor, District 2'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161098'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2024
+  every: 4
+  source_url: 'https://www.fresnocountyca.gov/files/sharedassets/county/v/1/county-clerk-registrar-of-voters/1_election-pages/2024_03-march-primary/2024-3-05-fact-sheet.pdf'
+  quote: 'County Supervisor, District 3'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161098'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://www.fresnocountyca.gov/files/sharedassets/county/v/1/county-clerk-registrar-of-voters/1_election-pages/2026_02_june-primary/important-information/fact-sheet.pdf'
+  quote: 'County Supervisor Districts 1 and 4'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161098'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2024
+  every: 4
+  source_url: 'https://www.fresnocountyca.gov/files/sharedassets/county/v/1/county-clerk-registrar-of-voters/1_election-pages/2024_03-march-primary/2024-3-05-fact-sheet.pdf'
+  quote: 'County Supervisor, District 5'
+  read_on: '2026-12-14'
+
+# San Mateo County
+- state: CA
+  unit_key: 'census:123088'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: 'https://smcacre.gov/elections/news/candidate-filing-period-open-march-5-2024-presidential-primary-election'
+  quote: 'Board of Supervisors 1st, 4th and 5th Districts: 4-year terms'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:123088'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2026
+  every: 4
+  source_url: 'https://smcacre.gov/elections/news/candidate-filing-period-opens-february-9-june-2-2026-statewide-direct-primary'
+  quote: 'Board of Supervisors, 2nd District: 4-year term'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:123088'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2026
+  every: 4
+  source_url: 'https://smcacre.gov/elections/news/candidate-filing-period-opens-february-9-june-2-2026-statewide-direct-primary'
+  quote: 'Board of Supervisors, 3rd District: 4-year term'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:123088'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2024
+  every: 4
+  source_url: 'https://smcacre.gov/elections/news/candidate-filing-period-open-march-5-2024-presidential-primary-election'
+  quote: 'Board of Supervisors 1st, 4th and 5th Districts: 4-year terms'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:123088'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2024
+  every: 4
+  source_url: 'https://smcacre.gov/elections/news/candidate-filing-period-open-march-5-2024-presidential-primary-election'
+  quote: 'Board of Supervisors 1st, 4th and 5th Districts: 4-year terms'
+  read_on: '2026-12-14'
+
+# San Joaquin County
+- state: CA
+  unit_key: 'census:161112'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: 'https://www.sjgov.org/press-releases/press-release-detail/2023/11/10/san-joaquin-county-registrar-of-voters-issues-notice-of-california-presidential-primary-election-on-march-5-2024'
+  quote: 'San Joaquin County Supervisor - District 1 San Joaquin County Supervisor - District 3 San Joaquin County Supervisor - District 5'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161112'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2026
+  every: 4
+  source_url: 'https://www.sjgov.org/press-releases/press-release-detail/2026/02/10/declaration-of-candidacy-period-opens-for-the-june-2-2026-statewide-direct-primary-election'
+  quote: 'Member, County Board of Supervisors (Supervisorial Districts 2 and 4)'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161112'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2024
+  every: 4
+  source_url: 'https://www.sjgov.org/press-releases/press-release-detail/2023/11/10/san-joaquin-county-registrar-of-voters-issues-notice-of-california-presidential-primary-election-on-march-5-2024'
+  quote: 'San Joaquin County Supervisor - District 1 San Joaquin County Supervisor - District 3 San Joaquin County Supervisor - District 5'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161112'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://www.sjgov.org/press-releases/press-release-detail/2026/02/10/declaration-of-candidacy-period-opens-for-the-june-2-2026-statewide-direct-primary-election'
+  quote: 'Member, County Board of Supervisors (Supervisorial Districts 2 and 4)'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161112'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2024
+  every: 4
+  source_url: 'https://www.sjgov.org/press-releases/press-release-detail/2023/11/10/san-joaquin-county-registrar-of-voters-issues-notice-of-california-presidential-primary-election-on-march-5-2024'
+  quote: 'San Joaquin County Supervisor - District 1 San Joaquin County Supervisor - District 3 San Joaquin County Supervisor - District 5'
+  read_on: '2026-12-14'
+
+# Alameda County
+- state: CA
+  unit_key: 'census:123083'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2026
+  every: 4
+  source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=259'
+  quote: 'COUNTY | Supervisor, 2nd District |'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:123083'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2026
+  every: 4
+  source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=259'
+  quote: 'COUNTY | Supervisor, 3rd District |'
+  read_on: '2026-12-14'
+
+# Sonoma County
+- state: CA
+  unit_key: 'census:161117'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: 'https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections/march-5-2024-presidential-primary-election-offices-up-for-election'
+  quote: 'County Supervisor, 1st District | 4 yrs'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161117'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2026
+  every: 4
+  source_url: 'https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections/june-2-2026-statewide-direct-primary-election-offices-up-for-election'
+  quote: 'County Supervisor, 2nd District | 4 yrs'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161117'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2024
+  every: 4
+  source_url: 'https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections/march-5-2024-presidential-primary-election-offices-up-for-election'
+  quote: 'County Supervisor, 3rd District | 4 yrs'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161117'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections/june-2-2026-statewide-direct-primary-election-offices-up-for-election'
+  quote: 'County Supervisor, 4th District | 4 yrs'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161117'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2024
+  every: 4
+  source_url: 'https://sonomacounty.gov/administrative-support-and-fiscal-services/registrar-of-voters/elections/march-5-2024-presidential-primary-election-offices-up-for-election'
+  quote: 'County Supervisor, 5th District | 4 yrs'
+  read_on: '2026-12-14'
+
+# Solano County
+- state: CA
+  unit_key: 'census:100642'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2028
+  every: 4
+  source_url: 'https://content.solanocounty.gov/sites/default/files/2025-11/Schedule_of_Elections_2025-2028.pdf'
+  quote: 'Board of Supervisors, Districts 3 & 4 Board of Supervisors, Districts 3 & 4 Board of Supervisor, Districts 1, 2 & 5 Board of Supervisor, Districts 1, 2 & 5'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:100642'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2028
+  every: 4
+  source_url: 'https://content.solanocounty.gov/sites/default/files/2025-11/Schedule_of_Elections_2025-2028.pdf'
+  quote: 'Board of Supervisors, Districts 3 & 4 Board of Supervisors, Districts 3 & 4 Board of Supervisor, Districts 1, 2 & 5 Board of Supervisor, Districts 1, 2 & 5'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:100642'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2026
+  every: 4
+  source_url: 'https://content.solanocounty.gov/sites/default/files/2025-11/Schedule_of_Elections_2025-2028.pdf'
+  quote: 'Board of Supervisors, Districts 3 & 4 Board of Supervisors, Districts 3 & 4 Board of Supervisor, Districts 1, 2 & 5 Board of Supervisor, Districts 1, 2 & 5'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:100642'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://content.solanocounty.gov/sites/default/files/2025-11/Schedule_of_Elections_2025-2028.pdf'
+  quote: 'Board of Supervisors, Districts 3 & 4 Board of Supervisors, Districts 3 & 4 Board of Supervisor, Districts 1, 2 & 5 Board of Supervisor, Districts 1, 2 & 5'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:100642'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2028
+  every: 4
+  source_url: 'https://content.solanocounty.gov/sites/default/files/2025-11/Schedule_of_Elections_2025-2028.pdf'
+  quote: 'Board of Supervisors, Districts 3 & 4 Board of Supervisors, Districts 3 & 4 Board of Supervisor, Districts 1, 2 & 5 Board of Supervisor, Districts 1, 2 & 5'
+  read_on: '2026-12-14'
+
+# Santa Cruz County
+- state: CA
+  unit_key: 'census:194942'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: "https://votescount.santacruzcountyca.gov/Portals/16/mar24/3-5-2024%20Candidate's%20Handbook.pdf"
+  quote: 'County Supervisor Manu Koenig 1st District 4 years Jan. 4, 2025'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:194942'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2024
+  every: 4
+  source_url: "https://votescount.santacruzcountyca.gov/Portals/16/mar24/3-5-2024%20Candidate's%20Handbook.pdf"
+  quote: 'County Supervisor Zach Friend 2nd District 4 years Jan. 4, 2025'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:194942'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2026
+  every: 4
+  source_url: 'https://www.votescount.santacruzcountyca.gov/Portals/16/jun26/6-2-2026%20Candidate%20Handbook.pdf'
+  quote: 'County Supervisor Justin Cummings County 3rd District 4 years Jan. 4, 2027'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:194942'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://www.votescount.santacruzcountyca.gov/Portals/16/jun26/6-2-2026%20Candidate%20Handbook.pdf'
+  quote: 'County Supervisor Felipe Hernandez County 4th District 4 years Jan. 4, 2027'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:194942'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2024
+  every: 4
+  source_url: "https://votescount.santacruzcountyca.gov/Portals/16/mar24/3-5-2024%20Candidate's%20Handbook.pdf"
+  quote: 'County Supervisor Bruce McPherson 5th District 4 years Jan. 4, 2025'
+  read_on: '2026-12-14'
+
+# San Luis Obispo County
+- state: CA
+  unit_key: 'census:161113'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: 'https://www.slocounty.ca.gov/departments/clerk-recorder/forms-documents/elections-and-voting/past-elections/2024-03-05-presidential-primary/documents/2024-candidate-manual-pres,-voter-nominated,-non-p'
+  quote: 'Board of Supervisors 4 Years 1/8/29 1st District John Peschong U.S. citizen; must be a registered voter in the District for at least 30 days before the deadline to file nomination papers and reside in the District during incumbency. 3rd District Dawn Ortiz-Legg 5th District Debbie Arnold'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161113'
+  office_type_id: county-commission
+  seat_label: District 2
+  first: 2026
+  every: 4
+  source_url: 'https://www.slocounty.ca.gov/departments/clerk-recorder/forms-documents/elections-and-voting/current-elections/2026-11-03/candidate-filling-guidelines-2026'
+  quote: 'County Board of Supervisors (Districts 2 and 4) 4 Years 1/5/2027'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161113'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2024
+  every: 4
+  source_url: 'https://www.slocounty.ca.gov/departments/clerk-recorder/forms-documents/elections-and-voting/past-elections/2024-03-05-presidential-primary/documents/2024-candidate-manual-pres,-voter-nominated,-non-p'
+  quote: 'Board of Supervisors 4 Years 1/8/29 1st District John Peschong U.S. citizen; must be a registered voter in the District for at least 30 days before the deadline to file nomination papers and reside in the District during incumbency. 3rd District Dawn Ortiz-Legg 5th District Debbie Arnold'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161113'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://www.slocounty.ca.gov/departments/clerk-recorder/forms-documents/elections-and-voting/current-elections/2026-11-03/candidate-filling-guidelines-2026'
+  quote: 'County Board of Supervisors (Districts 2 and 4) 4 Years 1/5/2027'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161113'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2024
+  every: 4
+  source_url: 'https://www.slocounty.ca.gov/departments/clerk-recorder/forms-documents/elections-and-voting/past-elections/2024-03-05-presidential-primary/documents/2024-candidate-manual-pres,-voter-nominated,-non-p'
+  quote: 'Board of Supervisors 4 Years 1/8/29 1st District John Peschong U.S. citizen; must be a registered voter in the District for at least 30 days before the deadline to file nomination papers and reside in the District during incumbency. 3rd District Dawn Ortiz-Legg 5th District Debbie Arnold'
+  read_on: '2026-12-14'
+
+# Yolo County
+- state: CA
+  unit_key: 'census:161121'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2026
+  every: 4
+  source_url: 'https://elections.yolocounty.gov/404/Offices-and-Incumbents-Up-For-Election'
+  quote: 'County Supervisor, District 3 | Mary Vixie Sandy | Qualified and elected by district | 01/04/2027'
+  read_on: '2026-12-14'
+
+# El Dorado County
+- state: CA
+  unit_key: 'census:183752'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://www.eldoradocounty.ca.gov/files/assets/county/v/1/documents/government/elections/20260602/seats-up-for-election.pdf'
+  quote: 'PRIMARY ELECTION JUNE 2, 2026 BOARD OF SUPERVISORS - District IV - District V'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:183752'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2026
+  every: 4
+  source_url: 'https://www.eldoradocounty.ca.gov/files/assets/county/v/1/documents/government/elections/20260602/seats-up-for-election.pdf'
+  quote: 'PRIMARY ELECTION JUNE 2, 2026 BOARD OF SUPERVISORS - District IV - District V'
+  read_on: '2026-12-14'
+
+# Humboldt County
+- state: CA
+  unit_key: 'census:161099'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://humboldtgov.org/m/newsflash/home/detail/6143'
+  quote: 'County Supervisors representing Districts 4 and 5'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161099'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2026
+  every: 4
+  source_url: 'https://humboldtgov.org/m/newsflash/home/detail/6143'
+  quote: 'County Supervisors representing Districts 4 and 5'
+  read_on: '2026-12-14'
+
+# Nevada County
+- state: CA
+  unit_key: 'census:193100'
+  office_type_id: county-commission
+  seat_label: District 3
+  first: 2026
+  every: 4
+  source_url: 'https://nevadacountyca.gov/DocumentCenter/View/61541/Final_Notice-of-Election-June-2026-PDF'
+  quote: 'Nevada County Supervisor, District 3; 4-year term'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:193100'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: 'https://nevadacountyca.gov/DocumentCenter/View/61541/Final_Notice-of-Election-June-2026-PDF'
+  quote: 'Nevada County Supervisor, District 4; 4-year term'
+  read_on: '2026-12-14'
+
+# Imperial County
+- state: CA
+  unit_key: 'census:161100'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2026
+  every: 4
+  source_url: 'https://elections.imperialcounty.org/wp-content/uploads/2026/02/CANDIDATE_GUIDE-1.pdf'
+  quote: 'Imperial County Board of Supervisors – District 1 4 Year Term'
+  read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:161100'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2026
+  every: 4
+  source_url: 'https://elections.imperialcounty.org/wp-content/uploads/2026/02/CANDIDATE_GUIDE-1.pdf'
+  quote: 'Imperial County Board of Supervisors – District 5 4 Year Term'
+  read_on: '2026-12-14'
