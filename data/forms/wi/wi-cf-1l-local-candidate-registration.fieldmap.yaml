@@ -1,0 +1,52 @@
+form_id: wi-cf-1l-local-candidate-registration
+sha256: c873117578a1c6d24b0b58cea150be0110399b3d985e3cdc2cb544fa4515f68e
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - C1 Printed Name
+  - C2 Signature
+  - C3 Date
+  - C4 Printed Name
+  - C5 Signature
+  - C6 Date
+fields:
+  - {
+      pdf_name: B1 Office Sought include DistrictBranch,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Page 1, section B, candidate information.',
+    }
+  - {
+      pdf_name: B2 Political Party,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Page 1, section B; left empty for a nonpartisan office.',
+    }
+  - {
+      pdf_name: B3 Election Date,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: 'Page 1, section B.',
+    }
+  - {
+      pdf_name: B4 Name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Page 1, section B, the candidate''s name.',
+    }
+  - {
+      pdf_name: B7 Mailing Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Page 1, section B, the candidate''s mailing address.',
+    }
