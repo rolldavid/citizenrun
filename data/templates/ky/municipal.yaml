@@ -11,7 +11,7 @@ calendar_pages:
     scope: city
     notes: The Secretary of State's filing packet for independent, political group and political organization candidates for a city legislative body, with the cycle's petition dates.
 government_types:
-  - key: city
+  - key: municipality
     kind: city
     unit_type_codes: null
     school_levels: null

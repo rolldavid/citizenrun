@@ -72,6 +72,13 @@ import { inPartyPart } from './states/in/party.ts';
 import { inSchoolsPart } from './states/in/schools.ts';
 import { inSpecialDistrictsPart } from './states/in/special-districts.ts';
 import { inStatewidePart } from './states/in/statewide.ts';
+import { kyCountiesPart } from './states/ky/counties.ts';
+import { kyCourtsPart } from './states/ky/courts.ts';
+import { kyMunicipalPart } from './states/ky/municipal.ts';
+import { kyPartyPart } from './states/ky/party.ts';
+import { kySchoolsPart } from './states/ky/schools.ts';
+import { kySpecialDistrictsPart } from './states/ky/special-districts.ts';
+import { kyStatewidePart } from './states/ky/statewide.ts';
 import { maCountiesPart } from './states/ma/counties.ts';
 import { maCourtsPart } from './states/ma/courts.ts';
 import { maMunicipalPart } from './states/ma/municipal.ts';
@@ -223,7 +230,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(37);
+      expect(STATE_MODULES.size).toBe(38);
     });
   });
 
@@ -250,6 +257,7 @@ describe('@citizenrun/rules', () => {
         'ID',
         'IL',
         'IN',
+        'KY',
         'LA',
         'MA',
         'MD',
@@ -1115,6 +1123,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ar_preferential_primary');
       expect(rules?.trackSets).toContain('ar_party');
+    });
+  });
+
+  it('rulesFor returns KY', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('KY');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('KY');
+      expect(STATE_MODULES.get('KY')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...kyStatewidePart.schedules,
+        ...kyCountiesPart.schedules,
+        ...kyMunicipalPart.schedules,
+        ...kySchoolsPart.schedules,
+        ...kySpecialDistrictsPart.schedules,
+        ...kyCourtsPart.schedules,
+        ...kyPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...kyStatewidePart.trackSets,
+        ...kyCountiesPart.trackSets,
+        ...kyMunicipalPart.trackSets,
+        ...kySchoolsPart.trackSets,
+        ...kySpecialDistrictsPart.trackSets,
+        ...kyCourtsPart.trackSets,
+        ...kyPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ky_statewide');
+      expect(rules?.trackSets).toContain('ky_partisan');
+      expect(entry.rulesFor('PR')).toBeNull();
     });
   });
 
