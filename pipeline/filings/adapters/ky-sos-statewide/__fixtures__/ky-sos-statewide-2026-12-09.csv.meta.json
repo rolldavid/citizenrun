@@ -5,7 +5,8 @@
   "contentType": "text/csv",
   "originalSha256": "a4f325c75d163f7666995d51458ab7a89f0a5d8d3c7333e9751905e21b50e789",
   "transformations": [
-    "the archived export raw/filings/KY/2026-12-09/ky-sos-statewide/084208Z.bin (a legacy Excel workbook, sha256 20fe08968e51f744cb84b2c095bf1ec5c29c8b5bb6523ca504ca2511ed62deb7) combined by the adapter's combineParts into the combined body (originalSha256), with the part label 2027 Primary Election: the page's one election option",
+    "the archived export raw/filings/KY/2026-12-09/ky-sos-statewide/084208Z.bin, a legacy Excel workbook of sha256 20fe08968e51f744cb84b2c095bf1ec5c29c8b5bb6523ca504ca2511ed62deb7",
+    "combined by the adapter's combineParts into the combined body (originalSha256), with the part label 2027 Primary Election: the page's one election option",
     "kept the header line and data rows 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 of 10, in file order",
     "column POBox Addr. overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
     "column POBox City overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
