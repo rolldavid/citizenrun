@@ -1,0 +1,10 @@
+{
+  "url": "https://ct.elstats.civera.com/api/download_search.csv?search=%7B%22global%22%3A%7B%22events%22%3A%5B14%5D%7D%2C%22ballotQuestions%22%3A%7B%22text%22%3A%22%22%2C%22types%22%3A%5B%5D%2C%22number%22%3A%22%22%2C%22divisions%22%3A%5B%5D%7D%2C%22contests%22%3A%7B%22candidates%22%3A%5B%5D%2C%22divisions%22%3A%5B%5D%2C%22offices%22%3A%5B%5D%7D%2C%22specialElectionsOnly%22%3Afalse%2C%22voterStats%22%3Afalse%2C%22stages%22%3A%5B%5D%7D",
+  "fetchedAt": "2026-12-14T16:50:00.000Z",
+  "sha256": "0ba6be0c59bfd1168679371dc1737266e7188172614fd5537081baf1ac86c0dc",
+  "contentType": "text/csv",
+  "originalSha256": "a329fb48d14edca0e07e921e800e97726be7694ce0256a38864d33352df0e171",
+  "transformations": [
+    "kept the header line and every line of contest 4161 (State Representative 128, Republican), unchanged and in file order"
+  ]
+}
