@@ -1,0 +1,34 @@
+form_id: or-sel-150
+sha256: 9cc7eda0af4074c49020344130259161496909b42105f22a43b28369a2e30cae
+flatten: true
+rows_per_sheet: null
+# The candidate's signature and the date signed. The name is split into first, middle and last boxes,
+# and the withdrawal reason is the candidate's to write.
+never_fill:
+  - Candidates Signature
+  - Date Signed
+fields:
+  - {
+      pdf_name: Office of,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office for which the candidate filed.',
+    }
+  - {
+      pdf_name: District Position or County,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Office Information, the district, position number or county of the office.',
+    }
+  - {
+      pdf_name: Candidate ResidenceRoute Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Residence address, the street address box; city, state and zip have their own boxes.',
+    }
