@@ -13,6 +13,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import { ToastHost } from '@/ui/components/toast';
+import { space } from '@/ui/tokens';
 
 import { PostScreenView } from './post-screen';
 
@@ -439,6 +440,14 @@ describe('PostScreenView', () => {
     const frame = screen.getByTestId('post.comment-error').parentElement;
     expect(frame?.style.paddingLeft).toBe('24px');
     expect(frame?.style.paddingRight).toBe('24px');
+  });
+
+  it('the comments start a section, with room above their heading', () => {
+    for (const viewport of [COMPACT, EXPANDED] as const) {
+      draw(fixtures.postComments, viewport);
+      const section = barOf(screen.getByRole('heading', { name: 'Comments' }));
+      expect(section.style.paddingTop, String(viewport[0])).toBe(`${String(space.x6)}px`);
+    }
   });
 
   it('a removed post says why and that comments are closed', () => {

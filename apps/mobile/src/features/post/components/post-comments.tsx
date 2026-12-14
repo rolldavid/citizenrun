@@ -26,6 +26,8 @@ import { errorSentence, usePostT, usePresentContext } from './use-post-t';
 
 const NONE: ViewStyle = { paddingVertical: space.x2 };
 const SIGN_IN: ViewStyle = { paddingTop: space.x3, borderTopWidth: rule.hairline };
+// The section starts under the card or the tags with the room a section keeps above its head.
+const HEADING: ViewStyle = { paddingTop: space.x6 };
 const ERROR: ViewStyle = { paddingBottom: space.x2 };
 
 /** Nothing is typed in a composer that is closed. */
@@ -123,7 +125,7 @@ export function CommentsHeading({ data }: { data: PostData }): JSX.Element {
   const { comments } = data.entry.post.counts;
   const empty = data.comments.items.length === 0 && data.comments.status === 'end';
   return (
-    <View>
+    <View style={HEADING}>
       <SectionHeader
         label={t('post:comments.title')}
         trailing={
