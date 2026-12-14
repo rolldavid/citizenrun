@@ -325,13 +325,16 @@ describe('money-bundle with state scopes', { timeout: 120_000 }, () => {
     await setUp(bucket);
     expect((await bundle(bucket)).outcome.published).toBe(VERSION);
     const receipts = await bundleRows(bucket, 'money_receipts', BMoneyReceiptSchema);
-    const la = receipts.filter((r) => r.scope === 'LA');
+    const inScope = (scope: string) => receipts.filter((r) => r.scope === scope);
+    const la = inScope('LA');
     expect(la.length).toBe(1);
     expect(la.every((r) => r.matched_by_name)).toBe(true);
-    expect(receipts.filter((r) => r.scope !== 'LA').some((r) => r.matched_by_name)).toBe(false);
+    const others = receipts.filter((r) => !la.includes(r));
+    expect(others.some((r) => r.matched_by_name)).toBe(false);
     const scopes = await bundleRows(bucket, 'money_scopes', BMoneyScopeSchema);
-    expect(scopes.find((s) => s.scope === 'LA')?.totals_as_filed).toBe(true);
-    expect(scopes.find((s) => s.scope === 'ZZ')?.totals_as_filed).toBe(false);
+    const scopeRow = (scope: string) => scopes.find((s) => s.scope === scope);
+    expect(scopeRow('LA')?.totals_as_filed).toBe(true);
+    expect(scopeRow('ZZ')?.totals_as_filed).toBe(false);
   });
 
   it('a name_match row with matched_by_name false stops the publish with money_gate_01', async () => {
