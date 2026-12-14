@@ -6,9 +6,10 @@ bundles; the pipeline itself never touches the app.
 
 ## Running a command
 
-    pnpm pipeline <command> [--state <ST,ST|all>] [--dry-run]
+    pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 
-Run with no command to print the list of commands. A local run reads `pipeline/.env`; copy it
+Write `run`: without it pnpm reads the command's flags (`--state`, `--discover`, `--out` and the
+rest) as its own and stops before the command starts. Run with no command to print the list of commands. A local run reads `pipeline/.env`; copy it
 from `pipeline/.env.example`, which points at the local store's `data` bucket.
 
 ## Tests
