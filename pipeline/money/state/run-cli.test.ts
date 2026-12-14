@@ -9,6 +9,7 @@ import { fakeRepo, fakeEntries } from './__fixtures__/fake/zz-fake-adapter.ts';
 import { moneyStateCommand } from './run.ts';
 
 const USAGE = 'usage: pnpm run pipeline money-state --state <ST|all>';
+const DRAFT_USAGE = 'usage: pnpm run pipeline money-state --state <ST> --draft --out <dir>';
 
 let errors: string[] = [];
 
@@ -76,5 +77,42 @@ describe('the money-state command line', () => {
       'money_state.none_reviewed',
     ]);
     expect(bucket.keys()).toEqual([]);
+  });
+});
+
+describe('the money-state --draft command line', () => {
+  it('--draft without --out exits 2', async () => {
+    expect(await main(['money-state', '--state', 'WA', '--draft'], cliDeps())).toBe(2);
+    expect(errors).toEqual([DRAFT_USAGE]);
+  });
+
+  it('--out without --draft exits 2', async () => {
+    expect(await main(['money-state', '--state', 'WA', '--out', 'drafts/wa'], cliDeps())).toBe(2);
+    expect(errors).toEqual([DRAFT_USAGE]);
+  });
+
+  it('--state all --draft --out <dir> exits 2', async () => {
+    expect(
+      await main(['money-state', '--state', 'all', '--draft', '--out', 'drafts/all'], cliDeps()),
+    ).toBe(2);
+    expect(errors).toEqual([DRAFT_USAGE]);
+  });
+
+  it('a draft with a dry run, another option, a value on --draft or --draft twice exits 2', async () => {
+    const argv = ['money-state', '--state', 'WA', '--draft', '--out', 'drafts/wa'];
+    expect(await main([...argv, '--dry-run'], cliDeps())).toBe(2);
+    expect(await main([...argv, '--days', '1'], cliDeps())).toBe(2);
+    expect(await main([...argv, '--draft'], cliDeps())).toBe(2);
+    expect(
+      await main(['money-state', '--state', 'WA', '--draft=yes', '--out', 'drafts/wa'], cliDeps()),
+    ).toBe(2);
+  });
+
+  it('--state <ST> --draft --out <dir> passes the usage check and goes on to read the environment', async () => {
+    // The test's environment loader throws, so reaching it proves the arguments were accepted.
+    await expect(
+      main(['money-state', '--state', 'WA', '--draft', '--out', 'drafts/wa'], cliDeps()),
+    ).rejects.toThrow('a refused argument reads no environment');
+    expect(errors).toEqual([]);
   });
 });

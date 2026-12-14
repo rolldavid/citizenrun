@@ -233,6 +233,7 @@ import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
 import { moneyWindowCommand } from './money/window-check.ts';
+import { runMoneyStateDraft } from './money/state/draft.ts';
 import { moneyStateCommand } from './money/state/run.ts';
 import {
   moneyBuildCommand,
@@ -3975,6 +3976,9 @@ const MONEY_BUNDLE_USAGE = 'money-bundle [--exports-dir <dir>] [--artifact-dir <
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
 const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
+const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
+/** `money-state`'s switch for the draft donor table and link proposals; it takes no value. */
+const DRAFT = 'draft';
 /** The largest `--days` of `money-window`. */
 const MONEY_WINDOW_MAX_DAYS = 366;
 
@@ -4051,6 +4055,32 @@ function moneyStateScope(args: ParsedArgs): string | undefined {
   }
   const [state] = args.states;
   return state !== undefined && /^[A-Z]{2}$/.test(state) ? state : undefined;
+}
+
+/**
+ * `money-state`'s arguments: `--state <ST|all>` alone, or `--state <ST> --draft --out <dir>`
+ * (never `all`); undefined for any other form, `--out` without `--draft` among them.
+ */
+function moneyStateArgs(
+  args: ParsedArgs,
+): { state: string; draft: null } | { state: string; draft: { out: string } } | undefined {
+  const state = moneyStateScope(args);
+  if (args.dryRun || state === undefined) {
+    return undefined;
+  }
+  if (args.flags.size === 0) {
+    return { state, draft: null };
+  }
+  const out = folderFlag(args, 'out');
+  if (
+    args.flags.get(DRAFT) !== SWITCH_ON ||
+    typeof out !== 'string' ||
+    args.flags.size !== 2 ||
+    state === 'all'
+  ) {
+    return undefined;
+  }
+  return { state, draft: { out } };
 }
 
 /** The `--days` of `money-window`: an integer from 0 to 366; undefined when absent or not valid. */
@@ -4163,15 +4193,28 @@ function moneyCommands(): Command[] {
     },
     {
       name: 'money-state',
-      usage: MONEY_STATE_USAGE,
-      description: "build one state's funding scope, or every state whose donor table is reviewed",
+      usage: `${MONEY_STATE_USAGE} [--draft --out <dir>]`,
+      description:
+        "build one state's funding scope, or every state whose donor table is reviewed; with --draft, write one state's draft donor table and link proposals to a git-ignored folder",
       // A state's adapter reads its agency's datasets through the fetcher (PIPE-fetch).
       needsFetcher: () => true,
       beforeEnv: (args) =>
-        args.dryRun || args.flags.size > 0 || moneyStateScope(args) === undefined
-          ? usageExit(MONEY_STATE_USAGE)
-          : Promise.resolve(null),
-      run: (ctx, args) => moneyStateCommand(ctx, { state: moneyStateScope(args) ?? 'all' }),
+        moneyStateArgs(args) !== undefined
+          ? Promise.resolve(null)
+          : usageExit(
+              args.flags.has(DRAFT) || args.flags.has('out')
+                ? MONEY_STATE_DRAFT_USAGE
+                : MONEY_STATE_USAGE,
+            ),
+      run(ctx, args) {
+        const parsed = moneyStateArgs(args);
+        if (parsed === undefined) {
+          return Promise.resolve(2);
+        }
+        return parsed.draft === null
+          ? moneyStateCommand(ctx, { state: parsed.state })
+          : runMoneyStateDraft(ctx, parsed.state, parsed.draft.out);
+      },
     },
     {
       name: 'money-exports pull',
@@ -4563,7 +4606,8 @@ export async function main(
     ifChangedSwitch === null ? null : takeSwitch(ifChangedSwitch.argv, FROM_REGISTER);
   const todaySwitch = fromRegister === null ? null : takeSwitch(fromRegister.argv, TODAY);
   const dailySwitch = todaySwitch === null ? null : takeSwitch(todaySwitch.argv, DAILY);
-  const replayState = dailySwitch === null ? null : takeReplayState(dailySwitch.argv);
+  const draftSwitch = dailySwitch === null ? null : takeSwitch(dailySwitch.argv, DRAFT);
+  const replayState = draftSwitch === null ? null : takeReplayState(draftSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -4585,6 +4629,7 @@ export async function main(
     fromRegister === null ||
     todaySwitch === null ||
     dailySwitch === null ||
+    draftSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -4631,6 +4676,7 @@ export async function main(
       [fromRegister.on, FROM_REGISTER],
       [todaySwitch.on, TODAY],
       [dailySwitch.on, DAILY],
+      [draftSwitch.on, DRAFT],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
