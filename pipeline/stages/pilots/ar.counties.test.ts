@@ -1,0 +1,439 @@
+// Arkansas's counties fragment, alone (D-950, D-951): checked as a fragment and expanded over the
+// captured rows of Pulaski County (05119, population 401,209), Craighead County (05031, 115,852),
+// Baxter County (05005, 43,007) and Calhoun County (05013, 4,690), one county of each quorum court
+// class of 14-14-402, and of Hempstead County (05057, 19,105), whose quorum court keeps eleven
+// districts below the class line. The counties part is composed alone on the federal holiday list.
+// Every expected value is written by hand from the fragment, the cited sections and the captures'
+// listing rows; only this family's offices are asserted. The prosecuting attorneys are statewide
+// entries on the judicial districts' county unions, so their offices sit on the state's own unit.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import {
+  AR_COUNTY_PARTISAN,
+  AR_COUNTY_PROSECUTOR,
+  arCountiesPart,
+} from '@citizenrun/rules/states/ar/counties';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-11-16';
+const NOW = new Date('2026-11-16T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ar', 'counties.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ar', 'counties');
+
+const PULASKI_COUNTY = 'census:160880'; // population 401,209: fifteen districts
+const CRAIGHEAD_COUNTY = 'census:207541'; // population 115,852: thirteen districts
+const BAXTER_COUNTY = 'census:160854'; // population 43,007: eleven districts
+const CALHOUN_COUNTY = 'census:122822'; // population 4,690: nine districts
+const HEMPSTEAD_COUNTY = 'census:122828'; // population 19,105: eleven districts by its own layer
+const STATE = 'state:AR';
+const COUNTIES = [PULASKI_COUNTY, CRAIGHEAD_COUNTY, BAXTER_COUNTY, CALHOUN_COUNTY];
+
+const federal = (year: number) => ({ state: 'AR', year, holidays: federalHolidays(year) });
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids with the state's
+ * prefix that no Arkansas part exports yet. A test-only part declares those ids, and only those,
+ * with no contests, so the merged template validates while every id of this fragment must be one
+ * the counties part exports.
+ */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.statewide,
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types.filter((t) => t.kind !== 'county').flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !arCountiesPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !arCountiesPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({ state: 'AR', holidays: federal, parts: [arCountiesPart, stubs] });
+}
+
+let fragmentText: string;
+let rules: StateRules;
+let run: PilotRun;
+let hempstead: PilotRun;
+let tmp: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  const whole = await fragmentTemplateForTest(FRAGMENT);
+  rules = withStubbedIds(whole.template);
+  tmp = await mkdtemp(join(tmpdir(), 'ar-counties-'));
+  const templatePath = join(tmp, 'ar.yaml');
+  await writeFile(templatePath, whole.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+  hempstead = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(join(FIXTURE, 'hempstead')),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+type Row = [string, string, number, boolean];
+
+function byTitle(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+/** The county's offices as [title, office type, seats, placeholder], by title. */
+function countyOffices(from: PilotRun, key: string): Row[] {
+  return officesOf(from, key)
+    .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
+    .sort(byTitle);
+}
+
+/**
+ * The offices every county gets from the fragment, worked by hand from its entries: the county
+ * judge, the six officers of art. 7, secs. 19 and 46, and one justice of the peace for each quorum
+ * court district.
+ */
+function expectedOffices(county: string, districts: number): Row[] {
+  const rows: Row[] = [
+    [`${county} Assessor`, 'county-assessor', 1, false],
+    [`${county} Circuit Clerk`, 'county-row-other', 1, false],
+    [`${county} Coroner`, 'county-row-other', 1, false],
+    [`${county} Judge`, 'county-executive', 1, false],
+    [`${county} Sheriff`, 'sheriff', 1, false],
+    [`${county} Surveyor`, 'county-row-other', 1, false],
+    [`${county} Treasurer`, 'county-treasurer', 1, false],
+  ];
+  for (let n = 1; n <= districts; n++) {
+    rows.push([
+      `${county} Justice of the Peace, District ${String(n)}`,
+      'county-commission',
+      1,
+      false,
+    ]);
+  }
+  return rows.sort(byTitle);
+}
+
+function officeByTitle(from: PilotRun, key: string, title: string) {
+  const found = officesOf(from, key).filter((o) => o.title === title);
+  if (found.length !== 1 || found[0] === undefined) {
+    throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+  }
+  return found[0];
+}
+
+function electionDates(key: string, title: string): [string, string, string | null][] {
+  return electionsOf(run, officeByTitle(run, key, title).slug).map((e) => [
+    e.election_date,
+    e.kind,
+    e.party,
+  ]);
+}
+
+// 7-7-203 as amended by Act 405 of 2025 and 7-5-106(a)(1): each party's preferential primary on
+// the first Tuesday after the first Monday in March, the general primary four weeks later, the
+// general election and the county runoff four weeks after it. The window from 400 days before 16
+// November 2026 to 1,095 days after it holds 2026 and 2028.
+function cycle(
+  preferential: string,
+  generalPrimary: string,
+  general: string,
+  runoff: string,
+): [string, string, string | null][] {
+  return [
+    [preferential, 'primary', 'democratic'],
+    [preferential, 'primary', 'republican'],
+    [generalPrimary, 'primary_runoff', 'democratic'],
+    [generalPrimary, 'primary_runoff', 'republican'],
+    [general, 'general', null],
+    [runoff, 'general_runoff', null],
+  ];
+}
+const CYCLE_2026 = cycle('2026-03-03', '2026-03-31', '2026-11-03', '2026-12-01');
+const CYCLE_2028 = cycle('2028-03-07', '2028-04-04', '2028-11-07', '2028-12-05');
+
+describe('Arkansas counties fragment', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'AR' })).toEqual({
+      ok: true,
+    });
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const result = validateTemplateText(whole.text, {
+      state: 'AR',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it("the fragment names every id of the part, and only the part's", async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const county = whole.template.government_types.filter((t) => t.kind === 'county');
+    expect(county.map((t) => t.key)).toEqual(['county']);
+    const offices = county.flatMap((t) => t.offices);
+    expect(offices.map((o) => o.key)).toEqual([
+      'county-judge',
+      'sheriff',
+      'circuit-clerk',
+      'assessor',
+      'coroner',
+      'treasurer',
+      'surveyor',
+      'justices-of-the-peace-15',
+      'justices-of-the-peace-13',
+      'justices-of-the-peace-11',
+      'justices-of-the-peace-hempstead',
+      'justices-of-the-peace-9',
+    ]);
+    expect(new Set(offices.map((o) => o.schedule))).toEqual(new Set([AR_COUNTY_PARTISAN]));
+    expect(new Set(offices.map((o) => o.track_set))).toEqual(new Set([AR_COUNTY_PARTISAN]));
+    // The prosecuting attorneys: one statewide entry per judicial district's county set.
+    const attorneys = whole.template.statewide;
+    expect(attorneys).toHaveLength(28);
+    expect(new Set(attorneys.map((o) => o.office_type))).toEqual(new Set(['district-attorney']));
+    expect(new Set(attorneys.map((o) => o.schedule))).toEqual(new Set([AR_COUNTY_PROSECUTOR]));
+    expect(new Set(attorneys.map((o) => o.track_set))).toEqual(new Set([AR_COUNTY_PROSECUTOR]));
+    expect(attorneys.map((o) => o.district?.county_union ?? null)).toEqual(
+      whole.template.county_sets.map((set) => set.id),
+    );
+    expect(arCountiesPart.schedules).toEqual([AR_COUNTY_PARTISAN, AR_COUNTY_PROSECUTOR]);
+    expect(arCountiesPart.trackSets).toEqual([AR_COUNTY_PARTISAN, AR_COUNTY_PROSECUTOR]);
+    expect(whole.template.county_pay).toBe('local');
+    // No placeholder entry: the constables share county-row-other with the circuit clerk, coroner
+    // and surveyor, so PIPE-expand step 2 would give no county a placeholder office for them.
+    expect(offices.filter((o) => o.placeholder === true)).toEqual([]);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    expect(countyOffices(run, PULASKI_COUNTY)).toEqual(expectedOffices('Pulaski County', 15));
+    expect(countyOffices(run, CRAIGHEAD_COUNTY)).toEqual(expectedOffices('Craighead County', 13));
+    expect(countyOffices(run, BAXTER_COUNTY)).toEqual(expectedOffices('Baxter County', 11));
+    expect(countyOffices(run, CALHOUN_COUNTY)).toEqual(expectedOffices('Calhoun County', 9));
+  });
+
+  it('each quorum court class gets its districts', () => {
+    // 14-14-402: 9 districts below 20,000, 11 to 49,999, 13 to 199,999 and 15 from 200,000; each
+    // justice of the peace sits for one district, the county's until a district layer exists.
+    const cases: [string, string, number][] = [
+      [PULASKI_COUNTY, 'Pulaski County', 15],
+      [CRAIGHEAD_COUNTY, 'Craighead County', 13],
+      [BAXTER_COUNTY, 'Baxter County', 11],
+      [CALHOUN_COUNTY, 'Calhoun County', 9],
+    ];
+    for (const [key, county, districts] of cases) {
+      const justices = officesOf(run, key).filter((o) => o.office_type_id === 'county-commission');
+      expect(justices, county).toHaveLength(districts);
+      const last = officeByTitle(
+        run,
+        key,
+        `${county} Justice of the Peace, District ${String(districts)}`,
+      );
+      expect(last.district_key).toBe(`parent_fallback:${key}:district-${String(districts)}`);
+      expect(last.body_size).toBe(districts);
+    }
+  });
+
+  it("Hempstead County's quorum court keeps its eleven districts", () => {
+    // The Secretary of State's district layer gives Hempstead County eleven districts, though its
+    // population falls in the nine-district class; its own entry applies, and the class entry not.
+    expect(countyOffices(hempstead, HEMPSTEAD_COUNTY)).toEqual(
+      expectedOffices('Hempstead County', 11),
+    );
+    expect(
+      officeByTitle(
+        hempstead,
+        HEMPSTEAD_COUNTY,
+        'Hempstead County Justice of the Peace, District 11',
+      ).body_size,
+    ).toBe(11);
+  });
+
+  it('elections follow the schedules', () => {
+    // Amendment 95: the county officers elected in 2018 serve four years, so 2026 and then 2030,
+    // after the window; the justices of the peace serve two (art. 7, secs. 38 and 47).
+    for (const office of ['Judge', 'Sheriff', 'Circuit Clerk', 'Assessor', 'Surveyor']) {
+      const title = `Calhoun County ${office}`;
+      expect(electionDates(CALHOUN_COUNTY, title), title).toEqual(CYCLE_2026);
+    }
+    expect(
+      electionDates(CRAIGHEAD_COUNTY, 'Craighead County Justice of the Peace, District 4'),
+    ).toEqual([...CYCLE_2026, ...CYCLE_2028]);
+  });
+
+  it('justices of the peace elect with the county partisan cycle', () => {
+    expect(
+      electionDates(PULASKI_COUNTY, 'Pulaski County Justice of the Peace, District 1').slice(0, 6),
+    ).toEqual(electionDates(PULASKI_COUNTY, 'Pulaski County Sheriff'));
+  });
+
+  it('the party filing period and the independent petition', () => {
+    const sheriff = officeByTitle(run, PULASKI_COUNTY, 'Pulaski County Sheriff');
+    const primary = electionsOf(run, sheriff.slug).find(
+      (e) => e.kind === 'primary' && e.party === 'republican',
+    );
+    // 7-7-203(c)(1): noon November 3 to noon on the eighth day, Veterans Day, so Wednesday
+    // November 12, 2025 (7-1-108).
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.fee_cents,
+      ]),
+    ).toEqual([['party_primary', '2025-11-03', '2025-11-12', null]]);
+    const general = electionsOf(run, sheriff.slug).find((e) => e.kind === 'general');
+    // 7-7-103: the notice in the party filing period, the petition from January 31 to May 1, 2026.
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [
+        t.track,
+        t.closes_on,
+        t.petition_opens,
+        t.petition_due,
+      ]),
+    ).toEqual([['independent', '2025-11-12', '2026-01-31', '2026-05-01']]);
+    const runoff = electionsOf(run, sheriff.slug).find((e) => e.kind === 'primary_runoff');
+    expect(tracksOf(run, runoff?.source_key ?? '')).toEqual([]);
+  });
+
+  it('the county judge and the surveyor carry their own qualifications', () => {
+    const judge = officeByTitle(run, BAXTER_COUNTY, 'Baxter County Judge');
+    // The offices carry their rows in the order of the eligibility kinds.
+    expect(judge.eligibility?.map((e) => [e.kind, e.value])).toEqual([
+      ['min_age', '25'],
+      ['residency', 'resident of Arkansas for 2 years before the election and of the county'],
+    ]);
+    const surveyor = officeByTitle(run, BAXTER_COUNTY, 'Baxter County Surveyor');
+    expect(surveyor.eligibility?.map((e) => [e.kind, e.value])).toEqual([
+      ['min_age', '21'],
+      ['residency', 'resident of the county'],
+      [
+        'other',
+        'registered as a professional surveyor by the State Board of Licensure for Professional Engineers and Professional Surveyors',
+      ],
+    ]);
+  });
+
+  it('county pay is left to each county', () => {
+    for (const key of [PULASKI_COUNTY, CRAIGHEAD_COUNTY, BAXTER_COUNTY, CALHOUN_COUNTY]) {
+      const offices = officesOf(run, key);
+      expect(
+        offices.map((o) => o.pay_annual_cents),
+        key,
+      ).toEqual(offices.map(() => null));
+    }
+  });
+
+  it('prosecuting attorneys sit on their district’s county union', async () => {
+    // Twenty-eight sets, each the counties the 2026 handbook lists for one district or division,
+    // every county in exactly one.
+    const sets = (await fragmentTemplateForTest(FRAGMENT)).template.county_sets;
+    expect(sets).toHaveLength(28);
+    const all = sets.flatMap((set) => set.counties);
+    expect(all).toHaveLength(75);
+    expect(new Set(all).size).toBe(75);
+    expect(sets.find((set) => set.id === 'pa-district-6')?.counties).toEqual(['05105', '05119']);
+    // The run holds the four districts of the saved counties: the Sixth (Pulaski), the Second
+    // (Craighead), the Fourteenth (Baxter) and the Thirteenth (Calhoun).
+    expect(run.template.template.county_sets.map((set) => set.id)).toEqual([
+      'pa-district-2',
+      'pa-district-6',
+      'pa-district-13',
+      'pa-district-14',
+    ]);
+    expect(
+      officesOf(run, STATE)
+        .filter((o) => o.office_type_id === 'district-attorney')
+        .map((o) => [o.title, o.district_key, o.seats, o.placeholder])
+        .sort(byTitle),
+    ).toEqual([
+      [
+        'Prosecuting Attorney, Fourteenth Judicial District',
+        'county_union:AR:pa-district-14',
+        1,
+        false,
+      ],
+      ['Prosecuting Attorney, Second Judicial District', 'county_union:AR:pa-district-2', 1, false],
+      ['Prosecuting Attorney, Sixth Judicial District', 'county_union:AR:pa-district-6', 1, false],
+      [
+        'Prosecuting Attorney, Thirteenth Judicial District',
+        'county_union:AR:pa-district-13',
+        1,
+        false,
+      ],
+    ]);
+    for (const key of COUNTIES) {
+      expect(officesOf(run, key).filter((o) => o.office_type_id === 'district-attorney')).toEqual(
+        [],
+      );
+    }
+    // Four-year terms elected in 2026 (Amendment 80, s. 20): the nonpartisan general election on
+    // the preferential primary's day and its runoff at the general election (7-10-102).
+    expect(electionDates(STATE, 'Prosecuting Attorney, Sixth Judicial District')).toEqual([
+      ['2026-03-03', 'primary', null],
+      ['2026-11-03', 'general', null],
+    ]);
+    const attorney = officeByTitle(run, STATE, 'Prosecuting Attorney, Sixth Judicial District');
+    const primary = electionsOf(run, attorney.slug).find((e) => e.kind === 'primary');
+    // 7-10-103: the fee from 3:00 p.m. November 3 to 3:00 p.m. November 12, 2025 (Veterans Day
+    // moved the last day), or the petition circulated from July 20 and due September 18, 2025.
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.petition_opens,
+        t.petition_due,
+        t.fee_cents,
+      ]),
+    ).toEqual([['nonpartisan', '2025-11-03', '2025-11-12', '2025-07-20', '2025-09-18', null]]);
+  });
+
+  it('no county takes a placeholder office', () => {
+    for (const [from, key] of [
+      [run, PULASKI_COUNTY],
+      [run, CRAIGHEAD_COUNTY],
+      [run, BAXTER_COUNTY],
+      [run, CALHOUN_COUNTY],
+      [hempstead, HEMPSTEAD_COUNTY],
+    ] as const) {
+      expect(
+        officesOf(from, key).filter((o) => o.placeholder),
+        key,
+      ).toEqual([]);
+    }
+  });
+});
