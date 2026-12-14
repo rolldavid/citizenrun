@@ -93,6 +93,8 @@ const PERSON_LINK: ViewStyle = {
   justifyContent: 'center',
 };
 const PART: ViewStyle = { marginTop: space.x4 };
+// The rule between two rows: the list leaves its row gap above it, and it keeps as much below.
+const ROW_RULE: ViewStyle = { marginBottom: space.x2 };
 const MONEY_RULE: ViewStyle = { marginBottom: space.x4 };
 const CONTROL_ROW: ViewStyle = { alignItems: 'flex-start', marginTop: space.x4 };
 const TABS_ROW: ViewStyle = { marginTop: space.x4 };
@@ -589,6 +591,11 @@ function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
             <View />
           ) : (
             <View style={COLUMN}>
+              {index === 0 ? null : (
+                <View style={ROW_RULE}>
+                  <Rule variant="soft" />
+                </View>
+              )}
               <VoteRow {...props} />
             </View>
           );

@@ -24,6 +24,8 @@ import type { ReportControl } from '@/ui/present/present-funding';
 import { presentMeasure } from '@/ui/present/present-measure';
 import type { MeasureLabelPresentation } from '@/ui/present/present-measure';
 import { reportControl } from '@/ui/present/present-report-sheet';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 
 import { MeasureRollCall } from '../components/measure-roll-call';
@@ -87,6 +89,20 @@ const CONFIDENCE: ViewStyle = {
 const GIVES_WAY: ViewStyle = { flexShrink: 1 };
 const CONTROL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x3 };
 const NOTE: ViewStyle = { marginTop: space.x4 };
+// The versions table's columns: together as wide as the page's column, so the table fits where the
+// column has its full width and scrolls sideways inside its own box where it has not. A date and
+// what a version was read from wrap inside their cells, so no value is cut short, and on a phone
+// the start of the last column shows at the table's edge. The widths grow with the reader's text.
+const VERSION_WIDTH = size.target * 2 - space.x4;
+const DATE_WIDTH = size.target * 3 + space.x6;
+const BASIS_WIDTH = size.target * 3;
+const VERSION_WIDTHS: Readonly<Record<'version' | 'date' | 'basis' | 'text', number>> = {
+  version: VERSION_WIDTH,
+  date: DATE_WIDTH,
+  basis: BASIS_WIDTH,
+  text: size.officeContent - VERSION_WIDTH - DATE_WIDTH - BASIS_WIDTH,
+};
+const CELL_WORDS: ViewStyle = { alignSelf: 'stretch', paddingVertical: space.x2 };
 const LANDING = { tabIndex: -1 } as const;
 const LANDING_STYLE: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 
@@ -313,6 +329,9 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
   usePublicPageReady(publicPage);
 
   const p = presentMeasure(measure, record, ctx);
+  const theme = useTheme();
+  const layout = useBreakpoint();
+  const textGrowth = theme.textScale * layout.fontScale;
   const labelsFrame = useRef<ViewInstance>(null);
   const landsOnLabels = focus?.param === 'label';
   useLandOnce(labelsFrame, landsOnLabels);
@@ -370,28 +389,47 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
           <View style={APART}>
             <Table
               caption={p.versions.caption}
-              columns={p.versions.columns}
+              columns={p.versions.columns.map((column) => ({
+                ...column,
+                width: Math.round(VERSION_WIDTHS[column.id] * textGrowth),
+              }))}
               rows={p.versions.rows.map((row) => {
+                // The code names the row for a screen reader, so it stays a value of the table.
                 const version: DisplayValue = { text: row.code, about: false };
-                const basis: DisplayValue = { text: row.basis, about: false };
+                // A date nobody knows is the table's own unknown tag.
+                const date: DisplayValue | ReactElement =
+                  row.date.text === null || row.date.about ? (
+                    row.date
+                  ) : (
+                    <View style={CELL_WORDS}>
+                      <Text role="body">{row.date.text}</Text>
+                    </View>
+                  );
+                const basis = (
+                  <View style={CELL_WORDS}>
+                    <Text role="body">{row.basis}</Text>
+                  </View>
+                );
                 const textCell: DisplayValue | ReactElement =
                   row.text === null ? (
                     { text: null, about: false }
                   ) : (
-                    <Text role="body">
-                      <Link
-                        external={true}
-                        variant="inline"
-                        href={row.text.url}
-                        testID={`${MEASURE_TEST_IDS.versionText}-${row.id}`}
-                      >
-                        {row.text.label}
-                      </Link>
-                    </Text>
+                    <View style={CELL_WORDS}>
+                      <Text role="body">
+                        <Link
+                          external={true}
+                          variant="inline"
+                          href={row.text.url}
+                          testID={`${MEASURE_TEST_IDS.versionText}-${row.id}`}
+                        >
+                          {row.text.label}
+                        </Link>
+                      </Text>
+                    </View>
                   );
                 return {
                   id: row.id,
-                  cells: { version, date: row.date, basis, text: textCell },
+                  cells: { version, date, basis, text: textCell },
                 };
               })}
               testID={MEASURE_TEST_IDS.versions}

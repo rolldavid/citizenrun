@@ -6,6 +6,7 @@ import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
+import { rule } from '@/ui/tokens';
 
 import { publicPageVisitor } from '../view-models/public-page-states';
 import * as fixtures from '../view-models/record-issue.fixtures';
@@ -276,6 +277,27 @@ describe('RecordIssueScreenView', () => {
     expect(last.textContent).toContain(reversed[reversed.length - 1]?.measure.identifier ?? '');
   });
 
+  it('a soft rule splits each row from the one before it', () => {
+    draw(fixtures.recordIssueDirected);
+    const rows = screen.getAllByTestId(/^record\.vote-\d+$/u);
+    expect(rows.length).toBeGreaterThan(1);
+    rows.forEach((row, index) => {
+      const cell = row.parentElement;
+      if (cell === null) {
+        throw new Error('a vote row stands in no cell');
+      }
+      const rules = [...cell.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
+        (node) => node.style.height === `${String(rule.hairline)}px` && !row.contains(node),
+      );
+      // The first row follows the header with no rule; every later row has one above it.
+      expect(rules, `row ${String(index)}`).toHaveLength(index === 0 ? 0 : 1);
+      const above = rules[0];
+      if (above !== undefined) {
+        expect(follows(above, row)).toBe(true);
+      }
+    });
+  });
+
   it('the detail sheet opens on receipt press and shows links, reports and share', () => {
     vi.useFakeTimers();
     draw(fixtures.recordIssueDirected);
@@ -365,6 +387,17 @@ describe('RecordIssueScreenView', () => {
     draw(withData(ready, { bodies: longName, bodyKey: 'zz-senate', onSelectBody }));
     const select = screen.getByTestId('record.issue-body');
     expect(select.getAttribute('role')).toBe('combobox');
+
+    // Five bodies are a select however short their names are.
+    const five: readonly RecordIssueBody[] = ['A', 'B', 'C', 'D', 'E'].map((letter) => ({
+      bodyKey: `zz-body-${letter.toLowerCase()}`,
+      name: `Body ${letter}`,
+      stage: 'directed',
+      asOf: '2026-11-01',
+    }));
+    draw(withData(ready, { bodies: five, bodyKey: 'zz-body-a', onSelectBody }));
+    expect(screen.getByTestId('record.issue-body').getAttribute('role')).toBe('combobox');
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
   });
 
   it('logged out, not found, stale and 130% text scale', () => {

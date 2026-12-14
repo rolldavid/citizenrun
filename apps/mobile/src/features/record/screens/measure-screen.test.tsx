@@ -161,6 +161,17 @@ describe('MeasureScreenView', () => {
     expect(roll.textContent).not.toContain('Counted under our rules.');
   });
 
+  it('the versions table cuts no date, basis or link short', () => {
+    draw(fixtures.measureTwoVersions);
+    const table = screen.getByTestId('measure.versions');
+    const cut = [...table.querySelectorAll<HTMLElement>('[dir="auto"]')].filter(
+      (node) => window.getComputedStyle(node).whiteSpace === 'nowrap',
+    );
+    // Only a version's code stays on one line; it names its row.
+    expect(cut.map((node) => node.textContent)).toEqual(['ih', 'eh']);
+    expect(table.textContent).toContain('The whole text');
+  });
+
   it('unknown values', () => {
     draw(fixtures.measureAllUnknown);
     expect(screen.getByTestId('measure.versions').textContent).toContain('not known yet');
