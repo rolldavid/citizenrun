@@ -6,15 +6,17 @@ import {
   DumpColumnMissing,
   DumpRowInvalid,
   decodeCopyField,
+  decodeCopyLine,
   decodeRestoredTable,
   decodeTable,
   decodeTableData,
+  inflateTableLines,
   parsePgTextArray,
   parseTextArray,
 } from './tables.ts';
 import type { DumpRow, DumpTableName } from './tables.ts';
 import { buildDataBlock, buildDataBlockFromText, copyText } from './testing-dump.ts';
-import { DumpTableMissing } from './toc.ts';
+import { DumpTableMissing, copyColumns } from './toc.ts';
 import type { FixtureRow } from './testing-dump.ts';
 
 const COLUMNS = ['id', 'name', 'note', 'search_vector'];
@@ -122,6 +124,39 @@ describe('table data decoding', () => {
     expect(read).toBe(false);
   });
 
+  it('inflateTableLines yields each COPY line exactly as inflated', async () => {
+    // Three lines as pg_dump writes them: an escaped tab, an escaped backslash and a null.
+    const lines = [
+      ['1', 'Fixture\\twith tab', '\\N', "'one':1"].join('\t'),
+      ['2', 'Fixture back\\\\slash', 'note', "'two':1"].join('\t'),
+      ['3', '\\N', '', "'three':1"].join('\t'),
+    ];
+    const block = buildDataBlockFromText(6323, `${lines.join('\n')}\n\\.\nnot\ta\trow\n`, 6);
+    const read = async (opts: { dumpId?: number }): Promise<string[]> => {
+      const out: string[] = [];
+      for await (const line of inflateTableLines(body(block, 5), opts)) out.push(line);
+      return out;
+    };
+    const out = await read({ dumpId: 6323 });
+    expect(out).toEqual(lines);
+    expect(out.map((line) => Buffer.byteLength(line))).toEqual(
+      lines.map((line) => Buffer.byteLength(line)),
+    );
+    expect(out.some((line) => line.includes('\n'))).toBe(false);
+    // Without a dump id the block's own is read and not checked; a wrong one fails.
+    expect(await read({})).toEqual(lines);
+    await expect(read({ dumpId: 6324 })).rejects.toThrow(DumpBlockInvalid);
+    // The copy statement's columns map a line's fields.
+    const columns = copyColumns(
+      'COPY public.opencivicdata_fixture (id, name, note, search_vector) FROM stdin;',
+    );
+    expect(decodeCopyLine(out[0] ?? '', columns, ['id', 'name', 'note'])).toEqual({
+      id: '1',
+      name: 'Fixture\twith tab',
+      note: null,
+    });
+  });
+
   it('COPY escapes decode', () => {
     expect(decodeCopyField('\\N')).toBeNull();
     expect(decodeCopyField('a\\\\b')).toBe('a\\b');
@@ -191,6 +226,35 @@ describe('table data decoding', () => {
         (row) => row['vote_event_id'] === 'ocd-vote/b',
       );
       expect(kept.map((row) => row['voter_id'])).toEqual(['ocd-person/3']);
+    });
+
+    it('decodeTable gives the same rows through the line reader', async () => {
+      const expected = [
+        {
+          vote_event_id: 'ocd-vote/a',
+          option: 'yes',
+          voter_name: 'Fixture One',
+          voter_id: 'ocd-person/1',
+        },
+        { vote_event_id: 'ocd-vote/a', option: 'no', voter_name: 'Present', voter_id: null },
+        {
+          vote_event_id: 'ocd-vote/b',
+          option: 'not voting',
+          voter_name: 'Fixture Three',
+          voter_id: 'ocd-person/3',
+        },
+      ];
+      expect(
+        await all(buildDataBlock(77, VOTES, 13), VOTE_COLUMNS, 'opencivicdata_personvote'),
+      ).toEqual(expected);
+      const wanted = ['vote_event_id', 'option', 'voter_name', 'voter_id'];
+      const byLine: DumpRow[] = [];
+      for await (const line of inflateTableLines(body(buildDataBlock(77, VOTES, 13), 11), {
+        dumpId: 77,
+      })) {
+        byLine.push(decodeCopyLine(line, VOTE_COLUMNS, wanted));
+      }
+      expect(byLine).toEqual(expected);
     });
 
     it('escapes and nulls', async () => {

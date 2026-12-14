@@ -451,13 +451,14 @@ export function parsePgTextArray(value: string): string[] {
 
 /**
  * One COPY text line split into its fields: only `wanted` are decoded and kept, each from its
- * position in `columns`. `lineNumber` names the line when its field count is wrong.
+ * position in `columns` (the order of the table's COPY statement, `copyColumns`). `lineNumber`
+ * names the line when its field count is wrong.
  */
 export function decodeCopyLine(
   line: string,
   columns: readonly string[],
   wanted: readonly string[],
-  lineNumber: number,
+  lineNumber = 0,
 ): DumpRow {
   const fields = line.split('\t');
   if (fields.length !== columns.length) {
@@ -514,22 +515,31 @@ async function* splitLines(
   }
 }
 
+export type InflateTableOptions = {
+  /** The table data entry's dump id, which the block repeats; absent: read and not checked. */
+  readonly dumpId?: number;
+  /** The archive's int width (`parseToc`); 4 when absent. */
+  readonly intSize?: number;
+};
+
 /**
  * The COPY text lines of a table's data block, inflated as they stream: the block type (data),
- * the dump id, then length-prefixed zlib chunks up to a zero length. Lines come without their
- * newline, up to the `\.` end marker or the end of the data.
+ * the dump id, then length-prefixed zlib chunks up to a zero length. Each line comes exactly as
+ * inflated, without its newline and with no escape decoded, up to the `\.` end marker (not
+ * yielded) or the end of the data. Only the line being read is held.
  */
-export async function* inflateCopyLines(
-  body: Readable,
-  expectDumpId: number,
-  intSize: number = DEFAULT_INT_SIZE,
+export async function* inflateTableLines(
+  range: Readable,
+  opts: InflateTableOptions = {},
 ): AsyncGenerator<string> {
-  const source = new ByteSource(body);
+  const intSize = opts.intSize ?? DEFAULT_INT_SIZE;
+  const source = new ByteSource(range);
   const type = (await source.take(1))[0];
   if (type !== BLOCK_DATA) {
     throw new DumpBlockInvalid(0);
   }
-  if ((await source.int(intSize)) !== expectDumpId) {
+  const dumpId = await source.int(intSize);
+  if (opts.dumpId !== undefined && dumpId !== opts.dumpId) {
     throw new DumpBlockInvalid(1);
   }
 
@@ -582,7 +592,11 @@ export async function* decodeTable(
   const wanted = dumpTableColumns(opts.table);
   requireColumns(opts.table, columns, wanted);
   let lineNumber = 0;
-  for await (const line of inflateCopyLines(range, opts.dumpId, opts.intSize)) {
+  const inflate: InflateTableOptions =
+    opts.intSize === undefined
+      ? { dumpId: opts.dumpId }
+      : { dumpId: opts.dumpId, intSize: opts.intSize };
+  for await (const line of inflateTableLines(range, inflate)) {
     lineNumber += 1;
     const row = decodeCopyLine(line, columns, wanted, lineNumber);
     if (keep(row)) {
