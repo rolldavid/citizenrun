@@ -7,6 +7,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
+import { njRules } from '@citizenrun/rules/states/nj';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { njHolidays } from '@citizenrun/rules/states/nj/holidays';
 import { njStatewidePart } from '@citizenrun/rules/states/nj/statewide';
@@ -15,6 +16,7 @@ import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -295,8 +297,18 @@ describe('NJ statewide family', () => {
 
   it('legislative offices take their chamber eligibility', () => {
     // Art. IV, § I, ¶ 2 and art. IV, § V, ¶¶ 3 and 4; no common item (eligibility_common is empty).
-    const ban =
-      'a member who becomes a member of Congress or accepts a federal or state office or position of profit vacates the seat; no such officer or judge may sit in the Legislature';
+    // The suffrage rule and each incompatibility paragraph are their own items, each quoting one
+    // passage of the page.
+    const bans = [
+      [
+        'outside_employment_ban',
+        'a member who becomes a member of Congress or accepts a federal or state office or position of profit vacates the seat',
+      ],
+      [
+        'outside_employment_ban',
+        'no member of Congress, holder of a federal or state office or position of profit, or judge of any court may sit in the Legislature',
+      ],
+    ];
     expect(
       chamberEligibility(run.template, 'state-senate', 'state:NJ|state-senate')?.map((e) => [
         e.kind,
@@ -308,8 +320,9 @@ describe('NJ statewide family', () => {
         'residency',
         'a resident of New Jersey for four years and of the district for one year before the election',
       ],
-      ['outside_employment_ban', ban],
-      ['other', 'a citizen for four years before the election, and entitled to vote'],
+      ['registered_voter', 'entitled to vote in New Jersey'],
+      ...bans,
+      ['other', 'a citizen for four years before the election'],
     ]);
     expect(
       chamberEligibility(run.template, 'state-house', 'state:NJ|state-house')?.map((e) => [
@@ -322,8 +335,9 @@ describe('NJ statewide family', () => {
         'residency',
         'a resident of New Jersey for two years and of the district for one year before the election',
       ],
-      ['outside_employment_ban', ban],
-      ['other', 'a citizen for two years before the election, and entitled to vote'],
+      ['registered_voter', 'entitled to vote in New Jersey'],
+      ...bans,
+      ['other', 'a citizen for two years before the election'],
     ]);
   });
 
@@ -375,5 +389,173 @@ describe('NJ statewide family', () => {
     for (const e of electionsOf(run, office(LIEUTENANT_GOVERNOR).slug)) {
       expect(tracksOf(run, e.source_key)).toEqual([]);
     }
+  });
+});
+
+// D-942: the statute pass, on the merged template (every family's fragment) with the composed
+// module, over this family's saved state unit. Each expected value is copied by hand from the
+// fragment and the cited sections.
+const MERGED = join(repoRoot(), 'data', 'templates', 'nj');
+const CONSTITUTION = 'https://www.njleg.state.nj.us/constitution';
+const PFRS_ACT = 'https://pub.njleg.gov/Bills/2018/PL18/55_.HTM';
+const PROSECUTORS =
+  'County prosecutors shall be nominated and appointed by the Governor with the advice and consent of the Senate.';
+const JUDGES =
+  'The Governor shall nominate and appoint, with the advice and consent of the Senate, the Chief Justice and associate justices of the Supreme Court, the Judges of the Superior Court, and the judges of the inferior courts with jurisdiction extending to more than one municipality;';
+const LEGISLATIVE_POWER = 'The legislative power shall be vested in a Senate and General Assembly.';
+
+describe('New Jersey statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: njRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The office's power rows, by power id, as [id, relevance, source_url, quote]. */
+  function powersOf(title: string): unknown[][] {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const slug = found[0]?.slug ?? '';
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0))
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // The Governor objects to items of appropriation (art. V, § I, ¶ 15; the houses may pass them
+    // again by two-thirds), and nominates the county prosecutors and the judges who decide charges,
+    // bail and sentences (art. VII, § II, ¶ 1; art. VI, § VI, ¶ 1; relevance 1).
+    expect(powersOf(GOVERNOR)).toEqual([
+      ['bail-and-sentencing', 1, CONSTITUTION, JUDGES],
+      ['charging-decisions', 1, CONSTITUTION, PROSECUTORS],
+      [
+        'state-legislation',
+        2,
+        CONSTITUTION,
+        'If any bill presented to the Governor shall contain one or more items of appropriation of money, he may object in whole or in part to any such item or items while approving the other portions of the bill.',
+      ],
+    ]);
+    // The PFRS board sets the investment policies the Division of Investment follows
+    // (N.J.S.A. 43:16A-13 a.(19), as P.L.2018, c.55, s.15 amended it).
+    expect(powersOf(PFRS)).toEqual([
+      [
+        'pension-investment',
+        3,
+        PFRS_ACT,
+        'The board of trustees shall have authority to formulate and establish, amend, modify or repeal such policies as it may deem necessary or proper, which shall govern the methods, practices or procedures for investment, reinvestment, purchase, sale or exchange transactions to be followed by the Division of Investment.',
+      ],
+    ]);
+    // The Lieutenant Governor heads a department the Governor names (art. V, § I, ¶ 10 b.); no
+    // power id covers it and the type has no default: no row.
+    expect(powersOf(LIEUTENANT_GOVERNOR)).toEqual([]);
+    // Chambers (stage 2): the Senate's advice and consent is a power beyond lawmaking, so its list
+    // replaces the defaults; the General Assembly keeps the national defaults.
+    const [senate, house] = merged.template.template.legislature;
+    expect(senate?.office_type).toBe('state-senate');
+    expect(senate?.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote])).toEqual([
+      ['state-legislation', 2, CONSTITUTION, LEGISLATIVE_POWER],
+      ['state-health-law', 2, CONSTITUTION, LEGISLATIVE_POWER],
+      ['charging-decisions', 1, CONSTITUTION, PROSECUTORS],
+      ['bail-and-sentencing', 1, CONSTITUTION, JUDGES],
+    ]);
+    expect(house?.office_type).toBe('state-house');
+    expect(house?.powers).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The PERS and TPAF entries have no powers list: their type's default (pension-investment 3,
+    // data/relevance-defaults.yaml) with no quote.
+    for (const title of [PERS, TPAF]) {
+      expect(powersOf(title), title).toEqual([['pension-investment', 3, null, null]]);
+    }
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. IV, § I, ¶ 2: age, citizenship and residence, and the right of suffrage; art. IV, § V,
+    // ¶¶ 3 and 4: no federal or state office of profit and no judgeship. Every item quotes the
+    // Constitution.
+    const items = (type: 'state-senate' | 'state-house') =>
+      chamberEligibility(merged.template, type, `state:NJ|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+    const shared = [
+      ['registered_voter', 'entitled to vote in New Jersey', CONSTITUTION],
+      [
+        'outside_employment_ban',
+        'a member who becomes a member of Congress or accepts a federal or state office or position of profit vacates the seat',
+        CONSTITUTION,
+      ],
+      [
+        'outside_employment_ban',
+        'no member of Congress, holder of a federal or state office or position of profit, or judge of any court may sit in the Legislature',
+        CONSTITUTION,
+      ],
+    ];
+    expect(items('state-senate')).toEqual([
+      ['min_age', '30', CONSTITUTION],
+      [
+        'residency',
+        'a resident of New Jersey for four years and of the district for one year before the election',
+        CONSTITUTION,
+      ],
+      ...shared,
+      ['other', 'a citizen for four years before the election', CONSTITUTION],
+    ]);
+    expect(items('state-house')).toEqual([
+      ['min_age', '21', CONSTITUTION],
+      [
+        'residency',
+        'a resident of New Jersey for two years and of the district for one year before the election',
+        CONSTITUTION,
+      ],
+      ...shared,
+      ['other', 'a citizen for two years before the election', CONSTITUTION],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Art. IV, § II, ¶¶ 2 and 4: each chamber's term begins at noon of the second Tuesday in
+    // January after the election (13 January 2026 after 2025; 11 January 2028 after 2027).
+    for (const chamber of merged.template.template.legislature) {
+      const rule = chamber.term_start;
+      if (rule === null) {
+        throw new Error(`no term start for ${chamber.office_type}`);
+      }
+      expect(rule.source_url, chamber.office_type).toBe(CONSTITUTION);
+      expect(termStartDate(rule.value, 2025), chamber.office_type).toBe('2026-01-13');
+      expect(termStartDate(rule.value, 2027), chamber.office_type).toBe('2028-01-11');
+    }
+    // Art. V, § I, ¶ 5: the Governor's and the Lieutenant Governor's at noon of the third Tuesday
+    // in January after the election (20 January 2026; 15 January 2030).
+    const byKey = new Map(merged.template.template.statewide.map((e) => [e.key, e]));
+    for (const key of ['governor', 'lieutenant-governor']) {
+      const rule = byKey.get(key)?.term_start;
+      if (rule === null || rule === undefined) {
+        throw new Error(`no term start for ${key}`);
+      }
+      expect(
+        [rule.source_url, termStartDate(rule.value, 2025), termStartDate(rule.value, 2029)],
+        key,
+      ).toEqual([CONSTITUTION, '2026-01-20', '2030-01-15']);
+    }
+    // No statute read states a rule for the retirement boards' term starts: none.
+    for (const key of ['pers-member-trustees', 'tpaf-teacher-trustees', 'pfrs-member-trustees']) {
+      expect(byKey.get(key)?.term_start ?? null, key).toBeNull();
+    }
+  });
+
+  it('the PFRS board has the twelve trustees of its statute', () => {
+    // N.J.S.A. 43:16A-13 a.(2): three police, three fire, one retiree, five Governor's appointees.
+    const entry = merged.template.template.statewide.find((e) => e.key === 'pfrs-member-trustees');
+    expect([entry?.body_size?.value, entry?.body_size?.source_url]).toEqual([12, PFRS_ACT]);
   });
 });
