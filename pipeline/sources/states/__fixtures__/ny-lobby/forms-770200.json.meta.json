@@ -1,0 +1,6 @@
+{
+  "url": "https://data.ny.gov/resource/qym9-xzj6.json?$select=form_submission_id%2Creporting_year%2Creporting_period%2Cfiling_type%2Ccontractual_client_name%2Cbeneficial_client%2Ctype_of_lobbying_relationship%2Clevel_of_government%2Ccurrent_period_compensation%2Ccurrent_period_reimbursement&$where=form_submission_id%20between%20770200%20and%20770260&$group=form_submission_id%2Creporting_year%2Creporting_period%2Cfiling_type%2Ccontractual_client_name%2Cbeneficial_client%2Ctype_of_lobbying_relationship%2Clevel_of_government%2Ccurrent_period_compensation%2Ccurrent_period_reimbursement%2Cprincipal_lobbyist&$order=form_submission_id&$limit=12",
+  "fetchedAt": "2026-12-14T07:00:25.262Z",
+  "sha256": "8c475e02c3072b1fc1d171106171f6ea95cd266e970176cd5886593c44b67211",
+  "contentType": "application/json;charset=utf-8"
+}
