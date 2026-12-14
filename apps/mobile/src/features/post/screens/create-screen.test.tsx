@@ -12,7 +12,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
 import type { LazyCropper } from '@/ui/components/lazy-media-input';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { CreateScreenView } from './create-screen';
 
@@ -607,6 +607,13 @@ describe('CreateScreenView', () => {
       expect(notice.textContent, name).toContain(sentence);
       expect(within(notice).queryAllByRole('button'), name).toHaveLength(0);
     }
+  });
+
+  it('a notice above the footer stands clear of what scrolls under it', () => {
+    draw(fixture('createFailedPhotoTooLarge'));
+    const room = screen.getByTestId('post.failure').parentElement;
+    expect(room?.style.paddingTop).toBe(`${String(space.x3)}px`);
+    expect(room?.style.paddingBottom).toBe(`${String(space.x3)}px`);
   });
 
   it('keeping the first ten photos is told, not a failure', () => {

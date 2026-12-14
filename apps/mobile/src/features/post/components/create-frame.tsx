@@ -41,7 +41,8 @@ const BOX_RATIO = 4 / 5;
 
 // As wide as the screen's column, and in the middle of a wider window with it.
 const FOOT_COLUMN: ViewStyle = { width: '100%', maxWidth: size.feedColumn, alignSelf: 'center' };
-const FOOT_NOTICE: ViewStyle = { paddingBottom: space.x3 };
+// Clear of what scrolls under it: on a short phone the stage's controls end behind the footer.
+const FOOT_NOTICE: ViewStyle = { paddingTop: space.x3, paddingBottom: space.x3 };
 const CONTROLS: ViewStyle = { paddingBottom: space.x6 };
 
 const ROW: ViewStyle = { flexDirection: 'row' };
