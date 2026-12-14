@@ -14,7 +14,9 @@ import { Hex64Schema, IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { RECORDS_PREFIXES } from '../lib/bucket.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
-import { houseFdYears, houseFdZipUrl } from '../sources/house-fd.ts';
+import { notePolls } from '../lib/freshness.ts';
+import { DatasetRecordMissingError, datasetEntry } from '../sources/dataset.ts';
+import { HOUSE_FD_DATASET, houseFdYears, houseFdZipUrl } from '../sources/house-fd.ts';
 import type { HouseFdFiling, HouseFdRead } from '../sources/house-fd.ts';
 import type {
   EthicsDocument,
@@ -102,16 +104,34 @@ export type FinancialDisclosureKind = Extract<
   | 'extension'
 >;
 
+/** One filing type code: its kind (null when no kind is that filing) and its title. */
+export type FdCodeEntry = {
+  readonly kind: FinancialDisclosureKind | null;
+  readonly title: string;
+};
+
 /**
- * The Clerk's filing type codes, one to one to a kind, with the filing type as the Clerk names it.
- * Only a code whose meaning the Clerk's own material states is listed; a periodic transaction
- * report is filed under the Clerk's `ptr-pdfs` path and is headed "Periodic Transaction Report". A
- * code with no entry fails the scope with `house_fd_unknown_code`.
+ * The Clerk's filing type codes, each with the filing type as the Clerk's search results name it
+ * (the "Filing" column of the Financial Disclosure Reports Database, read against the index's
+ * DocIDs) and the kind it is, one to one. A periodic transaction report is filed under the Clerk's
+ * `ptr-pdfs` path and is headed "Periodic Transaction Report". A code the Clerk names that is no
+ * kind of report (a blind trust, a notice, a waiver, an exemption, a withdrawal) has a null kind:
+ * it is known, counted and writes no row. A code with no entry fails the scope with
+ * `house_fd_unknown_code`.
  */
-export const FD_KIND_BY_CODE: Readonly<
-  Record<string, { readonly kind: FinancialDisclosureKind; readonly title: string }>
-> = Object.freeze({
+export const FD_KIND_BY_CODE: Readonly<Record<string, FdCodeEntry>> = Object.freeze({
+  A: { kind: 'amendment', title: 'FD Amendment' },
+  B: { kind: null, title: 'Blind Trust' },
+  C: { kind: 'candidate_report', title: 'Candidate/Misc' },
+  D: { kind: null, title: 'FEC Non-Filer' },
+  E: { kind: null, title: 'Term. Exemption' },
+  G: { kind: null, title: 'Gift Waiver' },
+  H: { kind: 'new_member_report', title: 'New Filer' },
+  O: { kind: 'annual_report', title: 'FD Original' },
   P: { kind: 'periodic_transaction_report', title: 'Periodic Transaction Report' },
+  T: { kind: 'termination_report', title: 'Termination' },
+  W: { kind: null, title: 'Withdrawal' },
+  X: { kind: 'extension', title: 'Extension' },
 });
 
 /** The codes of `filings` that FD_KIND_BY_CODE does not list, sorted, each once. */
@@ -361,14 +381,19 @@ function fdRows(
       bump(counts, 'unknown_code');
       continue;
     }
+    if (entry.kind === null) {
+      bump(counts, `no_kind_${filing.filingType.toLowerCase()}`);
+      continue;
+    }
+    const kind = entry.kind;
     const match =
-      entry.kind === 'candidate_report'
+      kind === 'candidate_report'
         ? matchCandidateFiling(filing, candidates, nicknames)
         : matchMemberFiling(filing, index, nicknames);
     if (!isLink(match)) {
       bump(counts, `unlinked_${match.miss}`);
       if (match.miss === 'name_disagrees') {
-        nameDisagrees[entry.kind === 'candidate_report' ? 'm2' : 'm1'].push(filing.docId);
+        nameDisagrees[kind === 'candidate_report' ? 'm2' : 'm1'].push(filing.docId);
       }
       continue;
     }
@@ -382,7 +407,7 @@ function fdRows(
       person_key: match.personKey,
       scope: 'US',
       family: 'financial_disclosure',
-      kind: entry.kind,
+      kind,
       publisher: 'house-fd',
       title: entry.title,
       quote: null,
@@ -557,41 +582,74 @@ function stopped(faults: readonly string[]): boolean {
   return faults.includes('refused') || faults.includes('deferred');
 }
 
+/** What the change test found: whether the scope changed, and the sources it read unchanged. */
+export type ChangeTest = {
+  readonly changed: boolean;
+  /**
+   * The source ids whose read answered and found nothing new (a 304 or the same text): each counts
+   * as a fetch for freshness although no output is written (PIPE-freshness, D-968).
+   */
+  readonly polled: readonly string[];
+};
+
+/** A listing read that answered: not stopped, and at least one listing checked. */
+function answered(read: {
+  readonly listings: readonly ListingCheck[];
+  readonly faults: readonly string[];
+}): boolean {
+  return !stopped(read.faults) && read.listings.length > 0;
+}
+
 /**
- * D-945: true when the Clerk's current-year edition, a listing page's text hash or a dataset page
- * differs from the scope's committed state, or the scope has no state yet.
+ * D-945: whether the Clerk's current-year edition, a listing page's text hash or a dataset page
+ * differs from the scope's committed state, or the scope has no state yet; and, when nothing
+ * changed, the sources that were read and found unchanged.
  */
-export async function scopeChanged(
+export async function changeTest(
   ctx: RunContext,
   scope: DocumentScope,
   states: ReadonlyMap<string, DocumentsState | null>,
   deps: DocumentsDeps,
-): Promise<boolean> {
-  if ([...states.values()].some((state) => state === null)) return true;
+): Promise<ChangeTest> {
+  const changed: ChangeTest = { changed: true, polled: [] };
+  if ([...states.values()].some((state) => state === null)) return changed;
   const prior = (id: string): DocumentsState => states.get(id) ?? emptyState(id, '');
+  const polled: string[] = [];
   switch (scope) {
     case 'US': {
       const year = Number(ctx.today.slice(0, 4));
       const fd = await deps.readHouseFd(ctx, [year]);
       const edition = fd.editions[year];
       if (edition !== undefined && edition !== prior('house-fd').editions[String(year)]) {
-        return true;
+        return changed;
       }
+      if (edition !== undefined) polled.push('house-fd');
       const house = await deps.checkHouseEthics(ctx, prior('house-ethics').listings);
-      if (house.changed && !stopped(house.faults)) return true;
+      if (house.changed && !stopped(house.faults)) return changed;
+      if (answered(house)) polled.push('house-ethics');
       const senate = await deps.checkSenateEthics(ctx, prior('senate-ethics').listings);
-      return senate.changed && !stopped(senate.faults);
+      if (senate.changed && !stopped(senate.faults)) return changed;
+      if (answered(senate)) polled.push('senate-ethics');
+      break;
     }
     case 'WA': {
       const enforcement = await deps.readWaEnforcement(ctx, {
         prior: prior('wa-pdc-enforcement').listings,
         readText: () => false,
       });
-      if (enforcement.changed && !stopped(enforcement.faults)) return true;
+      if (enforcement.changed && !stopped(enforcement.faults)) return changed;
+      if (answered(enforcement)) {
+        polled.push('wa-pdc-enforcement');
+        if (enforcement.listings.some((check) => check.url.includes('ub89-7wbv'))) {
+          polled.push(WA_ORDER_PUBLISHER);
+        }
+      }
       const statements = await deps.readWaStatements(ctx, {
         prior: prior('wa-pdc-f1').listings,
       });
-      return statements.changed && !stopped(statements.faults);
+      if (statements.changed && !stopped(statements.faults)) return changed;
+      if (answered(statements)) polled.push('wa-pdc-f1');
+      break;
     }
     case 'NY':
     case 'WV': {
@@ -600,16 +658,30 @@ export async function scopeChanged(
         prior: prior(readers.ethics.id).listings,
         readText: () => false,
       });
-      if (ethics.changed && !stopped(ethics.faults)) return true;
+      if (ethics.changed && !stopped(ethics.faults)) return changed;
+      if (answered(ethics)) polled.push(readers.ethics.id);
       const statements = await readers.statements.read(ctx, {
         prior: prior(readers.statements.id).listings,
         changeTest: true,
       });
-      return statements.changed && !stopped(statements.faults);
+      if (statements.changed && !stopped(statements.faults)) return changed;
+      if (answered(statements)) polled.push(readers.statements.id);
+      break;
     }
     default:
       return assertNever(scope);
   }
+  return { changed: false, polled };
+}
+
+/** D-945: true when one of the scope's sources changed since its last output (see changeTest). */
+export async function scopeChanged(
+  ctx: RunContext,
+  scope: DocumentScope,
+  states: ReadonlyMap<string, DocumentsState | null>,
+  deps: DocumentsDeps,
+): Promise<boolean> {
+  return (await changeTest(ctx, scope, states, deps)).changed;
 }
 
 function readersOf(deps: DocumentsDeps, scope: StateReaderScope): StateReaders {
@@ -638,6 +710,20 @@ function seenMap(state: DocumentsState, by: 'entryUrl' | 'documentUrl'): Map<str
 
 function crawlDataset(ctx: RunContext, url: string): DatasetEntry {
   return { edition: ctx.today, downloaded_on: ctx.today, source_url: url };
+}
+
+/**
+ * The House FD dataset entry of the newest year: its edition record's, which carries the day a
+ * conditional request found the edition unchanged (`confirmed_on`, D-968), so a 304 keeps the
+ * source fresh; the edition alone when the run read no record for it.
+ */
+function houseFdDataset(ctx: RunContext, year: number, edition: string): DatasetEntry {
+  try {
+    return datasetEntry(ctx, HOUSE_FD_DATASET, edition);
+  } catch (error) {
+    if (!(error instanceof DatasetRecordMissingError)) throw error;
+    return { edition, downloaded_on: edition, source_url: houseFdZipUrl(year) };
+  }
 }
 
 async function buildUs(
@@ -670,11 +756,7 @@ async function buildUs(
   const newest = Math.max(...years);
   const newestEdition = fd.editions[newest];
   if (years.length > 0 && newestEdition !== undefined) {
-    datasets['house-fd'] = {
-      edition: newestEdition,
-      downloaded_on: newestEdition,
-      source_url: houseFdZipUrl(newest),
-    };
+    datasets['house-fd'] = houseFdDataset(ctx, newest, newestEdition);
   }
   const family = (key: string) => index.people.get(key)?.family ?? person(key)?.family ?? null;
   for (const [id, chamber, read] of [
@@ -935,9 +1017,14 @@ export function makeDocumentsStage(deps: DocumentsDeps, opts: DocumentsStageOpti
       }
       const states = new Map<string, DocumentsState | null>();
       for (const id of SCOPE_STATES[scope]) states.set(id, await readState(ctx, id));
-      if (opts.ifChanged && !(await scopeChanged(ctx, scope, states, deps))) {
-        ctx.log.info('documents.unchanged', { scope });
-        return { skipped: true, files: [], checks: [], datasets: {} };
+      if (opts.ifChanged) {
+        const test = await changeTest(ctx, scope, states, deps);
+        if (!test.changed) {
+          // An unchanged source was still read today: its poll is its last fetch (D-968).
+          if (!stageOpts.dryRun) await notePolls(ctx, test.polled);
+          ctx.log.info('documents.unchanged', { scope, polled: test.polled.length });
+          return { skipped: true, files: [], checks: [], datasets: {} };
+        }
       }
       const prior = (id: string): DocumentsState =>
         states.get(id) ?? emptyState(id, ctx.now.toISOString());

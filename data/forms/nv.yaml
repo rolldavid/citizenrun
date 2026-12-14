@@ -1,0 +1,20 @@
+# Nevada's official candidate forms (PIPE-forms, D-334). The Secretary of State's host answers
+# automated requests with a challenge page (D-917), so no page of it was read: the one entry below
+# is the form file an election authority's own page links to (the Clark County Election
+# Department's candidate filing page and the Washoe County Registrar of Voters' candidacy page),
+# link only until the owner seeds the file. The questionnaire is the one NRS 293.179(1) requires of
+# a judicial candidate who is not the incumbent. The declarations of candidacy, the independent
+# candidate's petition of candidacy and the campaign finance papers are made in the Secretary of
+# State's online candidate filing portal, and no page that could be read links to a form file for
+# them, so they have no entry until a copy is saved by hand.
+- id: nv-judicial-candidate-questionnaire
+  kind: other
+  title: Judicial Candidate Questionnaire
+  office_types:
+    - state-appellate-judge
+    - trial-judge
+    - justice-of-the-peace
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.nvsos.gov/sos/home/showpublisheddocument/12505/638404961883800000
+  field_map: null

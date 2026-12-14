@@ -38,11 +38,13 @@ import { FIXTURE_NOW, fixtureContext, storedEntry } from './queue.fixtures.ts';
 import {
   FixtureLabels,
   QUOTE_DIRECTION,
+  QUOTE_RENT,
   fixtureMeasure,
   labelContext,
   labelEntry,
   submitDeps,
 } from '../records/label-queue.fixtures.ts';
+import { readTagFindings } from '../records/label-collect.ts';
 import { customIdForLabel, runLabelSubmit, writeLabelQueue } from '../records/label-queue.ts';
 import { runSubmit } from './submit.ts';
 
@@ -637,6 +639,44 @@ describe('collect', () => {
     expect(pageBatch).not.toBe(labelBatch);
     // The labels total is written beside the month total when the run has the cap.
     expect(await bucket.head(bucketKeys.aiLabelsTotal(MONTH))).not.toBeNull();
+  });
+
+  it('collect writes T.json', async () => {
+    const bucket = createMemoryBucket();
+    const labels = new FixtureLabels();
+    const sha = await labels.addMatter(bucket);
+    const entry = labelEntry('tag_only', sha);
+    await writeLabelQueue(bucket, [entry]);
+    const ai = fakeAi();
+    ai.scriptTagOnly(sha, {
+      kind: 'tags',
+      tags: [{ issue: 'rent-housing', quote: QUOTE_RENT }],
+      usage: { inputTokens: 1200, outputTokens: 40 },
+    });
+    const submitted = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
+    expect(submitted.batches).toHaveLength(1);
+    ai.endAllBatches();
+    const { log, lines } = captureLogger();
+    const report = await runCollect(labelContext(bucket, { now: COLLECT_NOW, log }), {
+      ai,
+      budgetUsd: 42,
+      rebuildStates: () => Promise.resolve(),
+    });
+    expect(report).toMatchObject({ ended: 1, items: 1, exitCode: 0 });
+    expect(await bucket.head(`labels/findings/${sha}/T.json`)).not.toBeNull();
+    expect(await readTagFindings(labelContext(bucket), sha)).toMatchObject({
+      kind: 'tag_only',
+      version_key: entry.version_key,
+      stop: 'end_turn',
+      tags: [{ issue: 'rent-housing', quote: QUOTE_RENT }],
+    });
+    const objects = await readLedgerObjects(bucket, MONTH);
+    const settle = objects.flatMap((object) => object.entries).find((e) => e.kind === 'settle');
+    expect(settle).toMatchObject({ line: 'labels', input_tokens: 1200, output_tokens: 40 });
+    expect(lines.find((line) => line.parsed.event === 'ai_collect.done')?.parsed).toMatchObject({
+      labelItems: 1,
+    });
+    expect(await listOpenMarkers(bucket)).toEqual([]);
   });
 
   it('a page batch is unchanged: its entries settle on pages and no labels total without the cap', async () => {

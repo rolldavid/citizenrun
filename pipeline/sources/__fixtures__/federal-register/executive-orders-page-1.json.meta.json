@@ -1,0 +1,6 @@
+{
+  "url": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Btype%5D%5B%5D=PRESDOCU&conditions%5Bpresidential_document_type%5D%5B%5D=executive_order&conditions%5Bsigning_date%5D%5Bgte%5D=2025-01-19&conditions%5Bsigning_date%5D%5Blte%5D=2025-01-20&fields%5B%5D=document_number&fields%5B%5D=executive_order_number&fields%5B%5D=subtype&fields%5B%5D=title&fields%5B%5D=signing_date&fields%5B%5D=publication_date&fields%5B%5D=president&fields%5B%5D=html_url&fields%5B%5D=raw_text_url&fields%5B%5D=citation&per_page=14&order=oldest",
+  "fetchedAt": "2026-12-14T05:18:03.000Z",
+  "sha256": "9d3f7be69aa0a8c8422fda4d66b9eee80fe32774454df805bb7d40cbf7145c6c",
+  "contentType": "application/json; charset=utf-8"
+}

@@ -3,14 +3,15 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
-import { RECORDS_FILES_R16, RECORDS_FILE_PART } from '@citizenrun/shared/kinds';
-import type { KindManifest, RecordsBundleFileName } from '@citizenrun/shared/kinds';
+import { RECORDS_FILES_R18, RECORDS_FILE_PART } from '@citizenrun/shared/kinds';
+import type { KindManifest, RecordsLoadFileName } from '@citizenrun/shared/kinds';
 import { labelChangeKey } from '@citizenrun/shared/funding';
 import {
   CLAIM_RULE_VERSION,
   bodyMemberKey,
   claimKey,
   countClaim,
+  executiveActionKey,
   familyKey,
   measureLabelKey,
   measureSlug,
@@ -31,7 +32,7 @@ import { putTestObject } from '../../../testing/storage.ts';
 // person, body or measure.
 
 export type RecordsFixtureRows = {
-  [F in RecordsBundleFileName]?: Array<{ part: string; row: Record<string, unknown> }>;
+  [F in RecordsLoadFileName]?: Array<{ part: string; row: Record<string, unknown> }>;
 };
 /** Live keys the test inserted; `receiptKey` is a live money receipt, for the gate that mixes money with votes. */
 export type RecordsFixtureWorld = {
@@ -58,9 +59,9 @@ export type RecordsFixtureOptions = {
   documentTexts?: readonly string[];
 };
 
-/** Every file of revision 7 is present; person_documents only when a test adds it. */
-type Rows = Required<Omit<RecordsFixtureRows, 'person_documents'>> &
-  Pick<RecordsFixtureRows, 'person_documents'>;
+/** Every file of revision 7 is present; person_documents and executive_actions only when a test adds them. */
+type Rows = Required<Omit<RecordsFixtureRows, 'person_documents' | 'executive_actions'>> &
+  Pick<RecordsFixtureRows, 'person_documents' | 'executive_actions'>;
 type Entry = { part: string; row: Record<string, unknown> };
 
 export const FIXTURE_RECORDS_VERSION = '20260601T110000Z-records';
@@ -633,20 +634,36 @@ export function buildRecordsFixture(
     opts.bodies ?? (rows.record_bodies ?? []).map((entry) => String(entry.row.source_key));
   const measureParts = [
     ...new Set(
-      RECORDS_FILES_R16.filter((file) => RECORDS_FILE_PART[file] === 'measure').flatMap((file) =>
+      RECORDS_FILES_R18.filter((file) => RECORDS_FILE_PART[file] === 'measure').flatMap((file) =>
         (rows[file] ?? []).map((entry) => entry.part),
       ),
     ),
   ].sort();
+  const partsOfKind = (part: 'measure' | 'scope'): string[] =>
+    [
+      ...new Set(
+        RECORDS_FILES_R18.filter((file) => RECORDS_FILE_PART[file] === part).flatMap((file) =>
+          (rows[file] ?? []).map((entry) => entry.part),
+        ),
+      ),
+    ].sort();
+  const scopeParts = partsOfKind('scope');
   const files = new Map<string, Uint8Array>();
   const entries: KindManifest['files'] = [];
-  for (const name of RECORDS_FILES_R16) {
+  for (const name of RECORDS_FILES_R18) {
     const fileRows = rows[name];
     if (fileRows === undefined) {
       continue;
     }
     const kind = RECORDS_FILE_PART[name];
-    const parts = kind === 'none' ? [''] : kind === 'measure' ? measureParts : bodies;
+    const parts =
+      kind === 'none'
+        ? ['']
+        : kind === 'measure'
+          ? measureParts
+          : kind === 'scope'
+            ? partsOfKind('scope')
+            : bodies;
     for (const part of parts) {
       const partRows = fileRows.filter((entry) => entry.part === part).map((entry) => entry.row);
       const path = recordsFilePath(name, part);
@@ -683,7 +700,7 @@ export function buildRecordsFixture(
     schema_revision: opts.schemaRevision ?? BUNDLE_SCHEMA_REVISION,
     created_at: opts.createdAt ?? FIXTURE_RECORDS_CREATED_AT,
     git_sha: GIT_SHA,
-    scopes: ['ZZ'],
+    scopes: [...new Set(['ZZ', ...scopeParts])].sort(),
     bodies,
     rule_version: CLAIM_RULE_VERSION,
     rubric_version: FIXTURE_RUBRIC_VERSION,
@@ -704,7 +721,7 @@ export function buildRecordsFixture(
 }
 
 /** The bundle with one byte of a file part flipped; the manifest keeps the old SHA-256. */
-export function corruptFile(fx: RecordsFixture, file: RecordsBundleFileName, part: string): RecordsFixture {
+export function corruptFile(fx: RecordsFixture, file: RecordsLoadFileName, part: string): RecordsFixture {
   const path = recordsFilePath(file, part);
   const bytes = fx.files.get(path);
   if (bytes === undefined) {
@@ -719,7 +736,7 @@ export function corruptFile(fx: RecordsFixture, file: RecordsBundleFileName, par
 }
 
 /** The bundle with one file part left out of its manifest. */
-export function dropFile(fx: RecordsFixture, file: RecordsBundleFileName, part: string): RecordsFixture {
+export function dropFile(fx: RecordsFixture, file: RecordsLoadFileName, part: string): RecordsFixture {
   return {
     ...fx,
     manifest: {
@@ -770,7 +787,7 @@ export function withRecordsChange(w: RecordsFixtureWorld, change: (rows: Rows) =
 /** Replaces the row of `file` whose source_key is `key` with `next(row)`, keeping its part. */
 export function replaceRecordsRow(
   rows: RecordsFixtureRows,
-  file: RecordsBundleFileName,
+  file: RecordsLoadFileName,
   key: string,
   next: (row: Record<string, unknown>) => Record<string, unknown>,
 ): void {
@@ -786,7 +803,7 @@ export function replaceRecordsRow(
 /** Removes the rows of `file` whose source_key `drop` accepts. */
 export function removeRecordsRows(
   rows: RecordsFixtureRows,
-  file: RecordsBundleFileName,
+  file: RecordsLoadFileName,
   drop: (key: string, row: Record<string, unknown>) => boolean,
 ): void {
   rows[file] = (rows[file] ?? []).filter((entry) => !drop(String(entry.row.source_key), entry.row));
@@ -869,7 +886,7 @@ export type RecordsGateCase = {
   readonly build: (w: RecordsFixtureWorld) => {
     rows: RecordsFixtureRows;
     options?: RecordsFixtureOptions;
-    corrupt?: [RecordsBundleFileName, string];
+    corrupt?: [RecordsLoadFileName, string];
   };
 };
 
@@ -1077,6 +1094,20 @@ export const RECORDS_GATE_CASES: readonly RecordsGateCase[] = [
     build: (w) => ({ rows: rollCallVolumeRows(w, 89) }),
   },
   {
+    gate: 'records_gate_12',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        rows.executive_actions = [
+          {
+            part: FIXTURE_MEASURE_PART,
+            row: executiveOrderRow({ officeKey: 'fixture-office-with-no-row' }),
+          },
+        ];
+      }),
+    }),
+  },
+  {
     gate: 'personal_data',
     outcome: 'rejected',
     build: (w) => ({
@@ -1088,3 +1119,68 @@ export const RECORDS_GATE_CASES: readonly RecordsGateCase[] = [
     }),
   },
 ];
+
+// Executive actions -----------------------------------------------------------------------------
+
+/** The fields every fixture executive action may set; the rest are fixed. */
+export type ExecutiveRowInput = {
+  officeKey: string;
+  scope?: string;
+  personKey?: string | null;
+  date?: string;
+  holderConflict?: boolean;
+};
+
+function executiveBase(p: ExecutiveRowInput): Record<string, unknown> {
+  const personKey = p.personKey ?? null;
+  return {
+    scope: p.scope ?? FIXTURE_MEASURE_PART,
+    office_key: p.officeKey,
+    person_key: personKey,
+    holder_basis: personKey === null ? null : 'term_dates',
+    holder_conflict: p.holderConflict ?? false,
+    action_date: p.date ?? '2025-03-14',
+    agreement_model: null,
+    source_url: `https://${HOST}/executive/source`,
+    document_url: null,
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+  };
+}
+
+/** A fixture executive order numbered `number` (default 1), in the order of B-executive_actions' fields. */
+export function executiveOrderRow(p: ExecutiveRowInput & { number?: string }): Record<string, unknown> {
+  const base = executiveBase(p);
+  const number = p.number ?? '1';
+  return {
+    key: executiveActionKey({ scope: String(base.scope), kind: 'executive_order', ref: number }),
+    kind: 'executive_order',
+    ...base,
+    measure_key: null,
+    identifier: `E.O. ${number}`,
+    title: `Fixture order ${number}`,
+    action_text: `Executive Order ${number}`,
+    number,
+    document_url: `https://${HOST}/executive/order-${number}.txt`,
+  };
+}
+
+/** A fixture bill signature (or another bill kind) on `measureKey`. */
+export function executiveBillRow(
+  p: ExecutiveRowInput & {
+    measureKey: string;
+    kind?: 'bill_signed' | 'bill_vetoed' | 'bill_line_item_veto' | 'bill_pocket_veto';
+  },
+): Record<string, unknown> {
+  const base = executiveBase(p);
+  const kind = p.kind ?? 'bill_signed';
+  return {
+    key: executiveActionKey({ scope: String(base.scope), kind, ref: p.measureKey }),
+    kind,
+    ...base,
+    measure_key: p.measureKey,
+    identifier: 'FIXTURE 1',
+    title: 'Fixture bill',
+    action_text: kind === 'bill_signed' ? 'Signed by the fixture executive.' : 'Vetoed by the fixture executive.',
+    number: null,
+  };
+}

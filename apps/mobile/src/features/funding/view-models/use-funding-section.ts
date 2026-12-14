@@ -6,13 +6,24 @@ import type { ItemFocus, ReceiptShare } from '@/features/record';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 
-import { useMoneyRowsPages } from '../data/money-rows';
+import { useMoneyRowsPages, useTopicRowsPages } from '../data/money-rows';
 import { usePersonMoneyQuery } from '../data/person-money';
 import { useFundingLinkShare } from '../data/share';
 
 import { FUNDING_GROUPS, METHOD_HREF, NOT_SHOWN_HREF } from './constants';
-import { allKey, initialCycle, locateRow, toShowAllStatus } from './funding-section.build';
-import type { FundingSectionModel, ShowAllEntry } from './funding-section.types';
+import {
+  allKey,
+  initialCycle,
+  locateRow,
+  toShowAllStatus,
+  toTopicRowsStatus,
+} from './funding-section.build';
+import type {
+  FundingSectionModel,
+  ShowAllEntry,
+  TopicRows,
+  TopicRowsEntry,
+} from './funding-section.types';
 
 const NONE_OPENED: ReadonlySet<string> = new Set();
 const [CAMPAIGN, EARMARKED, OTHERS, LEADERSHIP, JFC] = FUNDING_GROUPS;
@@ -73,6 +84,52 @@ function useGroupPages(input: {
   return { key, rows, entry, pages };
 }
 
+type NamedRows = {
+  key: string | null; // '<cycle>:<group>' of the selected period
+  entry: TopicRowsEntry | null; // not null while the filter stands and a period is selected
+  refetch: () => void; // reads the group's named rows again while the filter stands
+};
+
+/**
+ * One group's rows of the committees a topic line named, for the selected period. Every page is
+ * fetched by itself: at most 20 committees' rows of one group in one period.
+ */
+function useNamedRows(input: {
+  personId: string | null;
+  cycle: number | null;
+  group: 'campaign' | 'earmarked';
+  committees: readonly string[] | null;
+  enabled: boolean;
+}): NamedRows {
+  const { cycle, group, committees, enabled } = input;
+  const pages = useTopicRowsPages({ personId: input.personId, cycle, group, committees, enabled });
+  const { data, isPending, isError, isFetching, isFetchNextPageError, hasNextPage } = pages;
+  const { fetchNextPage, refetch } = pages;
+  const live = enabled && committees !== null && cycle !== null;
+
+  // The next page follows as soon as one arrives, until the end or a failure.
+  const more = live && hasNextPage && !isFetching && !isError && !isFetchNextPageError;
+  useEffect(() => {
+    if (more) void fetchNextPage();
+  }, [more, fetchNextPage]);
+
+  const rows = useMemo(() => (data?.pages ?? []).flatMap((page) => page.items), [data]);
+  const hasPage = data !== undefined;
+  const onRetry = useCallback(() => {
+    if (hasPage) void fetchNextPage();
+    else void refetch();
+  }, [hasPage, fetchNextPage, refetch]);
+  const status = toTopicRowsStatus({ isPending, isFetching, isError, isFetchNextPageError });
+  const entry = useMemo(
+    () => (live ? { rows, status, onRetry } : null),
+    [live, rows, status, onRetry],
+  );
+  const refetchLive = useCallback(() => {
+    if (live) void refetch();
+  }, [live, refetch]);
+  return { key: cycle === null ? null : allKey(cycle, group), entry, refetch: refetchLive };
+}
+
 /**
  * The Funding section of one person (E-FND-01, with E-FND-02 behind "Show all"). Returns null and
  * fetches nothing while `shown` is false. Rows and lines are the server's: nothing here sorts, sums,
@@ -83,6 +140,8 @@ export function useFundingSection(input: {
   shown: boolean;
   focus: ItemFocus;
   cycle: number | null;
+  /** The committees a topic line named; left out (the inline section) it is null. */
+  committees?: readonly string[] | null;
 }): FundingSectionModel {
   const { personId, focus } = input;
   const active = input.shown && personId !== null;
@@ -93,6 +152,8 @@ export function useFundingSection(input: {
 
   const [chosen, setChosen] = useState<number | null>(null);
   const [opened, setOpened] = useState<ReadonlySet<string>>(NONE_OPENED);
+  // The named committees' filter, until the reader drops it; it is never taken up again.
+  const [cleared, setCleared] = useState(false);
 
   // A focused row outside its group's short list opens that group once, so its pages load.
   const located =
@@ -125,6 +186,42 @@ export function useFundingSection(input: {
   const { key: othersKey, entry: othersEntry } = others;
   const { key: leadershipKey, entry: leadershipEntry } = leadership;
   const { key: jfcKey, entry: jfcEntry } = jfc;
+
+  // The rows a topic line named: one call per group, always both, in this order.
+  const namedKeys = input.committees ?? null;
+  const keyText = namedKeys === null || namedKeys.length === 0 ? null : namedKeys.join(',');
+  const keys = useMemo(() => (keyText === null ? null : keyText.split(',')), [keyText]);
+  const filtering = active && keys !== null && !cleared;
+  const named = { personId, cycle: selectedCycle, committees: keys, enabled: filtering };
+  const namedCampaign = useNamedRows({ ...named, group: 'campaign' });
+  const namedEarmarked = useNamedRows({ ...named, group: 'earmarked' });
+  const onClear = useCallback(() => {
+    setCleared(true);
+  }, []);
+  const { key: campaignNamedKey, entry: campaignNamed } = namedCampaign;
+  const { key: earmarkedNamedKey, entry: earmarkedNamed } = namedEarmarked;
+  const committees = useMemo<TopicRows | null>(() => {
+    if (!filtering) {
+      return null;
+    }
+    const rows: Record<string, TopicRowsEntry> = {};
+    const pairs: readonly (readonly [string | null, TopicRowsEntry | null])[] = [
+      [campaignNamedKey, campaignNamed],
+      [earmarkedNamedKey, earmarkedNamed],
+    ];
+    for (const [key, entry] of pairs) {
+      if (key !== null && entry !== null) rows[key] = entry;
+    }
+    return { keys, rows, onClear };
+  }, [
+    filtering,
+    keys,
+    campaignNamedKey,
+    campaignNamed,
+    earmarkedNamedKey,
+    earmarkedNamed,
+    onClear,
+  ]);
 
   const all = useMemo(() => {
     const entries: Record<string, ShowAllEntry> = {};
@@ -171,6 +268,8 @@ export function useFundingSection(input: {
       for (const group of groups) {
         if (group.entry !== null) void group.pages.refetch();
       }
+      namedCampaign.refetch();
+      namedEarmarked.refetch();
     },
   });
 
@@ -223,6 +322,7 @@ export function useFundingSection(input: {
       onSelectCycle,
       all,
       onShowAll,
+      committees,
       focus,
       report,
       share: receiptShare,

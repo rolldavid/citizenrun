@@ -6,6 +6,7 @@ import type { ReactElement } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { loadOfficeFundingPointer } from '@/features/office/components/funding-pointer-loader';
+import { loadOfficeRecordPointer } from '@/features/office/components/record-pointer-loader';
 import { postGridHeight } from '@/features/office/components/office-posts';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type {
@@ -1673,5 +1674,89 @@ describe('funding pointer lines on the office page', () => {
     expect(screen.getAllByTestId('office.funding-pointer')).toHaveLength(3);
     draw(fixtures.officeDeclaredRunners);
     expect(screen.queryAllByTestId('office.funding-pointer')).toEqual([]);
+  });
+});
+
+describe('record pointer lines on the office page', () => {
+  beforeAll(async () => {
+    await Promise.all([loadOfficeFundingPointer(), loadOfficeRecordPointer()]);
+  });
+
+  const WITH_ISSUES = 'Voting record: 48 votes counted on 3 of your issues. See record.';
+  const NO_ISSUES = 'Voting record: 48 votes counted. See record.';
+
+  it('one record line under the incumbent above the funding line', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeRecordPointer);
+      const data = dataOf(fixtures.officeRecordPointer);
+      const holderSlug = data.officeholders[0]?.holder.person.slug ?? '';
+      const recordLines = screen.getAllByTestId('office.record-pointer');
+      expect(recordLines).toHaveLength(1);
+      const recordLine = recordLines[0];
+      if (recordLine === undefined) {
+        throw new Error('incumbent record pointer missing');
+      }
+      expect(recordLine.textContent).toBe(WITH_ISSUES);
+      expect(recordLine.getAttribute('href')).toBe(`/c/${holderSlug}/record`);
+      expect(screen.getAllByRole('link')).toEqual(expect.arrayContaining(recordLines));
+
+      const holders = sectionOf(screen.getByRole('heading', { name: 'Who holds it' }));
+      const running = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+      expect(within(holders).getAllByTestId('office.record-pointer')).toHaveLength(1);
+      expect(within(running).queryAllByTestId('office.record-pointer')).toEqual([]);
+
+      const holderFunding = within(holders).getByTestId('office.funding-pointer');
+      // The record line stands above the funding line under the holder's row.
+      expect(follows(recordLine, holderFunding)).toBe(true);
+      // Nothing keeps the line from a snippet (D-949).
+      expect(recordLine.closest('[data-nosnippet]')).toBeNull();
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('uses the no-issues sentence when issuesCounted is null', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRecordPointerNoIssues);
+    const line = screen.getByTestId('office.record-pointer');
+    expect(line.textContent).toBe(NO_ISSUES);
+  });
+
+  it('pointers off renders none', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officePointersOff);
+    expect(screen.queryAllByTestId('office.record-pointer')).toEqual([]);
+    expect(screen.queryByText(/See record\./u)).toBeNull();
+  });
+
+  it('draws a record line only where one was sent', { timeout: 30_000 }, () => {
+    setViewport(...COMPACT);
+    for (const [name, vm] of Object.entries(FIXTURES)) {
+      if (vm.status !== 'ready') {
+        continue;
+      }
+      draw(vm);
+      const sent =
+        vm.data.officeholders.filter(({ holder }) => holder.recordPointer !== null).length +
+        vm.data.candidates.entries.filter(({ candidacy }) => candidacy.recordPointer !== null)
+          .length;
+      expect(screen.queryAllByTestId('office.record-pointer'), name).toHaveLength(sent);
+    }
+  });
+
+  it('declared runners never carry a record pointer', () => {
+    setViewport(...COMPACT);
+    const pointed = dataOf(fixtures.officeRecordPointer);
+    const declared = dataOf(fixtures.officeDeclaredRunners);
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: { ...pointed, declaredRunners: declared.declaredRunners },
+    });
+    const view = screen.getByTestId('office.declared-runners');
+    expect(within(view).getAllByTestId(/^office\.declared-runner-\d+$/u).length).toBeGreaterThan(0);
+    expect(within(view).queryAllByTestId('office.record-pointer')).toEqual([]);
+    expect(screen.getAllByTestId('office.record-pointer')).toHaveLength(1);
   });
 });

@@ -10,6 +10,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
 
+import { FX_DANA, FX_MEASURE_101, FX_QUOTE_HASH, FX_VOTE_101 } from './record-fixture-builders';
 import type { ReportSheetTarget } from './shared.types';
 import { useRecordReportFlow } from './use-record-report-flow';
 
@@ -38,6 +39,33 @@ const NONE_LINE: ReportSheetTarget = {
   targetKey: 'person:fixture|US|2026|ie_none',
   subject: 'Dana Fixture',
 };
+
+const VOTE: ReportSheetTarget = {
+  targetType: 'member_vote',
+  targetKey: `${FX_VOTE_101}|${FX_DANA}`,
+  subject: 'ZZ 101',
+};
+const LABEL: ReportSheetTarget = {
+  targetType: 'measure_label',
+  targetKey: FX_MEASURE_101,
+  subject: 'ZZ 101',
+};
+const CLAIM: ReportSheetTarget = {
+  targetType: 'claim',
+  targetKey: `${FX_DANA}|zz-senate|topic-a.end-program-a|votes`,
+  subject: 'Fixture topic A',
+};
+const QUOTE: ReportSheetTarget = {
+  targetType: 'person_quote',
+  targetKey: `${FX_DANA}|topic-a|${FX_QUOTE_HASH}`,
+  subject: 'Fixture topic A',
+};
+const TOPIC_LINE: ReportSheetTarget = {
+  targetType: 'topic_line',
+  targetKey: `${FX_DANA}|topic-a`,
+  subject: 'Fixture topic A',
+};
+const CLERK = 'https://clerk.example.org/journal/2025/101';
 
 let stub: ApiStub;
 let onUnauthorized: ReturnType<typeof vi.fn<() => void>>;
@@ -306,5 +334,59 @@ describe('useRecordReportFlow', () => {
     // Nothing reported or logged carries it.
     expect(JSON.stringify(vi.mocked(reportClientError).mock.calls)).not.toContain(MARKER);
     expect(JSON.stringify(logged)).not.toContain(MARKER);
+  });
+
+  it('record targets take their reasons from reasonsFor', () => {
+    const hook = render();
+    const reasonsOf = (target: ReportSheetTarget) => {
+      act(() => {
+        hook.result.current.onOpen(target);
+      });
+      return hook.result.current.reasons;
+    };
+    expect(reasonsOf(VOTE)).toEqual(['wrong_value', 'wrong_person']);
+    expect(reasonsOf(LABEL)).toEqual(['wrong_value', 'wrong_placement']);
+    expect(reasonsOf(CLAIM)).toEqual(['wrong_value']);
+    expect(reasonsOf(QUOTE)).toEqual(['not_theirs', 'newer_statement']);
+    expect(reasonsOf(TOPIC_LINE)).toEqual(['missing', 'wrong_value']);
+  });
+
+  it('a claim report sends no measure key', async () => {
+    answer(json(201, { id: 'r1', held: false, dueAt: DUE }));
+    const refetch = vi.fn();
+    const hook = render(refetch);
+    act(() => {
+      hook.result.current.onOpen(CLAIM);
+    });
+    act(() => {
+      hook.result.current.onSubmit({ reason: 'wrong_value', sourceUrl: CLERK, note: null });
+    });
+    await settle();
+    expect(reportRequests().map((request) => request.body)).toEqual([
+      {
+        targetType: 'claim',
+        targetKey: CLAIM.targetKey,
+        sourceUrl: CLERK,
+        reason: 'wrong_value',
+        note: null,
+      },
+    ]);
+    expect(hook.result.current.result).toEqual({ held: false, dueAt: DUE });
+    expect(refetch).not.toHaveBeenCalled();
+  });
+
+  it('measure_recently_reviewed is kept as the error code', async () => {
+    answer(apiError(409, 'measure_recently_reviewed'));
+    const hook = render();
+    act(() => {
+      hook.result.current.onOpen(LABEL);
+    });
+    act(() => {
+      hook.result.current.onSubmit({ reason: 'wrong_placement', sourceUrl: CLERK, note: null });
+    });
+    await settle();
+    expect(hook.result.current.status).toBe('error');
+    expect(hook.result.current.errorCode).toBe('measure_recently_reviewed');
+    expect(hook.result.current.target).toEqual(LABEL);
   });
 });

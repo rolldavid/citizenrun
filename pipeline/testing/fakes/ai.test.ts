@@ -9,7 +9,11 @@ import {
   buildLabelARequest,
   buildLabelBRequest,
   buildOwnWordsRequest,
+  buildTagOnlyRequest,
   ownWordsCustomId,
+  SCREEN_ISSUE_LINES,
+  tagOnlyCustomId,
+  parseTagOnlyResult,
   parseIssueScreen,
   parseOwnWordsResult,
   parseLabelA,
@@ -29,11 +33,17 @@ import { describe, expect, it } from 'vitest';
 import { LabelManifestSchema } from '../../extract/manifest.ts';
 import { FIXTURE_NOW } from '../../extract/queue.fixtures.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
-import { collectLabelItem, readOwnWordsFindings } from '../../records/label-collect.ts';
 import {
+  collectLabelItem,
+  readOwnWordsFindings,
+  readTagFindings,
+} from '../../records/label-collect.ts';
+import {
+  FIXTURE_MATTER,
   FIXTURE_PAGE_URL,
   FixtureLabels,
   labelContext,
+  QUOTE_RENT,
   labelEntry,
   submitDeps,
 } from '../../records/label-queue.fixtures.ts';
@@ -639,5 +649,130 @@ describe('FakeAi and own_words', () => {
     const report = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
     expect(report.stopped).toBe('workspace_limit');
     expect((await readLabelQueue(bucket)).map((e) => e.text_sha256)).toEqual([sha]);
+  });
+});
+
+async function tagRound(script: FakeScript) {
+  const bucket = createMemoryBucket();
+  const labels = new FixtureLabels();
+  const sha = await labels.addMatter(bucket);
+  const entry = labelEntry('tag_only', sha);
+  await writeLabelQueue(bucket, [entry]);
+  const ai = new FakeAi({ now: () => FIXTURE_NOW });
+  ai.scriptTagOnly(sha, script);
+  const submitted = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
+  const [batchId] = submitted.batches;
+  if (batchId === undefined) throw new Error('expected one batch');
+  ai.endBatch(batchId);
+  const manifest = await bucket.getJson(bucketKeys.aiBatchManifest(batchId), LabelManifestSchema);
+  const [item] = manifest?.items ?? [];
+  if (manifest === null || item === undefined) throw new Error('expected the manifest item');
+  expect(item).toMatchObject({ kind: 'tag_only', custom_id: `T${sha.slice(0, 40)}` });
+  const ctx = labelContext(bucket, { runId: 'collect-1' });
+  for await (const result of ai.batchResults(batchId)) {
+    const collected = await collectLabelItem(ctx, manifest, item, result);
+    await enqueueLabels(bucket, collected.requeue);
+  }
+  return { bucket, ai, sha, entry, ctx };
+}
+
+describe('FakeAi and tag_only', () => {
+  const TAG_ID = tagOnlyCustomId('d'.repeat(64));
+  const TAG_REQUEST = buildTagOnlyRequest(TAG_ID, FIXTURE_MATTER, SCREEN_ISSUE_LINES).request;
+  const IDS = SCREEN_ISSUE_LINES.map((line) => line.issue);
+
+  it('tag_only scripted by text hash', async () => {
+    const ai = new FakeAi({ now: () => NOW });
+    ai.scriptTagOnly('d'.repeat(64), {
+      kind: 'tags',
+      tags: [{ issue: 'rent-housing', quote: QUOTE_RENT }],
+      usage: { inputTokens: 1100, outputTokens: 25 },
+    });
+    const { batchId } = await ai.createBatch([{ customId: TAG_ID, request: TAG_REQUEST }]);
+    expect(ai.requests.map((r) => [r.kind, r.key])).toEqual([['tag_only', `T${'d'.repeat(40)}`]]);
+    expect(JSON.stringify(ai.requests[0]?.params)).toContain('<matter><title>');
+    expect(ai.requests[0]?.request).toBe(TAG_REQUEST);
+    ai.endBatch(batchId);
+    const [only] = await collect(ai.batchResults(batchId));
+    if (only?.type !== 'succeeded') throw new Error('expected a succeeded result');
+    expect(only.outcome.usage).toMatchObject({ inputTokens: 1100, outputTokens: 25 });
+    expect(parseTagOnlyResult(only.outcome, IDS)).toEqual({
+      kind: 'ok',
+      tags: [{ issue: 'rent-housing', quote: QUOTE_RENT }],
+    });
+    expect(requestKindOf(`T${'a'.repeat(40)}`)).toBe('tag_only');
+    expect(requestKindOf(`W${'a'.repeat(40)}`)).toBe('own_words');
+  });
+
+  it('each stop reason', async () => {
+    const ai = new FakeAi({ now: () => NOW });
+    const cases: readonly [FakeScript, string][] = [
+      [{ kind: 'tags', tags: [], usage: { outputTokens: 8 } }, 'ok'],
+      [{ kind: 'refusal', usage: { outputTokens: 5 } }, 'refusal'],
+      [{ kind: 'max_tokens', usage: { outputTokens: 1000 } }, 'max_tokens'],
+      [{ kind: 'schema_error', usage: { outputTokens: 12 } }, 'schema_error'],
+      [{ kind: 'other_stop', stopReason: 'pause_turn' }, 'schema_error'],
+    ];
+    for (const [index, [script]] of cases.entries()) {
+      ai.scriptTagOnly(String(index).repeat(64), script);
+    }
+    const { batchId } = await ai.createBatch(
+      cases.map((_, index) => ({
+        customId: tagOnlyCustomId(String(index).repeat(64)),
+        request: TAG_REQUEST,
+      })),
+    );
+    ai.endBatch(batchId);
+    const kinds: string[] = [];
+    const outputs: number[] = [];
+    for await (const result of ai.batchResults(batchId)) {
+      if (result.type !== 'succeeded') throw new Error('expected succeeded results');
+      kinds.push(parseTagOnlyResult(result.outcome, IDS).kind);
+      outputs.push(result.outcome.usage.outputTokens);
+    }
+    expect(kinds).toEqual(cases.map(([, kind]) => kind));
+    expect(outputs.slice(0, 4)).toEqual([8, 5, 1000, 12]);
+  });
+
+  it("each batch state reaches collect's branch for tag_only", async () => {
+    const ok = await tagRound({
+      kind: 'tags',
+      tags: [{ issue: 'rent-housing', quote: QUOTE_RENT }],
+    });
+    expect(await readTagFindings(ok.ctx, ok.sha)).toMatchObject({
+      stop: 'end_turn',
+      tags: [{ issue: 'rent-housing', quote: QUOTE_RENT }],
+    });
+    expect(await readLabelQueue(ok.bucket)).toEqual([]);
+    for (const [script, stop] of [
+      [{ kind: 'refusal' }, 'refusal'],
+      [{ kind: 'max_tokens' }, 'truncated'],
+      [{ kind: 'schema_error' }, 'schema_error'],
+    ] as const) {
+      const round = await tagRound(script);
+      expect(await readTagFindings(round.ctx, round.sha)).toMatchObject({ stop, tags: [] });
+      // No retry for tags: nothing goes back in the queue.
+      expect(await readLabelQueue(round.bucket)).toEqual([]);
+    }
+    for (const kind of ['errored', 'expired', 'canceled'] as const) {
+      const round = await tagRound({ kind });
+      expect(await readTagFindings(round.ctx, round.sha)).toBeNull();
+      expect(await readLabelQueue(round.bucket)).toEqual([round.entry]);
+    }
+  });
+
+  it('the workspace-limit error leaves the tag_only entry queued', async () => {
+    const bucket = createMemoryBucket();
+    const labels = new FixtureLabels();
+    const sha = await labels.addMatter(bucket);
+    await writeLabelQueue(bucket, [labelEntry('tag_only', sha)]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.scriptTagOnly(sha, { kind: 'tags', tags: [] });
+    ai.failNextCreate('workspace_limit');
+    const report = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
+    expect(report.stopped).toBe('workspace_limit');
+    expect((await readLabelQueue(bucket)).map((e) => [e.kind, e.text_sha256])).toEqual([
+      ['tag_only', sha],
+    ]);
   });
 });

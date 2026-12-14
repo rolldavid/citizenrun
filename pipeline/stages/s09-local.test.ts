@@ -4,19 +4,25 @@ import { BOfficeholderSchema, BPersonAliasSchema, BPersonSchema } from '@citizen
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import type { DataBucket } from '../lib/bucket.ts';
+import type { FetchRequest } from '../lib/fetch/types.ts';
 import { FactSchema } from '../lib/facts.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
-import type { RunContext } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { LISTING_DATASET } from '../sources/census-gus.ts';
 import { parseLocalHolders } from '../sources/wikidata-local.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { s09Context, scriptFetcher } from '../__fixtures__/s09/zz-s09.ts';
+import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { clientStateKey, readClientState } from './local/state.ts';
+import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
 import {
   COUNCIL,
+  EDITION,
   JURISDICTION,
   MAYOR,
   STATE,
+  cityRef,
   client,
   discovery,
   has,
@@ -26,6 +32,7 @@ import {
 } from './local/zz-local.fixtures.ts';
 import {
   LOCAL_REQUEST_BUDGET,
+  listingEdition,
   localConflictsReportKey,
   localRunCounts,
   makeS09Local,
@@ -272,5 +279,227 @@ describe('s09-local', () => {
       ['assets', 0],
     ]);
     expect(fetcher.requests).toEqual([]);
+  });
+});
+
+const LISTING_ENTRY = {
+  [LISTING_DATASET]: {
+    edition: EDITION,
+    downloaded_on: '2026-11-01',
+    source_url: 'https://www.census.gov/',
+  },
+};
+
+/** Writes `stage`'s meta for WA again: stage 1 with no file, stage 4 with the two office refs. */
+async function rewriteMeta(
+  ctx: RunContext,
+  stage: 's01-base' | 's04-expand',
+  datasets: StageResult['datasets'],
+): Promise<void> {
+  const module: StageModule = {
+    id: stage,
+    milestone: 2,
+    blockingChecks: [],
+    states: () => Promise.resolve([STATE]),
+    async run(_ctx, _state, opts) {
+      const files =
+        stage === 's04-expand'
+          ? [
+              await opts.out.writeRows(OFFICE_REFS_FILE, [
+                cityRef(COUNCIL, 'city-council', 9),
+                cityRef(MAYOR, 'mayor'),
+              ]),
+            ]
+          : [];
+      return { files, checks: [], datasets };
+    },
+  };
+  expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+}
+
+function wikidataCheck(meta: Awaited<ReturnType<typeof readStageMeta>>) {
+  return meta?.checks.find((check) => check.name === 'wikidata');
+}
+
+describe('s09-local Wikidata holders and the Census listing edition', () => {
+  const noClients = makeS09Local({
+    loadDiscovery: () => Promise.resolve(discovery([])),
+    budget: LOCAL_REQUEST_BUDGET,
+  });
+
+  it('reads the edition stage 1 records in s01-base/_meta.json and places the Wikidata mayor', async () => {
+    const { bucket, fetcher, ctx } = await setup(DAY_1);
+    await seedLocalInputs(ctx);
+    // Stage 4 records no listing edition of its own; stage 1's is the one read.
+    expect((await readStageMeta(bucket, 's04-expand', STATE))?.datasets).toEqual({});
+    expect(await listingEdition(ctx, STATE)).toBe(EDITION);
+
+    const result = await runStage(noClients, ctx, [STATE], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's09-local', STATE);
+    expect(wikidataCheck(meta)).toMatchObject({ passed: true });
+    expect(meta?.datasets['wikidata']).toMatchObject({ edition: '2026-11-26' });
+    expect(fetcher.requests.map((request) => new URL(request.req.url).hostname)).toContain(
+      'query.wikidata.org',
+    );
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders.map((row) => [row.office_key, row.person_key])).toEqual([
+      [MAYOR, 'wikidata:Q135927619'],
+    ]);
+    expect(localRunCounts(ctx)).toMatchObject({ holders_wikidata: 1, requests_legistar: 0 });
+  });
+
+  it("reads s04-expand/_meta.json when stage 1's meta names no listing edition", async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedLocalInputs(ctx);
+    await rewriteMeta(ctx, 's01-base', {});
+    await rewriteMeta(ctx, 's04-expand', LISTING_ENTRY);
+    expect(await listingEdition(ctx, STATE)).toBe(EDITION);
+
+    expect((await runStage(noClients, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's09-local', STATE);
+    expect(wikidataCheck(meta)).toMatchObject({ passed: true });
+    expect(
+      (await rows(bucket, 'officeholders', BOfficeholderSchema)).map((row) => row.person_key),
+    ).toEqual(['wikidata:Q135927619']);
+  });
+
+  it('with no listing edition in either meta, Wikidata is not asked and the check says why', async () => {
+    const { bucket, fetcher, ctx } = await setup(DAY_1);
+    await seedLocalInputs(ctx);
+    await rewriteMeta(ctx, 's01-base', {});
+    expect(await listingEdition(ctx, STATE)).toBeUndefined();
+
+    expect((await runStage(noClients, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's09-local', STATE);
+    expect(wikidataCheck(meta)).toMatchObject({ passed: false, detail: 'listing_missing' });
+    expect(fetcher.requests).toEqual([]);
+    expect(await rows(bucket, 'officeholders', BOfficeholderSchema)).toEqual([]);
+  });
+});
+
+describe('s09-local when Legistar does not answer for events', () => {
+  const module = makeS09Local({
+    loadDiscovery: () => Promise.resolve(discovery([client('seattle')])),
+    budget: LOCAL_REQUEST_BUDGET,
+  });
+  const FORBIDDEN: Answer = {
+    kind: 'error',
+    status: 403,
+    reason: 'http_status',
+    bodyHead: 'Forbidden',
+  };
+  const TOKEN: Answer = {
+    kind: 'error',
+    status: 403,
+    reason: 'http_status',
+    bodyHead: '{"Message":"Token is required"}',
+  };
+  const NOT_PUBLIC: Answer = {
+    kind: 'error',
+    status: 400,
+    reason: 'http_status',
+    bodyHead: '{"Message":"Agenda Draft Status is not set"}',
+  };
+  const BAD_REQUEST: Answer = {
+    kind: 'error',
+    status: 400,
+    reason: 'http_status',
+    bodyHead: 'Bad Request',
+  };
+
+  /** The fixture's answers, with every `/Events` request answered by `events`. */
+  async function answersWithEvents(
+    events: Answer,
+  ): Promise<(req: FetchRequest) => Answer | undefined> {
+    const base = await localAnswers();
+    return (req) => (new URL(req.url).pathname.endsWith('/Events') ? events : base(req));
+  }
+
+  const EXPECTED_HOLDERS = [
+    [COUNCIL, 'legistar:seattle:523'],
+    [COUNCIL, 'legistar:seattle:764'],
+    [COUNCIL, 'legistar:seattle:810'],
+    [COUNCIL, 'legistar:seattle:844'],
+    [MAYOR, 'legistar:seattle:889'],
+  ];
+
+  it.each([
+    ['a 403', FORBIDDEN],
+    ['a 403 that asks for a token', TOKEN],
+    ['a 400 for events not public', NOT_PUBLIC],
+    ['a plain 400', BAD_REQUEST],
+  ])('on the first read %s keeps the office records and their holders', async (_name, events) => {
+    const bucket = createMemoryBucket();
+    const fetcher = scriptFetcher(bucket, await answersWithEvents(events));
+    const ctx = s09Context(bucket, fetcher, { now: DAY_1, runId: 'zz-local-events' });
+    await seedLocalInputs(ctx);
+    const result = await runStage(module, ctx, [STATE], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+
+    // Events are asked once: the main body is chosen by its name, and they are not asked again.
+    expect(legistarPaths(fetcher.requests)).toEqual([
+      'seattle/Bodies',
+      'seattle/Events',
+      'seattle/Bodies/138/OfficeRecords',
+      'seattle/Persons/764',
+      'seattle/Persons/810',
+      'seattle/Persons/523',
+      'seattle/Persons/844',
+      'seattle/Persons/889',
+    ]);
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders.map((row) => [row.office_key, row.person_key])).toEqual(EXPECTED_HOLDERS);
+    expect(await rows(bucket, 'people', BPersonSchema)).toHaveLength(5);
+    // Meeting times stay unknown.
+    expect(await rows(bucket, 'facts', FactSchema)).toEqual([]);
+    const detail = (await readStageMeta(bucket, 's09-local', STATE))?.checks.find(
+      (check) => check.name === 'local',
+    )?.detail;
+    expect(detail).toContain('clients_read=1 ');
+    expect(detail).toContain('holders_legistar=4 ');
+    expect(detail).toContain('clients_failed=0 ');
+    expect(detail).toContain('meeting_times=0 ');
+
+    const state = await readClientState(ctx, 'seattle');
+    expect(state).toMatchObject({
+      main_body_id: '138',
+      records_full_on: '2026-11-26',
+      events_full_on: null,
+      events_modified_since: null,
+      processed_on: '2026-11-26',
+    });
+    expect(state.records).toHaveLength(7);
+    expect(state.events).toEqual([]);
+  });
+
+  it('a 403 on a later run keeps the stored records and reads their changes', async () => {
+    const bucket = createMemoryBucket();
+    const first = await setup(DAY_1, bucket);
+    await seedLocalInputs(first.ctx);
+    expect((await runStage(module, first.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const before = await readClientState(first.ctx, 'seattle');
+    expect(before.events).toHaveLength(9);
+
+    const day2 = '2026-11-27T03:17:00.000Z';
+    const fetcher = scriptFetcher(bucket, await answersWithEvents(FORBIDDEN));
+    const ctx = s09Context(bucket, fetcher, { now: day2, runId: 'zz-local-2026-11-27' });
+    expect((await runStage(module, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    expect(legistarPaths(fetcher.requests)).toEqual([
+      'seattle/Bodies/138/OfficeRecords',
+      'seattle/Events',
+    ]);
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders.map((row) => [row.office_key, row.person_key])).toEqual(EXPECTED_HOLDERS);
+    expect(localRunCounts(ctx)).toMatchObject({ clients_read: 1, holders_legistar: 4 });
+    const after = await readClientState(ctx, 'seattle');
+    expect(after).toMatchObject({
+      processed_on: '2026-11-27',
+      records_modified_since: day2,
+      // The events not answered today are asked again from the last answered read.
+      events_modified_since: DAY_1,
+    });
+    expect(after.records).toHaveLength(7);
+    expect(after.events).toEqual(before.events);
   });
 });

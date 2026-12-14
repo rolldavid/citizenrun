@@ -716,7 +716,8 @@ export const moneyReceipts = pgTable(
       and source_files is null)
     or (not small_group and amount_net_cents is not null and gross_cents is not null
       and voids_cents is not null and refunds_cents is not null
-      and source_files is not null and cardinality(source_files) > 0)`,
+      and ((channel not in ('state_direct', 'state_ie') and source_files is not null and cardinality(source_files) > 0)
+        or (channel in ('state_direct', 'state_ie') and source_files is null)))`,
     ),
     check(
       'money_receipts_individuals_count_check',

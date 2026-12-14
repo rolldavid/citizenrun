@@ -7,6 +7,7 @@ import { BundleManifestTooLargeError } from './errors.ts';
 import type { LoadOptions } from './load.ts';
 import { resolvePersonKeys } from './load-money-resolve.ts';
 import { applyRecordResolutions, countOrphanedRecordHolds } from './load-records-after.ts';
+import { loadRecordsExecutive } from './load-records-executive.ts';
 import {
   checkRecordReferences,
   skipPendingRecordRows,
@@ -249,6 +250,11 @@ export async function loadRecordsBundle(
           stagedParts: choice.stagedParts,
           rows,
         });
+        counts.executive_actions = await loadRecordsExecutive(
+          tx,
+          { bundleId, rows: rows.executive_actions ?? 0 },
+          choice.stagedParts,
+        );
       } catch (error) {
         const constraint = foreignKeyViolation(error);
         if (constraint === null) {

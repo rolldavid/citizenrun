@@ -62,6 +62,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
 - Office of the Clerk, U.S. House of Representatives: https://clerk.house.gov/
 - U.S. Senate: https://www.senate.gov/
+- Office of the Federal Register, FederalRegister.gov: https://www.federalregister.gov/
+- U.S. Immigration and Customs Enforcement: https://www.ice.gov/
 - U.S. Government Publishing Office, GovInfo: https://www.govinfo.gov/
 - U.S. Government Publishing Office, GovInfo: https://www.govinfo.gov/
 - Open States: https://data.openstates.org/

@@ -1,12 +1,20 @@
 // PIPE-records: `records-build --scope <US|ST>`, stage `s13-records`. For one scope, in order:
 // the inputs; per body the motion rules and their fixtures, classification, selection and the
-// version tie, the issue screen, the labels queue, the stored labels, the recall pool, the known
-// people, the members, the audit file and label promotion, the stage, the claims, the composition
-// and the rows that go out; then the reports and the stage output. Every byte read is a stage
-// output, a cached text, a stored finding or a repository file: this stage makes no request, and
-// a voted text that is not cached waits for the next ingest (D-562). Logs carry counts only.
+// version tie, the issue screen, the labels queue, the stored labels, the recall pool, the
+// reviewed earlier-office links (PIPE-prior-office), the known people, the members, the audit file
+// and label promotion, the stage, the claims, the composition and the rows that go out; then the
+// state's local bodies (PIPE-records-legistar steps 3 to 5); then the reports, the review queues
+// and the stage output. Every byte read is a stage output, a cached text, a stored finding or a
+// repository file: this stage makes no request, and a voted text that is not cached waits for the
+// next ingest (D-562). Logs carry counts only.
 import { createHash } from 'node:crypto';
-import { AI_MODEL, labelFixedBlock, screenFixedBlock } from '@citizenrun/ai';
+import {
+  AI_MODEL,
+  SCREEN_ISSUE_LINES,
+  labelFixedBlock,
+  screenFixedBlock,
+  tagOnlyFixedBlock,
+} from '@citizenrun/ai';
 import type {
   BMeasureLabel,
   BMeasureSponsor,
@@ -16,10 +24,12 @@ import type {
   BRecordBodyMember,
   BRollCall,
 } from '@citizenrun/shared/kinds';
+import { loadRecordsFiles } from '../lib/data-files-records.ts';
 import type {
   RecordsAuditsFile,
   RecordsBodyEntry,
   RecordsFiles,
+  RecordsLocalFiles,
 } from '../lib/data-files-records.ts';
 import type { RunContext, StageResult } from '../lib/runner.ts';
 import { checkAuditFile, bodyAuditFacts } from './audit-check.ts';
@@ -28,15 +38,17 @@ import type { RecallPoolRow } from './audit-draws.ts';
 import { promoteLabels } from './audit-promote.ts';
 import type { AuditBatch } from './audit-promote.ts';
 import { readAuditBatches } from './audit-worksheets.ts';
-import {
-  auditState,
-  bodyAsOf,
-  bodyCoverage,
-  bodyStage,
-  recallState,
-  recordBodyRow,
-} from './bodies.ts';
+import { auditState, bodyAsOf, bodyCoverage, recallState, recordBodyRow } from './bodies.ts';
 import type { BodyChecks } from './bodies.ts';
+import { buildLocalBodies, heldReason } from './build-local.ts';
+import {
+  applyBodyLinks,
+  currentOfficesOf,
+  earlierOfficeInputs,
+  earlierOfficeQueue,
+  formerMemberships,
+  serviceWindows,
+} from './build-prior-office.ts';
 import { BuildReads, bodyLabelWork } from './build-labels.ts';
 import type { BodyLabelWork, LabelledText } from './build-labels.ts';
 import { loadRecordsBuildInputs, readIngestOutput } from './build-inputs.ts';
@@ -51,17 +63,19 @@ import {
   distinctByKey,
 } from './build-rows.ts';
 import { writeScopeOutput } from './bundle-rows.ts';
+import { executiveMeasures, readScopeExecutive } from './build-executive.ts';
 import type { CheckLine, ScopeReports, ScopeRows } from './bundle-rows.ts';
 import { buildVoteClaims, fairnessSigned } from './claims.ts';
 import type { ClaimRows } from './claims.ts';
 import { buildBodyMembers, completeShare, serviceFromVotes } from './claims-members.ts';
-import type { MembersInput, ServiceWindow } from './claims-members.ts';
+import type { MembersInput } from './claims-members.ts';
 import { createRecordsMethod } from './ingest.ts';
 import {
   mergeLabelsQueue,
   orderLabelsQueue,
   readLabelQueue,
   relabelPlan,
+  tagOnlyEntries,
   writeLabelQueue,
 } from './label-queue.ts';
 import type { LabelKind, LabelQueueEntry } from './label-queue.ts';
@@ -69,6 +83,7 @@ import { runBodyFixtures } from './motion-rules.fixtures.ts';
 import { motionRuleSummary } from './motion-rules.ts';
 import { readPeopleFacts } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
+import type { FormerMembership } from './prior-office.ts';
 import {
   coalitionCheck,
   compositionNumbers,
@@ -96,6 +111,7 @@ import { appendAll } from '../lib/arrays.ts';
 
 export { RECORDS_STAGE } from './bundle-rows.ts';
 export type { RecordsBuildInputs } from './build-inputs.ts';
+export type { HeldReason } from './build-local.ts';
 
 /** A scope that no body of `bodies.yaml` has (`records.unknown_scope`, exit 2). */
 export class RecordsScopeError extends Error {
@@ -110,6 +126,11 @@ export class RecordsScopeError extends Error {
 export type RecordsBuildOptions = {
   /** The repository files; `data/` when absent. */
   readonly inputs?: RecordsBuildInputs;
+  /**
+   * The Legistar clients and the reviewed earlier-office links; read from the inputs' repository
+   * root (`fixtureRoot`) when absent.
+   */
+  readonly localFiles?: Pick<RecordsLocalFiles, 'legistarClients' | 'priorOffice'>;
 };
 
 /**
@@ -179,16 +200,6 @@ export function withRecentRollCalls(
   };
 }
 
-/** Why a body is held where it is: the first check that held it, or `ok`. */
-export type HeldReason =
-  | 'ok'
-  | 'no_rule_file'
-  | 'fixtures_failed'
-  | 'coverage'
-  | 'no_recall_run'
-  | 'recall_failed'
-  | 'completeness';
-
 const EMPTY_INGEST: IngestOutput = {
   rollCalls: [],
   memberVotes: [],
@@ -252,46 +263,6 @@ function knownPerson(people: PeopleFacts, personKey: string): boolean {
   return people.known.has(personKey) || personKey.startsWith('filing:');
 }
 
-/** One service window per person: the earliest start and the latest end (open when any is). */
-function serviceWindows(
-  rows: readonly { person_key: string; first_day: string; last_day: string | null }[],
-): ServiceWindow[] {
-  const out = new Map<string, { firstDay: string; lastDay: string | null }>();
-  for (const row of rows) {
-    const before = out.get(row.person_key);
-    if (before === undefined) {
-      out.set(row.person_key, { firstDay: row.first_day, lastDay: row.last_day });
-      continue;
-    }
-    out.set(row.person_key, {
-      firstDay: row.first_day < before.firstDay ? row.first_day : before.firstDay,
-      lastDay:
-        before.lastDay === null || row.last_day === null
-          ? null
-          : row.last_day > before.lastDay
-            ? row.last_day
-            : before.lastDay,
-    });
-  }
-  return [...out.entries()]
-    .sort(([a], [b]) => byteOrder(a, b))
-    .map(([personKey, window]) => ({ personKey, ...window }));
-}
-
-function heldReason(
-  hold: 'no_rule_file' | 'fixtures_failed' | null,
-  checks: BodyChecks,
-  entry: RecordsBodyEntry,
-): HeldReason {
-  if (hold !== null) return hold;
-  const { holds } = bodyStage(entry, checks);
-  if (holds.includes('no_votes')) return 'coverage';
-  if (holds.includes('recall_missing')) return 'no_recall_run';
-  if (holds.includes('recall_failed')) return 'recall_failed';
-  if (holds.includes('members_incomplete')) return 'completeness';
-  return 'ok';
-}
-
 /** What the first pass of a body leaves for the second. */
 type BodyWork = {
   readonly entry: RecordsBodyEntry;
@@ -352,13 +323,18 @@ async function writeQueue(
   inputs: RecordsBuildInputs,
   added: readonly LabelQueueEntry[],
   labelled: readonly LabelledText[],
-  hasFindings: { readonly la: ReadonlySet<string>; readonly s: ReadonlySet<string> },
+  hasFindings: {
+    readonly la: ReadonlySet<string>;
+    readonly s: ReadonlySet<string>;
+    readonly t: ReadonlySet<string>;
+  },
 ): Promise<Record<LabelKind, number>> {
   const queued: Record<LabelKind, number> = {
     label_a: 0,
     label_b: 0,
     issue_screen: 0,
     own_words: 0,
+    tag_only: 0,
   };
   if (added.length === 0) return queued;
   const familiesByIssue = new Map<string, string[]>();
@@ -374,7 +350,11 @@ async function writeQueue(
     existing,
     added,
     (sha, pass) =>
-      pass === 'LA' ? hasFindings.la.has(sha) : pass === 'S' && hasFindings.s.has(sha),
+      pass === 'LA'
+        ? hasFindings.la.has(sha)
+        : pass === 'S'
+          ? hasFindings.s.has(sha)
+          : pass === 'T' && hasFindings.t.has(sha),
     relabel,
   );
   if (merged.length === existing.length) return queued;
@@ -396,12 +376,15 @@ export async function runRecordsBuild(
 ): Promise<StageResult> {
   // 1. Inputs.
   const inputs = opts.inputs ?? (await loadRecordsBuildInputs());
-  const bodies = inputs.bodies
+  const scopeBodies = inputs.bodies
     .filter((body) => body.scope === scope)
     .sort((a, b) => a.sort - b.sort);
-  if (bodies.length === 0) {
+  if (scopeBodies.length === 0) {
     throw new RecordsScopeError();
   }
+  // Congress and state chambers here; the local bodies after them (buildLocalBodies).
+  const bodies = scopeBodies.filter((body) => body.tier !== 'local');
+  const localFiles = opts.localFiles ?? loadRecordsFiles(inputs.fixtureRoot);
   const people = await readPeopleFacts(ctx);
   const monthly = await readIngestOutput(ctx, scope);
   // A state's daily additions are merged with its last monthly output by roll-call key (D-945).
@@ -428,7 +411,11 @@ export async function runRecordsBuild(
     audits: inputs.audits,
     fairness: inputs.fairness,
     ownWordsSources: null,
+    priorOffice: localFiles.priorOffice,
   };
+  const earlier = earlierOfficeInputs(files, people, inputs.bodies);
+  const former: FormerMembership[] = [];
+  const linkCounts = { links_applied: 0, person_unknown: 0, moved: 0 };
   const method = createRecordsMethod(files, inputs.rubric);
   const families = issueFamilyRows(inputs.rubric);
   const familyVersions = familyVersionMap(inputs.rubric);
@@ -496,13 +483,11 @@ export async function runRecordsBuild(
         now: ctx.now,
       });
     }
-    // 2.6 Only people the loader can resolve.
+    // The tally-only flag comes from the ingest row, never from the votes.
     const inWindowKeys = new Set(inWindow.map((row) => row.source_key));
     const bodyVotes = (votesByBody.get(entry.key) ?? []).filter((vote) =>
       inWindowKeys.has(vote.roll_call_key),
     );
-    const keptVotes = bodyVotes.filter((vote) => knownPerson(people, vote.person_key));
-    // 2.7 Members: the tally-only flag comes from the ingest row, never from the votes.
     const chamberRollCalls = rollCalls
       .filter((row) => row.kind !== 'committee')
       .map((row) => ({
@@ -510,15 +495,33 @@ export async function runRecordsBuild(
         date: row.vote_date,
         hasMemberVotes: !row.tally_only,
       }));
-    const votes: MembersInput['votes'] = keptVotes.map((vote) => ({
-      rollCallKey: vote.roll_call_key,
-      personKey: vote.person_key,
-      option: vote.option,
-    }));
-    const service =
-      entry.tier === 'congress'
-        ? serviceFromVotes(chamberRollCalls, votes)
-        : serviceWindows(ingest.members.filter((row) => row.body_key === entry.key));
+    const asMembersVotes = (rows: readonly BMemberVote[]): MembersInput['votes'] =>
+      rows.map((vote) => ({
+        rollCallKey: vote.roll_call_key,
+        personKey: vote.person_key,
+        option: vote.option,
+      }));
+    // 2.6a The reviewed earlier-office links of this body, before the known-people filter: the
+    // earlier key's votes and service inside the reviewed dates become the person's.
+    const rollCallDates = new Map(inWindow.map((row) => [row.source_key, row.vote_date]));
+    const applied = applyBodyLinks({
+      bodyKey: entry.key,
+      links: earlier.links,
+      votes: bodyVotes,
+      rollCallDates,
+      service:
+        entry.tier === 'congress'
+          ? serviceFromVotes(chamberRollCalls, asMembersVotes(bodyVotes))
+          : serviceWindows(ingest.members.filter((row) => row.body_key === entry.key)),
+      known: people.known,
+    });
+    linkCounts.links_applied += applied.counts.links_applied;
+    linkCounts.person_unknown += applied.counts.person_unknown;
+    linkCounts.moved += applied.counts.moved;
+    // 2.6 Only people the loader can resolve.
+    const keptVotes = applied.votes.filter((vote) => knownPerson(people, vote.person_key));
+    // 2.7 Members.
+    const current = currentOfficesOf(people, entry);
     const earliest = inWindow.reduce<string | null>(
       (n, row) => (n === null || row.vote_date < n ? row.vote_date : n),
       null,
@@ -526,10 +529,22 @@ export async function runRecordsBuild(
     const members = buildBodyMembers({
       body: { key: entry.key, windowFrom: windowFrom ?? earliest ?? ctx.today },
       chamberRollCalls,
-      votes,
-      service,
-      current: people.currentOffices({ officeTypeIds: entry.office_type_ids, state: entry.state }),
+      votes: asMembersVotes(keptVotes),
+      service: applied.service,
+      current,
+      priorOffice: applied.windows,
     });
+    // The former memberships the earlier-office queue proposes from, any key, known or not.
+    appendAll(
+      former,
+      formerMemberships({
+        body: entry,
+        service: applied.service,
+        current,
+        votes: applied.votes,
+        rollCallDates,
+      }),
+    );
     works.push({
       entry,
       hold,
@@ -537,7 +552,7 @@ export async function runRecordsBuild(
       selection,
       labelWork,
       keptVotes,
-      peopleMissing: bodyVotes.length - keptVotes.length,
+      peopleMissing: applied.votes.length - keptVotes.length,
       members,
       auditFile: inputs.audits.get(entry.key) ?? null,
     });
@@ -749,16 +764,50 @@ export async function runRecordsBuild(
     });
   }
 
-  // The labels queue: one read-modify-write for the scope (PC12B-54).
-  const added = works.flatMap((work) => [
-    ...(work.labelWork?.labelEntries ?? []),
-    ...(work.labelWork?.screenEntries ?? []),
-  ]);
+  // 2.13 The state's local bodies (PIPE-records-legistar steps 3 to 5).
+  const local = await buildLocalBodies(ctx, scope, {
+    bodies: inputs.bodies,
+    legistarClients: localFiles.legistarClients,
+    audits: inputs.audits,
+    people,
+    repoRoot: inputs.fixtureRoot,
+    links: earlier.links,
+    families,
+    fairnessSigned: signed,
+  });
+  appendAll(out.bodies, local.rows.record_bodies ?? []);
+  appendAll(out.measures, local.rows.measures ?? []);
+  out.versions.push([...(local.rows.measure_versions ?? [])]);
+  out.labels.push([...(local.rows.measure_labels ?? [])]);
+  appendAll(out.rollCalls, local.rows.roll_calls ?? []);
+  appendAll(out.memberVotes, local.rows.member_votes ?? []);
+  appendAll(out.members, local.rows.record_body_members ?? []);
+  appendAll(out.claims, local.rows.position_claims ?? []);
+  appendAll(out.recallPool, local.recallPool);
+  appendAll(checks, local.checks);
+  appendAll(former, local.former);
+  linkCounts.links_applied += local.priorOffice.links_applied;
+  linkCounts.person_unknown += local.priorOffice.person_unknown;
+  linkCounts.moved += local.priorOffice.moved;
+  for (const counts of local.bodies) bodyCounts.push({ ...counts });
+
+  // The labels queue: one read-modify-write for the scope (PC12B-54); tags after own words.
+  const added = [
+    ...works.flatMap((work) => [
+      ...(work.labelWork?.labelEntries ?? []),
+      ...(work.labelWork?.screenEntries ?? []),
+    ]),
+    ...tagOnlyEntries(local.tagJobs, tagOnlyFixedBlock(SCREEN_ISSUE_LINES).length, ctx.now),
+  ];
   const labelled = works.flatMap((work) => work.labelWork?.labelled ?? []);
   const queued = await writeQueue(ctx, inputs, added, labelled, {
     la: new Set(labelled.map((text) => text.textSha256)),
     s: new Set<string>(),
+    t: local.tagged,
   });
+
+  // The review queues: each local body's person matches and the scope's earlier offices.
+  const priorOfficeQueue = earlierOfficeQueue(scope, earlier, former, people);
 
   // 3. Reports.
   const scopeLabels = distinctByKey(out.labels);
@@ -777,13 +826,20 @@ export async function runRecordsBuild(
       inputs,
       [...new Set(scopeLabels.map((label) => label.version_key))].sort(byteOrder),
     ),
+    queues: { personMatches: local.personMatches, priorOffice: priorOfficeQueue },
   };
 
-  // 4. Write.
+  // 4. Write, with the executive actions copied and their measures carried (DL-S17).
+  const executive = await readScopeExecutive(ctx, scope);
+  const carried = executiveMeasures(executive, (key) => {
+    const source = measuresByKey.get(key);
+    return source === undefined ? null : bundleMeasure(source);
+  });
   const rows: ScopeRows = {
     record_bodies: out.bodies,
     measures: distinctByKey([
       out.measures.filter((row): row is NonNullable<typeof row> => row !== null),
+      carried.measures,
     ]),
     measure_versions: distinctByKey(out.versions),
     measure_labels: scopeLabels,
@@ -794,15 +850,32 @@ export async function runRecordsBuild(
     position_claims: distinctByKey([out.claims]),
     recallPool: out.recallPool,
   };
-  const result = await writeScopeOutput(ctx, scope, rows, reports, checks, ingest.datasets);
+  const result = await writeScopeOutput(
+    ctx,
+    scope,
+    rows,
+    reports,
+    checks,
+    ingest.datasets,
+    executive,
+  );
   const failed = checks.filter((check) => !check.passed).map((check) => check.name);
   const done = {
     stage: 's13-records',
     state: scope,
     ingest: ingested === null ? 'missing' : 'read',
+    local_output: local.output,
     queued_label_a: queued.label_a,
     queued_issue_screen: queued.issue_screen,
+    queued_tag_only: queued.tag_only,
     findings_invalid: reads.invalidFindings,
+    executive_actions: executive?.rows.length ?? null,
+    executive_measures_missing: carried.missing.length,
+    prior_office_links_applied: linkCounts.links_applied,
+    prior_office_person_unknown: linkCounts.person_unknown,
+    prior_office_moved: linkCounts.moved,
+    prior_office_queue: priorOfficeQueue.counts,
+    person_match_names: local.personMatches.reduce((n, queue) => n + queue.proposals.length, 0),
     bodies: bodyCounts,
   };
   if (failed.length === 0) {

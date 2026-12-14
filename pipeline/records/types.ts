@@ -31,7 +31,7 @@ export type IngestRollCall = Omit<
 export type ClassifiedRollCall = IngestRollCall &
   Pick<RollCallRow, 'kind' | 'yes_relation' | 'fast_track_statute' | 'rule_id' | 'contest'>;
 
-export type BodyTier = 'congress' | 'state';
+export type BodyTier = 'congress' | 'state' | 'local';
 
 export type TextToLabelInput =
   | {
@@ -46,6 +46,15 @@ export type TextToLabelInput =
       readonly abstract: string | null;
       readonly rawText: string | null;
       readonly title: string;
+    }
+  | {
+      readonly tier: 'local';
+      readonly title: string;
+      /** The matter's text at the action; null when the source has none. */
+      readonly text: string | null;
+      // Never set: a reader of the state fields over the whole union reads undefined here.
+      readonly abstract?: never;
+      readonly rawText?: never;
     };
 
 export type TextUnit = {

@@ -1,0 +1,18 @@
+[
+  {
+    "source_key": "zx-house-district-1|openstates:ocd-person/zx-fixture-0001|",
+    "office_key": "zx-house-district-1",
+    "person_key": "openstates:ocd-person/zx-fixture-0001",
+    "seat_label": null,
+    "since": null,
+    "until": null,
+    "term_end": null,
+    "seat_up_next": null,
+    "term_limited": null,
+    "not_running": null,
+    "cash_on_hand_cents": null,
+    "cash_as_of": null,
+    "cash_source_url": null,
+    "field_meta": {}
+  }
+]

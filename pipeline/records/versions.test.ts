@@ -28,8 +28,12 @@ import {
   tieCongressVersion,
   tieStateVersion,
   tieVersions,
+  localLabelText,
+  tieLocalVersions,
 } from './versions.ts';
 import type { LabelText } from './versions.ts';
+import { LOCAL_TEXT_CAP } from './local-constants.ts';
+import { itemFixture, matterFixture, snapshotOf } from './__fixtures__/local/zz-local.ts';
 
 // Parsing the saved bill status files takes about a second here, so it runs once per file.
 let house: BodyFixtures | null = null;
@@ -855,5 +859,67 @@ describe('textToLabel (rules 5 and 6)', () => {
     expect(out.basis).toBe('whole');
     expect(out.codeHalf.mixed).toBe(true);
     expect(out.codeHalf.quote).toMatch(/rescinded|rescission|TITLE/iu);
+  });
+});
+
+describe('local text basis', () => {
+  it('whole at 20,000 code points, capped at 20,001', () => {
+    expect(LOCAL_TEXT_CAP).toBe(20_000);
+    const at = '\u{1D538}'.repeat(20_000);
+    const over = `${at}b`;
+    expect(localLabelText(at).basis).toBe('whole');
+    expect(localLabelText(at).parts[0]?.text).toBe(at);
+    const capped = localLabelText(over);
+    expect(capped.basis).toBe('capped');
+    expect(capped.parts[0]?.text).toBe(at);
+    expect(textToLabel({ tier: 'local', title: 'Fixture', text: over })).toMatchObject({
+      basis: 'capped',
+      unitsFromSummary: false,
+    });
+    expect(textToLabel({ tier: 'local', title: 'Fixture', text: at }).units[0]?.text).toBe(at);
+  });
+
+  it('no text is title with no unit', () => {
+    expect(textToLabel({ tier: 'local', title: 'Fixture', text: null })).toMatchObject({
+      basis: 'title',
+      units: [],
+    });
+    expect(localLabelText('   ').basis).toBe('title');
+  });
+
+  it('a local body is never tied by the Congress and state rule', () => {
+    expect(() => tieVersions('local', [], [], '2025-12-20')).toThrow(RangeError);
+  });
+
+  it('only a selected measure with a text is tied', () => {
+    const text = 'Fixture text.';
+    const sha = createHash('sha256').update(text, 'utf8').digest('hex');
+    const rollCall = (item: string, matter: string) =>
+      classifiedRow({
+        source_key: `legistar:fixture-city:${item}`,
+        body_key: 'legistar:fixture-city',
+        measure_key: `legistar:fixture-city:${matter}`,
+        measure_type: 'local_matter',
+      });
+    const tie = tieLocalVersions({
+      rollCalls: [rollCall('1', '500'), rollCall('2', '501')],
+      selection: [
+        { measure_key: 'legistar:fixture-city:500', selected: true },
+        { measure_key: 'legistar:fixture-city:501', selected: false },
+      ],
+      snapshot: snapshotOf(
+        [itemFixture('1'), itemFixture('2', { matter_id: '501' })],
+        [],
+        [matterFixture('500', '1', sha, text.length), matterFixture('501', '1', sha, text.length)],
+      ),
+      titles: new Map([['legistar:fixture-city:500', 'Fixture title']]),
+      texts: new Map([[sha, text]]),
+    });
+    expect(tie.versionMap.map((row) => [row.roll_call_key, row.version_key, row.reason])).toEqual([
+      ['legistar:fixture-city:1', `legistar:fixture-city:500@t${sha.slice(0, 12)}`, null],
+      ['legistar:fixture-city:2', null, 'no_version'],
+    ]);
+    expect(tie.tagDocuments.map((doc) => doc.text)).toEqual([`Fixture title\n${text}`]);
+    for (const row of tie.versionMap) expect(VersionMapRowSchema.safeParse(row).success).toBe(true);
   });
 });

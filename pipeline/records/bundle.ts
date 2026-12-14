@@ -3,18 +3,19 @@
 // complete `records` bundle. In order: the deployed loader's revision, the
 // inputs, the nothing-new rule, the merge, the dispute loop and every active correction with the
 // touched claims recomputed, the stage dates, directions only for `directed` bodies (INV-79), the
-// asymmetry numbers, the change log, the reports, the gates, the byte-stable files,
-// ATTRIBUTION.md, the manifest, the pointer and, with an artifact folder, the promotion artifact;
-// `last-bundle.json` last. The pipeline never writes a database and never places or releases a
+// asymmetry numbers, the change log, the reports and review queues, the gates, the byte-stable
+// files (a local body's measures in its `legistar:<client>` part), ATTRIBUTION.md with the local
+// bodies' datasets and credits, the manifest, the pointer and, with an artifact folder, the
+// promotion artifact; `last-bundle.json` last. The pipeline never writes a database and never places or releases a
 // hold (INV-82). Logs carry counts, scope codes and body keys only.
 import { rm } from 'node:fs/promises';
-import { BUNDLE_SCHEMA_REVISION } from '@citizenrun/shared';
+import { BExecutiveActionSchema, BUNDLE_SCHEMA_REVISION } from '@citizenrun/shared';
 import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
 import type { BIssueFamily, BMeasureLabel, KindManifest } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { AttributionSourceMissing } from '../bundle/attribution.ts';
 import type { SourcesFile } from '../bundle/attribution.ts';
-import { BundleRowInvalid } from '../bundle/files.ts';
+import { BundleRowInvalid, gzipFixed, sha256Hex } from '../bundle/files.ts';
 import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
 import { recordResolutions, runRecordsDisputeLoop } from '../disputes/records.ts';
 import type { RecordsDisputeOutcome } from '../disputes/records.ts';
@@ -22,6 +23,7 @@ import { applyRecordCorrections } from '../disputes/records-apply.ts';
 import type { RecordsCheckContext } from '../disputes/records-check.ts';
 import { hostOf } from '../disputes/records-types.ts';
 import { bucketKeys, recordsReportKey } from '../lib/bucket.ts';
+import { StageOutputMismatchError, StageOutputMissingError } from '../lib/runner.ts';
 import type { RunContext, StageResult } from '../lib/runner.ts';
 import { fairnessSigned } from './claims.ts';
 import {
@@ -80,12 +82,19 @@ import {
   readLabelsPublished,
   writeLabelsPublished,
 } from './bundle-labels.ts';
+import { copyReviewQueues, localDatasets } from './bundle-local.ts';
 import { readScopeOutput, SCOPE_REPORT_FILES } from './bundle-rows.ts';
-import type { ScopeReports } from './bundle-rows.ts';
+import type { ScopeExecutive, ScopeReportMember } from './bundle-rows.ts';
+import { EXECUTIVE_SCOPES } from './executive.ts';
+import { loadHolderIndex } from './executive-holders.ts';
+import type { HolderIndex } from './executive-holders.ts';
+import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
 import { applyVisibility } from './bundle-visibility.ts';
 import {
   encodeRecordsFiles,
   filePath,
+  localMeasureParts,
+  mergeDatasets,
   readSourcesFile,
   recordsManifest,
   renderRecordsAttribution,
@@ -158,16 +167,23 @@ function reportBytes(value: unknown): Uint8Array {
   return Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8');
 }
 
-/** Each scope output's reports, copied under the version, before the gates decide. */
+/**
+ * Each scope output's reports, copied under the version, and the review queues under `queues/`,
+ * before the gates decide.
+ */
 async function copyScopeReports(
   ctx: RunContext,
   version: string,
   outputs: readonly ScopeOutput[],
 ): Promise<number> {
-  let written = 0;
+  let written = await copyReviewQueues(
+    ctx,
+    version,
+    outputs.map((output) => output.reports),
+  );
   for (const output of outputs) {
     for (const [member, file] of Object.entries(SCOPE_REPORT_FILES) as [
-      keyof ScopeReports,
+      ScopeReportMember,
       string,
     ][]) {
       await ctx.bucket.putBytes(
@@ -179,6 +195,180 @@ async function copyScopeReports(
     }
   }
   return written;
+}
+
+/** One scope's executive actions in the bundle: its part of `executive_actions` and its queues. */
+type ExecutivePart = ScopeExecutive & { readonly scope: string };
+
+/** The bundle file of the executive actions (DL-S17), one part per scope. */
+const EXECUTIVE_FILE = 'executive_actions';
+const GATE_12 = 'records_gate_12';
+const GATE_DETAIL_MAX = 2000;
+const GATE_SHOWN_KEYS = 20;
+
+function byteOrderOf(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+/**
+ * The executive parts: each records scope's actions as `records-build` copied them, then each other
+ * executive scope's newest complete `s13-records-executive` output, read directly (a state with no
+ * records body has no `s13-records` output to carry it), in scope order. The direct reads' files
+ * join the inputs fingerprint.
+ */
+async function loadExecutiveParts(
+  ctx: RunContext,
+  outputs: readonly ScopeOutput[],
+): Promise<{ parts: ExecutivePart[]; fingerprint: Record<string, string> }> {
+  const parts: ExecutivePart[] = [];
+  const fingerprint: Record<string, string> = {};
+  const records = new Set(outputs.map((output) => output.scope));
+  for (const output of outputs) {
+    if (output.executive !== null) parts.push({ scope: output.scope, ...output.executive });
+  }
+  for (const scope of EXECUTIVE_SCOPES) {
+    if (records.has(scope)) continue;
+    let latest;
+    try {
+      latest = await latestExecutiveOutput(ctx, scope);
+    } catch (error) {
+      if (!(
+        error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError
+      )) {
+        throw error;
+      }
+      ctx.log.warn('records.executive_output_unreadable', { scope });
+      continue;
+    }
+    if (latest === null) continue;
+    parts.push({
+      scope,
+      rows: latest.rows,
+      holderConflicts: { scope, entries: [...latest.queues.holderConflicts] },
+      agenciesUnmatched: { scope, entries: [...latest.queues.agenciesUnmatched] },
+      report: latest.report,
+    });
+    for (const file of latest.meta.files) {
+      fingerprint[`${EXECUTIVE_STAGE}/${scope}/${file.name}`] = file.sha256;
+    }
+  }
+  parts.sort((a, b) => byteOrderOf(a.scope, b.scope));
+  return { parts, fingerprint };
+}
+
+/**
+ * One executive part as the bundle file: every row parsed with B-executive_actions, sorted by
+ * `key` in byte order, one row a line with the schema's field order, gzipped with a fixed header.
+ */
+function encodeExecutivePart(rows: readonly ExecutivePart['rows'][number][]): {
+  bytes: Uint8Array;
+  sha256: string;
+  rows: number;
+} {
+  const parsed = rows.map((row) => {
+    const result = BExecutiveActionSchema.safeParse(row);
+    if (!result.success) throw new BundleRowInvalid(EXECUTIVE_FILE, row.key);
+    return result.data;
+  });
+  parsed.sort((a, b) => byteOrderOf(a.key, b.key));
+  const bytes = gzipFixed(parsed.map((row) => `${JSON.stringify(row)}\n`).join(''));
+  return { bytes, sha256: sha256Hex(bytes), rows: parsed.length };
+}
+
+/** Each executive part's report and two queues, copied under `queues/` before the gates decide. */
+async function copyExecutiveQueues(
+  ctx: RunContext,
+  version: string,
+  parts: readonly ExecutivePart[],
+): Promise<number> {
+  let written = 0;
+  for (const part of parts) {
+    const files: [string, unknown][] = [
+      [`queues/executive-holder-conflicts-${part.scope}.json`, part.holderConflicts],
+      [`queues/executive-agencies-unmatched-${part.scope}.json`, part.agenciesUnmatched],
+      [`queues/executive-report-${part.scope}.json`, part.report],
+    ];
+    for (const [path, value] of files) {
+      await ctx.bucket.putBytes(
+        recordsReportKey(version, path),
+        reportBytes(value),
+        'application/json',
+      );
+      written += 1;
+    }
+  }
+  return written;
+}
+
+/**
+ * records_gate_12, its pipeline side: every executive row parses with B-executive_actions and
+ * carries its part's scope, its office key is an office of the newest full bundle, and a set
+ * person is a person of it with an officeholder row for the office whose `since` is on or before
+ * the action date and whose `until` is null or on or after it. `index` null (no readable full
+ * bundle) fails every row.
+ */
+export function executiveGate(
+  parts: readonly ExecutivePart[],
+  index: HolderIndex | null,
+): GateResult {
+  const failures: string[] = [];
+  let checked = 0;
+  for (const part of parts) {
+    for (const row of part.rows) {
+      checked += 1;
+      if (!BExecutiveActionSchema.safeParse(row).success || row.scope !== part.scope) {
+        failures.push(`${row.key}: fields`);
+        continue;
+      }
+      if (index === null) {
+        failures.push(`${row.key}: no full bundle`);
+        continue;
+      }
+      if (!index.offices.has(row.office_key)) {
+        failures.push(`${row.key}: office`);
+        continue;
+      }
+      if (row.person_key === null) continue;
+      if (!index.people.has(row.person_key)) {
+        failures.push(`${row.key}: person`);
+        continue;
+      }
+      const covered = (index.terms.get(row.office_key) ?? []).some(
+        (term) =>
+          term.personKey === row.person_key &&
+          term.since !== null &&
+          term.since <= row.action_date &&
+          (term.until === null || term.until >= row.action_date),
+      );
+      if (!covered) failures.push(`${row.key}: term`);
+    }
+  }
+  const unique = [...new Set(failures)];
+  const detail =
+    unique.length === 0
+      ? `checked ${String(checked)}; failed 0`
+      : `checked ${String(checked)}; failed ${String(unique.length)}: ${unique.slice(0, GATE_SHOWN_KEYS).join(', ')}`;
+  return {
+    name: GATE_12,
+    passed: unique.length === 0,
+    detail: detail.length <= GATE_DETAIL_MAX ? detail : `${detail.slice(0, GATE_DETAIL_MAX - 1)}…`,
+  };
+}
+
+/** The holder index for gate 12, read only when there are executive rows; null when it cannot be read. */
+async function executiveGateIndex(
+  ctx: RunContext,
+  parts: readonly ExecutivePart[],
+): Promise<HolderIndex | null> {
+  if (!parts.some((part) => part.rows.length > 0)) return null;
+  try {
+    return await loadHolderIndex(ctx);
+  } catch (error) {
+    if (error instanceof FullBundleMissingError || error instanceof FullBundleInvalidError) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 /** The dispute checks by target type and source check, with the results and override sources. */
@@ -545,6 +735,8 @@ export async function runRecordsBundle(
     exportsDir: opts.exportsDir,
     fullVersion: loaded.people.fullVersion,
   });
+  const executive = await loadExecutiveParts(ctx, loaded.outputs);
+  Object.assign(fingerprint, executive.fingerprint);
   const last = await ctx.bucket.readIndexFile(lastBundleKey(), LastRecordsBundleSchema);
   if (sameInputs(last, fingerprint)) {
     ctx.log.info('records.bundle_skipped', { reason: 'nothing_new' });
@@ -580,6 +772,7 @@ export async function runRecordsBundle(
   // 12. The reports, before the gates decide, so a refused bundle still leaves them.
   let copied = await copyScopeReports(ctx, version, loaded.outputs);
   copied += await copyDocumentQueues(ctx, version, loaded.documents);
+  copied += await copyExecutiveQueues(ctx, version, executive.parts);
   for (const [path, value] of Object.entries(assembled.reports)) {
     await ctx.bucket.putBytes(
       recordsReportKey(version, path),
@@ -591,7 +784,8 @@ export async function runRecordsBundle(
   ctx.log.info('records.reports_copied', { version, files: copied });
 
   // 11. The gates; the rows parse with their schemas first.
-  const parts = rowParts(rows, merged.measureOrigin);
+  const localParts = localMeasureParts(loaded.inputs.bodies);
+  const parts = rowParts(rows, merged.measureOrigin, new Set(localParts));
   const preliminary: GateResult[] = [schemaValidCheck(rows)];
   if (parts.unknown.length > 0) {
     preliminary.push({
@@ -617,6 +811,10 @@ export async function runRecordsBundle(
     }),
     phrases,
     personalDataCheck(rows, documentsPersonalData(documents.rows)),
+    // Gate 12 runs when the bundle carries an executive part, as the database's does.
+    ...(executive.parts.length === 0
+      ? []
+      : [executiveGate(executive.parts, await executiveGateIndex(ctx, executive.parts))]),
   ];
   if (publishers.missing.length > 0) {
     preliminary.push({
@@ -636,6 +834,7 @@ export async function runRecordsBundle(
 
   // 13 to 15: the files, ATTRIBUTION.md, the manifest, then the pointer.
   let encoded: EncodedFile[];
+  let executiveFiles: (Omit<EncodedFile, 'name'> & { name: typeof EXECUTIVE_FILE })[];
   let texts: EncodedText[];
   let manifest: KindManifest;
   let attribution: string;
@@ -644,15 +843,24 @@ export async function runRecordsBundle(
       scopes: loaded.scopes,
       bodies: loaded.bodies,
       partOf: parts.partOf,
+      localParts,
     });
+    const local = await localDatasets(ctx, loaded.inputs.bodies, rows, sources);
     encoded.push({
       name: 'person_documents',
       part: '',
       path: filePath('person_documents', ''),
       ...encodePersonDocuments(documents.rows),
     });
+    // The executive actions, one part per scope, after the files bundle-write lays out.
+    executiveFiles = executive.parts.map((part) => ({
+      name: EXECUTIVE_FILE,
+      part: part.scope,
+      path: filePath(EXECUTIVE_FILE, part.scope),
+      ...encodeExecutivePart(part.rows),
+    }));
     texts = encodeDocumentTexts(documents.rows, documents.texts);
-    manifest = recordsManifest({
+    const written = recordsManifest({
       version,
       createdAt: ctx.now.toISOString(),
       gitSha,
@@ -660,14 +868,31 @@ export async function runRecordsBundle(
       bodies: loaded.bodies,
       families: rows.issue_families,
       files: encoded,
-      datasets: unionDatasets([
-        ...loaded.outputs.map((output) => output.meta),
-        ...loaded.documents.map((output) => output.meta),
-      ]),
+      datasets: mergeDatasets(
+        unionDatasets([
+          ...loaded.outputs.map((output) => output.meta),
+          ...loaded.documents.map((output) => output.meta),
+        ]),
+        local.datasets,
+      ),
       checks,
       documents: { publishers: publishers.block, texts: texts.map((text) => text.entry) },
     });
-    attribution = renderRecordsAttribution(manifest, sources);
+    manifest = KindManifestSchema.parse({
+      ...written,
+      files: [
+        ...written.files,
+        ...executiveFiles.map((file) => ({
+          name: file.name,
+          part: file.part,
+          path: file.path,
+          sha256: file.sha256,
+          bytes: file.bytes.byteLength,
+          rows: file.rows,
+        })),
+      ],
+    });
+    attribution = renderRecordsAttribution(manifest, sources, local.credits);
   } catch (error) {
     if (
       error instanceof BundleRowInvalid ||
@@ -678,15 +903,22 @@ export async function runRecordsBundle(
     }
     throw error;
   }
+  for (const file of executiveFiles) {
+    await ctx.bucket.putBytes(
+      bucketKeys.bundleFile(version, file.path),
+      file.bytes,
+      'application/gzip',
+    );
+  }
   await publish(ctx, version, encoded, texts, manifest, attribution);
   await writeLabelsPublished(ctx, assembled.labelState);
   ctx.log.info('records.bundle_published', {
     version,
-    files: encoded.length,
-    rows: encoded.reduce((sum, file) => sum + file.rows, 0),
+    files: encoded.length + executiveFiles.length,
+    rows: [...encoded, ...executiveFiles].reduce((sum, file) => sum + file.rows, 0),
   });
   const result = {
-    files: encoded.map((file) => ({
+    files: [...encoded, ...executiveFiles].map((file) => ({
       name: file.part === '' ? file.name : `${file.name}:${file.part}`,
       rows: file.rows,
       sha256: file.sha256,

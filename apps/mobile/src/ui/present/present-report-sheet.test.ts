@@ -282,11 +282,150 @@ describe('presentRecordReportSheet', () => {
     for (const targetType of ['entity_link', 'entity_platform'] as const) {
       expect(accepted(targetType), targetType).toBe(committee);
     }
+    // The record targets: a vote, a measure's label and a family's lines are checked against the
+    // official record of the measure, and a quote against the page it was published on.
+    const vote =
+      'Accepted: the official roll-call page, journal page or bill text for this measure.';
+    const quote =
+      'Accepted: the page where the statement was published, or a newer statement on the same site.';
+    for (const targetType of ['member_vote', 'measure_label', 'claim'] as const) {
+      expect(accepted(targetType), targetType).toBe(vote);
+    }
+    expect(accepted('person_quote')).toBe(quote);
+    // A topic line is money, and a committee's topic is what is said of a committee.
+    expect(accepted('topic_line')).toBe(money);
+    expect(accepted('entity_topic_link')).toBe(committee);
+    expect(new Set([money, committee, vote, quote]).size).toBe(4);
     // What a report cannot ask for is the same for every target.
     const refused = presentRecordReportSheet(flow('money_row'), EMPTY, t, ctx, bind()).notAccepted;
     expect(refused.startsWith('Not accepted: ')).toBe(true);
     expect(presentRecordReportSheet(flow('entity_link'), EMPTY, t, ctx, bind()).notAccepted).toBe(
       refused,
     );
+  });
+
+  it('claim helper only for a claim', () => {
+    const claim = presentRecordReportSheet(flow('claim'), EMPTY, t, ctx, bind());
+    expect(claim.helper).toBe(
+      'To report one vote or one measure, use Report a problem on its row.',
+    );
+    // A family's lines have one reason, so no choice is drawn with the line.
+    expect(claim.reasons).toEqual([]);
+    expect(claim.reason).toBe('wrong_value');
+    for (const targetType of [
+      'member_vote',
+      'measure_label',
+      'person_quote',
+      'topic_line',
+      'entity_topic_link',
+      'money_row',
+      'funding_none',
+      'entity_link',
+      'entity_platform',
+      'finance_link',
+    ] as const) {
+      expect(
+        presentRecordReportSheet(flow(targetType), EMPTY, t, ctx, bind()).helper,
+        targetType,
+      ).toBeNull();
+    }
+    // A closed sheet has none.
+    expect(presentRecordReportSheet(flow(null), EMPTY, t, ctx, bind()).helper).toBeNull();
+  });
+
+  it('measure_recently_reviewed is a notice', () => {
+    const props = presentRecordReportSheet(
+      flow('measure_label', { status: 'error', errorCode: 'measure_recently_reviewed' }),
+      { ...EMPTY, reason: 'wrong_placement', sourceUrl: LINK },
+      t,
+      ctx,
+      bind(),
+    );
+    expect(props.error).toBe(
+      'This measure was reviewed in the last 30 days. A new report needs a different official page.',
+    );
+    // It is the sheet's notice, never a fault of the link field.
+    expect(props.source.error).toBeNull();
+    expect(props.sent).toBeNull();
+    expect(props.busy).toBe(false);
+  });
+
+  it("each record target's reasons are flow.reasons", () => {
+    const quote = flow('person_quote');
+    expect(quote.reasons).toEqual(['not_theirs', 'newer_statement']);
+    const props = presentRecordReportSheet(quote, EMPTY, t, ctx, bind());
+    expect(props.reasons).toEqual([
+      { value: 'not_theirs', label: "These are not this person's words" },
+      { value: 'newer_statement', label: 'There is a newer statement' },
+    ]);
+    expect(props.reason).toBeNull();
+    // Every record target lists exactly the flow's reasons, in its order, with none chosen; a
+    // target with one reason draws no choice and sends that one.
+    for (const targetType of [
+      'member_vote',
+      'measure_label',
+      'claim',
+      'person_quote',
+      'topic_line',
+      'entity_topic_link',
+    ] as const) {
+      const open = flow(targetType);
+      const made = presentRecordReportSheet(open, EMPTY, t, ctx, bind());
+      if (open.reasons.length === 1) {
+        expect(made.reasons, targetType).toEqual([]);
+        expect(made.reason, targetType).toBe(open.reasons[0]);
+      } else {
+        expect(
+          made.reasons.map((reason) => reason.value),
+          targetType,
+        ).toEqual(open.reasons);
+        expect(
+          made.reasons.map((reason) => reason.label),
+          targetType,
+        ).toEqual(open.reasons.map((reason) => t(`record:ui.reason.${reason}`)));
+        expect(made.reason, targetType).toBeNull();
+      }
+    }
+    // The order is the flow's: the sheet keeps no list of its own.
+    const turned = flow('person_quote', { reasons: ['newer_statement', 'not_theirs'] });
+    expect(
+      presentRecordReportSheet(turned, EMPTY, t, ctx, bind()).reasons.map((reason) => reason.value),
+    ).toEqual(['newer_statement', 'not_theirs']);
+  });
+
+  it('offline control', () => {
+    const target = { targetType: 'member_vote', targetKey: 'fixture-vote-key' } as const;
+    const open = flow(null);
+    // While the host's data is stale, an item with a target gets the disabled form.
+    expect(reportControl(open, target, SUBJECT, t, true)).toEqual({
+      label: 'Needs a connection',
+      disabled: true,
+    });
+    // A reader with no session gets it too: nothing is offered that cannot be done.
+    expect(reportControl(flow(null, { signedIn: false }), target, SUBJECT, t, true)).toEqual({
+      label: 'Needs a connection',
+      disabled: true,
+    });
+    // An item with no target has no control, offline or not.
+    expect(reportControl(open, null, SUBJECT, t, true)).toBeNull();
+    expect(open.onOpen).not.toHaveBeenCalled();
+    // With `offline` false, and with it left out, the control is what it was before.
+    for (const made of [
+      reportControl(open, target, SUBJECT, t, false),
+      reportControl(open, target, SUBJECT, t),
+    ]) {
+      if (made === null || !('onPress' in made)) {
+        throw new Error('a signed-in reader gets the control that opens the sheet');
+      }
+      expect(made.label).toBe('Report a problem');
+      expect(Object.keys(made).sort()).toEqual(['label', 'onPress']);
+      made.onPress();
+      expect(open.onOpen).toHaveBeenLastCalledWith({ ...target, subject: SUBJECT });
+    }
+    expect(open.onOpen).toHaveBeenCalledTimes(2);
+    expect(reportControl(flow(null, { signedIn: false }), target, SUBJECT, t, false)).toEqual({
+      label: 'Report a problem with the correction form',
+      href: SUPPORT,
+    });
   });
 });

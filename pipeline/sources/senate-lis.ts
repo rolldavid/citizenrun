@@ -300,3 +300,156 @@ export async function fetchSenateRollCall(
   }
   return { kind: 'ok', rollCall };
 }
+
+// Tie-breaking votes (PIPE-records-executive) ------------------------------------------------
+
+/**
+ * The element paths the tie-breaker read takes, beside the roll call's own, verified on the saved
+ * file of roll call 372 of the 119th Congress, first session.
+ */
+export const SENATE_TIE_BREAKER_PATHS: readonly string[] = [
+  'roll_call_vote/tie_breaker/by_whom',
+  'roll_call_vote/tie_breaker/tie_breaker_vote',
+];
+
+export type SenateTieBreaker = {
+  readonly congress: number;
+  readonly session: number;
+  readonly voteNumber: number;
+  /** `vote_date` as YYYY-MM-DD. */
+  readonly voteDate: string;
+  readonly question: string;
+  readonly questionText: string;
+  /** `tie_breaker/by_whom` as written; null when empty (no tie was broken). */
+  readonly byWhom: string | null;
+  /** `tie_breaker/tie_breaker_vote` as written; null when empty. */
+  readonly vote: string | null;
+};
+
+const tieParser = new XMLParser({
+  ignoreAttributes: true,
+  parseTagValue: false,
+  processEntities: true,
+  htmlEntities: true,
+});
+
+/**
+ * The tie-breaker of one Senate roll-call file: the roll call's number, date and question and the
+ * `tie_breaker` element's two values as written. Member votes are not read. A file without its
+ * `tie_breaker` element, or one that is not a whole roll-call file, throws SenateParseError.
+ */
+export function parseSenateTieBreaker(xml: string): SenateTieBreaker {
+  if (!/<\/roll_call_vote>\s*$/.test(xml)) {
+    throw new SenateParseError('not a whole roll-call file');
+  }
+  let doc: unknown;
+  try {
+    doc = tieParser.parse(xml) as unknown;
+  } catch {
+    throw new SenateParseError('not a well-formed roll-call file');
+  }
+  const root = isNode(doc) ? doc['roll_call_vote'] : undefined;
+  if (!isNode(root)) {
+    throw new SenateParseError('no roll_call_vote element');
+  }
+  if (!('tie_breaker' in root)) {
+    throw new SenateParseError('no tie_breaker element');
+  }
+  const tie = isNode(root['tie_breaker']) ? root['tie_breaker'] : {};
+  const byWhom = textOf(tie['by_whom']);
+  const vote = textOf(tie['tie_breaker_vote']);
+  return {
+    congress: positive(textOf(root['congress']), 'congress'),
+    session: positive(textOf(root['session']), 'session'),
+    voteNumber: positive(textOf(root['vote_number']), 'vote_number'),
+    voteDate: senateDate(textOf(root['vote_date'])),
+    question: textOf(root['question']),
+    questionText: textOf(root['vote_question_text']),
+    byWhom: byWhom === '' ? null : byWhom,
+    vote: vote === '' ? null : vote,
+  };
+}
+
+export type SenateTieBreakerFetch =
+  { kind: 'ok'; tieBreaker: SenateTieBreaker } | { kind: 'refused' } | { kind: 'unavailable' };
+
+/**
+ * One Senate roll call's tie-breaker (class `adapter`), with the answers of fetchSenateRollCall:
+ * a 403, a challenge, a blocked host or a body that is not XML is `refused`; any other failure or
+ * a file for another roll call is `unavailable`. A file that fails to parse throws SenateParseError.
+ */
+export async function fetchSenateTieBreaker(
+  ctx: RunContext,
+  key: string,
+): Promise<SenateTieBreakerFetch> {
+  const { congress, session, number } = senateKeyParts(key);
+  const result = await ctx.fetcher.fetch({
+    url: senateXmlUrl(congress, session, number),
+    class: 'adapter',
+    maxBytes: SENATE_MAX_BYTES,
+  });
+  if (result.kind === 'challenge' || (result.kind === 'error' && result.status === 403)) {
+    return { kind: 'refused' };
+  }
+  if (result.kind === 'disallowed' && result.reason === 'blocked_host') {
+    return { kind: 'refused' };
+  }
+  if (result.kind !== 'ok') {
+    return { kind: 'unavailable' };
+  }
+  const bytes = await ctx.bucket.getBytes(result.cacheKey);
+  const body = bytes === null ? '' : Buffer.from(bytes).toString('utf8');
+  if (!looksLikeXml(body)) {
+    return { kind: 'refused' };
+  }
+  const tieBreaker = parseSenateTieBreaker(body);
+  if (
+    tieBreaker.congress !== congress ||
+    tieBreaker.session !== session ||
+    tieBreaker.voteNumber !== number
+  ) {
+    return { kind: 'unavailable' };
+  }
+  return { kind: 'ok', tieBreaker };
+}
+
+/** The tie-breakers of several roll calls, or `refused` at the first refusal. */
+export type SenateTieBreakersRead =
+  | {
+      readonly status: 'ok';
+      readonly tieBreakers: readonly SenateTieBreaker[];
+      /** Roll calls whose file did not answer, or failed to parse. */
+      readonly unavailable: number;
+    }
+  | { readonly status: 'refused' };
+
+/**
+ * The tie-breakers of `keys` (Senate roll-call keys), one request each in key order. The first
+ * refusal stops the host for the run and the read is `refused` (PIPE-records-congress).
+ */
+export async function readSenateTieBreakers(
+  ctx: RunContext,
+  keys: readonly string[],
+): Promise<SenateTieBreakersRead> {
+  const tieBreakers: SenateTieBreaker[] = [];
+  let unavailable = 0;
+  for (const key of [...new Set(keys)].sort()) {
+    let got: SenateTieBreakerFetch;
+    try {
+      got = await fetchSenateTieBreaker(ctx, key);
+    } catch (error) {
+      if (!(error instanceof SenateParseError)) throw error;
+      unavailable += 1;
+      continue;
+    }
+    if (got.kind === 'refused') {
+      return { status: 'refused' };
+    }
+    if (got.kind === 'unavailable') {
+      unavailable += 1;
+      continue;
+    }
+    tieBreakers.push(got.tieBreaker);
+  }
+  return { status: 'ok', tieBreakers, unavailable };
+}

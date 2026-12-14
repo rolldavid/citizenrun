@@ -10,6 +10,8 @@ export type {
   FundingSectionData,
   FundingSectionModel,
   ShowAllEntry,
+  TopicRows,
+  TopicRowsEntry,
 } from './view-models/funding-section.types';
 export type {
   PersonFundingPerson,
@@ -22,4 +24,10 @@ export * as fundingSectionFixtures from './view-models/funding-section.fixtures'
 export * as personFundingFixtures from './view-models/person-funding.fixtures';
 export * as committeeFixtures from './view-models/committee.fixtures';
 export * as personSectionFixtures from './view-models/person-sections.fixtures';
-export { committeeFocus, cycleParam, personFundingFocus } from './view-models/route-params';
+export {
+  committeeFocus,
+  committeesParam,
+  cycleParam,
+  personFundingFocus,
+} from './view-models/route-params';
+export { parseCommitteesParam } from './view-models/funding-section.build';

@@ -20,7 +20,7 @@ export type RecordReportFlow = {
   target: ReportSheetTarget | null; // not null: the sheet is open
   reasons: readonly RecordReportReason[]; // reasonsFor(target.targetType) of L-record-hold, in its order; the client holds no copy
   status: 'idle' | 'sending' | 'sent' | 'error';
-  errorCode: ErrorCode | null; // source_not_official, link_invalid, account_too_new,
+  errorCode: ErrorCode | null; // source_not_official, link_invalid, measure_recently_reviewed, account_too_new,
   // daily_limit_reached, rate_limited, not_found, onboarding_incomplete
   result: { held: boolean; dueAt: string } | null; // RecordReportCreated, after 'sent'
   signedIn: boolean; // false: the control is a link to the correction form
@@ -35,6 +35,18 @@ export type ReceiptShare = { onShare: (itemUrl: string) => void } | null;
 
 /** Where a deep link asks the screen to land (L-record-item-url's query parameters). */
 export type ItemFocus = {
-  param: 'row' | 'link' | 'none' | 'fact' | 'platform';
+  param:
+    | 'row'
+    | 'link'
+    | 'none'
+    | 'committees'
+    | 'vote'
+    | 'family'
+    | 'quote'
+    | 'topicLine'
+    | 'label'
+    | 'topic'
+    | 'fact'
+    | 'platform';
   value: string;
 } | null;

@@ -18,6 +18,7 @@ export function usePersonFundingViewModel(input: {
   slug: string;
   focus: ItemFocus;
   cycle: number | null;
+  committees: readonly string[] | null;
 }): PersonFundingViewModel {
   const { slug } = input;
   const personQuery = usePersonBySlugQuery(slug);
@@ -29,6 +30,7 @@ export function usePersonFundingViewModel(input: {
     shown,
     focus: input.focus,
     cycle: input.cycle,
+    committees: input.committees,
   });
   // The section's own read, the same cache entry, so a refresh reads it again too.
   const moneyQuery = usePersonMoneyQuery(personId, shown);

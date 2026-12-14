@@ -1,7 +1,8 @@
 // Collect of the label call kinds (PIPE-ai-label "Collect"): grounding of every quote against the
 // exact text sent (D-286), the clean-or-mixed flag (PC12B-59), the max_tokens retry (PC12B-57),
-// pass B queued only after a pass A direction, and the two-pass agreement. A findings file holds
-// ids, enums and grounded quotes only; no sentence the model writes is kept (INV-72).
+// pass B queued only after a pass A direction, and the two-pass agreement; own words; and the
+// local tags, grounded in the matter's text part only. A findings file holds ids, enums and
+// grounded quotes only; no sentence the model writes is kept (INV-72).
 import { gunzipSync } from 'node:zlib';
 import {
   AI_MODEL,
@@ -12,9 +13,11 @@ import {
   parseLabelA,
   parseLabelB,
   parseOwnWordsResult,
+  parseTagOnlyResult,
+  splitTagDocument,
 } from '@citizenrun/ai';
 import type { AiBatchResult, AiOutcome, AiUsage } from '@citizenrun/ai';
-import { ISSUE_IDS, IsoInstantSchema, SafeUrlSchema } from '@citizenrun/shared';
+import { ISSUE_IDS, IsoInstantSchema, SafeUrlSchema, SourceKeySchema } from '@citizenrun/shared';
 import { BMeasureLabelSchema, IssueIdSchema, Sha256Schema } from '@citizenrun/shared/kinds';
 import type { BMeasureLabel } from '@citizenrun/shared/kinds';
 import { measureLabelKey } from '@citizenrun/shared/record';
@@ -169,6 +172,8 @@ type CollectedItem = {
   findings: LabelFindingsFile | null;
   /** The `W` findings of an own-words item; null for every other kind. */
   ownWords: OwnWordsFindings | null;
+  /** The `T` findings of a tag item; null for every other kind. */
+  tags: TagFindings | null;
   requeue: readonly LabelQueueEntry[];
   settle: { microUsd: number; usage: AiUsage };
 };
@@ -177,7 +182,8 @@ type CollectedItem = {
  * One label batch item, after 08's handling of each result type: errored, canceled and expired
  * settle at 0 and go back in the queue; a succeeded item settles from its usage and writes its
  * findings file to `labels/findings/<text_sha256>/<pass>.json` (a repeated collect writes the same).
- * An own-words item writes `W.json` by PIPE-own-words' strict grounding.
+ * An own-words item writes `W.json` by PIPE-own-words' strict grounding; a tag item writes
+ * `T.json`, grounded in the matter's text part, with no retry.
  */
 export async function collectLabelItem(
   ctx: RunContext,
@@ -189,6 +195,7 @@ export async function collectLabelItem(
     return {
       findings: null,
       ownWords: null,
+      tags: null,
       requeue: [item.entry],
       settle: { microUsd: 0, usage: ZERO_USAGE },
     };
@@ -200,7 +207,11 @@ export async function collectLabelItem(
   const settle = { microUsd: costMicroUsd(AI_MODEL, 'batch', outcome.usage), usage: outcome.usage };
   if (item.kind === 'own_words') {
     const ownWords = await collectOwnWords(ctx, m, item, outcome);
-    return { findings: null, ownWords, requeue: [], settle };
+    return { findings: null, ownWords, tags: null, requeue: [], settle };
+  }
+  if (item.kind === 'tag_only') {
+    const tags = await collectTagOnly(ctx, m, item, outcome);
+    return { findings: null, ownWords: null, tags, requeue: [], settle };
   }
   const pass: LabelFindingsFile['pass'] =
     item.kind === 'label_a' ? 'LA' : item.kind === 'label_b' ? 'LB' : 'S';
@@ -285,7 +296,7 @@ export async function collectLabelItem(
     );
     findings = checked;
   }
-  return { findings, ownWords: null, requeue, settle };
+  return { findings, ownWords: null, tags: null, requeue, settle };
 }
 
 type Base = Omit<
@@ -694,6 +705,180 @@ async function collectOwnWords(
     OwnWordsFindingsSchema,
   );
   return findings;
+}
+
+// --- local tags: grounding in the text part, the `T` findings and their rows (PIPE-ai-label) ----
+
+export const TagFindingsSchema = z.strictObject({
+  kind: z.literal('tag_only'),
+  version_key: SourceKeySchema,
+  text_sha256: Sha256Schema,
+  model: z.string().max(60),
+  stop: z.enum(['end_turn', 'refusal', 'truncated', 'schema_error']),
+  tags: z
+    .array(z.strictObject({ issue: IssueIdSchema, quote: z.string().min(1).max(600) }))
+    .max(19),
+  dropped: z.strictObject({
+    ungrounded: z.int().min(0),
+    title_only: z.int().min(0),
+    too_long: z.int().min(0),
+    duplicate_issue: z.int().min(0),
+  }),
+});
+export type TagFindings = z.infer<typeof TagFindingsSchema>;
+
+type TagGrounding =
+  | { readonly ok: true; readonly quote: string }
+  | { readonly ok: false; readonly reason: 'ungrounded' | 'title_only' | 'too_long' };
+
+/**
+ * A tag quote against the exact document sent: kept only when it grounds in the text part by the
+ * label rule (the tight key, or a skeleton of at least 20 characters; D-286), at most
+ * LABEL_QUOTE_MAX characters once stored (PC12B-58). One that grounds only in the title is
+ * `title_only`: the title is not evidence.
+ */
+function groundTag(doc: string, quote: string): TagGrounding {
+  const { title, text } = splitTagDocument(doc);
+  if (text !== '' && isQuoteGrounded(quote, textKeys(text))) {
+    const stored = storedQuote(quote);
+    if (stored === '') return { ok: false, reason: 'ungrounded' };
+    if (stored.length > LABEL_QUOTE_MAX) return { ok: false, reason: 'too_long' };
+    return { ok: true, quote: stored };
+  }
+  if (title !== '' && isQuoteGrounded(quote, textKeys(title))) {
+    return { ok: false, reason: 'title_only' };
+  }
+  return { ok: false, reason: 'ungrounded' };
+}
+
+/** The stored quote of a tag that grounds in the document's text part; null otherwise. */
+export function groundTagQuote(doc: string, quote: string): string | null {
+  const grounded = groundTag(doc, quote);
+  return grounded.ok ? grounded.quote : null;
+}
+
+/** The `T` findings of a tag document; null when absent; throws naming the key when invalid. */
+export async function readTagFindings(
+  ctx: RunContext,
+  textSha256: string,
+): Promise<TagFindings | null> {
+  return ctx.bucket.getJson(labelFindingsKey(textSha256, 'T'), TagFindingsSchema);
+}
+
+/**
+ * A tag result: the stop reason first (a refusal, a max_tokens stop and a schema error keep no
+ * tag, with no retry); an end_turn's tags grounded against the cached document, never re-fetched,
+ * at most one an issue.
+ */
+async function collectTagOnly(
+  ctx: RunContext,
+  m: LabelManifest,
+  item: LabelManifestItem,
+  outcome: AiOutcome,
+): Promise<TagFindings> {
+  const versionKey = item.version_key ?? item.entry.version_key;
+  if (versionKey === null) {
+    throw new Error('a tag item without its version key cannot be collected');
+  }
+  const dropped = { ungrounded: 0, title_only: 0, too_long: 0, duplicate_issue: 0 };
+  const tags: { issue: string; quote: string }[] = [];
+  const parsed = parseTagOnlyResult(outcome, ISSUE_IDS);
+  let stop: TagFindings['stop'];
+  if (parsed.kind === 'ok') {
+    stop = 'end_turn';
+    // Grounding reads only the document that was sent; without it nothing grounds.
+    const doc = (await readSentText(ctx, item.text_sha256)) ?? '';
+    const kept = new Set<string>();
+    for (const tag of parsed.tags) {
+      if (kept.has(tag.issue)) {
+        dropped.duplicate_issue += 1;
+        continue;
+      }
+      const grounded = groundTag(doc, tag.quote);
+      if (!grounded.ok) {
+        dropped[grounded.reason] += 1;
+        continue;
+      }
+      kept.add(tag.issue);
+      tags.push({ issue: tag.issue, quote: grounded.quote });
+    }
+  } else {
+    stop = parsed.kind === 'max_tokens' ? 'truncated' : parsed.kind;
+  }
+  const findings = TagFindingsSchema.parse({
+    kind: 'tag_only',
+    version_key: versionKey,
+    text_sha256: item.text_sha256,
+    model: m.model,
+    stop,
+    tags,
+    dropped,
+  });
+  await ctx.bucket.putJson(labelFindingsKey(item.text_sha256, 'T'), findings, TagFindingsSchema);
+  return findings;
+}
+
+/** T-measure_labels' measure_labels_method_shape_check for a `tag_only` row. */
+function tagRowShapeHolds(row: BMeasureLabel): boolean {
+  return (
+    row.method === 'tag_only' &&
+    row.family_id === null &&
+    row.yes_means === null &&
+    row.clean === null &&
+    row.country === null &&
+    row.model !== null &&
+    row.quote_source !== 'title'
+  );
+}
+
+/**
+ * The `measure_labels` rows of one local matter's version: one `tag_only` row per kept tag, with
+ * no family, direction, clean flag or country (L-19); none for null findings or findings with no
+ * tag. A row that fails BMeasureLabelSchema or the tag shape throws RangeError: a builder fault.
+ */
+export function assembleTags(input: {
+  readonly versionKey: string;
+  readonly measureKey: string;
+  readonly findings: TagFindings | null;
+  readonly checkedAt: string;
+}): BMeasureLabel[] {
+  if (input.findings === null) return [];
+  const rows: BMeasureLabel[] = [];
+  for (const tag of input.findings.tags) {
+    let row: BMeasureLabel;
+    try {
+      row = BMeasureLabelSchema.parse({
+        // The measure-label key `<version key>|<issue id>|`, family empty. Written here, not by
+        // measureLabelKey, whose parser takes Congress and Open States version keys only; the
+        // schema checks the key against its fields.
+        source_key: `${input.versionKey}|${tag.issue}|`,
+        version_key: input.versionKey,
+        measure_key: input.measureKey,
+        issue_id: tag.issue,
+        family_id: null,
+        country: null,
+        yes_means: null,
+        clean: null,
+        clean_quote: null,
+        binding: null,
+        quote: tag.quote,
+        quote_source: 'text',
+        method: 'tag_only',
+        status: 'tagged',
+        rubric_version: null,
+        model: input.findings.model,
+        audited_on: null,
+        checked_at: input.checkedAt,
+      });
+    } catch {
+      throw new RangeError('a tag row failed the measure label schema');
+    }
+    if (!tagRowShapeHolds(row)) {
+      throw new RangeError('a tag row failed the tag_only shape');
+    }
+    rows.push(row);
+  }
+  return rows;
 }
 
 // --- the assembled labels and re-labelling (PIPE-ai-label) --------------------------------------

@@ -1,0 +1,6 @@
+# A fixture fairness file in the shape of data/records/fairness.yaml: every family of
+# defund-israel and medicare-for-all in the fixture rubric is signed.
+- family: defund-israel.military-aid-israel
+  signed_on: '2026-12-01'
+- family: medicare-for-all.single-payer
+  signed_on: '2026-12-01'
