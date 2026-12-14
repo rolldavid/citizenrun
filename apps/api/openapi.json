@@ -2456,6 +2456,203 @@
           "error"
         ]
       },
+      "ExecutiveActionRow": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bill_signed",
+              "bill_vetoed",
+              "bill_line_item_veto",
+              "bill_pocket_veto",
+              "bill_became_law_unsigned",
+              "veto_overridden",
+              "executive_order",
+              "tie_breaking_vote",
+              "agreement_287g",
+              "matter_vetoed"
+            ]
+          },
+          "scope": {
+            "type": "string"
+          },
+          "office": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ]
+          },
+          "person": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "holderBasis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "term_dates",
+              "term_dates_and_source",
+              null
+            ]
+          },
+          "holderConflict": {
+            "type": "boolean"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "actionText": {
+            "type": "string"
+          },
+          "identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "agreementModel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "jail_enforcement",
+              "task_force",
+              "warrant_service_officer",
+              null
+            ]
+          },
+          "measure": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "slug"
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "source",
+                    "document"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                },
+                "host": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "url",
+                "host"
+              ]
+            }
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "scope",
+          "office",
+          "person",
+          "holderBasis",
+          "holderConflict",
+          "date",
+          "actionText",
+          "identifier",
+          "title",
+          "number",
+          "agreementModel",
+          "measure",
+          "links",
+          "checkedAt"
+        ]
+      },
+      "ExecutiveActionRowPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExecutiveActionRow"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "ExploreItem": {
         "oneOf": [
           {
@@ -20225,6 +20422,139 @@
         }
       }
     },
+    "/v1/offices/{id}/executive-actions": {
+      "get": {
+        "operationId": "listOfficeExecutiveActions",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bill_signed",
+                "bill_vetoed",
+                "bill_line_item_veto",
+                "bill_pocket_veto",
+                "bill_became_law_unsigned",
+                "veto_overridden",
+                "executive_order",
+                "tie_breaking_vote",
+                "agreement_287g",
+                "matter_vetoed"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the office's executive actions, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutiveActionRowPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such office, the office is retired, or its scope's record does not show.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/offices/{id}/field-reports": {
       "post": {
         "operationId": "createFieldReport",
@@ -20997,6 +21327,139 @@
           },
           "404": {
             "description": "No such person, or disclosures and ethics documents are not shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/executive-actions": {
+      "get": {
+        "operationId": "listPersonExecutiveActions",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bill_signed",
+                "bill_vetoed",
+                "bill_line_item_veto",
+                "bill_pocket_veto",
+                "bill_became_law_unsigned",
+                "veto_overridden",
+                "executive_order",
+                "tie_breaking_vote",
+                "agreement_287g",
+                "matter_vetoed"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the person's executive actions in every office they acted in, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutiveActionRowPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, or records do not show.",
             "content": {
               "application/json": {
                 "schema": {
