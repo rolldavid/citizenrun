@@ -10,6 +10,17 @@ export * from './filings.ts';
 export * from './finance-reports.ts';
 export * from './campaign-links.ts';
 export * from './committees.ts';
+export {
+  ATTENDANCE_PERIOD_KINDS,
+  BCommitteeSeatSchema,
+  BMemberAttendanceSchema,
+  COMMITTEE_CHAMBERS,
+  COMMITTEE_CLASSIFICATIONS,
+  COMMITTEE_ROLES,
+  COMMITTEE_SIDES,
+  SeatSourceIdSchema,
+} from './records-service-schemas.ts';
+export type { BCommitteeSeat, BMemberAttendance } from './records-service-schemas.ts';
 export * from './filing-key.ts';
 export * from './fits-day-job.ts';
 export * from './completeness.ts';

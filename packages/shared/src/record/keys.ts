@@ -1,5 +1,5 @@
-// L-record-keys: the body, measure, measure-version, roll-call and family keys, the keys built
-// from them and the measure slug. Keys are compared byte for byte; a parser returns null for
+// L-record-keys: the body, measure, measure-version, roll-call, family and committee keys, the
+// keys built from them and the measure slug. Keys are compared byte for byte; a parser returns null for
 // anything that is not exactly the form, and a builder throws RangeError on an invalid part or a
 // key longer than SourceKeySchema allows. A person key may hold `|`, so a key that holds one is
 // parsed from its fixed parts.
@@ -563,6 +563,142 @@ export function parseSplitClaimsTargetKey(key: string): { personKey: string } | 
   }
   const personKey = key.slice(0, -2);
   return isPersonKey(personKey) ? { personKey } : null;
+}
+
+// Committees and attendance ------------------------------------------------------------------
+
+const THOMAS_ID = /^[A-Z]{4}([0-9]{2})?$/; // legislative_committees_source_key_check
+const OCD_ORGANIZATION = new RegExp(`^ocd-organization/${UUID}$`);
+const CONGRESS_PERIOD = /^c[1-9][0-9]{0,2}$/; // member_attendance_key_check
+const SESSION_PERIOD = /^s[A-Za-z0-9._-]{1,60}$/; // member_attendance_key_check
+const SESSION_PERIOD_MAX = 60; // member_attendance_key_check
+
+export type ParsedCommitteeKey =
+  | { source: 'congress'; thomasId: string; parentThomasId: string | null }
+  | { source: 'openstates'; organizationId: string };
+
+/**
+ * `congress-committee:<thomas id>` (a subcommittee's id is its parent's four letters and two
+ * digits) or `openstates:<organization id>` with the Open States id as given
+ * (`ocd-organization/<uuid>`).
+ */
+export function committeeKey(
+  input: { congressThomasId: string } | { openstatesOrgId: string },
+): string {
+  if ('congressThomasId' in input) {
+    if (!THOMAS_ID.test(input.congressThomasId)) {
+      fail('not a thomas id');
+    }
+    return `congress-committee:${input.congressThomasId}`;
+  }
+  if (!OCD_ORGANIZATION.test(input.openstatesOrgId)) {
+    fail('not an Open States organization id');
+  }
+  return `openstates:${input.openstatesOrgId}`;
+}
+
+export function parseCommitteeKey(key: string): ParsedCommitteeKey | null {
+  if (key.startsWith('congress-committee:')) {
+    const thomasId = key.slice('congress-committee:'.length);
+    return THOMAS_ID.test(thomasId)
+      ? {
+          source: 'congress',
+          thomasId,
+          parentThomasId: thomasId.length === 6 ? thomasId.slice(0, 4) : null,
+        }
+      : null;
+  }
+  if (key.startsWith('openstates:')) {
+    const organizationId = key.slice('openstates:'.length);
+    return OCD_ORGANIZATION.test(organizationId) ? { source: 'openstates', organizationId } : null;
+  }
+  return null;
+}
+
+/** `<committee key>|<person key>`, the key of a committee seat. */
+export function committeeSeatKey(committee: string, personKey: string): string {
+  if (parseCommitteeKey(committee) === null) {
+    fail('not a committee key');
+  }
+  if (!isPersonKey(personKey)) {
+    fail('not a person key');
+  }
+  return done(`${committee}|${personKey}`);
+}
+
+export function parseCommitteeSeatKey(
+  key: string,
+): { committeeKey: string; personKey: string } | null {
+  const split = key.length <= KEY_MAX ? splitFirst(key) : null;
+  if (split === null) {
+    return null;
+  }
+  const [committee, personKey] = split;
+  return parseCommitteeKey(committee) !== null && isPersonKey(personKey)
+    ? { committeeKey: committee, personKey }
+    : null;
+}
+
+/**
+ * `s` and the Open States session identifier with every run of characters outside
+ * `A-Za-z0-9._-` replaced by `-`, cut to 60 characters after the `s`.
+ */
+export function sessionPeriodKey(identifier: string): string {
+  const body = identifier.replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, SESSION_PERIOD_MAX);
+  if (body === '') {
+    fail('a session identifier is not empty');
+  }
+  return `s${body}`;
+}
+
+export type AttendancePeriodKind = 'congress' | 'session' | 'term';
+
+/** The kind of a period key (`c<congress>`, `s<session>` or `term`), or null for anything else. */
+function periodKindOf(periodKey: string): AttendancePeriodKind | null {
+  if (periodKey === 'term') {
+    return 'term';
+  }
+  if (CONGRESS_PERIOD.test(periodKey)) {
+    return 'congress';
+  }
+  return SESSION_PERIOD.test(periodKey) ? 'session' : null;
+}
+
+/** `<body key>|<person key>|<period key>`, the key of a member's attendance in one period. */
+export function attendanceKey(body: string, personKey: string, periodKey: string): string {
+  if (parseBodyKey(body) === null) {
+    fail('not a body key');
+  }
+  if (!isPersonKey(personKey)) {
+    fail('not a person key');
+  }
+  if (periodKindOf(periodKey) === null) {
+    fail('not a period key');
+  }
+  return done(`${body}|${personKey}|${periodKey}`);
+}
+
+export function parseAttendanceKey(key: string): {
+  bodyKey: string;
+  personKey: string;
+  periodKey: string;
+  periodKind: AttendancePeriodKind;
+} | null {
+  const head = key.length <= KEY_MAX ? splitFirst(key) : null;
+  if (head === null) {
+    return null;
+  }
+  const [body, rest] = head;
+  const bar = rest.lastIndexOf('|');
+  if (bar < 0) {
+    return null;
+  }
+  const personKey = rest.slice(0, bar);
+  const periodKey = rest.slice(bar + 1);
+  const periodKind = periodKindOf(periodKey);
+  return parseBodyKey(body) !== null && isPersonKey(personKey) && periodKind !== null
+    ? { bodyKey: body, personKey, periodKey, periodKind }
+    : null;
 }
 
 // Measure slug -------------------------------------------------------------------------------
