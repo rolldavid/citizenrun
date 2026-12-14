@@ -291,6 +291,7 @@ export function buildElections(input: {
         party: contest.party,
         turnout_class: classes.get(turnoutKey(contest)),
         deadline_conflict: null,
+        elects_outright: contest.electsOutright, // D-1016 A3
         field_meta: meta === null ? {} : { election_date: meta },
       }),
     );

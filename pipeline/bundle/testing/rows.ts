@@ -152,6 +152,7 @@ export function election(
     party: null,
     turnout_class: 'midterm_general',
     deadline_conflict: null,
+    elects_outright: null,
     field_meta: {},
     ...extra,
   };

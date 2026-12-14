@@ -281,6 +281,7 @@ export const elections = pgTable(
     deadlineBasis: text('deadline_basis'),
     deadlineConflict: jsonb('deadline_conflict').$type<unknown[]>(),
     turnoutClass: text('turnout_class').notNull(),
+    electsOutright: boolean('elects_outright'), // the rules' ContestOut.electsOutright; null when they give none (D-1016 A3)
     fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
     retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
     createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),

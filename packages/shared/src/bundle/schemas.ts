@@ -257,6 +257,8 @@ export const BElectionSchema = z.strictObject({
   party: PartySchema.nullable(),
   turnout_class: TurnoutClassSchema,
   deadline_conflict: z.array(DeadlineConflictSchema).min(1).max(20).nullable(),
+  // D-1016 A3: the rules' electsOutright for the contest. Defaulted so a row of an earlier revision still parses.
+  elects_outright: z.boolean().nullable().default(null),
   field_meta: FieldMetaMapSchema, // proof for election_date only
 });
 export type BElection = z.infer<typeof BElectionSchema>;

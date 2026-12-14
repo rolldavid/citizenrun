@@ -515,6 +515,15 @@ describe('bundle row schemas', () => {
     expect(holder.field_meta).toEqual({});
   });
 
+  it('an election carries whether it elects outright, and a row of an earlier revision parses with null', () => {
+    expect(passes('elections', rowWith('elections', ['elects_outright'], true))).toBe(true);
+    expect(passes('elections', rowWith('elections', ['elects_outright'], null))).toBe(true);
+    expect(passes('elections', rowWith('elections', ['elects_outright'], 'yes'))).toBe(false);
+    const earlier: Record<string, unknown> = { ...ROW_FIXTURES.elections };
+    delete earlier.elects_outright;
+    expect(BElectionSchema.parse(earlier).elects_outright).toBeNull();
+  });
+
   it('a retention result with yes, no and retained parses', () => {
     const row = BResultSchema.parse(RETENTION_RESULT_FIXTURE);
     expect(row).toMatchObject({ kind: 'retention', yes_votes: 640, no_votes: 360, retained: true });
@@ -573,9 +582,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 18 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(18);
-    expect(LOADER_SCHEMA_REVISION).toBe(18);
+  it('the schema revision is 19 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(19);
+    expect(LOADER_SCHEMA_REVISION).toBe(19);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {
