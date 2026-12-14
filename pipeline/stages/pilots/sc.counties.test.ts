@@ -689,14 +689,23 @@ describe('South Carolina statute pass, county', () => {
     const treasurer = mergedEntry('treasurer').term_start;
     expect(treasurer?.value).toEqual({ month: 7, day: 1, nth_weekday: null, year_offset: 1 });
     expect(treasurer?.citation).toBe('S.C. Code § 12-45-20');
-    // No section read fixes the start of the other county offices' terms, and the solicitor's
-    // (1-7-310: the first Wednesday after the second Tuesday in January) is neither a fixed day
-    // nor an nth weekday, so none is written.
+    // 4-9-90: a council whose form's article fixes no start (Berkeley's council-supervisor form,
+    // 4-9-410) begins its terms on the second of January after the election.
+    const berkeley = mergedEntry('berkeley-county-council').term_start;
+    expect(berkeley?.value).toEqual({ month: 1, day: 2, nth_weekday: null, year_offset: 1 });
+    expect(berkeley?.citation).toBe('S.C. Code § 4-9-90');
+    expect(berkeley?.source_url).toBe(`${CODE}t04c009.php`);
+    // The supervisor's own section (4-9-410) fixes no start, and the councils whose form was not
+    // read take none (4-9-610 and 4-9-810 give the first of January, 4-9-90 the second). No
+    // section read fixes the start of the row offices' terms, and the solicitor's (1-7-310: the
+    // first Wednesday after the second Tuesday in January) is neither a fixed day nor an nth
+    // weekday, so none is written.
     for (const key of [
       'greenville-county-council',
       'horry-county-council',
       'lexington-county-council',
-      'berkeley-county-council',
+      'berkeley-county-supervisor',
+      'horry-county-council-chairman',
       'county-commission-placeholder',
       'sheriff',
       'clerk-of-court',
