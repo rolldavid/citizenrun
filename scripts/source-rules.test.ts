@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { issue, ISSUE_IDS } from '@citizenrun/shared';
@@ -682,5 +682,66 @@ describe('held objects are never read', () => {
     expect(functionBody(steps, 'copyAndVerify')).toMatch(
       /new GetObjectCommand\(\{ Bucket: legal\.bucket/,
     );
+  });
+});
+
+/** The tree-model packages no manifest may name: the evaluator is our own (D-289). */
+const TREE_PACKAGE_NAMES: ReadonlySet<string> = new Set(['ml-cart', 'ml-random-forest']);
+const TREE_PACKAGE_PATTERN = /(^|[@/_-])(lightgbm|xgboost|catboost|treelite|m2cgen)([/_-]|$)/i;
+const DEPENDENCY_FIELDS = [
+  'dependencies',
+  'devDependencies',
+  'optionalDependencies',
+  'peerDependencies',
+] as const;
+
+/** Whether `name` is a tree-model package. */
+function isTreePackage(name: string): boolean {
+  return TREE_PACKAGE_NAMES.has(name) || TREE_PACKAGE_PATTERN.test(name);
+}
+
+/** The root manifest and every workspace package's manifest (`apps/*`, `packages/*`, `pipeline`). */
+function workspaceManifests(): string[] {
+  const found = ['package.json'];
+  for (const folder of ['apps', 'packages']) {
+    for (const entry of readdirSync(join(ROOT, folder), { withFileTypes: true })) {
+      const manifest = join(folder, entry.name, 'package.json');
+      if (entry.isDirectory() && existsSync(join(ROOT, manifest))) {
+        found.push(manifest);
+      }
+    }
+  }
+  found.push('pipeline/package.json');
+  return found;
+}
+
+describe('no tree package', () => {
+  it('flags the tree-model packages by name', () => {
+    for (const name of ['lightgbm', '@wlearn/lightgbm', 'xgboost-node', 'ml-random-forest']) {
+      expect(isTreePackage(name), name).toBe(true);
+    }
+    for (const name of ['onnxruntime-node', 'lodash', 'light-my-request']) {
+      expect(isTreePackage(name), name).toBe(false);
+    }
+  });
+
+  it('no tree package', () => {
+    const manifests = workspaceManifests();
+    expect(manifests).toContain('packages/shared/package.json');
+    const offenders = manifests.flatMap((manifest) => {
+      const json = JSON.parse(readFileSync(join(ROOT, manifest), 'utf8')) as Record<
+        string,
+        unknown
+      >;
+      return DEPENDENCY_FIELDS.flatMap((field) => {
+        const deps = json[field];
+        return typeof deps === 'object' && deps !== null
+          ? Object.keys(deps)
+              .filter(isTreePackage)
+              .map((name) => `${manifest}: ${name}`)
+          : [];
+      });
+    });
+    expect(offenders).toEqual([]);
   });
 });
