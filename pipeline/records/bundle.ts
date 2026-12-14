@@ -3,9 +3,10 @@
 // complete `records` bundle. In order: the deployed loader's revision, the
 // inputs, the nothing-new rule, the merge, the dispute loop and every active correction with the
 // touched claims recomputed, the stage dates, directions only for `directed` bodies (INV-79), the
-// asymmetry numbers, the change log, the reports, the gates, the byte-stable files,
-// ATTRIBUTION.md, the manifest, the pointer and, with an artifact folder, the promotion artifact;
-// `last-bundle.json` last. The pipeline never writes a database and never places or releases a
+// asymmetry numbers, the change log, the reports and review queues, the gates, the byte-stable
+// files (a local body's measures in its `legistar:<client>` part), ATTRIBUTION.md with the local
+// bodies' datasets and credits, the manifest, the pointer and, with an artifact folder, the
+// promotion artifact; `last-bundle.json` last. The pipeline never writes a database and never places or releases a
 // hold (INV-82). Logs carry counts, scope codes and body keys only.
 import { rm } from 'node:fs/promises';
 import { BExecutiveActionSchema, BUNDLE_SCHEMA_REVISION } from '@citizenrun/shared';
@@ -81,8 +82,9 @@ import {
   readLabelsPublished,
   writeLabelsPublished,
 } from './bundle-labels.ts';
+import { copyReviewQueues, localDatasets } from './bundle-local.ts';
 import { readScopeOutput, SCOPE_REPORT_FILES } from './bundle-rows.ts';
-import type { ScopeExecutive, ScopeReports } from './bundle-rows.ts';
+import type { ScopeExecutive, ScopeReportMember } from './bundle-rows.ts';
 import { EXECUTIVE_SCOPES } from './executive.ts';
 import { loadHolderIndex } from './executive-holders.ts';
 import type { HolderIndex } from './executive-holders.ts';
@@ -91,6 +93,8 @@ import { applyVisibility } from './bundle-visibility.ts';
 import {
   encodeRecordsFiles,
   filePath,
+  localMeasureParts,
+  mergeDatasets,
   readSourcesFile,
   recordsManifest,
   renderRecordsAttribution,
@@ -163,16 +167,23 @@ function reportBytes(value: unknown): Uint8Array {
   return Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8');
 }
 
-/** Each scope output's reports, copied under the version, before the gates decide. */
+/**
+ * Each scope output's reports, copied under the version, and the review queues under `queues/`,
+ * before the gates decide.
+ */
 async function copyScopeReports(
   ctx: RunContext,
   version: string,
   outputs: readonly ScopeOutput[],
 ): Promise<number> {
-  let written = 0;
+  let written = await copyReviewQueues(
+    ctx,
+    version,
+    outputs.map((output) => output.reports),
+  );
   for (const output of outputs) {
     for (const [member, file] of Object.entries(SCOPE_REPORT_FILES) as [
-      keyof ScopeReports,
+      ScopeReportMember,
       string,
     ][]) {
       await ctx.bucket.putBytes(
@@ -773,7 +784,8 @@ export async function runRecordsBundle(
   ctx.log.info('records.reports_copied', { version, files: copied });
 
   // 11. The gates; the rows parse with their schemas first.
-  const parts = rowParts(rows, merged.measureOrigin);
+  const localParts = localMeasureParts(loaded.inputs.bodies);
+  const parts = rowParts(rows, merged.measureOrigin, new Set(localParts));
   const preliminary: GateResult[] = [schemaValidCheck(rows)];
   if (parts.unknown.length > 0) {
     preliminary.push({
@@ -831,7 +843,9 @@ export async function runRecordsBundle(
       scopes: loaded.scopes,
       bodies: loaded.bodies,
       partOf: parts.partOf,
+      localParts,
     });
+    const local = await localDatasets(ctx, loaded.inputs.bodies, rows, sources);
     encoded.push({
       name: 'person_documents',
       part: '',
@@ -854,10 +868,13 @@ export async function runRecordsBundle(
       bodies: loaded.bodies,
       families: rows.issue_families,
       files: encoded,
-      datasets: unionDatasets([
-        ...loaded.outputs.map((output) => output.meta),
-        ...loaded.documents.map((output) => output.meta),
-      ]),
+      datasets: mergeDatasets(
+        unionDatasets([
+          ...loaded.outputs.map((output) => output.meta),
+          ...loaded.documents.map((output) => output.meta),
+        ]),
+        local.datasets,
+      ),
       checks,
       documents: { publishers: publishers.block, texts: texts.map((text) => text.entry) },
     });
@@ -875,7 +892,7 @@ export async function runRecordsBundle(
         })),
       ],
     });
-    attribution = renderRecordsAttribution(manifest, sources);
+    attribution = renderRecordsAttribution(manifest, sources, local.credits);
   } catch (error) {
     if (
       error instanceof BundleRowInvalid ||

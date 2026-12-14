@@ -1,11 +1,69 @@
-import { describe, expectTypeOf, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { LOCAL_VOTE_VALUES, digitsId, isAttendanceOnly, localOption } from './legistar-model.ts';
 import type {
   LegistarBody,
   LegistarEvent,
   LegistarOfficeRecord,
   LegistarPerson,
+  LocalItem,
+  LocalVoteRow,
 } from './legistar-model.ts';
 import type * as reader from './legistar.ts';
+
+describe('the local vote values', () => {
+  it('every listed value maps', () => {
+    const keys = Object.keys(LOCAL_VOTE_VALUES);
+    expect(keys).toHaveLength(29);
+    for (const key of keys) {
+      const option = LOCAL_VOTE_VALUES[key];
+      expect(localOption(key)).toBe(option);
+      expect(localOption(key.toUpperCase())).toBe(option);
+      expect(localOption(`  ${key.replaceAll(' ', '   ')}\t`)).toBe(option);
+    }
+    expect(localOption('In Favor')).toBe('yes');
+    expect(localOption('Opposed')).toBe('no');
+    expect(localOption('Absent(NV)')).toBe('absent');
+    expect(localOption('Late Arv(NV)')).toBe('absent');
+    expect(localOption('Disqualified')).toBe('not_voting');
+    expect(localOption('Recused')).toBe('not_voting');
+    expect(localOption('Excused Absence')).toBe('excused');
+  });
+
+  it('blank and unknown values give null', () => {
+    for (const value of ['', '   ', 'Yea?', 'Excused (NV) Late', 'toString', 'constructor']) {
+      expect(localOption(value)).toBeNull();
+    }
+  });
+
+  it('attendance only', () => {
+    expect(isAttendanceOnly(['present', 'absent'])).toBe(true);
+    expect(isAttendanceOnly(['present', 'no'])).toBe(false);
+    expect(isAttendanceOnly(['yes', 'absent'])).toBe(false);
+    expect(isAttendanceOnly([])).toBe(false);
+  });
+
+  it('digitsId keeps digits and derives the rest', () => {
+    expect(digitsId('legistar', '12345')).toBe('12345');
+    expect(digitsId('civicclerk', '000123')).toBe('000123');
+    const once = digitsId('civicclerk', 'A-17');
+    expect(once).toMatch(/^[0-9]{1,15}$/);
+    expect(digitsId('civicclerk', 'A-17')).toBe(once);
+    expect(digitsId('socrata', 'A-17')).toMatch(/^[0-9]{1,15}$/);
+    expect(digitsId('socrata', 'A-17')).not.toBe(once);
+    // Sixteen digits are not an id of digits: they are derived like any other text.
+    expect(digitsId('socrata', '1234567890123456')).not.toBe('1234567890123456');
+    expect(digitsId('socrata', '251120_RG_044')).toBe(digitsId('socrata', '251120_RG_044'));
+  });
+
+  it('local items and vote rows carry no contact field', () => {
+    type Keys = keyof LocalItem | keyof LocalVoteRow;
+    expectTypeOf<Extract<Keys, `${string}${'mail' | 'hone' | 'ddress'}${string}`>>().toBeNever();
+    expectTypeOf<ReturnType<typeof reader.parseLegistarVotes>>().toEqualTypeOf<LocalVoteRow[]>();
+    expectTypeOf<Awaited<ReturnType<typeof reader.legistarEventItems>>>().toEqualTypeOf<
+      LocalItem[]
+    >();
+  });
+});
 
 describe('the Legistar model', () => {
   it('the model types compile with the parsers output', () => {

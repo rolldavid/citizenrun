@@ -2488,3 +2488,32 @@ describe('the state, local and lobbying reference files', () => {
     });
   });
 });
+
+describe('the audits file name of a local body', () => {
+  it('a local audits file is named with _ for :', async () => {
+    const audits = (body: string) => `body: ${body}\nruns: []\n`;
+    await withTree(
+      { 'data/records/audits/legistar_fixture-city.yaml': audits('legistar:fixture-city') },
+      (root) => {
+        const files = loadRecordsFiles(root);
+        expect([...files.audits.keys()]).toEqual(['legistar:fixture-city']);
+        expect(files.audits.get('legistar:fixture-city')?.body).toBe('legistar:fixture-city');
+      },
+    );
+    await withTree(
+      { 'data/records/audits/legistar_fixture-city.yaml': audits('legistar:other') },
+      (root) => {
+        let failure: unknown = null;
+        try {
+          loadRecordsFiles(root);
+        } catch (error) {
+          failure = error;
+        }
+        expect(failure).toBeInstanceOf(DataFileError);
+        expect((failure as DataFileError).problems.join('\n')).toContain(
+          'the file is not named after its body',
+        );
+      },
+    );
+  });
+});

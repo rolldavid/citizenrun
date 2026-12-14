@@ -1,11 +1,16 @@
 // Which text a roll call was on, and which text is labelled (PIPE-version-match rules 1 to 7).
 // Pure: no clock, network or bucket; `today` is an input.
 import { createHash } from 'node:crypto';
+import { tagDocument } from '@citizenrun/ai';
 import { parseMeasureKey, textVersionCode } from '@citizenrun/shared/record';
 import type { CongressMeasureType, RollCallKind, TextBasis } from '@citizenrun/shared/record';
 import type { BillTextVersion } from '../sources/govinfo.ts';
 import type { DumpRow } from '../sources/openstates-dump/tables.ts';
+import type { ClientSnapshot } from './local-client.ts';
+import { LOCAL_TEXT_CAP } from './local-constants.ts';
+import { localItemIdOf, localMatterIdOf, localVersionKey } from './rows.ts';
 import type {
+  BodyTier,
   ClassifiedRollCall,
   DatedVersion,
   TextToLabel,
@@ -418,11 +423,14 @@ const TIED_KINDS: ReadonlySet<RollCallKind> = new Set(['passage', 'fast_track', 
  * read.
  */
 export function tieVersions(
-  tier: 'congress' | 'state',
+  tier: BodyTier,
   rollCalls: readonly ClassifiedRollCall[],
   versions: readonly VersionRow[],
   today: string,
 ): VersionMapRow[] {
+  if (tier === 'local') {
+    throw new RangeError('a local body is tied by tieLocalVersions');
+  }
   const byMeasure = new Map<string, VersionRow[]>();
   for (const version of versions) {
     const list = byMeasure.get(version.measure_key) ?? [];
@@ -544,6 +552,19 @@ export function textToLabel(input: TextToLabelInput): TextToLabel {
       unitsFromSummary: label.parts.some((part) => part.quoteSource === 'summary'),
     };
   }
+  if (input.tier === 'local') {
+    const label = localLabelText(input.text === null ? null : input.text.normalize('NFC'));
+    const kept = label.parts[0]?.text ?? null;
+    return {
+      basis: label.basis,
+      units: label.basis === 'title' ? [] : units(label.parts),
+      codeHalf: {
+        mixed: label.codeMixed,
+        quote: label.codeMixed ? codeHalfQuote(null, kept) : null,
+      },
+      unitsFromSummary: false,
+    };
+  }
   const abstract = input.abstract === null ? null : input.abstract.normalize('NFC');
   const rawText = input.rawText === null ? null : input.rawText.normalize('NFC');
   const label = stateLabelText({ abstract, rawText, title: input.title.normalize('NFC') });
@@ -557,3 +578,128 @@ export function textToLabel(input: TextToLabelInput): TextToLabel {
     unitsFromSummary: false,
   };
 }
+
+// --- Local bodies (PIPE-version-match rule 5, "Local (16)") ---
+
+/**
+ * Rule 5 for a local matter: its text at the action, cut to its first 20,000 code points
+ * (`whole`, or `capped` when cut); with no text, `title` and no part (no version is tied).
+ */
+export function localLabelText(text: string | null): LabelText {
+  if (!nonEmpty(text)) {
+    return { basis: 'title', parts: [], codeMixed: false };
+  }
+  const points = Array.from(text);
+  const capped = points.length > LOCAL_TEXT_CAP;
+  const kept = capped ? points.slice(0, LOCAL_TEXT_CAP).join('') : text;
+  return {
+    basis: capped ? 'capped' : 'whole',
+    parts: [{ text: kept, heading: null, quoteSource: 'text' }],
+    codeMixed: codeHalfMixed(null, kept),
+  };
+}
+
+function codePointCount(text: string): number {
+  return Array.from(text).length;
+}
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
+ * The version tie of a local body's roll calls (PIPE-version-match rule 5, "Local (16)"): a roll
+ * call on a selected measure is tied to its matter's text at the item's version (the snapshot's
+ * `source_matters` row of the matter and that version, its text in `texts` by its SHA-256). The
+ * version code is `t` and 12 hex characters of the full text's hash; the tag document is the
+ * whole title and the kept text (`tagDocument`), whose hash and length are the version row's
+ * `text_sha256` and `text_chars`. With no text, or on a measure that is not selected, the roll call
+ * is `no_version`. Pure: the stage loads `texts` from the text cache and writes the documents.
+ */
+export function tieLocalVersions(input: {
+  rollCalls: readonly ClassifiedRollCall[];
+  selection: readonly SelectionRowLike[];
+  snapshot: ClientSnapshot;
+  titles: ReadonlyMap<string, string>;
+  texts: ReadonlyMap<string, string>;
+}): {
+  versions: VersionRow[];
+  versionMap: VersionMapRow[];
+  tagDocuments: { sha256: string; text: string }[];
+} {
+  const selected = new Set(
+    input.selection.filter((row) => row.selected).map((row) => row.measure_key),
+  );
+  const items = new Map(input.snapshot.items.map((item) => [item.item_id, item]));
+  const matters = new Map<string, ClientSnapshot['matters'][number]>();
+  for (const row of input.snapshot.matters) {
+    matters.set(`${row.matter_id}\u0000${row.version ?? ''}`, row);
+  }
+  const versions = new Map<string, VersionRow>();
+  const documents = new Map<string, string>();
+  const versionMap = input.rollCalls.map((rollCall): VersionMapRow => {
+    const measureKey = rollCall.measure_key;
+    const itemId = localItemIdOf(rollCall.source_key);
+    const matterId = measureKey === null ? null : localMatterIdOf(measureKey);
+    const item = itemId === null ? undefined : items.get(itemId);
+    if (
+      measureKey === null ||
+      matterId === null ||
+      item === undefined ||
+      !selected.has(measureKey)
+    ) {
+      return mapRow(rollCall, null, 'no_version');
+    }
+    const matter = matters.get(`${matterId}\u0000${item.matter_version ?? ''}`);
+    const fullSha = matter?.full_text_sha256 ?? null;
+    const fullText = fullSha === null ? undefined : input.texts.get(fullSha);
+    if (matter === undefined || fullSha === null || fullText === undefined) {
+      return mapRow(rollCall, null, 'no_version');
+    }
+    const label = textToLabel({
+      tier: 'local',
+      title: input.titles.get(measureKey) ?? '',
+      text: fullText,
+    });
+    const kept = label.units[0]?.text;
+    if (kept === undefined || label.basis === 'title') {
+      return mapRow(rollCall, null, 'no_version');
+    }
+    const code = textVersionCode(fullSha);
+    const versionKey = localVersionKey(measureKey, code);
+    let version = versions.get(versionKey);
+    if (version === undefined) {
+      const document = tagDocument({ title: input.titles.get(measureKey) ?? '', text: kept });
+      const documentSha = sha256Text(document);
+      documents.set(documentSha, document);
+      version = {
+        source_key: versionKey,
+        measure_key: measureKey,
+        version_code: code,
+        version_date: null,
+        dated_versions: [],
+        source_url: matter.source_url,
+        raw_sha256: null,
+        full_text_sha256: fullSha,
+        full_text_chars: matter.full_text_chars ?? codePointCount(fullText),
+        text_basis: label.basis,
+        text_sha256: documentSha,
+        text_chars: codePointCount(document),
+        division_text_sha256: [],
+        units_from_summary: false,
+        code_half: null,
+      };
+      versions.set(versionKey, version);
+    }
+    return mapRow(rollCall, version, null);
+  });
+  return {
+    versions: [...versions.values()].sort((a, b) => byteOrder(a.source_key, b.source_key)),
+    versionMap: versionMap.sort((a, b) => byteOrder(a.roll_call_key, b.roll_call_key)),
+    tagDocuments: [...documents.entries()]
+      .map(([sha256, text]) => ({ sha256, text }))
+      .sort((a, b) => byteOrder(a.sha256, b.sha256)),
+  };
+}
+
+type SelectionRowLike = { readonly measure_key: string; readonly selected: boolean };

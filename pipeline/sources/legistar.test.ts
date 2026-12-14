@@ -6,6 +6,8 @@ import type { Answer } from '../__fixtures__/s09/zz-s09.ts';
 import type { FetchRequest } from '../lib/fetch/types.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
+import { isAttendanceOnly, localOption } from './legistar-model.ts';
+import type { LegistarEvent, LocalVoteRow } from './legistar-model.ts';
 import {
   LEGISTAR_HOST,
   LEGISTAR_PAGE,
@@ -13,7 +15,10 @@ import {
   LegistarRequestError,
   classifyLegistarAnswer,
   legistarBodies,
+  legistarEventItems,
   legistarEvents,
+  legistarItemVotes,
+  legistarMatterText,
   legistarMatterUrl,
   legistarOfficeRecords,
   legistarPaged,
@@ -24,12 +29,16 @@ import {
   listMatterStatuses,
   listMattersByStatus,
   matterStatusFilter,
+  parseLegistarEventItems,
   parseLegistarEvents,
   parseLegistarMatterHistories,
   parseLegistarMatterStatuses,
+  parseLegistarMatterText,
+  parseLegistarMatterVersions,
   parseLegistarMatters,
   parseLegistarOfficeRecords,
   parseLegistarPersons,
+  parseLegistarVotes,
 } from './legistar.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__', 'legistar');
@@ -691,5 +700,430 @@ describe('the matter readers', () => {
     expect(parseLegistarMatterStatuses([{ MatterStatusId: 'a', MatterStatusName: 'X' }])).toEqual(
       [],
     );
+  });
+});
+
+/** A made-up event of the fixture client. */
+function eventStub(id: string): LegistarEvent {
+  return {
+    id,
+    bodyId: '1',
+    bodyName: 'Fixture Council',
+    date: '2025-01-06',
+    time: null,
+    comment: null,
+    lastModified: null,
+    url: null,
+  };
+}
+
+async function zzJson<T>(name: string): Promise<T> {
+  return JSON.parse(await zz(name)) as T; // a made-up reply written in the API's shape
+}
+
+function optionCounts(rows: readonly LocalVoteRow[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const row of rows) {
+    const option = localOption(row.value) ?? 'unknown';
+    out[option] = (out[option] ?? 0) + 1;
+  }
+  return out;
+}
+
+describe('the local vote readers (TEST-records-local)', () => {
+  // webapi.legistar.com refused the capture (a 403 on the first request), so these cases run on
+  // made-up replies in the API's shape (`zz-*`, no sidecar).
+  async function seattleEvent(): Promise<LegistarEvent> {
+    const body = await zz('zz-seattle-events.json');
+    const { ctx } = harness(() => ({ body, contentType: JSON_TYPE }));
+    const [event] = await legistarEvents(ctx, 'seattle', {
+      bodyId: '138',
+      from: '2025-12-02',
+      before: '2025-12-03',
+    });
+    if (event === undefined) {
+      throw new Error('the made-up Seattle event did not parse');
+    }
+    return event;
+  }
+
+  it('a saved Seattle event item with votes In Favor and Opposed', async () => {
+    const event = await seattleEvent();
+    expect(event).toMatchObject({ id: '6501', bodyId: '138', date: '2025-12-02' });
+    const items = await zz('zz-seattle-eventitems.json');
+    const split = await zz('zz-seattle-votes-split.json');
+    const unanimous = await zz('zz-seattle-votes-unanimous.json');
+    const { ctx, fetcher } = harness((url) => {
+      if (url.pathname === '/v1/seattle/Events/6501/EventItems') {
+        return { body: items, contentType: JSON_TYPE };
+      }
+      if (url.pathname === '/v1/seattle/EventItems/81003/Votes') {
+        return { body: split, contentType: JSON_TYPE };
+      }
+      if (url.pathname === '/v1/seattle/EventItems/81004/Votes') {
+        return { body: unanimous, contentType: JSON_TYPE };
+      }
+      return undefined;
+    });
+    const parsed = await legistarEventItems(ctx, 'seattle', event);
+    expect(parsed.map((item) => item.itemId)).toEqual([
+      '81001',
+      '81002',
+      '81003',
+      '81004',
+      '81005',
+    ]);
+    expect(parsed.find((item) => item.itemId === '81003')).toEqual({
+      itemId: '81003',
+      eventId: '6501',
+      eventDate: '2025-12-02',
+      bodyId: '138',
+      actionName: 'passed',
+      passed: true,
+      resultText: 'Pass',
+      matterId: '17002',
+      matterFile: 'CB 121001',
+      matterTitle: 'Fixture matter 3',
+      matterVersion: '2',
+      agendaNumber: '2.',
+      eventUrl:
+        'https://seattle.legistar.com/MeetingDetail.aspx?LEGID=6501&GID=393&G=00000000-0000-4000-8000-000000006501',
+      lastModified: '2025-12-03T17:41:09.12Z',
+    });
+    // The action name is trimmed and the matter's name stands in for a missing title.
+    expect(parsed.find((item) => item.itemId === '81004')).toMatchObject({
+      actionName: 'passed as amended',
+      matterTitle: 'Fixture matter 4',
+    });
+    // A heading with no action, and an item held with no pass flag.
+    expect(parsed[0]).toMatchObject({ actionName: null, passed: null, matterId: null });
+    expect(parsed.find((item) => item.itemId === '81005')).toMatchObject({
+      actionName: 'held',
+      passed: null,
+      lastModified: '2025-12-03T17:41:09.12Z',
+    });
+
+    const votes = await legistarItemVotes(ctx, 'seattle', '81003');
+    expect(votes).toHaveLength(9);
+    expect(optionCounts(votes)).toEqual({ yes: 6, no: 3 });
+    expect(votes[0]).toEqual({
+      itemId: '81003',
+      personId: '901',
+      personName: 'Fixture Member 1',
+      value: 'In Favor',
+    });
+    expect(new Set(votes.map((vote) => vote.value))).toEqual(new Set(['In Favor', 'Opposed']));
+    const unanimousVotes = await legistarItemVotes(ctx, 'seattle', '81004');
+    expect(optionCounts(unanimousVotes)).toEqual({ yes: 8, absent: 1 });
+    expect(isAttendanceOnly(unanimousVotes.flatMap((vote) => localOption(vote.value) ?? []))).toBe(
+      false,
+    );
+
+    const [itemsUrl, votesUrl] = urls(fetcher);
+    expect(itemsUrl?.searchParams.get('AgendaNote')).toBe('0');
+    expect(itemsUrl?.searchParams.get('MinutesNote')).toBe('0');
+    expect(itemsUrl?.searchParams.get('Attachments')).toBe('0');
+    expect(itemsUrl?.searchParams.get('$orderby')).toBe('EventItemId');
+    expect(votesUrl?.searchParams.get('$orderby')).toBe('VoteId');
+  });
+
+  it('an Ann Arbor matter with two amendment votes and a final vote', async () => {
+    const event: LegistarEvent = { ...eventStub('7701'), bodyId: '64', date: '2025-07-21' };
+    const items = await zz('zz-a2gov-eventitems.json');
+    const replies = await zzJson<Record<string, unknown[]>>('zz-a2gov-votes.json');
+    const { ctx } = harness((url) => {
+      if (url.pathname === '/v1/a2gov/Events/7701/EventItems') {
+        return { body: items, contentType: JSON_TYPE };
+      }
+      const item = /^\/v1\/a2gov\/EventItems\/(\d+)\/Votes$/.exec(url.pathname)?.[1];
+      const reply = item === undefined ? undefined : replies[item];
+      return reply === undefined ? undefined : json(reply);
+    });
+    const parsed = await legistarEventItems(ctx, 'a2gov', event);
+    const onMatter = parsed.filter((item) => item.matterId === '44583');
+    expect(onMatter.map((item) => item.itemId)).toEqual(['92001', '92002', '92003']);
+    expect(onMatter.map((item) => item.actionName)).toEqual([
+      'Amended',
+      'Amendment Failed',
+      'Approved as Amended',
+    ]);
+    expect(onMatter.map((item) => item.passed)).toEqual([true, false, true]);
+    expect(new Set(onMatter.map((item) => item.matterFile))).toEqual(new Set(['25-0583']));
+    // Nothing in the reader marks one final: that is the client's action table's.
+    for (const item of onMatter) {
+      expect(Object.keys(item).filter((key) => /final|kind|relation/i.test(key))).toEqual([]);
+    }
+    const tallies: Record<string, number>[] = [];
+    for (const item of onMatter) {
+      tallies.push(optionCounts(await legistarItemVotes(ctx, 'a2gov', item.itemId)));
+    }
+    expect(tallies).toEqual([
+      { yes: 10, no: 1 },
+      { yes: 4, no: 7 },
+      { yes: 9, no: 2 },
+    ]);
+    // A consent item with no vote rows was a voice vote: no rows, and no tally is invented.
+    expect(await legistarItemVotes(ctx, 'a2gov', '92004')).toEqual([]);
+  });
+
+  it('Emeryville values map', async () => {
+    const votesBody = await zz('zz-emeryville-votes.json');
+    const { ctx } = harness(() => ({ body: votesBody, contentType: JSON_TYPE }));
+    const votes = await legistarItemVotes(ctx, 'emeryville', '61001');
+    expect(votes.map((vote) => [vote.value, localOption(vote.value)])).toEqual([
+      ['Ayes', 'yes'],
+      ['Ayes', 'yes'],
+      ['Noes', 'no'],
+      ['Abstain', 'abstain'],
+      ['Recused', 'not_voting'],
+    ]);
+    const items = parseLegistarEventItems(await zzJson<unknown>('zz-emeryville-eventitems.json'), {
+      ...eventStub('5301'),
+      date: '2025-10-07',
+    });
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ matterFile: 'ID-2025-299', actionName: 'approved' });
+  });
+
+  it('blank values stay blank and rows of another item are not kept', () => {
+    const rows = parseLegistarVotes(
+      [
+        {
+          VoteEventItemId: 5,
+          VotePersonId: 1,
+          VotePersonName: 'Fixture Member 1',
+          VoteValueName: null,
+        },
+        {
+          VoteEventItemId: 5,
+          VotePersonId: 2,
+          VotePersonName: ' Fixture Member 2 ',
+          VoteValueName: ' Excused ',
+        },
+        {
+          VoteEventItemId: 6,
+          VotePersonId: 3,
+          VotePersonName: 'Fixture Member 3',
+          VoteValueName: 'Yea',
+        },
+        { VotePersonId: 4, VotePersonName: 'Fixture Member 4', VoteValueName: 'Nay' },
+        { VoteEventItemId: 5, VotePersonId: 5, VotePersonName: '  ', VoteValueName: 'Yea' },
+      ],
+      '5',
+    );
+    expect(rows).toEqual([
+      { itemId: '5', personId: '1', personName: 'Fixture Member 1', value: '' },
+      { itemId: '5', personId: '2', personName: 'Fixture Member 2', value: 'Excused' },
+      { itemId: '5', personId: '4', personName: 'Fixture Member 4', value: 'Nay' },
+    ]);
+    expect(localOption(rows[0]?.value ?? 'x')).toBeNull();
+    // Without the asked item, a row that does not name its item is dropped.
+    expect(
+      parseLegistarVotes([{ VotePersonName: 'Fixture Member 4', VoteValueName: 'Nay' }]),
+    ).toEqual([]);
+  });
+
+  describe('answers that are not ok', () => {
+    async function errorAnswer(name: string): Promise<Answer> {
+      const errors =
+        await zzJson<Record<string, { status: number; body: string }>>('zz-errors.json');
+      const entry = errors[name];
+      return {
+        kind: 'error',
+        status: entry?.status ?? null,
+        reason: 'http_status',
+        bodyHead: entry?.body ?? null,
+      };
+    }
+
+    const cases = [
+      ['a client returning HTTP 500 is not a client', 'not_client', { kind: 'not_client' }],
+      ['403 Token is required is token_required', 'token_required', { kind: 'token_required' }],
+      [
+        '400 Agenda Draft Status is events_not_public',
+        'events_not_public',
+        { kind: 'events_not_public' },
+      ],
+      ['a 502 is error with its status', 'bad_gateway', { kind: 'error', status: 502 }],
+    ] as const;
+    for (const [test, name, answer] of cases) {
+      it(test, async () => {
+        const reply = await errorAnswer(name);
+        const { ctx, fetcher } = harness(() => reply);
+        await expect(
+          legistarEventItems(ctx, 'fixtureclient', eventStub('7')),
+        ).rejects.toMatchObject({ constructor: LegistarError, answer });
+        await expect(legistarItemVotes(ctx, 'fixtureclient', '8')).rejects.toMatchObject({
+          answer,
+        });
+        await expect(legistarMatterText(ctx, 'fixtureclient', '9', null)).rejects.toMatchObject({
+          answer,
+        });
+        // One request each: nothing is retried beyond the fetcher.
+        expect(fetcher.requests).toHaveLength(3);
+      });
+    }
+  });
+
+  it('paging past 1,000 vote rows', async () => {
+    const { ctx, fetcher } = harness((url) => {
+      const skip = Number(url.searchParams.get('$skip'));
+      const count = skip === 0 ? LEGISTAR_PAGE : 3;
+      return json(
+        Array.from({ length: count }, (_, i) => ({
+          VoteId: skip + i + 1,
+          VoteEventItemId: 8,
+          VotePersonId: (skip + i) % 9,
+          VotePersonName: `Fixture Member ${String((skip + i) % 9)}`,
+          VoteValueName: 'Yea',
+        })),
+      );
+    });
+    const votes = await legistarItemVotes(ctx, 'fixtureclient', '8');
+    expect(votes).toHaveLength(1003);
+    expect(urls(fetcher).map((url) => url.searchParams.get('$skip'))).toEqual(['0', '1000']);
+  });
+
+  it('item dates are the event date part, never shifted', () => {
+    const [event] = parseLegistarEvents([
+      {
+        ...eventRow(7),
+        EventDate: '2025-01-06T00:00:00',
+        EventInSiteURL: 'http://fixture.example.test/',
+      },
+    ]);
+    if (event === undefined) {
+      throw new Error('the event did not parse');
+    }
+    const [item] = parseLegistarEventItems(
+      [
+        {
+          EventItemId: 70,
+          EventItemEventId: 7,
+          EventItemPassedFlag: 0,
+          EventItemLastModifiedUtc: '2025-01-07T01:02:03',
+        },
+      ],
+      event,
+    );
+    expect(item).toMatchObject({
+      eventDate: '2025-01-06',
+      eventUrl: null,
+      passed: false,
+      lastModified: '2025-01-07T01:02:03Z',
+    });
+    // A row of another event is not kept.
+    expect(parseLegistarEventItems([{ EventItemId: 71, EventItemEventId: 8 }], event)).toEqual([]);
+  });
+
+  it('matter text at the version', async () => {
+    const versions = await zz('zz-seattle-matter-versions.json');
+    const text = await zz('zz-seattle-matter-text.json');
+    const { ctx, fetcher } = harness((url) => {
+      if (url.pathname === '/v1/seattle/Matters/17002/Versions') {
+        return { body: versions, contentType: JSON_TYPE };
+      }
+      if (/^\/v1\/seattle\/Matters\/17002\/Texts\/3300[123]$/.test(url.pathname)) {
+        return { body: text, contentType: JSON_TYPE };
+      }
+      return undefined;
+    });
+    const atVersion = await legistarMatterText(ctx, 'seattle', '17002', '2');
+    expect(atVersion).toEqual({
+      matterId: '17002',
+      version: '2',
+      text: 'CITY OF SEATTLE\nORDINANCE __________\nCOUNCIL BILL 121001\n\nFixture text 1.',
+      sourceUrl: 'https://webapi.legistar.com/v1/seattle/Matters/17002/Texts/33002',
+    });
+    expect(urls(fetcher).map((url) => url.pathname)).toEqual([
+      '/v1/seattle/Matters/17002/Versions',
+      '/v1/seattle/Matters/17002/Texts/33002',
+    ]);
+    // No version, or one the client does not list: the last version listed.
+    expect((await legistarMatterText(ctx, 'seattle', '17002', null)).sourceUrl).toMatch(/33003$/);
+    expect((await legistarMatterText(ctx, 'seattle', '17002', '9')).version).toBe('3');
+    expect(
+      parseLegistarMatterVersions(await zzJson<unknown>('zz-seattle-matter-versions.json')),
+    ).toEqual([
+      { textId: '33001', version: '1' },
+      { textId: '33002', version: '2' },
+      { textId: '33003', version: '3' },
+    ]);
+    // A matter with no version has no text, and no text is requested.
+    const none = harness(() => json([]));
+    expect(await legistarMatterText(none.ctx, 'seattle', '17002', '1')).toEqual({
+      matterId: '17002',
+      version: '1',
+      text: null,
+      sourceUrl: 'https://webapi.legistar.com/v1/seattle/Matters/17002/Versions',
+    });
+    expect(none.fetcher.requests).toHaveLength(1);
+  });
+
+  it('an RTF-only text is null', () => {
+    expect(
+      parseLegistarMatterText({
+        MatterTextId: 1,
+        MatterTextPlain: '',
+        MatterTextRtf: '{\\rtf1 Fixture}',
+      }),
+    ).toBeNull();
+    expect(
+      parseLegistarMatterText({
+        MatterTextId: 1,
+        MatterTextPlain: null,
+        MatterTextRtf: '{\\rtf1}',
+      }),
+    ).toBeNull();
+    expect(parseLegistarMatterText({ MatterTextPlain: ' Café \r\n' })).toBe('Café');
+    expect(() => parseLegistarMatterText([])).toThrow(LegistarError);
+  });
+
+  it('local requests are api class through the fetcher', async () => {
+    const event = await seattleEvent();
+    const items = await zz('zz-seattle-eventitems.json');
+    const split = await zz('zz-seattle-votes-split.json');
+    const versions = await zz('zz-seattle-matter-versions.json');
+    const text = await zz('zz-seattle-matter-text.json');
+    const { ctx, fetcher } = harness((url) => {
+      if (url.pathname.endsWith('/EventItems')) {
+        return { body: items, contentType: JSON_TYPE };
+      }
+      if (url.pathname.endsWith('/Votes')) {
+        return { body: split, contentType: JSON_TYPE };
+      }
+      if (url.pathname.endsWith('/Versions')) {
+        return { body: versions, contentType: JSON_TYPE };
+      }
+      return { body: text, contentType: JSON_TYPE };
+    });
+    const parsed = await legistarEventItems(ctx, 'seattle', event);
+    for (const item of parsed) {
+      await legistarItemVotes(ctx, 'seattle', item.itemId);
+    }
+    await legistarMatterText(ctx, 'seattle', '17002', '2');
+    expect(fetcher.requests).toHaveLength(1 + parsed.length + 2);
+    for (const { mode, req } of fetcher.requests) {
+      expect(mode).toBe('fetch');
+      expect(req.class).toBe('api');
+      expect(new URL(req.url).host).toBe(LEGISTAR_HOST);
+      expect(req.url).not.toContain('RollCalls');
+      expect(req.url).not.toMatch(/\/Persons\/[^/?]*\/Votes/);
+      expect(req.url).not.toMatch(/token=/i);
+    }
+  });
+
+  it('ids that are not digits are refused before any request', async () => {
+    const { ctx, fetcher } = harness(() => json([]));
+    await expect(legistarItemVotes(ctx, 'seattle', '1/RollCalls')).rejects.toBeInstanceOf(
+      LegistarRequestError,
+    );
+    await expect(legistarMatterText(ctx, 'seattle', 'x', null)).rejects.toBeInstanceOf(
+      LegistarRequestError,
+    );
+    await expect(legistarEventItems(ctx, 'seattle', eventStub('1a'))).rejects.toBeInstanceOf(
+      LegistarRequestError,
+    );
+    expect(fetcher.requests).toHaveLength(0);
   });
 });

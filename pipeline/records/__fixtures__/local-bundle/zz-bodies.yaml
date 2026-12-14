@@ -1,0 +1,38 @@
+# Fixture bodies of the local bundle test (DATA-records-bodies): a directed state chamber of the
+# fixture state ZZ and the fixture city's council. The jurisdiction key is a fixture code.
+- key: zz-senate
+  name: Fixture State Senate
+  tier: state
+  scope: ZZ
+  state: ZZ
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: 'off'
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: directed
+  window_from: 2023-01-09
+  minutes_url: null
+  official_hosts: [zz-senate.example.test]
+  sort: 10
+- key: legistar:fixture-city
+  name: Fixture City Council
+  tier: local
+  scope: ZZ
+  state: ZZ
+  office_type_ids: [city-council]
+  jurisdiction: census:999004
+  legistar_client: fixture-city
+  source: legistar
+  screen: null
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2025-01-01
+  minutes_url: null
+  official_hosts: [webapi.legistar.com, fixture-city.legistar.example.test]
+  sort: 20

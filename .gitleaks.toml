@@ -23,6 +23,8 @@ regexes = [
   '''^fixture-api-key-[0-9]+$''',
   # Made-up values of the fixture world, such as fixture-keyed-api-key-1 and fixture-council-district-1.
   '''^fixture-[0-9a-z-]+$''',
+  # The office key of the second fixture city in the people facts tests, other-city-council-1.
+  '''^other-city-council-[0-9]+$''',
   # The made-up object key of the upload ticket in the post upload tests.
   '''^incoming/fixture$''',
   # The webhook signing secret of Svix's published verification example, which the signature
