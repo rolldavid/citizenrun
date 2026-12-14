@@ -6,6 +6,7 @@ import { readSavedSample } from '../testing/saved-sample.ts';
 import {
   MEDSL_BLANK_LOCAL_YEARS,
   MEDSL_LOCAL_COLUMNS,
+  MEDSL_NON_CONTEST_OFFICE,
   SOURCE_IDS,
   readMedslLocalRows,
   readsAsLocal,
@@ -15,6 +16,11 @@ import { MedslHeaderError, SOURCE_IDS as MEDSL_SOURCE_IDS } from './medsl.ts';
 import type { MedslSkip } from './medsl.ts';
 
 const DIR = join(import.meta.dirname, '__fixtures__', 'medsl-local');
+const HISTORY = join(import.meta.dirname, '__fixtures__', 'medsl-history');
+
+async function historySample(name: string): Promise<string> {
+  return Buffer.from((await readSavedSample(join(HISTORY, name))).bytes).toString('utf8');
+}
 const VA = 'medsl-2024-va-local-excerpt.csv';
 const AZ = 'medsl-2024-az-local-excerpt.csv';
 
@@ -230,6 +236,115 @@ describe('MEDSL LOCAL rows', () => {
     for (const row of rows) {
       expect(row.dataverse).toBe('LOCAL');
     }
+  });
+
+  it("2022's blank rows of a Utah precinct are read as LOCAL and its seven count lines left out", async () => {
+    const text = await historySample('medsl-2022-ut-local-excerpt.csv');
+    const all: Record<string, string>[] = parseSync(text, { columns: true });
+    expect(all).toHaveLength(42);
+    const rows = rowsOnly(await collect(text, 'UT'));
+    expect(rows).toHaveLength(22);
+    expect(new Set(rows.map((row) => row.office))).toEqual(
+      new Set([
+        'STATE SCHOOL BOARD DISTRICT 1',
+        'COUNTY COMMISSION AT LARGE A',
+        'COUNTY COMMISSION AT LARGE B',
+        'MORGAN COUNTY ATTORNEY',
+        'MORGAN COUNTY CLERK/AUDITOR',
+        'MORGAN COUNTY SHERIFF',
+        'MORGAN COUNTY TREASURER',
+        'PAIGE PETERSEN JUDICIAL RETENTION',
+        'CAMILLE L NEIDER JUDICIAL RETENTION',
+        'DAVID JAMES WILLIAMS JUDICIAL RETENTION',
+        'DEBRA J JENSEN JUDICIAL RETENTION',
+        'MICHAEL S EDWARDS JUDICIAL RETENTION',
+        'REUBEN J RENSTROM JUDICIAL RETENTION',
+        'CONSTITUTIONAL AMENDMENT A',
+      ]),
+    );
+    expect(rows.find((row) => row.office === 'MORGAN COUNTY SHERIFF')).toMatchObject({
+      year: 2022,
+      stage: 'GEN',
+      date: '2022-11-08',
+      dataverse: 'LOCAL',
+      votes: 302,
+      magnitude: 1,
+      countyFips: '49029',
+      countyName: 'MORGAN',
+      jurisdictionFips: '49029',
+      precinctKey: '49029|49029|10:3',
+    });
+    // The seven lines that count ballots, cards and voters: none is a contest.
+    const counts = all.filter(
+      (record) => record['dataverse'] === '' && (record['candidate'] ?? '') === '',
+    );
+    expect(counts.map((record) => record['office'])).toEqual([
+      'REGISTERED VOTERS',
+      'BALLOTS CAST',
+      'PAPER BALLOTS CAST',
+      'CARDS CAST',
+      'BALLOTS CAST BLANK',
+      'PAPER BALLOTS CAST BLANK',
+      'CARDS CAST BLANK',
+    ]);
+    for (const record of counts) {
+      expect(MEDSL_NON_CONTEST_OFFICE.test(record['office'] ?? ''), record['office']).toBe(true);
+    }
+    // Ohio's 2022 file counts its ballots on a line of its own.
+    expect(readsAsLocal({ dataverse: '', year: 2022, office: 'BALLOTS COUNTED' })).toBe(false);
+    expect(readsAsLocal({ dataverse: '', year: 2022, office: 'BOARD OF CANVASSERS' })).toBe(true);
+  });
+
+  it('2018 and 2020 rows read LOCAL in any case and leave blank rows out', async () => {
+    const r2018 = rowsOnly(
+      await collect(await readFile(join(HISTORY, 'zz-2018-local.fixtures.csv'), 'utf8'), 'ZZ'),
+    );
+    expect(r2018.map((row) => [row.office, row.candidate, row.district, row.magnitude])).toEqual([
+      ['FIXTURE COUNTY COMMISSIONER', 'FIXTURE CHARLIE', '002', 1],
+      ['FIXTURE COUNTY COMMISSIONER', 'FIXTURE DELTA', '002', 1],
+      ['FIXTURE TOWN COUNCIL', 'FIXTURE ECHO', '', 2],
+    ]);
+    expect(r2018[2]).toMatchObject({
+      stage: 'GEN',
+      year: 2018,
+      date: '2018-11-06',
+      countyFips: '99001',
+      jurisdictionFips: '9900112345',
+      jurisdictionName: 'FIXTURE TOWN',
+      partyDetailed: '',
+      precinctKey: '99001|9900112345|P1',
+    });
+    const r2020 = rowsOnly(
+      await collect(await readFile(join(HISTORY, 'zz-2020-local.fixtures.csv'), 'utf8'), 'ZZ'),
+    );
+    expect(r2020.map((row) => [row.office, row.candidate, row.stage, row.votes])).toEqual([
+      ['FIXTURE COUNTY SHERIFF', 'FIXTURE CHARLIE', 'GEN', 450],
+      ['FIXTURE SOIL AND WATER SUPERVISOR', 'FIXTURE DELTA', 'GEN', 210],
+      ['FIXTURE SOIL AND WATER SUPERVISOR', 'WRITEIN', 'GEN', 12],
+      ['FIXTURE CITY COUNCIL', 'FIXTURE ECHO', 'RUNOFF', 77],
+    ]);
+    expect(r2020[1]?.magnitude).toBe(2);
+    expect(r2020[2]?.writein).toBe(true);
+    // Neither year is read as one whose files write no LOCAL value.
+    expect(MEDSL_BLANK_LOCAL_YEARS.has(2018)).toBe(false);
+    expect(MEDSL_BLANK_LOCAL_YEARS.has(2020)).toBe(false);
+  });
+
+  it('a line that counts ballots or voters is left out even when its dataverse is LOCAL', () => {
+    // 2024 files code these LOCAL: Alabama, New Jersey and South Carolina.
+    for (const office of [
+      'REGISTERED VOTERS - TOTAL',
+      'TOTAL BALLOTS CAST',
+      'TOTAL REGISTERED VOTERS',
+      'STRAIGHT PARTY 1',
+      'Straight  Party 2',
+    ]) {
+      expect(readsAsLocal({ dataverse: 'LOCAL', year: 2024, office }), office).toBe(false);
+    }
+    expect(readsAsLocal({ dataverse: 'LOCAL', year: 2024, office: '' })).toBe(false);
+    expect(readsAsLocal({ dataverse: 'LOCAL', year: 2024, office: 'REGISTER OF DEEDS' })).toBe(
+      true,
+    );
   });
 
   it('readsAsLocal takes the values as the file writes them', () => {

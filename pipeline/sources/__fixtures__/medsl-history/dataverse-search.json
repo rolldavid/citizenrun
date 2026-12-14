@@ -1,0 +1,123 @@
+{
+  "status": "OK",
+  "data": {
+    "items": [
+      {
+        "name": "Precinct-Level Returns 2020 by Individual State",
+        "global_id": "doi:10.7910/DVN/NT66Z3"
+      },
+      {
+        "name": "State Precinct-Level Returns 2024",
+        "global_id": "doi:10.7910/DVN/DODOBJ"
+      },
+      {
+        "name": "State Precinct-Level Returns 2018",
+        "global_id": "doi:10.7910/DVN/ZFXEJU"
+      },
+      {
+        "name": "Local Precinct-Level Returns 2018",
+        "global_id": "doi:10.7910/DVN/CHYXUP"
+      },
+      {
+        "name": "State Precinct-Level Returns 2020",
+        "global_id": "doi:10.7910/DVN/OKL2K1"
+      },
+      {
+        "name": "State Offices Precinct-Level Returns 2022",
+        "global_id": "doi:10.7910/DVN/OAARCY"
+      },
+      {
+        "name": "U.S. President Precinct-Level Returns 2024",
+        "global_id": "doi:10.7910/DVN/XDJYKC"
+      },
+      {
+        "name": "U.S. Senate Precinct-Level Returns 2022",
+        "global_id": "doi:10.7910/DVN/IAD3XR"
+      },
+      {
+        "name": "U.S. Senate Precinct-Level Returns 2024",
+        "global_id": "doi:10.7910/DVN/ZCM3BN"
+      },
+      {
+        "name": "U.S. Senate Precinct-Level Returns 2018",
+        "global_id": "doi:10.7910/DVN/DGNAFS"
+      },
+      {
+        "name": "U.S. Senate Precinct-Level Returns 2020",
+        "global_id": "doi:10.7910/DVN/ER9XTV"
+      },
+      {
+        "name": "U.S. President Precinct-Level Returns 2020",
+        "global_id": "doi:10.7910/DVN/JXPREB"
+      },
+      {
+        "name": "Precinct-Level Returns 2022 by Individual State",
+        "global_id": "doi:10.7910/DVN/UYQIEP"
+      },
+      {
+        "name": "Precinct-Level Returns 2024 by Individual State",
+        "global_id": "doi:10.7910/DVN/NYTPDU"
+      },
+      {
+        "name": "Precinct-Level Returns 2018 by Individual State",
+        "global_id": "doi:10.7910/DVN/NVQYMG"
+      },
+      {
+        "name": "Precinct-Level Returns 2026 by Individual State",
+        "global_id": "doi:10.7910/DVN/MZDYO0"
+      },
+      {
+        "name": "U.S. House of Representatives Precinct-Level Returns 2022",
+        "global_id": "doi:10.7910/DVN/EOKNGW"
+      },
+      {
+        "name": "U.S. House of Representatives Precinct-Level Returns 2024",
+        "global_id": "doi:10.7910/DVN/USBYR4"
+      },
+      {
+        "name": "U.S. House of Representatives Precinct-Level Returns 2018",
+        "global_id": "doi:10.7910/DVN/IVIXLK"
+      },
+      {
+        "name": "U.S. House of Representatives Precinct-Level Returns 2020",
+        "global_id": "doi:10.7910/DVN/VLGF2M"
+      },
+      {
+        "name": "State Precinct-Level Returns 2016",
+        "global_id": "doi:10.7910/DVN/GSZG1O"
+      },
+      {
+        "name": "Local Precinct-Level Returns 2016",
+        "global_id": "doi:10.7910/DVN/Q8OHRS"
+      },
+      {
+        "name": "U.S. President Precinct-Level Returns 2016",
+        "global_id": "doi:10.7910/DVN/LYWX3D"
+      },
+      {
+        "name": "U.S. Senate Precinct-Level Returns 2016",
+        "global_id": "doi:10.7910/DVN/NLTQAD"
+      },
+      {
+        "name": "U.S. House of Representatives Precinct-Level Returns 2016",
+        "global_id": "doi:10.7910/DVN/PSKDUJ"
+      },
+      {
+        "name": "EL 152",
+        "global_id": "doi:10.7910/DVN/WN8I7F"
+      },
+      {
+        "name": "Presidential county elections returns data, 2000 - 2020",
+        "global_id": "doi:10.7910/DVN/8RFBRF"
+      },
+      {
+        "name": "U.S. House constituency elections returns data, 1976 - 2020",
+        "global_id": "doi:10.7910/DVN/QUUABJ"
+      },
+      {
+        "name": "EL 155",
+        "global_id": "doi:10.7910/DVN/CZ3XO3"
+      }
+    ]
+  }
+}
