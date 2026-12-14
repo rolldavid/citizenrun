@@ -38,6 +38,7 @@ export type StageId =
   | 's08-campaign-links'
   | 's09-people'
   | 's09-local'
+  | 's09-bodies'
   | 's11-lean'
   | 's12-forms'
   | 's10-derive'
@@ -164,6 +165,7 @@ const StageIdSchema = z.enum([
   's08-campaign-links',
   's09-people',
   's09-local',
+  's09-bodies',
   's11-lean',
   's12-forms',
   's10-derive',

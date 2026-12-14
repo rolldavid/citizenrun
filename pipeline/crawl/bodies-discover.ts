@@ -1,0 +1,1370 @@
+// Discovery of the governing bodies of a state's counties, cities, townships, school districts and
+// special districts, and of their pages (the `governing_body` crawl category; D-1016). For
+// each unit it tries the candidate sites in order (the website stage 1 validated, the Census
+// listing's WEB_ADDRESS, the state directories, the unit's Legistar client, NCES and the civic
+// platform surveys), keeps the first whose home page names the unit and whose terms were screened
+// (D-331 rule 6), follows same-site links to depth 2 and picks the body's pages by anchor text,
+// title and path: at most 12, each with its role. A forbidden platform (BoardDocs, CivicWeb,
+// CivicClerk) is recorded and never requested (D-331). Every request is a crawl-class call through
+// the run's fetcher; nothing passes a challenge or a sign-in page. Rows hold no person's name,
+// email address, phone number or street address; logs hold counts only.
+import { load } from 'cheerio';
+import { BJurisdictionSchema, IsoDateSchema, SafeUrlSchema } from '@citizenrun/shared';
+import type { BJurisdiction } from '@citizenrun/shared';
+import { z } from 'zod';
+import {
+  MAX_FETCHES_PER_JURISDICTION,
+  looksLikePdf,
+  pageTitle,
+  registrableDomain,
+} from '../crawlers/discover.ts';
+import { decodeHtml } from '../crawlers/text-decode.ts';
+import { websiteRequestUrl } from '../crawlers/website-validate.ts';
+import { BucketKeyError } from '../lib/bucket.ts';
+import { loadLegistarDiscovery } from '../lib/data-files-local.ts';
+import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
+import { loadSources, sourceHosts } from '../lib/data-files.ts';
+import type { SourceEntry } from '../lib/data-files.ts';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
+import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
+import type { FetchResult } from '../lib/fetch/types.ts';
+import { readStageMeta } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageResult, StateCode } from '../lib/runner.ts';
+import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
+import { DatasetFileMissingError } from '../sources/dataset.ts';
+import { listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
+import { inBounds, isSignInUrl } from './bounds.ts';
+import type { SiteBounds } from './bounds.ts';
+import { mainText } from './daily.ts';
+import {
+  BODIES_FILE,
+  BODIES_STAGE,
+  BODY_FOUND_VIA,
+  BODY_NAME_WORD,
+  BODY_PLATFORMS,
+  BODY_ROLE_PAGE_KIND,
+  BODY_UNITS_FILE,
+  BodyUnitKeySchema,
+  FORBIDDEN_BODY_PLATFORMS,
+  GOVERNING_BODY_ROLES,
+  GoverningBodyPageSchema,
+  GoverningBodyRowSchema,
+  REGISTRY_PAGES_MAX,
+  forbiddenPlatformOf,
+  loadCrawlRegistries,
+  loadGoverningBodies,
+  personalMatch,
+} from './registry-schema.ts';
+import type {
+  BodyFoundVia,
+  BodyPlatform,
+  GoverningBodyPage,
+  GoverningBodyRole,
+  GoverningBodyRow,
+} from './registry-schema.ts';
+import { findTermsLink, screenTerms } from './terms-screen.ts';
+
+/** The unit kinds whose governing bodies are discovered. */
+export const BODY_UNIT_KINDS = [
+  'county',
+  'city',
+  'township',
+  'school_district',
+  'special_district',
+] as const;
+export type BodyUnitKind = (typeof BODY_UNIT_KINDS)[number];
+
+/** Requests one unit may make in a run, every candidate together (P8-40). */
+export const BODY_REQUESTS_MAX = MAX_FETCHES_PER_JURISDICTION;
+/** A unit read this many days ago or less keeps its result; an older one is read again. */
+export const BODY_REFRESH_DAYS = 30;
+/** Units worked at once; the fetcher spaces requests to each host (08 7.1 rule 3). */
+export const BODY_UNITS_IN_FLIGHT = 8;
+/** The most pages of one role a body lists; together they make at most REGISTRY_PAGES_MAX. */
+export const BODY_ROLE_CAPS: Readonly<Record<GoverningBodyRole, number>> = Object.freeze({
+  home: 2,
+  members: 3,
+  meetings: 4,
+  compensation: 2,
+  contact: 1,
+});
+const TRIES_MAX = 10;
+const ANCHOR_MAX = 300;
+const HUB_SCORE = 0.5;
+const DAY_MS = 86_400_000;
+
+/** What one candidate site came to. */
+export const TRY_RESULTS = [
+  'kept',
+  'not_unit',
+  'not_html',
+  'unreachable',
+  'challenged',
+  'blocked',
+  'deferred',
+  'excluded',
+  'terms_refused',
+  'terms_held',
+  'terms_unread',
+  'forbidden_platform',
+] as const;
+export type TryResult = (typeof TRY_RESULTS)[number];
+
+/**
+ * What discovery found for a unit: a body with its pages; a kept site with no body page; no site
+ * (`tried` says what was tried); only a forbidden platform; a host held by its terms; a request put
+ * off (the host's day was spent, or its terms could not be read); a verified entry in
+ * `governing-bodies.yaml` (no request made); or not reached in this run.
+ */
+export const UNIT_OUTCOMES = [
+  'body',
+  'no_body_pages',
+  'no_site',
+  'forbidden_platform',
+  'terms_held',
+  'deferred',
+  'registry',
+  'not_reached',
+] as const;
+export type UnitOutcome = (typeof UNIT_OUTCOMES)[number];
+
+export const BodyTrySchema = z.strictObject({
+  found_via: z.enum(BODY_FOUND_VIA),
+  url: SafeUrlSchema,
+  result: z.enum(TRY_RESULTS),
+});
+export type BodyTry = z.infer<typeof BodyTrySchema>;
+
+/** One row of `stage-out/s09-bodies/<ST>/units.ndjson.gz`. */
+export const BodyUnitRowSchema = z.strictObject({
+  unit_key: BodyUnitKeySchema,
+  kind: z.enum(BODY_UNIT_KINDS),
+  outcome: z.enum(UNIT_OUTCOMES),
+  platform: z.enum(BODY_PLATFORMS).nullable(),
+  tried: z.array(BodyTrySchema).max(TRIES_MAX),
+  /** The day the unit was read; null when it was not reached or has a verified entry. */
+  read_on: IsoDateSchema.nullable(),
+});
+export type BodyUnitRow = z.infer<typeof BodyUnitRowSchema>;
+
+/** A page a candidate's source names for the body. */
+export type CandidatePage = { readonly url: string; readonly role: GoverningBodyRole };
+
+/** A site that may be the unit's, with where it was found. */
+export type SiteCandidate = {
+  readonly url: string;
+  readonly found_via: BodyFoundVia;
+  /** Pages the source names for the body; each joins a kept site's body when its host may. */
+  readonly pages?: readonly CandidatePage[];
+};
+
+/** A unit to discover. */
+export type BodyUnit = {
+  readonly key: string;
+  readonly kind: BodyUnitKind;
+  readonly name: string;
+  readonly population: number | null;
+  readonly officeTypeIds: readonly string[];
+  /** In the order they are tried. */
+  readonly candidates: readonly SiteCandidate[];
+  /** The pages of the unit's verified Legistar client, joined to any body found. */
+  readonly legistarPages: readonly CandidatePage[];
+};
+
+/** The listing columns discovery reads. */
+export type ListingFacts = {
+  readonly web_address: string | null;
+  readonly function_name: string | null;
+  readonly school_level_description: string | null;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Units and their candidates
+
+function byString(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+const UNIT_KINDS: ReadonlySet<string> = new Set(BODY_UNIT_KINDS);
+
+function isBodyUnitKind(kind: string): kind is BodyUnitKind {
+  return UNIT_KINDS.has(kind);
+}
+
+/** Office types a special district's governing board can hold, by its function or name. */
+const SPECIAL_DISTRICT_TYPES: readonly (readonly [RegExp, string])[] = [
+  [/\bfire\b/i, 'fire-district-board'],
+  [/\b(?:water|sewer|sanitat\w*|irrigat\w*|drainage|flood|reclamation)\b/i, 'water-district-board'],
+  [/\b(?:hospital|health)\b/i, 'hospital-district-board'],
+  [/\b(?:transit|transportation)\b/i, 'transit-board'],
+  [/\b(?:electric\w*|power)\b/i, 'public-power-board'],
+  [/\b(?:soil|conservation)\b/i, 'soil-water-conservation-board'],
+];
+
+/** The office types of the unit's governing body. */
+export function bodyOfficeTypeIds(
+  kind: BodyUnitKind,
+  name: string,
+  facts: ListingFacts | null,
+): readonly string[] {
+  switch (kind) {
+    case 'county':
+      return ['county-commission'];
+    case 'city':
+      return ['city-council'];
+    case 'township':
+      return ['township-board'];
+    case 'school_district':
+      return /\b(?:community|junior)\s+college\b/i.test(
+        `${name} ${facts?.school_level_description ?? ''}`,
+      )
+        ? ['community-college-board']
+        : ['school-board'];
+    case 'special_district': {
+      const text = `${facts?.function_name ?? ''} ${name}`;
+      return [
+        SPECIAL_DISTRICT_TYPES.find(([pattern]) => pattern.test(text))?.[1] ??
+          'special-district-other',
+      ];
+    }
+  }
+}
+
+/** The URL as discovery compares candidates: https, no fragment, no trailing slash on a path. */
+function urlIdentity(url: string): string {
+  const parsed = new URL(url);
+  parsed.hash = '';
+  if (parsed.pathname.length > 1 && parsed.pathname.endsWith('/')) {
+    parsed.pathname = parsed.pathname.replace(/\/+$/, '');
+  }
+  return parsed.href;
+}
+
+/** The URL in its `https:` form when it is a safe URL with no personal data, else null. */
+export function safeHttpsUrl(raw: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (url.protocol === 'http:') url.protocol = 'https:';
+  if (url.protocol !== 'https:' || url.username !== '' || url.password !== '') return null;
+  url.hash = '';
+  const out = url.href;
+  return SafeUrlSchema.safeParse(out).success && personalMatch(out) === null ? out : null;
+}
+
+/** The public pages of a Legistar client: its people page and its calendar. */
+export function legistarClientPages(client: string): readonly CandidatePage[] {
+  return [
+    { url: `https://${client}.legistar.com/People.aspx`, role: 'members' },
+    { url: `https://${client}.legistar.com/Calendar.aspx`, role: 'meetings' },
+  ];
+}
+
+/**
+ * The state's units with their candidates in the order they are tried: the validated website, the
+ * listing's address, then the other sources' candidates in BODY_FOUND_VIA order (state directories,
+ * the Legistar client's calendar, NCES, civic platform surveys). A candidate that is not a safe
+ * https URL, or repeats an earlier one, is left out. Units by key.
+ */
+export function planBodyUnits(
+  state: string,
+  jurisdictions: readonly BJurisdiction[],
+  listing: ReadonlyMap<string, ListingFacts>,
+  legistar: readonly LegistarDiscoveryClient[],
+  extra: ReadonlyMap<string, readonly SiteCandidate[]>,
+): readonly BodyUnit[] {
+  const clients = new Map<string, string>();
+  for (const client of legistar) {
+    if (client.state === state && client.answer === 'ok' && !clients.has(client.jurisdiction)) {
+      clients.set(client.jurisdiction, client.client);
+    }
+  }
+  const order = (via: BodyFoundVia): number => BODY_FOUND_VIA.indexOf(via);
+  const units: BodyUnit[] = [];
+  for (const unit of jurisdictions) {
+    if (unit.state !== state || !isBodyUnitKind(unit.kind)) continue;
+    if (!BodyUnitKeySchema.safeParse(unit.source_key).success) continue;
+    const facts = listing.get(unit.source_key.slice('census:'.length)) ?? null;
+    const raw: SiteCandidate[] = [];
+    if (unit.website !== null) raw.push({ url: unit.website, found_via: 'unit_website' });
+    const listed = facts?.web_address == null ? null : websiteRequestUrl(facts.web_address);
+    if (listed !== null) raw.push({ url: listed, found_via: 'census_listing' });
+    const client = clients.get(unit.source_key);
+    const legistarPages = client === undefined ? [] : legistarClientPages(client);
+    if (client !== undefined) {
+      raw.push({
+        url: `https://${client}.legistar.com/Calendar.aspx`,
+        found_via: 'legistar',
+        pages: legistarPages,
+      });
+    }
+    raw.push(...(extra.get(unit.source_key) ?? []));
+    const seen = new Set<string>();
+    const candidates: SiteCandidate[] = [];
+    for (const candidate of [...raw].sort((a, b) => order(a.found_via) - order(b.found_via))) {
+      const url = safeHttpsUrl(candidate.url);
+      if (url === null) continue;
+      const identity = urlIdentity(url);
+      if (seen.has(identity)) continue;
+      seen.add(identity);
+      candidates.push({ ...candidate, url });
+    }
+    units.push({
+      key: unit.source_key,
+      kind: unit.kind,
+      name: unit.name,
+      population: unit.population,
+      officeTypeIds: bodyOfficeTypeIds(unit.kind, unit.name, facts),
+      candidates,
+      legistarPages,
+    });
+  }
+  return units.sort((a, b) => byString(a.key, b.key));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Does the page name the unit?
+
+function normalise(value: string): string {
+  return ` ${value
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/\bsaint\b/g, 'st')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()} `;
+}
+
+const LEADING_KIND =
+  /^(?:the|city|town|village|borough|township|county|parish|municipality)\s+of\s+/;
+const TRAILING_GENERAL = new Set([
+  'city',
+  'town',
+  'village',
+  'borough',
+  'township',
+  'charter',
+  'municipality',
+  'cdp',
+  'plantation',
+  'county',
+  'parish',
+]);
+const TRAILING_SCHOOL = new Set([
+  'school',
+  'schools',
+  'district',
+  'dist',
+  'system',
+  'corporation',
+  'unified',
+  'independent',
+  'consolidated',
+  'community',
+  'public',
+  'isd',
+  'usd',
+  'cusd',
+  'sd',
+  'joint',
+  'union',
+  'elementary',
+  'high',
+  'regional',
+  'central',
+  'no',
+]);
+const TRAILING_SPECIAL = new Set(['district', 'dist', 'authority', 'no', 'number']);
+
+/** What a page must say to name the unit. */
+type NameRule = { readonly core: string; readonly needs: RegExp | null };
+
+/** The unit's name without its kind words, and the kind word a county or school must show. */
+export function unitNameRule(unit: {
+  readonly kind: BodyUnitKind;
+  readonly name: string;
+}): NameRule {
+  let words = normalise(unit.name).trim().replace(LEADING_KIND, '').split(' ');
+  const strip = (set: ReadonlySet<string>) => {
+    while (words.length > 1 && set.has(words[words.length - 1] ?? '')) words = words.slice(0, -1);
+    while (words.length > 1 && /^\d+$/.test(words[words.length - 1] ?? ''))
+      words = words.slice(0, -1);
+  };
+  let needs: RegExp | null = null;
+  switch (unit.kind) {
+    case 'county':
+      strip(TRAILING_GENERAL);
+      needs = /\b(?:county|parish|borough)\b/;
+      break;
+    case 'city':
+    case 'township':
+      strip(TRAILING_GENERAL);
+      break;
+    case 'school_district':
+      strip(TRAILING_SCHOOL);
+      needs = /\b(?:school|schools|district|isd|usd|education|academy|board)\b/;
+      break;
+    case 'special_district':
+      strip(TRAILING_SPECIAL);
+      break;
+  }
+  return { core: words.join(' ').trim(), needs };
+}
+
+/** The parts of a home page that name its owner: title, site name, headings, logo text, header and footer. */
+function namingTexts(html: string): readonly string[] {
+  const $ = load(html);
+  const texts: string[] = [];
+  const add = (value: string | undefined) => {
+    if (value !== undefined && value.trim() !== '') texts.push(value);
+  };
+  add($('title').first().text());
+  $('meta[property="og:site_name"], meta[name="application-name"]').each((_, el) => {
+    add($(el).attr('content'));
+  });
+  $('h1, h2, header, footer, [class*="logo"], [id*="logo"]').each((_, el) => {
+    add($(el).text());
+  });
+  $('img[alt]').each((_, el) => {
+    add($(el).attr('alt'));
+  });
+  return texts;
+}
+
+const HOST_NAME = /\b[a-z0-9][a-z0-9.-]*\.(?:com|org|net|gov|us|info|biz|edu|io|co)\b/gi;
+
+/** True when the page's title, site name, headings, logo, header or footer name the unit. */
+export function namesUnit(
+  html: string,
+  unit: { readonly kind: BodyUnitKind; readonly name: string },
+): boolean {
+  const rule = unitNameRule(unit);
+  if (rule.core.length < 3) return false;
+  const core = ` ${rule.core} `;
+  return namingTexts(html).some((text) => {
+    // A host name is not a name: a parked domain's page repeats the domain it sits on.
+    const value = normalise(text.replace(HOST_NAME, ' '));
+    return value.includes(core) && (rule.needs === null || rule.needs.test(value));
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Links, roles and platforms
+
+export type Link = { readonly url: string; readonly anchor: string };
+
+const DROPPED_SCHEMES = /^(?:mailto|tel|sms|javascript|data|fax):/i;
+
+/** Every link and frame of the page on any host, `https`, without its fragment, unique by URL. */
+export function pageLinks(html: string, pageUrl: string): readonly Link[] {
+  const $ = load(html);
+  const seen = new Set<string>();
+  const links: Link[] = [];
+  const add = (href: string | undefined, anchor: string) => {
+    if (href === undefined || DROPPED_SCHEMES.test(href.trim())) return;
+    let absolute: string;
+    try {
+      absolute = new URL(href.trim(), pageUrl).href;
+    } catch {
+      return;
+    }
+    const url = safeHttpsUrl(absolute);
+    if (url === null || seen.has(url)) return;
+    seen.add(url);
+    links.push({ url, anchor: anchor.replace(/\s+/g, ' ').trim().slice(0, ANCHOR_MAX) });
+  };
+  $('a[href]').each((_, el) => {
+    const anchor =
+      $(el).text().trim() || ($(el).attr('title') ?? '') || ($(el).find('img').attr('alt') ?? '');
+    add($(el).attr('href'), anchor);
+  });
+  $('iframe[src]').each((_, el) => {
+    add($(el).attr('src'), $(el).attr('title') ?? '');
+  });
+  return links;
+}
+
+const STRONG_BODY =
+  /\b(?:board\s+of\s+(?:county\s+)?(?:supervisors|commissioners|education|directors|trustees|aldermen|selectmen|(?:chosen\s+)?freeholders|school\s+directors|legislators)|(?:city|town|village|borough|township|county|common|metropolitan|metro|parish|tribal)\s+council|(?:county|town|township|village|city|parish|borough)\s+(?:board|commission|commissioners|legislature|trustees|supervisors|assembly)|school\s+(?:board|committee)|select\s?board|fiscal\s+court|commissioners'?\s+court|quorum\s+court|police\s+jury|governing\s+board|county\s+legislature|mayor\s+(?:and|&)\s+(?:city\s+)?council)\b/i;
+const WEAK_BODY =
+  /\b(?:council|commissioners?|supervisors?|trustees?|directors|alderm[ae]n|selectm[ae]n|legislators?|board)\b/i;
+/** A word that names a body, not one of its members. */
+const BODY_NOUN = /\b(?:council|board|commission)\b/i;
+const NOT_THE_BODY =
+  /\b(?:polic(?:y|ies)|bylaws?|scholarships?|foundation|planning|zoning|historic|preservation|parks?|recreation|library|housing|appeals?|adjustment|ethics|advisory|arts?|tree|airport|personnel|civil\s+service|human\s+relations|youth|seniors?|beautification|design|tourism|economic|redevelopment|cemetery|health|review|equalization|elections?|canvass\w*|realtors?|chamber|funeral|nursing|medical|pharmacy|licens\w*|examiners|boards\s+(?:and|&)\s+commissions|staff|employment|jobs?|careers?)\b/i;
+const MEMBERSHIP =
+  /\b(?:members?|meet\s+(?:the|your|our)|roster|elected\s+officials|council\s?members|councilors|councillors|alderm[ae]n|alderpersons|board\s+members|commissioners|supervisors|trustees|directors|legislators|selectmen)\b/i;
+const TITLE_PLURALS =
+  /\b(?:council\s?members|councilors|councillors|alderm[ae]n|alderpersons|board\s+members|commissioners|supervisors|trustees|directors|legislators|selectmen)\b/i;
+const MEETINGS_STRONG =
+  /\b(?:agendas?|minutes|agenda\s?center|meeting\s+(?:schedule|calendar|videos?|portal|archive))\b/i;
+const MEETINGS_WEAK = /\b(?:meetings?|calendar|hearings?|sessions?)\b/i;
+const COMPENSATION =
+  /\b(?:compensation|stipends?|salary|salaries|per\s+diem|pay\s+(?:rates?|schedule))\b/i;
+const CONTACT = /\bcontact\b/i;
+/** Pages worth opening to reach the body's pages one level further. */
+const HUB =
+  /\b(?:government|elected\s+officials|leadership|our\s+district|about\s+us|administration|departments?)\b/i;
+
+/** The path as words: decoded, lower case, separators as spaces. */
+function pathWords(url: string): string {
+  let path: string;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    return '';
+  }
+  try {
+    path = decodeURIComponent(path);
+  } catch {
+    // the encoded form is kept
+  }
+  return path
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase()
+    .replace(/\.(?:aspx?|php|html?|jsp|cfm)$/, '')
+    .replace(/[^a-z0-9']+/g, ' ')
+    .trim();
+}
+
+function isBody(text: string): boolean {
+  return STRONG_BODY.test(text) || (WEAK_BODY.test(text) && !NOT_THE_BODY.test(text));
+}
+
+/** A page's role from its anchor, title and path, with its score; null when it is none of the body's. */
+export function classifyPage(page: {
+  readonly anchor: string;
+  readonly title: string | null;
+  readonly url: string;
+}): { readonly role: GoverningBodyRole; readonly score: number } | null {
+  const text = `${page.anchor} | ${page.title ?? ''} | ${pathWords(page.url)}`;
+  const body = isBody(text);
+  const stripped = text.replace(new RegExp(STRONG_BODY.source, 'gi'), ' ');
+  const member = MEMBERSHIP.test(stripped);
+  const score =
+    (STRONG_BODY.test(text) ? 2 : body ? 1 : 0) +
+    (member ? 1 : 0) +
+    (MEETINGS_STRONG.test(text) || MEETINGS_WEAK.test(text) ? 1 : 0) +
+    (COMPENSATION.test(text) ? 1 : 0) +
+    (CONTACT.test(text) ? 1 : 0);
+  if (COMPENSATION.test(text) && (body || member)) return { role: 'compensation', score };
+  if (CONTACT.test(text) && (body || member)) return { role: 'contact', score };
+  const other = NOT_THE_BODY.test(text);
+  if ((MEETINGS_STRONG.test(text) && !other) || (MEETINGS_WEAK.test(text) && body)) {
+    return { role: 'meetings', score };
+  }
+  if ((member && body) || (TITLE_PLURALS.test(stripped) && !other)) {
+    return { role: 'members', score };
+  }
+  // A member's title alone ("Commissioner <name>") is not the body's page.
+  if (STRONG_BODY.test(text) || (BODY_NOUN.test(text) && !other)) return { role: 'home', score };
+  return null;
+}
+
+/** The meeting platforms whose pages a body may list though they are not on its site. */
+const MEETING_PLATFORM_DOMAINS: readonly (readonly [string, BodyPlatform])[] = [
+  ['legistar.com', 'legistar'],
+  ['primegov.com', 'primegov'],
+  ['escribemeetings.com', 'escribe'],
+  ['municodemeetings.com', 'municode'],
+  ['granicus.com', 'granicus'],
+];
+
+/** The meeting platform a host belongs to, or null. */
+export function meetingPlatformOf(host: string): BodyPlatform | null {
+  const lower = host.toLowerCase();
+  for (const [domain, platform] of MEETING_PLATFORM_DOMAINS) {
+    if (lower === domain || lower.endsWith(`.${domain}`)) return platform;
+  }
+  return null;
+}
+
+/** The site platforms known by a marker in a page's markup, in order of preference. */
+const SITE_PLATFORM_MARKERS: readonly (readonly [BodyPlatform, RegExp])[] = [
+  ['civicplus', /civicplus|\/agendacenter\b|\/documentcenter\/view\//i],
+  ['granicus', /granicus\.com|govaccess/i],
+  ['revize', /revize/i],
+  ['finalsite', /finalsite/i],
+  ['edlio', /edlio/i],
+  ['apptegy', /apptegy|thrillshare/i],
+  ['blackboard', /schoolwires|blackboard\.com/i],
+  ['municode', /municodeweb\.com/i],
+  ['wordpress', /\/wp-content\/|\/wp-includes\//i],
+  ['drupal', /drupal/i],
+];
+
+/** The site's platform by the markers in its home page's markup, or null. */
+export function sitePlatform(html: string): BodyPlatform | null {
+  return SITE_PLATFORM_MARKERS.find(([, pattern]) => pattern.test(html))?.[0] ?? null;
+}
+
+/**
+ * The body's platform: a forbidden platform any page links to; else the meeting platform the body's
+ * pages link to; else the site's own by its markers; else `other`.
+ */
+export function choosePlatform(input: {
+  readonly linkHosts: Iterable<string>;
+  readonly homeHtml: string;
+}): BodyPlatform {
+  const forbidden = new Set<BodyPlatform>();
+  const meeting = new Set<BodyPlatform>();
+  for (const host of input.linkHosts) {
+    const blocked = forbiddenPlatformOf(host);
+    if (blocked !== null) forbidden.add(blocked);
+    const platform = meetingPlatformOf(host);
+    if (platform !== null) meeting.add(platform);
+  }
+  const firstForbidden = FORBIDDEN_BODY_PLATFORMS.find((platform) => forbidden.has(platform));
+  if (firstForbidden !== undefined) return firstForbidden;
+  const firstMeeting = MEETING_PLATFORM_DOMAINS.map(([, p]) => p).find((p) => meeting.has(p));
+  if (firstMeeting !== undefined) return firstMeeting;
+  return sitePlatform(input.homeHtml) ?? 'other';
+}
+
+/** The body's name as the site writes it: the first full body name, else the first part naming one. */
+export function findBodyName(texts: readonly string[]): string | null {
+  for (const text of texts) {
+    const match = STRONG_BODY.exec(text);
+    if (match !== null) return match[0].replace(/\s+/g, ' ').trim();
+  }
+  for (const text of texts) {
+    for (const part of text.split(/\s+[|–—:-]\s+|\s*\|\s*/)) {
+      const value = part.replace(/\s+/g, ' ').trim();
+      if (
+        value.length > 0 &&
+        value.length <= 80 &&
+        WEAK_BODY.test(value) &&
+        !NOT_THE_BODY.test(value) &&
+        BODY_NAME_WORD.test(value) &&
+        personalMatch(value) === null
+      ) {
+        return value;
+      }
+    }
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Requests
+
+/** Whether discovery may ask for `url`: a host read only in another fetch class is never walked. */
+function crawlable(url: string): boolean {
+  let host: string;
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  const cls = RECORD_HOST_CLASSES[host];
+  return cls === undefined || cls === 'crawl';
+}
+
+function hostOf(url: string): string {
+  return new URL(url).hostname.toLowerCase();
+}
+
+type Answer =
+  | {
+      readonly kind: 'page';
+      readonly finalUrl: string;
+      readonly html: string | null;
+      readonly bytes: Uint8Array | null;
+      readonly contentType: string | null;
+    }
+  | { readonly kind: 'refused'; readonly result: TryResult };
+
+const HTML_TYPE = /^(text\/html|application\/xhtml\+xml)\b/i;
+
+function refusal(result: Exclude<FetchResult, { kind: 'ok' }>): TryResult {
+  switch (result.kind) {
+    case 'challenge':
+      return 'challenged';
+    case 'not_modified':
+    case 'error':
+      return 'unreachable';
+    case 'disallowed':
+      switch (result.reason) {
+        case 'blocked_host':
+        case 'needs_browser':
+        case 'local_only':
+        case 'terms_unread':
+          return 'blocked';
+        case 'daily_cap':
+        case 'retry_later':
+        case 'host_cap':
+          return 'deferred';
+        case 'election_night':
+        case 'election_night_pace':
+        case 'not_https':
+          return 'unreachable';
+      }
+  }
+}
+
+/** One crawl-class request; a redirect is followed only to a URL `follow` accepts. */
+async function request(
+  ctx: RunContext,
+  state: string,
+  url: string,
+  follow: (url: string) => boolean,
+): Promise<Answer> {
+  let result: FetchResult;
+  try {
+    result = await ctx.fetcher.fetch({ url, class: 'crawl', state, followRedirect: follow });
+  } catch (error) {
+    if (error instanceof ForbiddenHostError) return { kind: 'refused', result: 'excluded' };
+    if (error instanceof BucketKeyError) return { kind: 'refused', result: 'unreachable' };
+    throw error;
+  }
+  if (result.kind !== 'ok') return { kind: 'refused', result: refusal(result) };
+  const bytes = await ctx.bucket.getBytes(result.cacheKey);
+  const html =
+    bytes !== null && HTML_TYPE.test(result.contentType?.trim() ?? '')
+      ? decodeHtml(bytes, result.contentType)
+      : null;
+  return { kind: 'page', finalUrl: result.finalUrl, html, bytes, contentType: result.contentType };
+}
+
+/** What discovery reads besides the units. */
+export type BodiesRegisters = {
+  /** `terms-decisions.yaml` by host. */
+  readonly termsDecisions: ReadonlyMap<string, 'allow' | 'refuse'>;
+  /** Hosts `forbidden` or `link_only` in `data/sources.yaml`. */
+  readonly excludedHosts: ReadonlySet<string>;
+  /** Units with an entry in `governing-bodies.yaml`: they are not discovered. */
+  readonly verifiedUnits: ReadonlySet<string>;
+  /** `data/legistar-discovery.yaml`'s clients. */
+  readonly legistarClients: readonly LegistarDiscoveryClient[];
+};
+
+function isLinkOnly(entry: SourceEntry): boolean {
+  return 'link_only' in entry && entry.link_only === true;
+}
+
+/** The registers from `data/`. */
+export async function loadBodiesRegisters(): Promise<BodiesRegisters> {
+  const sources = await loadSources();
+  const registries = await loadCrawlRegistries();
+  const verified = await loadGoverningBodies();
+  const legistar = await loadLegistarDiscovery();
+  return {
+    termsDecisions: new Map(registries.termsDecisions.map((row) => [row.host, row.decision])),
+    excludedHosts: new Set(
+      sources.filter((entry) => entry.forbidden || isLinkOnly(entry)).flatMap(sourceHosts),
+    ),
+    verifiedUnits: new Set(verified.map((entry) => entry.unit_key)),
+    legistarClients: legistar.clients,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// One unit
+
+type Budget = { remaining: number };
+
+type FoundPage = {
+  readonly url: string;
+  readonly anchor: string;
+  readonly title: string | null;
+  readonly depth: number;
+};
+
+type TermsRead =
+  | { readonly kind: 'read'; readonly terms: GoverningBodyRow['terms'] }
+  | { readonly kind: 'refused'; readonly result: 'terms_held' | 'terms_unread' };
+
+/**
+ * The site's terms (D-331 rule 6): a recorded `allow` takes the terms link as found; otherwise the
+ * terms page the home page links to is read and screened, and a held page keeps the site out.
+ */
+async function readTerms(
+  ctx: RunContext,
+  state: string,
+  home: { readonly url: string; readonly html: string },
+  decision: 'allow' | 'refuse' | undefined,
+  budget: Budget,
+  follow: (url: string) => boolean,
+): Promise<TermsRead> {
+  const link = findTermsLink(home.html, home.url);
+  const found = link === null ? null : safeHttpsUrl(link);
+  const noTerms = { url: null, read_on: ctx.today, decision: 'no_terms_found' as const };
+  if (decision === 'allow') {
+    return {
+      kind: 'read',
+      terms: found === null ? noTerms : { url: found, read_on: ctx.today, decision: 'allow' },
+    };
+  }
+  if (found === null) return { kind: 'read', terms: noTerms };
+  if (budget.remaining < 1) return { kind: 'refused', result: 'terms_unread' };
+  budget.remaining -= 1;
+  const answer = await request(ctx, state, found, follow);
+  if (answer.kind !== 'page' || answer.bytes === null) {
+    return { kind: 'refused', result: 'terms_unread' };
+  }
+  const text = await mainText(answer.contentType, found, answer.bytes);
+  if (text === null) return { kind: 'refused', result: 'terms_unread' };
+  if (screenTerms(text).held) return { kind: 'refused', result: 'terms_held' };
+  return { kind: 'read', terms: { url: found, read_on: ctx.today, decision: 'allow' } };
+}
+
+type Ranked = FoundPage & { readonly role: GoverningBodyRole; readonly score: number };
+
+function byRank(a: { score: number; depth: number; url: string }, b: typeof a): number {
+  return (
+    b.score - a.score || a.depth - b.depth || a.url.length - b.url.length || byString(a.url, b.url)
+  );
+}
+
+/**
+ * The walk of a kept site: the home page's links that look like the body's pages (then its hub
+ * links), opened in rank order; the matching links of those pages one level further; at most the
+ * unit's remaining requests. A refusal that is about the host (a block, a challenge, the host's day)
+ * ends the walk. Pages on a meeting platform are not opened; they are picked by their anchor.
+ */
+async function walkSite(
+  ctx: RunContext,
+  state: string,
+  home: { readonly url: string; readonly html: string },
+  bounds: SiteBounds,
+  budget: Budget,
+): Promise<{
+  readonly pages: readonly FoundPage[];
+  readonly platformLinks: readonly FoundPage[];
+  readonly linkHosts: ReadonlySet<string>;
+}> {
+  const pages: FoundPage[] = [];
+  const platformLinks: FoundPage[] = [];
+  const linkHosts = new Set<string>();
+  const seen = new Set<string>([home.url]);
+  const follow = (url: string): boolean =>
+    inBounds(url, bounds) && crawlable(url) && forbiddenPlatformOf(hostOf(url)) === null;
+  const queue = (links: readonly Link[], depth: number, hubs: boolean) => {
+    const out: (Link & { score: number; depth: number })[] = [];
+    for (const link of links) {
+      const host = hostOf(link.url);
+      linkHosts.add(host);
+      if (seen.has(link.url)) continue;
+      seen.add(link.url);
+      if (forbiddenPlatformOf(host) !== null) continue;
+      const classified = classifyPage({ anchor: link.anchor, title: null, url: link.url });
+      if (!inBounds(link.url, bounds)) {
+        if (meetingPlatformOf(host) !== null && classified !== null) {
+          platformLinks.push({ url: link.url, anchor: link.anchor, title: null, depth });
+        }
+        continue;
+      }
+      if (!crawlable(link.url) || looksLikePdf(link.url)) continue;
+      if (classified !== null) {
+        out.push({ ...link, score: classified.score, depth });
+      } else if (hubs && HUB.test(link.anchor)) {
+        out.push({ ...link, score: HUB_SCORE, depth });
+      }
+    }
+    return out.sort(byRank);
+  };
+  const walk = { stopped: false };
+  const open = async (link: Link & { depth: number }) => {
+    budget.remaining -= 1;
+    const answer = await request(ctx, state, link.url, follow);
+    if (answer.kind === 'refused') {
+      if (answer.result !== 'unreachable' && answer.result !== 'excluded') walk.stopped = true;
+      return null;
+    }
+    if (answer.html === null) return null;
+    const finalUrl = safeHttpsUrl(answer.finalUrl) ?? link.url;
+    pages.push({
+      url: finalUrl,
+      anchor: link.anchor,
+      title: pageTitle(answer.html),
+      depth: link.depth,
+    });
+    return { url: finalUrl, html: answer.html };
+  };
+  const depth2: (Link & { score: number; depth: number })[] = [];
+  for (const link of queue(pageLinks(home.html, home.url), 1, true)) {
+    if (budget.remaining < 1 || walk.stopped) break;
+    const opened = await open(link);
+    if (opened !== null) depth2.push(...queue(pageLinks(opened.html, opened.url), 2, false));
+  }
+  for (const link of depth2.sort(byRank)) {
+    if (budget.remaining < 1 || walk.stopped) break;
+    await open(link);
+  }
+  return { pages, platformLinks, linkHosts };
+}
+
+/** The body's pages: each role's best pages up to its cap, at most REGISTRY_PAGES_MAX, roles in order. */
+export function selectBodyPages(
+  found: readonly FoundPage[],
+  named: readonly CandidatePage[],
+): readonly GoverningBodyPage[] {
+  const ranked: Ranked[] = [];
+  for (const page of found) {
+    const classified = classifyPage(page);
+    if (classified !== null) ranked.push({ ...page, ...classified });
+  }
+  // A page a source names keeps its role and goes before the pages found by their words.
+  for (const page of named) {
+    ranked.push({ url: page.url, anchor: '', title: null, depth: 0, role: page.role, score: 100 });
+  }
+  const byUrl = new Map<string, Ranked>();
+  for (const page of ranked.sort(byRank)) {
+    if (!byUrl.has(page.url)) byUrl.set(page.url, page);
+  }
+  const out: GoverningBodyPage[] = [];
+  for (const role of GOVERNING_BODY_ROLES) {
+    const pages = [...byUrl.values()].filter((page) => page.role === role).sort(byRank);
+    let taken = 0;
+    for (const page of pages) {
+      if (taken >= BODY_ROLE_CAPS[role] || out.length >= REGISTRY_PAGES_MAX) break;
+      const row = { url: page.url, page_kind: BODY_ROLE_PAGE_KIND[role], role };
+      if (!GoverningBodyPageSchema.safeParse(row).success) continue;
+      out.push(row);
+      taken += 1;
+    }
+  }
+  return out;
+}
+
+/** The texts a body's name is read from: its pages' anchors and titles, then the home page's links and headings. */
+function nameTexts(
+  pages: readonly FoundPage[],
+  chosen: readonly GoverningBodyPage[],
+  homeHtml: string,
+): string[] {
+  const texts: string[] = [];
+  for (const role of GOVERNING_BODY_ROLES) {
+    for (const page of chosen.filter((p) => p.role === role)) {
+      for (const found of pages.filter((p) => p.url === page.url)) {
+        texts.push(found.anchor);
+        if (found.title !== null) texts.push(found.title);
+      }
+    }
+  }
+  const $ = load(homeHtml);
+  $('h1, h2, h3, a, option').each((_, el) => {
+    texts.push($(el).text());
+  });
+  return texts.filter((text) => text.trim() !== '');
+}
+
+export type UnitResult = { readonly body: GoverningBodyRow | null; readonly unit: BodyUnitRow };
+
+/** The unit's outcome when no site was kept, from what its tries came to. */
+function outcomeOfTries(tried: readonly BodyTry[]): UnitOutcome {
+  if (tried.some((t) => t.result === 'terms_held')) return 'terms_held';
+  if (tried.some((t) => t.result === 'deferred' || t.result === 'terms_unread')) return 'deferred';
+  if (tried.length > 0 && tried.every((t) => t.result === 'forbidden_platform')) {
+    return 'forbidden_platform';
+  }
+  return 'no_site';
+}
+
+/**
+ * One unit: its candidates in order until one is kept, then the kept site's body. A candidate on a
+ * forbidden platform, an excluded host or a host refused by its terms decision is recorded with no
+ * request.
+ */
+export async function discoverUnit(
+  ctx: RunContext,
+  state: string,
+  unit: BodyUnit,
+  registers: Pick<BodiesRegisters, 'termsDecisions' | 'excludedHosts'>,
+): Promise<UnitResult> {
+  const budget: Budget = { remaining: BODY_REQUESTS_MAX };
+  const tried: BodyTry[] = [];
+  const note = (candidate: SiteCandidate, result: TryResult) => {
+    if (tried.length < TRIES_MAX)
+      tried.push({ found_via: candidate.found_via, url: candidate.url, result });
+  };
+  let forbiddenSeen: BodyPlatform | null = null;
+  for (const candidate of unit.candidates) {
+    if (budget.remaining < 1) break;
+    const host = hostOf(candidate.url);
+    const blocked = forbiddenPlatformOf(host);
+    if (blocked !== null) {
+      forbiddenSeen ??= blocked;
+      note(candidate, 'forbidden_platform');
+      continue;
+    }
+    if (registers.excludedHosts.has(host)) {
+      note(candidate, 'excluded');
+      continue;
+    }
+    if (registers.termsDecisions.get(host) === 'refuse') {
+      note(candidate, 'terms_refused');
+      continue;
+    }
+    budget.remaining -= 1;
+    const homeFollow = (url: string): boolean =>
+      !isSignInUrl(url) && crawlable(url) && forbiddenPlatformOf(hostOf(url)) === null;
+    const answer = await request(ctx, state, candidate.url, homeFollow);
+    if (answer.kind === 'refused') {
+      note(candidate, answer.result);
+      continue;
+    }
+    if (answer.html === null) {
+      note(candidate, 'not_html');
+      continue;
+    }
+    const finalUrl = safeHttpsUrl(answer.finalUrl) ?? candidate.url;
+    const finalHost = hostOf(finalUrl);
+    if (registers.excludedHosts.has(finalHost)) {
+      note(candidate, 'excluded');
+      continue;
+    }
+    const decision = registers.termsDecisions.get(finalHost);
+    if (decision === 'refuse') {
+      note(candidate, 'terms_refused');
+      continue;
+    }
+    if (!namesUnit(answer.html, unit)) {
+      note(candidate, 'not_unit');
+      continue;
+    }
+    const bounds: SiteBounds = {
+      hosts: new Set([finalHost, host]),
+      domains: new Set([registrableDomain(finalHost), registrableDomain(host)]),
+    };
+    const follow = (url: string): boolean =>
+      inBounds(url, bounds) && crawlable(url) && forbiddenPlatformOf(hostOf(url)) === null;
+    const home = { url: finalUrl, html: answer.html };
+    const terms = await readTerms(ctx, state, home, decision, budget, follow);
+    if (terms.kind === 'refused') {
+      note(candidate, terms.result);
+      continue;
+    }
+    note(candidate, 'kept');
+    // A Legistar client's own site has no body pages to walk: its people and calendar pages are the body's.
+    const walked =
+      candidate.found_via === 'legistar'
+        ? { pages: [], platformLinks: [], linkHosts: new Set<string>([host]) }
+        : await walkSite(ctx, state, home, bounds, budget);
+    const named = [...(candidate.pages ?? []), ...unit.legistarPages].filter((page) => {
+      const pageHost = safeHttpsUrl(page.url) === null ? null : hostOf(page.url);
+      return (
+        pageHost !== null &&
+        forbiddenPlatformOf(pageHost) === null &&
+        !registers.excludedHosts.has(pageHost) &&
+        (inBounds(page.url, bounds) || meetingPlatformOf(pageHost) !== null)
+      );
+    });
+    const found = [...walked.pages, ...walked.platformLinks];
+    const pages = selectBodyPages(found, named);
+    const linkHosts = new Set(walked.linkHosts);
+    for (const page of named) linkHosts.add(hostOf(page.url));
+    const platform = choosePlatform({ linkHosts, homeHtml: answer.html });
+    const name = findBodyName(nameTexts(found, pages, answer.html));
+    const site = candidate.found_via === 'unit_website' ? candidate.url : finalUrl;
+    const row =
+      name === null || pages.length === 0
+        ? null
+        : GoverningBodyRowSchema.safeParse({
+            unit_key: unit.key,
+            office_type_ids: unit.officeTypeIds,
+            name,
+            site,
+            platform,
+            pages,
+            found_via: candidate.found_via,
+            read_on: ctx.today,
+            terms: terms.terms,
+          });
+    const body = row?.success === true ? row.data : null;
+    return {
+      body,
+      unit: {
+        unit_key: unit.key,
+        kind: unit.kind,
+        outcome: body === null ? 'no_body_pages' : 'body',
+        platform,
+        tried,
+        read_on: ctx.today,
+      },
+    };
+  }
+  const outcome = outcomeOfTries(tried);
+  return {
+    body: null,
+    unit: {
+      unit_key: unit.key,
+      kind: unit.kind,
+      outcome,
+      platform: outcome === 'forbidden_platform' ? forbiddenSeen : null,
+      tried,
+      read_on: ctx.today,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// A state
+
+export type DiscoverOptions = {
+  readonly registers: BodiesRegisters;
+  /** The previous complete output's rows; units not read in this run keep them. */
+  readonly previous: {
+    readonly bodies: readonly GoverningBodyRow[];
+    readonly units: readonly BodyUnitRow[];
+  };
+  /** Minutes this run may spend starting units; null for no limit. */
+  readonly budgetMinutes: number | null;
+  readonly unitsInFlight: number;
+  readonly refreshDays: number;
+  readonly clock: () => number;
+};
+
+export type DiscoverCounts = {
+  readonly units: number;
+  readonly read: number;
+  readonly kept: number;
+  readonly byOutcome: Readonly<Record<UnitOutcome, number>>;
+  readonly byPlatform: Readonly<Partial<Record<BodyPlatform, number>>>;
+  readonly byRole: Readonly<Record<GoverningBodyRole, number>>;
+};
+
+/** Runs `work` over `items` with at most `size` at once. */
+async function pool<T>(
+  items: readonly T[],
+  size: number,
+  work: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  const runner = async () => {
+    while (next < items.length) {
+      const item = items[next] as T;
+      next += 1;
+      await work(item);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(size, items.length)) }, runner));
+}
+
+function ageDays(today: string, day: string): number {
+  return (Date.parse(`${today}T00:00:00.000Z`) - Date.parse(`${day}T00:00:00.000Z`)) / DAY_MS;
+}
+
+/**
+ * The state's bodies and unit rows. A unit with a verified entry is not read. A unit read within
+ * `refreshDays` with a lasting outcome keeps its previous rows; the others are read, those never
+ * read first, then by population, largest first. A unit the time budget leaves unread, or whose
+ * read was put off, keeps its previous rows when it has them.
+ */
+export async function discoverBodies(
+  ctx: RunContext,
+  state: string,
+  units: readonly BodyUnit[],
+  opts: DiscoverOptions,
+): Promise<{
+  readonly bodies: readonly GoverningBodyRow[];
+  readonly units: readonly BodyUnitRow[];
+  readonly counts: DiscoverCounts;
+}> {
+  const started = opts.clock();
+  const previousBody = new Map(opts.previous.bodies.map((row) => [row.unit_key, row]));
+  const previousUnit = new Map(opts.previous.units.map((row) => [row.unit_key, row]));
+  const results = new Map<string, { body: GoverningBodyRow | null; unit: BodyUnitRow }>();
+  const keep = (unit: BodyUnit, fallback: UnitOutcome) => {
+    const before = previousUnit.get(unit.key);
+    results.set(unit.key, {
+      body: previousBody.get(unit.key) ?? null,
+      unit: before ?? {
+        unit_key: unit.key,
+        kind: unit.kind,
+        outcome: fallback,
+        platform: null,
+        tried: [],
+        read_on: null,
+      },
+    });
+  };
+  const due: BodyUnit[] = [];
+  for (const unit of units) {
+    if (opts.registers.verifiedUnits.has(unit.key)) {
+      results.set(unit.key, {
+        body: null,
+        unit: {
+          unit_key: unit.key,
+          kind: unit.kind,
+          outcome: 'registry',
+          platform: null,
+          tried: [],
+          read_on: null,
+        },
+      });
+      continue;
+    }
+    const before = previousUnit.get(unit.key);
+    const lasting =
+      before !== undefined &&
+      before.read_on !== null &&
+      before.outcome !== 'deferred' &&
+      before.outcome !== 'not_reached' &&
+      before.outcome !== 'registry' &&
+      ageDays(ctx.today, before.read_on) <= opts.refreshDays;
+    if (lasting) {
+      keep(unit, 'not_reached');
+    } else {
+      due.push(unit);
+    }
+  }
+  due.sort(
+    (a, b) =>
+      Number(previousUnit.has(a.key)) - Number(previousUnit.has(b.key)) ||
+      (b.population ?? -1) - (a.population ?? -1) ||
+      byString(a.key, b.key),
+  );
+  const stopAt = opts.budgetMinutes === null ? null : started + opts.budgetMinutes * 60_000;
+  let read = 0;
+  await pool(due, opts.unitsInFlight, async (unit) => {
+    if (stopAt !== null && opts.clock() >= stopAt) {
+      keep(unit, 'not_reached');
+      return;
+    }
+    read += 1;
+    const result = await discoverUnit(ctx, state, unit, opts.registers);
+    if (result.unit.outcome === 'deferred' && previousUnit.has(unit.key)) {
+      keep(unit, 'deferred');
+      return;
+    }
+    results.set(unit.key, result);
+  });
+  const ordered = [...results.entries()].sort(([a], [b]) => byString(a, b));
+  const bodies = ordered.flatMap(([, r]) => (r.body === null ? [] : [r.body]));
+  const unitRows = ordered.map(([, r]) => r.unit);
+  const byOutcome = Object.fromEntries(UNIT_OUTCOMES.map((o) => [o, 0])) as Record<
+    UnitOutcome,
+    number
+  >;
+  for (const row of unitRows) byOutcome[row.outcome] += 1;
+  const byPlatform: Partial<Record<BodyPlatform, number>> = {};
+  const byRole = Object.fromEntries(GOVERNING_BODY_ROLES.map((r) => [r, 0])) as Record<
+    GoverningBodyRole,
+    number
+  >;
+  for (const body of bodies) {
+    byPlatform[body.platform] = (byPlatform[body.platform] ?? 0) + 1;
+    for (const page of body.pages) byRole[page.role] += 1;
+  }
+  return {
+    bodies,
+    units: unitRows,
+    counts: { units: units.length, read, kept: bodies.length, byOutcome, byPlatform, byRole },
+  };
+}
+
+/** The listing columns of the state's units by PID6, from the edition stage 1 read; empty without one. */
+export async function stateListing(
+  ctx: RunContext,
+  state: string,
+): Promise<ReadonlyMap<string, ListingFacts>> {
+  const out = new Map<string, ListingFacts>();
+  const meta = await readStageMeta(ctx.bucket, 's01-base', state);
+  const edition = meta?.datasets[LISTING_DATASET]?.edition;
+  if (edition === undefined) return out;
+  try {
+    for await (const row of readParsedListing(ctx, edition)) {
+      if (row.state !== state) continue;
+      out.set(row.pid6, {
+        web_address: row.web_address,
+        function_name: row.function_name,
+        school_level_description: row.school_level_description,
+      });
+    }
+  } catch (error) {
+    if (error instanceof DatasetFileMissingError) return new Map();
+    throw error;
+  }
+  return out;
+}
+
+export type BodiesStageOptions = {
+  readonly registers?: () => Promise<BodiesRegisters>;
+  /**
+   * Candidates from the other sources, by unit key: the state directories' unit and body pages, the
+   * special-district rosters' websites, NCES district websites and the civic platform surveys, each
+   * with its `found_via`. None when absent.
+   */
+  readonly extraCandidates?: (
+    ctx: RunContext,
+    state: string,
+  ) => Promise<ReadonlyMap<string, readonly SiteCandidate[]>>;
+  readonly budgetMinutes?: number | null;
+  readonly unitsInFlight?: number;
+  readonly refreshDays?: number;
+  readonly clock?: () => number;
+};
+
+/**
+ * The body discovery stage, `s09-bodies`: per state, from stage 1's units, writes `bodies` (one row
+ * per body) and `units` (what was found for each unit). A state with no stage 1 output is skipped.
+ */
+export function bodiesDiscoverStage(options: BodiesStageOptions = {}): StageModule {
+  return {
+    id: BODIES_STAGE,
+    milestone: 3,
+    blockingChecks: [],
+    async states(ctx: RunContext): Promise<readonly StateCode[]> {
+      return (await listStageStates(ctx, 's01-base')).filter((code) => code !== 'US');
+    },
+    async run(ctx, state, opts): Promise<StageResult> {
+      const jurisdictions = await loadStageRows(
+        ctx,
+        's01-base',
+        state,
+        'jurisdictions',
+        BJurisdictionSchema,
+      );
+      if (jurisdictions === null) {
+        return { skipped: true, files: [], checks: [], datasets: {} };
+      }
+      const registers = await (options.registers ?? loadBodiesRegisters)();
+      const listing = await stateListing(ctx, state);
+      const extra =
+        options.extraCandidates === undefined
+          ? new Map<string, readonly SiteCandidate[]>()
+          : await options.extraCandidates(ctx, state);
+      const units = planBodyUnits(state, jurisdictions, listing, registers.legistarClients, extra);
+      const previous = {
+        bodies:
+          (await loadStageRows(ctx, BODIES_STAGE, state, BODIES_FILE, GoverningBodyRowSchema)) ??
+          [],
+        units:
+          (await loadStageRows(ctx, BODIES_STAGE, state, BODY_UNITS_FILE, BodyUnitRowSchema)) ?? [],
+      };
+      const found = await discoverBodies(ctx, state, units, {
+        registers,
+        previous,
+        budgetMinutes: options.budgetMinutes ?? null,
+        unitsInFlight: options.unitsInFlight ?? BODY_UNITS_IN_FLIGHT,
+        refreshDays: options.refreshDays ?? BODY_REFRESH_DAYS,
+        clock: options.clock ?? (() => Date.now()),
+      });
+      const files = [
+        await opts.out.writeRows(BODIES_FILE, found.bodies),
+        await opts.out.writeRows(BODY_UNITS_FILE, found.units),
+      ];
+      ctx.log.info('bodies.discover', {
+        state,
+        units: found.counts.units,
+        read: found.counts.read,
+        bodies: found.counts.kept,
+        ...Object.fromEntries(
+          Object.entries(found.counts.byOutcome).map(([key, value]) => [`outcome_${key}`, value]),
+        ),
+        ...Object.fromEntries(
+          Object.entries(found.counts.byRole).map(([key, value]) => [`pages_${key}`, value]),
+        ),
+        ...Object.fromEntries(
+          Object.entries(found.counts.byPlatform).map(([key, value]) => [`platform_${key}`, value]),
+        ),
+      });
+      return { files, checks: [], datasets: {} };
+    },
+  };
+}

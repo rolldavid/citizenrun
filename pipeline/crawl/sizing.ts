@@ -83,6 +83,7 @@ export const CRAWL_CATEGORIES = [
   'party',
   'finance_agency',
   'other_public',
+  'governing_body',
 ] as const;
 export type CrawlCategory = (typeof CRAWL_CATEGORIES)[number];
 
