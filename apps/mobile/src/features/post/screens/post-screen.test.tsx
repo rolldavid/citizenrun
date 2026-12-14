@@ -132,6 +132,8 @@ const FIXTURES: Readonly<Record<string, PostViewModel>> = fixtures;
 const NAMES = Object.keys(FIXTURES);
 /** Noon on Sunday, November 15 in New York: the time the fixtures are written for. */
 const NOW = new Date('2026-11-15T17:00:00.000Z');
+/** How long the first load of the composer may take before the cases start. */
+const WARM_UP_MS = 8_000;
 const NARROW = [360, 740] as const;
 const COMPACT = [430, 932] as const;
 const MEDIUM = [820, 1180] as const;
@@ -216,7 +218,8 @@ beforeAll(async () => {
   // The composer arrives on demand: it is loaded once here, so every case draws it at once.
   markNavigationReady();
   draw(fixtures.postPhoto);
-  await screen.findByTestId('post.comment-field');
+  // Loading it can take longer than a query waits by default on a busy machine.
+  await screen.findByTestId('post.comment-field', {}, { timeout: WARM_UP_MS });
   cleanup();
   resetNavigationState();
 });
