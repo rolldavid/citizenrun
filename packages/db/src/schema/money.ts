@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   bigint,
   boolean,
+  char,
   check,
   date,
   foreignKey,
@@ -20,7 +21,7 @@ import { elections, offices } from './civic.ts';
 import { people } from './people.ts';
 import { issues } from './reference.ts';
 
-// The funding tables (T-entity_groups to T-issue_money_lists). Not re-exported by schema/index.ts:
+// The funding tables (T-entity_groups to T-issue_money_lists, and T-state_lobbying_rows). Not re-exported by schema/index.ts:
 // they are reached only through the records entry (CTL-109). Every table is loaded from a `money`
 // bundle; ids are civicId(table, source_key), except the composite-key `donor_entity_names` and
 // `money_filings`, keyed by the file number.
@@ -1067,3 +1068,81 @@ export const issueMoneyLists = pgTable(
 
 export type IssueMoneyListRow = typeof issueMoneyLists.$inferSelect;
 export type NewIssueMoneyListRow = typeof issueMoneyLists.$inferInsert;
+
+/** A state lobbying record, money-side only (T-state_lobbying_rows; D-942). */
+export const stateLobbyingRows = pgTable(
+  'state_lobbying_rows',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    scope: char('scope', { length: 2 }).notNull(),
+    kind: text('kind').notNull(),
+    year: integer('year').notNull(),
+    periodFrom: date('period_from', { mode: 'string' }),
+    periodTo: date('period_to', { mode: 'string' }),
+    employerDisplayName: text('employer_display_name').notNull(),
+    employerNamesAsFiled: text('employer_names_as_filed').array().notNull(),
+    entityId: uuid('entity_id'),
+    personId: uuid('person_id'),
+    officialRoleText: text('official_role_text'),
+    compensationCents: bigint('compensation_cents', { mode: 'number' }),
+    expensesCents: bigint('expenses_cents', { mode: 'number' }),
+    amountCents: bigint('amount_cents', { mode: 'number' }),
+    amountText: text('amount_text'),
+    benefitKind: text('benefit_kind'),
+    crossCheck: text('cross_check').notNull(),
+    crossCheckCents: bigint('cross_check_cents', { mode: 'number' }),
+    sourceUrl: text('source_url').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'state_lobbying_rows_entity_id_fkey',
+      columns: [table.entityId],
+      foreignColumns: [donorEntities.id],
+    }),
+    foreignKey({
+      name: 'state_lobbying_rows_person_id_fkey',
+      columns: [table.personId],
+      foreignColumns: [people.id],
+    }),
+    unique('state_lobbying_rows_source_key_key').on(table.sourceKey),
+    check(
+      'state_lobbying_rows_source_key_check',
+      sql`source_key ~ '^lobby:[A-Z]{2}:[a-z0-9-]+:[A-Za-z0-9._-]{1,80}$'`,
+    ),
+    check('state_lobbying_rows_scope_check', sql`scope ~ '^[A-Z]{2}$'`),
+    check(
+      'state_lobbying_rows_kind_check',
+      sql`kind in ('employer_year', 'official_employment', 'official_benefit')`,
+    ),
+    check('state_lobbying_rows_person_check', sql`(kind = 'employer_year') = (person_id is null)`),
+    check(
+      'state_lobbying_rows_benefit_check',
+      sql`(kind = 'employer_year' and benefit_kind is null and official_role_text is null and amount_cents is null and amount_text is null)
+    or (kind <> 'employer_year' and benefit_kind in ('employment', 'entertainment', 'gift', 'travel', 'other'))`,
+    ),
+    check(
+      'state_lobbying_rows_amounts_check',
+      sql`coalesce(compensation_cents, 0) >= 0 and coalesce(expenses_cents, 0) >= 0 and coalesce(amount_cents, 0) >= 0
+    and coalesce(cross_check_cents, 0) >= 0`,
+    ),
+    check(
+      'state_lobbying_rows_cross_check',
+      sql`(cross_check = 'single_source' and cross_check_cents is null)
+    or (cross_check in ('agrees', 'conflict') and cross_check_cents is not null and kind = 'employer_year')`,
+    ),
+    check('state_lobbying_rows_source_url_check', sql`source_url ~ '^https://'`),
+    check('state_lobbying_rows_year_check', sql`year between 2000 and 2100`),
+    index('state_lobbying_rows_person')
+      .on(table.personId, table.scope, table.year)
+      .where(sql`person_id is not null`),
+    index('state_lobbying_rows_entity')
+      .on(table.entityId, table.scope, table.year)
+      .where(sql`entity_id is not null`),
+  ],
+);
+
+export type StateLobbyingRowRow = typeof stateLobbyingRows.$inferSelect;
+export type NewStateLobbyingRowRow = typeof stateLobbyingRows.$inferInsert;
