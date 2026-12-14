@@ -4620,7 +4620,16 @@
   attribution: Kentucky Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An ASP.NET search page with an Excel spreadsheet of All Candidates export a visitor presses without choosing anything. Covers county, city, school board and conservation district offices filed with county clerks, by the page's office list. Updated as filings are received, with a significant lag, as the page says. Columns not seen. Personal-data columns: none seen. Class (b). Seen 2026-11-29: 200; robots.txt 404."
+  state: KY
+  robots_decisions:
+    - {
+        url: 'https://web.sos.ky.gov/CandidateFilings/countyfilings.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: '2026-11-29',
+      }
+  list_format: csv_export
+  notes: "Adapter class form_driven, every county, city, school board and conservation district office: the ASP.NET page's Excel spreadsheet of All Candidates export, pressed with nothing chosen in the fetch layer's browser session, answers a legacy Excel workbook (BIFF8), which the adapter reads and stores as one CSV body. The page has no election selector and the export no election column: a row's election follows from its party and Date filed. Columns: County, Last Name, First Name, Middle Name, Suffix, Party, Office, Office Description, District, Date filed, PO Address, PO City, PO State, PO Zip, EMail, Unexpired, Withdrawn, Disqualified, Deceased. Personal-data columns: PO Address, PO City, PO State, PO Zip, EMail, kept in the raw body and never parsed. Updated as filings are received, with a significant lag, as the page says. Emptied after the 2026 general (copies of 2026-12-04 and 2026-12-09 hold no row). Class (b). robots.txt 404."
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
   mode: browser
@@ -4680,6 +4689,8 @@
   name: Wisconsin Elections Commission candidate information
   publisher: Wisconsin Elections Commission
   url: https://elections.wi.gov/candidates
+  adapter: none
+  reason: blocked
   terms_url: null
   terms_read_on: null
   basis: 'public records, terms not read: the host challenged automated requests'
@@ -4687,7 +4698,8 @@
   attribution: Wisconsin Elections Commission
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'Host challenged the check on 2026-11-29. Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for local offices. Seen 2026-11-29: robots.txt 200; the candidates page a Cloudflare challenge page (403) to one automated request, and the FAQ page a 403 to another; terms not read.'
+  state: WI
+  notes: 'Host challenged the check on 2026-11-29. No adapter (D-331, D-087): the candidates page answered a Cloudflare challenge page (403, "Just a moment...") to the owner''s machine on 2026-11-29 and the FAQ page a 403 to the research tool; robots.txt answered 200 and allows /candidates and /media/<number>/download. No list body has been seen, so its format, columns, cadence and personal-data columns are not known yet; a search listing names "Candidate Tracking by Office" PDF files under /media/<number>/download. No copy is in raw/filings/WI/. The list is read again only from a copy the owner saves in a browser (OI-local-fetches). Every Wisconsin candidate stays with the crawler, reported as partial; county, municipal and school district candidates file with their own clerks (Wis. Stat. 8.10(6)).'
   cadence: hourly_in_filing_window
   schedule:
     none: 'The host challenged automated requests; no snapshot entry or filing adapter reads this list yet.'
@@ -6454,58 +6466,69 @@
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: al-sos-democratic
-  kind: crawl_host
+  kind: adapter
   name: 'State Certification of Democratic Party Candidates'
   publisher: 'Alabama Secretary of State'
   url: https://www.sos.alabama.gov/alabama-votes/voter/election-information/2026
+  adapter: none
+  reason: pdf_only
   terms_url: null
   terms_read_on: '2026-11-29'
   basis: 'public records, no terms published'
   licence_spdx: null
   attribution: 'Alabama Secretary of State'
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-14'
   ci_status: unknown
-  notes: 'PDF of scanned pages, one file per party per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State, not readable from the scanned pages. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election information page answered with its content.'
+  state: AL
+  notes: 'No adapter (pdf_only): the November 3, 2026 general election certification of the Democratic Party candidates is a PDF of scanned pages with no text layer. The archived copy (raw/filings/AL/2026-11-29/al-sos-democratic/, 397,013 bytes, unchanged on 2026-12-04 and 2026-12-09) has 13 scanned pages and its text layer gives 0 characters on every page, so no candidate line can be parsed. One file per party per election, linked from the election information page of the year. Columns and personal-data columns not seen. The State certifies the candidates for federal, state, circuit, district and legislative offices; county candidates file their declarations with the county party chairman or petition the judge of probate, and municipal candidates file with the municipal clerk, so they stay with the crawler. Class (a), and (c) for local offices. The snapshot entry keeps archiving the file.'
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: al-sos-republican
-  kind: crawl_host
+  kind: adapter
   name: 'State Certification of Republican Party Candidates'
   publisher: 'Alabama Secretary of State'
   url: https://www.sos.alabama.gov/alabama-votes/voter/election-information/2026
+  adapter: none
+  reason: pdf_only
   terms_url: null
   terms_read_on: '2026-11-29'
   basis: 'public records, no terms published'
   licence_spdx: null
   attribution: 'Alabama Secretary of State'
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-14'
   ci_status: unknown
-  notes: 'PDF of scanned pages (14 landscape pages), one file per party per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State, not readable from the scanned pages. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the file answered as a PDF with no text layer.'
+  state: AL
+  notes: 'No adapter (pdf_only): the November 3, 2026 general election certification of the Republican Party candidates is a PDF of scanned pages with no text layer. The archived copy (raw/filings/AL/2026-11-29/al-sos-republican/, 641,392 bytes, unchanged on 2026-12-04 and 2026-12-09) has 14 scanned pages and its text layer gives 0 characters on every page, so no candidate line can be parsed. One file per party per election, linked from the election information page of the year. Columns and personal-data columns not seen. The State certifies the candidates for federal, state, circuit, district and legislative offices; county candidates file their declarations with the county party chairman or petition the judge of probate, and municipal candidates file with the municipal clerk, so they stay with the crawler. Class (a), and (c) for local offices. The snapshot entry keeps archiving the file.'
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: al-sos-independent
-  kind: crawl_host
+  kind: adapter
   name: 'State Certification of Independent Candidate'
   publisher: 'Alabama Secretary of State'
   url: https://www.sos.alabama.gov/alabama-votes/voter/election-information/2026
+  adapter: none
+  reason: pdf_only
   terms_url: null
   terms_read_on: '2026-11-29'
   basis: 'public records, no terms published'
   licence_spdx: null
   attribution: 'Alabama Secretary of State'
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-14'
   ci_status: unknown
-  notes: 'PDF, one file per election, linked from the election information page of the year; this file is the November 3, 2026 general election certification. Covers the offices certified by the State. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: the election information page answered with its content.'
+  state: AL
+  notes: 'No adapter (pdf_only): the November 3, 2026 general election certification of the independent candidate is a PDF of one scanned page with no text layer. The archived copy (raw/filings/AL/2026-11-29/al-sos-independent/, 50,648 bytes, unchanged on 2026-12-04 and 2026-12-09) gives 0 characters from its text layer, so no candidate line can be parsed. One file per election, linked from the election information page of the year. Columns and personal-data columns not seen. Independent candidates for state and federal offices petition the Secretary of State and those for county offices the judge of probate; county candidates stay with the crawler. Class (a), and (c) for local offices. The snapshot entry keeps archiving the file.'
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: ar-sos
-  kind: crawl_host
+  kind: adapter
   name: 'Candidate Information'
   publisher: 'Arkansas Secretary of State'
   url: https://candidates.arkansas.gov/
+  adapter: none
+  reason: not_reachable
   terms_url: https://portal.arkansas.gov/pages/acceptable-use/
   terms_read_on: '2026-11-29'
   basis: 'public records, terms do not restrict automated access or reuse'
@@ -6513,10 +6536,11 @@
   attribution: 'Arkansas Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Search page whose rows are filled in by scripts, with a search form by candidate name, position or office and party, and no whole-list export. Covers the 2026 Preferential Primary and Nonpartisan Judicial General Election as its heading says. Cadence not stated. Columns: Candidate Name, Position/Office, Party Affiliation, Filing Date. Personal-data columns: an address field in each candidate's details. Class (b), and (c) for local offices. Seen 2026-11-29: the page answered with its template and no rows without scripts. On 2026-12-12 and 2026-12-13 the scheduled snapshot runs pressed Submit in the headless browser and the results table never filled, so the list is collected on the owner's machine (D-1005)."
+  state: AR
+  notes: "Search page whose rows are filled in by scripts, with a search form by candidate name, position or office and party, and no whole-list export. Covers the 2026 Preferential Primary and Nonpartisan Judicial General Election as its heading says. Cadence not stated. Columns: Candidate Name, Position/Office, Party Affiliation, Filing Date. Personal-data columns: an address field in each candidate's details. Class (b), and (c) for local offices: county, township, school and municipal candidates file with the county clerk. On 2026-12-12 and 2026-12-13 the scheduled snapshot runs pressed Submit in the headless browser and the results table never filled, so the list is collected on the owner's machine (D-1005). No adapter until a copy exists: on 2026-12-14 no copy was stored under raw/filings/AR/ and no owner save; neither a challenge nor a 403 was seen. A follow-up builds the adapter from the first stored copy (OI-local-fetches)."
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    none: 'No copy of this candidate list is stored yet; the owner collects it (D-1005).'
   mode: browser-local
   mode_reason: script_rendered
   mode_checked_on: 2026-12-13
@@ -6918,7 +6942,7 @@
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ky-sos-statewide
-  kind: crawl_host
+  kind: adapter
   name: Candidate Filings with the Office of the Secretary of State
   publisher: Kentucky Secretary of State
   url: https://web.sos.ky.gov/CandidateFilings/Default.aspx
@@ -6929,7 +6953,16 @@
   attribution: Kentucky Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An ASP.NET search page for the current election with an Excel spreadsheet of All Candidates export a visitor presses without choosing anything. Covers the offices filed with the Secretary of State; on 2026-11-29 Commonwealth's Attorney and Governor/Lt. Governor for the 2027 primary election. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b). Seen 2026-11-29: 200; robots.txt 404."
+  state: KY
+  robots_decisions:
+    - {
+        url: 'https://web.sos.ky.gov/CandidateFilings/Default.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: '2026-11-29',
+      }
+  list_format: csv_export
+  notes: "Adapter class form_driven, the offices filed with the Secretary of State (statewide, Congress, General Assembly, Commonwealth's attorneys, judges): each option of the election selector (2027 Primary Election on 2026-12-14) whose year is this year or the next is chosen in the fetch layer's browser session and the Excel spreadsheet of All Candidates export pressed; each export is a legacy Excel workbook (BIFF8), combined into one CSV body with its option's label, from which each row's election comes. Columns: Last Name, First Name, Middle Name, Suffix, Party, Office, District, Division, Running Mate, POBox Addr., POBox City, POBox State, POBox Zip code, Email, Date filed, Unexpired, Withdrawn, Disqualified. Personal-data columns: POBox Addr., POBox City, POBox State, POBox Zip code, Email, kept in the raw body and never parsed; Running Mate is not read. Class (b). robots.txt 404."
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
   mode: browser
@@ -7437,21 +7470,24 @@
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: or-sos
-  kind: crawl_host
+  kind: adapter
   name: Candidate Filing Search
   publisher: Oregon Secretary of State
   url: https://secure.sos.state.or.us/orestar/CFSearchPage.do
+  adapter: none
+  reason: not_reachable
   terms_url: https://sos.oregon.gov/Pages/terms-and-conditions.aspx
-  terms_read_on: '2026-11-29'
+  terms_read_on: '2026-12-14'
   basis: public records, terms do not restrict automated access or reuse
   licence_spdx: null
   attribution: Oregon Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-14'
   ci_status: unknown
-  notes: 'An HTML search form whose results come from a form post; no export control. Covers Attorney General, Commissioner of the Bureau of Labor and Industries, District Attorney, Governor, Judge of the Circuit Court, Judge of the Court of Appeals, Judge of the Oregon Tax Court, Judge of the Supreme Court, President, Secretary of State, State Representative, State Senator, State Treasurer, Superintendent of Public Instruction, US Representative, US Senator and Vice President. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200.'
+  state: OR
+  notes: "No adapter (D-331): the ORESTAR search page answers 200, but no results page could be copied on 2026-12-14. The page loads a CSRF guard that sends a synchronous request while the page loads, and in the fetch layer's browser session the page never finishes loading (load timeout at 120 s, three tries); a request without the browser's per-session token is redirected to orestarStart.do?csrfInvalid=true, and an adapter never posts a form by hand. Read again only from copies the owner saves in a browser, stored with filings seed (OI-local-fetches). The office select lists Attorney General, Commissioner of the Bureau of Labor and Industries, District Attorney, Governor, Judge of the Circuit Court, Judge of the Court of Appeals, Judge of the Oregon Tax Court, Judge of the Supreme Court, President, Secretary of State, State Representative, State Senator, State Treasurer, Superintendent of Public Instruction, US Representative, US Senator and Vice President; county, city and district candidates file with county or city elections officials and stay with the crawler, reported as partial. robots.txt of secure.sos.state.or.us redirects to an HTML page (no robots.txt). Columns, statuses and personal-data columns not seen."
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    none: 'The search page does not finish loading for the pipeline; no snapshot entry or filing adapter reads this list yet.'
 
 - id: ri-sos
   kind: crawl_host
@@ -22291,5 +22327,1007 @@
   state: NJ
   notes: "Serves the Constitution (www.njleg.state.nj.us/constitution, one page), the Revised Statutes (lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/<path>) and the session laws (pub.njleg.gov/Bills/<session>/PL<yy>/<chapter>_.HTM, and two chapter laws on pub.njleg.state.nj.us) that the New Jersey template cites: among them the Constitution (arts. IV to VII and XI), P.L.2018, c.55 (the Police and Firemen's Retirement System board) and P.L.2023, c.349 (the Governor's and legislators' salaries). robots.txt of www.njleg.state.nj.us allows every path (pub.njleg.gov answers the same file); robots.txt of lis.njleg.state.nj.us (User-agent * Allow /) allowed every page fetched. The statute document paths are positions in the database's table of contents and change when the statutes are republished; a republication ungrounds the quotes until they are re-addressed, which the daily watch shows the day it happens."
   hosts: [www.njleg.state.nj.us, lis.njleg.state.nj.us, pub.njleg.gov, pub.njleg.state.nj.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-sos-elections
+  kind: crawl_host
+  name: 'Oregon Secretary of State: elections pages, manuals, calendars and forms'
+  publisher: 'Oregon Secretary of State'
+  url: https://sos.oregon.gov/elections/get-involved/Pages/run-for-office.aspx
+  terms_url: https://sos.oregon.gov/Pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-14
+  basis: 'Public government records: candidate manuals, election calendars, forms and the Blue Book, quoted with a link to the page. The terms do not restrict automated access or reuse.'
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: 'Serves the State Candidate Manual, the County, City, and District Candidate Manual, the elections calendars, the Blue Book pages and the candidate forms (data/forms/or.yaml) the Oregon template, rules module and fixtures cite. robots.txt of sos.oregon.gov (200) disallows only SharePoint system paths for *; /elections/ and /blue-book/ are allowed.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-sos-records
+  kind: crawl_host
+  name: 'Oregon Secretary of State records'
+  publisher: 'Oregon Secretary of State'
+  url: https://records.sos.state.or.us/ORSOSWebDrawer/Record/8581117/File/document
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: an archived candidate manual, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: 'Serves the archived 2022 candidate manual a precinct committeeperson fixture cites. robots.txt of records.sos.state.or.us answered 404 on 2026-12-14. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-legislature
+  kind: crawl_host
+  name: 'Oregon Revised Statutes, Constitution and measures'
+  publisher: 'Oregon State Legislature'
+  url: https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, the constitution and enrolled bills, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Oregon State Legislature'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: 'Serves the Oregon Revised Statutes chapters and the Constitution the Oregon template and rules module cite, and the enrolled bill on olis.oregonlegislature.gov the municipal rules cite. robots.txt of www.oregonlegislature.gov (200) disallows only /_layouts/, /_vti_bin/ and /_catalogs/ for *; robots.txt of olis.oregonlegislature.gov answered 404. Terms page not read.'
+  hosts: [www.oregonlegislature.gov, olis.oregonlegislature.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-courts
+  kind: crawl_host
+  name: 'Oregon Judicial Department'
+  publisher: 'Oregon Judicial Department'
+  url: https://www.courts.oregon.gov/courts/appellate/supreme/pages/justices.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: court rosters, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Oregon Judicial Department'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: 'Serves the Supreme Court and Court of Appeals rosters the Oregon courts template cites. robots.txt of www.courts.oregon.gov (200) disallows SharePoint system and search paths for *, not the roster pages. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-oregon-gov
+  kind: crawl_host
+  name: 'State of Oregon agency pages'
+  publisher: 'State of Oregon'
+  url: https://www.oregon.gov/treasury/about-treasury/pages/default.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: agency pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'State of Oregon'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: 'Serves the State Treasury page the Oregon statewide template cites. robots.txt of www.oregon.gov (200) holds the statewide directives, which disallow SharePoint system paths only. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-portland-gov
+  kind: crawl_host
+  name: 'City of Portland charter'
+  publisher: 'City of Portland'
+  url: https://www.portland.gov/charter/3/1/101
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the city charter, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Portland'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: "Serves the charter sections the Oregon municipal template cites (Portland's council, mayor and auditor). robots.txt of www.portland.gov (200) disallows Drupal system, search and user paths for *, not /charter/. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-portland-council-districts
+  kind: crawl_host
+  name: 'Portland council district boundaries'
+  publisher: 'City of Portland'
+  url: https://www.portlandmaps.com/od/rest/services/COP_OpenData_Boundary/MapServer/1413
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS server; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Portland'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "The ward layer of Portland's four council districts, read as GeoJSON by the base load. robots.txt of www.portlandmaps.com answered 404 on 2026-12-14. No terms page found beyond the layer's own description and copyright text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: or-multco
+  kind: crawl_host
+  name: 'Multnomah County elections pages'
+  publisher: 'Multnomah County'
+  url: https://multco.us/departments/multnomah-county-elections-division
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: county election pages and notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Multnomah County'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: 'Serves the elections division page the Oregon counties template cites and the 2023 notice of election a schools fixture cites. robots.txt of multco.us (200) disallows Drupal system, search and user paths for *. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-columbia-county
+  kind: crawl_host
+  name: 'Columbia County elections documents'
+  publisher: 'Columbia County'
+  url: https://www.columbiacountyor.gov/media/Election/Manuals/CANDIDATEcounty-city-district-candidates_1-2024.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: the county's copies of state candidate manuals and election notices, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'Columbia County'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: "Serves the archived County, City, and District Candidate Manuals the Oregon party, schools and special-district fixtures cite (the 2024 and 2021 editions are not on the Secretary of State's host). robots.txt of www.columbiacountyor.gov (200) disallows calendar, meeting and search paths for *, not /media/. Terms page not read."
+  hosts: [www.columbiacountyor.gov, columbiacountyor.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-lane-county
+  kind: crawl_host
+  name: 'Lane County elections page'
+  publisher: 'Lane County'
+  url: https://www.lanecounty.org/elections
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: a county elections page, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Lane County'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: 'Serves the elections page the Oregon counties template cites. robots.txt of www.lanecounty.org (200, served at /robots.txt/Default.aspx) disallows search and web-service paths for *. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-marion-county
+  kind: crawl_host
+  name: 'Marion County elections page'
+  publisher: 'Marion County'
+  url: https://www.co.marion.or.us/CO/elections
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: a county elections page, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Marion County'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: 'Serves the elections page the Oregon counties template cites. robots.txt of www.co.marion.or.us (200) disallows only /_catalogs for *. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-clackamas-county
+  kind: crawl_host
+  name: 'Clackamas County elections pages and documents'
+  publisher: 'Clackamas County'
+  url: https://www.clackamas.us/elections
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: county election pages and notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Clackamas County'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: 'Serves the elections page the Oregon counties template cites and, on dochub.clackamas.us, the 2023 district election document a special-district fixture cites. robots.txt of www.clackamas.us (200) disallows Drupal system, search and user paths for *; robots.txt of dochub.clackamas.us answered 404. Terms page not read.'
+  hosts: [www.clackamas.us, dochub.clackamas.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: or-stayton
+  kind: crawl_host
+  name: 'City of Stayton documents'
+  publisher: 'City of Stayton'
+  url: https://www.staytonoregon.gov/page/open/6271/0/State%20of%20Oregon%20County-City-District-Candidates-Manual.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: the city's copy of the state candidate manual, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'City of Stayton'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: OR
+  notes: 'Serves the copy of the County, City, and District Candidate Manual (Rev. 11/2025) a special-district fixture cites. robots.txt of www.staytonoregon.gov answered 404 on 2026-12-14. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-txcourts
+  kind: crawl_host
+  name: 'Texas Judicial Branch court pages'
+  publisher: 'Texas Office of Court Administration'
+  url: https://www.txcourts.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Texas Judicial Branch'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Serves the justices' and judges' pages of the Supreme Court, the Court of Criminal Appeals and the fifteen courts of appeals (/supreme/, /cca/, /<n>coa/about-the-court/), the roster_url of the Texas template's appellate entries. robots.txt (200) has a User-agent * group that disallows site folders and six named PDFs, none of the court pages. No terms page read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-houston
+  kind: crawl_host
+  name: 'City of Houston council and city secretary pages'
+  publisher: 'City of Houston'
+  url: https://www.houstontx.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Houston'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Serves the council page (www.houstontx.gov/council/) and the city secretary's election pages and canvass PDFs (houstontx.gov/citysec/, /sites/default/files/migrated/citysec/elections/) that the Texas template and the municipal fixtures cite for Houston. robots.txt of both hosts (200, the same Drupal file) disallows only Drupal core paths. No terms page read."
+  hosts: [www.houstontx.gov, houstontx.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-sboe
+  kind: crawl_host
+  name: 'Texas State Board of Education members page'
+  publisher: 'Texas State Board of Education'
+  url: https://sboe.texas.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Texas State Board of Education'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Serves the members page (/state-board-of-education/sboe-board-members/sboe-members) that the Texas template's fifteen State Board of Education entries cite. robots.txt (200, the Drupal default) disallows only Drupal core paths. No terms page read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-san-antonio
+  kind: crawl_host
+  name: 'City of San Antonio charter and city clerk election pages'
+  publisher: 'City of San Antonio'
+  url: https://www.sa.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of San Antonio'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Serves the city charter (/files/assets/main/v/1/occ/citycharter.pdf) and the city clerk's election and candidate pages (/Directory/Departments/OCC/Government/Elections-Campaign-Finance/) that the Texas template and the municipal fixtures cite for San Antonio. robots.txt (200) is one User-agent * group of 4,339 Disallow lines, none of which matches those paths. No terms page read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-rrc
+  kind: crawl_host
+  name: 'Railroad Commission of Texas commissioners page'
+  publisher: 'Railroad Commission of Texas'
+  url: https://www.rrc.texas.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Railroad Commission of Texas'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Serves the commissioners page (/about-us/commissioners/) that the Texas template's Railroad Commissioner entry cites. robots.txt answered 200 with an empty body. No terms page read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-ers
+  kind: crawl_host
+  name: 'Employees Retirement System of Texas board page'
+  publisher: 'Employees Retirement System of Texas'
+  url: https://www.ers.texas.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Employees Retirement System of Texas'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Serves the Board of Trustees page (/About-ERS/ERS-Board-of-Trustees) that the Texas template's member-elected trustee entry cites. robots.txt answered 500 with the site's error page on 2026-12-14; recorded only (D-982). No terms page read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tx-agriculture
+  kind: crawl_host
+  name: 'Texas Department of Agriculture commissioner page'
+  publisher: 'Texas Department of Agriculture'
+  url: https://texasagriculture.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Texas Department of Agriculture'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Serves the commissioner's page (/About/) that the Texas template's Commissioner of Agriculture entry cites. robots.txt answered 404 (everything allowed). No terms page read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-sos-site
+  kind: crawl_host
+  name: 'Alabama Secretary of State publications and forms'
+  publisher: 'Alabama Secretary of State'
+  url: https://www.sos.alabama.gov/
+  terms_url: null
+  terms_read_on: '2026-11-29'
+  basis: 'public records, no terms published'
+  licence_spdx: null
+  attribution: 'Alabama Secretary of State'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: 'Serves the administrative calendars, candidate filing guides, election cycle charts, sample ballots, municipal election documents and the independent candidate petition that the Alabama template, rules module, fixtures and data/forms/al.yaml cite (paths under /sites/default/files/: election-2024, election-2026, election-data, sample-ballots and voter-pdfs). robots.txt (200, read 2026-12-14) has one User-agent * group whose Disallow lines (/core/, /profiles/, README files, /admin/, /search/, /user/ and others) match none of those paths. The candidate certification rows al-sos-democratic, al-sos-republican and al-sos-independent are adapter none and do not serve these documents. No terms of use are published on the host (survey of 2026-11-29).'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-archives
+  kind: crawl_host
+  name: 'Alabama Department of Archives and History'
+  publisher: 'Alabama Department of Archives and History'
+  url: https://archives.alabama.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Alabama Department of Archives and History'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: "Serves the district attorneys' annual report log (/manage/docs/annual_report_log_DA.pdf) that the Alabama template quotes for the judicial circuits' counties. robots.txt (200) has a User-agent * group whose Disallow lines (/_user/, /App_Code/, /css/, /js/ and other system folders) do not match /manage/docs/. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-judicial
+  kind: crawl_host
+  name: 'Alabama Judicial System'
+  publisher: 'Alabama Administrative Office of Courts'
+  url: https://judicial.alabama.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Alabama Judicial System'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: "Serves the Supreme Court, Court of Civil Appeals and Court of Criminal Appeals pages that the Alabama template links as the appellate courts' rosters. robots.txt answers 404 (every path allowed). Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-psc
+  kind: crawl_host
+  name: 'Alabama Public Service Commission'
+  publisher: 'Alabama Public Service Commission'
+  url: https://psc.alabama.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Alabama Public Service Commission'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: 'The office site the Alabama template links for the President and the members of the Public Service Commission. robots.txt (200) is User-agent * with Disallow /wp-admin/ only. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-agi
+  kind: crawl_host
+  name: 'Alabama Department of Agriculture and Industries'
+  publisher: 'Alabama Department of Agriculture and Industries'
+  url: https://agi.alabama.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Alabama Department of Agriculture and Industries'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: 'The office site the Alabama template links for the Commissioner of Agriculture and Industries. robots.txt (200) is User-agent * with Disallow /wp-admin/ only. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-auditor
+  kind: crawl_host
+  name: 'Alabama State Auditor'
+  publisher: 'Alabama State Auditor'
+  url: https://auditor.alabama.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Alabama State Auditor'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: 'The office site the Alabama template links for the State Auditor. robots.txt (200) is User-agent * with Disallow /wp-admin/ only. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-treasury
+  kind: crawl_host
+  name: 'Alabama State Treasurer'
+  publisher: 'Alabama State Treasurer'
+  url: https://treasury.alabama.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Alabama State Treasurer'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: 'The office site the Alabama template links for the State Treasurer. robots.txt (200) is User-agent * with Disallow /wp-admin/ only. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-alsde
+  kind: crawl_host
+  name: 'Alabama State Department of Education'
+  publisher: 'Alabama State Department of Education'
+  url: https://www.alabamaachieves.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Alabama State Department of Education'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: "Serves the State Board of Education page (/state-board-of-education/) that the Alabama template links as the elected members' roster. robots.txt (200) is User-agent * with Disallow /?s=, /page/*/?s= and /search/, which do not match the page. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-jefferson-probate
+  kind: crawl_host
+  name: 'Jefferson County Probate Court elections pages'
+  publisher: 'Probate Court of Jefferson County, Alabama'
+  url: https://jeffcoprobatecourt.com/elections/scheduled-elections/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Probate Court of Jefferson County, Alabama'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: 'Serves the scheduled elections and election legal notices pages (/elections/) that the Alabama template lists as county calendar pages. robots.txt (200) is User-agent * with Disallow /wp-admin/ only. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-phenix-city
+  kind: crawl_host
+  name: 'City of Phenix City, Alabama'
+  publisher: 'City of Phenix City, Alabama'
+  url: https://phenixcityal.gov/government/city-clerks-office/elections
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Phenix City, Alabama'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: "Serves the city clerk's elections page, the notices of election (?p=19721, ?p=30413) and the 2025 elections manual (/wp-content/uploads/2025/03/Elections-Manual-2025.pdf) that the Alabama template, rules module and fixtures quote for the municipal elections and the city's council districts. robots.txt (200) has a User-agent * group that disallows /wp-admin/ and event-calendar query strings, which match none of those pages. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-tallassee
+  kind: crawl_host
+  name: 'City of Tallassee, Alabama'
+  publisher: 'City of Tallassee, Alabama'
+  url: https://www.tallasseeal.gov/?p=1951
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Tallassee, Alabama'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: "Serves the notice of elections of municipal officers that the Alabama template quotes for the city council's seven wards. robots.txt (200) is User-agent * with Disallow /wp-admin/ only. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: al-mountain-brook
+  kind: crawl_host
+  name: 'City of Mountain Brook, Alabama'
+  publisher: 'City of Mountain Brook, Alabama'
+  url: https://www.mtnbrook.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Mountain Brook, Alabama'
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  state: AL
+  notes: 'Serves the city newsletter (The Reporter, 2016) that an Alabama rules fixture cites for the 2016 municipal election dates. robots.txt (200) has a User-agent * group whose Disallow lines (/activedit, /admin, /search.aspx and others) do not match /sites/default/files/. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ar-sbec
+  kind: crawl_host
+  name: Arkansas State Board of Election Commissioners publications
+  publisher: Arkansas State Board of Election Commissioners
+  url: https://sbec.arkansas.gov/
+  terms_url: https://portal.arkansas.gov/pages/acceptable-use/
+  terms_read_on: '2026-11-29'
+  basis: 'Public government records: candidate handbooks, election calendars, county board manuals and candidate forms, quoted with a link to the document.'
+  licence_spdx: null
+  attribution: Arkansas State Board of Election Commissioners
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  notes: 'Serves the Running for Public Office handbooks (2024 and 2026 editions), the county board of election commissioners manual and the election calendar the Arkansas template and rules cite, and the candidate forms and sample petitions data/forms/ar.yaml lists. The site footer links the state portal acceptable use policy (Internet Policies). robots.txt disallows only search and API paths (2026-12-09, 2026-12-13); the forms run of 2026-12-14 found every form path allowed.'
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-legislature
+  kind: crawl_host
+  name: Arkansas General Assembly acts and bills
+  publisher: Arkansas General Assembly
+  url: https://arkleg.state.ar.us/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: acts of the General Assembly, quoted with a link to the act.'
+  licence_spdx: null
+  attribution: Arkansas General Assembly
+  robots_checked_on: '2026-12-09'
+  ci_status: unknown
+  notes: 'Serves the acts the Arkansas template and rules cite (Acts 360, 405, 503 and 991 of 2025, 328 and 462 of 2023, 47 of 2017, HJR 1027 of 2015) as PDF files under /Acts/FTPDocument and /Home/FTPDocument. robots.txt answered User-agent * Allow / on 2026-12-09; on 2026-12-13 the host refused TLS connections (SSL_ERROR_SYSCALL) to both reading methods, so those reads were not retried (D-331). The General Assembly links the Arkansas Code to a commercial publisher, which is not read. Terms not found.'
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-courts
+  kind: crawl_host
+  name: Arkansas Judiciary court pages
+  publisher: Arkansas Administrative Office of the Courts
+  url: https://arcourts.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: court structure, judges and election tables, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: Arkansas Judiciary
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  notes: 'Serves the court structure chart, the Court of Appeals district map and its "Next Election" table, the Supreme Court and Court of Appeals rosters, the circuit judges directory, the district courts page and the judicial retirement page the Arkansas template cites. robots.txt read on 2026-12-14 before each page. Terms not read.'
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-gis
+  kind: crawl_host
+  name: Arkansas GIS Office boundary services
+  publisher: Arkansas GIS Office
+  url: https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer
+  terms_url: https://geostor-uploads.s3.amazonaws.com/metadata/html/asdi.Boundaries.FIRE_DISTRICTS_export.html
+  terms_read_on: '2026-12-14'
+  basis: 'Public government data: the state GIS office boundary layers, whose metadata states "There are no access and use limitations for this item."'
+  licence_spdx: null
+  attribution: Arkansas GIS Office
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the quorum court districts layer (FeatureServer/19) the Arkansas county template cites for the number of justices of each quorum court class, and the fire districts layer (FeatureServer/59, 973 features, field fire_district_type with values FPD, VFD, MFD and RFD; 63 FPD) recorded in data/registries.yaml. The use limitation quoted in basis is the fire districts layer metadata of 2023-08-22; the 2013 metadata of the former UALR layer restricted use to visual analysis and reporting to the Fire Pension Review Board and is superseded. robots.txt not read.'
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-apers
+  kind: crawl_host
+  name: Arkansas Public Employees Retirement System
+  publisher: Arkansas Public Employees Retirement System
+  url: https://apers.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the board of trustees page and member handbooks, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: Arkansas Public Employees Retirement System
+  robots_checked_on: '2026-12-13'
+  ci_status: unknown
+  notes: 'Serves the board of trustees page and the State Police retirement handbook the Arkansas statewide template cites for the elected pension board seats. robots.txt 200 on 2026-12-13. Terms not read.'
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-artrs
+  kind: crawl_host
+  name: Arkansas Teacher Retirement System policy manual
+  publisher: Arkansas Teacher Retirement System
+  url: https://www.artrs.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the system rules in the Code of Arkansas Rules, quoted with a link to the document.'
+  licence_spdx: null
+  attribution: Arkansas Teacher Retirement System
+  robots_checked_on: '2026-12-13'
+  ci_status: unknown
+  notes: 'Serves 24 CAR 10-201 et seq. (the board of trustees, elected members), which the Arkansas statewide template cites. robots.txt 200 on 2026-12-13. Terms not read.'
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-treasury
+  kind: crawl_host
+  name: Arkansas Treasurer of State
+  publisher: Arkansas Treasurer of State
+  url: https://artreasury.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the office page, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: Arkansas Treasurer of State
+  robots_checked_on: '2026-12-13'
+  ci_status: unknown
+  notes: 'Serves the Treasurer roster page (for-arkansans/about-us/meet-the-treasurer) the Arkansas statewide template cites. robots.txt 200 on 2026-12-13. Terms not read.'
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-media-ark
+  kind: crawl_host
+  name: Arkansas state agency documents on media.ark.org
+  publisher: Arkansas Department of Transportation
+  url: https://media.ark.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the Arkansas Highway Employees Retirement System booklet, quoted with a link to the document.'
+  licence_spdx: null
+  attribution: Arkansas Department of Transportation
+  robots_checked_on: '2026-12-13'
+  ci_status: unknown
+  notes: 'Serves the highway employees retirement booklet (ardot/Retirement-Booklet-Revised-6-2025.pdf) the Arkansas statewide template cites. robots.txt answered 403 with a storage AccessDenied body on 2026-12-13 (absent: every path allowed). Terms not read.'
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-portal
+  kind: crawl_host
+  name: Arkansas.gov agency pages
+  publisher: State of Arkansas
+  url: https://portal.arkansas.gov/
+  terms_url: https://portal.arkansas.gov/pages/acceptable-use/
+  terms_read_on: '2026-11-29'
+  basis: 'Public government records: the state portal agency pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: State of Arkansas
+  robots_checked_on: '2026-12-13'
+  ci_status: unknown
+  notes: "Serves the Auditor of State and Commissioner of State Lands agency pages the Arkansas statewide template cites as rosters. The acceptable use policy forbids framing Arkansas.gov pages and presenting their content as one's own; it says nothing of automated access. robots.txt 200 on 2026-12-13."
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-sas
+  kind: crawl_host
+  name: Arkansas Department of Shared Administrative Services policies
+  publisher: Arkansas Department of Shared Administrative Services
+  url: https://sas.arkansas.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the state holiday policy, quoted with a link to the document.'
+  licence_spdx: null
+  attribution: Arkansas Department of Shared Administrative Services
+  robots_checked_on: '2026-12-13'
+  ci_status: unknown
+  notes: 'Serves the state holidays and birthday leave policy (wp-content/uploads/52-Holidays-and-Birthday-Leave-5.23.2025.pdf) the Arkansas rules module cites for its holiday list. robots.txt 200 on 2026-12-13. Terms not read.'
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-ethics-commission
+  kind: crawl_host
+  name: Arkansas Ethics Commission forms
+  publisher: Arkansas Ethics Commission
+  url: https://www.arkansasethics.com/forms-instructions/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official campaign finance and financial disclosure forms, linked to their source.'
+  licence_spdx: null
+  attribution: Arkansas Ethics Commission
+  robots_checked_on: '2026-12-14'
+  ci_status: unknown
+  notes: "The Ethics Commission's own site. Serves the exploratory committee registration, the Statement of Financial Interest and the two candidate contribution and expenditure report forms data/forms/ar.yaml lists, fetched by the forms run of 2026-12-14 with robots allowing each path. Terms not read."
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-pulaski-county-clerk
+  kind: crawl_host
+  name: Pulaski County Clerk election pages
+  publisher: Pulaski County Clerk
+  url: https://pulaskiclerkar.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: county election pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: Pulaski County Clerk
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "One of the Arkansas template's calendar_pages (county elections), read on 2026-12-10 by the counties family (200). robots.txt not recorded. Terms not read."
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-sebastian-county
+  kind: crawl_host
+  name: Sebastian County election pages
+  publisher: Sebastian County
+  url: https://www.sebastiancountyar.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: county election pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: Sebastian County
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "One of the Arkansas template's calendar_pages (county elections), read on 2026-12-10 by the counties family (200). robots.txt not recorded. Terms not read."
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ar-faulkner-county-elections
+  kind: crawl_host
+  name: Faulkner County election commission pages
+  publisher: Faulkner County Election Commission
+  url: https://www.votefaulknerar.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: county election pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: Faulkner County Election Commission
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "One of the Arkansas template's calendar_pages (county elections), read on 2026-12-10 by the counties family (200). robots.txt not recorded. Terms not read."
+  cadence: daily
+  schedule:
+    workflow: pipeline-bundle.yml
+    job: bundle
+    cron: 7 9 * * *
+
+- id: ky-legislature
+  kind: crawl_host
+  name: 'Kentucky Revised Statutes and Constitution'
+  publisher: 'Kentucky Legislative Research Commission'
+  url: https://apps.legislature.ky.gov/law/statutes/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, the constitution and regulations, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Kentucky Legislative Research Commission'
+  robots_checked_on: null
+  ci_status: unknown
+  state: KY
+  notes: 'Serves the KRS sections and constitution sections the Kentucky template and rules module cite (apps.legislature.ky.gov, whose robots.txt the families recorded as 404; legislature.ky.gov for the LRC pages). No terms page read.'
+  hosts: [apps.legislature.ky.gov, legislature.ky.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ky-elect
+  kind: crawl_host
+  name: 'Kentucky State Board of Elections calendars and candidate pages'
+  publisher: 'Kentucky State Board of Elections'
+  url: https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: election calendars, qualifications and filing fees, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Kentucky State Board of Elections'
+  robots_checked_on: null
+  ci_status: unknown
+  state: KY
+  notes: 'Serves the election calendars and the qualifications and filing fees page the Kentucky template and rules fixtures cite. The host challenged a non-US client in the research (note 08 section 10); not requested by this package.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ky-courts
+  kind: crawl_host
+  name: 'Kentucky Court of Justice court pages'
+  publisher: 'Kentucky Court of Justice'
+  url: https://www.kycourts.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: court organisation pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Kentucky Court of Justice'
+  robots_checked_on: null
+  ci_status: unknown
+  state: KY
+  notes: 'Serves the circuit and district court pages the courts family cites.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ky-state-agencies
+  kind: crawl_host
+  name: 'Kentucky statewide officers and local government pages'
+  publisher: 'Commonwealth of Kentucky and Kentucky local governments'
+  url: https://treasury.ky.gov/
+  terms_url: https://kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: '2026-11-29'
+  basis: 'Public government records quoted with a link to the page.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: KY
+  notes: "Serves the about pages of the Treasurer, the Auditor and the Commissioner of Agriculture, the Lexington-Fayette Urban County Government pages, and the Warren and Jefferson county clerks' election pages the Kentucky template cites."
+  hosts:
+    [
+      treasury.ky.gov,
+      www.auditor.ky.gov,
+      www.kyagr.com,
+      www.lexingtonky.gov,
+      warrencountyclerk.ky.gov,
+      elections.jeffersoncountyclerk.org,
+    ]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wi-elections-commission-files
+  kind: crawl_host
+  name: 'Wisconsin Elections Commission published files'
+  publisher: 'Wisconsin Elections Commission'
+  url: https://elections.wi.gov/sites/default/files/documents/2025%20Wisconsin%20Elections%20Calendar%20Portrait_0.pdf
+  hosts: [elections.wi.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Wisconsin Elections Commission'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  state: WI
+  notes: "The Commission's calendars of election events that the Wisconsin template cites (calendar_pages) and its candidate forms (data/forms/wi.yaml: EL-162, EL-163, EL-168, EL-169). robots.txt answered 200 on 2026-11-29 and its Disallow lines do not match /sites/default/files/. The host answered its HTML pages (/candidates on 2026-11-29, /elections on 2026-12-14) with a Cloudflare challenge page; its calendar PDFs under /sites/default/files/ answered 200 on 2026-12-14. The forms are listed link only until the owner seeds copies saved in a browser (OI-local-fetches). Terms of use not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wi-state-agency-pages
+  kind: crawl_host
+  name: 'Wisconsin state agency pages'
+  publisher: 'Wisconsin Department of Public Instruction; Wisconsin State Treasurer'
+  url: https://dpi.wi.gov/about-dpi
+  hosts: [dpi.wi.gov, statetreasurer.wi.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Wisconsin Department of Public Instruction; Wisconsin State Treasurer'
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  notes: "The state agencies' own pages that the Wisconsin template cites: the Department of Public Instruction's about page (the State Superintendent) and the State Treasurer's site (roster_url). Terms of use not read; robots.txt not yet read for this row."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wi-courts-pages
+  kind: crawl_host
+  name: 'Wisconsin Court System pages'
+  publisher: 'Wisconsin Court System'
+  url: https://www.wicourts.gov/courts/supreme/justices/index.htm
+  hosts: [www.wicourts.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Wisconsin Court System'
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  notes: "The court system's rosters that the Wisconsin courts fragment cites (the Supreme Court justices, the Court of Appeals judges and the circuit courts' contact page) as roster_url. Terms of use not read; robots.txt not yet read for this row."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wi-county-clerk-pages
+  kind: crawl_host
+  name: 'Wisconsin county clerks: election pages and notices'
+  publisher: 'County clerks of Dane, Manitowoc, Rusk, St. Croix, Brown, Clark, Oneida and Waukesha Counties'
+  url: https://elections.countyofdane.com/Run-For-Office
+  hosts:
+    [
+      elections.countyofdane.com,
+      manitowoccountywi.gov,
+      ruskcounty.org,
+      sccwi.gov,
+      www.browncountywi.gov,
+      www.clarkcountywi.gov,
+      www.oneidacountywi.gov,
+      www.waukeshacounty.gov,
+    ]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'County clerks of Dane, Manitowoc, Rusk, St. Croix, Brown, Clark, Oneida and Waukesha Counties'
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  notes: "The county clerks' election pages and type A notices of election that the Wisconsin template and the rules fixtures cite (the notices are the fixtures' calendar text), and the Dane County Clerk's Run for Office page, whose links give the Elections Commission's form URLs (data/forms/wi.yaml). robots.txt read 2026-12-14 for elections.countyofdane.com (200; disallows /Account only) and www.clarkcountywi.gov (200; allows /); the other hosts' robots.txt not yet read for this row. Terms of use not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wi-town-notices
+  kind: crawl_host
+  name: 'Wisconsin towns: notices of election'
+  publisher: 'Towns of Siren and Neva'
+  url: https://tn.siren.wi.gov/wp-content/uploads/2025/2026ElectionInfo.pdf
+  hosts: [tn.siren.wi.gov, townofnevawi.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Town of Siren; Town of Neva'
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  notes: "The towns' published copies of the Elections Commission's calendar and of type A notices of election that the Wisconsin municipal fragment (calendar_pages) and the rules fixtures cite. Terms of use not read; robots.txt not yet read for this row."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wi-school-district-pages
+  kind: crawl_host
+  name: 'Wisconsin school districts: board election pages and notices'
+  publisher: 'Cedarburg, Nicolet Union High and Frederic school districts'
+  url: https://cedarburg.k12.wi.us/school-board/school-board-election.cfm
+  hosts: [cedarburg.k12.wi.us, www.nicolet.k12.wi.us, www.fredericsd.org]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'School District of Cedarburg; Nicolet Union High School District; School District of Frederic'
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  notes: "The school districts' board election pages and notices that the Wisconsin schools fragment and the rules fixtures cite. Terms of use not read; robots.txt not yet read for this row."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }

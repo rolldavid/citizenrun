@@ -348,3 +348,21 @@
   label_field: DISTRICT
   label_prefix: 'District '
   format: geojson
+- key: or-portland-council-districts
+  place_geoid: '4159000'
+  url: https://www.portlandmaps.com/od/rest/services/COP_OpenData_Boundary/MapServer/1413/query?where=1%3D1&outFields=DISTRICT&f=geojson
+  publisher: 'City of Portland'
+  licence_text: 'No licence is stated on the layer, whose copyright text reads "City Elections Office" and whose description begins "Portland City Council Districts.  Established by the Independent District Commission,August 21, 2023."; published by the City of Portland on its own GIS server (PortlandMaps open data, COP_OpenData_Boundary).'
+  retrieved_on: 2026-12-14
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: ky-lexington-council-districts
+  place_geoid: '2146027'
+  url: https://services1.arcgis.com/Mg7DLdfYcSWIaDnu/ArcGIS/rest/services/Council_District/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&f=geojson
+  publisher: 'Lexington-Fayette Urban County Government'
+  licence_text: 'No licence stated. Published by the urban county government itself (D-320); copyright text: LFUCG GIS, Fayette County Board of Elections, UCG Council Member Appointed Redistricting Committee, Public input.'
+  retrieved_on: 2026-12-14
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
