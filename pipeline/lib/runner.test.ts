@@ -103,7 +103,7 @@ describe('stage 13 in the runner', () => {
     expectTypeOf<'s13-records-openstates'>().toExtend<StageId>();
     expectTypeOf<'s13-records'>().toExtend<StageId>();
     expectTypeOf<'s13-own-words'>().toExtend<StageId>();
-    expectTypeOf<'s13-records-local'>().not.toExtend<StageId>();
+    expectTypeOf<'s13-records-local'>().toExtend<StageId>();
   });
 
   it('a skipped state keeps its output', async () => {

@@ -43,6 +43,7 @@ export type StageId =
   | 's10-bundle'
   | 's13-records-congress'
   | 's13-records-openstates'
+  | 's13-records-local'
   | 's13-records'
   | 's13-own-words'
   | 's13-records-documents';
@@ -166,6 +167,7 @@ const StageIdSchema = z.enum([
   's10-bundle',
   's13-records-congress',
   's13-records-openstates',
+  's13-records-local',
   's13-records',
   's13-own-words',
   's13-records-documents',
