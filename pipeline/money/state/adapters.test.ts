@@ -319,9 +319,7 @@ describe('the state funding registry', () => {
 
   it('a registered adapter whose state has no scope entry is refused with no_scope_entry by the run and by the draft', async () => {
     const deps = { repoRoot: fakeRepo(), adapters: [txTecEntry] };
-    expect(loadFundingFiles(deps.repoRoot).scopes.some((scope) => scope.scope === 'TX')).toBe(
-      false,
-    );
+    expect(loadFundingFiles(deps.repoRoot).scopes.map((scope) => scope.scope)).not.toContain('TX');
 
     const run = context();
     expect(await runMoneyState(run.ctx, 'TX', deps)).toEqual({
