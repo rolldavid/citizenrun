@@ -23,8 +23,12 @@ on:
 permissions:
   contents: read
 
+# A dispatch of results for named states runs in a group of its own state list, beside other lists;
+# the hourly schedule, a dispatch for all states and every other command share the workflow's group
+# (the money job's FEC key keeps one hourly budget). Each results job also holds its state's group,
+# so no two runs read one state's exports at once.
 concurrency:
-  group: pipeline-results
+  group: ${{ (github.event_name == 'workflow_dispatch' && inputs.command == 'results' && inputs.states != 'all' && inputs.states != '') && format('pipeline-results-{0}', inputs.states) || 'pipeline-results' }}
   cancel-in-progress: false
 
 # Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
@@ -109,6 +113,10 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
       max-parallel: 20
       fail-fast: false
+    # The state's exports are read by one job at a time, whichever run it belongs to.
+    concurrency:
+      group: pipeline-results-state-${{ matrix.state }}
+      cancel-in-progress: false
     # The district overlap runs in a scratch database on this PostGIS server.
     services:
       postgres:
