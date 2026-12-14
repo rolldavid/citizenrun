@@ -897,6 +897,28 @@ const JurisdictionKeySchema = z
     'not a jurisdiction key',
   );
 
+/** A name list of the executive actions key: 1 to 20 distinct names, each as the client writes it. */
+const LegistarNamesSchema = z
+  .array(z.string().min(1).max(200))
+  .min(1)
+  .max(20)
+  .superRefine((names, ctx) => {
+    const seen = new Set<string>();
+    names.forEach((name, i) => {
+      if (name.trim() !== name) issue(ctx, [i], 'a name is written without surrounding spaces');
+      if (seen.has(name)) issue(ctx, [i], 'names are distinct');
+      seen.add(name);
+    });
+  });
+
+/** The `executive_actions` key of a client: its verified veto statuses and action names. */
+export const LegistarExecutiveActionsSchema = z.strictObject({
+  veto_status_names: LegistarNamesSchema,
+  veto_action_names: LegistarNamesSchema,
+  verified_on: IsoDateSchema,
+});
+export type LegistarExecutiveActions = z.infer<typeof LegistarExecutiveActionsSchema>;
+
 const LegistarClientSchema = z
   .strictObject({
     client: z
@@ -912,6 +934,9 @@ const LegistarClientSchema = z
       .min(1)
       .max(50),
     from: IsoDateSchema,
+    // PIPE-records-executive: the client's verified veto statuses and history action names, each
+    // as the client writes it; absent for a client with none.
+    executive_actions: LegistarExecutiveActionsSchema.optional(),
   })
   .superRefine((entry, ctx) => {
     if (entry.body !== `legistar:${entry.client}`) {

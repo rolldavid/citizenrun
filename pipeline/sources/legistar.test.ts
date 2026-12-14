@@ -14,12 +14,20 @@ import {
   classifyLegistarAnswer,
   legistarBodies,
   legistarEvents,
+  legistarMatterUrl,
   legistarOfficeRecords,
   legistarPaged,
   legistarPersons,
   legistarProbe,
   legistarUrl,
+  listMatterHistories,
+  listMatterStatuses,
+  listMattersByStatus,
+  matterStatusFilter,
   parseLegistarEvents,
+  parseLegistarMatterHistories,
+  parseLegistarMatterStatuses,
+  parseLegistarMatters,
   parseLegistarOfficeRecords,
   parseLegistarPersons,
 } from './legistar.ts';
@@ -500,5 +508,188 @@ describe('the Legistar readers', () => {
       expect(req.url).not.toMatch(/\/Persons\/[^/?]*\/Votes/);
       expect(req.url).not.toMatch(/token=/i);
     }
+  });
+});
+
+describe('the matter readers', () => {
+  const VETOES = join(import.meta.dirname, '__fixtures__', 'legistar-vetoes');
+  async function veto(name: string): Promise<string> {
+    return readFile(join(VETOES, name), 'utf8');
+  }
+
+  it('matter statuses keep their names as written and skip a blank name', async () => {
+    // A made-up reply in the shape of the API's matterstatuses list.
+    const body = await veto('zz-fixtureville-matterstatuses.json');
+    const { ctx, fetcher } = harness(() => ({ body, contentType: JSON_TYPE }));
+    const statuses = await listMatterStatuses(ctx, 'Fixtureville');
+    expect(statuses).toEqual([
+      { id: '33', name: 'In Committee', active: true },
+      { id: '35', name: 'Passed', active: true },
+      { id: '41', name: 'Vetoed', active: true },
+      { id: '42', name: 'Veto Sustained', active: false },
+      { id: '43', name: 'Veto Overridden', active: null },
+    ]);
+    expect(fetcher.requests).toHaveLength(1);
+    const [url] = urls(fetcher);
+    expect(url?.pathname).toBe('/v1/fixtureville/matterstatuses');
+    expect(url?.search).toBe('');
+  });
+
+  it('builds the status filter, with and without the last-modified bound', () => {
+    expect(matterStatusFilter('41', null)).toBe('MatterStatusId eq 41');
+    expect(matterStatusFilter('41', '2023-01-01')).toBe(
+      "MatterStatusId eq 41 and MatterLastModifiedUtc ge datetime'2023-01-01'",
+    );
+    expect(matterStatusFilter('41', '2026-12-13T06:17:00Z')).toBe(
+      "MatterStatusId eq 41 and MatterLastModifiedUtc ge datetime'2026-12-13T06:17:00Z'",
+    );
+    expect(() => matterStatusFilter('41 or 1 eq 1', null)).toThrow(LegistarRequestError);
+    expect(() => matterStatusFilter('41', "2023-01-01' or 1 eq 1")).toThrow(LegistarRequestError);
+  });
+
+  it('matters in a status: one paged request per status, the filter checked again on every row', async () => {
+    // Four made-up matters: two vetoed in the window (one with no GUID), one vetoed but last
+    // changed before the bound, and one in another status that a server ignoring the filter sent.
+    const body = await veto('zz-fixtureville-matters-vetoed.json');
+    const { ctx, fetcher } = harness(() => ({ body, contentType: JSON_TYPE }));
+    const matters = await listMattersByStatus(ctx, 'fixtureville', ['41', '41'], '2023-01-01');
+    expect(matters).toEqual([
+      {
+        id: '12011',
+        guid: '5D2C7A10-2222-4B3E-8F21-000000012011',
+        file: 'CB 120511',
+        name: 'CB 120511',
+        title:
+          'AN ORDINANCE relating to fixture sidewalk permits; amending Section 15.04.010 of the Fixtureville Municipal Code.',
+        typeName: 'Council Bill (CB)',
+        statusId: '41',
+        statusName: 'Vetoed',
+        lastModified: '2024-03-19T21:04:11.37Z',
+      },
+      {
+        id: '12098',
+        guid: null,
+        file: 'Res 2025-17',
+        name: null,
+        title: '  A RESOLUTION adopting the fixture parks levy spending plan  ',
+        typeName: 'Resolution (Res)',
+        statusId: '41',
+        statusName: 'Vetoed',
+        lastModified: '2025-07-02T15:30:00Z',
+      },
+    ]);
+    // The repeated id is asked once.
+    expect(fetcher.requests).toHaveLength(1);
+    const [url] = urls(fetcher);
+    expect(url?.pathname).toBe('/v1/fixtureville/matters');
+    expect(url?.searchParams.get('$filter')).toBe(
+      "MatterStatusId eq 41 and MatterLastModifiedUtc ge datetime'2023-01-01'",
+    );
+    expect(url?.searchParams.get('$orderby')).toBe('MatterId');
+    expect(url?.searchParams.get('$top')).toBe('1000');
+    expect(url?.searchParams.get('$skip')).toBe('0');
+  });
+
+  it('matters of several statuses are merged once each, in id order; no bound keeps every row', async () => {
+    const body = await veto('zz-fixtureville-matters-vetoed.json');
+    const { ctx, fetcher } = harness(() => ({ body, contentType: JSON_TYPE }));
+    const matters = await listMattersByStatus(ctx, 'fixtureville', ['41', '35'], null);
+    expect(matters.map((m) => m.id)).toEqual(['11804', '12011', '12098', '12150']);
+    expect(urls(fetcher).map((url) => url.searchParams.get('$filter'))).toEqual([
+      'MatterStatusId eq 41',
+      'MatterStatusId eq 35',
+    ]);
+  });
+
+  it('a status id, bound or matter id that is not one is refused before any request', async () => {
+    const { ctx, fetcher } = harness(() => json([]));
+    await expect(listMattersByStatus(ctx, 'fixtureville', ['4x'], null)).rejects.toBeInstanceOf(
+      LegistarRequestError,
+    );
+    await expect(
+      listMattersByStatus(ctx, 'fixtureville', ['41'], '2023-01-01 00:00'),
+    ).rejects.toBeInstanceOf(LegistarRequestError);
+    await expect(listMatterHistories(ctx, 'fixtureville', '12011/x')).rejects.toBeInstanceOf(
+      LegistarRequestError,
+    );
+    expect(fetcher.requests).toHaveLength(0);
+  });
+
+  it('histories keep the action name, date, body and text and drop everything else', async () => {
+    // Made-up history rows: the mover, the seconder and the tally are in the reply and never kept;
+    // a row with no action date is dropped.
+    const body = await veto('zz-fixtureville-histories-12011.json');
+    const { ctx, fetcher } = harness(() => ({ body, contentType: JSON_TYPE }));
+    const history = await listMatterHistories(ctx, 'fixtureville', '12011');
+    expect(history).toEqual([
+      {
+        actionName: 'referred',
+        actionDate: '2024-01-22',
+        actionBodyName: 'City Council',
+        actionText: null,
+      },
+      {
+        actionName: 'passed',
+        actionDate: '2024-02-26',
+        actionBodyName: 'City Council',
+        actionText: 'Fixture text 3',
+      },
+      {
+        actionName: 'vetoed by the Mayor',
+        actionDate: '2024-03-08',
+        actionBodyName: 'Mayor',
+        actionText: 'Fixture text 4',
+      },
+      {
+        actionName: 'veto sustained',
+        actionDate: '2024-03-18',
+        actionBodyName: 'City Council',
+        actionText: null,
+      },
+    ]);
+    expect(JSON.stringify(history)).not.toContain('Fixture Member');
+    expect(JSON.stringify(history)).not.toContain('6:3');
+    const [url] = urls(fetcher);
+    expect(url?.pathname).toBe('/v1/fixtureville/matters/12011/histories');
+    expect(fetcher.requests).toHaveLength(1);
+    for (const { mode, req } of fetcher.requests) {
+      expect(mode).toBe('fetch');
+      expect(req.class).toBe('api');
+    }
+  });
+
+  it('a reply that is not a list, and a refused request, throw', async () => {
+    const object = harness(() => json({ MatterStatusId: 1, MatterStatusName: 'Vetoed' }));
+    await expect(listMatterStatuses(object.ctx, 'fixtureville')).rejects.toMatchObject({
+      constructor: LegistarError,
+      reason: 'invalid_shape',
+    });
+    const refused = harness(() => ({ kind: 'challenge', status: 403 }));
+    await expect(listMatterHistories(refused.ctx, 'fixtureville', '1')).rejects.toMatchObject({
+      constructor: LegistarError,
+      reason: 'challenge',
+    });
+  });
+
+  it("a matter's public page needs its GUID; without one it is the API URL", () => {
+    expect(
+      legistarMatterUrl('Fixtureville', {
+        id: '12011',
+        guid: '5D2C7A10-2222-4B3E-8F21-000000012011',
+      }),
+    ).toBe(
+      'https://fixtureville.legistar.com/LegislationDetail.aspx?ID=12011&GUID=5D2C7A10-2222-4B3E-8F21-000000012011',
+    );
+    expect(legistarMatterUrl('fixtureville', { id: '12098', guid: null })).toBe(
+      'https://webapi.legistar.com/v1/fixtureville/matters/12098',
+    );
+    expect(legistarMatterUrl('fixtureville', { id: '12098', guid: 'not-a-guid' })).toBe(
+      'https://webapi.legistar.com/v1/fixtureville/matters/12098',
+    );
+    expect(parseLegistarMatters([{ MatterId: 7, MatterGuid: 'x&y=1' }])[0]?.guid).toBeNull();
+    expect(parseLegistarMatterHistories([{ MatterHistoryActionName: ' ' }])).toEqual([]);
+    expect(parseLegistarMatterStatuses([{ MatterStatusId: 'a', MatterStatusName: 'X' }])).toEqual(
+      [],
+    );
   });
 });
