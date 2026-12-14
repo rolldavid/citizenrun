@@ -15,7 +15,23 @@ import { repoRoot } from '../lib/paths.ts';
 import { motionRulesPass, runMotionRuleFixtures } from './motion-rules.fixtures.ts';
 import type { FixtureResult } from './motion-rules.fixtures.ts';
 
-const BODIES = ['us-house', 'us-senate', 'wa-house'] as const;
+const BODIES = [
+  'al-house',
+  'al-senate',
+  'ga-house',
+  'ga-senate',
+  'ma-house',
+  'ma-senate',
+  'me-house',
+  'me-senate',
+  'nh-house',
+  'nh-senate',
+  'us-house',
+  'us-senate',
+  'ut-house',
+  'ut-senate',
+  'wa-house',
+] as const;
 
 type Walked = {
   readonly body: (typeof BODIES)[number];
