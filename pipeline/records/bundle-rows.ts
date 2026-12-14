@@ -30,6 +30,17 @@ import {
 } from '../lib/runner.ts';
 import type { RunContext, StageId, StageMeta, StageResult } from '../lib/runner.ts';
 import type { RecallPoolRow } from './audit-draws.ts';
+import {
+  AgenciesUnmatchedFileSchema,
+  ExecutiveReportSchema,
+  HolderConflictsFileSchema,
+} from './executive-types.ts';
+import type {
+  AgenciesUnmatchedFile,
+  ExecutiveReport,
+  ExecutiveRow,
+  HolderConflictsFile,
+} from './executive-types.ts';
 import type {
   CoalitionPair,
   CompositionReport,
@@ -80,6 +91,31 @@ export type ScopeReports = {
   readonly recallPool: RecallPoolReport;
   readonly stability: StabilityReport | null;
 };
+
+/**
+ * The scope's executive actions as `records-build` copied them from the newest complete
+ * `s13-records-executive` output (DL-S17 A3): the rows, the two queues and the report.
+ */
+export type ScopeExecutive = {
+  readonly rows: readonly ExecutiveRow[];
+  readonly holderConflicts: HolderConflictsFile;
+  readonly agenciesUnmatched: AgenciesUnmatchedFile;
+  readonly report: ExecutiveReport;
+};
+
+/** The executive files of a scope output: the rows file's name, then the three JSON files. */
+export const EXECUTIVE_ACTIONS_FILE = 'executive_actions';
+export const SCOPE_EXECUTIVE_FILES = {
+  holderConflicts: 'executive-holder-conflicts.json',
+  agenciesUnmatched: 'executive-agencies-unmatched.json',
+  report: 'report-executive.json',
+} as const;
+
+const ExecutiveJsonSchemas = {
+  holderConflicts: HolderConflictsFileSchema,
+  agenciesUnmatched: AgenciesUnmatchedFileSchema,
+  report: ExecutiveReportSchema,
+} as const;
 
 export type CheckLine = StageResult['checks'][number];
 export type DatasetsBlock = StageResult['datasets'];
@@ -237,6 +273,20 @@ function encodePool(rows: readonly RecallPoolRow[]): { bytes: Uint8Array; rows: 
   };
 }
 
+/** The executive rows parsed with B-executive_actions, sorted by key. */
+function encodeExecutive(rows: readonly ExecutiveRow[]): { bytes: Uint8Array; rows: number } {
+  const schema = RECORDS_ROW_SCHEMAS.executive_actions;
+  const parsed = rows.map((row) => {
+    const result = schema.safeParse(row);
+    if (!result.success) {
+      throw new ScopeRowInvalid(EXECUTIVE_ACTIONS_FILE, row.key);
+    }
+    return result.data as ExecutiveRow;
+  });
+  parsed.sort((a, b) => byteOrder(a.key, b.key));
+  return { bytes: encodeNdjsonGz(parsed), rows: parsed.length };
+}
+
 function sha256(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
@@ -252,7 +302,8 @@ type Prepared = {
 
 /**
  * Writes one scope's output: the nine row files and the recall pool (each row parsed with its
- * schema first), the six reports, then `_meta.json` last with the checks and datasets. A failed
+ * schema first), the six reports, with `executive` the executive actions and their three JSON
+ * files, then `_meta.json` last with the checks and datasets. A failed
  * check is a blocking one (`audit_file:<body>`): nothing is written but `_failed-<run id>.json`,
  * and the scope's last good output stays.
  */
@@ -263,6 +314,7 @@ export async function writeScopeOutput(
   reports: ScopeReports,
   checks: readonly CheckLine[],
   datasets: DatasetsBlock,
+  executive: ScopeExecutive | null = null,
 ): Promise<StageResult> {
   const startedAt = ctx.now.toISOString();
   if (checks.some((check) => !check.passed)) {
@@ -319,6 +371,29 @@ export async function writeScopeOutput(
       contentType: 'application/json',
     });
   }
+  if (executive !== null) {
+    const encoded = encodeExecutive(executive.rows);
+    prepared.push({
+      name: EXECUTIVE_ACTIONS_FILE,
+      object: `${EXECUTIVE_ACTIONS_FILE}.ndjson.gz`,
+      bytes: encoded.bytes,
+      rows: encoded.rows,
+      contentType: 'application/gzip',
+    });
+    for (const [member, file] of Object.entries(SCOPE_EXECUTIVE_FILES) as [
+      keyof typeof SCOPE_EXECUTIVE_FILES,
+      string,
+    ][]) {
+      const value: unknown = ExecutiveJsonSchemas[member].parse(executive[member]);
+      prepared.push({
+        name: file,
+        object: file,
+        bytes: Buffer.from(JSON.stringify(value), 'utf8'),
+        rows: 1,
+        contentType: 'application/json',
+      });
+    }
+  }
   const partKey = (object: string) => bucketKeys.stagePart(RECORDS_STAGE, scope, object, ctx.runId);
   try {
     for (const file of prepared) {
@@ -367,7 +442,9 @@ async function allRows(ctx: RunContext, scope: string, name: string): Promise<un
 /**
  * The newest complete output of one scope, or null when it has none: no `_meta.json`, a file it
  * lists that is missing or whose SHA-256 differs, or a file of the layout it does not list. Rows
- * are read as they were written; the bundle parses each with its schema before its gates.
+ * are read as they were written; the bundle parses each with its schema before its gates. An
+ * output written before the executive actions (no `executive_actions` listed) has `executive`
+ * null; one that lists the rows without their three JSON files is incomplete.
  */
 export async function readScopeOutput(
   ctx: RunContext,
@@ -377,6 +454,7 @@ export async function readScopeOutput(
   reports: ScopeReports;
   meta: StageMeta;
   fileSha: Readonly<Record<string, string>>;
+  executive: ScopeExecutive | null;
 } | null> {
   const meta = await readStageMeta(ctx.bucket, RECORDS_STAGE, scope);
   if (meta === null) {
@@ -385,6 +463,10 @@ export async function readScopeOutput(
   const listed = new Set(meta.files.map((file) => file.name));
   const expected = [...SCOPE_ROW_FILES, RECALL_POOL_FILE, ...Object.values(SCOPE_REPORT_FILES)];
   if (expected.some((name) => !listed.has(name))) {
+    return null;
+  }
+  const hasExecutive = listed.has(EXECUTIVE_ACTIONS_FILE);
+  if (hasExecutive && Object.values(SCOPE_EXECUTIVE_FILES).some((name) => !listed.has(name))) {
     return null;
   }
   if (!(await verifyStageOutput(ctx.bucket, RECORDS_STAGE, scope))) {
@@ -410,11 +492,34 @@ export async function readScopeOutput(
     }
     const { [RECALL_POOL_FILE]: recallPool, ...tables } = read;
     const rows = { ...tables, recallPool: recallPool ?? [] } as unknown as ScopeRows;
+    let executive: ScopeExecutive | null = null;
+    if (hasExecutive) {
+      const json: Record<string, unknown> = {};
+      for (const [member, file] of Object.entries(SCOPE_EXECUTIVE_FILES) as [
+        keyof typeof SCOPE_EXECUTIVE_FILES,
+        string,
+      ][]) {
+        const bytes = await ctx.bucket.getBytes(bucketKeys.stageOut(RECORDS_STAGE, scope, file));
+        if (bytes === null) {
+          return null;
+        }
+        json[member] = ExecutiveJsonSchemas[member].parse(
+          JSON.parse(Buffer.from(bytes).toString('utf8')) as unknown,
+        );
+      }
+      executive = {
+        rows: (await allRows(ctx, scope, EXECUTIVE_ACTIONS_FILE)) as unknown as ExecutiveRow[],
+        holderConflicts: json.holderConflicts as HolderConflictsFile,
+        agenciesUnmatched: json.agenciesUnmatched as AgenciesUnmatchedFile,
+        report: json.report as ExecutiveReport,
+      };
+    }
     return {
       rows,
       reports: reports as unknown as ScopeReports,
       meta,
       fileSha: Object.fromEntries(meta.files.map((file) => [file.name, file.sha256])),
+      executive,
     };
   } catch (error) {
     if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {

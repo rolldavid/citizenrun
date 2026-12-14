@@ -194,6 +194,8 @@ import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
 import { DOCUMENT_SCOPES, isDocumentScope } from './records/documents.ts';
 import type { DocumentsStageOptions } from './records/documents.ts';
 import { documentsStage } from './records/documents-inputs.ts';
+import { EXECUTIVE_SCOPES, createRecordsExecutiveStage } from './records/executive.ts';
+import type { RecordsExecutiveOptions, RecordsExecutiveStage } from './records/executive.ts';
 import {
   RECORDS_AUDIT_USAGE,
   auditCommandProblem,
@@ -313,6 +315,8 @@ export type CliDeps = {
   ) => Promise<RecordsBundleOutcome>;
   /** `records-documents`: the documents stage with the real readers unless a test gives another. */
   readonly recordsDocuments?: (opts: DocumentsStageOptions) => StageModule;
+  /** `records-executive`: the executive stage with the real readers unless a test gives another. */
+  readonly recordsExecutive?: (opts: RecordsExecutiveOptions) => RecordsExecutiveStage;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -2833,6 +2837,9 @@ const MONEY_NOTICE_LIST_USAGE = 'money-notice-list';
 const RECORDS_DUMP_CHECK_USAGE = 'records-dump-check';
 const RECORDS_DOCUMENTS_USAGE =
   'records-documents --scope <US|ST[,ST...]|all> [--if-changed] [--dry-run]';
+const RECORDS_EXECUTIVE_USAGE =
+  'records-executive --scope <US|ST[,ST...]|all> [--daily] [--checks-only] [--dry-run]';
+const CHECKS_ONLY = 'checks-only';
 const SCOPE_CODE = /^(US|[A-Z]{2})$/;
 const AUDIT_DRAWS: readonly NonNullable<AuditCommand['draw']>[] = [
   'golive',
@@ -2880,6 +2887,28 @@ function documentScopes(args: ParsedArgs): readonly string[] | 'all' | 'unknown'
     return undefined;
   }
   return codes.every((code) => isDocumentScope(code)) ? codes : 'unknown';
+}
+
+/** The `--scope` of `records-executive`: its scopes in order, `unknown`, or undefined when not valid. */
+function executiveScopes(args: ParsedArgs): readonly string[] | 'unknown' | undefined {
+  const value = args.flags.get('scope');
+  if (value === undefined) return undefined;
+  if (value === 'all') return EXECUTIVE_SCOPES;
+  const codes = value.split(',');
+  if (codes.some((code) => !SCOPE_CODE.test(code)) || new Set(codes).size !== codes.length) {
+    return undefined;
+  }
+  return codes.every((code) => EXECUTIVE_SCOPES.includes(code)) ? codes : 'unknown';
+}
+
+/** One line per scope the run built: its rows, then its rows of each kind, as `kind=<n>`. */
+function executiveCountLines(stage: RecordsExecutiveStage): string[] {
+  return [...stage.reports.entries()].map(([scope, report]) => {
+    const kinds = Object.entries(report.by_kind)
+      .filter(([, count]) => count > 0)
+      .map(([kind, count]) => `${kind}=${String(count)}`);
+    return [`scope=${scope}`, `rows=${String(report.rows)}`, ...kinds].join(' ');
+  });
 }
 
 /** The `--state` of `own-words`: one state code, or null for scope `US`; undefined when not valid. */
@@ -3130,6 +3159,68 @@ function recordsCommands(deps: CliDeps): Command[] {
         }
         const changed = summaries.some((summary) => summary.status === 'done');
         console.log(`changed=${String(changed)}`);
+        return exitCode;
+      },
+    },
+    {
+      name: 'records-executive',
+      usage: RECORDS_EXECUTIVE_USAGE,
+      description:
+        "read the President's, Vice President's, governors', sheriffs' and mayors' actions for the scopes; prints counts per kind, and with --checks-only changed=<true|false>, scopes=<JSON array> and build=<JSON array>",
+      needsFetcher: () => true,
+      beforeEnv(args) {
+        const scopes = executiveScopes(args);
+        const daily = args.flags.get(DAILY);
+        const checksOnly = args.flags.get(CHECKS_ONLY);
+        if (
+          !onlyFlags(args, ['scope', DAILY, CHECKS_ONLY]) ||
+          scopes === undefined ||
+          (daily !== undefined && daily !== SWITCH_ON) ||
+          (checksOnly !== undefined && checksOnly !== SWITCH_ON) ||
+          (daily !== undefined && checksOnly !== undefined)
+        ) {
+          return usageExit(RECORDS_EXECUTIVE_USAGE);
+        }
+        if (scopes === 'unknown') {
+          deps.makeLogger('info').error('records.unknown_scope', {});
+          return Promise.resolve(2);
+        }
+        return Promise.resolve(null);
+      },
+      async run(ctx, args) {
+        const scopes = executiveScopes(args);
+        const list = scopes === undefined || scopes === 'unknown' ? EXECUTIVE_SCOPES : scopes;
+        const checksOnly = args.flags.get(CHECKS_ONLY) === SWITCH_ON;
+        const stage = (deps.recordsExecutive ?? createRecordsExecutiveStage)({
+          scopes: list,
+          daily: args.flags.get(DAILY) === SWITCH_ON,
+          checksOnly,
+        });
+        const { exitCode, summaries } = await runStage(stage, ctx, list, { dryRun: args.dryRun });
+        if (args.dryRun) {
+          printDryRunSummaries(summaries);
+        }
+        for (const line of executiveCountLines(stage)) {
+          console.log(line);
+        }
+        for (const summary of summaries) {
+          if (summary.status !== 'done') console.log(`scope=${summary.state} ${summary.status}`);
+        }
+        if (!args.dryRun) {
+          await stage.commitChecks(ctx);
+          await notePolls(ctx, [...stage.polled].sort());
+        }
+        if (checksOnly) {
+          // build= lists the written scopes that have records bodies: records-build copies their
+          // part; the bundle reads every other scope's part itself.
+          const written = summaries
+            .filter((summary) => summary.status === 'done')
+            .map((summary) => summary.state);
+          const built = recordScopes(ctx.log) ?? new Set<string>();
+          console.log(`changed=${String(written.length > 0)}`);
+          console.log(`scopes=${JSON.stringify(written)}`);
+          console.log(`build=${JSON.stringify(written.filter((scope) => built.has(scope)))}`);
+        }
         return exitCode;
       },
     },
@@ -4536,7 +4627,8 @@ export async function main(
     ifChangedSwitch === null ? null : takeSwitch(ifChangedSwitch.argv, FROM_REGISTER);
   const todaySwitch = fromRegister === null ? null : takeSwitch(fromRegister.argv, TODAY);
   const dailySwitch = todaySwitch === null ? null : takeSwitch(todaySwitch.argv, DAILY);
-  const replayState = dailySwitch === null ? null : takeReplayState(dailySwitch.argv);
+  const checksOnlySwitch = dailySwitch === null ? null : takeSwitch(dailySwitch.argv, CHECKS_ONLY);
+  const replayState = checksOnlySwitch === null ? null : takeReplayState(checksOnlySwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -4558,6 +4650,7 @@ export async function main(
     fromRegister === null ||
     todaySwitch === null ||
     dailySwitch === null ||
+    checksOnlySwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -4604,6 +4697,7 @@ export async function main(
       [fromRegister.on, FROM_REGISTER],
       [todaySwitch.on, TODAY],
       [dailySwitch.on, DAILY],
+      [checksOnlySwitch.on, CHECKS_ONLY],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

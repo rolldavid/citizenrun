@@ -51,6 +51,7 @@ import {
   distinctByKey,
 } from './build-rows.ts';
 import { writeScopeOutput } from './bundle-rows.ts';
+import { executiveMeasures, readScopeExecutive } from './build-executive.ts';
 import type { CheckLine, ScopeReports, ScopeRows } from './bundle-rows.ts';
 import { buildVoteClaims, fairnessSigned } from './claims.ts';
 import type { ClaimRows } from './claims.ts';
@@ -779,11 +780,17 @@ export async function runRecordsBuild(
     ),
   };
 
-  // 4. Write.
+  // 4. Write, with the executive actions copied and their measures carried (DL-S17).
+  const executive = await readScopeExecutive(ctx, scope);
+  const carried = executiveMeasures(executive, (key) => {
+    const source = measuresByKey.get(key);
+    return source === undefined ? null : bundleMeasure(source);
+  });
   const rows: ScopeRows = {
     record_bodies: out.bodies,
     measures: distinctByKey([
       out.measures.filter((row): row is NonNullable<typeof row> => row !== null),
+      carried.measures,
     ]),
     measure_versions: distinctByKey(out.versions),
     measure_labels: scopeLabels,
@@ -794,7 +801,15 @@ export async function runRecordsBuild(
     position_claims: distinctByKey([out.claims]),
     recallPool: out.recallPool,
   };
-  const result = await writeScopeOutput(ctx, scope, rows, reports, checks, ingest.datasets);
+  const result = await writeScopeOutput(
+    ctx,
+    scope,
+    rows,
+    reports,
+    checks,
+    ingest.datasets,
+    executive,
+  );
   const failed = checks.filter((check) => !check.passed).map((check) => check.name);
   const done = {
     stage: 's13-records',
@@ -803,6 +818,8 @@ export async function runRecordsBuild(
     queued_label_a: queued.label_a,
     queued_issue_screen: queued.issue_screen,
     findings_invalid: reads.invalidFindings,
+    executive_actions: executive?.rows.length ?? null,
+    executive_measures_missing: carried.missing.length,
     bodies: bodyCounts,
   };
   if (failed.length === 0) {
