@@ -10,16 +10,18 @@
   "stage2_finished_at": "2026-12-04T11:37:41.877Z",
   "census_gus_edition": "2026",
   "rows": {
-    "jurisdictions": 6,
+    "jurisdictions": 7,
     "districts": 6,
     "district_fallbacks": 0,
     "geometry": 6,
-    "listing": 5,
+    "listing": 6,
     "known_refs": 0
   },
   "transformations": [
     "Kept the state's own jurisdiction and district and, of the counties 01003, 01007, 01043, only these units:",
     "census:100191, census:250371, census:209947, census:115625, census:201053, with their districts, fallbacks and geometry.",
+    "Added census:251544, the listing's one secondary-only unit, which has no county code and no district, so the county selection does not reach it.",
+    "Took census:251544's rows from the stage 1 output finished 2026-12-14T04:58:36.721Z.",
     "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
     "Kept no stage 2 office ref: the school offices read none."
   ]
