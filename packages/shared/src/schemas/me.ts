@@ -217,6 +217,7 @@ export const MeSchema = z
     unreadNotifications: z.number().int().min(0).max(1000),
     calendarFeedEnabled: z.boolean(),
     ...MeSocialFieldsSchema.shape,
+    personalize: z.boolean(),
   })
   .meta({ id: 'Me' });
 
@@ -517,6 +518,7 @@ export const UpdateMeBodySchema = z
     avatarUploadKey: z.string().min(1).max(200).nullable().optional(),
     locale: z.literal('en').optional(),
     tagPolicy: TagPolicySchema.optional(),
+    personalize: z.boolean().optional(),
   })
   .meta({ id: 'UpdateMeBody' });
 

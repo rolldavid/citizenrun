@@ -2393,6 +2393,7 @@
                   "cannot_block_self",
                   "invalid_parent",
                   "cannot_report_self",
+                  "snapshot_expired",
                   "outcome_not_allowed",
                   "target_gone",
                   "use_legal_hold",
@@ -4314,6 +4315,9 @@
           },
           "flags": {
             "$ref": "#/components/schemas/KillSwitches"
+          },
+          "personalize": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -4346,7 +4350,8 @@
           "calendarFeedEnabled",
           "tagPolicy",
           "bioHeld",
-          "flags"
+          "flags",
+          "personalize"
         ]
       },
       "MeasureDetail": {
@@ -13688,6 +13693,9 @@
           },
           "tagPolicy": {
             "$ref": "#/components/schemas/TagPolicy"
+          },
+          "personalize": {
+            "type": "boolean"
           }
         }
       },

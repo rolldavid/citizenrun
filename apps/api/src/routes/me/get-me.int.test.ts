@@ -1,4 +1,4 @@
-import { issues } from '@citizenrun/db';
+import { issues, users } from '@citizenrun/db';
 import {
   insertConsent,
   insertConsents,
@@ -21,7 +21,7 @@ import {
 import type { ErrorCode, Me } from '@citizenrun/shared';
 import { avatarKeys } from '@citizenrun/shared/storage';
 import { marker } from '@citizenrun/shared/testing';
-import { asc, sql } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { flagsOf } from '../../deps.ts';
 import { signIn, signInAdmin } from '../../testing/auth.ts';
@@ -505,6 +505,15 @@ describe('GET /v1/me notifications', () => {
     expect(heldMe.bio).toBe('Fixture held bio.');
     const none = await newUser({ tagPolicy: 'none' });
     expect((await readMe(none.auth)).tagPolicy).toBe('none');
+  });
+
+  it('personalize is returned', async () => {
+    const { user, auth } = await newUser();
+    expect((await readMe(auth)).personalize).toBe(true);
+    await testApp.deps.db.update(users).set({ personalize: false }).where(eq(users.id, user.id));
+    const response = await getMe({ auth });
+    expect(response.status).toBe(200);
+    expect(MeSchema.parse(await response.json()).personalize).toBe(false);
   });
 
   it('a flag turned off shows enabled false with its message', async () => {
