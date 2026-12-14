@@ -1,0 +1,33 @@
+{
+  "state": "MT",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 884,
+  "years": {"2022":{"groups":506,"placed":211},"2024":{"groups":378,"placed":90}},
+  "unplaced": {"local":{"no_rule":238,"unit_not_found":23,"label_unreadable":4},"state":{"no_rule":112},"ballot":{"no_rule":181},"court_district":{"no_rule":25}},
+  "families": [
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY COMMISSIONER","district_text":"002","jurisdiction_text":"POWELL","county_fips":"30077","class":"local","groups":104,"key":"MT|census:169425|county-commission|002"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY ATTORNEY","district_text":null,"jurisdiction_text":"POWELL","county_fips":"30077","class":"local","groups":46,"key":"MT|census:169425|district-attorney|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY SHERIFF/CORONER","district_text":null,"jurisdiction_text":"VALLEY","county_fips":"30105","class":"local","groups":37,"key":"MT|census:169431|sheriff|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"CLERK OF THE DISTRICT COURT","district_text":null,"jurisdiction_text":"MADISON","county_fips":"30057","class":"local","groups":31,"key":"MT|census:169419|county-row-other|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY SUPERINTENDENT OF SCHOOLS","district_text":null,"jurisdiction_text":"POWELL","county_fips":"30077","class":"local","groups":25,"key":"MT|census:169425|school-superintendent|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY CLERK AND RECORDER","district_text":null,"jurisdiction_text":"DAWSON","county_fips":"30021","class":"local","groups":19,"key":"MT|census:108106|county-clerk|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY TREASURER","district_text":null,"jurisdiction_text":"POWELL","county_fips":"30077","class":"local","groups":17,"key":"MT|census:169425|county-treasurer|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"SHERIFF","district_text":null,"jurisdiction_text":"RICHLAND","county_fips":"30083","class":"local","groups":9,"key":"MT|census:212975|sheriff|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY SHERIFF","district_text":null,"jurisdiction_text":"POWELL","county_fips":"30077","class":"local","groups":5,"key":"MT|census:169425|sheriff|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY COMMISSIONER UNEXPIRED TERM","district_text":"001","jurisdiction_text":"LIBERTY","county_fips":"30051","class":"local","groups":4,"key":"MT|census:169418|county-commission|001"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COMMISSIONER","district_text":"002","jurisdiction_text":"MADISON","county_fips":"30057","class":"local","groups":2,"key":"MT|census:169419|county-commission|002"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COMMISSIONER UNEXPIRED TERM","district_text":"001","jurisdiction_text":"LINCOLN","county_fips":"30053","class":"local","groups":1,"key":"MT|census:108110|county-commission|001"},
+    {"source":"medsl","year":2024,"kind":"special","office_text":"SHERIFF/CORONER","district_text":null,"jurisdiction_text":"DANIELS","county_fips":"30019","class":"local","groups":1,"key":"MT|census:190753|sheriff|all"}
+  ],
+  "units": [
+    {"key":"census:108106","kind":"county","name":"Dawson County","county_geoids":["30021"],"active":true},
+    {"key":"census:108110","kind":"county","name":"Lincoln County","county_geoids":["30053"],"active":true},
+    {"key":"census:169418","kind":"county","name":"Liberty County","county_geoids":["30051"],"active":true},
+    {"key":"census:169419","kind":"county","name":"Madison County","county_geoids":["30057"],"active":true},
+    {"key":"census:169425","kind":"county","name":"Powell County","county_geoids":["30077"],"active":true},
+    {"key":"census:169431","kind":"county","name":"Valley County","county_geoids":["30105"],"active":true},
+    {"key":"census:190753","kind":"county","name":"Daniels County","county_geoids":["30019"],"active":true},
+    {"key":"census:212975","kind":"county","name":"Richland County","county_geoids":["30083"],"active":true}
+  ]
+}
