@@ -331,3 +331,10 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-9.html
   quote: thence southerly along that boundary to the boundary line between Baker County, Oreg., and Malheur County, Oreg.; thence westerly along the north line of Malheur County to the northwest corner of Malheur County; thence southerly along the west line of Malheur County to the southwest corner of T. 35 S., R. 37 E.; thence east to the Idaho-Oregon boundary;
   citation: 49 CFR 71.9(a)
+
+- state: AL
+  default: America/Chicago
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
+  quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
+  citation: 49 CFR 71.6

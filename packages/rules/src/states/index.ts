@@ -1,4 +1,5 @@
 import type { StateRules } from '../types.ts';
+import { alRules } from './al.ts';
 import { azRules } from './az.ts';
 import { caRules } from './ca.ts';
 import { coRules } from './co.ts';
@@ -37,6 +38,7 @@ import { wvRules } from './wv.ts';
 
 /** The state rules modules by two-letter code; a state with no module yet is absent. */
 export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, StateRules>([
+  ['AL', alRules],
   ['AZ', azRules],
   ['CA', caRules],
   ['CO', coRules],

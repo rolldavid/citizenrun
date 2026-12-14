@@ -7,7 +7,9 @@
 // holiday cites the old section's own line where the act prints one. Mardi Gras is a holiday only in
 // Mobile and Baldwin Counties (§ 1-3-8(e)(1)) and is not on the state's calendar; Thanksgiving Day
 // is the day the Governor designates, which every published calendar of the Secretary of State
-// gives as the fourth Thursday in November.
+// gives as the fourth Thursday in November. The old section's holidays and weekend rule stood
+// unchanged from 2015 to the amendment: Act 2018-527, the one amendment between, added only
+// subsection (g), Mrs. Rosa L. Parks Day, which each county and municipality may elect to observe.
 import {
   MONDAY,
   SATURDAY,
@@ -24,7 +26,7 @@ import type { Citation, IsoDate } from '../../types.ts';
 const STATE = 'AL';
 
 /** The first and last years the calendar is given for. */
-export const AL_HOLIDAYS_FIRST_YEAR = 2021;
+export const AL_HOLIDAYS_FIRST_YEAR = 2015;
 export const AL_HOLIDAYS_LAST_YEAR = 2100;
 
 /** The enrolled 2025 act that restated § 1-3-8. */
@@ -32,7 +34,7 @@ export const AL_HOLIDAYS_ACT =
   'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2025RS/HB165-enr.pdf';
 /** The day the 2025 amendment took effect. */
 export const AL_HOLIDAYS_AMENDED_ON: IsoDate = '2025-06-01';
-const BEFORE_AMENDMENT_FROM: IsoDate = '2021-01-01';
+const BEFORE_AMENDMENT_FROM: IsoDate = '2015-01-01';
 const BEFORE_AMENDMENT_TO: IsoDate = '2025-05-31';
 
 const SECTION = 'Ala. Code § 1-3-8(a)';
@@ -173,7 +175,7 @@ function citationOf(rule: HolidayRule, date: IsoDate): Citation {
   };
 }
 
-/** Alabama's state holidays observed in `year`, by date. RangeError outside 2021 to 2100. */
+/** Alabama's state holidays observed in `year`, by date. RangeError outside 2015 to 2100. */
 export function alHolidays(year: number): HolidayCalendar {
   if (!Number.isInteger(year) || year < AL_HOLIDAYS_FIRST_YEAR || year > AL_HOLIDAYS_LAST_YEAR) {
     throw new RangeError(`${STATE}: no holiday calendar for ${String(year)}`);

@@ -385,7 +385,7 @@ describe('AL statewide part', () => {
     expect(alHolidays(2021).holidays.map((h) => h.date)).toEqual(
       expect.arrayContaining(['2021-12-24', '2021-12-31']),
     );
-    expect(() => alHolidays(2020)).toThrow(RangeError);
+    expect(() => alHolidays(2014)).toThrow(RangeError);
   });
 
   it('ids carry the family prefix', () => {
