@@ -1,0 +1,18 @@
+Fixture County Certified Results - Fixture General Election
+Contest Name,District,Vote For,Precinct,Candidate,Party,Total Votes
+County Commissioner,District 3,1,P-001,Avery Fixture,DEM,"1,204"
+County Commissioner,District 3,1,P-001,Morgan Tester,REP,950
+County Commissioner,District 3,1,P-001,Write-in,,12
+County Commissioner,District 3,1,P-001,Undervotes,,40
+County Commissioner,District 3,1,P-002,Avery Fixture,DEM,800
+County Commissioner,District 3,1,P-002,Morgan Tester,REP,"1,100"
+County Commissioner,District 3,1,P-002,Write-in,,3
+Fixture City Council,,2,P-001,Jordan Sample,,500
+Fixture City Council,,2,P-001,Riley Example,,450
+Fixture City Council,,2,P-001,Casey Placeholder,,300
+Contest Name,District,Vote For,Precinct,Candidate,Party,Total Votes
+Fixture City Council,,2,P-002,Jordan Sample,,250
+Fixture City Council,,2,P-002,Riley Example,,425
+Fixture City Council,,2,P-002,Casey Placeholder,,100
+Governor,,1,P-001,Statewide Fixture,DEM,999
+Governor,,1,P-002,Statewide Fixture,DEM,888
