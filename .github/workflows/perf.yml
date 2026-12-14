@@ -23,6 +23,10 @@ on:
         description: Tile version for the tiles run; empty reads it from the map meta route
         type: string
         default: ''
+      media:
+        description: Measure BUD-photo-live and BUD-video-live
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -127,3 +131,34 @@ jobs:
           path: perf-results/
           retention-days: 30
           if-no-files-found: warn
+
+  media:
+    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.media
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Measure photo posts
+        env:
+          PERF_BASE_URL: ${{ vars.PERF_BASE_URL }}
+          PERF_REVIEW_CODE: ${{ secrets.PERF_REVIEW_CODE }}
+        run: pnpm perf:media photo --base-url "$PERF_BASE_URL" --out "$RUNNER_TEMP/perf-media-photo.json"
+      - name: Measure video posts
+        env:
+          PERF_BASE_URL: ${{ vars.PERF_BASE_URL }}
+          PERF_REVIEW_CODE: ${{ secrets.PERF_REVIEW_CODE }}
+        run: pnpm perf:media video --base-url "$PERF_BASE_URL" --out "$RUNNER_TEMP/perf-media-video.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: perf-media
+          path: |
+            ${{ runner.temp }}/perf-media-photo.json
+            ${{ runner.temp }}/perf-media-video.json
+          retention-days: 30
