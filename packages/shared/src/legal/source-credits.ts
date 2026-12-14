@@ -85,4 +85,8 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
   { name: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
   { name: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
+  { name: 'New York State Commission on Ethics and Lobbying in Government', url: 'https://data.ny.gov/' },
+  { name: 'New York State Commission on Ethics and Lobbying in Government', url: 'https://data.ny.gov/' },
+  { name: 'Texas Ethics Commission', url: 'https://prd.tecprd.ethicsefile.com/' },
+  { name: 'California Secretary of State', url: 'https://campaignfinance.cdn.sos.ca.gov/' },
 ] as const;
