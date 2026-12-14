@@ -116,6 +116,8 @@ export function office(slug: string, extra: Partial<BOffice> = {}): BOffice {
     signatures_required: null,
     where_to_file: null,
     eligibility: null,
+    body_page_url: null,
+    contact_url: null,
     field_meta: {},
     ...extra,
   };
