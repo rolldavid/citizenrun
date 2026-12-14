@@ -1,0 +1,33 @@
+form_id: sc-petition
+sha256: 973917674b000035e48585f635fbdba90295997e66130ddb5ba0089b58c7cbc6
+flatten: true
+rows_per_sheet: 12
+# The form has no signature, oath, notary or office-use field: each signer's line is printed, not a
+# field. The county box is left for the candidate, since a sheet holds the voters of one county, and
+# the statement of purpose is for a petition that names no candidate.
+never_fill: []
+fields:
+  - {
+      pdf_name: Candidate Name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Office,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Election Date,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
