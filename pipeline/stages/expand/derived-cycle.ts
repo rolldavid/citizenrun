@@ -23,17 +23,25 @@ function isRegularGeneral(result: BResult): boolean {
   return result.certified && result.kind === 'general' && result.party === null;
 }
 
+/** A certified retention question (O-E): kind `retention` with no party, retained or not. */
+function isRetention(result: BResult): boolean {
+  return result.certified && result.kind === 'retention' && result.party === null;
+}
+
+/** Newest first, ties by source key. */
+function newestFirst(results: readonly BResult[]): BResult[] {
+  return [...results].sort((a, b) =>
+    a.election_date !== b.election_date
+      ? a.election_date < b.election_date
+        ? 1
+        : -1
+      : byteOrder(a.source_key, b.source_key),
+  );
+}
+
 /** The office's certified regular generals, newest first (ties by source key). */
 function regularGenerals(results: readonly BResult[]): BResult[] {
-  return results
-    .filter(isRegularGeneral)
-    .sort((a, b) =>
-      a.election_date !== b.election_date
-        ? a.election_date < b.election_date
-          ? 1
-          : -1
-        : byteOrder(a.source_key, b.source_key),
-    );
+  return newestFirst(results.filter(isRegularGeneral));
 }
 
 /**
@@ -58,9 +66,22 @@ function winnersQuote(result: BResult): string | null {
   return parts.length === 0 ? null : parts.join('; ');
 }
 
-/** The cycle row anchored on `result`; null when the result has no source URL or names no winner. */
+/** A retained judge's question as the result row writes it, `retained: yes <votes>; no <votes>`. */
+function retainedQuote(result: BResult): string | null {
+  if (result.retained !== true) {
+    return null;
+  }
+  return result.yes_votes === null || result.no_votes === null
+    ? 'retained'
+    : `retained: yes ${String(result.yes_votes)}; no ${String(result.no_votes)}`;
+}
+
+/**
+ * The cycle row anchored on `result`; null when the result has no source URL, or a general names no
+ * winner, or a retention question did not retain its judge.
+ */
 function cycleRow(result: BResult, first: number, every: number): DerivedCycleRow | null {
-  const quote = winnersQuote(result);
+  const quote = result.kind === 'retention' ? retainedQuote(result) : winnersQuote(result);
   if (result.source_url === null || quote === null) {
     return null;
   }
@@ -68,7 +89,7 @@ function cycleRow(result: BResult, first: number, every: number): DerivedCycleRo
     first,
     every,
     citation: {
-      citation: `Certified results, ${result.election_date} general`,
+      citation: `Certified results, ${result.election_date} ${result.kind}`,
       sourceUrl: result.source_url,
       quote,
       validFrom: result.election_date,
@@ -106,7 +127,9 @@ export function novemberCycle(
 /**
  * The derived cycle of each office reference, by slug (D-923, D-942 O-A). A reference with a
  * schedule and a `term_years` that is a whole number is elected every `term_years` from the year
- * of its newest certified regular general. A reference with no schedule takes `novemberCycle` of
+ * of its newest certified regular general or certified retention question: a judge retained for a
+ * term stands again when it ends, and a question that did not retain its judge anchors nothing (the
+ * next judge's year follows an appointment). A reference with no schedule takes `novemberCycle` of
  * its results, kept only when its spacing equals `term_years` or `term_years` is unknown. A
  * reference with neither, or whose anchoring result has no source URL or names no winner, has
  * none.
@@ -117,7 +140,7 @@ export function derivedCycles(input: {
 }): ReadonlyMap<string, DerivedCycleRow> {
   const byOffice = new Map<string, BResult[]>();
   for (const result of input.results) {
-    if (!isRegularGeneral(result)) {
+    if (!isRegularGeneral(result) && !isRetention(result)) {
       continue;
     }
     const list = byOffice.get(result.office_key) ?? [];
@@ -130,17 +153,27 @@ export function derivedCycles(input: {
     if (results === undefined) {
       continue;
     }
-    const newest = regularGenerals(results)[0];
+    let row: DerivedCycleRow | null = null;
+    if (ref.schedule === null) {
+      const newest = regularGenerals(results)[0];
+      const cycle = novemberCycle(results);
+      if (
+        newest !== undefined &&
+        cycle !== null &&
+        (ref.term_years === null || ref.term_years === cycle.every)
+      ) {
+        row = cycleRow(newest, cycle.first, cycle.every);
+      }
+      if (row !== null) {
+        cycles.set(ref.slug, row);
+      }
+      continue;
+    }
+    const newest = newestFirst(results)[0];
     if (newest === undefined) {
       continue;
     }
-    let row: DerivedCycleRow | null = null;
-    if (ref.schedule === null) {
-      const cycle = novemberCycle(results);
-      if (cycle !== null && (ref.term_years === null || ref.term_years === cycle.every)) {
-        row = cycleRow(newest, cycle.first, cycle.every);
-      }
-    } else if (
+    if (
       ref.term_years !== null &&
       Number.isInteger(ref.term_years) &&
       ref.term_years >= 1 &&
