@@ -2589,6 +2589,7 @@ describe('the records workflow', () => {
       'records-build',
       'records-documents',
       'records-bundle',
+      'records-committees',
     ]) {
       const other = { schedule: '', name: 'workflow_dispatch', command };
       expect(holds(condition('states-plan'), other), command).toBe(false);
@@ -2599,6 +2600,53 @@ describe('the records workflow', () => {
     }
     // The dispatch job's script refuses the command if it were ever reached.
     const refused = runDispatchStep({ COMMAND: 'records-states' });
+    expect(refused.status).toBe(1);
+    expect(refused.calls).toEqual([]);
+  });
+
+  it('a dispatch of records-committees runs the committees job alone, as its daily cron does', () => {
+    const daily = { schedule: '43 6 * * *', name: 'schedule', command: '' };
+    const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'records-committees' };
+    const condition = (job: string): string => {
+      const found = records.jobs[job];
+      if (found?.if === undefined) throw new Error(`no condition on ${job}`);
+      return found.if;
+    };
+    expect(holds(condition('committees'), daily)).toBe(true);
+    expect(holds(condition('committees'), dispatch)).toBe(true);
+    for (const job of [
+      'reports-pull',
+      'congress',
+      'states-plan',
+      'weekly-words',
+      'weekly-words-states',
+      'documents-plan',
+      'documents',
+      'documents-bundle',
+      'executive-checks',
+      'local',
+      'dispatch',
+    ]) {
+      expect(holds(condition(job), dispatch), job).toBe(false);
+    }
+    // No other dispatch or cron starts it.
+    for (const command of [
+      'records-audit',
+      'records-notice-list',
+      'own-words',
+      'records-build',
+      'records-documents',
+      'records-bundle',
+      'records-states',
+    ]) {
+      const other = { schedule: '', name: 'workflow_dispatch', command };
+      expect(holds(condition('committees'), other), command).toBe(false);
+    }
+    for (const cron of ['11 7 * * *', '19 8 * * 3', DOCUMENTS_DAILY, '17 6 * * *', '29 9 * * 6']) {
+      expect(holds(condition('committees'), { ...daily, schedule: cron }), cron).toBe(false);
+    }
+    // The dispatch job's script refuses the command if it were ever reached.
+    const refused = runDispatchStep({ COMMAND: 'records-committees' });
     expect(refused.status).toBe(1);
     expect(refused.calls).toEqual([]);
   });

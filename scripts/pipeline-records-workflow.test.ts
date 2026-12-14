@@ -455,6 +455,7 @@ describe('pipeline-records workflow', () => {
       'records-documents',
       'records-bundle',
       'records-states',
+      'records-committees',
     ]);
     expect(asMap(inputs.draw, 'draw').options).toEqual([
       '',
@@ -466,7 +467,7 @@ describe('pipeline-records workflow', () => {
     expect(asMap(inputs.check, 'check')).toMatchObject({ type: 'boolean', default: false });
     const dispatch = job(RECORDS, 'dispatch');
     expect(condition(dispatch)).toBe(
-      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && ${STAGING_READY} }}`,
+      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && inputs.command != 'records-committees' && ${STAGING_READY} }}`,
     );
     const step = steps(dispatch).find((entry) => runOf(entry).includes('"${args[@]}"')) ?? {};
     expect(asMap(step.env, 'env')).toEqual({
@@ -862,10 +863,12 @@ describe('pipeline-records workflow', () => {
     expect(notice).toContain("body_pattern='^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*)$'");
   });
 
-  it('the committees job runs records-committees --scope all daily on staging, apart from every votes job', () => {
+  it('the committees job runs records-committees --scope all daily and on its dispatch on staging, apart from every votes job', () => {
     const committees = job(RECORDS, 'committees');
+    const dispatched =
+      "(github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')";
     expect(condition(committees)).toBe(
-      `\${{ ${STAGING_READY} && github.event.schedule == '43 6 * * *' }}`,
+      `\${{ ${STAGING_READY} && (github.event.schedule == '43 6 * * *' || ${dispatched}) }}`,
     );
     expect(committees.environment).toBe('staging');
     expect(committees['timeout-minutes']).toBe(60);
@@ -878,11 +881,17 @@ describe('pipeline-records workflow', () => {
       .map(runOf)
       .filter((run) => run !== '');
     expect(runs).toEqual(['pnpm run pipeline records-committees --scope all']);
-    // No other job runs the committees command, and no other job answers its cron.
+    // No other job runs the committees command or answers its cron, and the dispatch job leaves
+    // the command to this job.
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
       if (id === 'committees') continue;
       expect(JSON.stringify(steps(value)), id).not.toContain('records-committees');
       expect(condition(value), id).not.toContain('43 6 * * *');
+      if (id === 'dispatch') {
+        expect(condition(value), id).toContain("inputs.command != 'records-committees'");
+      } else {
+        expect(condition(value), id).not.toContain('records-committees');
+      }
     }
   });
 
