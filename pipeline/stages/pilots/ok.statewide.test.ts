@@ -258,11 +258,13 @@ describe('OK statewide family', () => {
   });
 
   it('the Corporation Commission is one office with three seats', () => {
-    // Const. art. IX, § 15(A): three persons elected by the people for six-year terms.
+    // Const. art. IX, § 15(A): three persons elected by the people for six-year terms. The seats
+    // are next on the ballot in 2026, 2028 and 2030, one at each general; after the 2026 general,
+    // the next contest (the 2028 primary) elects the one seat of group A (first 2022, every 6).
     const commission = officesOf(run, STATE)
       .filter((o) => o.office_type_id === 'utility-commission')
-      .map((o) => [o.title, o.seats, o.district_key]);
-    expect(commission).toEqual([[COMMISSION, 3, STATE_DISTRICT]]);
+      .map((o) => [o.title, o.seats, o.body_size, o.seats_up_next, o.term_years, o.district_key]);
+    expect(commission).toEqual([[COMMISSION, 3, 3, 1, 6, STATE_DISTRICT]]);
   });
 
   it('retirement-system trustees have their seats and no election', () => {
