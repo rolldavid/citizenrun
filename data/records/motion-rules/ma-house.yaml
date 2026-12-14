@@ -4,7 +4,10 @@ body: ma-house
 version: '2026.1'
 rules:
   - id: ma-house-adopt-amendment
-    match: { question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On adoption of (?:amendment(?: #\d+(?:, (?:as )?(?:chg|changed))?)?|consolidated amendment [A-Z]|a still further amendment)$' }
+    match:
+      {
+        question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On adoption of (?:amendment(?: #\d+(?:, (?:as )?(?:chg|changed))?)?|consolidated amendment [A-Z]|a still further amendment)$',
+      }
     kind: amendment
   - id: ma-house-text-of-a-further-amendment
     match: { question_pattern: '^[HS]\. \d+ Text of a further amendment to [HS]\. ?\d+$' }
@@ -13,27 +16,48 @@ rules:
     match: { question_pattern: '^[HS]\. \d+ "?Shall the decis ?ion of the Chair stand\?["'']?$' }
     kind: procedure
   - id: ma-house-ordering-to-a-third-reading
-    match: { question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On ordering to a third reading$' }
+    match:
+      {
+        question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On ordering to a third reading$',
+      }
     kind: procedure
   - id: ma-house-item-over-the-governors-objections
     match: { question_pattern: '^[HS]\. \d+ Shall item \d{4}-\d{4}\b.*$' }
     kind: procedure
   - id: ma-house-acceptance-of-an-unnamed-report
-    match: { question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On acceptance(?: of the report)?$' }
+    match:
+      {
+        question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On acceptance(?: of the report)?$',
+      }
     kind: procedure
   - id: ma-house-acceptance-of-conference-report
-    match: { question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On acceptance of (?:the )?conference (?:committee )?repor(?:t)?$' }
+    match:
+      {
+        question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On acceptance of (?:the )?conference (?:committee )?repor(?:t)?$',
+      }
     kind: passage
   - id: ma-house-enactment
-    match: { question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On (?:passing to be enacted|enactment(?: land taking| state loan)?)$' }
+    match:
+      {
+        question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On (?:passing to be enacted|enactment(?: land taking| state loan)?)$',
+      }
     kind: passage
   - id: ma-house-engrossment
-    match: { question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On (?:passing to be engrossed(?:,? as amended|, in conc(?:urrence)?)?|engrossment)$' }
+    match:
+      {
+        question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On (?:passing to be engrossed(?:,? as amended|, in conc(?:urrence)?)?|engrossment)$',
+      }
     kind: passage
   - id: ma-house-concurrence
-    match: { question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On concurrence$' }
+    match:
+      {
+        question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On concurrence$',
+      }
     kind: passage
   - id: ma-house-adoption-of-an-order-or-resolutions
-    match: { question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On adoption of the (?:order|resolutions)$' }
+    match:
+      {
+        question_pattern: '^[HS]\. \d+(?: , ?(?:changed|amended)| as amended)? (?:- )?On adoption of the (?:order|resolutions)$',
+      }
     kind: passage
 default: unknown

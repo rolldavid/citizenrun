@@ -4,7 +4,10 @@ body: ga-house
 version: '2026.1'
 rules:
   - id: ga-house-agree-to-senate-version-as-amended-by-the-house
-    match: { question_pattern: '^Agree to (Senate|S) ?(Sub(stitute)?|Am(end(ment)?)?)( to (House|H) ?Sub(stitute)?)? as (House |H)?Am(end(ed)?)?( by House)?$' }
+    match:
+      {
+        question_pattern: '^Agree to (Senate|S) ?(Sub(stitute)?|Am(end(ment)?)?)( to (House|H) ?Sub(stitute)?)? as (House |H)?Am(end(ed)?)?( by House)?$',
+      }
     kind: amendment
   - id: ga-house-numbered-amendment
     match: { question_pattern: '^AM \d+ \d+$' }
@@ -16,7 +19,10 @@ rules:
     match: { question_pattern: '^Table$' }
     kind: procedure
   - id: ga-house-reconsider
-    match: { question_pattern: '^(Reconsider|Recon [HS][BR]s? \d+([,&]? (& )?\d+)*|[HS][BR] ?\d+( & [HS][BR] ?\d+)* Recon)$' }
+    match:
+      {
+        question_pattern: '^(Reconsider|Recon [HS][BR]s? \d+([,&]? (& )?\d+)*|[HS][BR] ?\d+( & [HS][BR] ?\d+)* Recon)$',
+      }
     kind: procedure
   - id: ga-house-previous-local-calendar
     match: { question_pattern: '^Previous Local Calendar$' }
@@ -37,10 +43,14 @@ rules:
     match: { question_pattern: '^Adopt (CCR|Conference Comm(ittee|\.)? Report)$' }
     kind: passage
   - id: ga-house-agree-to-senate-version
-    match: { question_pattern: '^Agree to (Senate|S) ?(Sub(stitute)?|Am(end(ment)?)?)( to (House|H) ?(Sub(stitute)?|Am(end(ment)?)?)( to (Senate|S) ?Sub(stitute)?)?)?$' }
+    match:
+      {
+        question_pattern: '^Agree to (Senate|S) ?(Sub(stitute)?|Am(end(ment)?)?)( to (House|H) ?(Sub(stitute)?|Am(end(ment)?)?)( to (Senate|S) ?Sub(stitute)?)?)?$',
+      }
     kind: passage
   - id: ga-house-local-calendar
-    match: { question_pattern: '^(Supplemental )?Local Calendar( #\d+| Without [HS]Bs? \d+( & \d+)*)?$' }
+    match:
+      { question_pattern: '^(Supplemental )?Local Calendar( #\d+| Without [HS]Bs? \d+( & \d+)*)?$' }
     kind: passage
   - id: ga-house-passage
     match: { question_pattern: '^(Passage|[HS]Bs \d+(, \d+)*,? & \d+ Passage)$' }

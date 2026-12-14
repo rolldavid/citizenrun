@@ -10,7 +10,10 @@ rules:
     match: { question_pattern: '^(House/ )?floor amendment( failed)?( # \d+)?$' }
     kind: amendment
   - id: ut-house-substitute
-    match: { question_pattern: '^(House/ )?(substituted|substitute adoption failed)( from # \d+ to # \d+)?$' }
+    match:
+      {
+        question_pattern: '^(House/ )?(substituted|substitute adoption failed)( from # \d+ to # \d+)?$',
+      }
     kind: amendment
   - id: ut-house-motion-to-reconsider
     match: { question_pattern: '^(House/ )?motion to reconsider$' }

@@ -39,7 +39,10 @@ rules:
     match: { question_pattern: 'Add Cosponsor' }
     kind: procedure
   - id: al-house-numbered-roll-without-question
-    match: { question_pattern: '^Roll of the H for Vote \d+ on [A-Z]+ ?\d+ \(\d{4} [A-Za-z ]+ Session\)$' }
+    match:
+      {
+        question_pattern: '^Roll of the H for Vote \d+ on [A-Z]+ ?\d+ \(\d{4} [A-Za-z ]+ Session\)$',
+      }
     kind: procedure
   - id: al-house-concur-senate-amendment
     match: { question_pattern: 'Concur[- ]In (and Adopt )?Senate Amendm' }
@@ -48,9 +51,15 @@ rules:
     match: { question_pattern: 'Concur[- ]In and Adopt (in )?Conference Committee' }
     kind: passage
   - id: al-house-concur-in-and-adopt
-    match: { question_pattern: '^(\S+( \(\w\))? )?(motion to )?Concur[- ]In and Adopt ?(- ?(Adopted|Lost) )?Roll Call \d+$' }
+    match:
+      {
+        question_pattern: '^(\S+( \(\w\))? )?(motion to )?Concur[- ]In and Adopt ?(- ?(Adopted|Lost) )?Roll Call \d+$',
+      }
     kind: passage
   - id: al-house-third-reading-and-passage
-    match: { question_pattern: '^(\S+( \(\w\))? )?motion to Read a Third Time and Pass( as Amended)? ?- ?(Adopted|Lost) Roll Call \d+$' }
+    match:
+      {
+        question_pattern: '^(\S+( \(\w\))? )?motion to Read a Third Time and Pass( as Amended)? ?- ?(Adopted|Lost) Roll Call \d+$',
+      }
     kind: passage
 default: unknown

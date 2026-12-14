@@ -4,13 +4,19 @@ body: ga-senate
 version: '2026.1'
 rules:
   - id: ga-senate-adopt-floor-amendment
-    match: { question_pattern: '^Adoption of (the )?Amend(ment)?( #\d+[A-Z]?)? by (the )?Sen(ator)? from the \d+(st|nd|rd|th)( to Amend(ment)? #\d+[A-Z]? by (the )?Sen(ator)? from the \d+(st|nd|rd|th))?( as Amended)?$' }
+    match:
+      {
+        question_pattern: '^Adoption of (the )?Amend(ment)?( #\d+[A-Z]?)? by (the )?Sen(ator)? from the \d+(st|nd|rd|th)( to Amend(ment)? #\d+[A-Z]? by (the )?Sen(ator)? from the \d+(st|nd|rd|th))?( as Amended)?$',
+      }
     kind: amendment
   - id: ga-senate-reconsider-amendment
     match: { question_pattern: '^Motion to Reconsider Amendment #\d+[A-Z]?$' }
     kind: amendment
   - id: ga-senate-agree-to-house-version-as-amended-by-the-senate
-    match: { question_pattern: '^Agree to House (Substitute|Amendment to Senate (Substitute|Amendment)) as Amended( by (Amendment|Am) #\d+)?$' }
+    match:
+      {
+        question_pattern: '^Agree to House (Substitute|Amendment to Senate (Substitute|Amendment)) as Amended( by (Amendment|Am) #\d+)?$',
+      }
     kind: amendment
   - id: ga-senate-unnamed-roll-call
     match: { question_pattern: '^Senate Vote #\d+ - \d{4}(-\d{4})? (Regular|Special) Session$' }
@@ -28,7 +34,10 @@ rules:
     match: { question_pattern: '^Motion to Engross(: .+)?$' }
     kind: procedure
   - id: ga-senate-reconsider
-    match: { question_pattern: '^Motion (for Reconsideration|to Reconsider (the )?(Local Consent Calendar|Motion to Resolve Debate))$' }
+    match:
+      {
+        question_pattern: '^Motion (for Reconsideration|to Reconsider (the )?(Local Consent Calendar|Motion to Resolve Debate))$',
+      }
     kind: procedure
   - id: ga-senate-previous-question
     match: { question_pattern: '^Motion for the Previous Question$' }
@@ -61,7 +70,10 @@ rules:
     match: { question_pattern: '^Adopt Conference Committee Report$' }
     kind: passage
   - id: ga-senate-agree-to-house-version
-    match: { question_pattern: '^Agree to House (Substitute|Amendment( to Senate (Substitute|Amendment( to House Substitute)?))?)$' }
+    match:
+      {
+        question_pattern: '^Agree to House (Substitute|Amendment( to Senate (Substitute|Amendment( to House Substitute)?))?)$',
+      }
     kind: passage
   - id: ga-senate-local-consent-calendar
     match: { question_pattern: '^(Supplemental )?Local Consent Calendar$' }
