@@ -1,5 +1,6 @@
 // The registry of state funding adapters (PIPE-money-state): one entry per adapter, in the order
 // wa-pdc, tx-tec, va-elect, nc-sbe-cf, la-ethics. Two entries for one state fail at load.
+import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
 import type { StateAdapterEntry } from './types.ts';
 
 /** Two registry entries name one state. */
@@ -24,7 +25,7 @@ export function assertOneAdapterPerState(adapters: readonly StateAdapterEntry[])
 }
 
 /** Registered in this order: wa-pdc, then tx-tec, va-elect, nc-sbe-cf, la-ethics. */
-export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [];
+export const STATE_ADAPTERS: readonly StateAdapterEntry[] = [waPdcEntry];
 
 assertOneAdapterPerState(STATE_ADAPTERS);
 
