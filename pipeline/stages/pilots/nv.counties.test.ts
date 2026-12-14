@@ -18,6 +18,7 @@ import {
   NV_COUNTY_PARTISAN,
   nvCountiesPart,
 } from '@citizenrun/rules/states/nv/counties';
+import { nvRules } from '@citizenrun/rules/states/nv';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
@@ -424,5 +425,274 @@ describe('Nevada counties fragment', () => {
         key,
       ).toEqual([]);
     }
+  });
+});
+
+describe('Nevada statute pass, county', () => {
+  const TEMPLATE = join(repoRoot(), 'data', 'templates', 'nv');
+  const NRS = (chapter: string) => `https://www.leg.state.nv.us/NRS/NRS-${chapter}.html`;
+  const CHARTER = 'https://www.leg.state.nv.us/CityCharters/CtyCCCC.html';
+  type PowerRow = [string, number, string | null];
+
+  let mergedLarge: PilotRun;
+  let mergedSmall: PilotRun;
+
+  beforeAll(async () => {
+    mergedLarge = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: nvRules,
+      units: await loadPilotUnits(join(FIXTURES, 'large')),
+      today: TODAY,
+      now: NOW,
+    });
+    mergedSmall = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: nvRules,
+      units: await loadPilotUnits(join(FIXTURES, 'small')),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entryOf(key: string) {
+    const entry = mergedLarge.template.template.government_types
+      .filter((t) => t.kind === 'county' || t.key === 'city')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (entry === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return entry;
+  }
+
+  function powersOf(run: PilotRun, jurisdiction: string, title: string) {
+    const office = officeByTitle(run, jurisdiction, title);
+    return run.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .slice()
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  function rowsOf(run: PilotRun, jurisdiction: string, title: string): PowerRow[] {
+    return powersOf(run, jurisdiction, title).map((p): PowerRow => [
+      p.power_id,
+      p.relevance,
+      p.source_url,
+    ]);
+  }
+
+  const byPower = (rows: PowerRow[]) =>
+    rows.slice().sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  // The board's powers in every county (chapters 211, 244, 278, 288, 355 and 361).
+  const BOARD: PowerRow[] = [
+    ['assessment-appeals', 1, NRS('361')],
+    ['building-energy-codes', 2, NRS('278')],
+    ['local-transport-funding', 2, NRS('244')],
+    ['police-jail-budget', 2, NRS('211')],
+    ['property-tax-levy', 2, NRS('244')],
+    ['public-employee-bargaining', 2, NRS('288')],
+    ['public-fund-investment', 2, NRS('355')],
+    ['public-health-programs', 3, NRS('244')],
+    ['zoning-land-use', 3, NRS('278')],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    const cases: [PilotRun, string, string, string, PowerRow[]][] = [
+      // 244.164(1): a county of 100,000 or more may appoint a registrar of voters; 450.090(1): in a
+      // county of 700,000 or more the board is the board of hospital trustees.
+      [
+        mergedLarge,
+        CLARK,
+        'Clark County Commissioner, District A',
+        'county-commission-seven-districts',
+        byPower([
+          ...BOARD,
+          ['election-administration', 1, NRS('244')],
+          ['public-hospital-governance', 3, NRS('450')],
+        ]),
+      ],
+      [
+        mergedLarge,
+        WASHOE,
+        'Washoe County Commissioner, District 1',
+        'county-commission-five-districts',
+        byPower([...BOARD, ['election-administration', 1, NRS('244')]]),
+      ],
+      [
+        mergedSmall,
+        HUMBOLDT,
+        'Humboldt County Board of County Commissioners',
+        'county-commission',
+        BOARD,
+      ],
+      [
+        mergedSmall,
+        DOUGLAS,
+        'Douglas County Board of County Commissioners',
+        'county-commission-douglas',
+        BOARD,
+      ],
+      // 249.010(3): the clerk is ex officio treasurer; no county of that list reaches 100,000.
+      [
+        mergedSmall,
+        DOUGLAS,
+        'Douglas County Clerk-Treasurer',
+        'county-clerk-treasurer',
+        [
+          ['election-administration', 3, NRS('293')],
+          ['poll-worker-appointments', 3, NRS('293')],
+          ['public-fund-investment', 2, NRS('355')],
+        ],
+      ],
+      [
+        mergedSmall,
+        HUMBOLDT,
+        'Humboldt County Treasurer',
+        'county-treasurer',
+        [['public-fund-investment', 2, NRS('355')]],
+      ],
+      [
+        mergedLarge,
+        CLARK,
+        'Clark County Assessor',
+        'county-assessor',
+        [['property-assessment', 3, NRS('361')]],
+      ],
+      [
+        mergedLarge,
+        CLARK,
+        'Clark County Sheriff',
+        'county-sheriff',
+        [['jail-and-patrol', 3, NRS('248')]],
+      ],
+      [
+        mergedSmall,
+        ESMERALDA,
+        'Esmeralda County District Attorney',
+        'county-district-attorney',
+        [['charging-decisions', 3, NRS('252')]],
+      ],
+      // Carson City Charter, Sec. 3.080: a duty the statutes give a county officer is its
+      // equivalent officer's; Sec. 3.045 and 3.060 name the Treasurer's and the Sheriff's own.
+      [
+        mergedLarge,
+        CARSON_CITY,
+        'Carson City Clerk-Recorder',
+        'carson-city-clerk-recorder',
+        [
+          ['election-administration', 3, NRS('293')],
+          ['poll-worker-appointments', 3, NRS('293')],
+        ],
+      ],
+      [
+        mergedLarge,
+        CARSON_CITY,
+        'Carson City Treasurer',
+        'carson-city-treasurer',
+        [['public-fund-investment', 2, CHARTER]],
+      ],
+      [
+        mergedLarge,
+        CARSON_CITY,
+        'Carson City Assessor',
+        'carson-city-assessor',
+        [['property-assessment', 3, NRS('361')]],
+      ],
+      [
+        mergedLarge,
+        CARSON_CITY,
+        'Carson City Sheriff',
+        'carson-city-sheriff',
+        [['jail-and-patrol', 3, CHARTER]],
+      ],
+      [
+        mergedLarge,
+        CARSON_CITY,
+        'Carson City District Attorney',
+        'carson-city-district-attorney',
+        [['charging-decisions', 3, NRS('252')]],
+      ],
+    ];
+    for (const [run, jurisdiction, title, key, expected] of cases) {
+      expect(rowsOf(run, jurisdiction, title), title).toEqual(expected);
+      const entry = entryOf(key);
+      for (const row of powersOf(run, jurisdiction, title)) {
+        const cited = entry.powers.find((p) => p.power === row.power_id);
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+        expect(row.quote, `${title} ${row.power_id}`).toBe(cited?.quote);
+      }
+    }
+    expect(powersOf(mergedLarge, CLARK, 'Clark County District Attorney')[0]?.quote).toBe(
+      'The district attorney in each county shall be public prosecutor therein.',
+    );
+    expect(powersOf(mergedLarge, CARSON_CITY, 'Carson City Sheriff')[0]?.quote).toBe(
+      'The Sheriff shall: (a) Diligently enforce all ordinances of Carson City.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The board's national defaults that no Nevada section quoted are not carried.
+    const board = rowsOf(mergedSmall, ESMERALDA, 'Esmeralda County Board of County Commissioners');
+    expect(board).toEqual(BOARD);
+    for (const dropped of ['tax-abatements', 'local-wage-labor-standards']) {
+      expect(
+        board.map(([id]) => id),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    // The clerk's statewide-rules default is not carried; its election duty is quoted with the
+    // statute's own condition (293.503(1): where no registrar of voters was appointed under
+    // 244.164, which only a county of 100,000 or more may do).
+    for (const [run, jurisdiction, title] of [
+      [mergedLarge, CLARK, 'Clark County Clerk'],
+      [mergedLarge, WASHOE, 'Washoe County Clerk'],
+      [mergedSmall, HUMBOLDT, 'Humboldt County Clerk'],
+    ] as const) {
+      expect(rowsOf(run, jurisdiction, title), title).toEqual([
+        ['election-administration', 3, NRS('293')],
+      ]);
+      expect(powersOf(run, jurisdiction, title)[0]?.quote, title).toContain(
+        'where a registrar of voters has not been appointed pursuant to NRS 244.164',
+      );
+    }
+    // A county-row-other office has no national default and no statute power: no rows.
+    for (const title of ['Clark County Recorder', 'Clark County Public Administrator']) {
+      expect(powersOf(mergedLarge, CLARK, title), title).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Each office's election section: the first Monday of January after the election.
+    const firstMondayOfJanuary = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    for (const [key, chapter, citation] of [
+      ['county-commission', '244', 'NRS 244.030'],
+      ['county-commission-seven-districts', '244', 'NRS 244.030'],
+      ['county-clerk', '246', 'NRS 246.010(3)'],
+      ['county-clerk-treasurer', '246', 'NRS 246.010(3)'],
+      ['county-treasurer', '249', 'NRS 249.010(2)'],
+      ['county-assessor', '250', 'NRS 250.010(3)'],
+      ['county-recorder', '247', 'NRS 247.010(2)'],
+      ['county-sheriff', '248', 'NRS 248.010(2)'],
+      ['county-district-attorney', '252', 'NRS 252.020(2)'],
+      ['county-public-administrator', '253', 'NRS 253.010(2)'],
+      ['carson-city-clerk-recorder', '246', 'NRS 246.010(3)'],
+      ['carson-city-sheriff', '248', 'NRS 248.010(2)'],
+    ] as const) {
+      const entry = entryOf(key);
+      expect(entry.term_start?.value, key).toEqual(firstMondayOfJanuary);
+      expect(entry.term_start?.source_url, key).toBe(NRS(chapter));
+      expect(entry.term_start?.citation, key).toBe(citation);
+    }
+    // 244.030: commissioners enter upon their duties on the first Monday of January after the
+    // election.
+    expect(entryOf('county-commission-five-districts').term_start?.quote).toContain(
+      'first Monday of January succeeding their election',
+    );
   });
 });

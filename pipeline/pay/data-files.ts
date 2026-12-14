@@ -195,6 +195,22 @@ export async function loadStatutePayFiles(
   return files;
 }
 
+/**
+ * The statute pay file of one state (`<folder>/<st>.yaml`), checked as loadStatutePayFiles checks
+ * it; null when the state has none.
+ */
+export async function loadStatutePayFile(
+  state: string,
+  folder: string = join(payDir(), 'statutes'),
+  dir: string = dataDir(),
+): Promise<StatutePayFile | null> {
+  const name = `${state.toLowerCase()}.yaml`;
+  if (!(await yamlFiles(folder)).includes(name)) {
+    return null;
+  }
+  return readStatutePayFile(join(folder, name), await officeTypeIds(dir));
+}
+
 /** The title map of a register (`data/pay/title-maps/<register>.yaml`), or null when it has none. */
 export async function loadTitleMap(
   register: string,

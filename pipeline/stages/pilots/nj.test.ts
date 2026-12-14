@@ -657,3 +657,163 @@ describe('New Jersey, the merged template', () => {
     }
   });
 });
+
+describe('New Jersey statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed, each reading on the merged
+  // expansion over that family's saved units one value the family wrote, worked by hand from its
+  // fragment and the section it quotes. The courts fragment gained a comment only: New Jersey
+  // elects no judge.
+  const CONST = 'https://www.njleg.state.nj.us/constitution';
+  const LIS = (path: string, frame: 'document-frame' | 'document-frameset') =>
+    `https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/${path}?f=templates$fn=${frame}.htm$3.0`;
+  const FIRE_DISTRICT_LAW =
+    'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF';
+
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(run: PilotRun, jurisdictionKey: string, title: string): PowerRow[] {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byFirst);
+  }
+
+  it("statewide: the Governor's appointments and the Legislature's suffrage rule", () => {
+    // N.J. Const. art. V, § I, ¶ 15 (the item veto, shared with the two houses, 2); art. VII, § II,
+    // ¶ 1 and art. VI, § VI, ¶ 1 (the Governor nominates the prosecutors and the judges, 1 each).
+    const governor = powersOf(capture('statewide'), STATE, 'Governor of New Jersey');
+    expect(governor.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['bail-and-sentencing', 1, CONST],
+      ['charging-decisions', 1, CONST],
+      ['state-legislation', 2, CONST],
+    ]);
+    expect(governor[1]?.[2]).toBe(
+      'County prosecutors shall be nominated and appointed by the Governor with the advice and consent of the Senate.',
+    );
+    // Art. IV, § I, ¶ 2: the suffrage rule, split out of the citizenship row, on both chambers.
+    for (const chamber of capture('statewide').template.template.legislature) {
+      const row = chamber.eligibility.find((e) => e.kind === 'registered_voter');
+      expect([row?.source_url, row?.quote], chamber.office_type).toEqual([
+        CONST,
+        'No person shall be eligible for membership in the Legislature unless he be entitled to the right of suffrage.',
+      ]);
+    }
+  });
+
+  it("counties: the sheriff keeps the jail and Bergen's executive serves four years", () => {
+    // N.J.S.A. 30:8-17 (the jail, shared with the board, which may take it over, 2) and 40A:9-117
+    // (the sheriff's staff and their pay within the board's budget, 2).
+    expect(powersOf(capture('counties'), BERGEN, 'Bergen County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        2,
+        'Except as otherwise in this chapter provided the sheriff of every county shall have the care, custody and control of the county jail or jails and all prisoners therein, and shall be responsible for the conduct of any keeper appointed by him.',
+        LIS('26313/27923', 'document-frame'),
+      ],
+      [
+        'public-employee-bargaining',
+        2,
+        "The sheriff shall select and employ the necessary deputies, chief clerks and other personnel. The sheriff shall fix the compensation they shall receive in accordance with the generally accepted county salary ranges and within the confines of the sheriff's budget allocation set by the governing body.",
+        LIS('37993/38583', 'document-frame'),
+      ],
+    ]);
+    // N.J.S.A. 40:41A-33: "a term of 4 years", the term the wave left null for Bergen.
+    expect(officeByTitle(capture('counties'), BERGEN, 'Bergen County Executive').term_years).toBe(
+      4,
+    );
+  });
+
+  it("municipal: East Newark's council zones and levies", () => {
+    // N.J.S.A. 40:55D-62(a) (3) and the borough's 40A:60-6(b)(2) (3), with the five other
+    // general-statute powers of every general-law council.
+    const council = powersOf(capture('municipal'), EAST_NEWARK, 'East Newark borough Council');
+    expect(council.map((r) => [r[0], r[1]])).toEqual([
+      ['local-transport-funding', 2],
+      ['police-jail-budget', 2],
+      ['property-tax-levy', 3],
+      ['public-employee-bargaining', 2],
+      ['rent-tenant-rules', 2],
+      ['tax-abatements', 3],
+      ['zoning-land-use', 3],
+    ]);
+    expect(council.find((r) => r[0] === 'zoning-land-use')?.slice(2)).toEqual([
+      'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.',
+      LIS('34431/36499', 'document-frameset'),
+    ]);
+    expect(council.find((r) => r[0] === 'property-tax-levy')?.[3]).toBe(
+      LIS('37993/39582', 'document-frameset'),
+    );
+    // The township committee is a placeholder: its entry's powers reach no office.
+    const committee = officeByTitle(
+      capture('municipal'),
+      WEEHAWKEN,
+      'Weehawken township Township Committee',
+    );
+    expect(
+      capture('municipal').expand.officePowers.filter((p) => p.office_key === committee.slug),
+    ).toEqual([]);
+  });
+
+  it("schools: Trenton's board serves without pay and governs its schools", () => {
+    // N.J.S.A. 18A:12-4: "A member of a board of education shall receive no compensation for his
+    // services." No maximum.
+    const title = 'Trenton City School District Board of Education';
+    const board = officeByTitle(capture('schools'), TRENTON_SCHOOLS, title);
+    expect([board.pay_kind, board.pay_amount_cents, board.pay_period, board.pay_max_cents]).toEqual(
+      ['none', 0, 'year', null],
+    );
+    // N.J.S.A. 18A:11-1(c) (3), 18A:22-32(a) (2, the voters decide any additional funds) and
+    // 18A:16-1 (3).
+    expect(
+      powersOf(capture('schools'), TRENTON_SCHOOLS, title).map((r) => [r[0], r[1], r[3]]),
+    ).toEqual([
+      ['property-tax-levy', 2, 'https://pub.njleg.state.nj.us/Bills/2012/PL13/280_.HTM'],
+      ['public-employee-bargaining', 3, LIS('15943/16928', 'document-frame')],
+      ['school-governance', 3, LIS('15943/16751', 'document-frame')],
+    ]);
+  });
+
+  it("special districts: Wall Township's fire commissioners certify the levy and hire", () => {
+    // N.J.S.A. 40A:14-78.5(a) (the voters adopt the budget, the board certifies the levy, 2) and
+    // 40A:14-81.1(a) (paid positions and their pay by the board's resolution, 3).
+    expect(
+      powersOf(
+        capture('special-districts'),
+        WALL_FIRE,
+        'Wall Township Fire District 1 Board of Fire Commissioners',
+      ),
+    ).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'is voted affirmatively upon by a majority of the legal voters voting in the election, the budget shall be considered finally adopted, and the board of fire commissioners shall certify the amount to be raised by taxation to support the district budget to the assessor of the municipality',
+        FIRE_DISTRICT_LAW,
+      ],
+      [
+        'public-employee-bargaining',
+        3,
+        'The commissioners shall, by resolution, appoint persons to, determine the terms of, fix the compensation for, and prescribe the powers, functions and duties of all paid positions so established.',
+        FIRE_DISTRICT_LAW,
+      ],
+    ]);
+  });
+
+  it('party: a county committee candidate is a legal voter of the unit', () => {
+    // N.J.S.A. 19:23-15: the acceptance every candidate on a primary petition files.
+    const key = 'party:NJ:34033:democratic';
+    const [office] = officesOf(capture('party'), key);
+    expect(
+      (office?.eligibility ?? [])
+        .filter((e) => e.kind === 'registered_voter')
+        .map((e) => [e.value, e.quote, e.source_url]),
+    ).toEqual([
+      [
+        'a resident of and a legal voter in the jurisdiction of the office',
+        'Such acceptance shall certify that the candidate is a resident of and a legal voter in the jurisdiction of the office for which the nomination is to be made',
+        'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml',
+      ],
+    ]);
+  });
+});

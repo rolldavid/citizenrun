@@ -11,17 +11,20 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { idRules } from '@citizenrun/rules/states/id';
 import { idHolidays } from '@citizenrun/rules/states/id/holidays';
 import { idStatewidePart } from '@citizenrun/rules/states/id/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -387,5 +390,231 @@ describe('ID statewide family', () => {
       ['tiger:sldl:16019', 1, 'id_legislature', 'id_partisan'],
       ['tiger:sldl:16019', 1, 'id_legislature', 'id_partisan'],
     ]);
+  });
+});
+
+const MERGED = join(repoRoot(), 'data', 'templates', 'id');
+const LEG = 'https://legislature.idaho.gov/statutesrules/';
+const IDSTAT = `${LEG}idstat/`;
+const ART_III_6 = `${LEG}idconst/ArtIII/Sect6/`;
+const ART_IX_7 = `${LEG}idconst/ArtIX/Sect7/`;
+const SECT_34_614 = `${IDSTAT}Title34/T34CH6/SECT34-614/`;
+
+describe('Idaho statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    const units = await loadPilotUnits(UNITS);
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: idRules,
+      units: { ...units, knownRefs: refs },
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function mergedEntry(key: string) {
+    const found = merged.template.template.statewide.filter((e) => e.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return only;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => a.power_id.localeCompare(b.power_id));
+  }
+
+  function summary(title: string) {
+    return powersOf(title).map((p) => [p.power_id, p.relevance, p.source_url]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Idaho Const. art. IV, § 10 (the veto) and art. IX, § 7 (the land board); the boards and the
+    // director the governor appoints: 41-202(2), 47-314(1), 59-1304(1), 33-102(1), 61-201.
+    expect(summary('Governor of Idaho')).toEqual([
+      ['insurance-rate-review', 1, `${IDSTAT}Title41/T41CH2/SECT41-202/`],
+      ['oil-gas-permits', 1, `${IDSTAT}Title47/T47CH3/SECT47-314/`],
+      ['pension-investment', 1, `${IDSTAT}Title59/T59CH13/SECT59-1304/`],
+      ['state-education-policy', 1, `${IDSTAT}Title33/T33CH1/SECT33-102/`],
+      ['state-land-leasing', 2, ART_IX_7],
+      ['state-legislation', 2, `${LEG}idconst/ArtIV/Sect10/`],
+      ['utility-rates', 1, `${IDSTAT}Title61/T61CH2/SECT61-201/`],
+    ]);
+    expect(powersOf('Governor of Idaho').find((p) => p.power_id === 'utility-rates')?.quote).toBe(
+      'The commission shall be comprised of three (3) members appointed by the governor, with the approval of the senate.',
+    );
+    // Art. IV, § 13: the lieutenant governor votes in the senate only on a tie.
+    expect(summary('Lieutenant Governor of Idaho')).toEqual([
+      ['state-legislation', 1, `${LEG}idconst/ArtIV/Sect13/`],
+    ]);
+    // 34-201 (the chief election officer; the county clerks conduct elections, 34-206) and
+    // 67-6623(1) (campaign finance, enforced with each county clerk).
+    expect(summary('Idaho Secretary of State')).toEqual([
+      ['election-administration', 2, `${IDSTAT}Title34/T34CH2/SECT34-201/`],
+      ['election-rules-enforcement', 2, `${IDSTAT}Title67/T67CH66/SECT67-6623/`],
+      ['state-land-leasing', 2, ART_IX_7],
+    ]);
+    expect(summary('Idaho State Controller')).toEqual([['state-land-leasing', 2, ART_IX_7]]);
+    expect(
+      powersOf('Idaho State Controller').find((p) => p.power_id === 'state-land-leasing')?.quote,
+    ).toBe(
+      'The governor, superintendent of public instruction, secretary of state, attorney general and state controller shall constitute the state board of land commissioners, who shall have the direction, control and disposition of the public lands of the state, under such regulations as may be prescribed by law.',
+    );
+    // 67-1210(1): the treasurer invests the idle moneys of the treasury.
+    expect(summary('Idaho State Treasurer')).toEqual([
+      ['public-fund-investment', 3, `${IDSTAT}Title67/T67CH12/SECT67-1210/`],
+    ]);
+    // 67-1401(14) (medicaid fraud, with the county prosecutors) and 67-6625(3) (campaign finance,
+    // with the prosecuting attorneys).
+    expect(summary('Attorney General of Idaho')).toEqual([
+      ['charging-decisions', 2, `${IDSTAT}Title67/T67CH14/SECT67-1401/`],
+      ['election-rules-enforcement', 2, `${IDSTAT}Title67/T67CH66/SECT67-6625/`],
+      ['state-land-leasing', 2, ART_IX_7],
+    ]);
+    // Every row carries its entry's quote and page.
+    for (const [key, , title] of EXECUTIVES) {
+      const want = mergedEntry(key)
+        .powers.map((p) => [p.power, p.relevance, p.quote, p.source_url])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+      expect(
+        powersOf(title).map((p) => [p.power_id, p.relevance, p.quote, p.source_url]),
+        key,
+      ).toEqual(want);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // A pass entry replaces its type's defaults: the Attorney General's labor-law-enforcement
+    // (wage claims are the department of labor's, 45-616(1)) and the controller's investment
+    // defaults (the treasurer invests, 67-1210; the retirement board, 59-1312) are not carried.
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect(summary('Attorney General of Idaho').map(([id]) => id)).not.toContain(
+      'labor-law-enforcement',
+    );
+    expect([...(defaults.get('state-treasurer') ?? [])]).toEqual([
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ]);
+    expect(summary('Idaho State Controller').map(([id]) => id)).toEqual(['state-land-leasing']);
+    // The chambers keep their national defaults (article III grants no power beyond lawmaking that
+    // an id names): stage 2 writes them with no quote.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.powers, chamber.office_type).toEqual([]);
+    }
+    const text = await readFile(LEGISLATIVE_DISTRICTS, 'utf8');
+    const districts = text
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => BDistrictSchema.parse(JSON.parse(line)));
+    const known = buildKnownBodies(
+      await knownInput({
+        state: 'ID',
+        stateFips: '16',
+        stateName: 'Idaho',
+        today: '2026-06-01',
+        now: new Date('2026-06-01T12:00:00.000Z'),
+        districts,
+        template: merged.template,
+        rules: idRules,
+        openStates: [],
+        legislators: [],
+      }),
+    );
+    const senator = known.offices.find((o) => o.office_type_id === 'state-senate');
+    expect(senator?.title).toBe('State Senator, District 19');
+    expect(
+      known.officePowers
+        .filter((p) => p.office_key === senator?.slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+    ).toEqual([
+      ['state-health-law', 2, null, null],
+      ['state-legislation', 2, null, null],
+    ]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. III, § 6 (an elector of the state; a year an elector of the county or district) and
+    // Idaho Code § 34-614(2) (age 21, citizenship, and from January 1, 2027 a year of fixed
+    // habitation in the district). Article III has no incompatible-office clause.
+    const expected = [
+      ['min_age', '21', SECT_34_614],
+      [
+        'residency',
+        'elector of the county or district for the year before the election',
+        ART_III_6,
+      ],
+      [
+        'residency',
+        'fixed habitation in the legislative district for the year before filing the declaration of candidacy (from January 1, 2027)',
+        SECT_34_614,
+      ],
+      ['registered_voter', 'elector of Idaho at the time of the election', ART_III_6],
+      ['other', 'United States citizen', SECT_34_614],
+    ];
+    for (const type of ['state-senate', 'state-house']) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+          e.source_url,
+        ]),
+        type,
+      ).toEqual(expected);
+    }
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.job_restrictions, chamber.office_type).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Art. III, § 3: legislators from the first day of December after the general election.
+    // Art. IV, § 1: the executive officers on the first Monday in January after the election.
+    const { template } = merged.template;
+    const december = { month: 12, day: 1, nth_weekday: null, year_offset: 0 };
+    expect(
+      template.legislature.map((c) => [c.office_type, c.term_start?.value, c.term_start?.citation]),
+    ).toEqual([
+      ['state-senate', december, 'Idaho Const. art. III, § 3'],
+      ['state-house', december, 'Idaho Const. art. III, § 3'],
+    ]);
+    const senate = template.legislature[0]?.term_start?.value;
+    expect(senate === undefined ? null : termStartDate(senate, 2026)).toBe('2026-12-01');
+    for (const [key] of EXECUTIVES) {
+      const rule = mergedEntry(key).term_start;
+      expect(rule?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect(rule?.citation, key).toBe('Idaho Const. art. IV, § 1');
+    }
+    // A governor elected on 3 November 2026 takes office on Monday 4 January 2027; one elected in
+    // 2030 on Monday 6 January 2031.
+    const governor = mergedEntry('governor').term_start?.value;
+    expect(
+      governor === undefined
+        ? null
+        : [termStartDate(governor, 2026), termStartDate(governor, 2030)],
+    ).toEqual(['2027-01-04', '2031-01-06']);
   });
 });

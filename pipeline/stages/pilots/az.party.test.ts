@@ -7,11 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { azRules } from '@citizenrun/rules/states/az';
 import { azPartyPart } from '@citizenrun/rules/states/az/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { PartyCommittee } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -25,7 +27,9 @@ const TODAY = '2026-12-08';
 const NOW = new Date('2026-12-08T12:00:00.000Z');
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'az', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'az');
 const SECTION_821 = 'https://www.azleg.gov/ars/16/00821.htm';
+const SECTION_822 = 'https://www.azleg.gov/ars/16/00822.htm';
 const KEY = 'precinct-committeeman';
 const PARTIES = [
   ['democratic', 'Democratic'],
@@ -177,6 +181,7 @@ describe('Arizona party family', () => {
     expect(committee.offices[0]?.eligibility.map((e) => [e.kind, e.value, e.citation])).toEqual([
       ['party_member', 'a member of the recognized political party', 'A.R.S. § 16-822(A)'],
       ['registered_voter', 'a registered voter in the precinct', 'A.R.S. § 16-822(A)'],
+      ['residency', 'a resident of the precinct', 'A.R.S. § 16-821(A)'],
     ]);
   });
 
@@ -257,5 +262,135 @@ describe('Arizona party family', () => {
         ['write_in', null, '2028-04-03', '17:00'],
       ],
     ]);
+  });
+});
+
+describe('Arizona statute pass, party', () => {
+  const TERM_QUOTE =
+    'The term of office of a precinct committeeman is two years and begins on October 1 after the primary election at which the precinct committeeman was a candidate and continues until October 1 after the following primary election at which a precinct committeeman is elected.';
+  const ELIGIBLE_QUOTE =
+    'Any member of a recognized political party who is a registered voter in the precinct is eligible to seek the office of precinct committeeman of that party in that precinct.';
+  const RESIDING_QUOTE =
+    'the members of a political party entitled to representation pursuant to section 16-804 residing in each precinct shall choose one of their number as a county precinct committeeman';
+  const COMMON_ELECTOR = 'https://www.azleg.gov/const/7/15.htm';
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'AZ',
+      officeTypeIds,
+      powerIds,
+      rules: azRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: azRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's party block unchanged.
+    expect(merged.party_committee).toEqual(fragment.template.party_committee);
+    const [entry] = merged.party_committee.offices;
+    if (entry === undefined) {
+      throw new Error('no precinct committeeman entry');
+    }
+    expect(merged.party_committee.offices.map((o) => o.key)).toEqual([KEY]);
+
+    // O-D: the term begins on 1 October after the primary (16-822(F)), in the template and in the
+    // template output.
+    expect(entry.term_start).toEqual({
+      value: { month: 10, day: 1, nth_weekday: null, year_offset: 0 },
+      source_url: SECTION_822,
+      quote: TERM_QUOTE,
+      citation: 'A.R.S. § 16-822(F)',
+    });
+    expect(mergedRun.template.template.party_committee.offices[0]?.term_start).toEqual(
+      entry.term_start,
+    );
+
+    // The election code's qualifications: a party member and registered voter in the precinct
+    // (16-822(A)), residing in the precinct (16-821(A)).
+    expect(
+      entry.eligibility.map((row) => [
+        row.kind,
+        row.value,
+        row.source_url,
+        row.quote,
+        row.citation,
+      ]),
+    ).toEqual([
+      [
+        'party_member',
+        'a member of the recognized political party',
+        SECTION_822,
+        ELIGIBLE_QUOTE,
+        'A.R.S. § 16-822(A)',
+      ],
+      [
+        'registered_voter',
+        'a registered voter in the precinct',
+        SECTION_822,
+        ELIGIBLE_QUOTE,
+        'A.R.S. § 16-822(A)',
+      ],
+      [
+        'residency',
+        'a resident of the precinct',
+        SECTION_821,
+        RESIDING_QUOTE,
+        'A.R.S. § 16-821(A)',
+      ],
+    ]);
+    expect(entry.job_restrictions).toEqual([]);
+
+    // The state's common row is the constitution's qualified-elector rule, a kind the entry sets.
+    expect(merged.eligibility_common.map((row) => [row.kind, row.source_url])).toEqual([
+      ['registered_voter', COMMON_ELECTOR],
+    ]);
+
+    // Each saved county's party offices carry exactly the entry's rows, ordered by kind, in place
+    // of the common one.
+    const expected = (['residency', 'registered_voter', 'party_member'] as const).map((kind) => {
+      const row = entry.eligibility.find((r) => r.kind === kind);
+      return {
+        kind,
+        value: row?.value,
+        quote: row?.quote,
+        source_url: row?.source_url,
+        // The harness grounds nothing, so one ungrounded source is low.
+        confidence: 'low',
+      };
+    });
+    let seen = 0;
+    for (const [geoid, county] of COUNTIES) {
+      for (const [party, name] of PARTIES) {
+        const key = `party:AZ:${geoid}:${party}`;
+        const offices = officesOf(mergedRun, key);
+        expect(
+          offices.map((o) => o.title),
+          key,
+        ).toEqual([`${county} ${name} Party Precinct Committeeman`]);
+        for (const office of offices) {
+          expect(office.eligibility, office.title).toEqual(expected);
+          expect((office.eligibility ?? []).some((row) => row.source_url === COMMON_ELECTOR)).toBe(
+            false,
+          );
+          expect(office.term_years, office.title).toBe(2);
+          seen += 1;
+        }
+      }
+    }
+    expect(seen).toBe(COUNTIES.length * PARTIES.length);
   });
 });

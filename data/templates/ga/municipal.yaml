@@ -70,7 +70,42 @@ government_types:
         schedule: ga_muni_general
         track_set: ga_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -102,7 +137,42 @@ government_types:
         schedule: ga_muni_general
         track_set: ga_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -134,7 +204,42 @@ government_types:
         schedule: ga_muni_general
         track_set: ga_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -166,7 +271,42 @@ government_types:
         schedule: ga_muni_general
         track_set: ga_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -198,7 +338,42 @@ government_types:
         schedule: ga_muni_general
         track_set: ga_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -243,7 +418,12 @@ government_types:
           source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'All regular elections for the elective public officers of the unified government of Athens-Clarke County, Georgia, and all special elections for such officers shall be nonpartisan elections without a prior nonpartisan primary, as provided in Code Section 21-2-139 of the O.C.G.A.'
           citation: 'Athens-Clarke County Charter § 6-104'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'The mayor shall approve or veto the ordinance or resolution within ten (10) business days after adoption, and no ordinance or resolution shall become effective without his or her approval except as provided herein.'
+            citation: 'Athens-Clarke County Charter § 2-204(b)'
         pay: null
         pay_range: null
         benefits: null
@@ -288,7 +468,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'All regular elections for the elective public officers of the unified government of Athens-Clarke County, Georgia, and all special elections for such officers shall be nonpartisan elections without a prior nonpartisan primary, as provided in Code Section 21-2-139 of the O.C.G.A.'
           citation: 'Athens-Clarke County Charter § 6-104'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -394,7 +609,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -447,7 +697,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -500,7 +785,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -553,7 +873,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -606,7 +961,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -659,7 +1049,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -712,7 +1137,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -765,7 +1225,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -818,7 +1313,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -871,7 +1401,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
           quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
           citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Except as otherwise provided in this Paragraph, the governing authority of any county, municipality, or combination thereof may exercise the power of taxation as authorized by this Constitution or by general law.'
+            citation: 'Ga. Const. art. IX, § IV, ¶ I(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -920,7 +1485,17 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: "If the ordinance has been signed by the Mayor, it shall become law upon its return to the clerk; if the ordinance has not been signed, it shall be resubmitted to the Council through the clerk with the Mayor's written motion that the ordinance be reconsidered."
+            citation: 'Columbus Charter § 3-202(2)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'The Police Chief under and subject to the direction of the Mayor shall: (1) Be the chief executive officer of the Columbus Police Department. The Police Chief shall be responsible to the Mayor for the overall operations of the department.'
+            citation: 'Columbus Charter § 4-322(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -965,7 +1540,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'For the purpose of paying the ordinary current expenses of the consolidated government, the Council is hereby empowered and authorized to levy and collect an ad valorem tax upon all property within said government subject to taxation, not to exceed eighteen (18) mills upon the assessed value of said property for the year 1971, and eighteen (18) mills upon the assessed value of said property for each year thereafter'
+            citation: 'Columbus Charter § 7-102(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'In addition thereto, the Council shall have full power and authority to assess, charge, and collect rentals, interests, fees, penalties, fines, and costs; to assess and collect fees, charges and tolls for sewer and water services under such rules and regulations as prescribed by ordinance'
+            citation: 'Columbus Charter § 7-100(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1010,7 +1620,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'For the purpose of paying the ordinary current expenses of the consolidated government, the Council is hereby empowered and authorized to levy and collect an ad valorem tax upon all property within said government subject to taxation, not to exceed eighteen (18) mills upon the assessed value of said property for the year 1971, and eighteen (18) mills upon the assessed value of said property for each year thereafter'
+            citation: 'Columbus Charter § 7-102(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'In addition thereto, the Council shall have full power and authority to assess, charge, and collect rentals, interests, fees, penalties, fines, and costs; to assess and collect fees, charges and tolls for sewer and water services under such rules and regulations as prescribed by ordinance'
+            citation: 'Columbus Charter § 7-100(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1055,7 +1700,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'For the purpose of paying the ordinary current expenses of the consolidated government, the Council is hereby empowered and authorized to levy and collect an ad valorem tax upon all property within said government subject to taxation, not to exceed eighteen (18) mills upon the assessed value of said property for the year 1971, and eighteen (18) mills upon the assessed value of said property for each year thereafter'
+            citation: 'Columbus Charter § 7-102(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'In addition thereto, the Council shall have full power and authority to assess, charge, and collect rentals, interests, fees, penalties, fines, and costs; to assess and collect fees, charges and tolls for sewer and water services under such rules and regulations as prescribed by ordinance'
+            citation: 'Columbus Charter § 7-100(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1100,7 +1780,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'For the purpose of paying the ordinary current expenses of the consolidated government, the Council is hereby empowered and authorized to levy and collect an ad valorem tax upon all property within said government subject to taxation, not to exceed eighteen (18) mills upon the assessed value of said property for the year 1971, and eighteen (18) mills upon the assessed value of said property for each year thereafter'
+            citation: 'Columbus Charter § 7-102(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'In addition thereto, the Council shall have full power and authority to assess, charge, and collect rentals, interests, fees, penalties, fines, and costs; to assess and collect fees, charges and tolls for sewer and water services under such rules and regulations as prescribed by ordinance'
+            citation: 'Columbus Charter § 7-100(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1145,7 +1860,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'For the purpose of paying the ordinary current expenses of the consolidated government, the Council is hereby empowered and authorized to levy and collect an ad valorem tax upon all property within said government subject to taxation, not to exceed eighteen (18) mills upon the assessed value of said property for the year 1971, and eighteen (18) mills upon the assessed value of said property for each year thereafter'
+            citation: 'Columbus Charter § 7-102(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'In addition thereto, the Council shall have full power and authority to assess, charge, and collect rentals, interests, fees, penalties, fines, and costs; to assess and collect fees, charges and tolls for sewer and water services under such rules and regulations as prescribed by ordinance'
+            citation: 'Columbus Charter § 7-100(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1190,7 +1940,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'For the purpose of paying the ordinary current expenses of the consolidated government, the Council is hereby empowered and authorized to levy and collect an ad valorem tax upon all property within said government subject to taxation, not to exceed eighteen (18) mills upon the assessed value of said property for the year 1971, and eighteen (18) mills upon the assessed value of said property for each year thereafter'
+            citation: 'Columbus Charter § 7-102(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'In addition thereto, the Council shall have full power and authority to assess, charge, and collect rentals, interests, fees, penalties, fines, and costs; to assess and collect fees, charges and tolls for sewer and water services under such rules and regulations as prescribed by ordinance'
+            citation: 'Columbus Charter § 7-100(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1235,7 +2020,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'For the purpose of paying the ordinary current expenses of the consolidated government, the Council is hereby empowered and authorized to levy and collect an ad valorem tax upon all property within said government subject to taxation, not to exceed eighteen (18) mills upon the assessed value of said property for the year 1971, and eighteen (18) mills upon the assessed value of said property for each year thereafter'
+            citation: 'Columbus Charter § 7-102(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'In addition thereto, the Council shall have full power and authority to assess, charge, and collect rentals, interests, fees, penalties, fines, and costs; to assess and collect fees, charges and tolls for sewer and water services under such rules and regulations as prescribed by ordinance'
+            citation: 'Columbus Charter § 7-100(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1280,7 +2100,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'For the purpose of paying the ordinary current expenses of the consolidated government, the Council is hereby empowered and authorized to levy and collect an ad valorem tax upon all property within said government subject to taxation, not to exceed eighteen (18) mills upon the assessed value of said property for the year 1971, and eighteen (18) mills upon the assessed value of said property for each year thereafter'
+            citation: 'Columbus Charter § 7-102(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'In addition thereto, the Council shall have full power and authority to assess, charge, and collect rentals, interests, fees, penalties, fines, and costs; to assess and collect fees, charges and tolls for sewer and water services under such rules and regulations as prescribed by ordinance'
+            citation: 'Columbus Charter § 7-100(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1325,7 +2180,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'For the purpose of paying the ordinary current expenses of the consolidated government, the Council is hereby empowered and authorized to levy and collect an ad valorem tax upon all property within said government subject to taxation, not to exceed eighteen (18) mills upon the assessed value of said property for the year 1971, and eighteen (18) mills upon the assessed value of said property for each year thereafter'
+            citation: 'Columbus Charter § 7-102(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'In addition thereto, the Council shall have full power and authority to assess, charge, and collect rentals, interests, fees, penalties, fines, and costs; to assess and collect fees, charges and tolls for sewer and water services under such rules and regulations as prescribed by ordinance'
+            citation: 'Columbus Charter § 7-100(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1370,7 +2260,42 @@ government_types:
           source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
           quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
           citation: 'Columbus Charter § 6-100(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'For the purpose of paying the ordinary current expenses of the consolidated government, the Council is hereby empowered and authorized to levy and collect an ad valorem tax upon all property within said government subject to taxation, not to exceed eighteen (18) mills upon the assessed value of said property for the year 1971, and eighteen (18) mills upon the assessed value of said property for each year thereafter'
+            citation: 'Columbus Charter § 7-102(2)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'In addition thereto, the Council shall have full power and authority to assess, charge, and collect rentals, interests, fees, penalties, fines, and costs; to assess and collect fees, charges and tolls for sewer and water services under such rules and regulations as prescribed by ordinance'
+            citation: 'Columbus Charter § 7-100(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1423,7 +2348,12 @@ government_types:
           source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
           quote: 'Thereafter, each successor to the office of mayor shall be elected at the general nonpartisan election'
           citation: 'Macon-Bibb County Charter § 10(b)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+            quote: "The mayor, within ten calendar days of receipt of an ordinance, shall return it to the clerk of commission with or without the mayor's approval or with the mayor's disapproval."
+            citation: 'Macon-Bibb County Charter § 14(b)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -1476,7 +2406,47 @@ government_types:
           source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
           quote: 'Their successors shall be elected in nonpartisan elections for terms of four years and shall take office on the first day of January immediately following the date of the election.'
           citation: 'Macon-Bibb County Charter § 9(c)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+            quote: 'The commission, by ordinance, shall establish a millage rate within the limits provided in subsection (a) of this section for the restructured government property tax; a due date; and in what length of time these taxes must be paid.'
+            citation: 'Macon-Bibb County Charter § 29(b)(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(7)'
+          - power: utility-rates
+            relevance: 2
+            source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+            quote: 'Grant franchises or make contract for, or impose taxes on public utilities and public service companies; and to prescribe the rates, fares, regulations and standards, and conditions of service applicable to the service to be provided by the franchise grantee or contractor, insofar as not in conflict with valid regulations of the Public Service Commission'
+            citation: 'Macon-Bibb County Charter § 11(b)(8)'
         pay: null
         pay_range: null
         benefits: null

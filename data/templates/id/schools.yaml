@@ -42,6 +42,11 @@ government_types:
           quote: 'Commencing in 2018, a school district trustee shall be elected for a term of four (4) years beginning at noon on January 1 next succeeding his election.'
           citation: 'Idaho Code § 33-501(1)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-501/'
+          quote: 'Commencing in 2018, a school district trustee shall be elected for a term of four (4) years beginning at noon on January 1 next succeeding his election.'
+          citation: 'Idaho Code § 33-501(1)'
         schedule: 'id_school_trustee'
         track_set: 'id_school_trustee'
         partisan:
@@ -49,8 +54,29 @@ government_types:
           source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
           quote: 'City and Nonpartisan Candidate Filing Window: Candidates may file nomination petitions with the county clerk beginning at 8 a.m. on Monday and must be filed by 5:00 p.m. on the last day of the filing period.'
           citation: 'Idaho Secretary of State, 2027 Election Calendar (Idaho Code § 34-1404)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH8/SECT33-801/'
+            quote: 'the board of trustees of each school district shall have prepared a budget, in form prescribed by the state superintendent of public instruction, and shall have called and caused to be held a public hearing thereon, and at such public hearing, or at a special meeting held no later than fourteen (14) days after the public hearing, shall adopt a budget for the ensuing year.'
+            citation: 'Idaho Code § 33-801'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH8/SECT33-802/'
+            quote: 'The board of trustees shall determine the levies upon each dollar of taxable property in the district for the ensuing fiscal year as follows:'
+            citation: 'Idaho Code § 33-802'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH12/SECT33-1271/'
+            quote: 'The board of trustees of each school district, including specially chartered districts, or designated representatives of such district, is hereby empowered to and shall, upon its own initiative or upon the request of a local education organization representing a majority of the professional employees, enter into a negotiation agreement with the local education organization or designated representatives of such organization.'
+            citation: 'Idaho Code § 33-1271(1)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-507/'
+          quote: 'It shall be unlawful for any trustee to have pecuniary interest, directly or indirectly, in any contract or other transaction pertaining to the maintenance or conduct of the school district or to accept any reward or compensation for services rendered as a trustee except as may be otherwise provided in this section.'
+          citation: 'Idaho Code § 33-507(1)'
         pay_range: null
         benefits: null
         eligibility:
@@ -104,6 +130,11 @@ government_types:
           quote: 'Commencing in 2018, a school district trustee shall be elected for a term of four (4) years beginning at noon on January 1 next succeeding his election.'
           citation: 'Idaho Code § 33-501(1)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-501/'
+          quote: 'Commencing in 2018, a school district trustee shall be elected for a term of four (4) years beginning at noon on January 1 next succeeding his election.'
+          citation: 'Idaho Code § 33-501(1)'
         schedule: 'id_school_trustee'
         track_set: 'id_school_trustee'
         partisan:
@@ -111,8 +142,29 @@ government_types:
           source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
           quote: 'City and Nonpartisan Candidate Filing Window: Candidates may file nomination petitions with the county clerk beginning at 8 a.m. on Monday and must be filed by 5:00 p.m. on the last day of the filing period.'
           citation: 'Idaho Secretary of State, 2027 Election Calendar (Idaho Code § 34-1404)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH8/SECT33-801/'
+            quote: 'the board of trustees of each school district shall have prepared a budget, in form prescribed by the state superintendent of public instruction, and shall have called and caused to be held a public hearing thereon, and at such public hearing, or at a special meeting held no later than fourteen (14) days after the public hearing, shall adopt a budget for the ensuing year.'
+            citation: 'Idaho Code § 33-801'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH8/SECT33-802/'
+            quote: 'The board of trustees shall determine the levies upon each dollar of taxable property in the district for the ensuing fiscal year as follows:'
+            citation: 'Idaho Code § 33-802'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH12/SECT33-1271/'
+            quote: 'The board of trustees of each school district, including specially chartered districts, or designated representatives of such district, is hereby empowered to and shall, upon its own initiative or upon the request of a local education organization representing a majority of the professional employees, enter into a negotiation agreement with the local education organization or designated representatives of such organization.'
+            citation: 'Idaho Code § 33-1271(1)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-507/'
+          quote: 'It shall be unlawful for any trustee to have pecuniary interest, directly or indirectly, in any contract or other transaction pertaining to the maintenance or conduct of the school district or to accept any reward or compensation for services rendered as a trustee except as may be otherwise provided in this section.'
+          citation: 'Idaho Code § 33-507(1)'
         pay_range: null
         benefits: null
         eligibility:
@@ -171,8 +223,29 @@ government_types:
           source_url: 'https://archive.voteidaho.gov/download/2026-election-calendar.pdf'
           quote: 'Magistrate Judges and Nonpartisan Candidate Filing Window: Candidates may file nomination petitions with the clerk of the political subdivison beginning at 8 a.m on Monday and must be filed by 5:00pm on the last day of the filing period.'
           citation: 'Idaho Secretary of State, 2026 Election Calendar (Idaho Code § 34-1404)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH21/SECT33-2107/'
+            quote: 'The board of trustees of each community college district shall have the power: (1) To adopt policies and regulations for its own government and the government of the college;'
+            citation: 'Idaho Code § 33-2107(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH21/SECT33-2111/'
+            quote: 'the board of trustees may levy upon the taxable property within the district a tax not to exceed one hundred twenty-five thousandths percent (.125%) of the market value for assessment purposes on all taxable property within the district.'
+            citation: 'Idaho Code § 33-2111'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH21/SECT33-2109/'
+            quote: 'The board of trustees shall elect a president of the college and, upon his recommendation, appoint such officers, instructors, specialists, clerks and other personnel as it may deem necessary; fix their salaries, and prescribe their duties.'
+            citation: 'Idaho Code § 33-2109'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-507/'
+          quote: 'It shall be unlawful for any trustee to have pecuniary interest, directly or indirectly, in any contract or other transaction pertaining to the maintenance or conduct of the school district or to accept any reward or compensation for services rendered as a trustee except as may be otherwise provided in this section.'
+          citation: 'Idaho Code § 33-507(1), applied to community college trustees by § 33-2106(8)'
         pay_range: null
         benefits: null
         eligibility:
@@ -220,6 +293,11 @@ statewide:
       quote: 'each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946'
       citation: 'Idaho Const. art. IV, § 1'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946'
+      citation: 'Idaho Const. art. IV, § 1'
     schedule: 'id_school_partisan'
     track_set: 'id_school_partisan'
     partisan:
@@ -227,7 +305,12 @@ statewide:
       source_url: 'https://archive.voteidaho.gov/results/2026/primary/canvass_report_2026_primary.pdf'
       quote: 'Superintendent of Public Instruction - Republican'
       citation: 'Idaho Secretary of State, 2026 Primary Election Canvass Report (Idaho Code § 34-704)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIX/Sect2/'
+        quote: 'The general supervision of the state educational institutions and public school system of the state of Idaho, shall be vested in a state board of education, the membership, powers and duties of which shall be prescribed by law. The state superintendent of public instruction shall be ex officio member of said board.'
+        citation: 'Idaho Const. art. IX, § 2'
     pay: null
     pay_range: null
     benefits: null

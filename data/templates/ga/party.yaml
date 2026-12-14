@@ -44,6 +44,9 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: no section of Title 21 fixes when a committee member's term begins; § 21-2-111(a) leaves
+      # the committees' membership to the party's state executive committee.
+      term_start: null
       schedule: ga_party_county_executive
       track_set: ga_party_no_filing
       partisan:
@@ -55,6 +58,9 @@ party_committee:
       pay: null
       pay_range: null
       benefits: null
+      # Title 21 states no qualification for a county executive committee member: § 21-2-111(d) reaches
+      # only a person seeking party office in a primary, and § 21-2-8 bars a disqualified person from a
+      # party officer's acts in connection with an election, not from the committee.
       eligibility: []
       job_restrictions: []
       district: null

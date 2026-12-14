@@ -52,7 +52,27 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
           quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
           citation: 'Iowa Code § 49.104(1)(e)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/274.3.pdf'
+            quote: 'The board of directors of a school district shall operate, control, and supervise all public schools located within its district boundaries and may exercise any broad and implied power, not inconsistent with the laws of the general assembly and administrative rules adopted by state agencies pursuant thereto, related to the operation, control, and supervision of those public schools.'
+            citation: 'Iowa Code § 274.3(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/298.4.pdf'
+            quote: 'The board of directors of a school district may certify for levy by April 30 of a school year, a tax on all taxable property in the school district for a district management levy.'
+            citation: 'Iowa Code § 298.4(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/279.12.pdf'
+            quote: 'The board shall carry into effect any instruction from the regular election upon matters within the control of the voters, and shall elect all teachers and make all contracts necessary or proper for exercising the powers granted and performing the duties required by law'
+            citation: 'Iowa Code § 279.12(1)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/12C.4.pdf'
+            quote: 'by a school treasurer or by a school secretary in a depository within this state which shall be selected by the board of directors or the trustees of the school district'
+            citation: 'Iowa Code § 12C.4'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -130,7 +150,22 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
           quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
           citation: 'Iowa Code § 49.104(1)(e)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Establish policy and make rules, not inconsistent with law and administrative rules, regulations, and policies of the state board, for its own government and that of the administrative, teaching, and other personnel, and the students of the college, and aid in the enforcement of such laws, rules, and regulations.'
+            citation: 'Iowa Code § 260C.14(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Annually, the board of directors may certify for levy a tax on taxable property in the merged area at a rate not exceeding three cents per thousand dollars of assessed valuation for equipment replacement for the community college.'
+            citation: 'Iowa Code § 260C.28(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Set the salary of the area superintendent. In setting the salary, the board shall consider the salaries of administrators of educational institutions in the merged area and the enrollment of the community college.'
+            citation: 'Iowa Code § 260C.14(8)'
         pay:
           local: true
         pay_range: null
@@ -185,7 +220,22 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
           quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
           citation: 'Iowa Code § 49.104(1)(e)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Establish policy and make rules, not inconsistent with law and administrative rules, regulations, and policies of the state board, for its own government and that of the administrative, teaching, and other personnel, and the students of the college, and aid in the enforcement of such laws, rules, and regulations.'
+            citation: 'Iowa Code § 260C.14(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Annually, the board of directors may certify for levy a tax on taxable property in the merged area at a rate not exceeding three cents per thousand dollars of assessed valuation for equipment replacement for the community college.'
+            citation: 'Iowa Code § 260C.28(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Set the salary of the area superintendent. In setting the salary, the board shall consider the salaries of administrators of educational institutions in the merged area and the enrollment of the community college.'
+            citation: 'Iowa Code § 260C.14(8)'
         pay:
           local: true
         pay_range: null
@@ -227,7 +277,22 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
           quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
           citation: 'Iowa Code § 49.104(1)(e)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Establish policy and make rules, not inconsistent with law and administrative rules, regulations, and policies of the state board, for its own government and that of the administrative, teaching, and other personnel, and the students of the college, and aid in the enforcement of such laws, rules, and regulations.'
+            citation: 'Iowa Code § 260C.14(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Annually, the board of directors may certify for levy a tax on taxable property in the merged area at a rate not exceeding three cents per thousand dollars of assessed valuation for equipment replacement for the community college.'
+            citation: 'Iowa Code § 260C.28(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Set the salary of the area superintendent. In setting the salary, the board shall consider the salaries of administrators of educational institutions in the merged area and the enrollment of the community college.'
+            citation: 'Iowa Code § 260C.14(8)'
         pay: null
         pay_range: null
         benefits: null

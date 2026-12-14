@@ -52,7 +52,37 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
       quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
       citation: 'M.G.L. c. 53, § 2'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'All judicial officers, [the attorney-general,] the solicitor-general, [all sheriffs,] coroners, [and registers of probate,] shall be nominated and appointed by the governor'
+        citation: 'Mass. Const. pt. 2, c. 2, § 1, art. IX'
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section116'
+        quote: 'The governor shall, in the presence of at least five councillors, certify to the results of the examination of the copies of the records of votes cast for governor and lieutenant governor, for councillors, for state secretary, state treasurer, state auditor and attorney general, and for senators and representatives in the general court, and shall issue his summons to such persons as appear to be chosen to said offices.'
+        citation: 'M.G.L. c. 54, § 116'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter26/Section6'
+        quote: 'Upon the expiration of the term of office of a commissioner, his successor shall be appointed by the governor for a term coterminous with that of the governor, and shall serve at the pleasure of the governor.'
+        citation: 'M.G.L. c. 26, § 6'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+        quote: 'There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two. Such board shall consist of nine members as follows: the governor, ex officio, or his designee'
+        citation: 'M.G.L. c. 32, § 23(2A)(a)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15/Section1E'
+        quote: 'There shall be in the department a board of elementary and secondary education, in this chapter called the board, which shall consist of the chairman of the student advisory council established under this section, the secretary of education, in this chapter called the secretary, or her designee, and 9 members appointed by the governor.'
+        citation: 'M.G.L. c. 15, § 1E'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No bill or resolve of the senate or house of representatives shall become a law, and have force as such, until it shall have been laid before the governor for his revisal; and if he, upon such revision, approve thereof, he shall signify his approbation by signing the same.'
+        citation: 'Mass. Const. pt. 2, c. 1, § 1, art. II'
     pay: null
     pay_range: null
     benefits: null
@@ -62,7 +92,17 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/Constitution'
         quote: 'no person shall be eligible to this office, unless at the time of his election, he shall have been an inhabitant of this commonwealth for seven years next preceding;'
         citation: 'Mass. Const. pt. 2, c. 2, § 1, art. II'
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a judge of a Massachusetts court (the court of sessions excepted) or a holder of a federal office (postmasters excepted) may not hold the office at the same time'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No judge of any court of this commonwealth (except the court of sessions) and no person holding any office under the authority of the United States (postmasters excepted) shall, at the same time, hold the office of governor, lieutenant governor, or councillor, or have a seat in the senate or house of representatives of this commonwealth'
+        citation: 'Mass. Const. amend. art. VIII'
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other Massachusetts office except those the constitution allows, and no office, pension or salary from any other state or government'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No governor, lieutenant governor, or judge of the supreme judicial court, shall hold any other office or place, under the authority of this commonwealth, except such as by this constitution they are admitted to hold saving that the judges of the said court may hold the offices of justices of the peace through the state; nor shall they hold any other place or office, or receive any pension or salary from any other state or government or power whatever.'
+        citation: 'Mass. Const. pt. 2, c. 6, art. II'
     district: null
     wikidata_position: null
     roster_url: null
@@ -112,7 +152,17 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/Constitution'
         quote: 'There shall be [annually] elected a lieutenant governor of the commonwealth of Massachusetts, whose title shall be, His Honor and who shall be qualified, in point of [religion, property,] and residence in the commonwealth, in the same manner with the governor'
         citation: 'Mass. Const. pt. 2, c. 2, § 2, art. I'
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a judge of a Massachusetts court (the court of sessions excepted) or a holder of a federal office (postmasters excepted) may not hold the office at the same time'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No judge of any court of this commonwealth (except the court of sessions) and no person holding any office under the authority of the United States (postmasters excepted) shall, at the same time, hold the office of governor, lieutenant governor, or councillor, or have a seat in the senate or house of representatives of this commonwealth'
+        citation: 'Mass. Const. amend. art. VIII'
+      - kind: 'outside_employment_ban'
+        value: 'may hold no other Massachusetts office except those the constitution allows, and no office, pension or salary from any other state or government'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No governor, lieutenant governor, or judge of the supreme judicial court, shall hold any other office or place, under the authority of this commonwealth, except such as by this constitution they are admitted to hold saving that the judges of the said court may hold the offices of justices of the peace through the state; nor shall they hold any other place or office, or receive any pension or salary from any other state or government or power whatever.'
+        citation: 'Mass. Const. pt. 2, c. 6, art. II'
     district: null
     wikidata_position: null
     roster_url: null
@@ -163,7 +213,17 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
       quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
       citation: 'M.G.L. c. 53, § 2'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section40'
+        quote: 'All ballots for use in elections of state officers shall be prepared and furnished by the state secretary, and all ballots for use in elections of city or town officers, by the city or town clerk.'
+        citation: 'M.G.L. c. 54, § 40'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section25B'
+        quote: 'The state secretary shall promulgate regulations to implement this section including, but not limited to, a process for establishing additional early voting sites and a process for applying for, receiving, separating, compiling, recording and securing early ballots and advance depositing.'
+        citation: 'M.G.L. c. 54, § 25B(i)'
     pay: null
     pay_range: null
     benefits: null
@@ -224,7 +284,17 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
       quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
       citation: 'M.G.L. c. 53, § 2'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section10'
+        quote: 'He shall take cognizance of all violations of law or of orders of courts, tribunals or commissions affecting the general welfare of the people, including combinations, agreements and unlawful practices in restraint of trade or for the suppression of competition, or for the undue enhancement of the price of articles or commodities in common use, and shall institute or cause to be instituted such criminal or civil proceedings before the appropriate state and federal courts, tribunals and commissions as he may deem to be for the public interest'
+        citation: 'M.G.L. c. 12, § 10'
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter149/Section2'
+        quote: 'The attorney general shall, except as otherwise specifically provided, enforce the provisions of this chapter, and shall have all necessary powers therefor.'
+        citation: 'M.G.L. c. 149, § 2'
     pay: null
     pay_range: null
     benefits: null
@@ -285,7 +355,17 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
       quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
       citation: 'M.G.L. c. 53, § 2'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+        quote: 'There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two. Such board shall consist of nine members as follows: the governor, ex officio, or his designee, the state treasurer, ex officio, or his designee, who shall serve as chairman of the board'
+        citation: 'M.G.L. c. 32, § 23(2A)(a)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIII/Chapter29/Section38'
+        quote: "With the exception of funds used in connection with a deferred compensation program for state employees, and funds of the state employees' retirement system or the teachers' retirement system, all funds over which the commonwealth has exclusive control shall be invested by the state treasurer as follows"
+        citation: 'M.G.L. c. 29, § 38'
     pay: null
     pay_range: null
     benefits: null
@@ -388,7 +468,17 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
       quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
       citation: 'M.G.L. c. 53, § 2'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'All judicial officers, [the attorney-general,] the solicitor-general, [all sheriffs,] coroners, [and registers of probate,] shall be nominated and appointed by the governor, by and with the advice and consent of the council; and every such nomination shall be made by the governor, and made at least seven days prior to such appointment.'
+        citation: 'Mass. Const. pt. 2, c. 2, § 1, art. IX'
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section115'
+        quote: 'After such delivery, the governor, with at least five councillors, shall examine the copies. They shall tabulate said votes and determine who appear to be elected to the several offices, and what appears to be the result of the votes on any question or questions'
+        citation: 'M.G.L. c. 54, § 115'
     pay: null
     pay_range: null
     benefits: null
@@ -398,7 +488,12 @@ statewide:
         source_url: 'https://malegislature.gov/Laws/Constitution'
         quote: 'No person shall be eligible to the office of councillor who has not been an inhabitant of the commonwealth for the term of five years immediately preceding his election.'
         citation: 'Mass. Const. amend. art. XVI'
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a judge of a Massachusetts court (the court of sessions excepted) or a holder of a federal office (postmasters excepted) may not hold the office at the same time'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No judge of any court of this commonwealth (except the court of sessions) and no person holding any office under the authority of the United States (postmasters excepted) shall, at the same time, hold the office of governor, lieutenant governor, or councillor, or have a seat in the senate or house of representatives of this commonwealth'
+        citation: 'Mass. Const. amend. art. VIII'
     district: null
     wikidata_position: 'Q6784274'
     roster_url: 'https://www.mass.gov/orgs/governors-council'
@@ -426,7 +521,12 @@ statewide:
     schedule: 'ma_pension_board'
     track_set: 'ma_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+        quote: "There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two. Such board shall consist of nine members as follows: the governor, ex officio, or his designee, the state treasurer, ex officio, or his designee, who shall serve as chairman of the board, a private citizen experienced in the field of investment or financial management appointed by the state treasurer, an employee or retiree who is a member of the state teachers retirement system who shall be elected by the members in or retired from such a system for a term of three years in such a manner as the board shall determine, an employee or retiree who is a member of the state employees' retirement system who shall be elected by the members in or retired from such system for a term of three years in such a manner as the board shall determine, the elected member of the state retirement board"
+        citation: 'M.G.L. c. 32, § 23(2A)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -459,7 +559,12 @@ statewide:
     schedule: 'ma_pension_board'
     track_set: 'ma_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+        quote: "There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two. Such board shall consist of nine members as follows: the governor, ex officio, or his designee, the state treasurer, ex officio, or his designee, who shall serve as chairman of the board, a private citizen experienced in the field of investment or financial management appointed by the state treasurer, an employee or retiree who is a member of the state teachers retirement system who shall be elected by the members in or retired from such a system for a term of three years in such a manner as the board shall determine, an employee or retiree who is a member of the state employees' retirement system who shall be elected by the members in or retired from such system for a term of three years in such a manner as the board shall determine, the elected member of the state retirement board, one of the elected members of the teachers' retirement board, who shall be chosen by the members of the teachers' retirement board"
+        citation: 'M.G.L. c. 32, § 23(2A)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -492,7 +597,12 @@ statewide:
     schedule: 'ma_pension_board'
     track_set: 'ma_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+        quote: 'There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two.'
+        citation: 'M.G.L. c. 32, § 23(2A)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -525,7 +635,12 @@ statewide:
     schedule: 'ma_pension_board'
     track_set: 'ma_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+        quote: 'There shall be an unpaid pension reserves investment management board which shall have general supervision of the investment and reinvestment of the PRIT Fund established under the provisions of subdivision (8) of section twenty-two.'
+        citation: 'M.G.L. c. 32, § 23(2A)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -578,7 +693,27 @@ legislature:
         source_url: 'https://malegislature.gov/Laws/Constitution'
         quote: 'Each district shall elect one senator, who shall have been an inhabitant of this Commonwealth five years at least immediately preceding his election and at the time of his election shall be an inhabitant of the district for which he is chosen'
         citation: 'Mass. Const. amend. art. CI, § 2'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'not convicted, in due course of law, of bribery or corruption in obtaining an election or appointment'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'And no person shall ever be admitted to hold a seat in the legislature, or any office of trust or importance under the government of this commonwealth, who shall, in the due course of law, have been convicted of bribery or corruption in obtaining an election or appointment.'
+        citation: 'Mass. Const. pt. 2, c. 6, art. II'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a judge of a Massachusetts court (the court of sessions excepted) or a holder of a federal office (postmasters excepted) may not at the same time have a seat'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No judge of any court of this commonwealth (except the court of sessions) and no person holding any office under the authority of the United States (postmasters excepted) shall, at the same time, hold the office of governor, lieutenant governor, or councillor, or have a seat in the senate or house of representatives of this commonwealth'
+        citation: 'Mass. Const. amend. art. VIII'
+      - kind: 'outside_employment_ban'
+        value: 'a justice of the Supreme Judicial Court, the Secretary, the Attorney General, the Solicitor General, the Treasurer and Receiver-General, a judge or register of probate, a sheriff, a register of deeds, the clerks the article names or a customs officer may not at the same time have a seat'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No person holding the office of judge of the supreme judicial court -- secretary -- attorney-general -- solicitor-general -- treasurer or receiver-general -- judge of probate -- commissary-general -- [president, professor, or instructor of Harvard College] -- sheriff -- clerk of the house of representatives -- register of probate -- register of deeds -- clerk of the supreme judicial court -- clerk of the inferior court of common pleas -- or officer of the customs, including in this description naval officers -- shall at the same time have a seat in the senate or house of representatives; but their being chosen or appointed to, and accepting the same, shall operate as a resignation of their seat in the senate or house of representatives'
+        citation: 'Mass. Const. pt. 2, c. 6, art. II'
+      - kind: 'outside_employment_ban'
+        value: 'may not, during the term, be appointed to an office created, or whose pay was increased, during the term, nor be paid extra for a recess committee or commission'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No person elected to the general court shall during the term for which he was elected be appointed to any office created or the emoluments whereof are increased during such term, nor receive additional salary or compensation for service upon any recess committee or commission except a committee appointed to examine a general revision of the statutes of the commonwealth when submitted to the general court for adoption.'
+        citation: 'Mass. Const. amend. art. LXV'
   - office_type: 'state-house'
     title: 'State Representative, {label}'
     seats_per_district: null
@@ -619,7 +754,27 @@ legislature:
         source_url: 'https://malegislature.gov/Laws/Constitution'
         quote: 'Every representative, for one year at least immediately preceding his election, shall have been an inhabitant of the district for which he is chosen and shall cease to represent such district when he shall cease to be an inhabitant of the Commonwealth.'
         citation: 'Mass. Const. amend. art. CI, § 1'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'not convicted, in due course of law, of bribery or corruption in obtaining an election or appointment'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'And no person shall ever be admitted to hold a seat in the legislature, or any office of trust or importance under the government of this commonwealth, who shall, in the due course of law, have been convicted of bribery or corruption in obtaining an election or appointment.'
+        citation: 'Mass. Const. pt. 2, c. 6, art. II'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a judge of a Massachusetts court (the court of sessions excepted) or a holder of a federal office (postmasters excepted) may not at the same time have a seat'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No judge of any court of this commonwealth (except the court of sessions) and no person holding any office under the authority of the United States (postmasters excepted) shall, at the same time, hold the office of governor, lieutenant governor, or councillor, or have a seat in the senate or house of representatives of this commonwealth'
+        citation: 'Mass. Const. amend. art. VIII'
+      - kind: 'outside_employment_ban'
+        value: 'a justice of the Supreme Judicial Court, the Secretary, the Attorney General, the Solicitor General, the Treasurer and Receiver-General, a judge or register of probate, a sheriff, a register of deeds, the clerks the article names or a customs officer may not at the same time have a seat'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No person holding the office of judge of the supreme judicial court -- secretary -- attorney-general -- solicitor-general -- treasurer or receiver-general -- judge of probate -- commissary-general -- [president, professor, or instructor of Harvard College] -- sheriff -- clerk of the house of representatives -- register of probate -- register of deeds -- clerk of the supreme judicial court -- clerk of the inferior court of common pleas -- or officer of the customs, including in this description naval officers -- shall at the same time have a seat in the senate or house of representatives; but their being chosen or appointed to, and accepting the same, shall operate as a resignation of their seat in the senate or house of representatives'
+        citation: 'Mass. Const. pt. 2, c. 6, art. II'
+      - kind: 'outside_employment_ban'
+        value: 'may not, during the term, be appointed to an office created, or whose pay was increased, during the term, nor be paid extra for a recess committee or commission'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No person elected to the general court shall during the term for which he was elected be appointed to any office created or the emoluments whereof are increased during such term, nor receive additional salary or compensation for service upon any recess committee or commission except a committee appointed to examine a general revision of the statutes of the commonwealth when submitted to the general court for adoption.'
+        citation: 'Mass. Const. amend. art. LXV'
 federal:
   us_house:
     partisan:

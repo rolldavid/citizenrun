@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { gaRules } from '@citizenrun/rules/states/ga';
 import {
   GA_COUNTY_CLEC,
   GA_COUNTY_PARTISAN,
@@ -16,10 +17,11 @@ import {
 } from '@citizenrun/rules/states/ga/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate, TermStartRule } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -503,6 +505,257 @@ describe('Georgia counties fragment', () => {
           );
         }
       }
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, data/templates/ga, expanded with the
+// registered Georgia module over the same captured counties and consolidated governments. Every
+// expected value is written by hand from the cited sections.
+const CODE_TITLE = (title: number) =>
+  `https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.${String(title)}.html`;
+const CONSTITUTION =
+  'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0';
+type PowerRow = [string, number, string];
+
+/** The county governing authority's powers, in the entry's order. */
+const COMMISSION_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, CONSTITUTION], // art. IX, sec. II, para. IV
+  ['property-tax-levy', 3, CODE_TITLE(36)], // 36-5-22.1(a)(2)
+  ['local-transport-funding', 2, CONSTITUTION], // art. IX, sec. II, para. III(a)(4), (9)
+  ['police-jail-budget', 2, CODE_TITLE(36)], // 36-9-5(a)
+  ['public-health-programs', 2, CONSTITUTION], // art. IX, sec. II, para. III(a)(3)
+  ['building-energy-codes', 2, CONSTITUTION], // art. IX, sec. II, para. III(a)(12)
+  ['public-fund-investment', 3, CODE_TITLE(36)], // 36-80-3(a)
+  ['property-assessment', 1, CODE_TITLE(48)], // 48-5-290(b): appoints the board of tax assessors
+];
+
+/** The sheriff's: 42-4-4(a)(1). */
+const SHERIFF_POWERS: readonly PowerRow[] = [['jail-and-patrol', 3, CODE_TITLE(42)]];
+
+/** The solicitor-general's: 15-18-66(a)(3). */
+const SOLICITOR_POWERS: readonly PowerRow[] = [['charging-decisions', 3, CODE_TITLE(15)]];
+
+/** DeKalb County's act, as the Attorney General states it: terms begin on January 1 after the election. */
+const JANUARY_FIRST_NEXT: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+describe('Georgia statute pass, county', () => {
+  let merged: PilotRun;
+  let mergedConsolidated: PilotRun;
+
+  beforeAll(async () => {
+    const templatePath = join(repoRoot(), 'data', 'templates', 'ga');
+    merged = await runPilotExpansion({
+      templatePath,
+      rules: gaRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    mergedConsolidated = await runPilotExpansion({
+      templatePath,
+      rules: gaRules,
+      units: await loadPilotUnits(CONSOLIDATED_FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function officeIn(r: PilotRun, jurisdictionKey: string, title: string) {
+    const found = officesOf(r, jurisdictionKey).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's entry behind one office of the run. */
+  function entryIn(r: PilotRun, jurisdictionKey: string, title: string): OfficeEntry {
+    const slug = officeIn(r, jurisdictionKey, title).slug;
+    const ref = r.expand.officeRefs.find((x) => x.slug === slug);
+    const found = r.template.template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === ref?.template_key);
+    if (found === undefined) {
+      throw new Error(`no entry behind ${title}`);
+    }
+    return found;
+  }
+
+  function powerRowsIn(r: PilotRun, jurisdictionKey: string, title: string) {
+    const slug = officeIn(r, jurisdictionKey, title).slug;
+    return r.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The expansion's rows come in power id order, not the entry's.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const expected: [PilotRun, string, string, readonly PowerRow[]][] = [
+      [merged, FULTON_COUNTY, 'Fulton County Board of Commissioners, Chairman', COMMISSION_POWERS],
+      [
+        merged,
+        FULTON_COUNTY,
+        'Fulton County Board of Commissioners, District 4',
+        COMMISSION_POWERS,
+      ],
+      [merged, GORDON_COUNTY, 'Gordon County Sheriff', SHERIFF_POWERS],
+      [merged, CLAYTON_COUNTY, 'Clayton County Sheriff', SHERIFF_POWERS],
+      [mergedConsolidated, MACON_BIBB, 'Macon-Bibb County Sheriff', SHERIFF_POWERS],
+      [merged, CLAYTON_COUNTY, 'Clayton County Solicitor-General', SOLICITOR_POWERS],
+    ];
+    for (const [r, key, title, powers] of expected) {
+      const rows = powerRowsIn(r, key, title);
+      expect(
+        rows.map((row): PowerRow => [row.power_id, row.relevance, row.source_url ?? '']),
+        title,
+      ).toEqual([...powers].sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((row) => [row.power_id, row.quote, row.source_url]),
+        title,
+      ).toEqual(
+        entryIn(r, key, title)
+          .powers.map((p) => [p.power, p.quote, p.source_url])
+          .sort(byPower),
+      );
+    }
+    const levy = powerRowsIn(
+      merged,
+      FULTON_COUNTY,
+      'Fulton County Board of Commissioners, Chairman',
+    ).find((row) => row.power_id === 'property-tax-levy');
+    expect(levy?.quote).toBe(
+      'The governing authority of each county has original and exclusive jurisdiction over the following subject matters: The directing and controlling of all the property of the county, according to law, as the governing authority deems expedient; The levying of a general tax for general county purposes and a special tax for particular county purposes;',
+    );
+    expect(powerRowsIn(merged, GORDON_COUNTY, 'Gordon County Sheriff')[0]?.quote).toBe(
+      'It shall be the duty of the sheriff: To take from the outgoing sheriff custody of the jail and the bodies of such persons as are confined therein, along with the warrant or cause of commitment;',
+    );
+    // The placeholder governing authority carries the body's statute powers; a placeholder office
+    // expands no power row (PIPE-expand step 2).
+    for (const [key, title] of [
+      [GORDON_COUNTY, 'Gordon County Governing Authority'],
+      [DEKALB_COUNTY, 'DeKalb County Governing Authority'],
+    ] as const) {
+      const placeholder = entryIn(merged, key, title);
+      expect(placeholder.placeholder, title).toBe(true);
+      expect(
+        placeholder.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+        title,
+      ).toEqual(COMMISSION_POWERS);
+      expect(powerRowsIn(merged, key, title), title).toEqual([]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // No section read grants the tax commissioner a power an id names, so the entry gives none
+    // and the national default stands, unquoted.
+    for (const [r, key, title] of [
+      [merged, GORDON_COUNTY, 'Gordon County Tax Commissioner'],
+      [merged, CLAYTON_COUNTY, 'Clayton County Tax Commissioner'],
+      [
+        mergedConsolidated,
+        ATHENS_CLARKE,
+        'Athens-Clarke County unified government Tax Commissioner',
+      ],
+    ] as const) {
+      expect(entryIn(r, key, title).powers, title).toEqual([]);
+      const found = powerRowsIn(r, key, title);
+      expect(
+        found.map((row) => [row.power_id, row.relevance]),
+        title,
+      ).toEqual([['public-fund-investment', 2]]);
+      expect(
+        found.every((row) => row.quote === null && row.source_url === null),
+        title,
+      ).toBe(true);
+    }
+    // The clerk of the superior court, the coroner and the surveyor are county row offices, and
+    // DeKalb's chief executive officer a county executive: no national default and no section read
+    // that grants a power an id names, so they have no rows.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(defaults.get('county-executive')).toBeUndefined();
+    for (const [key, title] of [
+      [GORDON_COUNTY, 'Gordon County Clerk of Superior Court'],
+      [GORDON_COUNTY, 'Gordon County Coroner'],
+      [CLAYTON_COUNTY, 'Clayton County Surveyor'],
+      [DEKALB_COUNTY, 'DeKalb County Chief Executive Officer'],
+    ] as const) {
+      expect(entryIn(merged, key, title).powers, title).toEqual([]);
+      expect(powerRowsIn(merged, key, title), title).toEqual([]);
+    }
+    // The governing authority's defaults that no section read grants are not carried beside the
+    // statute's.
+    const commissionDefaults = [...(defaults.get('county-commission')?.keys() ?? [])];
+    const notCarried = [
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'public-employee-bargaining',
+    ];
+    for (const power of notCarried) {
+      expect(commissionDefaults).toContain(power);
+    }
+    const chairman = powerRowsIn(
+      merged,
+      FULTON_COUNTY,
+      'Fulton County Board of Commissioners, Chairman',
+    );
+    expect(chairman.map((row) => row.power_id).filter((p) => notCarried.includes(p))).toEqual([]);
+    // Every row of an office whose entry names powers is the statute's, quoted.
+    for (const key of [FULTON_COUNTY, CLAYTON_COUNTY]) {
+      for (const office of officesOf(merged, key)) {
+        if (entryIn(merged, key, office.title).powers.length === 0) {
+          continue;
+        }
+        for (const row of powerRowsIn(merged, key, office.title)) {
+          expect(row.quote, office.title).not.toBeNull();
+          expect(row.source_url, office.title).not.toBeNull();
+        }
+      }
+    }
+  });
+
+  it('terms start as the law says', () => {
+    const ceo = entryIn(merged, DEKALB_COUNTY, 'DeKalb County Chief Executive Officer');
+    expect(ceo.term_start).toEqual({
+      value: JANUARY_FIRST_NEXT,
+      source_url: 'https://law.georgia.gov/opinions/2000-3',
+      quote:
+        'The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.',
+      citation: 'Op. Att’y Gen. 2000-3, citing 1981 Ga. Laws 4304, secs. 3 and 5',
+    });
+    // A holder elected at the November 2026 election takes office on 1 January 2027.
+    expect(termStartDate(JANUARY_FIRST_NEXT, 2026)).toBe('2027-01-01');
+    // No constitution or general-law section read fixes when the other county officers' terms
+    // begin, so their entries carry none.
+    for (const [r, key, title] of [
+      [merged, GORDON_COUNTY, 'Gordon County Sheriff'],
+      [merged, GORDON_COUNTY, 'Gordon County Clerk of Superior Court'],
+      [merged, GORDON_COUNTY, 'Gordon County Tax Commissioner'],
+      [merged, GORDON_COUNTY, 'Gordon County Coroner'],
+      [merged, FULTON_COUNTY, 'Fulton County Board of Commissioners, Chairman'],
+      [mergedConsolidated, MACON_BIBB, 'Macon-Bibb County Sheriff'],
+    ] as const) {
+      expect(entryIn(r, key, title).term_start, title).toBeNull();
+    }
+  });
+
+  it('county row offices serve the four years their statutes give', () => {
+    for (const [key, title, citation] of [
+      [GORDON_COUNTY, 'Gordon County Coroner', 'O.C.G.A. § 45-16-1(a) (release 86, 2022)'],
+      [CLAYTON_COUNTY, 'Clayton County Surveyor', 'O.C.G.A. § 36-7-2(a) (release 86, 2022)'],
+      [
+        CLAYTON_COUNTY,
+        'Clayton County Solicitor-General',
+        'O.C.G.A. § 15-18-60(a)(1) (release 86, 2022)',
+      ],
+    ] as const) {
+      expect(officeIn(merged, key, title).term_years, title).toBe(4);
+      const entry = entryIn(merged, key, title);
+      expect(entry.term_years?.value, title).toBe(4);
+      expect(entry.term_years?.citation, title).toBe(citation);
     }
   });
 });

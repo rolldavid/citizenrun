@@ -282,6 +282,8 @@
       "judge of the orphans' court",
       'district judge',
       'circuit judge',
+      'metropolitan court judge',
+      'city court judge',
     ]
 - id: justice-of-the-peace
   name: 'Justice of the peace (justice court, elected by precinct)'
@@ -330,6 +332,7 @@
       'council member',
       'advisory neighborhood commissioner',
       'advisory neighborhood commission',
+      'city councillor',
     ]
 - id: township-board
   name: 'Township supervisor or trustee'
@@ -344,6 +347,7 @@
       'select board',
       'select board member',
       'plantation assessor',
+      'selectman',
     ]
 - id: township-officer
   name: 'Township clerk, treasurer, assessor or highway commissioner'

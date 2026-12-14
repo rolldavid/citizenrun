@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { maRules } from '@citizenrun/rules/states/ma';
 import { maPartyPart } from '@citizenrun/rules/states/ma/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -23,6 +25,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ma', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ma');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ma', 'party');
 
 /**
@@ -162,6 +165,7 @@ describe('Massachusetts party family', () => {
     ]);
     expect(committee.offices.map((o) => o.eligibility.map((e) => [e.kind, e.citation]))).toEqual([
       [
+        ['residency', 'M.G.L. c. 52, § 2'],
         ['party_member', 'M.G.L. c. 52, § 2'],
         [
           'registered_voter',
@@ -270,6 +274,83 @@ describe('Massachusetts party family', () => {
             'the Secretary of the Commonwealth, Elections Division',
           ],
         ]);
+      }
+    }
+  });
+});
+
+describe('Massachusetts statute pass, party', () => {
+  // The merged folder (every family's fragment) expanded with the registered module over the
+  // family's saved units, Barnstable and Middlesex.
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'ma') as { party_committee: PartyCommittee })
+      .party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: maRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template holds the fragment's committee unchanged.
+    expect(mergedCommittee).toEqual(committee);
+    // O-D: the term runs from the thirtieth day after the presidential primary (c. 52, ss. 2 and
+    // 4), a day no month-and-day rule states, so no term start is written.
+    const normalised = merged.template.template.party_committee;
+    expect(normalised.offices.map((o) => [o.key, o.term_start])).toEqual([[KEY, null]]);
+    // The election code's qualifications of a ward or town committee member: residence in the
+    // ward or town and party enrolment (c. 52, s. 2), and registration there (the Secretary's
+    // brochure). The harness grounds nothing, so every template quote is low (PIPE-templates step 5).
+    const s2 = 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section2';
+    const expected = [
+      {
+        kind: 'residency',
+        value:
+          'lives in the ward or town; a member who moves out of it ceases to be a member at the end of that calendar year',
+        quote:
+          'If any member changes his residence from the ward or town in which he was elected during the said four years, he shall cease to be a member at the end of the calendar year during which said residence is changed.',
+        source_url: s2,
+        confidence: 'low',
+      },
+      {
+        kind: 'registered_voter',
+        value: 'a registered voter in the ward or town',
+        quote:
+          'Each candidate for ward or town committee must be a registered voter in that ward or town and enrolled in the party during the 90 days before the filing deadline for nomination papers with the Office of the Secretary of the Commonwealth, or a newly registered voter enrolled in that party.',
+        source_url: 'https://www.eastlongmeadowma.gov/DocumentCenter/View/2576',
+        confidence: 'low',
+      },
+      {
+        kind: 'party_member',
+        value:
+          'enrolled in the party by the ninetieth day before the last day to file the papers with the state secretary, or newly registered and enrolled in the party, and not enrolled in another party during the preceding year',
+        quote:
+          'from among the members of the party who either have enrolled on or before the ninetieth day prior to the last day for filing nomination papers for such committees with the state secretary, or are newly registered voters in their city or town enrolled in that political party and have not been enrolled in another political party during the year preceding such last day for filing nomination papers.',
+        source_url: s2,
+        confidence: 'low',
+      },
+    ];
+    // Only the kinds the entry sets: a state-wide common rule of another kind may join the list.
+    const own = new Set(expected.map((e) => e.kind));
+    for (const [geoid] of COUNTIES) {
+      for (const [party] of PARTIES) {
+        const jurisdiction = `party:MA:${geoid}:${party}`;
+        const offices = officesOf(merged, jurisdiction);
+        expect(
+          offices.map((o) => [o.office_type_id, o.term_years]),
+          jurisdiction,
+        ).toEqual([['party-precinct-committee', 4]]);
+        expect(
+          (offices[0]?.eligibility ?? []).filter((e) => own.has(e.kind)),
+          jurisdiction,
+        ).toEqual(expected);
       }
     }
   });
