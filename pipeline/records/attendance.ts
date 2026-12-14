@@ -3,6 +3,7 @@
 // scope's ingest output holds (not only the labelled ones). Pure: no clock, no I/O.
 import { BMemberAttendanceSchema, type BMemberAttendance } from '@citizenrun/shared';
 import { attendanceKey, sessionPeriodKey, type MemberVoteOption } from '@citizenrun/shared/record';
+import { appendAll } from '../lib/arrays.ts';
 import { byteOrder, maxDate, minDate } from './claims.ts';
 
 export type AttendancePeriodLabel =
@@ -284,7 +285,7 @@ export function computeAttendanceReport(i: AttendanceInput): AttendanceResult {
           ? 1
           : -1,
     );
-    rows.push(...periodRows);
+    appendAll(rows, periodRows);
   }
   return { rows, strayExcused };
 }

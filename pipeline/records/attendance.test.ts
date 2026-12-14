@@ -8,7 +8,7 @@ import {
   STATE_UNLINKED,
   congressInput,
   stateInput,
-} from './__fixtures__/attendance/inputs.ts';
+} from './__fixtures__/attendance/zz-inputs.ts';
 import {
   computeAttendance,
   computeAttendanceReport,
