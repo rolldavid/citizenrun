@@ -33,14 +33,12 @@ import type {
   TrackOut,
 } from '../../types.ts';
 
-/** An independent district's board, elected in part at each even-year November election. */
-export const KY_SCHOOL_INDEPENDENT = 'ky_school_independent';
 /** A county district's division seat: the even years of its own cycle, from its results. */
 export const KY_SCHOOL_DIVISION = 'ky_school_division';
-/** The large school district's Divisions One to Three: 2026, then every four years. */
-export const KY_SCHOOL_JEFFERSON_A = 'ky_school_jefferson_a';
-/** The large school district's Divisions Four and Five: 2026, 2028, then every four years. */
-export const KY_SCHOOL_JEFFERSON_B = 'ky_school_jefferson_b';
+/** An independent district's board, elected in part at each even-year November election. */
+export const KY_SCHOOL_INDEPENDENT = 'ky_school_independent';
+/** The large school district's five divisions: their years by template key (D-894). */
+export const KY_SCHOOL_JEFFERSON = 'ky_school_jefferson';
 /** A board of education candidate's petition of nomination, or a write-in declaration. */
 export const KY_SCHOOL_BOARD = 'ky_school_board';
 
@@ -70,7 +68,6 @@ const FEES_FROM = '2026-07-15';
 /** 2026 Ky. Acts ch. 154 (veto overridden April 14, 2026). */
 const ACT_154_FROM = '2026-04-14';
 const JEFFERSON_FIRST_YEAR = 2026;
-const JEFFERSON_B_SECOND_YEAR = 2028;
 const TERM_YEARS = 4;
 
 function cite(
@@ -135,11 +132,59 @@ function inDerivedCycle(office: OfficeRef, year: number): boolean {
   return year >= cycle.first && (year - cycle.first) % cycle.every === 0;
 }
 
+/** Elected in `first + k × every` (k ≥ 0), through `last` when it is set. */
+type Cycle = {
+  readonly first: number;
+  readonly every: number;
+  readonly last: number | null;
+  readonly citation: Citation;
+};
+
+/** Divisions One to Three: all five in 2026, then a standard four-year term. */
+const JEFFERSON_FOUR_YEAR: readonly Cycle[] = [
+  {
+    first: JEFFERSON_FIRST_YEAR,
+    every: TERM_YEARS,
+    last: JEFFERSON_FIRST_YEAR,
+    citation: JEFFERSON_2026,
+  },
+  { first: JEFFERSON_FIRST_YEAR, every: TERM_YEARS, last: null, citation: JEFFERSON_A_LATER },
+];
+/** Divisions Four and Five: all five in 2026, a first term of two years, then four. */
+const JEFFERSON_TWO_THEN_FOUR: readonly Cycle[] = [
+  {
+    first: JEFFERSON_FIRST_YEAR,
+    every: TERM_YEARS,
+    last: JEFFERSON_FIRST_YEAR,
+    citation: JEFFERSON_2026,
+  },
+  { first: JEFFERSON_FIRST_YEAR + 2, every: TERM_YEARS, last: null, citation: JEFFERSON_B_LATER },
+];
+
+/**
+ * Template key to election years, the first matching cycle citing them (D-894). A key not listed
+ * has no contests: no source gives its years.
+ */
+const JEFFERSON_KEYS: ReadonlyMap<string, readonly Cycle[]> = new Map([
+  ['jefferson-county-board-of-education-division-1', JEFFERSON_FOUR_YEAR],
+  ['jefferson-county-board-of-education-division-2', JEFFERSON_FOUR_YEAR],
+  ['jefferson-county-board-of-education-division-3', JEFFERSON_FOUR_YEAR],
+  ['jefferson-county-board-of-education-division-4', JEFFERSON_TWO_THEN_FOUR],
+  ['jefferson-county-board-of-education-division-5', JEFFERSON_TWO_THEN_FOUR],
+]);
+
+function jeffersonContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  const cycle = (JEFFERSON_KEYS.get(office.templateKey) ?? []).find(
+    (c) =>
+      year >= c.first && (c.last === null || year <= c.last) && (year - c.first) % c.every === 0,
+  );
+  return cycle === undefined ? [] : [general(year, cycle.citation)];
+}
+
 const SCHEDULES: readonly string[] = [
-  KY_SCHOOL_INDEPENDENT,
   KY_SCHOOL_DIVISION,
-  KY_SCHOOL_JEFFERSON_A,
-  KY_SCHOOL_JEFFERSON_B,
+  KY_SCHOOL_INDEPENDENT,
+  KY_SCHOOL_JEFFERSON,
 ];
 
 function schoolContests(office: OfficeRef, year: number): readonly ContestOut[] {
@@ -158,21 +203,8 @@ function schoolContests(office: OfficeRef, year: number): readonly ContestOut[] 
       const cycle = office.derivedCycle;
       return cycle !== null && inDerivedCycle(office, year) ? [general(year, cycle.citation)] : [];
     }
-    case KY_SCHOOL_JEFFERSON_A:
-      if (year < JEFFERSON_FIRST_YEAR || (year - JEFFERSON_FIRST_YEAR) % TERM_YEARS !== 0) {
-        return [];
-      }
-      return [general(year, year === JEFFERSON_FIRST_YEAR ? JEFFERSON_2026 : JEFFERSON_A_LATER)];
-    case KY_SCHOOL_JEFFERSON_B:
-      if (year === JEFFERSON_FIRST_YEAR) {
-        return [general(year, JEFFERSON_2026)];
-      }
-      if (year < JEFFERSON_B_SECOND_YEAR || (year - JEFFERSON_B_SECOND_YEAR) % TERM_YEARS !== 0) {
-        return [];
-      }
-      return [general(year, JEFFERSON_B_LATER)];
     default:
-      throw new RangeError(`ky schools: unknown schedule ${office.schedule}`);
+      return jeffersonContests(office, year);
   }
 }
 
@@ -399,8 +431,7 @@ function schoolCertification(office: OfficeRef, contest: ContestRef): Computed<I
     office.trackSet !== KY_SCHOOL_BOARD ||
     contest.date < CERTIFICATION_FROM ||
     office.countyGeoid === JEFFERSON_COUNTY ||
-    office.schedule === KY_SCHOOL_JEFFERSON_A ||
-    office.schedule === KY_SCHOOL_JEFFERSON_B
+    office.schedule === KY_SCHOOL_JEFFERSON
   ) {
     return null;
   }

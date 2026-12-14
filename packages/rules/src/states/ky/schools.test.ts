@@ -24,8 +24,7 @@ import {
   KY_SCHOOL_BOARD,
   KY_SCHOOL_DIVISION,
   KY_SCHOOL_INDEPENDENT,
-  KY_SCHOOL_JEFFERSON_A,
-  KY_SCHOOL_JEFFERSON_B,
+  KY_SCHOOL_JEFFERSON,
   kySchoolsPart,
 } from './schools.ts';
 
@@ -170,10 +169,9 @@ describe('KY school and education rules', () => {
       expect(id.startsWith('ky_school_'), id).toBe(true);
     }
     expect(ids).toEqual([
-      'ky_school_independent',
       'ky_school_division',
-      'ky_school_jefferson_a',
-      'ky_school_jefferson_b',
+      'ky_school_independent',
+      'ky_school_jefferson',
       'ky_school_board',
     ]);
   });
@@ -222,12 +220,24 @@ describe('KY school and education rules', () => {
   it('the large school district elects all five divisions in 2026, then on two cycles', () => {
     // 2026 Ky. Acts ch. 154, sec. 17: Divisions One to Three for four years (2030, 2034);
     // Divisions Four and Five first for two years (2028), then four (2032).
-    const a = withSchedule(KY_SCHOOL_JEFFERSON_A, 'jefferson-county-board-of-education-division-1');
-    const b = withSchedule(KY_SCHOOL_JEFFERSON_B, 'jefferson-county-board-of-education-division-4');
-    expect(years(a, 2024, 2036)).toEqual([2026, 2030, 2034]);
-    expect(years(b, 2024, 2036)).toEqual([2026, 2028, 2032, 2036]);
-    expect(rules.contests({ office: a, year: 2026 })[0]?.dateCitation.citation).toBe(
-      '2026 Ky. Acts ch. 154, sec. 17',
+    // The years come from the template key (D-894); a key the table does not hold has none.
+    const division = (n: number): OfficeRef =>
+      withSchedule(
+        KY_SCHOOL_JEFFERSON,
+        `jefferson-county-board-of-education-division-${String(n)}`,
+      );
+    for (const n of [1, 2, 3]) {
+      expect(years(division(n), 2024, 2036), String(n)).toEqual([2026, 2030, 2034]);
+    }
+    for (const n of [4, 5]) {
+      expect(years(division(n), 2024, 2036), String(n)).toEqual([2026, 2028, 2032, 2036]);
+    }
+    expect(years(division(6), 2024, 2036)).toEqual([]);
+    expect(rules.contests({ office: division(1), year: 2026 })[0]?.dateCitation.quote).toMatch(
+      /^All five elected members/,
+    );
+    expect(rules.contests({ office: division(4), year: 2028 })[0]?.dateCitation.quote).toMatch(
+      /two year term/,
     );
   });
 
@@ -286,7 +296,7 @@ describe('KY school and education rules', () => {
     const anchorage: OfficeRef = { ...independent(), countyGeoid: '21111' };
     expect(rules.certificationDate({ office: anchorage, contest: GENERAL_2026 })).toBeNull();
     const division = withSchedule(
-      KY_SCHOOL_JEFFERSON_A,
+      KY_SCHOOL_JEFFERSON,
       'jefferson-county-board-of-education-division-1',
     );
     expect(rules.certificationDate({ office: division, contest: GENERAL_2026 })).toBeNull();
@@ -357,10 +367,9 @@ describe('KY school and education rules', () => {
 
   it('the composed part answers only its own ids', () => {
     expect(rules.schedules).toEqual([
-      KY_SCHOOL_INDEPENDENT,
       KY_SCHOOL_DIVISION,
-      KY_SCHOOL_JEFFERSON_A,
-      KY_SCHOOL_JEFFERSON_B,
+      KY_SCHOOL_INDEPENDENT,
+      KY_SCHOOL_JEFFERSON,
     ]);
     expect(rules.trackSets).toEqual([KY_SCHOOL_BOARD]);
   });
