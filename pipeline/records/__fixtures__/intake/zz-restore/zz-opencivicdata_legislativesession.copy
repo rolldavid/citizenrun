@@ -1,0 +1,14 @@
+--
+-- PostgreSQL database dump
+--
+
+SET client_encoding = 'UTF8';
+
+COPY public.opencivicdata_legislativesession (id, identifier, name, classification, start_date, end_date, jurisdiction_id, active) FROM stdin;
+zz-2020	2020A	Fixture Session 2020	primary	2020-01-06	2020-06-30	ocd-jurisdiction/country:us/state:zz/government	f
+zz-2022	2022S	Fixture Session 2022	primary	2022-12-07	2023-06-30	ocd-jurisdiction/country:us/state:zz/government	f
+zz-2023	2023B	Fixture Special Session 2023	special	2023-09	2023	ocd-jurisdiction/country:us/state:zz/government	f
+zz-2025	2025A	Fixture Session 2025	primary	2025-01-08	2025-05-30	ocd-jurisdiction/country:us/state:zz/government	t
+zy-2023	2023A	Fixture Two Session 2023	primary	2023-01-10	2023-06-01	ocd-jurisdiction/country:us/state:zy/government	f
+\.
+

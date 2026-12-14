@@ -1,5 +1,6 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -189,6 +190,15 @@ import { runDailyPlan } from './records/daily-plan.ts';
 import { commitLocalDaily, localDaily } from './records/local-daily.ts';
 import { LocalDailyReportSchema } from './records/local-daily.ts';
 import { runOpenstatesDaily } from './records/openstates.ts';
+import {
+  RECORDS_INTAKE_FIXTURES_USAGE,
+  RECORDS_INTAKE_USAGE,
+  intakeOutRefusal,
+  intakeUsageExit,
+  intakeUsageLine,
+  parseIntakeArgs,
+  runRecordsIntake,
+} from './records/intake.ts';
 import { writeRecordsState } from './records/io.ts';
 import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
 import { DOCUMENT_SCOPES, isDocumentScope } from './records/documents.ts';
@@ -2689,6 +2699,101 @@ function recordsOpenstatesCommand(deps: CliDeps): Command {
   };
 }
 
+// --- the records intake (records-intake) ---
+
+const RECORDS_INTAKE = 'records-intake';
+
+/** True when git ignores `path` in the checkout at `root` (`git -C <root> check-ignore -q <path>` exits 0). */
+function gitIgnores(root: string, path: string): Promise<boolean> {
+  const result = spawnSync('git', ['-C', root, 'check-ignore', '-q', path], { stdio: 'ignore' });
+  return Promise.resolve(result.status === 0);
+}
+
+/**
+ * `records-intake`: listed in the usage text; `main` hands its words to `recordsIntakeMain` before
+ * the shared parser, since the command takes a switch (`--with-text`) and checks its own states.
+ */
+function recordsIntakeCommand(): Command {
+  return {
+    name: RECORDS_INTAKE,
+    usage: `${RECORDS_INTAKE_USAGE}\n  ${RECORDS_INTAKE_FIXTURES_USAGE}`,
+    description:
+      "read a state's Open States records into a git-ignored folder for its package; writes nothing to the bucket",
+    needsFetcher: () => false,
+    // Reached only through `--help` routing; `main` runs the command before the shared parser.
+    run: () => Promise.resolve(2),
+    runWithoutEnv: () => Promise.resolve(2),
+  };
+}
+
+/**
+ * Runs `records-intake` with its own words: a usage error exits 2 before anything is read; a
+ * restore source runs with no environment, bucket or fetcher; the dump is read through the run
+ * context the other commands build, whose fetcher is closed at the end. No run record is written:
+ * the command leaves nothing in the bucket but the fetcher's own state.
+ */
+async function recordsIntakeMain(argv: readonly string[], deps: CliDeps): Promise<number> {
+  const early = deps.makeLogger('info');
+  const print = (line: string): void => {
+    console.log(line);
+  };
+  const printError = (line: string): void => {
+    console.error(line);
+  };
+  const root = repoRoot();
+  const parsed = parseIntakeArgs(argv, root);
+  if ('error' in parsed) {
+    return intakeUsageExit(parsed.error, { log: early, printError }, intakeUsageLine(argv));
+  }
+  const isIgnored = (path: string) => gitIgnores(root, path);
+  const refusal = await intakeOutRefusal(parsed, root, isIgnored);
+  if (refusal !== null) {
+    return intakeUsageExit(refusal, { log: early, printError }, intakeUsageLine(argv));
+  }
+  if (parsed.fromRestore !== null) {
+    return runRecordsIntake(parsed, {
+      repoRoot: root,
+      now: new Date(),
+      ctx: null,
+      isIgnored,
+      log: early,
+      print,
+      printError,
+    });
+  }
+  let made: CommandContext;
+  try {
+    made = await commandContext(deps, { dryRun: false, fetcher: true });
+  } catch (error) {
+    if (error instanceof EnvError) {
+      console.error(error.message);
+      return 2;
+    }
+    throw error;
+  }
+  try {
+    return await runRecordsIntake(parsed, {
+      repoRoot: root,
+      now: made.started,
+      ctx: made.ctx,
+      isIgnored,
+      log: made.log,
+      print,
+      printError,
+    });
+  } finally {
+    if (made.fetcher !== null) {
+      try {
+        await made.fetcher.close();
+      } catch (error) {
+        made.log.warn('fetch.close_failed', {
+          error: error instanceof Error ? error.name : 'Error',
+        });
+      }
+    }
+  }
+}
+
 /**
  * Before `parseArgs`: the `--state` value of `records-openstates` (`--state <v>` or `--state=<v>`)
  * is checked against `bodies.yaml`, and `pilots` becomes the pilot states in `sort` order. Returns
@@ -3726,6 +3831,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     sampleCommand(deps),
     recordsCongressCommand(deps),
     recordsOpenstatesCommand(deps),
+    recordsIntakeCommand(),
     recordsDailyPlanCommand(deps),
     recordsLocalCommand(),
     ...recordsCommands(deps),
@@ -4509,6 +4615,9 @@ export async function main(
       return 1;
     }
     throw error;
+  }
+  if (argv[0] === RECORDS_INTAKE && !argv.includes('--help')) {
+    return recordsIntakeMain(argv.slice(1), deps);
   }
   const expanded = recordsStatesBeforeParse(argv, deps.makeLogger('info'));
   if (expanded === 1 || expanded === 2) {

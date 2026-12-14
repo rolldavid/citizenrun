@@ -281,6 +281,7 @@ describe('the command line', () => {
         'ops-snapshot',
         'records-congress',
         'records-openstates',
+        'records-intake',
         'records-daily-plan',
         'records-local',
         'records-build',
@@ -2171,6 +2172,38 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(help).toContain('  money-notice-list\n      ');
     expect(help).toContain('  records-dump-check\n      ');
     expect(help).toContain('  records-audit (--body <key> --draw golive|recall');
+  });
+
+  it('records-intake is in the usage text', async () => {
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    const help = printed.join('\n');
+    expect(help).toContain(
+      '  records-intake --state <ST[,ST...]> --out <dir> [--from-restore <dir> --month <YYYY-MM> [--fetched-at <instant>]] [--extract-to <dir> [--with-text]] [--aliases <file>]\n',
+    );
+    expect(help).toContain(
+      '  records-intake --state <ST> --from-restore <dir> --month <YYYY-MM> --save-fixtures <vote id,...> --body <key> [--fetched-at <instant>]\n      ',
+    );
+  });
+
+  it('records-intake without --state exits 2 before the environment or the bucket', async () => {
+    const { deps, lines } = noEnvDeps();
+    const usageReasons = () =>
+      events(lines, 'intake.usage_error').map((fields) => fields['reason']);
+    expect(await main(['records-intake', '--out', dir], deps)).toBe(2);
+    expect(usageReasons()).toContain('intake.bad_state');
+    expect(await main(['records-intake', '--state', 'ZZ'], deps)).toBe(2);
+    expect(usageReasons()).toContain('intake.out_required');
+    expect(await main(['records-intake', '--state', 'ZZ', '--out', dir, '--with-text'], deps)).toBe(
+      2,
+    );
+    expect(usageReasons()).toContain('intake.with_text_needs_extract');
+    expect(
+      await main(['records-intake', '--state', 'ZZ', '--out', dir, '--bogus', 'x'], deps),
+    ).toBe(2);
+    expect(usageReasons()).toContain('intake.unknown_option');
+    expect(usageReasons()).toHaveLength(4);
+    expect(bucketCalls.calls).toEqual([]);
   });
 
   it('--scope nc and --body NC-HOUSE exit 2 before any bucket access', async () => {
