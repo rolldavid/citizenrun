@@ -2476,6 +2476,64 @@ describe('the state, local and lobbying reference files', () => {
     ]);
   });
 
+  it('one local body seats an office type of a jurisdiction, a city set before a Legistar client', async () => {
+    const check = (partial: Partial<RecordsFiles>) =>
+      messagesOf(checkRecordsFiles(recordsFiles(partial), { rubric: RUBRIC }));
+    const [legistar] = await parseFixture('bodies-local', RecordsBodiesFileSchema);
+    const [client] = await parseFixture('legistar-clients', LegistarClientsFileSchema);
+    if (legistar === undefined || client === undefined) throw new Error('fixture missing');
+    const socrata = {
+      ...legistar,
+      key: 'legistar:socrata-fixture-city',
+      legistar_client: 'socrata-fixture-city',
+      source: 'socrata' as const,
+      sort: 9951,
+    };
+    const socrataClient = {
+      ...client,
+      client: 'socrata-fixture-city',
+      body: 'legistar:socrata-fixture-city',
+    };
+    // The Socrata set's body is kept wherever it stands; the Legistar client's is the finding.
+    for (const bodies of [
+      [legistar, socrata],
+      [socrata, legistar],
+    ]) {
+      const legistarAt = bodies.indexOf(legistar);
+      const clients = legistarAt === 0 ? [client, socrataClient] : [socrataClient, client];
+      expect(check({ bodies, legistarClients: clients })).toEqual([
+        `data/records/bodies.yaml: [${String(legistarAt)}].jurisdiction: another local body seats the same office type of this jurisdiction`,
+        `data/records/legistar-clients.yaml: [${String(legistarAt)}].jurisdiction: another client seats the same office type of this jurisdiction`,
+      ]);
+    }
+    // Two Legistar clients of one council: the later is the finding.
+    const second = {
+      ...legistar,
+      key: 'legistar:fixture-city-two',
+      legistar_client: 'fixture-city-two',
+    };
+    const secondClient = {
+      ...client,
+      client: 'fixture-city-two',
+      body: 'legistar:fixture-city-two',
+    };
+    expect(check({ bodies: [legistar, second], legistarClients: [client, secondClient] })).toEqual([
+      'data/records/bodies.yaml: [1].jurisdiction: another local body seats the same office type of this jurisdiction',
+      'data/records/legistar-clients.yaml: [1].jurisdiction: another client seats the same office type of this jurisdiction',
+    ]);
+    // Another jurisdiction, or another office type of the same one, is no repeat.
+    const elsewhere = { ...second, jurisdiction: 'census:999998' };
+    const elsewhereClient = { ...secondClient, jurisdiction: 'census:999998' };
+    expect(
+      check({ bodies: [legistar, elsewhere], legistarClients: [client, elsewhereClient] }),
+    ).toEqual([]);
+    const county = { ...second, office_type_ids: ['county-commission'] };
+    const countyClient = { ...secondClient, office_type_ids: ['county-commission'] };
+    expect(check({ bodies: [legistar, county], legistarClients: [client, countyClient] })).toEqual(
+      [],
+    );
+  });
+
   it('every invalid file stops a command at start', async () => {
     const unclosed = await readFile(fixturePath('local-salience-unclosed'), 'utf8');
     await withTree({ 'data/records/local-salience.yaml': unclosed }, async (root) => {
