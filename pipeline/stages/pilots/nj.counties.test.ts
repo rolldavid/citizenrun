@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { njRules } from '@citizenrun/rules/states/nj';
 import {
   NJ_COUNTY_ANNUAL,
   NJ_COUNTY_PARTISAN,
@@ -18,12 +19,16 @@ import {
   njCountiesPart,
 } from '@citizenrun/rules/states/nj/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { patternMatches } from '../expand/match.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -423,5 +428,259 @@ describe('New Jersey counties fragment', () => {
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on, t.closes_time]),
     ).toEqual([['independent', '2027-06-08', '16:00']]);
+  });
+});
+
+const NXT = (path: string) =>
+  `https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/${path}?f=templates$fn=document-frame.htm$3.0`;
+const MAIL_IN = 'https://www.nj.gov/state/dos-statutes-elections-19-60-63.shtml';
+type PowerRow = [string, number, string];
+
+/** Every board of county commissioners whose entry is not the placeholder (D-942). */
+const COMMISSION_POWERS: readonly PowerRow[] = [
+  ['property-tax-levy', 2, NXT('37993/38100')],
+  ['public-fund-investment', 2, NXT('37993/38267')],
+  ['public-employee-bargaining', 2, NXT('37993/38430')],
+  ['police-jail-budget', 2, NXT('37993/38583')],
+  ['jail-and-patrol', 2, NXT('26313/27927')],
+  ['public-health-programs', 2, NXT('22604/24429')],
+  ['local-transport-funding', 2, NXT('25139/25793')],
+  ['zoning-land-use', 2, NXT('34431/35031')],
+  ['school-governance', 1, NXT('15943/18539')],
+];
+const EXECUTIVE_POWERS: readonly PowerRow[] = [
+  ['property-tax-levy', 2, NXT('34431/35666')],
+  ['school-governance', 1, NXT('15943/18539')],
+];
+const SHERIFF_POWERS: readonly PowerRow[] = [
+  ['jail-and-patrol', 2, NXT('26313/27923')],
+  ['public-employee-bargaining', 2, NXT('37993/38583')],
+];
+const CLERK_POWERS: readonly PowerRow[] = [['election-administration', 2, MAIL_IN]];
+
+/** January 1 of the year after the election (O-D). */
+const JANUARY_FIRST = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+describe('New Jersey statute pass, county', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'nj');
+  let mergedTemplate: StateTemplate;
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    mergedTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(MERGED), 'data/templates/nj'),
+    );
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: njRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function countyEntries(): readonly OfficeEntry[] {
+    return mergedTemplate.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices);
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = countyEntries().filter((o) => o.key === key);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The offices of one saved unit of one type, by title. */
+  function mergedOffices(unit: string, type: string) {
+    return officesOf(merged, unit)
+      .filter((o) => o.office_type_id === type)
+      .sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : 0));
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's entry behind one office of the run. */
+  function entryOf(slug: string): OfficeEntry {
+    const ref = merged.expand.officeRefs.find((r) => r.slug === slug);
+    return mergedEntry(ref?.template_key ?? '');
+  }
+
+  function powerRows(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The expansion orders an office's rows by power id, not by the entry's order.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    // Bergen's board and Essex's at-large and district seats.
+    const boards = [
+      ...mergedOffices(BERGEN, 'county-commission'),
+      ...mergedOffices(ESSEX, 'county-commission'),
+    ];
+    expect(boards.length).toBeGreaterThanOrEqual(2);
+    expect(boards.every((o) => !o.placeholder)).toBe(true);
+    const expected: [string, readonly PowerRow[]][] = [
+      ...boards.map((o): [string, readonly PowerRow[]] => [o.slug, COMMISSION_POWERS]),
+      [mergedOffice(BERGEN, 'Bergen County Executive').slug, EXECUTIVE_POWERS],
+      [mergedOffice(ESSEX, 'Essex County Executive').slug, EXECUTIVE_POWERS],
+      [mergedOffice(HUDSON, 'Hudson County Executive').slug, EXECUTIVE_POWERS],
+      [mergedOffice(BERGEN, 'Bergen County Sheriff').slug, SHERIFF_POWERS],
+      [mergedOffice(WARREN, 'Warren County Sheriff').slug, SHERIFF_POWERS],
+      [mergedOffice(ESSEX, 'Essex County Clerk').slug, CLERK_POWERS],
+      [mergedOffice(WARREN, 'Warren County Clerk').slug, CLERK_POWERS],
+    ];
+    for (const [slug, powers] of expected) {
+      const entry = entryOf(slug);
+      expect(
+        entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+        slug,
+      ).toEqual(powers);
+      const rows = powerRows(slug);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance, r.source_url ?? '']),
+        slug,
+      ).toEqual([...powers].sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((r) => [r.power_id, r.quote, r.source_url]),
+        slug,
+      ).toEqual(entry.powers.map((p) => [p.power, p.quote, p.source_url]).sort(byPower));
+    }
+    const sheriff = mergedOffice(WARREN, 'Warren County Sheriff').slug;
+    expect(powerRows(sheriff).find((r) => r.power_id === 'jail-and-patrol')?.quote).toBe(
+      'Except as otherwise in this chapter provided the sheriff of every county shall have the care, custody and control of the county jail or jails and all prisoners therein, and shall be responsible for the conduct of any keeper appointed by him.',
+    );
+    const clerk = mergedOffice(ESSEX, 'Essex County Clerk').slug;
+    expect(powerRows(clerk).map((r) => [r.quote, entryOf(clerk).powers[0]?.citation])).toEqual([
+      [
+        'The county board of elections, the county clerk, the superintendent of elections and the commissioner of registration shall exercise the same powers over mail-in voting as over other voting in elections, except as otherwise provided by law.',
+        'N.J.S.A. 19:63-25',
+      ],
+    ]);
+    // Every board, executive, sheriff and clerk entry of the fragment carries the statute rows,
+    // except the placeholder board: its office has no act-on value and no powers (PIPE-expand
+    // step 2), so the boards of Hudson and Warren get no rows.
+    const ofType = (type: string) => countyEntries().filter((o) => o.office_type === type);
+    expect(ofType('county-commission')).toHaveLength(9);
+    expect(mergedEntry('county-commission-placeholder').powers).toEqual([]);
+    for (const unit of [HUDSON, WARREN]) {
+      const [board, ...rest] = mergedOffices(unit, 'county-commission');
+      expect([board?.placeholder, rest.length], unit).toEqual([true, 0]);
+      expect(powerRows(board?.slug ?? ''), unit).toEqual([]);
+    }
+    for (const entry of ofType('county-commission').filter((o) => o.placeholder !== true)) {
+      expect(
+        entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+        entry.key,
+      ).toEqual(COMMISSION_POWERS);
+    }
+    expect(ofType('county-executive').map((o) => o.powers.map((p) => p.citation))).toEqual(
+      ofType('county-executive').map(() => ['N.J.S.A. 40:41A-36(b)', 'N.J.S.A. 18A:54-16']),
+    );
+    expect(ofType('sheriff').map((o) => o.powers.map((p) => p.citation))).toEqual([
+      ['N.J.S.A. 30:8-17', 'N.J.S.A. 40A:9-117'],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // A board's default that no section read grants it is not carried, and the defaults the
+    // statutes share with another body sit below their national relevance.
+    const board = powerRows(
+      mergedOffice(BERGEN, 'Bergen County Board of County Commissioners').slug,
+    );
+    for (const dropped of [
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'building-energy-codes',
+    ]) {
+      expect(defaults.get('county-commission')?.has(dropped), dropped).toBe(true);
+      expect(
+        board.map((r) => r.power_id),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    for (const [id, national] of [
+      ['zoning-land-use', 3],
+      ['public-health-programs', 3],
+    ] as const) {
+      expect(defaults.get('county-commission')?.get(id), id).toBe(national);
+      expect(board.find((r) => r.power_id === id)?.relevance, id).toBe(2);
+    }
+    expect(board.every((r) => r.quote !== null && r.source_url !== null)).toBe(true);
+    // The sheriff's jail is the board's to take over (N.J.S.A. 30:8-19), so it is shared.
+    expect(defaults.get('sheriff')?.get('jail-and-patrol')).toBe(3);
+    const sheriff = powerRows(mergedOffice(BERGEN, 'Bergen County Sheriff').slug);
+    expect(sheriff.find((r) => r.power_id === 'jail-and-patrol')?.relevance).toBe(2);
+    // The clerk's statewide rule-setting default is not the clerk's under Title 19: not carried.
+    expect(defaults.get('county-clerk')?.has('election-rules-enforcement')).toBe(true);
+    const clerk = powerRows(mergedOffice(BERGEN, 'Bergen County Clerk').slug);
+    expect(clerk.map((r) => r.power_id)).toEqual(['election-administration']);
+    // The surrogate and the register of deeds are county row offices: no national default and no
+    // power id for probate or recording, so no rows.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const [unit, title] of [
+      [WARREN, 'Warren County Surrogate'],
+      [ESSEX, 'Essex County Registrar of Deeds'],
+    ] as const) {
+      const slug = mergedOffice(unit, title).slug;
+      expect(entryOf(slug).powers, title).toEqual([]);
+      expect(powerRows(slug), title).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Each county officer's commission or term begins on January 1 after the election; the
+    // clerk's, sheriff's and register's sections move it to January 2 when January 1 is a Sunday,
+    // which the rule does not express.
+    const cases: [string, string, string][] = [
+      ['county-clerk', 'N.J.S.A. 40A:9-63.1', NXT('37993/38513')],
+      ['county-sheriff', 'N.J.S.A. 40A:9-100', NXT('37993/38567')],
+      ['county-surrogate', 'N.J.S.A. 2B:14-1', NXT('2533/2673')],
+      ['county-registrar-of-deeds-essex', 'N.J.S.A. 40A:9-83', NXT('37993/38549')],
+      ['county-registrar-of-deeds-hudson', 'N.J.S.A. 40A:9-83', NXT('37993/38549')],
+      ['county-registrar-of-deeds-passaic', 'N.J.S.A. 40A:9-83', NXT('37993/38549')],
+      ['county-executive-atlantic', 'N.J.S.A. 40:41A-33', NXT('34431/35662')],
+      ['county-executive-bergen', 'N.J.S.A. 40:41A-33', NXT('34431/35662')],
+      ['county-executive-essex', 'N.J.S.A. 40:41A-33', NXT('34431/35662')],
+      ['county-executive-hudson', 'N.J.S.A. 40:41A-33', NXT('34431/35662')],
+      ['county-executive-mercer', 'N.J.S.A. 40:41A-33', NXT('34431/35662')],
+    ];
+    for (const [key, citation, url] of cases) {
+      const start = mergedEntry(key).term_start;
+      if (start === null) {
+        throw new Error(`${key} has no term start`);
+      }
+      expect(start.value, key).toEqual(JANUARY_FIRST);
+      expect([start.citation, start.source_url], key).toEqual([citation, url]);
+      expect(termStartDate(start.value, 2027), key).toBe('2028-01-01');
+    }
+    expect(mergedEntry('county-surrogate').term_start?.quote).toBe(
+      'A Surrogate shall be elected to serve in each county for a five-year term commencing January 1 after election.',
+    );
+    // The same sections give the terms the wave left unread: four years for a county executive
+    // under the county executive plan, five for a register of deeds and mortgages.
+    for (const key of ['county-executive-atlantic', 'county-executive-bergen']) {
+      const years = mergedEntry(key).term_years;
+      expect([years?.value, years?.citation], key).toEqual([4, 'N.J.S.A. 40:41A-33']);
+    }
+    expect(mergedEntry('county-executive-essex').term_years?.value).toBe(4);
+    expect(mergedEntry('county-registrar-of-deeds-passaic').term_years?.value).toBe(5);
+    // A board's members serve from the annual stated meeting, which each board fixes within the
+    // first week of January (N.J.S.A. 40:20-23, 40:20-75): no rule is written.
+    for (const entry of countyEntries().filter((o) => o.office_type === 'county-commission')) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
   });
 });
