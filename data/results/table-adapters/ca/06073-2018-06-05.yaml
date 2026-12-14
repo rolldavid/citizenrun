@@ -1,0 +1,51 @@
+# San Diego County's official results statement of 2018: two text columns a page, each contest's
+# name, its precinct and vote-for lines, its `Total Votes` line, then its candidates
+# (`NAME PARTY votes percent`); the next contest's name closes it.
+state: CA
+county_fips: '06073'
+county: San Diego County
+election_date: 2018-06-05
+kind: primary
+election_name: Gubernatorial Primary Election
+url: https://www.sdvote.com/content/dam/rov/en/archive/201806bull.pdf
+found_on: https://www.sdvote.com/content/dam/rov/en/archive/201806bull.pdf
+found_on_read: 2026-12-14
+certified: { where: export, label: Official Results }
+format: pdf
+pdf:
+  columns: [0, 300]
+  strip: ['(?:^| )Total$']
+  skip:
+    - '^County of San Diego$'
+    - '^Gubernatorial (?:General|Primary) Election$'
+    - '^(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}$'
+    - '^Official Results'
+    - '^Registered Voters \d+'
+    - '^Num\. Report Precinct'
+    - '^(?:Date|Time|Page):'
+    - '^Number of Precincts \d+$'
+    - '^Precincts Reporting \d+'
+    - '^Times Counted '
+  candidate: '^(?<name>.+?)(?: (?<party>DEM|REP|LIB|GRN|PF|AI|NPP))? (?<votes>\d+) \d{1,3}\.\d{2}%$'
+  vote_for: '^Vote For (?<n>\d+)$'
+  total_line: '^Total Votes (?<total>\d+)$'
+  max_heading_lines: 4
+# Federal, state, legislative and appellate contests, the portions of contests that reach into
+# another county, measures and recall questions.
+exclude_contests:
+  - '^UNITED STATES'
+  - '^U\.?S\.? '
+  - '^PRESIDENT'
+  - '^(?:GOVERNOR|LIEUTENANT GOVERNOR|SECRETARY OF STATE|CONTROLLER|TREASURER|ATTORNEY GENERAL|INSURANCE COMMISSIONER)$'
+  - 'BOARD OF EQUALIZATION'
+  - '^STATE SENAT'
+  - '^MEMBER OF THE STATE ASSEMBLY'
+  - '^(?:STATE )?ASSEMBLY'
+  - 'SUPERINTENDENT OF PUBLIC INSTRUCTION'
+  - 'JUSTICE'
+  - '\bJUST\b'
+  - '^CA (?:SUPREME|APP)'
+  - 'PORTION ONLY'
+  - '^PROP(?:OSITION)?\b'
+  - '\bMEASURE\b'
+  - '^RECALL\b'

@@ -1,0 +1,11 @@
+{
+  "url": "https://alamedacountyca.gov/rovresults/248/",
+  "fetchedAt": "2026-12-14T17:05:00.000Z",
+  "sha256": "4a3c35ccd8c41b0199a9a16589ec0f2b8e505231eea5c121a65d6e3ea901fa6b",
+  "contentType": "text/html",
+  "originalSha256": "b5b6853f028b478450bdb98861079df2a08686791e371ff6cfabf9175de10939",
+  "transformations": [
+    "kept the panels of five contests (Governor; Supervisor, 3rd District; Members, City Council - Alameda; Mayor - Oakland (RCV); Measure D - Alameda County) as published, with the page's election name and update line",
+    "dropped the site's head, navigation, scripts and every other panel"
+  ]
+}
