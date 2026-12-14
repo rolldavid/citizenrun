@@ -16,14 +16,19 @@ import {
   claritySource,
   currentVersionUrl,
   detailXmlUrl,
+  enhancedVotingScope,
+  enhancedVotingSource,
+  isClaritySite,
   loadClarityElections,
   parseClarityDetailXml,
 } from './clarity.ts';
+import { listStoredExports, readDateTallies } from './store.ts';
 import type { ClarityElection } from './clarity.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 
 const FIXTURES = join(import.meta.dirname, '../../__fixtures__/state-results');
+const EV_FIXTURES = join(import.meta.dirname, '../__fixtures__/enhanced-voting');
 const COUNTY_ZIP = join(FIXTURES, 'clarity/allegheny-detailxml-2024-11-05-cut.zip');
 const STATEWIDE_ZIP = join(FIXTURES, 'co/detailxml-2024-11-05-cut.zip');
 
@@ -345,7 +350,10 @@ describe('the Clarity sources', () => {
     const list = await loadClarityElections();
     expect(list.length).toBeGreaterThan(0);
     expect(list.some((e) => e.state === 'CO' && e.county_fips === null)).toBe(true);
-    expect(list.every((e) => e.found_on_read <= '2026-12-06')).toBe(true);
+    const today = new Date().toISOString().slice(0, 10);
+    expect(list.every((e) => e.found_on_read <= today)).toBe(true);
+    // The file lists Enhanced Voting sites beside Clarity's.
+    expect(list.some((e) => !isClaritySite(e.site_url))).toBe(true);
     expect(ClarityElectionsSchema.safeParse([COUNTY_ENTRY]).success).toBe(true);
     expect(ClarityElectionsSchema.safeParse([{ ...COUNTY_ENTRY, note: 'x' }]).success).toBe(false);
     // A county site needs its county code, a statewide one none, and the host is Clarity's.
@@ -361,5 +369,156 @@ describe('the Clarity sources', () => {
       false,
     );
     expect(ClarityElectionsSchema.safeParse([COUNTY_ENTRY, COUNTY_ENTRY]).success).toBe(false);
+    // The page's name for the election is kept; null when it names none.
+    expect(
+      ClarityElectionsSchema.safeParse([{ ...COUNTY_ENTRY, kind: 'General Election' }]).success,
+    ).toBe(true);
+    expect(ClarityElectionsSchema.safeParse([{ ...COUNTY_ENTRY, kind: null }]).success).toBe(true);
+  });
+
+  it('an Enhanced Voting site is listed once whichever host serves it, in its own state', () => {
+    expect(ClarityElectionsSchema.safeParse([SACRAMENTO_ENTRY]).success).toBe(true);
+    const onOwnHost = {
+      ...SACRAMENTO_ENTRY,
+      site_url:
+        'https://app.enhancedvoting.com/results/public/sacramento-county-ca/elections/2022-General',
+    };
+    expect(ClarityElectionsSchema.safeParse([onOwnHost]).success).toBe(true);
+    expect(ClarityElectionsSchema.safeParse([SACRAMENTO_ENTRY, onOwnHost]).success).toBe(false);
+    expect(ClarityElectionsSchema.safeParse([{ ...SACRAMENTO_ENTRY, state: 'NV' }]).success).toBe(
+      false,
+    );
+    expect(
+      ClarityElectionsSchema.safeParse([{ ...SACRAMENTO_ENTRY, county_fips: null }]).success,
+    ).toBe(false);
+  });
+
+  it('a county Clarity source reads the Clarity sites alone and keeps one export per site', async () => {
+    const elections = () => Promise.resolve([COUNTY_ENTRY, SACRAMENTO_ENTRY]);
+    const ctx = runOf(createMemoryBucket(), fixtureFetcher(createMemoryBucket(), '1'));
+    expect(await claritySource('CA', 'county', elections).listDates(ctx)).toEqual([]);
+    expect(claritySource('PA', 'county', elections).severalPerDate).toBe(true);
+    expect(claritySource('CO', 'statewide', elections).severalPerDate).toBe(false);
+    // A label given in place of the recorded one is the one the source reads.
+    expect(claritySource('PA', 'county', elections, 'Official Results').certifiedLabel).toBe(
+      'Official Results',
+    );
+  });
+});
+
+const SACRAMENTO_SITE =
+  'https://results.saccounty.gov/results/public/sacramento-county-ca/elections/2022-General';
+const SACRAMENTO_ENTRY: ClarityElection = {
+  state: 'CA',
+  county_fips: '06067',
+  election_date: '2022-11-08',
+  kind: 'General Election',
+  site_url: SACRAMENTO_SITE,
+  found_on: 'https://example.test/past-elections',
+  found_on_read: '2026-12-14',
+};
+const SACRAMENTO_DATA =
+  'https://results.saccounty.gov/results/public/api/elections/sacramento-county-ca/2022-General/data';
+
+/** Answers every download with the saved Enhanced Voting answer `file`. */
+function answerFetcher(bucket: DataBucket, file: string): Fetcher & { requests: FetchRequest[] } {
+  const requests: FetchRequest[] = [];
+  return {
+    requests,
+    fetch: () => Promise.reject(new Error('the source fetches no page')),
+    async download(req, key) {
+      requests.push(req);
+      const written = await bucket.putBytes(
+        key,
+        bytes(join(EV_FIXTURES, file)),
+        'application/json',
+      );
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'application/json',
+        etag: null,
+        lastModified: null,
+        sha256: written.sha256,
+        bytes: written.bytes,
+        cacheKey: key,
+      };
+    },
+    stream: () => Promise.reject(new Error('the source streams nothing')),
+  };
+}
+
+describe('the Enhanced Voting source', () => {
+  it("stores each listed site's data answer and lists its dates without a request", async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = answerFetcher(bucket, 'sacramento-county-ca-2022-General-data-cut.json');
+    const ctx = runOf(bucket, fetcher);
+    const source = enhancedVotingSource('CA', () =>
+      Promise.resolve([COUNTY_ENTRY, SACRAMENTO_ENTRY]),
+    );
+    expect(source.id).toBe('enhanced-voting');
+    expect(source.severalPerDate).toBe(true);
+    expect(await source.listDates(ctx)).toEqual(['2022-11-08']);
+    expect(fetcher.requests).toEqual([]);
+    const stored = await source.fetchDate(ctx, '2022-11-08', null);
+    expect(fetcher.requests.map((r) => [r.url, r.class, r.state])).toEqual([
+      [SACRAMENTO_DATA, 'adapter', 'CA'],
+    ]);
+    expect(stored).toMatchObject({
+      date: '2022-11-08',
+      objectKey: 'datasets/enhanced-voting-20221108/2026-12-06/06067-2022-General-data.json',
+      url: SACRAMENTO_DATA,
+    });
+    expect((await listStoredExports(ctx, source)).map((s) => s.objectKey)).toEqual([
+      stored?.objectKey,
+    ]);
+  });
+
+  it('a county answer is read in its county and its official flag is the certified status', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = runOf(
+      bucket,
+      answerFetcher(bucket, 'sacramento-county-ca-2022-General-data-cut.json'),
+    );
+    const source = enhancedVotingSource('CA', () => Promise.resolve([SACRAMENTO_ENTRY]));
+    const stored = await source.fetchDate(ctx, '2022-11-08', null);
+    if (stored === null) throw new Error('not stored');
+    const { read, failed } = await readDateTallies(ctx, source, '2022-11-08', [stored]);
+    expect(failed).toEqual([]);
+    expect(read[0]?.certifiedStated).toBe(true);
+    const governor = read[0]?.tallies.find((t) => t.contestName === 'Governor');
+    expect(governor?.jurisdictionText).toBe('Sacramento County');
+    // Read without its stored URL, the answer's scope is not known: no county is named.
+    const raw = await bucket.getBytes(stored.objectKey);
+    const loose = await source.parse(raw ?? new Uint8Array(), '2022-11-08');
+    expect(loose.find((t) => t.contestName === 'Governor')?.jurisdictionText).toBeNull();
+  });
+
+  it('an answer the site does not mark official is not certified', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = runOf(bucket, answerFetcher(bucket, 'shoshone-county-id-nov2026-data-cut.json'));
+    const entry: ClarityElection = {
+      ...SACRAMENTO_ENTRY,
+      state: 'ID',
+      county_fips: '16079',
+      election_date: '2026-11-03',
+      site_url: 'https://results.voteidaho.gov/results/public/shoshone-county-id/elections/nov2026',
+    };
+    const source = enhancedVotingSource('ID', () => Promise.resolve([entry]));
+    const stored = await source.fetchDate(ctx, '2026-11-03', null);
+    if (stored === null) throw new Error('not stored');
+    const { read } = await readDateTallies(ctx, source, '2026-11-03', [stored]);
+    expect(read[0]?.certifiedStated).toBe(false);
+  });
+
+  it('the scope of a stored answer is its client: a state code, or a county', () => {
+    expect(enhancedVotingScope(SACRAMENTO_DATA)).toBe('county');
+    expect(
+      enhancedVotingScope(
+        'https://results.voteidaho.gov/results/public/api/elections/id/nov2026/data',
+      ),
+    ).toBe('statewide');
+    expect(() => enhancedVotingScope('https://example.test/other')).toThrow(ResultsFormatError);
   });
 });

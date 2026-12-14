@@ -15,7 +15,14 @@ import { InventoryRowSchema } from './contests/inventory.ts';
 import { foldUnitName } from './contests/resolve.ts';
 import type { UnitIndexEntry } from './contests/resolve.ts';
 import { LocalContestRulesSchema } from './contests/rules.ts';
-import { S03_CONTESTS_FILES, UnplacedRowSchema, makeS03Contests } from './s03-contests.ts';
+import { ExportSidecarSchema, exportKey } from '../sources/state-results/store.ts';
+import type { StateResultsSource } from '../sources/state-results/types.ts';
+import {
+  S03_CONTESTS_FILES,
+  UnplacedRowSchema,
+  hasHistoryMode,
+  makeS03Contests,
+} from './s03-contests.ts';
 import type { S03ContestsDeps } from './s03-contests.ts';
 import { loadStageRows } from './shared/stage-io.ts';
 
@@ -267,5 +274,88 @@ describe('s03-contests', () => {
     const stage = makeS03Contests(deps(await excerpt()));
     expect((await runStage(stage, context(bucket), ['VA'], { dryRun: true })).exitCode).toBe(0);
     expect(await readStageMeta(bucket, 's03-contests', 'VA')).toBeNull();
+  });
+
+  it('counts its groups per year', async () => {
+    const bucket = createMemoryBucket();
+    const stage = makeS03Contests(deps(await excerpt()));
+    expect((await runStage(stage, context(bucket), ['VA'], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's03-contests', 'VA');
+    expect(meta?.checks.filter((check) => check.name.startsWith('contests:'))).toEqual([
+      { name: 'contests:2024', passed: true, detail: 'groups=8 placed=3 unplaced=5' },
+    ]);
+  });
+
+  it('history mode reads the MEDSL years and stored exports from its year on', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = context(bucket);
+    // A made-up results source with a stored export of 2018 and one of 2023.
+    const source: StateResultsSource = {
+      id: 'clarity-enr',
+      state: 'VA',
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: null,
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: (_raw, date) =>
+        Promise.resolve([
+          {
+            contestName: 'MARTINSVILLE CITY MAYOR',
+            jurisdictionText: null,
+            districtText: null,
+            partyText: null,
+            electionLabel: date.startsWith('2023') ? 'Municipal Election' : 'General Election',
+            magnitude: 1,
+            candidates: [{ name: 'Fixture Candidate', partyText: null, votes: 3, writeIn: false }],
+            writeInTotal: 0,
+          },
+        ]),
+    };
+    for (const date of ['2018-11-06', '2023-05-02']) {
+      const key = exportKey('clarity-enr', date, '2026-12-01', 'fixture.zip');
+      const written = await bucket.putBytes(key, Buffer.from(date), 'application/zip');
+      await bucket.putJson(
+        `${key}.json`,
+        {
+          url: 'https://example.test/fixture.zip',
+          fetched_at: '2026-12-01T12:00:00.000Z',
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    }
+    const asked: number[] = [];
+    const base = deps(await excerpt(), { resultsSources: () => [source] });
+    const counting = (extra: Partial<S03ContestsDeps> = {}): Partial<S03ContestsDeps> => ({
+      ...base,
+      ...extra,
+      loadMedslYear: (runCtx, year, state) => {
+        asked.push(year);
+        return base.loadMedslYear?.(runCtx, year, state) ?? Promise.reject(new Error('none'));
+      },
+    });
+    const stage = makeS03Contests(counting()).withFrom(2020);
+    expect((await runStage(stage, ctx, ['VA'], { dryRun: false })).exitCode).toBe(0);
+    expect(asked).toEqual([2020, 2022, 2024]);
+    const meta = await readStageMeta(bucket, 's03-contests', 'VA');
+    expect(detail(meta, 'contests').split(' ')).toEqual(
+      expect.arrayContaining(['exports=1', 'medsl_years=1', 'groups=9']),
+    );
+    expect(
+      meta?.checks.filter((check) => check.name.startsWith('contests:')).map((c) => c.name),
+    ).toEqual(['contests:2023', 'contests:2024']);
+    // The default run reads every year.
+    expect(hasHistoryMode(makeS03Contests())).toBe(true);
+    asked.length = 0;
+    const every = makeS03Contests(counting({ resultsSources: () => [] }));
+    expect(
+      (await runStage(every, context(createMemoryBucket()), ['VA'], { dryRun: false })).exitCode,
+    ).toBe(0);
+    expect(asked).toEqual([2018, 2020, 2022, 2024]);
   });
 });

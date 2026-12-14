@@ -1,7 +1,8 @@
 // Stage 3b (PIPE-contest-inventory, D-942 O-B): the state's local contest inventory, built from the
 // LOCAL rows of every MEDSL year the pipeline reads and the contests of every stored state results
 // export, placed by the published rules of data/local-contests.yaml. A contest the rules do not
-// place is listed with its reason, never guessed.
+// place is listed with its reason, never guessed. History mode (`--from <year>`) reads the MEDSL
+// years and stored exports from that year on, and every run counts its groups per year.
 import { BJurisdictionSchema, text } from '@citizenrun/shared';
 import type { StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -65,6 +66,17 @@ export const CONTESTS_COUNTS = [
 ] as const;
 export type ContestsCount = (typeof CONTESTS_COUNTS)[number];
 
+/** A stage module that also runs in history mode (`--from <year>`). */
+export type HistoryStageModule = StageModule & {
+  /** The same stage over the history from 1 January of `fromYear` on. */
+  readonly withFrom: (fromYear: number) => StageModule;
+};
+
+/** True for a stage module with a history mode. */
+export function hasHistoryMode(module: StageModule): module is HistoryStageModule {
+  return 'withFrom' in module && typeof module.withFrom === 'function';
+}
+
 /** One unplaced group, as `unplaced.ndjson.gz` holds it: no candidate name, no vote count. */
 export const UnplacedRowSchema = z.strictObject({
   source: z.string().min(1).max(60),
@@ -100,6 +112,8 @@ export type S03ContestsDeps = {
   readonly loadUnits: (ctx: RunContext, state: string) => Promise<readonly UnitIndexEntry[]>;
   /** True when the state has a complete stage 3 template output. */
   readonly hasTemplate: (ctx: RunContext, state: string) => Promise<boolean>;
+  /** History mode: only MEDSL years and stored exports from 1 January of this year on are read. */
+  readonly fromYear?: number;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -329,6 +343,34 @@ export function contestsCheck(counts: Readonly<Record<ContestsCount, number>>): 
   };
 }
 
+/**
+ * One non-blocking `contests:<YYYY>` check per year with groups: `groups=<n> placed=<n>
+ * unplaced=<n>`, the unplaced counted by every reason.
+ */
+export function contestsYearChecks(
+  groups: readonly Pick<ContestGroup, 'electionDate'>[],
+  unplaced: readonly { readonly group: Pick<ContestGroup, 'electionDate'> }[],
+): { name: string; passed: boolean; detail: string }[] {
+  const years = new Map<string, { groups: number; unplaced: number }>();
+  for (const group of groups) {
+    const year = group.electionDate.slice(0, 4);
+    const known = years.get(year) ?? { groups: 0, unplaced: 0 };
+    known.groups += 1;
+    years.set(year, known);
+  }
+  for (const item of unplaced) {
+    const known = years.get(item.group.electionDate.slice(0, 4));
+    if (known !== undefined) known.unplaced += 1;
+  }
+  return [...years]
+    .sort(([a], [b]) => byteOrder(a, b))
+    .map(([year, counts]) => ({
+      name: `${CONTESTS_CHECK}:${year}`,
+      passed: true,
+      detail: `groups=${String(counts.groups)} placed=${String(counts.groups - counts.unplaced)} unplaced=${String(counts.unplaced)}`,
+    }));
+}
+
 /** The `inventory_valid` gate: every row parses and keys are unique. */
 function inventoryValid(rows: readonly unknown[]): {
   name: string;
@@ -357,8 +399,9 @@ function inventoryValid(rows: readonly unknown[]): {
 }
 
 /** Stage 3b with `deps` in place of the default rules, MEDSL loader, sources and stage 1 reads. */
-export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): StageModule {
+export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): HistoryStageModule {
   const deps: S03ContestsDeps = { ...DEFAULT_S03_CONTESTS_DEPS, ...overrides };
+  const floor = deps.fromYear === undefined ? null : `${String(deps.fromYear)}-01-01`;
   return {
     id: 's03-contests',
     milestone: 2,
@@ -376,6 +419,7 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Stage
       const groups: ContestGroup[] = [];
 
       for (const year of MEDSL_YEARS) {
+        if (deps.fromYear !== undefined && year < deps.fromYear) continue;
         const source = await deps.loadMedslYear(ctx, year, state);
         if (source.status !== 'ok') {
           // A guestbook year is `needs_seed` until the owner seeds it (OI-medsl-guestbook).
@@ -403,6 +447,7 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Stage
       for (const source of deps.resultsSources(state)) {
         if (source.status !== 'export') continue;
         for (const stored of await listStoredExports(ctx, source)) {
+          if (floor !== null && stored.date < floor) continue;
           let tallies: readonly ContestTally[];
           try {
             tallies = await readTallies(ctx, source, stored);
@@ -435,8 +480,15 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Stage
         await opts.out.writeRows(S03_CONTESTS_FILES.unplaced, unplacedRows),
       ];
       const check = contestsCheck(counts);
+      const yearChecks = contestsYearChecks(groups, unplaced);
       ctx.log.info('contests.counts', { state, ...counts });
-      return { files, checks: [inventoryValid(rows), check], datasets: {} };
+      for (const year of yearChecks) {
+        ctx.log.info('contests.year', { state, year: year.name.slice(-4), counts: year.detail });
+      }
+      return { files, checks: [inventoryValid(rows), check, ...yearChecks], datasets: {} };
+    },
+    withFrom(fromYear: number): StageModule {
+      return makeS03Contests({ ...overrides, fromYear });
     },
   };
 }

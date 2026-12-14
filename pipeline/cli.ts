@@ -154,7 +154,7 @@ import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
 import { checkTemplates, s03Templates } from './stages/s03-templates.ts';
 import type { S03Deps } from './stages/s03-templates.ts';
-import { CONTESTS_CHECK, s03Contests } from './stages/s03-contests.ts';
+import { CONTESTS_CHECK, hasHistoryMode, s03Contests } from './stages/s03-contests.ts';
 import { s03Pay } from './stages/s03-pay.ts';
 import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
@@ -473,6 +473,25 @@ function pipelineVersion(): string {
 
 const PART = 'part';
 const RESULTS_PARTS: readonly ResultsPart[] = ['medsl', 'state', 'all'];
+/** `contests --from <year>` and `results --from <year>`: history mode from 1 January of the year. */
+const FROM = 'from';
+const FROM_YEAR = /^(?:19|20)\d{2}$/u;
+
+/**
+ * The `--from` year of `contests` or `results`: null when it is not given, undefined when it is
+ * not a year from 1900 to 2099.
+ */
+function fromYearOf(args: ParsedArgs): number | null | undefined {
+  const value = args.flags.get(FROM);
+  if (value === undefined) return null;
+  return FROM_YEAR.test(value) ? Number(value) : undefined;
+}
+
+/** The stage in history mode from `fromYear`, or null when the stage has none. */
+function historyStage(module: StageModule, fromYear: number | null): StageModule | null {
+  if (fromYear === null) return module;
+  return hasHistoryMode(module) ? module.withFrom(fromYear) : null;
+}
 /** The commands that take `--part`: `results` (its parts) and `spike-labels` (its own). */
 const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
 
@@ -480,9 +499,11 @@ const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
  * runs only for the states with a results source (runResults). `--plan-out` writes the states and
  * each one's mode for this hour's run of the results workflow (PIPE-wf-results, D-945).
+ * `--from <year>` is history mode: every archived election from 1 January of the year on is asked
+ * for, and the MEDSL years and stored exports from then on are read.
  */
 function resultsCommand(module: StageModule): Command {
-  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all]`;
+  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>]`;
   return {
     name: 'results',
     usage,
@@ -490,9 +511,14 @@ function resultsCommand(module: StageModule): Command {
     async run(ctx, args) {
       const part = args.flags.get(PART) ?? 'all';
       const known = RESULTS_PARTS.find((value) => value === part);
+      const fromYear = fromYearOf(args);
+      const stage = fromYear === undefined ? null : historyStage(module, fromYear);
       if (
-        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== PART) ||
-        known === undefined
+        [...args.flags.keys()].some(
+          (flag) => flag !== PLAN_OUT && flag !== PART && flag !== FROM,
+        ) ||
+        known === undefined ||
+        stage === null
       ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
@@ -507,7 +533,7 @@ function resultsCommand(module: StageModule): Command {
         writeFileSync(planOut, `${JSON.stringify({ states, modes })}\n`);
         return 0;
       }
-      const { exitCode, summaries } = await runResults(module, ctx, args.states ?? 'all', {
+      const { exitCode, summaries } = await runResults(stage, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
         part: known,
       });
@@ -1313,12 +1339,13 @@ const contestsMeasureCommand: Command = {
   },
 };
 
-const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run]';
+const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run] [--from <year>]';
 
 /**
  * `contests` (PIPE-contest-inventory): the stage over `--state`, one line per state with its status
  * and its counts (`groups`, `placed` and one per reason). MEDSL's years are opened through the
- * fetcher, as `results` opens them.
+ * fetcher, as `results` opens them. `--from <year>` reads the MEDSL years and stored exports from
+ * 1 January of the year on.
  */
 function contestsCommand(module: StageModule): Command {
   return {
@@ -1327,19 +1354,27 @@ function contestsCommand(module: StageModule): Command {
     needsFetcher: () => true,
     beforeEnv(args) {
       const { states } = args;
-      if (args.flags.size > 0 || states === null || (states !== 'all' && states.includes('US'))) {
+      const fromYear = fromYearOf(args);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== FROM) ||
+        fromYear === undefined ||
+        historyStage(module, fromYear) === null ||
+        states === null ||
+        (states !== 'all' && states.includes('US'))
+      ) {
         console.error(`usage: pnpm run pipeline ${CONTESTS_USAGE}`);
         return Promise.resolve(2);
       }
       return Promise.resolve(null);
     },
     async run(ctx, args) {
+      const stage = historyStage(module, fromYearOf(args) ?? null) ?? module;
       // The counts each state's run reports, kept to print beside its status.
       const details = new Map<string, string>();
       const counted: StageModule = {
-        ...module,
+        ...stage,
         async run(runCtx, state, opts) {
-          const result = await module.run(runCtx, state, opts);
+          const result = await stage.run(runCtx, state, opts);
           const check = result.checks.find((c) => c.name === CONTESTS_CHECK);
           if (check !== undefined) {
             details.set(state, check.detail);

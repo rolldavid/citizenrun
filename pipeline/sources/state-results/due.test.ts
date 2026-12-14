@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dueElectionDates, isElectionNight, localDateTime } from './due.ts';
+import { dueElectionDates, historyElectionDates, isElectionNight, localDateTime } from './due.ts';
 
 const LOS_ANGELES = 'America/Los_Angeles';
 const NEW_YORK = 'America/New_York';
@@ -96,5 +96,36 @@ describe('isElectionNight', () => {
     // 16:59 on the election date and 06:00 the next day.
     expect(night('2027-08-03T23:59:00.000Z')).toBe(false);
     expect(night('2027-08-04T13:00:00.000Z')).toBe(false);
+  });
+});
+
+describe('historyElectionDates', () => {
+  const ARCHIVE = ['2014-11-04', '2018-03-06', '2018-11-06', '2023-05-06', ELECTION, '2027-11-02'];
+
+  function history(now: string, fromYear: number): readonly string[] {
+    return historyElectionDates({
+      electionDates: [...ARCHIVE, '2018-03-06'],
+      now: new Date(now),
+      zone: LOS_ANGELES,
+      fromYear,
+    });
+  }
+
+  it('every past election from 1 January of the year on, each once', () => {
+    // 12:00 in Los Angeles on 2027-09-17: far outside the due window for the archive.
+    expect(history('2027-09-17T19:00:00.000Z', 2018)).toEqual([
+      '2018-03-06',
+      '2018-11-06',
+      '2023-05-06',
+      ELECTION,
+    ]);
+    expect(history('2027-09-17T19:00:00.000Z', 2019)).toEqual(['2023-05-06', ELECTION]);
+  });
+
+  it('keeps the night and morning rules for the newest election', () => {
+    // Election night, then 05:59 and 06:00 the day after, Los Angeles.
+    expect(history('2027-08-04T03:00:00.000Z', 2027)).toEqual([]);
+    expect(history('2027-08-04T12:59:00.000Z', 2027)).toEqual([]);
+    expect(history('2027-08-04T13:00:00.000Z', 2027)).toEqual([ELECTION]);
   });
 });
