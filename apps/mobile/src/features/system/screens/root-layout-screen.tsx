@@ -1,7 +1,7 @@
-import { createContext, useContext, useMemo } from 'react';
-import type { JSX, ReactElement, ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useMemo, useRef } from 'react';
+import type { JSX, ReactElement, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { HostInstance, ViewStyle } from 'react-native';
 
 import type { RootViewModel } from '@/features/system/view-models/root.types';
 import { AppShell } from '@/ui/shells/app-shell';
@@ -61,11 +61,44 @@ const COVER: ViewStyle = {
   zIndex: z.overlay,
 };
 
+/** What the web's element of a view has, and a phone's view has not. */
+type AttributeHost = {
+  setAttribute: (name: string, value: string) => void;
+  removeAttribute: (name: string) => void;
+};
+
+function isAttributeHost(host: unknown): host is AttributeHost {
+  return (
+    typeof host === 'object' &&
+    host !== null &&
+    'setAttribute' in host &&
+    typeof host.setAttribute === 'function' &&
+    'removeAttribute' in host &&
+    typeof host.removeAttribute === 'function'
+  );
+}
+
+/**
+ * A covered stack is out of the keyboard's reach as well. On the web its element is inert while a
+ * system screen covers it, so Tab goes to the system screen and never into what that screen hides. A
+ * phone's view has no attributes, and its covered stack is out of reach already.
+ */
+function useInertWhile(ref: RefObject<HostInstance | null>, covered: boolean): void {
+  useLayoutEffect(() => {
+    const host: unknown = ref.current;
+    if (!covered || !isAttributeHost(host)) return undefined;
+    host.setAttribute('inert', '');
+    return () => {
+      host.removeAttribute('inert');
+    };
+  }, [ref, covered]);
+}
+
 /**
  * SCR-root-layout: the shell around the root stack. The stack mounts once the app has started and
  * stays mounted from then on. A system screen that takes its place covers it, and the covered
- * stack is out of reach of touch and of a screen reader; one that is a sheet lies over a stack
- * that stays in view, and is modal by itself.
+ * stack is out of reach of touch, of the keyboard and of a screen reader; one that is a sheet lies
+ * over a stack that stays in view, and is modal by itself.
  */
 export function RootLayoutScreenView({
   vm,
@@ -76,6 +109,8 @@ export function RootLayoutScreenView({
 }: RootLayoutScreenViewProps): JSX.Element {
   const theme = useTheme();
   const covered = systemScreen !== null;
+  const stackRef = useRef<HostInstance>(null);
+  useInertWhile(stackRef, covered);
   const { active, unread } = vm.shell;
   const { onNavigate, onReselect } = vm;
   const nav = useMemo<RootNav>(
@@ -96,6 +131,7 @@ export function RootLayoutScreenView({
     >
       <RootNavContext.Provider value={nav}>
         <View
+          ref={stackRef}
           style={STACK}
           aria-hidden={covered}
           importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}

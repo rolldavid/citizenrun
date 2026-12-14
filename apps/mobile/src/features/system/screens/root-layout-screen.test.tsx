@@ -419,6 +419,39 @@ describe('RootLayoutScreenView', () => {
     expect(screen.queryByTestId('probe.system')).toBeNull();
   });
 
+  it('the keyboard stays out of a covered stack, and reaches it again once the cover leaves', () => {
+    sized(EXPANDED);
+    const bare: RootViewModel = {
+      ...fixtures.rootSignedOut,
+      shell: { ...fixtures.rootSignedOut.shell, mode: 'bare', active: null },
+    };
+    cleanup();
+    const view = renderWithProviders(probed(bare));
+    const stack = screen.getByTestId('probe.stack');
+    expect(stackBox(stack).hasAttribute('inert')).toBe(false);
+
+    view.rerender(probed({ ...bare, system: 'update' }));
+    expect(stackBox(stack).hasAttribute('inert')).toBe(true);
+    // The system screen itself is never inert: it is where the keyboard goes.
+    expect(screen.getByTestId('probe.system').closest('[inert]')).toBeNull();
+
+    view.rerender(probed(bare));
+    expect(stackBox(stack).hasAttribute('inert')).toBe(false);
+  });
+
+  it('the suspended screen keeps the keyboard on its own buttons', () => {
+    sized(COMPACT);
+    draw('rootSuspended');
+    expect(screen.getByTestId('feed.home').closest('[inert]')).not.toBeNull();
+    expect(screen.getByTestId('system.suspended-continue').closest('[inert]')).toBeNull();
+  });
+
+  it('a sheet over a visible stack leaves the stack to the keyboard', () => {
+    sized(COMPACT);
+    draw('rootAgreements');
+    expect(document.querySelector('[inert]')).toBeNull();
+  });
+
   it('an app route under a system screen loses its chrome and gets it back', () => {
     sized(EXPANDED);
     cleanup();
