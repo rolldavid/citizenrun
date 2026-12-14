@@ -675,11 +675,11 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legislature.maine.gov/house/StaffProfiles/Index/2
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2022-12-07
+  window_from: 2023-01-01
   minutes_url: null
   official_hosts: [legislature.maine.gov, www.mainelegislature.org]
   sort: 1810
@@ -693,11 +693,11 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legislature.maine.gov/senate/office-of-the-secretary-of-the-senate/9339
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2022-12-07
+  window_from: 2023-01-01
   minutes_url: null
   official_hosts: [legislature.maine.gov, www.mainelegislature.org]
   sort: 1820

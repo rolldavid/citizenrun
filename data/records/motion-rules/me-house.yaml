@@ -1,0 +1,83 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: me-house
+version: '2026.1'
+rules:
+  - id: me-house-adopt-amendment
+    match: { question_pattern: '^adopt +.*\b(?:[CHS][A-Z]?[HS] ?-\d+|[A-Z] [HS]-\d+|[CHS]-\d+|amend(?:ment)?|ament|C A)\b.*$' }
+    kind: amendment
+  - id: me-house-amendment-to-amendment
+    match: { question_pattern: '^[CHS][A-Z]?[HS]-\d+ to [CHS][A-Z]?[HS]-\d+$' }
+    kind: amendment
+  - id: me-house-indefinitely-postpone-amendment
+    match: { question_pattern: '^(?:indef(?:initely)? ?pp|ipp|indefinitely postpone) (?:of )?(?:[CHS][A-Z]?[HS] ?-\d+|[HS]-[A-Z]\b|(?:house|senate) amendment\b).*$' }
+    kind: amendment
+  - id: me-house-amendment-be-indefinitely-postponed
+    match: { question_pattern: '^[HS]A "?[A-Z]"? be indef(?:initely)? ?pp$' }
+    kind: amendment
+  - id: me-house-reconsider-amendment
+    match: { question_pattern: '^reconsider (?:adopting|ipp) (?:CA|H|S)-[A-Z]$' }
+    kind: amendment
+  - id: me-house-indefinitely-postpone
+    match: { question_pattern: '^indefinitely postpone$' }
+    kind: killing
+  - id: me-house-reconsider
+    match: { question_pattern: '^(?:reconsider(?: .*)?|recon of .*)$' }
+    kind: procedure
+  - id: me-house-ought-not-to-pass-report
+    match: { question_pattern: '^(?:acc(?:ept)?|report) .*\b(?:ONTP|ought not to pass?)(?: rep(?:ort)?)?$' }
+    kind: procedure
+  - id: me-house-ought-to-pass-report
+    match: { question_pattern: '^(?:(?:acc?|accept(?:ance)?|report)\b.*\b)?(?:OTP|ought to pass)\b.*$' }
+    kind: procedure
+  - id: me-house-unnamed-report
+    match: { question_pattern: '^acc(?:ept(?:ance)?)?(?: of)?(?: the)? (?:maj(?:ority)? |min(?:ority)? )?rep(?:ort)?$' }
+    kind: procedure
+  - id: me-house-commit-or-refer
+    match: { question_pattern: '^(?:commit(?: back)?(?: to .*)?|reference(?: to .*| in concurrence)?)$' }
+    kind: procedure
+  - id: me-house-reading
+    match: { question_pattern: '^(?:1st reading(?: without reference)?|dispens(?:e|ing)(?: with| of)? the reading(?: of .*)?)$' }
+    kind: procedure
+  - id: me-house-suspend-rules
+    match: { question_pattern: '^suspen(?:d|sion of) (?:the )?(?:house |senate |joint )?rules?\b.*$' }
+    kind: procedure
+  - id: me-house-table-until-later
+    match: { question_pattern: '^table until later(?: in today''?s session)?$' }
+    kind: procedure
+  - id: me-house-recede-concur-insist
+    match: { question_pattern: '^(?:recede(?: and concur)?|insist(?:/ask (?:for )?com(?:mittee)? of conf(?:erence)?)?|adhere)$' }
+    kind: procedure
+  - id: me-house-previous-question
+    match: { question_pattern: '^(?:move )?the previous question$' }
+    kind: procedure
+  - id: me-house-adjourn
+    match: { question_pattern: '^(?:motion to )?adjourn(?:ment)?$' }
+    kind: procedure
+  - id: me-house-ruling-of-the-chair
+    match: { question_pattern: '^(?:ruling(?: of the chair)?|appeal)$' }
+    kind: procedure
+  - id: me-house-rules-committee
+    match: { question_pattern: '^rule comm$' }
+    kind: procedure
+  - id: me-house-bare-passage-of-a-bill
+    match: { question_pattern: '^passage$', measure_types: [bill] }
+    kind: procedure
+  - id: me-house-veto-override
+    match: { question_pattern: '^(?:reconsideration ?- ?veto|veto override(?: \(2/3\))?)$' }
+    kind: passage
+  - id: me-house-enactment
+    match: { question_pattern: '^(?:(?:final )?enact(?:ment)?(?: ?- ?(?:emer(?:gency)?(?: 2/3 elect(?:ed)?)?|bond issue|mandate))?|passage to be enacted|passage of emergency measure)$' }
+    kind: passage
+  - id: me-house-final-passage
+    match: { question_pattern: '^final passage(?: ?- ?(?:emer(?:gency)?(?: 2/3 elected)?|con ?res(?: 2/3 vote)?))?$' }
+    kind: passage
+  - id: me-house-engrossment
+    match: { question_pattern: '^pass(?:age)? to be engrossed(?: as amended)?$' }
+    kind: passage
+  - id: me-house-resolution-passage-or-adoption
+    match:
+      question_pattern: '^(?:passage|adoption)(?: \(2/3\)(?: present)?)?$'
+      measure_types: [resolution, joint_resolution, concurrent_resolution]
+    kind: passage
+default: unknown
