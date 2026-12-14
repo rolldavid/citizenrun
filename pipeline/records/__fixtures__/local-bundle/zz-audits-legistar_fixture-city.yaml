@@ -1,0 +1,14 @@
+# Fixture audits file of the fixture city: one agent recall run with no miss, still in progress.
+# Its recall list is empty: the audits file's measure keys do not take a `legistar:` key yet.
+body: legistar:fixture-city
+runs:
+  - run_id: 00000000-0000-4000-8000-000000000011
+    drawn_on: 2025-12-18
+    rubric_version: '2027.1'
+    recall_by: agent
+    labels: []
+    lines: []
+    recall: []
+    composition_signed_on: null
+    result: in_progress
+    monthly: []

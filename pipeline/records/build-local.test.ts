@@ -1,0 +1,298 @@
+// The local bodies inside `records-build` (PIPE-records-legistar steps 3 to 5): the fixture city's
+// local output written by the local stage over made-up Legistar replies on a memory bucket, then
+// `buildLocalBodies` (and once `runRecordsBuild`) over it, with the fixture data tree and the
+// fixture city's action-table cases. Fixture names, keys and hosts only; no request is made.
+import { describe, expect, it } from 'vitest';
+import type { LoadedRecordsFiles } from '../lib/data-files.ts';
+import type { RunContext } from '../lib/runner.ts';
+import { runRecordsBuild } from './build.ts';
+import { LOCAL_OUTPUT_MAX_AGE_DAYS, buildLocalBodies } from './build-local.ts';
+import type { LocalBuild } from './build-local.ts';
+import { readScopeOutput } from './bundle-rows.ts';
+import { readLabelQueue, writeLabelQueue } from './label-queue.ts';
+import type { LocalOutput } from './local.ts';
+import { localTagJobs } from './local.ts';
+import { readPeopleFacts } from './own-words-people.ts';
+import { reviewedPriorOffice } from './prior-office.ts';
+import {
+  CITY,
+  cityBuildInputs,
+  cityLocalRun,
+  cityRoot,
+  putTagFindings,
+} from './__fixtures__/local-bundle/zz-local-bundle.ts';
+
+const RENT_QUOTE = 'Fixture text of matter 500.';
+
+/** `buildLocalBodies` of scope ZZ over the bucket's local output, read with `files` and `root`. */
+async function build(
+  ctx: RunContext,
+  root: string,
+  files: LoadedRecordsFiles,
+): Promise<LocalBuild> {
+  return buildLocalBodies(ctx, 'ZZ', {
+    bodies: files.bodies ?? [],
+    legistarClients: files.legistarClients ?? null,
+    audits: new Map(),
+    people: await readPeopleFacts(ctx),
+    repoRoot: root,
+    links: reviewedPriorOffice(files.priorOffice ?? null),
+    families: [],
+    fairnessSigned: false,
+  });
+}
+
+function check(out: LocalBuild, name: string) {
+  return out.checks.find((line) => line.name === name);
+}
+
+/** The selected version of matter 500, which the test expects to have a tag document. */
+function job(output: LocalOutput) {
+  const [first] = localTagJobs(output, CITY);
+  if (first === undefined) throw new Error('the fixture city has no tag job');
+  return first;
+}
+
+describe('buildLocalBodies', () => {
+  it('a failed status gives no_vote_data with its reason and no row', async () => {
+    const { root, files } = await cityRoot('pass');
+    const { ctx } = await cityLocalRun(files, { failing: true });
+    const out = await build(ctx, root, files);
+    expect(out.rows.record_bodies).toHaveLength(1);
+    expect(out.rows.record_bodies?.[0]).toMatchObject({
+      source_key: CITY,
+      tier: 'local',
+      coverage: 'no_vote_data',
+      coverage_reason: 'adapter_error',
+      stage: 'off',
+    });
+    for (const name of [
+      'roll_calls',
+      'member_votes',
+      'measures',
+      'measure_versions',
+      'measure_labels',
+      'record_body_members',
+      'position_claims',
+    ] as const) {
+      expect(out.rows[name], name).toEqual([]);
+    }
+    expect(out.tagJobs).toEqual([]);
+    expect(out.recallPool).toEqual([]);
+    expect(out.personMatches).toEqual([{ body_key: CITY, proposals: [] }]);
+    expect(check(out, `motion_rules:${CITY}`)).toEqual({
+      name: `motion_rules:${CITY}`,
+      passed: true,
+      detail: 'stage=off; reason=coverage',
+    });
+    expect(check(out, `recall:${CITY}`)?.passed).toBe(true);
+    expect(check(out, `people_missing:${CITY}`)?.detail).toBe('0');
+  });
+
+  it('a missing output gives adapter_output_missing and a stale one stale_output', async () => {
+    const { root, files } = await cityRoot('pass');
+    const { ctx, output } = await cityLocalRun(files);
+    const fresh = await build(ctx, root, files);
+    expect(fresh.output).toBe('read');
+    // The age counts from the output's own finish time.
+    const finished = Date.parse(output.finishedAt);
+    const within = new Date(finished + (LOCAL_OUTPUT_MAX_AGE_DAYS - 1) * 86_400_000);
+    expect((await build({ ...ctx, now: within }, root, files)).output).toBe('read');
+    const later = new Date(finished + (LOCAL_OUTPUT_MAX_AGE_DAYS + 1) * 86_400_000);
+    const stale = await build(
+      { ...ctx, now: later, today: later.toISOString().slice(0, 10) },
+      root,
+      files,
+    );
+    expect(stale.output).toBe('stale');
+    expect(stale.rows.record_bodies?.[0]).toMatchObject({
+      coverage: 'no_vote_data',
+      coverage_reason: 'stale_output',
+      stage: 'off',
+    });
+    expect(stale.rows.roll_calls).toEqual([]);
+    // MI has a local body and no local output on this bucket.
+    const missing = await buildLocalBodies(ctx, 'MI', {
+      bodies: files.bodies ?? [],
+      legistarClients: files.legistarClients ?? null,
+      audits: new Map(),
+      people: await readPeopleFacts(ctx),
+      repoRoot: root,
+      links: [],
+      families: [],
+      fairnessSigned: false,
+    });
+    expect(missing.output).toBe('missing');
+    expect(missing.rows.record_bodies?.[0]).toMatchObject({
+      source_key: 'legistar:a2gov',
+      coverage: 'no_vote_data',
+      coverage_reason: 'adapter_output_missing',
+      stage: 'off',
+    });
+  });
+
+  it('failing action fixtures hold the body off and queue nothing', async () => {
+    for (const [fixtures, reason] of [
+      ['wrong', 'fixtures_failed'],
+      ['none', 'no_rule_file'],
+    ] as const) {
+      const { root, files } = await cityRoot(fixtures);
+      const { ctx, output } = await cityLocalRun(files);
+      await putTagFindings(ctx.bucket, {
+        versionKey: job(output).versionKey,
+        textSha256: job(output).textSha256,
+        tags: [{ issue: 'rent-housing', quote: RENT_QUOTE }],
+      });
+      const out = await build(ctx, root, files);
+      expect(out.rows.record_bodies?.[0], fixtures).toMatchObject({
+        source_key: CITY,
+        coverage: 'votes',
+        stage: 'off',
+      });
+      expect(check(out, `motion_rules:${CITY}`)?.detail, fixtures).toBe(
+        `stage=off; reason=${reason}`,
+      );
+      expect(out.tagJobs, fixtures).toEqual([]);
+      expect(out.recallPool, fixtures).toEqual([]);
+      expect(out.rows.roll_calls, fixtures).toEqual([]);
+      expect(out.rows.measure_labels, fixtures).toEqual([]);
+    }
+  });
+
+  it('tag jobs are enqueued after own_words and deduped by T findings', async () => {
+    const { root, files } = await cityRoot('pass');
+    const { ctx, output } = await cityLocalRun(files);
+    const tag = job(output);
+    const ownWords = {
+      kind: 'own_words' as const,
+      text_sha256: 'a'.repeat(64),
+      body: null,
+      version_key: null,
+      items: null,
+      page_url: 'https://fixture-city.example.test/statement',
+      last_vote_on: null,
+      est_input_tokens: 100,
+      attempt: 1 as const,
+      enqueued_at: '2025-12-19T00:00:00.000Z',
+    };
+    await writeLabelQueue(ctx.bucket, [ownWords]);
+    const inputs = await cityBuildInputs(root, files);
+    const localFiles = { legistarClients: files.legistarClients, priorOffice: files.priorOffice };
+    await runRecordsBuild(ctx, 'ZZ', { inputs, localFiles });
+    const queue = await readLabelQueue(ctx.bucket);
+    expect(queue.map((entry) => entry.kind)).toEqual(['own_words', 'tag_only']);
+    expect(queue[1]).toMatchObject({
+      kind: 'tag_only',
+      body: CITY,
+      version_key: tag.versionKey,
+      text_sha256: tag.textSha256,
+      last_vote_on: tag.lastVoteOn,
+    });
+    // A second build adds no second entry.
+    await runRecordsBuild(ctx, 'ZZ', { inputs, localFiles });
+    expect((await readLabelQueue(ctx.bucket)).filter((e) => e.kind === 'tag_only')).toHaveLength(1);
+    // Once the tag document has T findings (collect took the entry), it is not queued again.
+    await writeLabelQueue(ctx.bucket, [ownWords]);
+    await putTagFindings(ctx.bucket, {
+      versionKey: tag.versionKey,
+      textSha256: tag.textSha256,
+      tags: [{ issue: 'rent-housing', quote: RENT_QUOTE }],
+    });
+    await runRecordsBuild(ctx, 'ZZ', { inputs, localFiles });
+    expect((await readLabelQueue(ctx.bucket)).map((entry) => entry.kind)).toEqual(['own_words']);
+    // The scope output carries the body's person-match queue and the earlier-office queue.
+    const scope = await readScopeOutput(ctx, 'ZZ');
+    expect(scope?.reports.queues?.personMatches.map((q) => q.body_key)).toEqual([CITY]);
+    expect(scope?.reports.queues?.priorOffice?.scope).toBe('ZZ');
+  });
+
+  it('a matter with findings and no kept tag is in the recall pool; one with no findings is not', async () => {
+    const { root, files } = await cityRoot('pass');
+    const { ctx, output } = await cityLocalRun(files);
+    const tag = job(output);
+    // No findings yet: still queued, not in the pool.
+    expect((await build(ctx, root, files)).recallPool).toEqual([]);
+    await putTagFindings(ctx.bucket, {
+      versionKey: tag.versionKey,
+      textSha256: tag.textSha256,
+      tags: [],
+    });
+    const pool = (await build(ctx, root, files)).recallPool;
+    expect(pool).toHaveLength(1);
+    expect(pool[0]).toMatchObject({
+      body_key: CITY,
+      measure_key: 'legistar:fixture-city:500',
+      version_key: tag.versionKey,
+      reason: 'no_label',
+    });
+    // A refusal kept no tag but is not a finished reading: not in the pool.
+    await putTagFindings(ctx.bucket, {
+      versionKey: tag.versionKey,
+      textSha256: tag.textSha256,
+      tags: [],
+      stop: 'refusal',
+    });
+    expect((await build(ctx, root, files)).recallPool).toEqual([]);
+  });
+
+  it('only measures with a tag go out', async () => {
+    const { root, files } = await cityRoot('pass');
+    const { ctx, output } = await cityLocalRun(files);
+    const tag = job(output);
+    const untagged = await build(ctx, root, files);
+    expect(untagged.rows.roll_calls).toEqual([]);
+    expect(untagged.rows.member_votes).toEqual([]);
+    expect(untagged.rows.measures).toEqual([]);
+    expect(untagged.rows.record_body_members?.length).toBeGreaterThan(0);
+    await putTagFindings(ctx.bucket, {
+      versionKey: tag.versionKey,
+      textSha256: tag.textSha256,
+      tags: [{ issue: 'rent-housing', quote: RENT_QUOTE }],
+    });
+    const tagged = await build(ctx, root, files);
+    const measures = tagged.rows.measures?.map((row) => row.source_key);
+    expect(measures).toEqual(['legistar:fixture-city:500']);
+    expect(tagged.rows.roll_calls?.length).toBeGreaterThan(0);
+    for (const rollCall of tagged.rows.roll_calls ?? []) {
+      expect(rollCall.measure_key).toBe('legistar:fixture-city:500');
+    }
+    expect(tagged.rows.measure_labels).toHaveLength(1);
+    expect(tagged.rows.measure_labels?.[0]).toMatchObject({
+      method: 'tag_only',
+      issue_id: 'rent-housing',
+      yes_means: null,
+      family_id: null,
+      clean: null,
+      country: null,
+    });
+    const sent = new Set(tagged.rows.roll_calls?.map((row) => row.source_key));
+    for (const vote of tagged.rows.member_votes ?? [])
+      expect(sent.has(vote.roll_call_key)).toBe(true);
+    expect(tagged.rows.measure_versions?.map((row) => row.source_key)).toEqual([tag.versionKey]);
+  });
+
+  it('local claims are always empty', async () => {
+    const { root, files } = await cityRoot('pass');
+    const { ctx, output } = await cityLocalRun(files);
+    const tag = job(output);
+    await putTagFindings(ctx.bucket, {
+      versionKey: tag.versionKey,
+      textSha256: tag.textSha256,
+      tags: [{ issue: 'rent-housing', quote: RENT_QUOTE }],
+    });
+    const out = await buildLocalBodies(ctx, 'ZZ', {
+      bodies: files.bodies ?? [],
+      legistarClients: files.legistarClients ?? null,
+      audits: new Map(),
+      people: await readPeopleFacts(ctx),
+      repoRoot: root,
+      links: reviewedPriorOffice(files.priorOffice ?? null),
+      families: [],
+      fairnessSigned: true,
+    });
+    expect(out.rows.roll_calls?.length).toBeGreaterThan(0);
+    expect(out.rows.position_claims).toEqual([]);
+    expect(out.checks.some((line) => line.name.startsWith('local_claim'))).toBe(false);
+    expect(out.rows.record_bodies?.[0]?.stage).not.toBe('directed');
+  });
+});
