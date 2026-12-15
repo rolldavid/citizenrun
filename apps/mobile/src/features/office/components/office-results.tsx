@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { Icon } from '@/ui/components/icon';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Table } from '@/ui/components/table';
 import { Text } from '@/ui/components/text';
@@ -26,7 +27,11 @@ export function OfficeResults({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           <Text role="body">{t('office:results.none')}</Text>
         </View>
       ) : (
-        <Table {...table} reflow={true} />
+        <Table
+          {...table}
+          reflow={true}
+          reflowIndicator={<Icon name="chevronRight" size="medium" tone="secondary" />}
+        />
       )}
     </View>
   );

@@ -17,7 +17,6 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
 import { GroupCard } from './group-card';
-import { Icon } from './icon';
 import { Pressable } from './pressable';
 import { Tag } from './tag';
 import { Text } from './text';
@@ -25,6 +24,8 @@ import { Text } from './text';
 export type TableProps = {
   /** Repeat labels beside values when a short public table would otherwise scroll sideways. */
   reflow?: boolean;
+  /** Optional action cue for rows that open as a whole in the narrow layout. */
+  reflowIndicator?: ReactElement;
   columns: readonly {
     id: string;
     header: string;
@@ -134,6 +135,7 @@ export function Table({
   empty,
   testID,
   reflow = false,
+  reflowIndicator,
 }: TableProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
@@ -277,9 +279,7 @@ export function Table({
                       </Text>
                     </View>
                     <View style={FIELD_VALUE}>{valueOf(row, column)}</View>
-                    {index === 0 && opensRow ? (
-                      <Icon name="chevronRight" size="medium" tone="secondary" />
-                    ) : null}
+                    {index === 0 && opensRow ? reflowIndicator : null}
                   </View>
                 ))}
               </View>
