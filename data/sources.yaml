@@ -11476,6 +11476,90 @@
   fields: [position_title, salary, year]
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 
+- id: ca-gcc-raw-export
+  kind: dataset
+  name: 'Government Compensation in California, raw exports saved by hand (cities, counties, special districts, K-12 education)'
+  publisher: "California State Controller's Office"
+  url: https://publicpay.ca.gov/Reports/RawExport.aspx
+  terms_url: https://www.sco.ca.gov/eo_privacy.html
+  terms_read_on: '2026-12-14'
+  basis: 'The State Controller''s privacy policy, read from the owner''s saved copy because www.sco.ca.gov challenges automated requests: "Information on this Web Site is public Domain and may be copied and used as permitted by law, with the exception of pictures and official symbols."'
+  licence_spdx: null
+  attribution: "California State Controller's Office"
+  robots_checked_on: '2026-12-06'
+  ci_status: unknown
+  state: CA
+  hosts: [publicpay.ca.gov, gcc.sco.ca.gov]
+  notes: "The raw export page answers automated requests a challenge (see ca-gcc), so the yearly files are saved by hand and stored with pnpm run pipeline datasets seed --dataset ca-gcc-raw-export --edition <year>, one edition per calendar year holding the six zips of that year (cities, counties, special districts, K-12 education, state departments, superior courts). Each zip holds one CSV of 29 columns: Year, EmployerType, EmployerName, DepartmentOrSubdivision, Position, ElectedOfficial, Judicial, OtherPositions, MinPositionSalary, MaxPositionSalary, ReportedBaseWage, RegularPay, OvertimePay, LumpSumPay, OtherPay, TotalWages, DefinedBenefitPlanContribution, EmployeesRetirementCostCovered, DeferredCompensationPlan, HealthDentalVision, TotalRetirementAndHealthContribution, PensionFormula, EmployerURL, EmployerPopulation, LastUpdatedDate, EmployerCounty, SpecialDistrictActivities, IncludesUnfundedLiability, SpecialDistrictType; it has no name or employee id column. Only rows flagged ElectedOfficial of cities, counties, special districts and K-12 employers are read; state departments and superior courts are stored but not read. Robots of publicpay.ca.gov and gcc.sco.ca.gov as recorded on ca-gcc (2026-12-06): 'Allow: /'."
+  cadence: on_publication
+  publication:
+    { name: 'Government Compensation in California calendar-year raw exports', every_days: 400 }
+  fetch_class: dataset
+  fields:
+    [
+      EmployerType,
+      EmployerName,
+      Position,
+      ElectedOfficial,
+      MinPositionSalary,
+      MaxPositionSalary,
+      TotalWages,
+      DefinedBenefitPlanContribution,
+      EmployeesRetirementCostCovered,
+      DeferredCompensationPlan,
+      HealthDentalVision,
+      EmployerCounty,
+      SpecialDistrictActivities,
+    ]
+  schedule:
+    by_hand: "The owner saves each new calendar year's raw exports and seeds them with pnpm run pipeline datasets seed; the pay job reads the stored editions."
+  mode: manual
+  mode_reason: refused_plain_client
+  mode_checked_on: '2026-12-14'
+  owner_item: ca-gcc-raw-export
+
+- id: hi-salary-commissions
+  kind: dataset
+  name: 'Hawaii salary commission reports and resolutions, and the Office of Elections candidate manual'
+  publisher: 'State of Hawaii and the counties of Hawaii'
+  url: https://dhrd.hawaii.gov/?p=11871
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public reports saved by hand: the State of Hawaii Terms of Use forbid automated access to its hosts, and the county hosts refused automated requests, so the pipeline never requests them.'
+  licence_spdx: null
+  attribution: 'State of Hawaii; County of Kauai'
+  robots_checked_on: null
+  ci_status: unknown
+  state: HI
+  link_only: true
+  notes: "Stored by datasets seed from the owner's saves (edition: the document year): the Commission on Salaries 2025 report, the Office of Hawaiian Affairs salary commission 2025 report and letter, the Kauai salary commission resolution and minutes, and the 2026 candidate manual. No reader yet."
+  credit: false
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-14'
+  owner_item: hi-salary-commissions
+
+- id: in-county-salary-ordinances
+  kind: dataset
+  name: 'Indiana county salary ordinances on www.in.gov'
+  publisher: 'Indiana county councils'
+  url: https://www.in.gov/counties/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public ordinances saved by hand: the www.in.gov terms forbid automated collection, so the pipeline never requests them.'
+  licence_spdx: null
+  attribution: 'Indiana county councils'
+  robots_checked_on: null
+  ci_status: unknown
+  state: IN
+  link_only: true
+  notes: "Stored by datasets seed from the owner's saves, one file per county (edition: the ordinance year); no reader yet. Saved so far: Monroe 2025, Cass 2026, Martin 2026, Harrison 2026 (three files) and Wabash 2027."
+  credit: false
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-14'
+  owner_item: in-county-salary-ordinances
+
 - id: ak-registration-stats
   kind: adapter
   name: 'Voter registration and turnout statistics'
