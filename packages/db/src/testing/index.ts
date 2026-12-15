@@ -51,6 +51,7 @@ export { KEEP_TABLES } from './keep-tables.ts';
 export * from './factories/index.ts';
 export * from './factories-money.ts';
 export * from './money-lobbying.ts';
+export * from './money-categories.ts';
 export * from './factories-records.ts';
 export {
   MONEY_GATE_CASES,
