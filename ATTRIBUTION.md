@@ -26,8 +26,12 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8: https://doi.org/
 - MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5: https://doi.org/
 - MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1: https://doi.org/
+- MIT Election Data and Science Lab, "2016 and 2018 Primary Precinct Returns", https://github.com/MEDSL/primary-precinct-returns: https://github.com/
+- MIT Election Data and Science Lab, 2022, "Local Precinct-Level Returns 2018", https://doi.org/10.7910/DVN/CHYXUP, Harvard Dataverse, V1: https://doi.org/
+- OpenElections: https://github.com/
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
+- North Carolina General Assembly: https://www.ncleg.gov/
 - Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://www.fec.gov/
@@ -95,5 +99,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Washington State Public Disclosure Commission: https://data.wa.gov/
 - New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
 - New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
+- NYS Joint Commission on Public Ethics: https://data.ny.gov/
+- NYS Joint Commission on Public Ethics: https://data.ny.gov/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/

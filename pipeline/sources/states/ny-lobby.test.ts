@@ -57,6 +57,12 @@ function sources(): Promise<readonly SourceEntry[]> {
   return sourcesCache;
 }
 
+/** data/sources.yaml without the former commission's sets, as it was before they were registered. */
+async function withoutFormerSets(): Promise<readonly SourceEntry[]> {
+  const former: readonly string[] = [NY_LOBBY_JCOPE_CLIENT, NY_LOBBY_JCOPE_BIMONTHLY];
+  return (await sources()).filter((source) => !former.includes(source.id));
+}
+
 async function fieldsOf(dataset: string): Promise<readonly string[]> {
   const entry = (await sources()).find((source) => source.id === dataset);
   if (entry?.fields === undefined) throw new Error(`${dataset} is not registered with fields`);
@@ -444,18 +450,18 @@ describe('New York lobbying reader', () => {
 
   it('changed compares both editions with the stored editions', async () => {
     const { ctx } = await harness({ rows: {} });
-    expect(await createNyLobbyAdapter({ sources }).changed(ctx)).toBe(true);
+    expect(await createNyLobbyAdapter({ sources: withoutFormerSets }).changed(ctx)).toBe(true);
     const stored = new Date(EDITION * 1000).toISOString();
     await writeStateEditions(ctx, 'NY', {
       [NY_LOBBY_CLIENT]: stored,
       [NY_LOBBY_BIMONTHLY]: stored,
     });
-    expect(await createNyLobbyAdapter({ sources }).changed(ctx)).toBe(false);
+    expect(await createNyLobbyAdapter({ sources: withoutFormerSets }).changed(ctx)).toBe(false);
     await writeStateEditions(ctx, 'NY', {
       [NY_LOBBY_CLIENT]: stored,
       [NY_LOBBY_BIMONTHLY]: '2026-01-01T00:00:00.000Z',
     });
-    expect(await createNyLobbyAdapter({ sources }).changed(ctx)).toBe(true);
+    expect(await createNyLobbyAdapter({ sources: withoutFormerSets }).changed(ctx)).toBe(true);
   });
 
   it('the benefit kind follows the purpose filed', () => {
@@ -768,7 +774,7 @@ describe('New York lobbying from 2018', () => {
 
   it('with the former sets not registered the years before 2019 are counted and never asked for, and no 2018 official is read', async () => {
     const { ctx, fetcher } = await formerHarness();
-    const adapter = createNyLobbyAdapter({ sources });
+    const adapter = createNyLobbyAdapter({ sources: withoutFormerSets });
     const rows = await all(adapter.employerYears(ctx, FROM_2018));
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.every((row) => row.year >= 2019)).toBe(true);

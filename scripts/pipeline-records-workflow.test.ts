@@ -456,6 +456,7 @@ describe('pipeline-records workflow', () => {
       'records-bundle',
       'records-states',
       'records-committees',
+      'records-congress',
     ]);
     expect(asMap(inputs.draw, 'draw').options).toEqual([
       '',
@@ -482,6 +483,8 @@ describe('pipeline-records workflow', () => {
     expect(script).toContain("scope_pattern='^((US|[A-Z]{2})(,(US|[A-Z]{2}))*)?$'");
     expect(script.indexOf('scope_pattern')).toBeLessThan(script.indexOf('args=('));
     expect(script).toContain('*) echo "unknown command"; exit 1 ;;');
+    // A dispatch of records-congress runs the capped backfill alone, with no scope.
+    expect(script).toContain('args=(records-congress) ;;');
     // Every run goes through the checked argument list, once per listed scope or once.
     expect(script.match(/pnpm run pipeline "\$\{args\[@\]\}"/g)).toHaveLength(2);
     expect(script.match(/pnpm /g)).toHaveLength(2);
