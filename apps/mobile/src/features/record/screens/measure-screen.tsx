@@ -90,7 +90,7 @@ const GIVES_WAY: ViewStyle = { flexShrink: 1 };
 const CONTROL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x3 };
 const NOTE: ViewStyle = { marginTop: space.x4 };
 // The versions table's columns: together as wide as the page's column, so the table fits where the
-// column has its full width and scrolls sideways inside its own box where it has not. A date and
+// column has its full width and stacks its fields where it has not. A date and
 // what a version was read from wrap inside their cells, so no value is cut short, and on a phone
 // the start of the last column shows at the table's edge. The widths grow with the reader's text.
 const VERSION_WIDTH = size.target * 2 - space.x4;
@@ -388,9 +388,11 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
           <SectionHeader label={t('record:ui.measure.versions')} level={2} />
           <View style={APART}>
             <Table
+              reflow={true}
               caption={p.versions.caption}
               columns={p.versions.columns.map((column) => ({
                 ...column,
+                singleLine: column.id === 'version',
                 width: Math.round(VERSION_WIDTHS[column.id] * textGrowth),
               }))}
               rows={p.versions.rows.map((row) => {

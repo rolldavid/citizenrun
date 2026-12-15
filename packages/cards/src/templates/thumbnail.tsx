@@ -6,7 +6,7 @@ import { OfficeArt } from '../art/office-art.tsx';
 import { CANVAS, CAP_HEIGHT, round1 } from '../canvas.ts';
 import { artRoles } from '../colors.ts';
 import type { CanvasColors } from '../colors.ts';
-import { clipText, fitNumber, fitOneLine, fitWrapped } from '../layout-text.ts';
+import { clipText, fitNumber, fitOneLine, fitWrapped, layoutText } from '../layout-text.ts';
 import type { BigNumberModel } from '../model/region-models.ts';
 import {
   THUMB_ABOUT_STYLE,
@@ -35,7 +35,7 @@ const TOP = 66;
 const ART_SIZE = 340;
 const ART_X = CANVAS.width - CANVAS.margin - ART_SIZE;
 /** The title's column, which stops short of the drawing, and its cap top under a tile and without one. */
-const TITLE = { width: 560, capTopTiled: 226, capTopAlone: 80, lineGap: 6 } as const;
+const TITLE = { width: 560, capTopTiled: 226, capTopAlone: 80, lineGap: 6, maxLines: 4 } as const;
 const FIGURE_BASELINE = 1000;
 const CAPTION_BASELINE = 1098;
 /** The share of its size a figure moves left, so its left side bearing meets the margin. */
@@ -49,15 +49,52 @@ function tileIssue(model: ThumbModel, colors: CanvasColors): IssueId | null {
   return id !== null && isIssueId(id) && Object.hasOwn(colors.issue, id) ? id : null;
 }
 
-/** The title's lines from its cap top, each a line step under the one before. */
-function Title(props: { title: string; capTop: number; fill: string }): JSX.Element {
-  const { size, lines } = fitWrapped(
-    props.title,
+/** Keep a seat identifier visible by continuing below the drawing when the column runs out. */
+function titleLayout(
+  title: string,
+  capTop: number,
+): { size: number; lines: { text: string; top: number }[] } {
+  const { size, lines, cut } = fitWrapped(
+    title,
     'title',
     CANVAS.type.thumb.title,
     TITLE.width,
     CANVAS.track.title,
   );
+  const step = size + TITLE.lineGap;
+  const column = lines.map((text, index) => ({ text, top: capTop + index * step }));
+  if (!cut) return { size, lines: column };
+
+  // No truncated word can precede a continuation. Reserve the area above the largest figure.
+  const belowArt = TOP + ART_SIZE + CANVAS.margin / 2;
+  const bottom = FIGURE_BASELINE - CANVAS.type.thumb.bigNumber.max;
+  const prefix = [];
+  let rest = title.normalize('NFC').replace(/\s+/gu, ' ').trim();
+  for (const line of column) {
+    if (line.top >= belowArt || !rest.startsWith(line.text + ' ')) break;
+    prefix.push(line);
+    rest = rest.slice(line.text.length + 1);
+  }
+  const start = Math.max(belowArt, capTop + prefix.length * step);
+  const remaining = Math.min(TITLE.maxLines - prefix.length, Math.floor((bottom - start) / step));
+  if (remaining > 0) {
+    const continuation = layoutText(rest, { face: 'title', size }, CANVAS.measure, remaining);
+    if (!continuation.cut) {
+      return {
+        size,
+        lines: [
+          ...prefix,
+          ...continuation.lines.map((text, index) => ({ text, top: start + index * step })),
+        ],
+      };
+    }
+  }
+  return { size, lines: column };
+}
+
+/** The title's lines from their cap tops. */
+function Title(props: { title: string; capTop: number; fill: string }): JSX.Element {
+  const { size, lines } = titleLayout(props.title, props.capTop);
   return (
     <>
       {lines.map((line, index) => (
@@ -65,13 +102,13 @@ function Title(props: { title: string; capTop: number; fill: string }): JSX.Elem
           // A title's lines never change order.
           key={String(index)}
           x={CANVAS.margin}
-          y={props.capTop + CAP_HEIGHT * size + index * (size + TITLE.lineGap)}
+          y={line.top + CAP_HEIGHT * size}
           face="title"
           size={size}
           tracking={CANVAS.track.title}
           fill={props.fill}
         >
-          {line}
+          {line.text}
         </CanvasText>
       ))}
     </>

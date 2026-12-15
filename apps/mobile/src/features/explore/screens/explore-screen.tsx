@@ -78,12 +78,14 @@ const PANES: ViewStyle = {
   paddingVertical: space.x4,
 };
 const PANES_ALONE: ViewStyle = { justifyContent: 'center' };
-const RESULTS: ViewStyle = { width: size.exploreResults };
+const MIN_GRID = 2 * size.canvasMinCell + space.x2;
+const MIN_MAP = size.filterPanel;
+const RESULTS: ViewStyle = { width: size.exploreResults, flexShrink: 1, minWidth: MIN_GRID };
 const RESULTS_ALONE: ViewStyle = { width: size.feedColumn, flexShrink: 1 };
 // The map stays in place beside the results, which scroll: a rounded surface with no edge.
 const MAP_PANEL: ViewStyle = {
   flex: 1,
-  minWidth: 0,
+  minWidth: MIN_MAP,
   borderRadius: radius.card,
   overflow: 'hidden',
 };
@@ -180,6 +182,10 @@ function WideLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.El
   const { data } = vm;
   const { search, map } = data;
   const mapShown = map.status !== 'unsupported';
+  // Leave room for both grid cells and the map controls even at the first desktop width.
+  const dialogFilters =
+    mapShown &&
+    layout.mainWidth - 2 * layout.gutter < size.filterPanel + MIN_GRID + MIN_MAP + 2 * space.x6;
 
   let results: JSX.Element;
   if (search.active) {
@@ -231,7 +237,7 @@ function WideLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.El
           <Rule variant="strong" />
         </View>
         <View style={[PANES, mapShown ? null : PANES_ALONE]}>
-          <ExploreFilters data={data} />
+          <ExploreFilters data={data} dialog={dialogFilters} />
           <View style={mapShown ? RESULTS : RESULTS_ALONE}>{results}</View>
           {mapShown ? (
             <View style={MAP_PANEL}>

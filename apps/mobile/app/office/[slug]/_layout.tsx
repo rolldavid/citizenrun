@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 
-import { runPlanScreenOptions } from '@/features/run';
+// Opening an office only needs the presentation options for its nested Run route.
+import { runPlanScreenOptions } from '@/features/run/data/run-plan-presentation';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
 // A deep link to a page under the office opens with the office page under it.
