@@ -154,6 +154,11 @@ jobs:
           PERF_BASE_URL: ${{ vars.PERF_BASE_URL }}
           PERF_REVIEW_CODE: ${{ secrets.PERF_REVIEW_CODE }}
         run: pnpm perf:media photo --base-url "$PERF_BASE_URL" --out "$RUNNER_TEMP/perf-media-photo.json"
+      # Both steps post as the one default account from this runner's one address, and post.create
+      # and the post read's address rule count in fixed minutes: the video step starts more than a
+      # minute after the photo step's last post and read, so no minute holds both steps' requests.
+      - name: Wait out the photo posts' minute
+        run: sleep 61
       - name: Measure video posts
         env:
           PERF_BASE_URL: ${{ vars.PERF_BASE_URL }}
