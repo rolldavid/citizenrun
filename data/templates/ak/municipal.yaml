@@ -1,0 +1,712 @@
+# Alaska: municipalities (the municipal fragment, D-950). Alaska has no township governments.
+schema_version: 1
+state: 'AK'
+calendar_pages:
+  - url: 'https://www.muni.org/departments/municipal_clerk/elections/index.php'
+    scope: 'city'
+    notes: 'Municipality of Anchorage, Municipal Clerk: the next regular municipal election and its candidate filing'
+  - url: 'https://juneau.org/clerk/elections'
+    scope: 'city'
+    notes: 'City and Borough of Juneau, Municipal Clerk: the regular municipal election, filing period and seats on the ballot'
+  - url: 'https://www.fairbanks.gov/clerks/municipal-election'
+    scope: 'city'
+    notes: 'City of Fairbanks, City Clerk: the municipal election calendar and candidate filing'
+  - url: 'https://www.cityofwasilla.gov/167/Elections'
+    scope: 'city'
+    notes: 'City of Wasilla, City Clerk: the regular election, candidate filing period and offices on the ballot'
+government_types:
+  - key: 'city'
+    kind: 'city'
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+      quote: 'Each first class city has a council of six members elected by the voters at large. Each second class city has a council of seven members elected by the voters at large.'
+      citation: 'AS 29.20.130'
+    offices:
+      # The Municipality of Anchorage (unified home rule). The mayor page: "Term: July 1, 2024 to June 30, 2027".
+      - key: 'anchorage-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Anchorage municipality$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'The mayor of a home rule or unified municipality is elected by the voters.'
+            citation: 'AS 29.20.220(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'The mayor of a home rule or unified municipality is elected by the voters.'
+          citation: 'AS 29.20.220(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 3
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_anchorage'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Which districts elect in a year is not read: no contest (ak_muni_charter).
+      - key: 'anchorage-assembly'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Anchorage municipality$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assembly, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://www.muni.org/departments/assembly/members_leadership/index.php'
+            quote: "With two members elected from each of the Municipality's six districts, these twelve neighbors write local laws, adopt the Municipal budget, and engage the community to solve local issues."
+            citation: 'Municipality of Anchorage, Assembly Members & Leadership'
+          label_pattern: 'District {n}'
+          per_district: 2
+        body_size:
+          value: 12
+          source_url: 'https://www.muni.org/departments/assembly/members_leadership/index.php'
+          quote: "With two members elected from each of the Municipality's six districts, these twelve neighbors write local laws, adopt the Municipal budget, and engage the community to solve local issues."
+          citation: 'Municipality of Anchorage, Assembly Members & Leadership'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_charter'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the municipality'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The City and Borough of Juneau (unified home rule): the mayor was elected on 1 October 2024 (the clerk's 2024 candidate page).
+      - key: 'juneau-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Juneau city and borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+            quote: 'Although the voters select a person to fill the Office of the Mayor, the Mayor is a member of the Assembly and has all the powers and duties of an Assemblymember.'
+            citation: 'City and Borough of Juneau, The Job (candidate guide)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'Although the voters select a person to fill the Office of the Mayor, the Mayor is a member of the Assembly and has all the powers and duties of an Assemblymember.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 3
+            first: 2024
+        term_years:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'CBJ voters elect nine members to the Assembly. The Mayor is one of the nine Assemblymembers and serves as the presiding officer. Assemblymembers are elected to rotating three-year terms at the regular municipal election held the first Tuesday of each October.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'Assemblymembers may only serve three consecutive terms without taking a minimum of a one-year break before running again.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        term_start: null
+        schedule: 'ak_muni_juneau'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'juneau-assembly-district-1'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Juneau city and borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assembly, District 1 Seats'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+            quote: 'Three Assemblymembers must reside in Assembly District 1, three in Assembly District 2 and two other Assemblymembers may live anywhere in the borough, known as the “areawide seats.”'
+            citation: 'City and Borough of Juneau, The Job (candidate guide)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'Three Assemblymembers must reside in Assembly District 1, three in Assembly District 2 and two other Assemblymembers may live anywhere in the borough, known as the “areawide seats.”'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'CBJ voters elect nine members to the Assembly. The Mayor is one of the nine Assemblymembers and serves as the presiding officer. Assemblymembers are elected to rotating three-year terms at the regular municipal election held the first Tuesday of each October.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'Assemblymembers may only serve three consecutive terms without taking a minimum of a one-year break before running again.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        term_start: null
+        schedule: 'ak_muni_juneau'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the municipality'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+          - kind: 'residency'
+            value: 'lives in Assembly District 1'
+            source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+            quote: 'The CBJ Charter says that the Mayor and Assemblymembers are elected at-large but must live in the district for the seat they are running for at the time of the election.'
+            citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'CBJ voters elect nine members to the Assembly. The Mayor is one of the nine Assemblymembers and serves as the presiding officer. Assemblymembers are elected to rotating three-year terms at the regular municipal election held the first Tuesday of each October.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+      - key: 'juneau-assembly-district-2'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Juneau city and borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assembly, District 2 Seats'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+            quote: 'Three Assemblymembers must reside in Assembly District 1, three in Assembly District 2 and two other Assemblymembers may live anywhere in the borough, known as the “areawide seats.”'
+            citation: 'City and Borough of Juneau, The Job (candidate guide)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'Three Assemblymembers must reside in Assembly District 1, three in Assembly District 2 and two other Assemblymembers may live anywhere in the borough, known as the “areawide seats.”'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'CBJ voters elect nine members to the Assembly. The Mayor is one of the nine Assemblymembers and serves as the presiding officer. Assemblymembers are elected to rotating three-year terms at the regular municipal election held the first Tuesday of each October.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'Assemblymembers may only serve three consecutive terms without taking a minimum of a one-year break before running again.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        term_start: null
+        schedule: 'ak_muni_juneau'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the municipality'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+          - kind: 'residency'
+            value: 'lives in Assembly District 2'
+            source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+            quote: 'The CBJ Charter says that the Mayor and Assemblymembers are elected at-large but must live in the district for the seat they are running for at the time of the election.'
+            citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'CBJ voters elect nine members to the Assembly. The Mayor is one of the nine Assemblymembers and serves as the presiding officer. Assemblymembers are elected to rotating three-year terms at the regular municipal election held the first Tuesday of each October.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+      # Two seats on three-year terms: the years they are elected are not stated (D-923).
+      - key: 'juneau-assembly-areawide'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Juneau city and borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assembly, Areawide Seats'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+            quote: 'Three Assemblymembers must reside in Assembly District 1, three in Assembly District 2 and two other Assemblymembers may live anywhere in the borough, known as the “areawide seats.”'
+            citation: 'City and Borough of Juneau, The Job (candidate guide)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'Three Assemblymembers must reside in Assembly District 1, three in Assembly District 2 and two other Assemblymembers may live anywhere in the borough, known as the “areawide seats.”'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'CBJ voters elect nine members to the Assembly. The Mayor is one of the nine Assemblymembers and serves as the presiding officer. Assemblymembers are elected to rotating three-year terms at the regular municipal election held the first Tuesday of each October.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2023/06/2.The-Job.pdf'
+          quote: 'Assemblymembers may only serve three consecutive terms without taking a minimum of a one-year break before running again.'
+          citation: 'City and Borough of Juneau, The Job (candidate guide)'
+        term_start: null
+        schedule: 'ak_muni_juneau'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the municipality'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The City of Fairbanks (home rule); its charter day of election is not read (ak_muni_charter).
+      - key: 'fairbanks-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Fairbanks city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.fairbanks.gov/city-council'
+            quote: 'The City Council is composed of seven members (Mayor and six Council Members) which are elected to serve three-year terms.'
+            citation: 'City of Fairbanks, City Council'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.fairbanks.gov/city-council'
+          quote: 'The City Council is composed of seven members (Mayor and six Council Members) which are elected to serve three-year terms.'
+          citation: 'City of Fairbanks, City Council'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.fairbanks.gov/city-council'
+          quote: 'The City Council is composed of seven members (Mayor and six Council Members) which are elected to serve three-year terms.'
+          citation: 'City of Fairbanks, City Council'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_charter'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fairbanks-city-council'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Fairbanks city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://www.fairbanks.gov/city-council'
+            quote: 'The City Council is composed of seven members (Mayor and six Council Members) which are elected to serve three-year terms.'
+            citation: 'City of Fairbanks, City Council'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://www.fairbanks.gov/city-council'
+          quote: 'The City Council is composed of seven members (Mayor and six Council Members) which are elected to serve three-year terms.'
+          citation: 'City of Fairbanks, City Council'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.fairbanks.gov/city-council'
+          quote: 'The City Council is composed of seven members (Mayor and six Council Members) which are elected to serve three-year terms.'
+          citation: 'City of Fairbanks, City Council'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_charter'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the city'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.fairbanks.gov/city-council'
+          quote: 'Their terms are staggered such that each October, two Council seats are typically up for election.'
+          citation: 'City of Fairbanks, City Council'
+      # The other home rule cities and unified municipalities (DCCED community types); the charter sets the term and the day.
+      - key: 'home-rule-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^(Cordova|Kenai|Ketchikan|Kodiak|Nenana|North Pole|Palmer|Seward|Soldotna|Valdez) city$|^(Sitka|Wrangell) city and borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'The mayor of a home rule or unified municipality is elected by the voters.'
+            citation: 'AS 29.20.220(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'The mayor of a home rule or unified municipality is elected by the voters.'
+          citation: 'AS 29.20.220(a)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_charter'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # First class cities, by the DCCED community types.
+      - key: 'first-class-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^(Craig|Dillingham|Galena|Homer|Hoonah|Hydaburg|Kake|King Cove|Klawock|Nome|Pelican|St\. Mary''s|Sand Point|Seldovia|Unalaska|Utqia.{1,2}vik|Wasilla) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'The mayor of a borough or first class city is elected at large. The mayor of a borough or first class city serves a term of three years, unless by ordinance a different term not to exceed four years is provided.'
+            citation: 'AS 29.20.230(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'The mayor of a borough or first class city is elected at large. The mayor of a borough or first class city serves a term of three years, unless by ordinance a different term not to exceed four years is provided.'
+          citation: 'AS 29.20.230(a)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'The mayor of a borough or first class city is elected at large. The mayor of a borough or first class city serves a term of three years, unless by ordinance a different term not to exceed four years is provided.'
+          citation: 'AS 29.20.230(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_regular'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the city'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A voter of the municipality is eligible to hold the office of mayor in a borough or first class city.'
+            citation: 'AS 29.20.240(a)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not serve at once as city mayor and as a member of the council'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.26.010&secEnd=29.26.350'
+            quote: '(b) A person may be nominated for and occupy more than one office, but may not serve simultaneously as borough mayor and as a member of the assembly or, in a first class city, as city mayor and as a member of the council.'
+            citation: 'AS 29.26.020(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'first-class-city-council'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^(Craig|Dillingham|Galena|Homer|Hoonah|Hydaburg|Kake|King Cove|Klawock|Nome|Pelican|St\. Mary''s|Sand Point|Seldovia|Unalaska|Utqia.{1,2}vik|Wasilla) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'Each first class city has a council of six members elected by the voters at large. Each second class city has a council of seven members elected by the voters at large.'
+            citation: 'AS 29.20.130'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'Each first class city has a council of six members elected by the voters at large. Each second class city has a council of seven members elected by the voters at large.'
+          citation: 'AS 29.20.130'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
+          citation: 'AS 29.20.150(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_regular'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the city'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not serve at once as city mayor and as a member of the council'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.26.010&secEnd=29.26.350'
+            quote: '(b) A person may be nominated for and occupy more than one office, but may not serve simultaneously as borough mayor and as a member of the assembly or, in a first class city, as city mayor and as a member of the council.'
+            citation: 'AS 29.26.020(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'second-class-city-council-a-k'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^(?!(Cordova|Craig|Dillingham|Fairbanks|Galena|Homer|Hoonah|Hydaburg|Kake|Kenai|Ketchikan|King Cove|Klawock|Kodiak) city$)[A-K].* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'Each first class city has a council of six members elected by the voters at large. Each second class city has a council of seven members elected by the voters at large.'
+            citation: 'AS 29.20.130'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'Each first class city has a council of six members elected by the voters at large. Each second class city has a council of seven members elected by the voters at large.'
+          citation: 'AS 29.20.130'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
+          citation: 'AS 29.20.150(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_regular'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the city'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'second-class-city-council-l-z'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^(?!(Nenana|Nome|North Pole|Palmer|Pelican|St\. Mary''s|Sand Point|Seldovia|Seward|Soldotna|Unalaska|Utqia.{1,2}vik|Valdez|Wasilla) city$)[L-Z].* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'Each first class city has a council of six members elected by the voters at large. Each second class city has a council of seven members elected by the voters at large.'
+            citation: 'AS 29.20.130'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'Each first class city has a council of six members elected by the voters at large. Each second class city has a council of seven members elected by the voters at large.'
+          citation: 'AS 29.20.130'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
+          citation: 'AS 29.20.150(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_regular'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the city'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Each home rule charter sets its governing body; a city no entry above sizes gets this office.
+      - key: 'city-governing-body'
+        office_type: 'city-council'
+        applies_to: null
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
+          citation: 'AS 29.20.150(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_muni_charter'
+        track_set: 'ak_muni_local'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'voter of the city'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
