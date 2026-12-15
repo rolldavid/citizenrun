@@ -1,7 +1,7 @@
 // The Federal Register's documents API (`federal-register-eo`; PIPE-records-executive): every
-// executive order signed since 2023-01-01, with the signing President's name as the Federal
-// Register gives it. The name is a second source for the holder and never links anyone on its own;
-// `president.identifier` is a slug and is never read.
+// executive order signed since 2017-01-01 (D-1024), with the signing President's name as the
+// Federal Register gives it. The name is a second source for the holder and never links anyone on
+// its own; `president.identifier` is a slug and is never read.
 import { IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
@@ -11,8 +11,11 @@ export const SOURCE_ID = 'federal-register-eo';
 const HOST = 'www.federalregister.gov';
 const DOCUMENTS_URL = `https://${HOST}/api/v1/documents.json`;
 
-/** The first signing date the full read asks for. */
-export const EXECUTIVE_ORDERS_SINCE = '2023-01-01';
+/**
+ * The first signing date the full read asks for (D-1024): every order since then is
+ * still within one page of PER_PAGE.
+ */
+export const EXECUTIVE_ORDERS_SINCE = '2017-01-01';
 
 /** The days a daily read reaches back before the last run's date. */
 export const DAILY_LOOKBACK_DAYS = 7;
