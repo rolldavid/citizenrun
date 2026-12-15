@@ -2458,10 +2458,10 @@ describe('pipeline-ops.yml', () => {
     expect(Object.keys(ops.on)).toEqual(['schedule', 'workflow_dispatch']);
     expect(ops.permissions).toEqual({ contents: 'read' });
     expect(ops.concurrency).toEqual({ group: 'pipeline-ops', 'cancel-in-progress': false });
-    expect(Object.keys(ops.jobs)).toEqual(['ops', 'coverage-diff']);
+    expect(Object.keys(ops.jobs)).toEqual(['ops', 'coverage-diff', 'office-coverage']);
     const entry = ops.jobs.ops;
     expect(entry?.if).toBe(
-      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff'",
+      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage'",
     );
     expect(entry?.environment).toBe('staging');
     expect(entry?.['runs-on']).toBe('ubuntu-24.04');
@@ -2484,12 +2484,17 @@ describe('pipeline-ops.yml', () => {
     expect(body).not.toContain('pull_request_target');
   });
 
-  it('the command input: ops-snapshot by default, coverage-diff with its before and after', () => {
+  it('the command input: ops-snapshot by default, coverage-diff and office-coverage with their inputs', () => {
+    const officeCoverage = (description: string) => ({
+      description: `office-coverage only, ${description}`,
+      type: 'string',
+      default: '',
+    });
     expect(ops.on.workflow_dispatch.inputs).toEqual({
       command: {
         description: 'Which command to run',
         type: 'choice',
-        options: ['ops-snapshot', 'coverage-diff'],
+        options: ['ops-snapshot', 'coverage-diff', 'office-coverage'],
         default: 'ops-snapshot',
       },
       before: {
@@ -2502,14 +2507,39 @@ describe('pipeline-ops.yml', () => {
         type: 'string',
         default: '',
       },
+      full: officeCoverage('the full bundle version, or latest'),
+      filings: officeCoverage('the filings bundle version, or latest; empty for none'),
+      records: officeCoverage('the records bundle version; empty for none'),
+      money: officeCoverage('the money bundle version; empty for none'),
+      states: officeCoverage('a comma list of state codes (never all)'),
+      jurisdictions: officeCoverage(
+        'a comma list of jurisdiction keys in those states; empty for every one',
+      ),
+      baseline: officeCoverage('an earlier office-coverage report id to compare with'),
     });
+    // GitHub reads at most ten inputs of a dispatch.
+    expect(Object.keys(ops.on.workflow_dispatch.inputs).length).toBeLessThanOrEqual(10);
   });
 
   it('the command guard: the schedule and ops-snapshot run the snapshot, coverage-diff only the diff', () => {
     const snapshotIf = ops.jobs.ops?.if ?? '';
     const diffIf = ops.jobs['coverage-diff']?.if ?? '';
+    const reportIf = ops.jobs['office-coverage']?.if ?? '';
     expect(holds(snapshotIf, SCHEDULE)).toBe(true);
     expect(holds(diffIf, SCHEDULE)).toBe(false);
+    expect(holds(reportIf, SCHEDULE)).toBe(false);
+    expect(holds(reportIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(false);
+    expect(holds(reportIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(false);
+    // The report runs alone: neither the snapshot (which loads owner saves) nor the diff runs with it.
+    expect(holds(reportIf, dispatch({ 'inputs.command': 'office-coverage' }))).toBe(true);
+    expect(holds(snapshotIf, dispatch({ 'inputs.command': 'office-coverage' }))).toBe(false);
+    expect(holds(diffIf, dispatch({ 'inputs.command': 'office-coverage' }))).toBe(false);
+    expect(
+      holds(reportIf, {
+        'github.event_name': 'workflow_dispatch',
+        'inputs.command': 'office-coverage',
+      }),
+    ).toBe(false);
     expect(holds(snapshotIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(true);
     expect(holds(diffIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(false);
     expect(holds(snapshotIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(false);
@@ -2542,6 +2572,42 @@ describe('pipeline-ops.yml', () => {
     for (const job of Object.values(ops.jobs)) {
       for (const step of job.steps) expect(step.run ?? '').not.toContain('${{');
     }
+  });
+
+  it('office-coverage only reports: its inputs through env, no load, publish, pointer or artifact', () => {
+    const entry = ops.jobs['office-coverage'];
+    expect(entry?.environment).toBe('staging');
+    expect(entry?.['runs-on']).toBe('ubuntu-24.04');
+    expect(entry?.['timeout-minutes']).toBe(30);
+    expect(entry?.env).toEqual(ENV);
+    const steps = entry?.steps ?? [];
+    expect(steps.map((step) => step.uses ?? 'run')).toEqual([
+      'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      './.github/actions/setup',
+      'run',
+    ]);
+    expect(steps[2]?.env).toEqual({
+      FULL: '${{ inputs.full }}',
+      FILINGS: '${{ inputs.filings }}',
+      RECORDS: '${{ inputs.records }}',
+      MONEY: '${{ inputs.money }}',
+      STATES: '${{ inputs.states }}',
+      JURISDICTIONS: '${{ inputs.jurisdictions }}',
+      BASELINE: '${{ inputs.baseline }}',
+    });
+    const run = steps[2]?.run ?? '';
+    expect(run.trim().split('\n')).toEqual([
+      'args=(--full "$FULL" --state "$STATES")',
+      'if [ -n "$FILINGS" ]; then args+=(--filings "$FILINGS"); fi',
+      'if [ -n "$RECORDS" ]; then args+=(--records "$RECORDS"); fi',
+      'if [ -n "$MONEY" ]; then args+=(--money "$MONEY"); fi',
+      'if [ -n "$JURISDICTIONS" ]; then args+=(--jurisdictions "$JURISDICTIONS"); fi',
+      'if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi',
+      'pnpm run pipeline office-coverage "${args[@]}"',
+    ]);
+    // One pipeline command, and none that loads, seeds, publishes or promotes.
+    expect(run.match(/pnpm run pipeline /g)).toHaveLength(1);
+    expect(run).not.toMatch(/owner-saves|promote|publish|seed|bundle|--dry-run/);
   });
 });
 
