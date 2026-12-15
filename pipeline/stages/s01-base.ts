@@ -19,9 +19,20 @@ import {
 } from '../crawlers/website-validate.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { resolve } from '../lib/confidence.ts';
-import { loadBoundarySources, loadRegistries, loadUnitOverrides } from '../lib/data-files.ts';
-import type { BoundarySource, RegistryEntry, UnitOverride } from '../lib/data-files.ts';
+import {
+  loadBoundarySources,
+  loadPrecinctRollout,
+  loadRegistries,
+  loadUnitOverrides,
+} from '../lib/data-files.ts';
+import type {
+  BoundarySource,
+  PrecinctRolloutRow,
+  RegistryEntry,
+  UnitOverride,
+} from '../lib/data-files.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
+import { readNdjsonGz } from '../lib/ndjson.ts';
 import { readStageMeta, readStageRows } from '../lib/runner.ts';
 import { scratchServerUrl } from '../lib/scratch-db.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
@@ -67,12 +78,14 @@ import type { GovFinanceInputs } from '../sources/gov-finance.ts';
 import { CCD_LEA, F33, loadNces, ncesWebsite, schoolCrosswalk } from '../sources/nces-edge.ts';
 import type { CcdLea, NcesWebsite } from '../sources/nces-edge.ts';
 import {
+  BlockTableRowSchema,
   PL_DATASET,
   PL_EDITION,
   PL_ROOT,
   buildBlockTable,
   plStateFolder,
 } from '../sources/pl94171.ts';
+import type { PlBlock } from '../sources/pl94171.ts';
 import {
   SCHOOL_FINANCE_DATASET,
   SCHOOL_FINANCE_EDITION,
@@ -98,6 +111,16 @@ import {
   readDbf,
 } from '../sources/tiger.ts';
 import type { TigerLayer } from '../sources/tiger.ts';
+import {
+  BAF_DATASET,
+  VTD_DATASET,
+  VTD_EDITION,
+  ensureVtdEdition,
+  readVtd,
+  readVtdBlockAssignment,
+} from '../sources/tiger-vtd.ts';
+import type { VtdFeature } from '../sources/tiger-vtd.ts';
+import { VEST_DATASET } from '../sources/vest.ts';
 import { WikidataQueryError, officialWebsites } from '../sources/wikidata-websites.ts';
 import type { OfficialWebsite } from '../sources/wikidata-websites.ts';
 import { runBlockSums } from './base/block-sums.ts';
@@ -131,6 +154,9 @@ import {
   runNationUnion,
 } from './base/geometry.ts';
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
+import { VTD_KEY_PREFIX, vtdDistricts, vtdGeometryRows } from './base/vtd.ts';
+import { compareStateWithVest } from './base/vtd-compare.ts';
+import type { StateVestComparison, VtdShape } from './base/vtd-compare.ts';
 import {
   JOIN_KINDS,
   cityCousubs,
@@ -224,6 +250,7 @@ type RunInputs = {
   boundaries?: Promise<readonly BoundarySource[]>;
   registries?: Promise<readonly RegistryEntry[]>;
   finance?: Promise<GovFinanceInputs>;
+  rollout?: Promise<readonly PrecinctRolloutRow[]>;
 };
 
 const runInputs = new WeakMap<RunContext, RunInputs>();
@@ -448,6 +475,158 @@ function geoids(layers: StateLayers, layer: LayerId): Set<string> {
     ...(layers.features.get(layer) ?? []).map((feature) => feature.geoid),
     ...(layers.invalid.get(layer) ?? []),
   ]);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Voting districts (PIPE-precincts)
+
+/** Stage 1's internal file of a rollout state: each county's actual and pseudo voting districts. */
+export const VTD_COUNTIES_FILE = 'vtd_counties';
+
+export const VtdCountyRowSchema = z.strictObject({
+  county_geoid: z.string().regex(/^\d{5}$/),
+  actual: z.int().min(0),
+  pseudo: z.int().min(0),
+});
+export type VtdCountyRow = z.infer<typeof VtdCountyRowSchema>;
+
+/** The voting districts of a rollout state, ready for the state's files. */
+export type VotingDistrictLayer = {
+  /** Exact `tiger:vtd:` districts with a geometry row each, by key. */
+  readonly districts: readonly BDistrict[];
+  readonly geometry: readonly GeometryRow[];
+  /** By county GEOID. */
+  readonly counties: readonly VtdCountyRow[];
+  /** `vtd:actual`, `vtd:pseudo`, `vtd:counties_all_actual`, and with VEST `vtd:vest_agree`, `vtd:vest_differ`. */
+  readonly counters: Readonly<Record<string, number>>;
+  /** The layer's part of the state's `geometry_valid` check. */
+  readonly check: { readonly passed: boolean; readonly detail: string };
+  readonly used: readonly (readonly [string, string])[];
+};
+
+export type VotingDistrictOptions = {
+  /** The VEST comparison; compareStateWithVest by default. */
+  readonly compare?: (
+    ctx: RunContext,
+    state: string,
+    vtds: readonly VtdShape[],
+  ) => Promise<StateVestComparison>;
+};
+
+/** The state's 2020 blocks with P1 and P3, streamed from its stored block table. */
+async function* storedBlocks(ctx: RunContext, blocksKey: string): AsyncIterable<PlBlock> {
+  const found = await ctx.bucket.getStream(blocksKey);
+  if (found === null) throw new StateTableError(`the block table ${blocksKey} is missing`);
+  for await (const row of readNdjsonGz(found.body, BlockTableRowSchema)) {
+    yield { geoid: row.geoid, p1: row.p1, p3: row.p3 };
+  }
+}
+
+/** Each county's actual and pseudo voting districts, by county GEOID. */
+function vtdCounties(vtds: readonly VtdFeature[]): VtdCountyRow[] {
+  const counts = new Map<string, { actual: number; pseudo: number }>();
+  for (const vtd of vtds) {
+    const entry = counts.get(vtd.countyGeoid) ?? { actual: 0, pseudo: 0 };
+    if (vtd.actual) entry.actual += 1;
+    else entry.pseudo += 1;
+    counts.set(vtd.countyGeoid, entry);
+  }
+  return [...counts]
+    .sort(([a], [b]) => byteOrder(a, b))
+    .map(([county, entry]) => VtdCountyRowSchema.parse({ county_geoid: county, ...entry }));
+}
+
+/**
+ * PIPE-precincts in stage 1: for a state of data/precinct-rollout.yaml, its actual 2020 voting
+ * districts as exact districts (population by the block assignment join), their geometry rows
+ * (PIPE-geometry), then the VEST 2020 comparison over the districts that have one. Null for a state
+ * outside the rollout, and for one the VTD20 folder lists no file for.
+ */
+export async function votingDistrictLayer(
+  ctx: RunContext,
+  state: string,
+  input: {
+    readonly rollout: ReadonlySet<string>;
+    readonly stateFips: string;
+    readonly mask: MultiPolygonCoords;
+    readonly blocksKey: string;
+    readonly plFileUrl: string;
+  },
+  opts: VotingDistrictOptions = {},
+): Promise<VotingDistrictLayer | null> {
+  if (!input.rollout.has(state)) return null;
+  const files = await ensureVtdEdition(ctx, state);
+  if (files === null) {
+    ctx.log.warn('vtd.no_file', { state });
+    return null;
+  }
+  const vtds = await withTemp(ctx, files.vtdKey, async (path) => {
+    const out: VtdFeature[] = [];
+    for await (const feature of readVtd(path)) out.push(feature);
+    return out;
+  });
+  const assignment = await withTemp(ctx, files.assignmentKey, (path) =>
+    readVtdBlockAssignment(path),
+  );
+  const made = await vtdDistricts(ctx, state, {
+    vtds,
+    assignment,
+    blocks: storedBlocks(ctx, input.blocksKey),
+    plFileUrl: input.plFileUrl,
+  });
+  const shaped = await vtdGeometryRows(made.geometryInputs, {
+    stateFips: input.stateFips,
+    mask: input.mask,
+  });
+  const districts: BDistrict[] = [];
+  const geometry: GeometryRow[] = [];
+  const invalid = [...made.invalid];
+  for (const district of made.districts) {
+    const row = shaped.rows.get(district.source_key);
+    if (row === undefined) {
+      invalid.push(district.source_key);
+      continue;
+    }
+    districts.push(district);
+    geometry.push(row);
+  }
+  invalid.sort(byteOrder);
+  const [layerCheck] = shaped.checks;
+  const check = {
+    passed: (layerCheck?.passed ?? true) && invalid.length === 0,
+    detail:
+      invalid.length === 0
+        ? (layerCheck?.detail ?? '')
+        : `${layerCheck?.detail ?? ''}; ${String(invalid.length)} without a shape: ${invalid
+            .slice(0, INVALID_DETAIL_KEYS)
+            .join(', ')}`,
+  };
+
+  // The comparison after geometry: the lookup shape of every district kept.
+  const compared = await (opts.compare ?? compareStateWithVest)(
+    ctx,
+    state,
+    geometry.map((row) => ({
+      geoid20: row.source_key.slice(VTD_KEY_PREFIX.length),
+      wkbHex: row.lookup_wkb ?? '',
+    })),
+  );
+  const counters: Record<string, number> = { ...made.counters };
+  const used: [string, string][] = [
+    [VTD_DATASET, VTD_EDITION],
+    [BAF_DATASET, VTD_EDITION],
+  ];
+  if (compared.status === 'compared') {
+    Object.assign(counters, compared.counters);
+    used.push([VEST_DATASET, compared.edition]);
+  }
+  ctx.log.info('vtd.layer', {
+    state,
+    districts: districts.length,
+    invalid: invalid.length,
+    vest: compared.status,
+  });
+  return { districts, geometry, counties: vtdCounties(vtds), counters, check, used };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -833,6 +1012,19 @@ export async function runState(
   });
   for (const [name, value] of Object.entries(registry.counters)) coverage.set(name, value);
 
+  // Voting districts of a rollout state, compared with VEST after their geometry (PIPE-precincts).
+  const rollout = await once(ctx, 'rollout', () => loadPrecinctRollout());
+  const precincts = await votingDistrictLayer(ctx, state, {
+    rollout: new Set(rollout.map((row) => row.state)),
+    stateFips: fips,
+    mask,
+    blocksKey,
+    plFileUrl,
+  });
+  if (precincts !== null) {
+    for (const [name, value] of Object.entries(precincts.counters)) coverage.set(name, value);
+  }
+
   // Block sums and the PostGIS validity check over every lookup geometry.
   const sumInput: { key: string; lookupWkbHex: string }[] = [];
   for (const [key, row] of geometry.rows) {
@@ -846,15 +1038,18 @@ export async function runState(
   const blockSums = await runBlockSums({ runId: ctx.runId, blocksKey, districts: sumInput }, ctx);
   const [wp7] = geometry.checks;
   const invalidKeys = [...blockSums.invalid].sort(byteOrder);
-  const geometryPassed = (wp7?.passed ?? false) && invalidKeys.length === 0;
+  const geometryPassed =
+    (wp7?.passed ?? false) && invalidKeys.length === 0 && (precincts?.check.passed ?? true);
   checks.push({
     name: `geometry_valid:${state}`,
     passed: geometryPassed,
-    detail: (invalidKeys.length === 0
-      ? (wp7?.detail ?? '')
-      : `${wp7?.detail ?? ''}; PostGIS finds ${String(invalidKeys.length)} invalid: ${invalidKeys
-          .slice(0, INVALID_DETAIL_KEYS)
-          .join(', ')}`
+    detail: (
+      (invalidKeys.length === 0
+        ? (wp7?.detail ?? '')
+        : `${wp7?.detail ?? ''}; PostGIS finds ${String(invalidKeys.length)} invalid: ${invalidKeys
+            .slice(0, INVALID_DETAIL_KEYS)
+            .join(', ')}`) +
+      (precincts === null ? '' : `; voting districts: ${precincts.check.detail}`)
     ).slice(0, 2000),
   });
 
@@ -912,6 +1107,8 @@ export async function runState(
   );
   for (const row of drawn.districts) districts.push(row);
   for (const row of drawn.geometry) geometryRows.push(row);
+  for (const row of precincts?.districts ?? []) districts.push(row);
+  for (const row of precincts?.geometry ?? []) geometryRows.push(row);
   const fallbacks: BDistrictFallback[] = [];
   let approxCount = 0;
   let parentCount = 0;
@@ -1051,6 +1248,9 @@ export async function runState(
     await opts.out.writeRows('geometry', geometryRows),
     await opts.out.writeRows('coverage', coverage.rows()),
   ];
+  if (precincts !== null) {
+    files.push(await opts.out.writeRows(VTD_COUNTIES_FILE, precincts.counties));
+  }
   await writeBudgetConflicts(ctx, state, budgeted.conflicts);
   const used: [string, string][] = [
     [LISTING_DATASET, LISTING_EDITION],
@@ -1066,6 +1266,7 @@ export async function runState(
   for (const [dataset, edition] of aspep.used) used.push([dataset, edition]);
   for (const [dataset, edition] of comptroller.used) used.push([dataset, edition]);
   if (dotgovEdition !== null) used.push([DOTGOV_DATASET, dotgovEdition]);
+  for (const [dataset, edition] of precincts?.used ?? []) used.push([dataset, edition]);
   return { files, checks, datasets: datasetEntries(ctx, used) };
 }
 
