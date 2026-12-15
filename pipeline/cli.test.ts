@@ -873,6 +873,20 @@ describe('the AI commands', () => {
     expect(bucketCalls.calls).toEqual([]);
   });
 
+  it('ai-submit --urgent without a key skips and exits 0; it takes no value and is given once', async () => {
+    const { deps, lines } = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('ai-submit --urgent builds no fetcher')),
+    });
+    expect(await main(['ai-submit', '--urgent'], deps)).toBe(0);
+    expect(events(lines, 'ai.skipped')).toEqual([
+      expect.objectContaining({ level: 'warn', command: 'ai-submit --urgent', reason: 'no_key' }),
+    ]);
+    expect(bucketCalls.calls).toEqual([]);
+    expect(await main(['ai-submit', '--urgent', '--urgent'], deps)).toBe(2);
+    expect(await main(['ai-submit', '--urgent', '--kind', 'label'], deps)).toBe(2);
+    expect(await main(['ai-calibrate', '--pages', '3', '--urgent'], deps)).toBe(2);
+  });
+
   it('with a key and no budget each AI command exits 2 naming AI_BUDGET_USD', async () => {
     for (const name of AI_COMMAND_NAMES) {
       const { deps, lines } = fixtureDeps({

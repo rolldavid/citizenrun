@@ -4791,6 +4791,8 @@ const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
  * (the draft employer table); it takes no value.
  */
 const DRAFT = 'draft';
+/** `ai-submit --urgent` (PIPE-extract-on-change) takes no value; `ai-submit` reads it as a flag. */
+const URGENT = 'urgent';
 /** The largest `--days` of `money-window`. */
 const MONEY_WINDOW_MAX_DAYS = 366;
 
@@ -5578,7 +5580,8 @@ export async function main(
   const dailySwitch = todaySwitch === null ? null : takeSwitch(todaySwitch.argv, DAILY);
   const checksOnlySwitch = dailySwitch === null ? null : takeSwitch(dailySwitch.argv, CHECKS_ONLY);
   const draftSwitch = checksOnlySwitch === null ? null : takeSwitch(checksOnlySwitch.argv, DRAFT);
-  const replayState = draftSwitch === null ? null : takeReplayState(draftSwitch.argv);
+  const urgentSwitch = draftSwitch === null ? null : takeSwitch(draftSwitch.argv, URGENT);
+  const replayState = urgentSwitch === null ? null : takeReplayState(urgentSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -5602,6 +5605,7 @@ export async function main(
     dailySwitch === null ||
     checksOnlySwitch === null ||
     draftSwitch === null ||
+    urgentSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -5650,6 +5654,7 @@ export async function main(
       [dailySwitch.on, DAILY],
       [checksOnlySwitch.on, CHECKS_ONLY],
       [draftSwitch.on, DRAFT],
+      [urgentSwitch.on, URGENT],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

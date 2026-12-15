@@ -904,6 +904,11 @@ const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false };
 const PHRASES_JOB = 'pipeline-ai-submit.yml phrases-draft';
 /** The daily submit job, which also submits the labels queue (PIPE-ai-label). */
 const SUBMIT_JOB = 'pipeline-ai-submit.yml ai-submit';
+/** The daily submit's schedule (every queued entry) and the hourly one (PIPE-extract-on-change). */
+const SUBMIT_DAILY_CRON = '47 13 * * *';
+const SUBMIT_HOURLY_CRON = '47 0-12,14-23 * * *';
+/** The daily submit job: its own schedule or a dispatch of `ai-submit`, never the hourly one. */
+const SUBMIT_DAILY_IF = `${READY} && ${trigger(SUBMIT_DAILY_CRON, 'ai-submit')}`;
 /** The crawl matrix job, which also runs the forms change guard after the crawl (PIPE-forms). */
 const CRAWL_JOB = 'pipeline-crawl.yml crawl';
 /** The daily crawl's schedule, or a dispatch of the crawl command. */
@@ -978,7 +983,10 @@ describe('the stage 6 workflows', () => {
       COLLECT_CRON,
       BODIES_CRON,
     ]);
-    expect(submit.on.schedule.map((entry) => entry.cron)).toEqual(['47 13 * * *']);
+    expect(submit.on.schedule.map((entry) => entry.cron)).toEqual([
+      SUBMIT_DAILY_CRON,
+      SUBMIT_HOURLY_CRON,
+    ]);
     expect(collect.on.schedule.map((entry) => entry.cron)).toEqual(['17 * * * *']);
     for (const [file, flow] of STAGE6) {
       expect(Object.keys(flow.on).sort(), file).toEqual(['schedule', 'workflow_dispatch']);
@@ -1029,6 +1037,7 @@ describe('the stage 6 workflows', () => {
     ]);
     expect(Object.keys(submit.jobs)).toEqual([
       'ai-submit',
+      'ai-submit-urgent',
       'ai-calibrate',
       'phrases-draft',
       'spike-labels',
@@ -1043,6 +1052,8 @@ describe('the stage 6 workflows', () => {
     expect(job(crawl, 'bodies-plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'bodies')['timeout-minutes']).toBe(360);
     expect(job(submit, 'ai-submit')['timeout-minutes']).toBe(60);
+    // An hourly urgent submit ends before the next one starts.
+    expect(job(submit, 'ai-submit-urgent')['timeout-minutes']).toBe(30);
     expect(job(submit, 'ai-calibrate')['timeout-minutes']).toBe(60);
     expect(job(submit, 'phrases-draft')['timeout-minutes']).toBe(30);
     expect(job(submit, 'spike-labels')['timeout-minutes']).toBe(240);
@@ -1056,6 +1067,7 @@ describe('the stage 6 workflows', () => {
       'pnpm run pipeline ai-submit',
       'pnpm run pipeline ai-submit --kind label',
     ]);
+    expect(runs(submit, 'ai-submit-urgent')).toEqual(['pnpm run pipeline ai-submit --urgent']);
     expect(runs(submit, 'spike-labels')).toEqual(['pnpm run pipeline spike-labels --part "$PART"']);
     expect(runs(submit, 'ai-calibrate')).toEqual(['pnpm run pipeline ai-calibrate --pages 200']);
     expect(runs(submit, 'phrases-draft')).toEqual([
@@ -1310,8 +1322,33 @@ describe('the stage 6 workflows', () => {
     expect(job(submit, 'spike-labels').env).toEqual(AI_ENV);
     expect(job(submit, 'spike-labels').concurrency).toEqual(ONE_WRITER);
     // No other job runs on that dispatch: the daily job's condition names its own command.
-    for (const id of ['ai-submit', 'ai-calibrate', 'phrases-draft']) {
+    for (const id of ['ai-submit', 'ai-submit-urgent', 'ai-calibrate', 'phrases-draft']) {
       expect(job(submit, id).if, id).not.toContain('spike-labels');
+    }
+  });
+
+  it('the AI submit workflow runs daily and hourly', () => {
+    // The daily run submits every entry; the hourly run, at every other hour, only the urgent ones.
+    expect(submit.on.schedule.map((entry) => entry.cron)).toEqual([
+      SUBMIT_DAILY_CRON,
+      SUBMIT_HOURLY_CRON,
+    ]);
+    const daily = job(submit, 'ai-submit');
+    const hourly = job(submit, 'ai-submit-urgent');
+    expect(daily.if).toBe(SUBMIT_DAILY_IF);
+    expect(hourly.if).toBe(`${READY} && github.event.schedule == '${SUBMIT_HOURLY_CRON}'`);
+    expect(hourly.if).not.toContain('workflow_dispatch');
+    expect(runs(submit, 'ai-submit-urgent')).toEqual(['pnpm run pipeline ai-submit --urgent']);
+    expect(runs(submit, 'ai-submit')).not.toContain('pnpm run pipeline ai-submit --urgent');
+    // Both share the ledger's one group with collect; the urgent job has no group of its own.
+    expect(daily.concurrency).toEqual(ONE_WRITER);
+    expect(hourly.concurrency).toEqual(ONE_WRITER);
+    expect(hourly.env).toEqual(AI_ENV);
+    // No other job of the file runs on the hourly schedule.
+    for (const [id, entry] of Object.entries(submit.jobs)) {
+      if (id === 'ai-submit-urgent') continue;
+      expect(entry.if, id).not.toContain(SUBMIT_HOURLY_CRON);
+      expect(entry.if, id).not.toMatch(/github\.event_name == 'schedule'/);
     }
   });
 
@@ -1338,9 +1375,7 @@ describe('the stage 6 workflows', () => {
     expect(job(submit, 'ai-calibrate').if).toBe(
       `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'ai-calibrate'`,
     );
-    expect(job(submit, 'ai-submit').if).toBe(
-      `${READY} && (github.event_name == 'schedule' || inputs.command == 'ai-submit')`,
-    );
+    expect(job(submit, 'ai-submit').if).toBe(SUBMIT_DAILY_IF);
   });
 
   it('holds no pull_request_target and no secret value', () => {
@@ -1720,13 +1755,11 @@ describe('the phrases-draft dispatch', () => {
   });
 
   it('the ai-submit and ai-calibrate jobs do not run for phrases-draft', () => {
-    expect(job(submit, 'ai-submit').if).toBe(
-      `${READY} && (github.event_name == 'schedule' || inputs.command == 'ai-submit')`,
-    );
+    expect(job(submit, 'ai-submit').if).toBe(SUBMIT_DAILY_IF);
     expect(job(submit, 'ai-calibrate').if).toBe(
       `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'ai-calibrate'`,
     );
-    for (const id of ['ai-submit', 'ai-calibrate']) {
+    for (const id of ['ai-submit', 'ai-submit-urgent', 'ai-calibrate']) {
       expect(job(submit, id).if).not.toContain('phrases-draft');
     }
     // A schedule never drafts phrases.
@@ -1737,8 +1770,8 @@ describe('the phrases-draft dispatch', () => {
     const lines = text('pipeline-ai-submit.yml')
       .split('\n')
       .filter((row) => /uses: (?!\.\/)/.test(row));
-    // One checkout per job (four) and the phrases-draft upload.
-    expect(lines).toHaveLength(5);
+    // One checkout per job (five) and the phrases-draft upload.
+    expect(lines).toHaveLength(6);
     for (const line of lines) {
       expect(line).toMatch(
         /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/,
