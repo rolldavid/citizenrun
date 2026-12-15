@@ -19,6 +19,7 @@ import {
   makeOffice,
   makePost,
   makeResult,
+  setOfficeIssues,
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
@@ -49,7 +50,7 @@ import { loadSnapshot } from '../../services/feed/build-snapshot.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
-import { loadSampleForFeed } from '../../testing/feed-sample.ts';
+import { FIXTURE_FEED_SCORES, loadSampleForFeed } from '../../testing/feed-sample.ts';
 import { locationBody } from '../../testing/location.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
 
@@ -504,6 +505,54 @@ describe('GET /v1/feed', () => {
       }
     }
 
+    /**
+     * What a real location has beyond the sample, in the Durham County district, every office last
+     * changed 60 days ago: a result inside the results window, enough paid offices for the paid
+     * card, and five seats holding `issueId`, easier to win than any sample office, so they head
+     * that issue's spotlight ahead of the offices the first cards use.
+     */
+    async function localAdditions(issueId: string): Promise<void> {
+      const now = testApp.fakes.clock.now();
+      const [county] = await db.execute<{ id: string }>(
+        sql`select id from districts where source_key = ${DURHAM_COUNTY} and retired_at is null`,
+        'objects',
+      );
+      if (county === undefined) {
+        throw new Error('The sample has no Durham County district.');
+      }
+      const local = { districtId: county.id, changedAt: new Date(now.getTime() - 60 * DAY_MS) };
+      const decided = await insertOffice(db, local);
+      await insertResult(db, {
+        officeId: decided.id,
+        electionDate: utcDate(new Date(now.getTime() - 10 * DAY_MS)),
+        kind: 'general',
+        totalVotes: 10_000,
+        winnerVotes: 6_000,
+        marginVotes: 2_000,
+        contested: true,
+        certified: true,
+      });
+      for (let i = 0; i < FEED_CONSTANTS.carouselMinOffices; i += 1) {
+        await insertOffice(db, {
+          ...local,
+          payAnnualCents: FEED_CONSTANTS.sources.paidMinAnnualCents,
+        });
+      }
+      const { scale, pivot, termFactor } = FIXTURE_FEED_SCORES;
+      const ease = 80; // test fixture: above the sample's FIXTURE_FEED_SCORES.ease
+      for (let i = 0; i < FEED_CONSTANTS.carouselMaxOffices; i += 1) {
+        const seat = await insertOffice(db, {
+          ...local,
+          scale: String(scale),
+          pivot: String(pivot),
+          termFactor: String(termFactor),
+          ease: String(ease),
+          rankBase: String((scale * pivot * termFactor * ease) / 100),
+        });
+        await setOfficeIssues(db, seat.id, [{ issueId, relevance: 3 }]);
+      }
+    }
+
     async function collect(v: Viewer): Promise<FeedPage['items']> {
       const served: FeedPage['items'] = [];
       let cursor: string | null = null;
@@ -573,6 +622,11 @@ describe('GET /v1/feed', () => {
           .update(offices)
           .set({ nextElectionId: election.id, nextFilingDeadline: deadline })
           .where(eq(offices.id, office.id));
+        const lastIssue = issueIds[issueIds.length - 1];
+        if (lastIssue === undefined) {
+          throw new Error('The viewer has no issue.');
+        }
+        await localAdditions(lastIssue);
 
         expectVaried(await collect(v));
       },
