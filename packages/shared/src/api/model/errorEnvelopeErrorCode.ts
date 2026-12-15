@@ -97,6 +97,7 @@ export const ErrorEnvelopeErrorCode = {
   cannot_block_self: 'cannot_block_self',
   invalid_parent: 'invalid_parent',
   cannot_report_self: 'cannot_report_self',
+  snapshot_expired: 'snapshot_expired',
   outcome_not_allowed: 'outcome_not_allowed',
   target_gone: 'target_gone',
   use_legal_hold: 'use_legal_hold',

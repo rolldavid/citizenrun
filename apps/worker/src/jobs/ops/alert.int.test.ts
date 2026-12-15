@@ -19,6 +19,8 @@ const SAMPLES = {
   dump_stale: { hoursSinceNewest: 40 },
   connections_high: { count: 85, max: 100 },
   db_size_high: { gb: 15, pct: '30%' },
+  db_logging_paused: { flag: 'feed_features_on', pct: '70%' },
+  partition_missing: { table: 'feed_events' },
   bundle_stale: { hoursSince: 49 },
   bundle_rejected: {
     bundleId: '0195d2c4-0000-7000-8000-000000000002',

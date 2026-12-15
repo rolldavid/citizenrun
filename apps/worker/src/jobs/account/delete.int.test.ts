@@ -13,6 +13,7 @@ import {
   follows,
   legalHolds,
   markAccountDeleting,
+  modelVersions,
   moderationFlags,
   notifications,
   postTags,
@@ -22,6 +23,7 @@ import {
   rateLimits,
   reports,
   reservedHandles,
+  suggestions,
   unmatchedFilings,
   userDistricts,
   users,
@@ -113,6 +115,14 @@ const COVERED: readonly string[] = [
   'reports',
   'moderation_flags',
   'copyright_strikes',
+  'feed_snapshots',
+  'feed_events',
+  'feed_features',
+  'feed_hides',
+  'feed_seen',
+  'user_affinities',
+  'suggestions',
+  'model_versions',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -364,6 +374,16 @@ async function rowsHolding(table: string, column: string, userId: string): Promi
   return rows[0]?.count ?? 0;
 }
 
+// The suggestions that suggest a user to someone; `target_id` has no foreign key.
+async function suggestionsOf(userId: string): Promise<number> {
+  return (
+    await getTestDb()
+      .select()
+      .from(suggestions)
+      .where(and(eq(suggestions.targetType, 'user'), eq(suggestions.targetId, userId)))
+  ).length;
+}
+
 // The push tickets sent to a token; the table has no foreign key to users.
 async function ticketsOf(token: string): Promise<number> {
   return (await getTestDb().select().from(pushTickets).where(eq(pushTickets.token, token))).length;
@@ -469,6 +489,16 @@ describe('J-account.delete', () => {
       .from(follows)
       .where(and(eq(follows.targetType, 'user'), eq(follows.targetId, kind.user.id)));
     expect(followsOfUser).toHaveLength(0);
+    // The feed logs and suggestions of the user have no foreign key either.
+    expect(await rowsHolding('feed_events', 'user_id', kind.user.id)).toBe(0);
+    expect(await rowsHolding('feed_features', 'user_id', kind.user.id)).toBe(0);
+    expect(await suggestionsOf(kind.user.id)).toBe(0);
+    // The model version the user activated as an admin stays, without their id.
+    const [version] = await getTestDb()
+      .select({ activatedBy: modelVersions.activatedBy, name: modelVersions.name })
+      .from(modelVersions)
+      .where(eq(modelVersions.id, kind.feed.modelVersionId));
+    expect(version).toEqual({ activatedBy: null, name: 'feed_engage' });
     // The report stays, unlinked, with its note.
     const [report] = await getTestDb()
       .select({ userId: fieldReports.userId, message: fieldReports.message })
@@ -492,6 +522,9 @@ describe('J-account.delete', () => {
         appleNotPossible: 1,
         emailCodes: 1,
         appEvents: 1,
+        feedEvents: 1,
+        feedFeatures: 1,
+        suggestionsOfUser: 1,
         rateLimits: 2,
         followsOfUser: 2,
         postTagsOfUser: 1,
@@ -1359,6 +1392,36 @@ describe('J-account.delete', () => {
     for (const value of [minor.id, email, email.toLowerCase(), subject]) {
       expect(text.includes(value), 'a value in clear').toBe(false);
     }
+  });
+
+  it('feed logs and suggestions about the user go', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await markDeleting(kind.user.id);
+    expect(await rowsHolding('feed_events', 'user_id', kind.user.id)).toBe(1);
+    expect(await rowsHolding('feed_features', 'user_id', kind.user.id)).toBe(1);
+    expect(await suggestionsOf(kind.user.id)).toBe(1);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(await rowsHolding('feed_events', 'user_id', kind.user.id)).toBe(0);
+    expect(await rowsHolding('feed_features', 'user_id', kind.user.id)).toBe(0);
+    expect(await suggestionsOf(kind.user.id)).toBe(0);
+    for (const table of ['feed_snapshots', 'feed_hides', 'feed_seen', 'user_affinities']) {
+      expect(await rowsHolding(table, 'user_id', kind.user.id), table).toBe(0);
+    }
+    // The other user's own event and their suggestion of a third account remain.
+    expect(await rowsHolding('feed_events', 'user_id', kind.other.id)).toBe(1);
+    const theirs = await getTestDb()
+      .select({ targetType: suggestions.targetType, targetId: suggestions.targetId })
+      .from(suggestions)
+      .where(eq(suggestions.userId, kind.other.id));
+    expect(theirs).toEqual([{ targetType: 'user', targetId: kind.feed.otherSuggestedId }]);
   });
 
   it('runs twice safely', async () => {

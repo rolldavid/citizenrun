@@ -1,0 +1,44 @@
+{
+  "kind": "result",
+  "suite": "unit",
+  "shard": {
+    "index": 2,
+    "count": 2
+  },
+  "reason": "passed",
+  "unhandledErrors": 0,
+  "modules": [
+    {
+      "id": "unit:api|apps/api/src/index.test.ts",
+      "state": "passed",
+      "durationMs": 1200,
+      "tests": [
+        {
+          "id": "t3",
+          "name": "api index > exports the app",
+          "state": "passed",
+          "flaky": false
+        }
+      ]
+    },
+    {
+      "id": "unit:scripts|scripts/plan.test.ts",
+      "state": "passed",
+      "durationMs": 1200,
+      "tests": [
+        {
+          "id": "t4",
+          "name": "plan > reads the event",
+          "state": "passed",
+          "flaky": false
+        },
+        {
+          "id": "t5",
+          "name": "plan > a later case",
+          "state": "skipped",
+          "flaky": false
+        }
+      ]
+    }
+  ]
+}
