@@ -24658,8 +24658,7 @@
   credit: false
   cadence: monthly
   fetch_class: dataset
-  schedule:
-    none: "Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *'); the monthly websites job is not yet in place."
+  schedule: { workflow: pipeline-base.yml, job: websites, cron: '13 4 1 * *' }
 
 - id: wikidata-websites
   kind: dataset
@@ -24678,8 +24677,7 @@
   credit: false
   cadence: monthly
   fetch_class: api
-  schedule:
-    none: "Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *'); the monthly websites job is not yet in place."
+  schedule: { workflow: pipeline-base.yml, job: websites, cron: '13 4 1 * *' }
 
 - id: ca-notices
   kind: crawl_host
@@ -24696,8 +24694,7 @@
   state: CA
   notes: "The Secretary of State's list of county elections offices (also read as ca-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's ca-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: oh-notices
   kind: crawl_host
@@ -24714,8 +24711,7 @@
   state: OH
   notes: "The Secretary of State's directory of county boards of elections (also oh-sos-county-boards-of-elections). Its host challenges automated requests; this source never fetches the url. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's oh-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: pa-notices
   kind: crawl_host
@@ -24732,8 +24728,7 @@
   state: PA
   notes: "The Department of State's list of county election offices; answered 200 with no challenge on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's pa-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: il-notices
   kind: crawl_host
@@ -24750,8 +24745,7 @@
   state: IL
   notes: "The State Board of Elections' list of election authorities (also il-county-election-offices); listed, never fetched by this source. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's il-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: mi-notices
   kind: crawl_host
@@ -24768,8 +24762,7 @@
   state: MI
   notes: "The Michigan Voter Information Center's clerk directory of the Department of State. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's mi-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: wi-notices
   kind: crawl_host
@@ -24786,8 +24779,7 @@
   state: WI
   notes: "The Elections Commission's county and municipal clerk directory (also wi-wec-clerks). Its host challenges automated requests; this source never fetches the url. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's wi-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: nj-notices
   kind: crawl_host
@@ -24804,8 +24796,7 @@
   state: NJ
   notes: "The Division of Elections' list of county election officials (also nj-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's nj-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: fl-notices
   kind: crawl_host
@@ -24822,8 +24813,7 @@
   state: FL
   notes: "The Division of Elections' directory of county supervisors of elections (also fl-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's fl-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: ga-notices
   kind: crawl_host
@@ -24840,8 +24830,7 @@
   state: GA
   notes: "The Secretary of State's county board of registrars office page. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's ga-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: az-notices
   kind: crawl_host
@@ -24858,8 +24847,7 @@
   state: AZ
   notes: "The Secretary of State's county election contact page for the 15 counties. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's az-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: ms-notices
   kind: crawl_host
@@ -24876,5 +24864,4 @@
   state: MS
   notes: "The Secretary of State's 2026 County Offices and Directory, which lists each county's circuit clerk and election commissioners; answered 200 on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
   cadence: hourly_in_filing_window
-  schedule:
-    none: "Read by the state's ms-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
