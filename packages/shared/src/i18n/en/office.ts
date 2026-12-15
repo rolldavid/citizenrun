@@ -76,6 +76,10 @@ export const office = {
   },
   holder: {
     since: 'Holder since {{year}}',
+    seatSince: '{{seat}} · {{since}}',
+    term: '{{holder}} · term ends {{date}}',
+    termTitle: 'Term end date',
+    termSource: '{{name}} · term ends {{date}}',
     current: 'Current holder',
     none: 'Holder not known yet.',
     entrenched: 'May be entrenched: nobody has run against the holder in years.',
