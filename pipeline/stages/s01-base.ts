@@ -41,10 +41,12 @@ import {
   PARSED_LISTING_FILE,
   downloadListing,
   openListingWorkbook,
+  readParsedListing,
   writeParsedListing,
 } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import {
+  DatasetFileMissingError,
   DatasetRecordMissingError,
   DatasetUnavailableError,
   datasetEntry,
@@ -71,6 +73,12 @@ import {
   readSchoolBudgets,
   readSchoolFinance,
 } from '../sources/school-finance.ts';
+import {
+  feedsOf,
+  readComptroller,
+  reconcileBudgets,
+} from '../sources/state-comptroller-budgets.ts';
+import type { ComptrollerInputs, ListedUnit } from '../sources/state-comptroller-budgets.ts';
 import {
   CB_STATE_DATASET,
   CB_STATE_EDITION,
@@ -526,6 +534,7 @@ export async function runState(
   const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
   const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
   const aspep = await readAspep(ctx);
+  const comptroller = await readComptroller(ctx, state);
 
   const layers = await readStateLayers(ctx, state, fips);
   const maskKey = await ensureMaskFile(ctx);
@@ -912,14 +921,24 @@ export async function runState(
     if (key === undefined) return null;
     return geometry.rows.get(key)?.label_point ?? null;
   };
-  const budgeted = stateBudgets({
-    state,
-    fips,
-    units: units.map((unit) => ({ pid6: unit.row.pid6, kind: unit.kind })),
-    finance,
-    schoolBudgets: await readSchoolBudgets(ctx),
-    now: ctx.now,
-  });
+  const budgeted = withComptroller(
+    stateBudgets({
+      state,
+      fips,
+      units: units.map((unit) => ({ pid6: unit.row.pid6, kind: unit.kind })),
+      finance,
+      schoolBudgets: await readSchoolBudgets(ctx),
+      now: ctx.now,
+    }),
+    comptroller,
+    units.map((unit) => ({
+      pid6: unit.row.pid6,
+      kind: unit.kind,
+      name: unit.row.unit_name,
+      county: unit.row.county_area_name,
+    })),
+    ctx.now,
+  );
   const stateBudget = stateGovernmentBudget(finance, fips, ctx.now);
   recordBudgets(ctx, state, budgeted, stateBudget, coverage, checks);
   let parentUnmatched = 0;
@@ -1003,7 +1022,59 @@ export async function runState(
   if (nces.leas !== null) used.push([CCD_LEA.dataset, CCD_LEA.edition]);
   for (const [dataset, edition] of finance.used) used.push([dataset, edition]);
   for (const [dataset, edition] of aspep.used) used.push([dataset, edition]);
+  for (const [dataset, edition] of comptroller.used) used.push([dataset, edition]);
   return { files, checks, datasets: datasetEntries(ctx, used) };
+}
+
+/**
+ * The Census step's budgets with the state's own finance reports applied by the two-source rule
+ * (sources/state-comptroller-budgets.ts); the counters gain the reconciliation's, and the budget
+ * and conflict counts follow the new figures.
+ */
+function withComptroller(
+  budgeted: StateBudgets,
+  comptroller: ComptrollerInputs,
+  units: readonly ListedUnit[],
+  now: Date,
+): StateBudgets {
+  if (comptroller.totals.length === 0) return budgeted;
+  const reconciled = reconcileBudgets(
+    {
+      units,
+      budgets: budgeted.budgets,
+      conflicts: budgeted.conflicts,
+      totals: comptroller.totals,
+    },
+    now,
+  );
+  const counters = new Map(budgeted.counters);
+  for (const [name, value] of reconciled.counters) counters.set(name, value);
+  counters.set('budgets:with_budget', reconciled.budgets.size);
+  counters.set('budgets:conflicts', reconciled.conflicts.length);
+  return { ...budgeted, budgets: reconciled.budgets, conflicts: reconciled.conflicts, counters };
+}
+
+/** The listing's names and counties of a refreshed state's units; none when the listing is gone. */
+async function listedUnitsOf(
+  ctx: RunContext,
+  fips: string,
+  units: readonly { readonly pid6: string; readonly kind: UnitKind }[],
+): Promise<ListedUnit[]> {
+  const kinds = new Map(units.map((unit) => [unit.pid6, unit.kind]));
+  const out: ListedUnit[] = [];
+  try {
+    for await (const row of readParsedListing(ctx, LISTING_EDITION)) {
+      const kind = row.fips_state === fips ? kinds.get(row.pid6) : undefined;
+      if (kind !== undefined) {
+        out.push({ pid6: row.pid6, kind, name: row.unit_name, county: row.county_area_name });
+      }
+    }
+  } catch (error) {
+    if (!(error instanceof DatasetFileMissingError)) throw error;
+    ctx.log.warn('budgets.listing_missing', { edition: LISTING_EDITION });
+    return [];
+  }
+  return out;
 }
 
 /** The coverage counter of the state government's budget: 1 when the state row carries one. */
@@ -1158,14 +1229,20 @@ export async function refreshBudgets(
       : [],
   );
   const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
-  const budgeted = stateBudgets({
-    state,
-    fips,
-    units,
-    finance,
-    schoolBudgets: await readSchoolBudgets(ctx),
-    now: ctx.now,
-  });
+  const comptroller = await readComptroller(ctx, state);
+  const budgeted = withComptroller(
+    stateBudgets({
+      state,
+      fips,
+      units,
+      finance,
+      schoolBudgets: await readSchoolBudgets(ctx),
+      now: ctx.now,
+    }),
+    comptroller,
+    feedsOf(state).length === 0 ? [] : await listedUnitsOf(ctx, fips, units),
+    ctx.now,
+  );
   const coverage = new Coverage();
   for await (const row of readStageRows(
     ctx.bucket,
@@ -1210,6 +1287,7 @@ export async function refreshBudgets(
   await writeBudgetConflicts(ctx, state, budgeted.conflicts);
   const datasets: Record<string, StageResult['datasets'][string]> = { ...meta.datasets };
   Object.assign(datasets, datasetEntries(ctx, finance.used));
+  Object.assign(datasets, datasetEntries(ctx, comptroller.used));
   return { files, checks, datasets };
 }
 
