@@ -34,6 +34,7 @@ const BASE: MoneyMethod = {
   notShown: [],
   topics: null,
   loaded: null,
+  donorCategories: null,
 };
 
 const WITH_ROWS: MoneyMethod = {

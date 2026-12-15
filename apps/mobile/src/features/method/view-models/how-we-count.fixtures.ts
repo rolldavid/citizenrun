@@ -80,6 +80,7 @@ const MONEY: MoneyMethod = {
   ],
   topics: null,
   loaded: { version: '2026-11-20.1', loadedAt: '2026-11-20T09:00:00.000Z' },
+  donorCategories: null,
 };
 
 const ALL_UNKNOWN: MoneyMethod = {
