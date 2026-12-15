@@ -21,7 +21,7 @@ import {
   writeBothEditions,
   writeBundle,
   writeRecords,
-} from './__fixtures__/editions.fixtures.ts';
+} from './__fixtures__/zz-editions.fixtures.ts';
 import { reportKeys } from './keys.ts';
 import { EditionIncompatible, officeCoverageLines, runOfficeCoverageReport } from './run.ts';
 import type { KindRequest, OfficeCoverageOptions } from './run.ts';

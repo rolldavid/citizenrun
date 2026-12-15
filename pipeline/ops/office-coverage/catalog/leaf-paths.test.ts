@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FixtureBaseSchema, FixtureDetailSchema } from './__fixtures__/schemas.fixtures.ts';
+import { FixtureBaseSchema, FixtureDetailSchema } from './__fixtures__/zz-schemas.fixtures.ts';
 import { leafPaths } from './leaf-paths.ts';
 
 // The pinned leaves of the fixture schemas, worked out by hand: `<shape> <kind> <key>`.

@@ -1,7 +1,7 @@
 import type { BElection, BFilingTrack, BOffice } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { election, office, track } from '../../../bundle/testing/rows.ts';
-import { fixtureTemplates } from './__fixtures__/editions.fixtures.ts';
+import { fixtureTemplates } from './__fixtures__/zz-editions.fixtures.ts';
 import { measureScope } from './measure.ts';
 import type { MeasureContext, ScopeRows } from './measure.ts';
 
