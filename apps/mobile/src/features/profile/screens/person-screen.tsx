@@ -22,6 +22,7 @@ import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
+import { WordSpace } from '@/ui/components/fact-row';
 import { Icon } from '@/ui/components/icon';
 import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { Menu } from '@/ui/components/menu';
@@ -72,14 +73,17 @@ function EvidenceEntry({
   icon: 'layers' | 'coins';
 }): JSX.Element {
   return (
-    <RowNameContext.Provider value={`${title}. ${subtitle}`}>
+    <RowNameContext.Provider value={`${title} ${subtitle}`}>
       <ListRow
         leading={<Icon name={icon} size="standard" tone="brand" />}
         title={title}
         subtitle={
-          <Text role="caption" tone="secondary">
-            {subtitle}
-          </Text>
+          <>
+            <WordSpace />
+            <Text role="caption" tone="secondary">
+              {subtitle}
+            </Text>
+          </>
         }
         trailing={{ kind: 'chevron' }}
         href={href}
