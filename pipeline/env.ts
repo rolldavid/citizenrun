@@ -114,6 +114,10 @@ const PipelineEnvFields = z.object({
     .optional(),
   // D-945: the Open States API v3 key, sent only in its X-API-KEY header and never logged.
   OPENSTATES_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // The GitHub Actions job token (read-only), sent only to GitHub's hosts and never logged;
+  // GH_TOKEN is read when GITHUB_TOKEN is unset.
+  GITHUB_TOKEN: z.string().max(MAX_VALUE_LENGTH).optional(),
+  GH_TOKEN: z.string().max(MAX_VALUE_LENGTH).optional(),
 });
 
 /**
@@ -181,6 +185,11 @@ export type PipelineEnv = Readonly<{
   CORPUS_LAW_MONTHLY_CAP?: number | undefined;
   /** The Open States API v3 key (OI-openstates-key); unset reads no state from the API. */
   OPENSTATES_API_KEY?: string | undefined;
+  /**
+   * The job's GitHub token, GITHUB_TOKEN else GH_TOKEN: a bearer token on requests to
+   * api.github.com and raw.githubusercontent.com only; unset sends none.
+   */
+  GITHUB_TOKEN?: string | undefined;
 }>;
 
 /**
@@ -242,6 +251,7 @@ export function loadEnv(
         ? CORPUS_LAW_MONTHLY_CAP_DEFAULT
         : Number(parsed.CORPUS_LAW_MONTHLY_CAP),
     OPENSTATES_API_KEY: parsed.OPENSTATES_API_KEY,
+    GITHUB_TOKEN: parsed.GITHUB_TOKEN ?? parsed.GH_TOKEN,
   });
   const missing: { variable: string; ownerInput: string }[] = [];
   if (env.FEC_API_KEY === null) {

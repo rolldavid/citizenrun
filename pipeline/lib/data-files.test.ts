@@ -816,6 +816,9 @@ describe('keyed_api (D-981)', () => {
   it('an unknown key variable, a Cookie or Authorization header, a zero limit and an unknown key fail', () => {
     for (const keyed of [
       '{ key_variable: OTHER_KEY, key_header: X-Api-Key, limit_per_hour: 1000 }',
+      // The GitHub token goes to GitHub's two hosts only; no entry registers another.
+      '{ key_variable: GITHUB_TOKEN, key_header: X-Api-Key, limit_per_hour: 1000 }',
+      '{ key_variable: GITHUB_TOKEN, key_header: Authorization, limit_per_hour: 1000 }',
       '{ key_variable: FEC_API_KEY, key_header: Cookie, limit_per_hour: 1000 }',
       '{ key_variable: FEC_API_KEY, key_header: authorization, limit_per_hour: 1000 }',
       "{ key_variable: FEC_API_KEY, key_header: 'X Api Key', limit_per_hour: 1000 }",

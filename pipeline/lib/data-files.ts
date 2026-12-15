@@ -206,6 +206,14 @@ export const KeyedApiSchema = z
     limit_per_hour: z.int().min(1).max(1_000_000),
   })
   .superRefine((keyed, ctx) => {
+    // The GitHub token goes to GitHub's hosts only (GITHUB_TOKEN_HOSTS); no entry adds one.
+    if (keyed.key_variable === 'GITHUB_TOKEN') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['key_variable'],
+        message: 'GITHUB_TOKEN serves no keyed_api entry',
+      });
+    }
     if (
       keyed.key_header.toLowerCase() === 'authorization' &&
       !AUTHORIZATION_KEY_VARIABLES.includes(keyed.key_variable)

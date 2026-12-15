@@ -519,6 +519,17 @@ describe('pipeline-base.yml', () => {
     }
   });
 
+  it("only the people job receives the job's read-only GitHub token", () => {
+    // The token's permissions are the workflow's: contents read, and no job widens them.
+    expect(base.permissions).toEqual({ contents: 'read' });
+    for (const [id, entry] of Object.entries(base.jobs)) {
+      expect(entry.permissions, id).toBeUndefined();
+      const mentions = /github\.token|GITHUB_TOKEN|GH_TOKEN/.test(JSON.stringify(entry));
+      expect(mentions, id).toBe(id === 'people');
+    }
+    expect(job(base, 'people').env?.GITHUB_TOKEN).toBe('${{ secrets.GITHUB_TOKEN }}');
+  });
+
   it('only the people and finance-links jobs receive FEC_API_KEY', () => {
     expect(base.env).toBeUndefined();
     for (const [id, entry] of Object.entries(base.jobs)) {

@@ -6,6 +6,7 @@ import type { SourceEntry } from '../data-files.ts';
 import { FetchRequestError, ForbiddenHostError } from './fetcher.ts';
 import {
   API_KEY_VARIABLES,
+  GITHUB_TOKEN_HOSTS,
   BLOCKED_RETRY_MS,
   DOCQUERY_POSTED_PATH,
   HostRegistry,
@@ -422,7 +423,7 @@ describe('keyed API hosts (D-981)', () => {
   });
 
   it('the Corpus Law key is a keyed API variable registered only for its own host (D-1005)', () => {
-    expect(API_KEY_VARIABLES).toEqual(['FEC_API_KEY', 'CORPUS_LAW_KEY']);
+    expect(API_KEY_VARIABLES).toEqual(['FEC_API_KEY', 'CORPUS_LAW_KEY', 'GITHUB_TOKEN']);
     const withCorpus = {
       ...rules,
       keyedApis: [
@@ -442,6 +443,14 @@ describe('keyed API hosts (D-981)', () => {
       'api.congress.gov',
     ]);
     expect(keyedApiGapMs(960, 2000)).toBe(4167);
+  });
+
+  it("the GitHub token is registered for GitHub's API and raw file hosts only", () => {
+    expect(GITHUB_TOKEN_HOSTS).toEqual(['api.github.com', 'raw.githubusercontent.com']);
+    expect(keyRegisteredHosts('GITHUB_TOKEN', rules)).toEqual([
+      'api.github.com',
+      'raw.githubusercontent.com',
+    ]);
   });
 
   it('keyedApiGapMs spaces starts for 90 percent of the hourly limit, never under the floor', () => {
