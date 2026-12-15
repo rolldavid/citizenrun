@@ -1,0 +1,11 @@
+{
+  "url": "https://www2.census.gov/geo/tiger/TIGER2026/",
+  "fetchedAt": "2026-12-15T02:19:43.533Z",
+  "sha256": "10ac2e2a5515ef8babb8ca49c9e8ee22f6ba2b7a3e586d59b58c407341d3eeda",
+  "contentType": "application/x-ndjson",
+  "originalSha256": "ee73cb870fd3001d9cda43686947a6be27346ec0975d89cd32864ac38a27ad9a",
+  "transformations": [
+    "the original is stage 1's districts output stage-out/s01-base/FL/districts.ndjson.gz (finished 2026-12-14T05:00:10.620Z), built from the TIGER 2026 layers and the 2020 PL 94-171 file; originalSha256 is the deterministic encoding of its rows",
+    "kept every tiger:sldu:12 row (40) and the rows tiger:sldl:12001 to tiger:sldl:12003, each unchanged with every field, one JSON object per line"
+  ]
+}
