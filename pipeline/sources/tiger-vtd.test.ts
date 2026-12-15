@@ -120,6 +120,15 @@ describe('readVtd', () => {
     ).rejects.toThrow(/is not its state, county and code/);
   });
 
+  it('reads a GEOID20 whose code carries punctuation', async () => {
+    const layer = await fixtureLayer();
+    const [, second] = layer.features;
+    if (second !== undefined) second.properties['GEOID20'] = '99001VTD-27';
+    const path = await writeFixture(await tempDir(), 'dash.zip', await vtdZipBytes(layer));
+    const features = await readAll(path);
+    expect(features.map((feature) => feature.geoid20)).toContain('99001VTD-27');
+  });
+
   it('a GEOID20 that appears twice fails', async () => {
     const layer = await fixtureLayer();
     const [, second] = layer.features;
@@ -148,6 +157,14 @@ describe('readVtdBlockAssignment', () => {
       ['990030001001000', '99003000001'],
       ['990030001001001', '99003ZZZZZZ'],
     ]);
+  });
+
+  it('reads a code with punctuation, as some states write them', async () => {
+    const text = `${(await fixtureAssignmentText()).replaceAll('000002', 'VTD-27')}990010001003000|001|0/1.-N\n`;
+    const path = await writeFixture(await tempDir(), 'baf.zip', await bafZipBytes(text));
+    const assignment = await readVtdBlockAssignment(path);
+    expect(assignment.get('990010001002000')).toBe('99001VTD-27');
+    expect(assignment.get('990010001003000')).toBe('990010/1.-N');
   });
 
   it('a header change fails', async () => {

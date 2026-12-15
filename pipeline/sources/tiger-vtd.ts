@@ -36,9 +36,12 @@ const ZIP = /^application\/(zip|x-zip-compressed|octet-stream)\b/i;
 const FIPS = /^\d{2}$/;
 const COUNTY_FP = /^\d{3}$/;
 const BLOCK_GEOID = /^\d{15}$/;
-/** A voting district code (VTDST20 or DISTRICT): six characters, letters and digits. */
-const VTD_CODE = /^[0-9A-Za-z]{6}$/;
-const VTD_GEOID = /^\d{5}[0-9A-Za-z]{6}$/;
+/**
+ * A voting district code (VTDST20 or DISTRICT): six characters, letters and digits, with the
+ * `-`, `.` and `/` some states' codes carry (`VTD-27`, `0011-N`, `01-.12`).
+ */
+const VTD_CODE = /^[0-9A-Za-z./-]{6}$/;
+const VTD_GEOID = /^\d{5}[0-9A-Za-z./-]{6}$/;
 const NAME_MAX = 150;
 const DBF_PREFIX = 32;
 const DBF_FIELD = 32;
