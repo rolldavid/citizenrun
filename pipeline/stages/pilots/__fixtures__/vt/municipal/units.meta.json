@@ -1,7 +1,0 @@
-{
-  "stage_output": "stage-out/s01-base/VT/jurisdictions.ndjson.gz",
-  "stage_output_sha256": "2b3d541181e57e215419fcff225f0d136242444725fdda0c7f09b0cd8943ec26",
-  "listing": "datasets/census-gus/2026/parsed.ndjson.gz",
-  "sha256": "1c4882127f14d8650e2b565cfbe3cdc9b2258d5bdeb3cf303400a4a92c1b45fd",
-  "transformations": "Kept the city and township jurisdictions of stage 1 with their key, kind and name, and from the listing row of the same PID6 its UNIT_TYPE, FUNCTION_NAME and POPULATION."
-}
