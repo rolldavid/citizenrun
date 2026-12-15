@@ -23,13 +23,14 @@ function built(id: string): boolean {
 
 const ids = FILING_ADAPTERS.map((adapter) => adapter.id);
 
-/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, Colorado, Montana, Nebraska and New Hampshire (owner-saved copies), Idaho, Maryland, Missouri and New Mexico, and New Jersey and South Carolina. */
+/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, Colorado, Montana, Nebraska and New Hampshire (owner-saved copies), Idaho, Maryland, Missouri and New Mexico, New Jersey and South Carolina, and Kentucky. */
 const UNIT_STATES: ReadonlySet<string> = new Set([
   'CA',
   'CO',
   'DC',
   'ID',
   'IL',
+  'KY',
   'LA',
   'MD',
   'MO',
@@ -71,6 +72,8 @@ describe('the filing adapter registry', () => {
       'fec',
       'fec-f2',
       'id-sos',
+      'ky-sos',
+      'ky-sos-statewide',
       ...(built('la-sos') ? ['la-sos'] : []),
       'md-sbe-local',
       'md-sbe-statewide',
@@ -123,6 +126,8 @@ describe('the filing adapter registry', () => {
       'nm-sos',
       'nj-sos',
       'sc-ec',
+      'ky-sos',
+      'ky-sos-statewide',
     ]) {
       expect(ids).toContain(id);
     }
@@ -156,7 +161,15 @@ describe('the filing adapter registry', () => {
     for (const id of ['ga-sos', 'ia-sos', 'nv-sos', 'az-sos']) {
       expect(none.find((entry) => entry.id === id)?.reason, id).toBe('blocked');
     }
-    for (const prefix of ['ga-', 'ia-', 'nv-', 'az-']) {
+    // Oregon's and Arkansas's lists could not be copied by the pipeline, Alabama's certifications are
+    // scanned pages and Wisconsin's list answered a challenge.
+    expect(none.find((entry) => entry.id === 'or-sos')?.reason).toBe('not_reachable');
+    expect(none.find((entry) => entry.id === 'ar-sos')?.reason).toBe('not_reachable');
+    for (const id of ['al-sos-democratic', 'al-sos-republican', 'al-sos-independent']) {
+      expect(none.find((entry) => entry.id === id)?.reason, id).toBe('pdf_only');
+    }
+    expect(none.find((entry) => entry.id === 'wi-elections')?.reason).toBe('blocked');
+    for (const prefix of ['ga-', 'ia-', 'nv-', 'az-', 'or-', 'al-', 'ar-', 'wi-']) {
       expect(
         ids.some((id) => id.startsWith(prefix)),
         prefix,
@@ -193,6 +206,8 @@ describe('the filing adapter registry', () => {
       'nm-sos': 'fragmented',
       'nj-sos': 'fragmented',
       'sc-ec': 'fragmented',
+      'ky-sos': 'form_driven',
+      'ky-sos-statewide': 'form_driven',
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
       const adapter = adapterById(id);
@@ -210,14 +225,26 @@ describe('the filing adapter registry', () => {
       'nm-sos',
       'nj-sos',
       'sc-ec',
+      'ky-sos',
+      'ky-sos-statewide',
     ]) {
       expect(adapterById(id)?.class, id).toBe(expected[id]);
     }
-    // Maryland's local part is the one list of these that names county and municipal candidates.
+    // Maryland's local part and Kentucky's county clerk list are the lists of these that name county
+    // and municipal candidates.
     expect(adapterById('md-sbe-local')?.coversLocalOffices).toBe(true);
-    // New Jersey's lists name state and federal offices only; South Carolina's leaves out municipal
-    // elections.
-    for (const id of ['id-sos', 'md-sbe-statewide', 'mo-sos', 'nm-sos', 'nj-sos', 'sc-ec']) {
+    expect(adapterById('ky-sos')?.coversLocalOffices).toBe(true);
+    // New Jersey's lists and Kentucky's Secretary of State list name state and federal offices only;
+    // South Carolina's leaves out municipal elections.
+    for (const id of [
+      'id-sos',
+      'ky-sos-statewide',
+      'md-sbe-statewide',
+      'mo-sos',
+      'nm-sos',
+      'nj-sos',
+      'sc-ec',
+    ]) {
       expect(adapterById(id)?.coversLocalOffices, id).toBe(false);
     }
   });

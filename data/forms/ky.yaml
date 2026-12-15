@@ -1,0 +1,133 @@
+# Kentucky's official candidate forms (PIPE-forms, D-334): the Secretary of State's filing packets
+# under https://web.sos.ky.gov/CandidateFilingDocuments/, one per office and ballot line, which its
+# Becoming a Candidate application serves (for offices filed with a county clerk, as sample forms).
+# Each title is the packet's own: the form it holds and the office its first page names. Every packet
+# read on 2026-12-14 holds AcroForm fields with no password and no XFA; none has a field map yet, so
+# each is listed link only. Campaign finance registration is filed electronically with the Registry
+# of Election Finance, which publishes no registration form file, so none is listed.
+- id: ky-governor-primary
+  kind: declaration
+  title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - Governor/Lieutenant Governor
+  office_types:
+    - governor
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Governor_RepublicanDemocraticPrimary.pdf
+  field_map: null
+- id: ky-governor-independent
+  kind: petition
+  title: Statement-of-Candidacy and Nominating Petition (Independent candidates or candidates of political groups/organizations) - Governor/Lieutenant Governor
+  office_types:
+    - governor
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Governor_Independent.pdf
+  field_map: null
+- id: ky-us-senator-primary
+  kind: declaration
+  title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - United States Senator
+  office_types:
+    - us-senate
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/USSenator_RepublicanDemocraticPrimary.pdf
+  field_map: null
+- id: ky-us-senator-independent
+  kind: petition
+  title: Nominating Petition (Independent candidates or candidates of political groups/organizations) - United States Senator
+  office_types:
+    - us-senate
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/USSenator_Independent.pdf
+  field_map: null
+- id: ky-state-senator-independent
+  kind: petition
+  title: Statement-of-Candidacy and Nominating Petition (Independent candidates or candidates of political groups/organizations) - State Senator
+  office_types:
+    - state-senate
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/StateSenator_Independent.pdf
+  field_map: null
+- id: ky-state-representative-independent
+  kind: petition
+  title: Statement-of-Candidacy and Nominating Petition (Independent candidates or candidates of political groups/organizations) - State Representative
+  office_types:
+    - state-house
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/StateRepresentative_Independent.pdf
+  field_map: null
+- id: ky-state-representative-write-in
+  kind: declaration
+  title: Declaration of Intent to be a Write-In Candidate - State Representative
+  office_types:
+    - state-house
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/StateRepresentative_WriteIn.pdf
+  field_map: null
+- id: ky-supreme-court-justice-nonpartisan
+  kind: petition
+  title: Court of Justice Petition for Nomination - Justice of the Supreme Court
+  office_types:
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/SupremeCourtJustice_NonPartisan.pdf
+  field_map: null
+- id: ky-supreme-court-justice-write-in
+  kind: declaration
+  title: Declaration of Intent to be a Write-In Candidate - Justice of the Supreme Court
+  office_types:
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/SupremeCourtJustice_WriteIn.pdf
+  field_map: null
+- id: ky-magistrate-primary
+  kind: declaration
+  title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - Magistrate/Justice of the Peace
+  office_types:
+    - county-commission
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Magistrate_RepublicanDemocraticPrimary.pdf
+  field_map: null
+- id: ky-surveyor-primary
+  kind: declaration
+  title: Notification and Declaration (Republican and Democratic Candidates Filing for Primary Election) - Surveyor
+  office_types:
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Surveyor_RepublicanDemocraticPrimary.pdf
+  field_map: null
+- id: ky-mayor-nonpartisan
+  kind: petition
+  title: Nominating Petition (Certain Independent candidates or Non-Partisan candidates required to file with County Clerk) - Mayor
+  office_types:
+    - mayor
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Mayor_NonPartisan.pdf
+  field_map: null
+- id: ky-city-legislative-body-nonpartisan
+  kind: petition
+  title: Nominating Petition (Certain Independent candidates or Non-Partisan candidates required to file with County Clerk) - City Legislative Body
+  office_types:
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/Citylegislative_NonPartisan.pdf
+  field_map: null
+- id: ky-school-board-nonpartisan
+  kind: petition
+  title: Nominating Petition (Certain Independent candidates or Non-Partisan candidates required to file with County Clerk) - Board of Education (School Board Member)
+  office_types:
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://web.sos.ky.gov/CandidateFilingDocuments/SchoolBoard_NonPartisan.pdf
+  field_map: null

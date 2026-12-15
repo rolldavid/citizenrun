@@ -1,4 +1,11 @@
 # State registries of special districts, read as a second source.
+- state: AR
+  name: Fire Districts (FIRE_DISTRICTS)
+  url: https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/59
+  publisher: Arkansas GIS Office
+  licence_text: There are no access and use limitations for this item.
+  retrieved_on: 2026-12-14
+  provides: [boundaries, district_list]
 - state: CO
   name: Colorado Special District Mapping Project
   url: https://gis.dola.colorado.gov/CO_SpecialDistrict

@@ -1,0 +1,27 @@
+form_id: or-sel-105
+sha256: 4ca1fe331ad7a4afaf4b2ddb3b81dd4d8e9f5410584e495fc7a4c0005dac31f0
+flatten: true
+rows_per_sheet: null
+# The candidate's signature and the date beside it. The precinct number and name boxes are left to the
+# candidate: the form's own names for them ("PCP number", "Candidate Information") do not say which is
+# which, and the party is a pair of check boxes.
+never_fill:
+  - Candidate Signature
+  - Date
+fields:
+  - {
+      pdf_name: How you would like your name to appear on the ballotRow1,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Candidate Information, the name as it should appear on the ballot.',
+    }
+  - {
+      pdf_name: Residence Address street city state zip,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Residence address: street, city, state and zip on one line.',
+    }
