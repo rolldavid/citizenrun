@@ -337,7 +337,7 @@ export async function compareStateWithVest(
   const result = await withScratchDb(
     'lean',
     state,
-    `${ctx.runId}_vest`,
+    ctx.runId,
     (db) => compareVtdWithVest(db, vtds, vest.precincts),
     { server: scratchServerUrl(ctx.env), log: ctx.log },
   );

@@ -2,6 +2,7 @@
 // set), with invented ZZ squares in degrees: one district equal to its precinct, one split in two,
 // one shifted by a tenth of its width, one meeting no precinct, and one tall district far north,
 // where shares measured in degrees would be wrong. The databases are named from testRunId().
+import { randomUUID } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { createLogger } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
@@ -124,7 +125,36 @@ describe('compareVtdWithVest', () => {
   });
 });
 
+function vestRun(runId: string) {
+  const bucket = createMemoryBucket();
+  const ctx = createRunContext({
+    env: env(runId),
+    now: new Date('2026-12-15T00:00:00.000Z'),
+    bucket,
+    fetcher: scriptedFetcher(bucket, () => undefined),
+    log: LOG,
+  });
+  return { bucket, ctx };
+}
+
+const LOAD_VEST = {
+  loadVest: () =>
+    Promise.resolve({
+      status: 'ok' as const,
+      precincts: VEST.map((shape) => ({ ...shape, dem: 0, rep: 0 })),
+      totals: { dem: 0, rep: 0 },
+      edition: '2021-01-01',
+    }),
+};
+
 describe('compareStateWithVest', () => {
+  it("a hand run's run id names a scratch database within the limit", async () => {
+    // A run on the owner's machine has the run id `local-` and a 36-character id.
+    const { ctx } = vestRun(`local-${randomUUID()}`);
+    const result = await compareStateWithVest(ctx, 'ZZ', VTDS, LOAD_VEST);
+    expect(result.status).toBe('compared');
+  });
+
   it('compares in its own scratch database and writes the counted report', async () => {
     const bucket = createMemoryBucket();
     const ctx = createRunContext({
