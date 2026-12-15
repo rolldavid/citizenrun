@@ -3,7 +3,7 @@ state: 'VT'
 calendar_pages:
   - url: 'https://sos.vermont.gov/elections/elections-calendar/'
     scope: 'state'
-    notes: 'Secretary of State, Elections Division: the elections calendar of the cycle, with a printable copy of the year''s calendar'
+    notes: "Secretary of State, Elections Division: the elections calendar of the cycle, with a printable copy of the year's calendar"
 # The major parties (17 V.S.A. § 2351 holds a primary for each major political party): the
 # Secretary of State's parties page (https://sos.vermont.gov/elections/election-info-resources/parties/)
 # lists under "Major Parties" the Democratic, Progressive and Republican parties.
