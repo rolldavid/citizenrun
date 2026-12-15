@@ -16655,6 +16655,124 @@
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
 
+- id: sc-ethics-orders
+  kind: dataset
+  name: South Carolina State Ethics Commission resolved complaints archive
+  publisher: South Carolina State Ethics Commission
+  url: https://ethics.sc.gov/complaints/complaints-resolved-archive
+  terms_url: https://sc.gov/privacy-and-security-policy
+  terms_read_on: 2026-12-09
+  basis: 'Public documents of resolved complaint cases that the Commission publishes. The SC.gov privacy and security policy the site links states no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: South Carolina State Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: SC
+  hosts: [ethics.sc.gov]
+  robots_decisions:
+    - {
+        url: 'https://ethics.sc.gov/complaints/complaints-resolved-archive',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://ethics.sc.gov/sites/ethics/files/Documents/Complaints/Pending%20Cases/Complaints%20Resolved/Public%20Documents%20Redacted2023001.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). One page under the heading Complaints Resolved, A to Z: per respondent, the name in bold ("LAST, FIRST M.") and the case numbers; a case filed in or after 2020 links its public documents ("Public Documents Redacted<case>.pdf" under /sites/ethics/files/Documents/), earlier cases are held by the South Carolina Department of Archives and are not linked. Respondents printed without a comma are parties, committees and companies and are not read. The three documents read on 2026-12-15 were scans with no text layer, so the reader counts them and writes no row until a document carries text. robots.txt (the Drupal default) allows both paths; the page sends ETag and Last-Modified.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ok-ethics-settlements
+  kind: dataset
+  name: Oklahoma Ethics Commission settlement agreements
+  publisher: Oklahoma Ethics Commission
+  url: https://oklahoma.gov/ethics/resources/enforcement.html
+  terms_url: https://oklahoma.gov/about/policy-disclaimers.html
+  terms_read_on: 2026-11-29
+  basis: 'Settlement agreements the Commission publishes on its enforcement page. The Oklahoma.gov policies do not restrict automated access or reuse, as recorded for the ok-sbe row. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Oklahoma Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: OK
+  hosts: [oklahoma.gov]
+  robots_decisions:
+    - {
+        url: 'https://oklahoma.gov/ethics/resources/enforcement.html',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). The enforcement page lists, under the heading Settlement Agreements, one accordion panel per year from 2014 to 2026, each link captioned "Case No. <year>-<n>. In re <respondents>" (court cases "CV-<year>-<n> (Oklahoma County) In re ...") and pointing at a PDF under /content/dam/ok/en/ethics/documents/resources/enforcement/settlement-agreements/; the agreement read on 2026-12-15 had a text layer. The respondents are read from the caption, people only: committees, PACs and the roles printed beside a name are not kept. The public notices and statements above it (Publication of Information in the Public Interest) name no person in the listing and are not read. robots.txt allows every path; the page sends ETag and Last-Modified.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: nv-ethics-opinions
+  kind: dataset
+  name: Nevada Commission on Ethics recent complaint cases
+  publisher: Nevada Commission on Ethics
+  url: https://www.ethics.nv.gov/opinions/
+  terms_url: https://www.nv.gov/privacy-policy
+  terms_read_on: 2026-12-15
+  basis: 'Opinions and panel determinations in ethics complaint cases that the Commission publishes. The site links no terms of use; the State of Nevada privacy policy it links states no limit on automated reading or reuse. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Nevada Commission on Ethics
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: NV
+  hosts: [www.ethics.nv.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ethics.nv.gov/opinions/',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-15 }
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). The opinions page holds an accordion, Recent Ethics Complaint Cases, with four sections: Commission Final Opinions and Panel Determinations - Dismissals (read: each is a published final disposition) and Panel Determination - Referral to Commission for Opinion and Panel Determinations - Deferral Recommended (not read: the matter is not decided). Each link is captioned "In re <name>, Comm''n Op. No. <n> (<office>)" and points at a PDF on the same host; the office in the closing parenthesis is never kept. The page shows recent cases only; the full opinions database (nvcoe.advancedgrc.com) is a script-rendered search and is not read, and the advisory opinions below it are not read. robots.txt disallows every path for every agent but named SEO crawlers, recorded only (D-982). The page sends neither ETag nor Last-Modified, so the text hash decides whether it changed.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ky-klec-fds
+  kind: dataset
+  name: Kentucky Legislative Ethics Commission financial disclosure statements of legislators and candidates, listing
+  publisher: Kentucky Legislative Ethics Commission
+  url: https://klec.ky.gov/Reports/Pages/Legislators-and-Candidates.aspx
+  terms_url: https://kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-09
+  basis: 'Statements the Commission posts for public view, home addresses redacted by the Commission. The Kentucky.gov disclaimer states no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md) that links each statement.'
+  licence_spdx: null
+  attribution: Kentucky Legislative Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: KY
+  hosts: [klec.ky.gov]
+  robots_decisions:
+    - {
+        url: 'https://klec.ky.gov/Reports/Pages/Legislators-and-Candidates.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). One page: the current statement of every Senator and Representative (filed by February 15, covering the prior calendar year), linked by name under /Reports/Disclosure/<name>.pdf, and the statements of members-elect and candidates under /Reports/Candidates/<name>.pdf; statements of the four years before are released on request and are not listed. No year is printed per statement, so none is kept. Only the listing is read; the statements are linked, never fetched (D-942). robots.txt answered 404.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
 # --- browser collection: sources and pages registered with their collection mode (D-1005) ---
 - id: nh-cfs
   kind: crawl_host
