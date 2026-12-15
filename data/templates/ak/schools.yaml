@@ -1,0 +1,1489 @@
+# Alaska: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ak/).
+# The districts of the public school system are the borough school districts (each organized borough,
+# the unified municipalities among them), the city school districts (each home rule and first class
+# city in the unorganized borough) and the regional educational attendance areas of the unorganized
+# borough (AS 14.12.010). A borough or city school board is elected at the municipality's regular
+# election for three-year terms (AS 29.20.300(a)); a regional school board of five, seven, nine or 11
+# members is elected each first Tuesday in October in an election the Division of Elections
+# supervises (AS 14.08.041, 14.08.071(b)). The Board of Education and Early Development, the
+# commissioner, district superintendents, the University of Alaska's regents and the board of
+# Ilisagvik College are appointed, and the state boarding school is operated by the department.
+schema_version: 1
+state: 'AK'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.300&secEnd=29.20.320'
+      quote: 'Each municipal school district has a school board. Except as provided in (b) of this section, members of a school board are elected at the regular election for three-year terms and until their successors take office.'
+      citation: 'AS 29.20.300(a)'
+    offices:
+      # Each regional educational attendance area's board, with the size the Division of Elections
+      # publishes for it (AS 14.08.041(c): five, seven, nine or 11 members), largest projected
+      # enrollment first. The seats are lettered and filled by section or at large; the sections are
+      # not in the listing, so the seats are written at large.
+      - key: 'regional-school-board-lower-kuskokwim'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Lower Kuskokwim School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA4-1.pdf'
+            quote: 'Nominates and Elects by Section (4 Sections, 9 Seats)'
+            citation: 'Division of Elections, REAA#4 Lower Kuskokwim School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA4-1.pdf'
+          quote: 'Nominates and Elects by Section (4 Sections, 9 Seats)'
+          citation: 'Division of Elections, REAA#4 Lower Kuskokwim School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-yukon-koyukuk'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Yukon-Koyukuk School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA-12-Newer.pdf'
+            quote: 'Nominates and Elects by Section (3 Sections, 9 Seats)'
+            citation: 'Division of Elections, REAA#12 Yukon-Koyukuk School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA-12-Newer.pdf'
+          quote: 'Nominates and Elects by Section (3 Sections, 9 Seats)'
+          citation: 'Division of Elections, REAA#12 Yukon-Koyukuk School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-lower-yukon'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Lower Yukon School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA3.pdf'
+            quote: 'Nominates by Section Elects at Large (3 Sections, 9 Seats)'
+            citation: 'Division of Elections, REAA#3 Lower Yukon School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA3.pdf'
+          quote: 'Nominates by Section Elects at Large (3 Sections, 9 Seats)'
+          citation: 'Division of Elections, REAA#3 Lower Yukon School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-bering-strait'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Bering Strait School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 11
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA2-1.pdf'
+            quote: 'Nominates and Elects by Section (5 Sections, 11 Seats)'
+            citation: 'Division of Elections, REAA#2 Bering Strait School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA2-1.pdf'
+          quote: 'Nominates and Elects by Section (5 Sections, 11 Seats)'
+          citation: 'Division of Elections, REAA#2 Bering Strait School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-delta-greely'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Delta/Greely School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA15.pdf'
+            quote: 'Nominates and Elects at Large (1 Section, 7 Seats)'
+            citation: 'Division of Elections, REAA#15 Delta/Greely School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA15.pdf'
+          quote: 'Nominates and Elects at Large (1 Section, 7 Seats)'
+          citation: 'Division of Elections, REAA#15 Delta/Greely School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-chugach'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Chugach School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA21-1.pdf'
+            quote: 'Nominates by Section, Elects at Large (3 Sections, 5 Seats)'
+            citation: 'Division of Elections, REAA#21 Chugach School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA21-1.pdf'
+          quote: 'Nominates by Section, Elects at Large (3 Sections, 5 Seats)'
+          citation: 'Division of Elections, REAA#21 Chugach School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-southwest-region'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Southwest Region School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA6-1.pdf'
+            quote: 'Nominates by Section, Elects at Large (2 Sections, 7 Seats)'
+            citation: 'Division of Elections, REAA#6 Southwest Region School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA6-1.pdf'
+          quote: 'Nominates by Section, Elects at Large (2 Sections, 7 Seats)'
+          citation: 'Division of Elections, REAA#6 Southwest Region School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-yupiit'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Yupiit School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA23.pdf'
+            quote: 'Nominates by Section, Elects at Large (3 Sections, 7 Seats)'
+            citation: 'Division of Elections, REAA#23 Yupiit School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA23.pdf'
+          quote: 'Nominates by Section, Elects at Large (3 Sections, 7 Seats)'
+          citation: 'Division of Elections, REAA#23 Yupiit School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-copper-river'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Copper River School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA17.pdf'
+            quote: 'Nominates by Section, Elects at Large (2 Sections, 7 Seats)'
+            citation: 'Division of Elections, REAA#17 Copper River School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA17.pdf'
+          quote: 'Nominates by Section, Elects at Large (2 Sections, 7 Seats)'
+          citation: 'Division of Elections, REAA#17 Copper River School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-alaska-gateway'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Alaska Gateway School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA16.pdf'
+            quote: 'Nominates and Elects by Section (3 Sections, 7 Seats)'
+            citation: 'Division of Elections, REAA#16 Alaska Gateway School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA16.pdf'
+          quote: 'Nominates and Elects by Section (3 Sections, 7 Seats)'
+          citation: 'Division of Elections, REAA#16 Alaska Gateway School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-kashunamiut'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Kashunamiut School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA22.pdf'
+            quote: 'Nominates and Elects at Large (1 Section, 5 Seats)'
+            citation: 'Division of Elections, REAA#22 Kashunamiut School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA22.pdf'
+          quote: 'Nominates and Elects at Large (1 Section, 5 Seats)'
+          citation: 'Division of Elections, REAA#22 Kashunamiut School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-kuspuk'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Kuspuk School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA5.pdf'
+            quote: 'Nominates and Elects by Section (3 Sections, 7 Seats)'
+            citation: 'Division of Elections, REAA#5 Kuspuk School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA5.pdf'
+          quote: 'Nominates and Elects by Section (3 Sections, 7 Seats)'
+          citation: 'Division of Elections, REAA#5 Kuspuk School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-annette-island'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Annette Island School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA20.pdf'
+            quote: 'Nominates and Elects at Large (1 Sections, 5 Seats)'
+            citation: 'Division of Elections, REAA#20 Annette Island School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA20.pdf'
+          quote: 'Nominates and Elects at Large (1 Sections, 5 Seats)'
+          citation: 'Division of Elections, REAA#20 Annette Island School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-iditarod-area'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Iditarod Area School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA11.pdf'
+            quote: 'Nominates and Elects by Section (3 Sections, 7 Seats)'
+            citation: 'Division of Elections, REAA#11 Iditarod Area School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA11.pdf'
+          quote: 'Nominates and Elects by Section (3 Sections, 7 Seats)'
+          citation: 'Division of Elections, REAA#11 Iditarod Area School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-yukon-flats'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Yukon Flats School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA13-New.pdf'
+            quote: 'Nominates and Elects by Section (3 Sections, 7 Seats)'
+            citation: 'Division of Elections, REAA#13 Yukon Flats School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA13-New.pdf'
+          quote: 'Nominates and Elects by Section (3 Sections, 7 Seats)'
+          citation: 'Division of Elections, REAA#13 Yukon Flats School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-southeast-island'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Southeast Island School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA19-1.pdf'
+            quote: 'Nominates by Section, Elects at Large (3 Sections, 5 Seats)'
+            citation: 'Division of Elections, REAA#19 Southeast Island School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA19-1.pdf'
+          quote: 'Nominates by Section, Elects at Large (3 Sections, 5 Seats)'
+          citation: 'Division of Elections, REAA#19 Southeast Island School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-chatham'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Chatham School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA18-1.pdf'
+            quote: 'Nominates and Elects by Section (2 Sections, 5 Seats)'
+            citation: 'Division of Elections, REAA#18 Chatham School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA18-1.pdf'
+          quote: 'Nominates and Elects by Section (2 Sections, 5 Seats)'
+          citation: 'Division of Elections, REAA#18 Chatham School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-pribilof'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Pribilof School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA9-1.pdf'
+            quote: 'Nominates by Section, Elects at Large (2 Sections, 5 Seats)'
+            citation: 'Division of Elections, REAA#9 Pribilof School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA9-1.pdf'
+          quote: 'Nominates by Section, Elects at Large (2 Sections, 5 Seats)'
+          citation: 'Division of Elections, REAA#9 Pribilof School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'regional-school-board-aleutian-region'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Aleutian Region School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Regional School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA8-Amended-map.pdf'
+            quote: 'Nominates by Section, Elects at Large (2 Sections, 5 Seats)'
+            citation: 'Division of Elections, REAA#8 Aleutian Region School District; AS 14.08.041(c), 14.08.051'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.elections.alaska.gov/wp-content/uploads/formidable/19/REAA8-Amended-map.pdf'
+          quote: 'Nominates by Section, Elects at Large (2 Sections, 5 Seats)'
+          citation: 'Division of Elections, REAA#8 Aleutian Region School District; AS 14.08.041(c), 14.08.051'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+          quote: 'Members elected to a regional school board shall serve staggered three-year terms.'
+          citation: 'AS 14.08.061(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_reaa'
+        track_set: 'ak_school_reaa'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'A regional educational attendance area shall be operated on an areawide basis under the management and control of a regional school board.'
+            citation: 'AS 14.08.041(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the regional educational attendance area, with the qualifications of a city or borough school board member'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'The qualified voters of the communities receiving educational services in each regional educational attendance area shall elect a regional school board of not less than five nor more than eleven members to be elected for the same term, in the same manner, and with the same qualifications as a city or borough school district board under AS 14.12.'
+            citation: 'AS 14.08.041(b); AS 14.12.080'
+          - kind: 'residency'
+            value: 'a resident of the section, where the area is divided into sections'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.08.011&secEnd=14.08.171'
+            quote: 'If a regional educational attendance area has been divided into sections, board members shall be residents of the section from which they are elected.'
+            citation: 'AS 14.08.051(e)'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Every borough and city school district with an average daily membership of 5,000 or less: the
+      # statute's five members (AS 14.12.030(a)); a district whose ordinance provides seven stays on the
+      # default, a local exception left to its notices (D-330). The districts over 5,000 (Anchorage,
+      # Matanuska-Susitna, Fairbanks North Star, Kenai Peninsula and Galena), whose boards of seven, nine
+      # or 11 are set by ordinance (AS 14.12.030(b)), and Juneau, whose roster shows seven, are left out:
+      # no count of theirs was read on an official host, so each gets the placeholder office.
+      - key: 'school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(Anchorage|Juneau|Matanuska-Susitna|Fairbanks|Kenai|Galena) )(.+ (Borough|City)|Nome|Sitka|Wrangell|Yakutat|Skagway) School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'Each borough and city school district with an average daily membership of 5,000 or less has a school board of five members, except that the governing body of the borough or city may by ordinance, concurred in by a majority of the district school board, provide for a school board of seven members.'
+            citation: 'AS 14.12.030(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+          quote: 'Each borough and city school district with an average daily membership of 5,000 or less has a school board of five members, except that the governing body of the borough or city may by ordinance, concurred in by a majority of the district school board, provide for a school board of seven members.'
+          citation: 'AS 14.12.030(a)'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+          quote: 'However, the members of a newly created five-member school board hold office for initial terms as follows: two for a term of three years, two for a term of two years, and one for a term of one year, the terms being assigned to the members by lot.'
+          citation: 'AS 14.12.050(a)'
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+          quote: 'The term of office of a member of a borough or city school board is three years and until a successor takes office.'
+          citation: 'AS 14.12.050(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_school_municipal'
+        track_set: 'ak_school_municipal'
+        partisan: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'Each borough or city school district shall be operated on a district-wide basis under the management and control of a school board.'
+            citation: 'AS 14.12.020(b)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified to be a municipal voter in the school district'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+          - kind: 'other'
+            value: 'not convicted of a felony involving moral turpitude, unless unconditionally discharged at least 10 years before'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.12.010&secEnd=14.12.180'
+            quote: 'To be eligible to be a member of a school board, a person must have the same qualifications as are necessary to be a municipal voter in the school district and may not have been convicted of a felony involving moral turpitude unless the person has been unconditionally discharged for the felony and at least 10 years have passed since the date of unconditional discharge.'
+            citation: 'AS 14.12.080'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school board on which the member serves'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=14.14.010&secEnd=14.14.190'
+            quote: 'While serving on the school board, a member may not be employed by that local school board.'
+            citation: 'AS 14.14.140(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Ilisagvik College, the listing's one post-secondary unit: its directors are appointed by the North
+  # Slope Borough Assembly. The University of Alaska's community colleges are units of the university.
+  - key: 'post-secondary'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://ilisagvik.edu/documents/Board%20Policy%20Manual%2012-25.pdf'
+      quote: 'Board of Directors shall be comprised of twelve (12) Directors. Each Director shall serve a term of five (5) years commencing on January 1 following his or her appointment. Directors shall be appointed by the North Slope Borough Assembly as required by the Articles of Incorporation, as follows:'
+      citation: 'Bylaws of Ilisagvik College, art. III, § 2'
+    offices: []
+calendar_pages:
+  - url: 'https://www.elections.alaska.gov/reaa/'
+    scope: 'school_district'
+    notes: 'Regional educational attendance area elections: the next election date and each district page.'
+  - url: 'https://www.elections.alaska.gov/reaa/file-for-an-reaa-election/'
+    scope: 'school_district'
+    notes: 'Regional school board candidates: the declaration, write-in and withdrawal deadlines.'
