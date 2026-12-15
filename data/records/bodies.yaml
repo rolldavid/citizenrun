@@ -449,6 +449,42 @@
   minutes_url: null
   official_hosts: [lims.dccouncil.gov, dccouncil.gov]
   sort: 910
+- key: fl-house
+  name: Florida House of Representatives
+  tier: state
+  scope: FL
+  state: FL
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.flhouse.gov/Sections/HouseOffices/clerk.aspx
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-03-07
+  minutes_url: null
+  official_hosts: [www.flhouse.gov, flhouse.gov, www.myfloridahouse.gov, flsenate.gov, www.flsenate.gov]
+  sort: 930
+- key: fl-senate
+  name: Florida Senate
+  tier: state
+  scope: FL
+  state: FL
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.flsenate.gov/Offices/Secretary
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-03-07
+  minutes_url: null
+  official_hosts: [flsenate.gov, www.flsenate.gov]
+  sort: 940
 - key: ga-house
   name: Georgia House of Representatives
   tier: state

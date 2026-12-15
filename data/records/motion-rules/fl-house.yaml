@@ -1,0 +1,40 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The House's floor roll calls read "Passage, Third Reading", or
+# "Passage" when the House passes a bill again on the Senate's message; an amendment reads
+# "<code> - <number>, Adoption, Second Reading", and a bare "Adoption" on a bill is an amendment on
+# the Senate's message. Committee and subcommittee votes are filed under the House and name the
+# committee in parentheses.
+body: fl-house
+version: '2026.1'
+rules:
+  - id: fl-house-committee-action
+    match: { question_pattern: '^(Favorable|Unfavorable|Temporarily Postponed)( With (Committee Substitute|Amendment\(s\)))? \([^()]*(Committee|Subcommittee)[^()]*\)$' }
+    kind: committee
+  - id: fl-house-amendment-adoption
+    match: { question_pattern: '^[A-Z]{1,3} - [0-9]+, Adoption(, (Second|Third) Reading)?$' }
+    kind: amendment
+  - id: fl-house-amendment-on-senate-message
+    match: { question: 'Adoption', measure_types: [bill] }
+    kind: amendment
+  - id: fl-house-cosponsorship
+    match: { question: 'Cosponsorship, Third Reading' }
+    kind: procedure
+  - id: fl-house-motion-to-introduce
+    match: { question: 'Motion to Introduce' }
+    kind: procedure
+  - id: fl-house-conference-report
+    match: { question_pattern: '^([A-Z]{1,3} - [0-9]+, )?Conference Committee Report, Passage$' }
+    kind: passage
+  - id: fl-house-third-reading
+    match: { question_pattern: '^(Passage, )?Third Reading$' }
+    kind: passage
+  - id: fl-house-passage-on-senate-message
+    match: { question: 'Passage' }
+    kind: passage
+  - id: fl-house-resolution-adoption
+    match: { question_pattern: '^Adoption, (Second|Third) Reading$', measure_types: [resolution, concurrent_resolution, other] }
+    kind: passage
+  - id: fl-house-bill-number-only
+    match: { question_pattern: '^(CS/)*(HB|SB|HJR|SJR) [0-9]+$' }
+    kind: passage
+default: unknown
