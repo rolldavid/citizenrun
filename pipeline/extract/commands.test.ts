@@ -276,7 +276,12 @@ describe('the AI commands', () => {
     expect(exit).toBe(0);
     const meta = await readStageMeta(bucket, 's06-extract', 'ZZ');
     expect(meta?.run_id).toBe('collect-1');
-    expect(meta?.files.map((file) => file.name)).toEqual(['facts', 'notices', 'holders']);
+    expect(meta?.files.map((file) => file.name)).toEqual([
+      'facts',
+      'notices',
+      'holders',
+      'candidates',
+    ]);
     expect(await bucket.head(bucketKeys.findings(entry.text_sha256, 'A'))).not.toBeNull();
   });
 });

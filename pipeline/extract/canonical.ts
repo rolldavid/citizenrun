@@ -38,14 +38,16 @@ export const FIELD_FORMAT: Readonly<Record<ExtractionField, FieldFormat>> = Obje
   vacant_seats: 'integer',
   holder_seat: 'text',
   holder_term_end: 'term_end',
+  candidate_name: 'text',
 });
 
 export type CanonicalValue = string | number | boolean | readonly string[];
 
 /**
- * The office column a field becomes; the date fields go to notices, and `holder_name` with the
- * holder's `holder_seat` and `holder_term_end` to holders. `vacant_seats` reaches its column only
- * for a single-seat office (`keptFindings`).
+ * The office column a field becomes; the date fields go to notices, `holder_name` with the
+ * holder's `holder_seat` and `holder_term_end` to holders, and `candidate_name` to the candidates
+ * file. `vacant_seats` reaches its column only from two passes and only where 7.2's vacancy rule
+ * places it (`s06-extract`).
  */
 export const OFFICE_COLUMN: Readonly<Partial<Record<ExtractionField, string>>> = Object.freeze({
   pay_amount: 'pay_amount_cents',
@@ -76,6 +78,7 @@ const TEXT_MAX: Readonly<Partial<Record<ExtractionField, number>>> = {
   pay_change_note: 300,
   holder_name: 200,
   holder_seat: 60,
+  candidate_name: 200,
 };
 
 const DOLLARS = /^(\d{1,9})(?:\.(\d{1,2}))?$/;

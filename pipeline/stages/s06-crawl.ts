@@ -25,7 +25,7 @@ import {
   urgencyDays,
 } from '../crawlers/refs.ts';
 import type { ContestScope } from '../crawlers/refs.ts';
-import { selectPages, splitByParser } from '../crawlers/select.ts';
+import { pageKindOf, selectPages, splitByParser } from '../crawlers/select.ts';
 import { pageText, unitsForPage } from '../crawlers/units.ts';
 import type { KeptPage, PageText } from '../crawlers/units.ts';
 import { QueueEntrySchema, queueKey, unionEntries, writeIncoming } from '../extract/queue.ts';
@@ -143,14 +143,6 @@ function isBodyReason(reason: string): boolean {
 
 /** A registered page and the body it belongs to. */
 type BodyPageEntry = { readonly body: GoverningBodyRow; readonly role: GoverningBodyRole };
-
-function pageKindOfReason(reason: string): KeptPage['pageKind'] | null {
-  if (reason.startsWith('keyword:')) return 'site';
-  if (reason.startsWith('notice:')) return 'notice';
-  if (reason === 'calendar_page') return 'calendar';
-  if (reason === 'roster_url') return 'roster';
-  return null;
-}
 
 /** The state's crawl run: every step of PIPE-crawl-extract after the inputs are read. */
 class CrawlRun {
@@ -293,11 +285,15 @@ class CrawlRun {
     return this.inputs.jurisdictions.get(key)?.population ?? null;
   }
 
-  siteKept(key: string, notice: boolean): Omit<KeptPage, 'rawSha256' | 'kind' | 'url'> {
+  siteKept(
+    key: string,
+    kind: 'site' | 'notice' | 'roster',
+  ): Omit<KeptPage, 'rawSha256' | 'kind' | 'url'> {
+    const notice = kind === 'notice';
     return {
       state: this.state,
       jurisdictionKey: key,
-      pageKind: notice ? 'notice' : 'site',
+      pageKind: kind,
       refs: toQueueRefs(
         officeRefsFor([key], this.inputs),
         notice ? contestRefsFor({ kind: 'jurisdiction', key }, this.inputs, this.ctx.now) : [],
@@ -384,11 +380,7 @@ class CrawlRun {
     for (const page of pages) {
       const chosen = selected.get(page.url);
       if (chosen !== undefined) {
-        await this.keep(
-          page,
-          { url: page.url, ...this.siteKept(key, chosen.notice) },
-          `${chosen.notice ? 'notice' : 'keyword'}:${String(chosen.score)}`,
-        );
+        await this.keep(page, { url: page.url, ...this.siteKept(key, chosen.kind) }, chosen.reason);
       } else if (refusalOf(page.result) === null) {
         this.setRow(page, key, false, 'not_selected', this.previousText(page));
       } else {
@@ -522,7 +514,7 @@ class CrawlRun {
         await this.addUnits(page, await this.storedText(row, page));
         continue;
       }
-      const pageKind = pageKindOfReason(row.reason);
+      const pageKind = pageKindOf(row.reason);
       if (
         !row.selected ||
         pageKind === null ||
@@ -533,7 +525,10 @@ class CrawlRun {
       }
       let kept: Omit<KeptPage, 'rawSha256' | 'kind' | 'url'>;
       if (pageKind === 'site' || pageKind === 'notice') {
-        kept = this.siteKept(row.jurisdiction_key, pageKind === 'notice');
+        kept = this.siteKept(row.jurisdiction_key, pageKind);
+      } else if (pageKind === 'roster' && row.reason !== 'roster_url') {
+        // A site's own roster page (`roster:<score>`); `roster_url` is the template's statewide one.
+        kept = this.siteKept(row.jurisdiction_key, 'roster');
       } else if (pageKind === 'calendar') {
         const scope = this.calendarScope(row.url);
         if (scope === null) continue;

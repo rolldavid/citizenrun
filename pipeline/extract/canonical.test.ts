@@ -95,7 +95,8 @@ describe('canonicalValue', () => {
 
   it('every field has a format and every non-date, non-holder field has an office column', () => {
     const dates = new Set(['election_date', 'filing_opens', 'filing_closes', 'filing_closes_time']);
-    const holders = new Set(['holder_name', 'holder_seat', 'holder_term_end']);
+    // Holder fields go to holder rows and a candidate's name to the candidates file.
+    const holders = new Set(['holder_name', 'holder_seat', 'holder_term_end', 'candidate_name']);
     for (const field of EXTRACTION_FIELDS) {
       expect(FIELD_FORMAT[field]).toBeDefined();
       if (dates.has(field) || holders.has(field)) {
@@ -104,6 +105,16 @@ describe('canonicalValue', () => {
         expect(OFFICE_COLUMN[field]).toMatch(/^[a-z][a-z0-9_]*$/);
       }
     }
+  });
+
+  it("a candidate's name is trimmed text with inner spaces collapsed", () => {
+    expect(FIELD_FORMAT.candidate_name).toBe('text');
+    expect(canonicalValue('candidate_name', '  Jane  Q.\tDoe ')).toEqual({
+      ok: true,
+      value: 'Jane Q. Doe',
+    });
+    expect(canonicalValue('candidate_name', ' ')).toEqual({ ok: false });
+    expect(OFFICE_COLUMN.candidate_name).toBeUndefined();
   });
 
   it('a seat label is text of at most 60 characters', () => {
