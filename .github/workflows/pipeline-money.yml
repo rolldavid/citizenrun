@@ -297,8 +297,10 @@ jobs:
       - uses: ./.github/actions/setup
       # One command, or one phase of the chain: conduits, bulk (money-bulk and money-links), raw
       # (money-raw, stopped at 330 minutes and run again, since a fetched file is kept and never
-      # fetched twice), backfill (money-raw --backfill, which stops itself at 5 h 30 and records its
-      # place), build (money-build and money-bundle). `next` names the chain's following phase.
+      # fetched twice), backfill (money-raw --backfill, which keeps each committee as it reads it,
+      # stops itself 5 h 30 after it starts and writes its place; at 345 minutes timeout sends TERM,
+      # on which it does the same, and kills it 5 minutes later), build (money-build and
+      # money-bundle). `next` names the chain's following phase.
       - id: run
         run: |
           set -euo pipefail
@@ -344,12 +346,13 @@ jobs:
               elif [ "$rc" = 124 ]; then echo "next=raw" >> "$GITHUB_OUTPUT"
               else echo "money-raw exited $rc"; exit 1; fi ;;
             backfill)
-              p money-raw --backfill $one
-              if grep '"event":"money.raw_done"' "$out" | grep -q '"stopped":null'; then
-                echo "next=build" >> "$GITHUB_OUTPUT"
-              else
-                echo "next=backfill" >> "$GITHUB_OUTPUT"
-              fi ;;
+              rc=0
+              timeout --signal=TERM --kill-after=5m 345m pnpm run pipeline money-raw --backfill $one $dry 2>&1 | tee -a "$out" || rc=$?
+              # 124 when timeout stopped it, 137 when it was killed after; either way the committees
+              # it read are kept, and the next backfill goes on from them.
+              if [ "$rc" = 0 ] && grep '"event":"money.raw_done"' "$out" | grep -q '"stopped":null'; then echo "next=build" >> "$GITHUB_OUTPUT"
+              elif { [ "$rc" = 0 ] && grep -q '"event":"money.raw_done"' "$out"; } || [ "$rc" = 124 ] || [ "$rc" = 137 ]; then echo "next=backfill" >> "$GITHUB_OUTPUT"
+              else echo "money-raw --backfill exited $rc"; exit 1; fi ;;
             build) p money-build; p money-bundle; echo "next=done" >> "$GITHUB_OUTPUT" ;;
             *) echo "unknown phase"; exit 2 ;;
           esac
