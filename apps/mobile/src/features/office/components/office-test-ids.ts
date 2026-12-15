@@ -20,6 +20,7 @@ export const OFFICE_TEST_IDS = {
   dealLine: 'office.deal-line',
   /** Base: one id per issue. */
   issue: 'office.issue',
+  issueList: 'office.toggle-issues',
   miniMap: 'office.mini-map',
   results: 'office.results',
   lean: 'office.lean',

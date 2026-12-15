@@ -10,6 +10,7 @@ import type { ChecklistStepProps } from '@/ui/components/checklist-step';
 import { GroupCard } from '@/ui/components/group-card';
 import { Link } from '@/ui/components/link';
 import { ListRow } from '@/ui/components/list-row';
+import { Progress } from '@/ui/components/progress';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
@@ -25,6 +26,7 @@ import { SheetSource } from './source-row';
 const DETENTS = ['content', 'full'] as const;
 
 const PART: ViewStyle = { marginTop: space.x3 };
+const CHECKLIST_PROGRESS: ViewStyle = { marginBottom: space.x3 };
 const NOTE: ViewStyle = { marginTop: space.x4, gap: space.x1, alignItems: 'flex-start' };
 const FORMS: ViewStyle = { marginTop: space.x6 };
 const CAUTION: ViewStyle = { marginTop: space.x6 };
@@ -148,6 +150,16 @@ export function StepsBlock(props: StepsProps): JSX.Element {
         }
       />
       <GroupCard>
+        {steps.length === 0 ? null : (
+          <View style={CHECKLIST_PROGRESS}>
+            <Progress
+              kind="steps"
+              total={steps.length}
+              done={done}
+              label={t('run:steps.progress', { done, total: steps.length })}
+            />
+          </View>
+        )}
         {steps.map((step, index) => (
           <ChecklistStep
             key={step.id}

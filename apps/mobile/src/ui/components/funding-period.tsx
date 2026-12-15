@@ -8,6 +8,7 @@ import type { ReportControl } from '@/ui/present/present-funding';
 import { rule, space } from '@/ui/tokens';
 
 import { Button } from './button';
+import { GroupCard } from './group-card';
 import { MoneyGroupHeading } from './money-group-heading';
 import { MoneyRow } from './money-row';
 import type { MoneyRowProps } from './money-row';
@@ -80,7 +81,7 @@ const UNDER_REVIEW_ID = 'funding.under-review';
 
 // The totals, then each group, the same room between them all.
 const PERIOD: ViewStyle = { gap: space.x6 };
-const TOTALS: ViewStyle = { gap: space.x2 };
+const TOTALS: ViewStyle = { gap: space.x3 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const LINE: ViewStyle = { paddingVertical: space.x3 };
 const CONTROLS: ViewStyle = {
@@ -298,15 +299,17 @@ export function FundingPeriod({
   return (
     <View style={PERIOD} testID={testID}>
       {totals.length === 0 ? null : (
-        <View style={TOTALS}>
-          {totals.map((total, index) => (
-            <TotalLine
-              key={index}
-              total={total}
-              reportTestID={total.reportTestID ?? `${testID}-report-${String(index)}`}
-            />
-          ))}
-        </View>
+        <GroupCard>
+          <View style={TOTALS}>
+            {totals.map((total, index) => (
+              <TotalLine
+                key={index}
+                total={total}
+                reportTestID={total.reportTestID ?? `${testID}-report-${String(index)}`}
+              />
+            ))}
+          </View>
+        </GroupCard>
       )}
       {coverageLine === null ? null : (
         <Text role="body" selectable={true}>

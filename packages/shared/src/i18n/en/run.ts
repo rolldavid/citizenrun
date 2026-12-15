@@ -153,6 +153,8 @@ export const run = {
   win: {
     label: 'votes to win',
     range: 'Likely between {{low}} and {{high}}',
+    context:
+      'The number of votes needed depends on turnout and how the vote splits among candidates.',
     accessible: '{{value}} votes to win.',
     accessibleAbout: 'About {{value}} votes to win.',
     accessibleUnknown: 'Votes to win not known yet.',

@@ -91,6 +91,10 @@ export const office = {
   notFound: {
     title: "We can't find that office.",
   },
+  issues: {
+    all: 'Show all {{count}} issues',
+    fewer: 'Show fewer issues',
+  },
   jump: {
     controls: 'Powers',
     holders: 'In office',

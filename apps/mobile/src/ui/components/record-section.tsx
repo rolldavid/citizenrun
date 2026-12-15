@@ -6,6 +6,7 @@ import { size, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { CompositionLine } from './composition-line';
+import { GroupCard } from './group-card';
 import { RecordCoverage } from './record-coverage';
 import type { RecordCoverageProps } from './record-coverage';
 import { RecordFooters } from './record-footers';
@@ -107,36 +108,46 @@ export function RecordSection({
           <RecordCoverage {...coverage} />
         </View>
       )}
-      {bodies.map((body, at) => (
-        <View key={body.id} style={at === 0 && coverage === null ? AFTER_HEADER : BLOCK}>
-          {body.name === null ? null : <Text role="bodyStrong">{body.name}</Text>}
-          {body.lines.length === 0 ? null : (
-            <View style={LINES}>
-              {body.lines.map((line, index) => (
-                <Text
-                  key={index}
-                  role="caption"
-                  tone="secondary"
-                  selectable={true}
-                  {...(at === 0 && index === 0 ? { testID: partTestIDs.asOf } : {})}
-                >
-                  {line}
-                </Text>
-              ))}
-            </View>
-          )}
-          {body.summary === null ? null : (
-            <View style={BODY_PART}>
-              <RecordSummary {...body.summary} />
-            </View>
-          )}
-          {body.composition === null || body.composition.length === 0 ? null : (
-            <View style={BODY_PART}>
-              <CompositionLine lines={body.composition} testID={partTestIDs.composition} />
-            </View>
-          )}
-        </View>
-      ))}
+      {bodies.map((body, at) =>
+        body.name === null &&
+        body.lines.length === 0 &&
+        body.summary === null &&
+        !body.composition?.length ? null : (
+          <View key={body.id} style={at === 0 && coverage === null ? AFTER_HEADER : BLOCK}>
+            <GroupCard>
+              {body.name === null ? null : <Text role="bodyStrong">{body.name}</Text>}
+              {body.lines.length === 0 ? null : (
+                <View style={LINES}>
+                  {body.lines.map((line, index) => (
+                    <Text
+                      key={index}
+                      role="caption"
+                      tone="secondary"
+                      selectable={true}
+                      {...(at === 0 && index === 0 ? { testID: partTestIDs.asOf } : {})}
+                    >
+                      {line}
+                    </Text>
+                  ))}
+                </View>
+              )}
+              {body.summary === null ? null : (
+                <View style={BODY_PART}>
+                  <RecordSummary {...body.summary} />
+                </View>
+              )}
+              {body.composition === null || body.composition.length === 0 ? null : (
+                <View style={BODY_PART}>
+                  <Rule variant="soft" />
+                  <View style={BODY_PART}>
+                    <CompositionLine lines={body.composition} testID={partTestIDs.composition} />
+                  </View>
+                </View>
+              )}
+            </GroupCard>
+          </View>
+        ),
+      )}
       {topics.map((topic) => (
         <View key={topic.testID} style={TOPIC}>
           <Rule variant="soft" />

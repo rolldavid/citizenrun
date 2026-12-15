@@ -26,7 +26,7 @@ export function OfficeResults({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           <Text role="body">{t('office:results.none')}</Text>
         </View>
       ) : (
-        <Table {...table} />
+        <Table {...table} reflow={true} />
       )}
     </View>
   );
