@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-20 02:20:50.722267+00",
+      "2024-02-29 23:02:22.647176+00",
+      "{}",
+      "ocd-vote/e4195898-f0cb-43cf-8f7f-9a7b419283ce",
+      "",
+      "Third Reading",
+      "{passage}",
+      "2023-04-19T01:38:00-04:00",
+      "pass",
+      "ocd-bill/b5a42db7-45fb-4cef-bf3d-11a46b2df2cf",
+      null,
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "cb86fd1c-917e-44b5-8288-5078255b9c05",
+        "yes",
+        "116",
+        "ocd-vote/e4195898-f0cb-43cf-8f7f-9a7b419283ce"
+      ],
+      [
+        "2f3c87e9-1882-4fe5-a1d3-e42b4960a5ab",
+        "no",
+        "0",
+        "ocd-vote/e4195898-f0cb-43cf-8f7f-9a7b419283ce"
+      ],
+      [
+        "15b31e0a-ceb4-4373-9b5b-54e08996dd27",
+        "not voting",
+        "3",
+        "ocd-vote/e4195898-f0cb-43cf-8f7f-9a7b419283ce"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-20 13:44:58.414701+00",
+      "2024-01-10 06:20:30.062674+00",
+      "{}",
+      "ocd-bill/b5a42db7-45fb-4cef-bf3d-11a46b2df2cf",
+      "SB 942",
+      "Authorization of Restrictions Concerning Dogs",
+      "{bill}",
+      "{torts}",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "2023-02-20",
+      "2023-06-16",
+      "Chapter No. 2023-253",
+      "2023-04-19",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2022/767.14\", \"expires\": null, \"citation\": \"767.14\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cd995855-b5de-455d-962e-7d9b54be9682",
+        "S 942 Filed",
+        "",
+        "ocd-bill/b5a42db7-45fb-4cef-bf3d-11a46b2df2cf",
+        "{}",
+        ""
+      ],
+      [
+        "97d007d8-5c8c-4975-88fa-1180636629d1",
+        "S 942 er",
+        "",
+        "ocd-bill/b5a42db7-45fb-4cef-bf3d-11a46b2df2cf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
