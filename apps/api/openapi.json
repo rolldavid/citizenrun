@@ -5413,6 +5413,19 @@
                       "host"
                     ]
                   }
+                },
+                "readFrom": {
+                  "type": "string",
+                  "enum": [
+                    "structured",
+                    "minutes"
+                  ]
+                },
+                "sourceQuote": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [
@@ -5429,7 +5442,9 @@
                 "counted",
                 "notCountedReason",
                 "textChanged",
-                "links"
+                "links",
+                "readFrom",
+                "sourceQuote"
               ]
             }
           },
@@ -12156,6 +12171,19 @@
               ]
             }
           },
+          "readFrom": {
+            "type": "string",
+            "enum": [
+              "structured",
+              "minutes"
+            ]
+          },
+          "sourceQuote": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "itemUrl": {
             "type": "string"
           }
@@ -12183,6 +12211,8 @@
           "localLine",
           "underReview",
           "links",
+          "readFrom",
+          "sourceQuote",
           "itemUrl"
         ]
       },

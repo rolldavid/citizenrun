@@ -9,6 +9,7 @@ import type { RecordVoteRowLabel } from './recordVoteRowLabel.ts';
 import type { RecordVoteRowLinksItem } from './recordVoteRowLinksItem.ts';
 import type { RecordVoteRowMeasure } from './recordVoteRowMeasure.ts';
 import type { RecordVoteRowPartyTalliesItem } from './recordVoteRowPartyTalliesItem.ts';
+import type { RecordVoteRowReadFrom } from './recordVoteRowReadFrom.ts';
 import type { RecordVoteRowTallies } from './recordVoteRowTallies.ts';
 import type { RenderedLine } from './renderedLine.ts';
 import type { ReportTarget } from './reportTarget.ts';
@@ -41,5 +42,8 @@ export interface RecordVoteRow {
   localLine: RenderedLine | null;
   underReview: boolean;
   links: RecordVoteRowLinksItem[];
+  readFrom: RecordVoteRowReadFrom;
+  /** @nullable */
+  sourceQuote: string | null;
   itemUrl: string;
 }

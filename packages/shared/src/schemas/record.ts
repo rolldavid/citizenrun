@@ -680,6 +680,12 @@ const RecordLinksSchema = z.array(
   }),
 );
 
+/**
+ * Where a roll call was read from (`roll_calls.read_from`): a structured source or the minutes. The
+ * values are the bundle's `ROLL_CALL_READ_FROM`, written out so the app's chunks need no bundle schema.
+ */
+const ReadFromSchema = z.enum(['structured', 'minutes']);
+
 /** One roll call of a topic's receipts, with the person's vote (E-REC-02). */
 export const RecordVoteRowSchema = z
   .object({
@@ -721,6 +727,10 @@ export const RecordVoteRowSchema = z
     localLine: RenderedLineSchema.nullable(),
     underReview: z.boolean(),
     links: RecordLinksSchema,
+    readFrom: ReadFromSchema,
+    // The minutes' vote sentence as printed (`roll_calls.source_quote`); null for a structured row
+    // and while the vote or the measure is held.
+    sourceQuote: z.string().nullable(),
     itemUrl: z.string(),
   })
   .meta({ id: 'RecordVoteRow' });
@@ -787,6 +797,8 @@ export const MeasureDetailSchema = z
         notCountedReason: NotCountedReasonSchema.nullable(),
         textChanged: z.boolean(),
         links: RecordLinksSchema,
+        readFrom: ReadFromSchema,
+        sourceQuote: z.string().nullable(),
       }),
     ),
     changes: z.array(CorrectionItemSchema),
