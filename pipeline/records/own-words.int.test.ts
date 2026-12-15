@@ -89,6 +89,7 @@ describe('own-words runs', () => {
           'last_vote_on',
           'page_url',
           'text_sha256',
+          'tier',
           'version_key',
         ].sort(),
       );

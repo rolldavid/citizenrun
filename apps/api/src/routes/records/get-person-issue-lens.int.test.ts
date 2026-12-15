@@ -9,6 +9,7 @@ import {
   insertOffice,
   insertRateCounter,
   insertRecordHold,
+  setRecordScopeRule,
   setUserIssues,
 } from '@citizenrun/db/testing';
 import { ISSUE_IDS, PersonIssueLensSchema, PersonRecordSchema, newId } from '@citizenrun/shared';
@@ -322,6 +323,7 @@ describe('GET /v1/people/:id/issues', () => {
     expect(directed.sponsored.count).toBe(1);
 
     // The body shown listed (directions off): the measure is still listed, nothing is counted.
+    await setRecordScopeRule(db, 'US', { directions: 'off' });
     await on();
     const listed = lineOf(await lens());
     expect(listed.votes.counted).toBeNull();
