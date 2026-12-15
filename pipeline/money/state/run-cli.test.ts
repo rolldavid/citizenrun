@@ -6,6 +6,7 @@ import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { BUILD_ENV } from '../build-testing.ts';
 import { fakeRepo, fakeEntries } from './__fixtures__/fake/zz-fake-adapter.ts';
+import { STATE_ADAPTERS } from './adapters.ts';
 import { moneyStateCommand } from './run.ts';
 
 const USAGE = 'usage: pnpm run pipeline money-state --state <ST|all>';
@@ -70,8 +71,17 @@ describe('the money-state command line', () => {
     expect(
       await moneyStateCommand(ctx, { state: 'all' }, { repoRoot: fakeRepo(), adapters: zx }),
     ).toBe(0);
-    // The repository's registry registers no state yet.
-    expect(await moneyStateCommand(ctx, { state: 'all' }, { repoRoot: fakeRepo() })).toBe(0);
+    // The repository's registry without la-ethics: the fixture repository reviews LA, and none of
+    // the other registered states.
+    const registered = STATE_ADAPTERS.filter((entry) => entry.id !== 'la-ethics');
+    expect(registered).toHaveLength(STATE_ADAPTERS.length - 1);
+    expect(
+      await moneyStateCommand(
+        ctx,
+        { state: 'all' },
+        { repoRoot: fakeRepo(), adapters: registered },
+      ),
+    ).toBe(0);
     expect(lines.map((line) => line.parsed['event'])).toEqual([
       'money_state.none_reviewed',
       'money_state.none_reviewed',

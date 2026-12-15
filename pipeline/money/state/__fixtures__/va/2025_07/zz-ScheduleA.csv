@@ -1,0 +1,15 @@
+ScheduleAId,ReportId,CommitteeContactId,FirstName,MiddleName,LastOrCompanyName,Prefix,Suffix,AddressLine1,AddressLine2,City,StateCode,ZipCode,IsIndividual,TransactionDate,Amount,TotalToDate,NameOfEmployer,OccupationOrTypeOfBusiness,PrimaryCityAndStateOfEmploymentOrBusiness,ReportUID
+FIXTURE-1,1001,,,,Fixture Energy PAC,,,123 Fixture St,,Testville,ZZ,00000,False,2025-05-01 00:00:00,750.00,750.00,,,,FIXTURE-U1
+FIXTURE-2,1001,,,,FIXTURE ENERGY POLITICAL ACTION COMMITTEE,,,123 Fixture St,,Testville,ZZ,00000,False,05/20/2025,$500.00,500.00,,,,FIXTURE-U1
+FIXTURE-3,1001,,,,Fixture Builders Association,,,123 Fixture St,,Testville,ZZ,00000,False,6/10/2025,"$1,250.00","1,250.00",,,,FIXTURE-U1
+FIXTURE-4,1001,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,2025-04-15 00:00:00,100.00,100.00,Fixture,Fixture,Fixture,FIXTURE-U1
+FIXTURE-5,1001,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,2025-05-15 00:00:00,250.00,350.00,Fixture,Fixture,Fixture,FIXTURE-U1
+FIXTURE-6,1001,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,,40.00,40.00,Fixture,Fixture,Fixture,FIXTURE-U1
+FIXTURE-7,1001,,,,,,,123 Fixture St,,Testville,ZZ,00000,False,2025-06-20 00:00:00,60.00,60.00,,,,FIXTURE-U1
+FIXTURE-8,1002,,,,Fixture Teachers Union,,,123 Fixture St,,Testville,ZZ,00000,False,2025-06-02 00:00:00,1000.00,1000.00,,,,FIXTURE-U2
+FIXTURE-9,1002,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,2025-06-01 00:00:00,50.00,50.00,Fixture,Fixture,Fixture,FIXTURE-U2
+FIXTURE-10,1003,,,,Fixture Realtors PAC,,,123 Fixture St,,Testville,ZZ,00000,False,2025-05-05 00:00:00,2000.00,2000.00,,,,FIXTURE-U3
+FIXTURE-11,1003,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,2025-05-06 00:00:00,300.00,300.00,Fixture,Fixture,Fixture,FIXTURE-U3
+FIXTURE-12,1004,,,,Fixture Trial Lawyers Association,,,123 Fixture St,,Testville,ZZ,00000,False,2025-03-03 00:00:00,1500.00,1500.00,,,,FIXTURE-U4
+FIXTURE-13,1005,,,,Fixture Organisation,,,123 Fixture St,,Testville,ZZ,00000,False,2025-05-01 00:00:00,999.00,999.00,,,,FIXTURE-U5
+FIXTURE-14,1006,,Fixture,,Person,,,123 Fixture St,,Testville,ZZ,00000,True,2025-05-01 00:00:00,25.00,25.00,Fixture,Fixture,Fixture,FIXTURE-U6

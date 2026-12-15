@@ -57,6 +57,7 @@ describe('house-lda-capture', () => {
     const text = Buffer.from(cut.bytes).toString('utf8');
     for (const value of [
       'Lobbyist',
+      'Fixture Prefix',
       '123 Fixture St',
       'Testville',
       'contribution',

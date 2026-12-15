@@ -1,0 +1,17 @@
+{
+  "url": "https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip",
+  "fetchedAt": "2026-12-14T13:02:59.333Z",
+  "sha256": "a7879a9145ce4318f24a5fae0c9c78971e690a0e5b6f6c36bd60928e4c6927f7",
+  "contentType": "text/csv",
+  "originalSha256": "53963c75d714314ae63373df605491e8ff1d317c786db4acf68fbf02e6d96298",
+  "transformations": [
+    "cut to 17 rows: the COH accounts holding STATEREP districts 1 and 2 and STATESEN district 1, the SPACs named for them, the current STATESEN 4 account with the SPACs named with that member's full name",
+    "and (none named so for the fixture seats), and one other role of the same ids",
+    "redacted: filerMailingCity, filerMailingPostalCode, filerMailingStateCd, filerNameFirst, filerNameLast, filerNameOrganization, filerNamePrefixCd, filerNameShort, filerPrimaryPhoneNumber,",
+    "and filerPrimaryUsaPhoneFlag, filerStreetAddr1, filerStreetCity, filerStreetPostalCode, filerStreetStateCd, treasAppointorNameFirst, treasAppointorNameLast, treasMailingCity, treasMailingPostalCode,",
+    "and treasMailingStateCd, treasNameFirst, treasNameLast, treasNamePrefixCd, treasNameShort, treasPrimaryPhoneNumber, treasPrimaryUsaPhoneFlag, treasStreetAddr1, treasStreetAddr2, treasStreetCity,",
+    "and treasStreetPostalCode, treasStreetStateCd replaced by fixture values; committeeStatusCd, contestSeekOfficeCd, contestSeekOfficeDescr, contestSeekOfficeDistrict, ctaSeekOfficeDescr,",
+    "and filerEffStartDt, filerEffStopDt, filerJdiCd, filerMailingAddr1, filerMailingCountryCd, filerPersentTypeCd, filerStreetCountryCd, modifiedElectCycleFlag, recordType, treasEffStartDt,",
+    "and treasEffStopDt, treasFilerpersStatusCd, treasMailingAddr1, treasMailingCountryCd, treasPersentTypeCd, treasStreetCountryCd, unexpendContribFilerFlag emptied"
+  ]
+}
