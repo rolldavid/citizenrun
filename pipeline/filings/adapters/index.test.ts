@@ -33,8 +33,9 @@ const NOTICES: ReadonlySet<string> = new Set(NOTICE_IDS);
 /** The registered ids that read a list of their own. */
 const listIds = ids.filter((id) => !NOTICES.has(id));
 
-/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, Colorado, Montana, Nebraska and New Hampshire (owner-saved copies), Idaho, Maryland, Missouri and New Mexico, New Jersey and South Carolina, and Kentucky; and the class (c) states' notice adapters. */
+/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, Colorado, Montana, Nebraska and New Hampshire (owner-saved copies), Idaho, Maryland, Missouri and New Mexico, New Jersey and South Carolina, Kentucky, and Oklahoma, North Dakota, Florida, Kansas and Alaska; and the class (c) states' notice adapters. */
 const UNIT_STATES: ReadonlySet<string> = new Set([
+  'AK',
   'AZ',
   'CA',
   'CO',
@@ -43,6 +44,7 @@ const UNIT_STATES: ReadonlySet<string> = new Set([
   'GA',
   'ID',
   'IL',
+  'KS',
   'KY',
   'LA',
   'MD',
@@ -51,11 +53,13 @@ const UNIT_STATES: ReadonlySet<string> = new Set([
   'MS',
   'MT',
   'NC',
+  'ND',
   'NE',
   'NH',
   'NJ',
   'NM',
   'OH',
+  'OK',
   'PA',
   'SC',
   'TN',
@@ -81,6 +85,7 @@ describe('the filing adapter registry', () => {
       .filter((entry) => entry.id.startsWith('tx-') && entry.adapter !== 'none')
       .map((entry) => entry.id);
     const expected = new Set([
+      'ak-elections',
       'ca-sos',
       'co-sos',
       'co-tracer-candidates',
@@ -88,7 +93,9 @@ describe('the filing adapter registry', () => {
       'dc-boe-general',
       'fec',
       'fec-f2',
+      'fl-elections',
       'id-sos',
+      'ks-sos',
       'ky-sos',
       'ky-sos-statewide',
       ...(built('la-sos') ? ['la-sos'] : []),
@@ -97,10 +104,12 @@ describe('the filing adapter registry', () => {
       'mo-sos',
       'mt-sos',
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
+      'nd-sos',
       'ne-sos',
       'nh-sos',
       'nj-sos',
       'nm-sos',
+      'ok-sbe',
       'sc-ec',
       ...(built('tn-sos') ? ['tn-sos'] : []),
       ...usableCounties,
@@ -148,8 +157,11 @@ describe('the filing adapter registry', () => {
     expect(registered).toEqual([...NOTICE_IDS]);
     expect(registered).toEqual([...registered].sort());
     expect(CRAWL_NOTICE_ADAPTERS.map((adapter) => adapter.id)).toEqual([...NOTICE_IDS]);
-    // Each sits at its sorted place among the others: Arizona first, Wisconsin before West Virginia.
-    expect(ids[0]).toBe('az-notices');
+    // Each sits at its sorted place among the others: Arizona after Alaska's list, Florida's after
+    // its list, Wisconsin before West Virginia.
+    expect(ids[0]).toBe('ak-elections');
+    expect(ids[1]).toBe('az-notices');
+    expect(ids.indexOf('fl-notices')).toBe(ids.indexOf('fl-elections') + 1);
     expect(ids.indexOf('ca-notices')).toBe(ids.indexOf('ca-sos') - 1);
     expect(ids.indexOf('nj-notices')).toBe(ids.indexOf('nj-sos') - 1);
     expect(ids.indexOf('wi-notices')).toBe(ids.indexOf('wv-sos') - 1);
@@ -187,6 +199,11 @@ describe('the filing adapter registry', () => {
       'sc-ec',
       'ky-sos',
       'ky-sos-statewide',
+      'ok-sbe',
+      'nd-sos',
+      'fl-elections',
+      'ks-sos',
+      'ak-elections',
     ]) {
       expect(ids).toContain(id);
     }
@@ -231,7 +248,9 @@ describe('the filing adapter registry', () => {
       expect(none.find((entry) => entry.id === id)?.reason, id).toBe('pdf_only');
     }
     expect(none.find((entry) => entry.id === 'wi-elections')?.reason).toBe('blocked');
-    for (const prefix of ['ga-', 'ia-', 'nv-', 'az-', 'or-', 'al-', 'ar-', 'wi-']) {
+    // Michigan's list answered a challenge.
+    expect(none.find((entry) => entry.id === 'mi-sos')?.reason).toBe('blocked');
+    for (const prefix of ['ga-', 'ia-', 'nv-', 'az-', 'or-', 'al-', 'ar-', 'wi-', 'mi-']) {
       expect(
         listIds.some((id) => id.startsWith(prefix)),
         prefix,
@@ -270,6 +289,11 @@ describe('the filing adapter registry', () => {
       'sc-ec': 'fragmented',
       'ky-sos': 'form_driven',
       'ky-sos-statewide': 'form_driven',
+      'ok-sbe': 'fragmented',
+      'nd-sos': 'fragmented',
+      'fl-elections': 'fragmented',
+      'ks-sos': 'fragmented',
+      'ak-elections': 'fragmented',
       ...Object.fromEntries(NOTICE_IDS.map((id) => [id, 'fragmented'])),
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
@@ -290,6 +314,11 @@ describe('the filing adapter registry', () => {
       'sc-ec',
       'ky-sos',
       'ky-sos-statewide',
+      'ok-sbe',
+      'nd-sos',
+      'fl-elections',
+      'ks-sos',
+      'ak-elections',
     ]) {
       expect(adapterById(id)?.class, id).toBe(expected[id]);
     }
@@ -297,15 +326,23 @@ describe('the filing adapter registry', () => {
     // and municipal candidates.
     expect(adapterById('md-sbe-local')?.coversLocalOffices).toBe(true);
     expect(adapterById('ky-sos')?.coversLocalOffices).toBe(true);
+    // North Dakota's list holds the county, soil conservation district and Garrison Diversion
+    // contests on the same ballot.
+    expect(adapterById('nd-sos')?.coversLocalOffices).toBe(true);
     // New Jersey's lists and Kentucky's Secretary of State list name state and federal offices only;
-    // South Carolina's leaves out municipal elections.
+    // South Carolina's leaves out municipal elections; Oklahoma's, Florida's, Kansas's and Alaska's
+    // lists leave county and municipal candidates to the county and municipal officers.
     for (const id of [
+      'ak-elections',
+      'fl-elections',
       'id-sos',
+      'ks-sos',
       'ky-sos-statewide',
       'md-sbe-statewide',
       'mo-sos',
       'nm-sos',
       'nj-sos',
+      'ok-sbe',
       'sc-ec',
     ]) {
       expect(adapterById(id)?.coversLocalOffices, id).toBe(false);

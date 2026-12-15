@@ -1,0 +1,11 @@
+{
+  "url": "https://unitedstates.github.io/congress-legislators/legislators-historical.yaml",
+  "fetchedAt": "2026-12-15T04:36:00.000Z",
+  "sha256": "bdab6e9760368e35fc21b193223de143cb2408b54b6f15b7babc274dbc6811b5",
+  "contentType": "text/yaml",
+  "originalSha256": "1f0363d15fe61482002cc34bfeec629d5bfda6e1cf51ed911b0dfeeb2e6e7170",
+  "transformations": [
+    "kept the entry of bioguide M000303, in file order",
+    "left out every contact key of a term: address, phone, fax, contact_form, office, url, rss_url"
+  ]
+}

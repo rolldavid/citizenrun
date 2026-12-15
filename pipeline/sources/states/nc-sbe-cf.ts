@@ -28,6 +28,7 @@ import {
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
+import { datedCyclesSince } from '../../money/state/scope.ts';
 import type {
   AdapterReport,
   Chamber,
@@ -805,10 +806,17 @@ export function makeNcSbeCfAdapter(
     async *filers(ctx) {
       today = ctx.today;
       const entry = await ncClearance(ctx, sources);
-      const cycle = cycleOfDate(ctx.today);
-      const window = { from: `${String(cycle - 1)}-01-01`, to: `${String(cycle)}-12-31` };
+      // Every two-year period since the state money floor (D-1024), one export each, so each
+      // window's contributions read the export its filers came from.
+      const windows = datedCyclesSince(cycleOfDate(ctx.today)).map((cycle) => ({
+        from: `${String(cycle - 1)}-01-01`,
+        to: `${String(cycle)}-12-31`,
+      }));
       const filers = await withSession(ctx, async (session) => {
-        const parts = await exportWindow(ctx, session, entry, window);
+        const parts: ChamberExport[] = [];
+        for (const window of windows) {
+          parts.push(...(await exportWindow(ctx, session, entry, window)));
+        }
         const names = new Map<string, string>();
         const seenIn = new Map<string, Set<Chamber>>();
         const counts = new Map<string, Record<Chamber, number>>();

@@ -69,6 +69,8 @@ const FIXTURE_DIR = join(import.meta.dirname, '__fixtures__', 'nc');
 const NOW = new Date('2026-12-14T12:00:00.000Z');
 const TODAY = '2026-12-14';
 const CYCLE = 2026;
+/** A seat held reads every two-year period since 2018 (D-1024). */
+const CYCLES_SINCE_2018 = [2018, 2020, 2022, 2024, 2026];
 const WINDOW = { from: '2025-01-01', to: '2026-12-31' } as const;
 const NO_PAIRS: ReadonlySet<string> = new Set();
 const CONTACT_VALUES = ['123 Fixture St', 'Testville', '00000', '555-0100', 'fixture@example.test'];
@@ -566,17 +568,25 @@ describe('the nc-sbe-cf form steps and exports', () => {
   it('two exports are made per window, house then senate, and contributions for the same window make no new export', async () => {
     const h = harness();
     const filers = await collect(h.adapter.filers(h.ctx));
-    expect(h.calls.exports).toHaveLength(2);
-    expect(h.calls.exports[0]).toEqual(formStepsFor(WINDOW, 'house', TODAY));
-    expect(h.calls.exports[1]).toEqual(formStepsFor(WINDOW, 'senate', TODAY));
+    // The filer list reads every two-year period since 2018, oldest first, in one session.
+    const periods = CYCLES_SINCE_2018.map((cycle) => ({
+      from: `${String(cycle - 1)}-01-01`,
+      to: `${String(cycle)}-12-31`,
+    }));
+    expect(h.calls.exports).toEqual(
+      periods.flatMap((period) => [
+        formStepsFor(period, 'house', TODAY),
+        formStepsFor(period, 'senate', TODAY),
+      ]),
+    );
+    expect(h.calls.exports.at(-1)).toEqual(formStepsFor(WINDOW, 'senate', TODAY));
     expect(h.calls.closed).toBe(1);
+    const exported = h.calls.exports.length;
     const rows = await collect(
       h.adapter.contributions(h.ctx, windowOf(filers.map((f) => f.filerId))),
     );
     expect(rows.length).toBeGreaterThan(0);
-    expect(h.calls.exports).toHaveLength(2);
-    expect(h.opened).toBe(1);
-    // Another window needs its own two exports.
+    // An older period the filer list exported makes no new export either.
     await collect(
       h.adapter.contributions(h.ctx, {
         ...windowOf(filers.map((f) => f.filerId)),
@@ -585,9 +595,20 @@ describe('the nc-sbe-cf form steps and exports', () => {
         to: '2024-12-31',
       }),
     );
-    expect(h.calls.exports).toHaveLength(4);
-    expect(h.calls.exports[2]).toEqual(
-      formStepsFor({ from: '2023-01-01', to: '2024-12-31' }, 'house', TODAY),
+    expect(h.calls.exports).toHaveLength(exported);
+    expect(h.opened).toBe(1);
+    // A window no filer list exported needs its own two exports.
+    await collect(
+      h.adapter.contributions(h.ctx, {
+        ...windowOf(filers.map((f) => f.filerId)),
+        cycle: 2016,
+        from: '2015-01-01',
+        to: '2016-12-31',
+      }),
+    );
+    expect(h.calls.exports).toHaveLength(exported + 2);
+    expect(h.calls.exports[exported]).toEqual(
+      formStepsFor({ from: '2015-01-01', to: '2016-12-31' }, 'house', TODAY),
     );
     const report = h.adapter.report();
     expect(report.datasets).toEqual({
@@ -904,15 +925,17 @@ describe('the nc-sbe-cf join and receipts', () => {
       today: TODAY,
     });
     expect(noFiler).toEqual([]);
-    expect(proposals).toEqual([
-      expect.objectContaining({
-        personKey: someone.personKey,
-        filerId: filer.filerId,
-        cycle: CYCLE,
-        tier: 'chamber_full_name',
-        outcome: 'given_name_disagrees',
-      }),
-    ]);
+    expect(proposals).toEqual(
+      CYCLES_SINCE_2018.map((cycle) =>
+        expect.objectContaining({
+          personKey: someone.personKey,
+          filerId: filer.filerId,
+          cycle,
+          tier: 'chamber_full_name',
+          outcome: 'given_name_disagrees',
+        }),
+      ),
+    );
     const used = usedLinks({
       state: 'NC',
       rule: 'two_year_dated',
@@ -922,9 +945,15 @@ describe('the nc-sbe-cf join and receipts', () => {
       filers: new Map(filers.map((f) => [f.filerId, f])),
     });
     expect(used.links).toEqual([]);
-    expect(used.queue).toEqual([
-      expect.objectContaining({ kind: 'state_given_name_disagrees', personKey: someone.personKey }),
-    ]);
+    expect(used.queue).toEqual(
+      CYCLES_SINCE_2018.map((cycle) =>
+        expect.objectContaining({
+          kind: 'state_given_name_disagrees',
+          personKey: someone.personKey,
+          cycle,
+        }),
+      ),
+    );
   });
 
   it("a member is matched by chamber and the candidate name from the lookup, though the committee's name lacks the family name", async () => {
@@ -951,14 +980,16 @@ describe('the nc-sbe-cf join and receipts', () => {
       pairs: NO_PAIRS,
       today: TODAY,
     });
-    expect(proposals).toEqual([
-      expect.objectContaining({
-        filerId: lookup.SBoEID,
-        tier: 'chamber_full_name',
-        outcome: 'proposed',
-        cycle: CYCLE,
-      }),
-    ]);
+    expect(proposals).toEqual(
+      CYCLES_SINCE_2018.map((cycle) =>
+        expect.objectContaining({
+          filerId: lookup.SBoEID,
+          tier: 'chamber_full_name',
+          outcome: 'proposed',
+          cycle,
+        }),
+      ),
+    );
     // With the committee's own name, the same member has no filer.
     const byCommittee = filers.map((f) =>
       f.filerId === lookup.SBoEID ? { ...f, candidateName: names.get(f.filerId) ?? '' } : f,

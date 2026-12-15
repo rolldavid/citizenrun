@@ -204,6 +204,38 @@ function byteOrder(a: string, b: string): number {
 
 const hasTerms = (block: TopicMoneyBlock): boolean => block.scanTerms.length > 0;
 
+/** One block's scan over a set of names (steps 2 and 2b). */
+export type NamesScan = {
+  /** The block's terms found as whole words in any of the names, in the block's order. */
+  terms: string[];
+  /** The block's exclusions found as consecutive whole words in any of the names, in its order. */
+  exclusions: string[];
+  /** With a term matched: whether a matched term or a name holds an identity term (L-identity-test). */
+  identityName: boolean;
+};
+
+/**
+ * The whole-word, case-insensitive scan of one block's terms and exclusions against names as
+ * filed: the one scan of rule P, which the committee scan (step 2) and the state donor scan
+ * (step 2b) both call.
+ */
+export function scanNames(
+  names: readonly string[],
+  block: TopicMoneyBlock,
+  identityTerms: readonly string[],
+): NamesScan {
+  const inAny = (phrase: string) => names.some((name) => containsWords(name, phrase));
+  const terms = block.scanTerms.filter(inAny);
+  return {
+    terms,
+    exclusions: block.exclusions.filter(inAny),
+    identityName:
+      terms.length > 0 &&
+      (terms.some((term) => isIdentityName(term, identityTerms)) ||
+        names.some((name) => isIdentityName(name, identityTerms))),
+  };
+}
+
 /**
  * The whole-word scan (step 2): each listable committee's name as filed, its filed spellings and
  * its connected organisation's name against each block's terms; exclusions drop a hit; a labour
@@ -234,11 +266,13 @@ export function scanCommittees(
       if (!hasTerms(block)) {
         continue;
       }
+      const inNames = scanNames(names, block, identityTerms);
+      const inOrg = org === null ? null : scanNames([org], block, identityTerms);
       const matches: TopicMatch[] = [];
       for (const term of block.scanTerms) {
-        if (names.some((name) => containsWords(name, term))) {
+        if (inNames.terms.includes(term)) {
           matches.push({ term, in: 'name' });
-        } else if (org !== null && containsWords(org, term)) {
+        } else if (inOrg?.terms.includes(term) === true) {
           matches.push({ term, in: 'connected_org' });
         }
       }
@@ -249,8 +283,7 @@ export function scanCommittees(
       }
       const exclusion = block.exclusions.find(
         (phrase) =>
-          names.some((name) => containsWords(name, phrase)) ||
-          (org !== null && containsWords(org, phrase)),
+          inNames.exclusions.includes(phrase) || inOrg?.exclusions.includes(phrase) === true,
       );
       if (exclusion !== undefined) {
         dropped.push({ issueId: block.issueId, committeeId: c.committeeId, exclusion });

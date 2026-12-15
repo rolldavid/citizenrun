@@ -597,6 +597,70 @@ export const PersonRecordSchema = z
   .meta({ id: 'PersonRecord' });
 export type PersonRecord = z.infer<typeof PersonRecordSchema>;
 
+/** One measure the person sponsored as primary, with its label on the issue (the issue lens). */
+const IssueLensSponsoredSchema = z.object({
+  measureKey: z.string(),
+  slug: z.string(),
+  identifier: z.string(),
+  title: z.string(),
+  introducedOn: DateSchema.nullable(),
+  quote: z.string(),
+  method: z.enum(['two_pass', 'tag_only']),
+  status: z.enum(['tagged', 'audited']),
+});
+
+/** One executive action of the person tied to the issue, and how it is tied (the issue lens). */
+const IssueLensExecutiveSchema = z.object({
+  action: ExecutiveActionRowSchema,
+  via: z.enum(['measure_label', 'document_label', 'rule']),
+  quote: z.string().nullable(),
+});
+
+/**
+ * The holder's record on one issue (`GET /v1/people/:id/issues`): the office's relevance, the votes
+ * as the Record section counts them, sponsored measures, the current statement, executive actions
+ * and the money topic line. No direction is sent for an executive document.
+ */
+export const IssueLensLineSchema = z
+  .object({
+    issueId: z.string(),
+    topicName: z.string(),
+    officeRelevance: z.array(
+      z.object({
+        officeId: z.uuid(),
+        relevance: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+      }),
+    ),
+    votes: z.object({
+      listed: CountSchema,
+      larger: CountSchema,
+      counted: CountSchema.nullable(),
+      familyLines: z.array(FamilyClaimSchema),
+      votesHref: z.string().nullable(),
+    }),
+    sponsored: z.object({
+      count: CountSchema,
+      latest: z.array(IssueLensSponsoredSchema).max(3),
+    }),
+    statement: PersonQuoteSchema.nullable(),
+    executive: z.object({
+      count: CountSchema,
+      latest: z.array(IssueLensExecutiveSchema).max(3),
+    }),
+    moneyLine: TopicMoneyLineSchema,
+  })
+  .meta({ id: 'IssueLensLine' });
+export type IssueLensLine = z.infer<typeof IssueLensLineSchema>;
+
+/** The issue lens of one person: one line per chosen issue, in the viewer's topic order. */
+export const PersonIssueLensSchema = z
+  .object({
+    personId: z.uuid(),
+    issues: z.array(IssueLensLineSchema),
+  })
+  .meta({ id: 'PersonIssueLens' });
+export type PersonIssueLens = z.infer<typeof PersonIssueLensSchema>;
+
 const TalliesSchema = z.object({
   yes: CountSchema,
   no: CountSchema,
@@ -905,6 +969,29 @@ export const ExecutiveActionsQuerySchema = z.object({
   limit: RecordLimitSchema,
 });
 export type ExecutiveActionsQuery = z.infer<typeof ExecutiveActionsQuerySchema>;
+
+/** The most issues one lens request names: every issue of the reference list. */
+const LENS_ISSUES_MAX = ISSUE_IDS.length;
+
+/**
+ * The query of `GET /v1/people/:id/issues`: `issueIds`, a comma list of 1 to 19 ids of the
+ * reference list; an unknown id is refused.
+ */
+export const PersonIssueLensQuerySchema = z.object({
+  issueIds: z
+    .string()
+    .regex(
+      new RegExp(
+        `^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,${String(LENS_ISSUES_MAX - 1)}}$`,
+      ),
+    )
+    .refine((list) => list.split(',').every((id) => IssueIdParamSchema.safeParse(id).success), {
+      params: { code: 'invalid_value' },
+      message: 'An issue is not known.',
+    })
+    .optional(),
+});
+export type PersonIssueLensQuery = z.infer<typeof PersonIssueLensQuerySchema>;
 
 export const PersonReplyParamsSchema = z.object({ id: z.uuid(), issueId: IssueIdParamSchema });
 export type PersonReplyParams = z.infer<typeof PersonReplyParamsSchema>;

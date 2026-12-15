@@ -1,0 +1,330 @@
+schema_version: 1
+state: 'AK'
+calendar_pages:
+  - url: 'https://www.elections.alaska.gov/calendar/'
+    scope: 'state'
+    notes: 'Division of Elections: the election calendar, with the candidate filing deadline, the withdrawal deadlines, the write-in letter of intent deadline and the election days of the year'
+  - url: 'https://www.elections.alaska.gov/candidates/file-for-candidacy/'
+    scope: 'state'
+    notes: 'Division of Elections: filing for state and federal office, with the candidate packets, the write-in packets and the withdrawal rules'
+parties_with_primaries: []
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Alaska'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'The governor shall be chosen by the qualified voters of the State at a general election. The candidate receiving the greatest number of votes shall be governor.'
+        citation: 'Alaska Const. art. III, § 3'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+      quote: 'The executive power of the State is vested in the governor.'
+      citation: 'Alaska Const. art. III, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+      quote: 'The term of office of the governor is four years, beginning at noon on the first Monday in December following his election and ending at noon on the first Monday in December four years later.'
+      citation: 'Alaska Const. art. III, § 4'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+      quote: 'No person who has been elected governor for two full successive terms shall be again eligible to hold that office until one full term has intervened.'
+      citation: 'Alaska Const. art. III, § 5'
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+      quote: 'The term of office of the governor is four years, beginning at noon on the first Monday in December following his election and ending at noon on the first Monday in December four years later.'
+      citation: 'Alaska Const. art. III, § 4'
+    schedule: 'ak_gubernatorial'
+    track_set: 'ak_top_four'
+    partisan:
+      value: true
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
+      quote: "(5) the political party or political group with which the candidate is registered as affiliated, or whether the candidate would prefer a nonpartisan or undeclared designation placed after the candidate's name on the ballot;"
+      citation: 'AS 15.25.030(a)(5)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'The governor shall be at least thirty years of age and a qualified voter of the State.'
+        citation: 'Alaska Const. art. III, § 2'
+      - kind: 'registered_voter'
+        value: 'a qualified voter of the State'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'The governor shall be at least thirty years of age and a qualified voter of the State.'
+        citation: 'Alaska Const. art. III, § 2'
+      - kind: 'residency'
+        value: 'a resident of Alaska for at least seven years immediately before filing'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'He shall have been a resident of Alaska at least seven years immediately preceding his filing for office, and he shall have been a citizen of the United States for at least seven years.'
+        citation: 'Alaska Const. art. III, § 2'
+      - kind: 'other'
+        value: 'a citizen of the United States for at least seven years'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'He shall have been a resident of Alaska at least seven years immediately preceding his filing for office, and he shall have been a citizen of the United States for at least seven years.'
+        citation: 'Alaska Const. art. III, § 2'
+      - kind: 'other'
+        value: 'files jointly with a candidate for lieutenant governor'
+        source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
+        quote: '(16) if the candidacy is for the office of the governor, the name of the candidate for lieutenant governor running jointly with the candidate for governor; and'
+        citation: 'AS 15.25.030(a)(16)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no other office or position of profit under the United States, the State or its political subdivisions'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'The governor shall not hold any other office or position of profit under the United States, the State, or its political subdivisions.'
+        citation: 'Alaska Const. art. III, § 6'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Alaska'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'There shall be a lieutenant governor. He shall have the same qualifications as the governor and serve for the same term.'
+        citation: 'Alaska Const. art. III, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+      quote: 'There shall be a lieutenant governor. He shall have the same qualifications as the governor and serve for the same term.'
+      citation: 'Alaska Const. art. III, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+      quote: 'There shall be a lieutenant governor. He shall have the same qualifications as the governor and serve for the same term.'
+      citation: 'Alaska Const. art. III, § 7'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+      quote: 'The term of office of the governor is four years, beginning at noon on the first Monday in December following his election and ending at noon on the first Monday in December four years later.'
+      citation: 'Alaska Const. art. III, §§ 4, 7'
+    schedule: 'ak_gubernatorial'
+    track_set: 'ak_top_four'
+    partisan:
+      value: true
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
+      quote: "(5) the political party or political group with which the candidate is registered as affiliated, or whether the candidate would prefer a nonpartisan or undeclared designation placed after the candidate's name on the ballot;"
+      citation: 'AS 15.25.030(a)(5)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'There shall be a lieutenant governor. He shall have the same qualifications as the governor and serve for the same term.'
+        citation: 'Alaska Const. art. III, §§ 2, 7'
+      - kind: 'registered_voter'
+        value: 'a qualified voter of the State'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'There shall be a lieutenant governor. He shall have the same qualifications as the governor and serve for the same term.'
+        citation: 'Alaska Const. art. III, §§ 2, 7'
+      - kind: 'residency'
+        value: 'a resident of Alaska for at least seven years immediately before filing'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'There shall be a lieutenant governor. He shall have the same qualifications as the governor and serve for the same term.'
+        citation: 'Alaska Const. art. III, §§ 2, 7'
+      - kind: 'other'
+        value: 'a citizen of the United States for at least seven years'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'There shall be a lieutenant governor. He shall have the same qualifications as the governor and serve for the same term.'
+        citation: 'Alaska Const. art. III, §§ 2, 7'
+      - kind: 'other'
+        value: 'files jointly with a candidate for governor; elected with the successful candidate for governor'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'In the general election the votes cast for a candidate for governor shall be considered as cast also for the candidate for lieutenant governor running jointly with him. The candidate whose name appears on the ballot jointly with that of the successful candidate for governor shall be elected lieutenant governor.'
+        citation: 'Alaska Const. art. III, § 8'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    # One-half of the senators are elected every two years (Alaska Const. art. II, § 3; AS
+    # 24.05.080). Group A: the ten districts the Division of Elections' "Offices up for election in
+    # 2024" (H03) lists as elected in 2024 for four-year terms; group B: the other ten.
+    district_groups:
+      - group: 'A'
+        districts: ['B', 'D', 'F', 'H', 'J', 'L', 'N', 'P', 'R', 'T']
+        every: 4
+        first: 2024
+      - group: 'B'
+        districts: ['A', 'C', 'E', 'G', 'I', 'K', 'M', 'O', 'Q', 'S']
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+      quote: 'The term of representatives shall be two years, and the term of senators, four years. One-half of the senators shall be elected every two years.'
+      citation: 'Alaska Const. art. II, § 3'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=24.05.080&secEnd=24.05.100'
+      quote: 'The term of each member of the legislature begins on the third Tuesday in January.'
+      citation: 'AS 24.05.080'
+    partisan:
+      value: true
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
+      quote: "(5) the political party or political group with which the candidate is registered as affiliated, or whether the candidate would prefer a nonpartisan or undeclared designation placed after the candidate's name on the ballot;"
+      citation: 'AS 15.25.030(a)(5)'
+    pay: null
+    schedule: 'ak_legislature'
+    track_set: 'ak_top_four'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'A senator shall be at least twenty-five years of age and a representative at least twenty-one years of age.'
+        citation: 'Alaska Const. art. II, § 2'
+      - kind: 'registered_voter'
+        value: 'a qualified voter'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'A member of the legislature shall be a qualified voter who has been a resident of Alaska for at least three years and of the district from which elected for at least one year, immediately preceding his filing for office.'
+        citation: 'Alaska Const. art. II, § 2'
+      - kind: 'residency'
+        value: 'a resident of Alaska for at least three years and of the district for at least one year, immediately before filing'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'A member of the legislature shall be a qualified voter who has been a resident of Alaska for at least three years and of the district from which elected for at least one year, immediately preceding his filing for office.'
+        citation: 'Alaska Const. art. II, § 2'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no other office or position of profit under the United States or the State'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'No legislator may hold any other office or position of profit under the United States or the State.'
+        citation: 'Alaska Const. art. II, § 5'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+      quote: 'The term of representatives shall be two years, and the term of senators, four years. One-half of the senators shall be elected every two years.'
+      citation: 'Alaska Const. art. II, § 3'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=24.05.080&secEnd=24.05.100'
+      quote: 'The term of each member of the legislature begins on the third Tuesday in January.'
+      citation: 'AS 24.05.080'
+    partisan:
+      value: true
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
+      quote: "(5) the political party or political group with which the candidate is registered as affiliated, or whether the candidate would prefer a nonpartisan or undeclared designation placed after the candidate's name on the ballot;"
+      citation: 'AS 15.25.030(a)(5)'
+    pay: null
+    schedule: 'ak_legislature'
+    track_set: 'ak_top_four'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'A senator shall be at least twenty-five years of age and a representative at least twenty-one years of age.'
+        citation: 'Alaska Const. art. II, § 2'
+      - kind: 'registered_voter'
+        value: 'a qualified voter'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'A member of the legislature shall be a qualified voter who has been a resident of Alaska for at least three years and of the district from which elected for at least one year, immediately preceding his filing for office.'
+        citation: 'Alaska Const. art. II, § 2'
+      - kind: 'residency'
+        value: 'a resident of Alaska for at least three years and of the district for at least one year, immediately before filing'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'A member of the legislature shall be a qualified voter who has been a resident of Alaska for at least three years and of the district from which elected for at least one year, immediately preceding his filing for office.'
+        citation: 'Alaska Const. art. II, § 2'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no other office or position of profit under the United States or the State'
+        source_url: 'https://ltgov.alaska.gov/information/alaskas-constitution/'
+        quote: 'No legislator may hold any other office or position of profit under the United States or the State.'
+        citation: 'Alaska Const. art. II, § 5'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
+      quote: "(5) the political party or political group with which the candidate is registered as affiliated, or whether the candidate would prefer a nonpartisan or undeclared designation placed after the candidate's name on the ballot;"
+      citation: 'AS 15.25.030(a)(5)'
+    schedule: 'ak_federal'
+    track_set: 'ak_top_four'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
+      quote: "(5) the political party or political group with which the candidate is registered as affiliated, or whether the candidate would prefer a nonpartisan or undeclared designation placed after the candidate's name on the ballot;"
+      citation: 'AS 15.25.030(a)(5)'
+    schedule: 'ak_federal'
+    track_set: 'ak_top_four'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'a qualified voter'
+    source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
+    quote: '(10) that the candidate is a qualified voter as required by law;'
+    citation: 'AS 15.25.030(a)(10)'
+  - kind: 'other'
+    value: 'a candidate for no other office at the same primary or general election'
+    source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=15.25.010&secEnd=15.25.200'
+    quote: '(14) that the person is not a candidate for any other office to be voted on at the primary or general election and that the person is not a candidate for this office under any other declaration of candidacy or nominating petition;'
+    citation: 'AS 15.25.030(a)(14)'

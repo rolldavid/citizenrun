@@ -1,0 +1,12 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_organization (id, name, classification, jurisdiction_id) FROM stdin;
+ocd-organization/00000000-0000-4000-8000-0000000000c1	Fixture House	lower	ocd-jurisdiction/country:us/state:zz/government
+ocd-organization/00000000-0000-4000-8000-0000000000c2	Fixture Senate	upper	ocd-jurisdiction/country:us/state:zz/government
+ocd-organization/00000000-0000-4000-8000-0000000000c3	Fixture Committee	committee	ocd-jurisdiction/country:us/state:zz/government
+ocd-organization/00000000-0000-4000-8000-0000000000d1	Democratic	party	\N
+ocd-organization/00000000-0000-4000-8000-0000000000d2	Republican	party	\N
+ocd-organization/00000000-0000-4000-8000-0000000000c9	Other Fixture House	lower	ocd-jurisdiction/country:us/state:yy/government
+\.

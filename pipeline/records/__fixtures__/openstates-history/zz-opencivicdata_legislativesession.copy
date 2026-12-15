@@ -1,0 +1,10 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_legislativesession (id, identifier, start_date, end_date, jurisdiction_id) FROM stdin;
+ocd-legislative-session/00000000-0000-4000-8000-000000002023	2023	2023-01-10	2024-12-31	ocd-jurisdiction/country:us/state:zz/government
+ocd-legislative-session/00000000-0000-4000-8000-000000002016	2016	2016-01-12	2016-12-31	ocd-jurisdiction/country:us/state:zz/government
+ocd-legislative-session/00000000-0000-4000-8000-000000009017	2017	2017-01-09	2017-06-30	ocd-jurisdiction/country:us/state:yy/government
+ocd-legislative-session/00000000-0000-4000-8000-000000002017	2017	2017-01-10	2018-12-31	ocd-jurisdiction/country:us/state:zz/government
+\.

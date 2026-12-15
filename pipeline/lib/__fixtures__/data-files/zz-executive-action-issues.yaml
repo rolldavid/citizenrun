@@ -1,0 +1,6 @@
+# A fixture rule file: its basis is fixture text with a placeholder, allowed under __fixtures__/.
+- id: fixture-287g
+  kind: agreement_287g
+  issue: policing-justice
+  basis: A fixture statute, <the section as read>, that fixes the subject of the act.
+  written_on: 2026-12-01

@@ -20,10 +20,16 @@ import {
   insertDeclaration,
   insertDistrict,
   insertElection,
+  insertFeedEvent,
+  insertFeedFeature,
+  insertFeedHide,
+  insertFeedSeen,
+  insertFeedSnapshot,
   insertFieldReport,
   insertFilingTrack,
   insertFollow,
   insertLike,
+  insertModelVersion,
   insertModerationFlag,
   insertNotification,
   insertOffice,
@@ -41,13 +47,15 @@ import {
   insertRecordReport,
   insertReport,
   insertRepost,
+  insertSuggestion,
   insertUnmatchedFiling,
   insertUpload,
   insertUser,
+  insertUserAffinity,
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import { newId } from '@citizenrun/shared';
+import { newId, officeItemKey } from '@citizenrun/shared';
 import {
   emailCodeHash,
   encryptRefreshToken,
@@ -91,6 +99,28 @@ export type EveryKind = {
   run: EveryKindRun;
   /** The social rows: the user's, the other user's about the user, and those that must survive. */
   social: EveryKindSocial;
+  /** The feed and learning rows: the user's, the other user's about the user, and the survivors. */
+  feed: EveryKindFeed;
+};
+
+/** The ids and values the feed step records as it runs; empty until its step has run. */
+export type EveryKindFeed = {
+  /** The user's snapshot, and the feed session of their logged event. */
+  snapshotId: string;
+  sessionId: string;
+  /** The item the user hid, and when, as the export writes it. */
+  hiddenKey: string;
+  hiddenAt: string;
+  /** The item keys of the user's event, feature and seen rows, each distinct from the hidden key. */
+  eventKey: string;
+  featureKey: string;
+  seenKey: string;
+  /** The user's one feed weight. */
+  affinity: { kind: string; key: string; weight: number };
+  /** The account suggested to the other user, which is not the user, so the row survives. */
+  otherSuggestedId: string;
+  /** The model version the user activated as an admin. */
+  modelVersionId: string;
 };
 
 /** The ids the social steps record as they run; empty until their step has run. */
@@ -199,6 +229,7 @@ export type EveryKindBuild = {
   civic: EveryKindCivic;
   run: EveryKindRun;
   social: EveryKindSocial;
+  feed: EveryKindFeed;
 };
 
 const MINUTE_MS = 60_000;
@@ -299,6 +330,18 @@ export async function everyKindUsers(
       otherFlagId: '',
       strikeId: '',
       noticeRef: '',
+    },
+    feed: {
+      snapshotId: '',
+      sessionId: '',
+      hiddenKey: '',
+      hiddenAt: '',
+      eventKey: '',
+      featureKey: '',
+      seenKey: '',
+      affinity: { kind: '', key: '', weight: 0 },
+      otherSuggestedId: '',
+      modelVersionId: '',
     },
   };
 }
@@ -1019,6 +1062,88 @@ export async function everyKindCopyrightStrikes(build: EveryKindBuild): Promise<
   build.social.noticeRef = strike.noticeRef;
 }
 
+/**
+ * The feed and learning tables: for the user a snapshot, a logged impression and its features
+ * under that snapshot, a hidden item, a seen item, a feed weight and a suggestion; the other user's
+ * own event, a suggestion of the user to the other user, and one of a third account to the other
+ * user that survives; and a model version the user once activated as an admin. The ids and keys of the
+ * rows no export holds join the forbidden values.
+ */
+export async function everyKindFeed(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  const snapshot = await insertFeedSnapshot(
+    build.db,
+    { userId: build.user.id, createdAt: build.now },
+    ctx,
+  );
+  const event = await insertFeedEvent(
+    build.db,
+    { userId: build.user.id, snapshotId: snapshot.id, createdAt: build.now },
+    ctx,
+  );
+  await insertFeedEvent(build.db, { userId: build.other.id, createdAt: build.now }, ctx);
+  const feature = await insertFeedFeature(
+    build.db,
+    { userId: build.user.id, snapshotId: snapshot.id, createdAt: build.now },
+    ctx,
+  );
+  const hide = await insertFeedHide(
+    build.db,
+    { userId: build.user.id, itemKey: officeItemKey(newId()), createdAt: build.now },
+    ctx,
+  );
+  const seen = await insertFeedSeen(
+    build.db,
+    { userId: build.user.id, itemKey: officeItemKey(newId()), lastShownAt: build.now },
+    ctx,
+  );
+  const affinity = await insertUserAffinity(
+    build.db,
+    { userId: build.user.id, kind: 'issue', key: 'schools', weight: 0.1 },
+    ctx,
+  );
+  await insertSuggestion(
+    build.db,
+    { userId: build.user.id, targetType: 'user', targetId: build.other.id },
+    ctx,
+  );
+  await insertSuggestion(
+    build.db,
+    { userId: build.other.id, targetType: 'user', targetId: build.user.id },
+    ctx,
+  );
+  const third = await insertUser(build.db, {}, ctx);
+  await insertSuggestion(
+    build.db,
+    { userId: build.other.id, targetType: 'user', targetId: third.id },
+    ctx,
+  );
+  // Retired, so two scenarios in one database never hold two active versions of one name.
+  const version = await insertModelVersion(build.db, {
+    name: 'feed_engage',
+    status: 'retired',
+    activatedAt: after(build.now, -DAY_MS),
+    activatedBy: build.user.id,
+    retiredAt: build.now,
+  });
+  if (event.sessionId === null) {
+    throw new Error('The feed event factory gave no session id.');
+  }
+  build.feed = {
+    snapshotId: snapshot.id,
+    sessionId: event.sessionId,
+    hiddenKey: hide.itemKey,
+    hiddenAt: hide.createdAt.toISOString(),
+    eventKey: event.itemKey,
+    featureKey: feature.itemKey,
+    seenKey: seen.itemKey,
+    affinity: { kind: affinity.kind, key: affinity.key, weight: affinity.weight },
+    otherSuggestedId: third.id,
+    modelVersionId: version.id,
+  };
+  build.forbidden.push(snapshot.id, event.sessionId, event.itemKey, feature.itemKey, seen.itemKey);
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -1053,6 +1178,7 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindReports,
   everyKindModerationFlags,
   everyKindCopyrightStrikes,
+  everyKindFeed,
 ];
 
 /**
@@ -1092,5 +1218,6 @@ export async function insertEveryKind(
       postObjectKeys: [...build.social.postObjectKeys],
       flagIds: [...build.social.flagIds],
     },
+    feed: { ...build.feed, affinity: { ...build.feed.affinity } },
   };
 }

@@ -217,6 +217,7 @@ export function DistrictRevealMap({
             interactiveLayerIds={NO_LAYERS}
             attributionPosition="bottom-right"
             attributionCompact={boxSize.width < ATTRIBUTION_FULL_FROM}
+            focusable={true}
             attributionButton={true}
             webStyle={webStyle}
             renderMode="default"

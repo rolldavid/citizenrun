@@ -1,3 +1,4 @@
+import { useMapStyle } from '../data/use-map-style';
 import type { PublicDeclarationView } from '@citizenrun/shared';
 import { useMemo, useState } from 'react';
 
@@ -61,6 +62,8 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
   });
   const report = useFieldReport(officeId);
   const online = useIsOnline();
+  const mapStyle = useMapStyle(office.data?.outline != null && online);
+
   const postPages = useOfficePostPages(officeId);
   const { vm: shareMenu, open: openShareMenu } = useShareMenu();
   const reportFlow = useReportFlow();
@@ -150,6 +153,7 @@ export function useOfficeViewModel(slug: string): OfficeViewModel {
       return {
         ...buildOffice({
           office: detail,
+          meta: mapStyle.data,
           issues: issues.data,
           signedIn,
           allCandidates: candidates.items,

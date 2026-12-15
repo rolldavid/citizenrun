@@ -197,7 +197,7 @@ describe('records-executive', () => {
       ]);
       // The dump is read once for the run's states.
       expect(calls.stateActions).toBe(1);
-      expect(calls.orders).toEqual([{ signedSince: '2023-01-01' }]);
+      expect(calls.orders).toEqual([{ signedSince: '2017-01-01' }]);
 
       const us = await latestExecutiveOutput(ctx, 'US');
       expect(us?.rows.length).toBeGreaterThan(0);

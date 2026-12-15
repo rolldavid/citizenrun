@@ -25,8 +25,8 @@ import type { ExecutiveDraft, ExecutiveOutput } from './executive-types.ts';
 /** The office type a client's vetoes are tied to (data/office-types.yaml). */
 export const MAYOR_OFFICE_TYPE = 'mayor';
 
-/** The first day of the window: a veto dated before it is counted and not written. */
-export const LOCAL_EXECUTIVE_FROM = '2023-01-01';
+/** The first day of the window (D-1024): a veto dated before it is counted and not written. */
+export const LOCAL_EXECUTIVE_FROM = '2018-01-01';
 
 type ClientEntry = LegistarClientsFile[number];
 

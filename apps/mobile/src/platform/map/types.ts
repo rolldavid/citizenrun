@@ -45,6 +45,7 @@ export type MapVectorSource = {
 export type MapGeoJsonGeometry =
   | { type: 'Point'; coordinates: LngLat }
   | { type: 'LineString'; coordinates: readonly LngLat[] }
+  | { type: 'Polygon'; coordinates: readonly (readonly LngLat[])[] }
   | { type: 'MultiLineString'; coordinates: readonly (readonly LngLat[])[] };
 export type MapGeoJsonFeature = {
   type: 'Feature';
@@ -98,8 +99,9 @@ export type MapSurfaceProps = {
   attributionPosition: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
   /** Web: the attribution control starts collapsed. Phones ignore it. */
   attributionCompact: boolean;
-  /** Phones: the library draws its own attribution button. False where the caller draws the credit itself
-   *  (`ownAttribution`). The web ignores it and always draws its control. */
+  /** A passive preview is inside a labelled button and adds no keyboard stop. */
+  focusable: boolean;
+  /** False when the caller draws the credit outside the map. */
   attributionButton: boolean;
   /** Web only; never called on phones. Called when the map canvas gains or loses focus. `keyboard` is true when
    *  the focus came from the keyboard: canvas.matches(':focus-visible') at the focus event. */
@@ -130,6 +132,7 @@ export type MapSurfaceProps = {
 };
 
 export interface MapHandle {
+  focusCanvas?(): void;
   // PM-map: the base surface
   setFeatureState(target: FeatureTarget, state: Readonly<Record<string, boolean | number>>): void;
   removeFeatureState(target: FeatureTarget, key?: string): void;

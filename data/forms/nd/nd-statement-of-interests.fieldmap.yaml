@@ -1,0 +1,25 @@
+form_id: nd-statement-of-interests
+sha256: b91bb38ae2f36e0d2f524731f7d1c0232b728bcbe13c2cd400fa0daccc3b579e
+flatten: true
+rows_per_sheet: null
+# Page 3 holds a typed signature field and its date: never filled. The interests are the candidate's own.
+never_fill:
+  - 'form1[0].page3[0].signatureCandidate[0]'
+  - 'form1[0].page3[0].dateSignature[0]'
+fields:
+  - {
+      pdf_name: 'form1[0].page1[0].nameCandidate[0]',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: '"Name of Candidate or Appointee".',
+    }
+  - {
+      pdf_name: 'form1[0].page1[0].officeSeeking[0]',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: '"Office which candidate is seeking (include district number, if applicable)".',
+    }

@@ -22,6 +22,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRAND, JOB_POLICIES } from '@citizenrun/shared';
 import { z } from 'zod';
+import { classify } from './ci-timing/e2e-verdict.ts';
+import { staticSpan, unitSpan } from './ci-timing/github-jobs.ts';
 import { run } from './lib/exec.ts';
 import { repoRoot } from './lib/repo-root.ts';
 
@@ -867,6 +869,8 @@ async function e2eJob(ctx: JobContext): Promise<void> {
   const command = ctx.updateSnapshots
     ? ['pnpm', '--filter', '@citizenrun/mobile', 'exec', 'playwright', 'test', '--update-snapshots']
     : ['pnpm', 'e2e:web'];
+  const report = join(ctx.root, 'apps/mobile/test-results/results.json');
+  let suiteFailure: Error | null = null;
   try {
     await step(ctx, 'docker', [
       'run',
@@ -881,8 +885,10 @@ async function e2eJob(ctx: JobContext): Promise<void> {
       'citizenrun-e2e:local',
       ...command,
     ]);
+  } catch (error) {
+    suiteFailure = error instanceof Error ? error : new JobFailure('the e2e suite failed');
   } finally {
-    if (existsSync(join(ctx.root, 'apps/mobile/test-results/results.json'))) {
+    if (existsSync(report)) {
       await step(ctx, 'pnpm', [
         'exec',
         'tsx',
@@ -892,6 +898,28 @@ async function e2eJob(ctx: JobContext): Promise<void> {
       ]);
     }
   }
+  if (suiteFailure === null) {
+    return;
+  }
+  // D-1039, D-924: failures that are only screenshot comparisons warn and do not fail the job.
+  if (!ctx.updateSnapshots) {
+    const verdict = classify('failure', readJsonOrNull(report));
+    if (verdict.verdict === 'screenshots-only') {
+      for (const name of verdict.screenshotTests) {
+        console.log(`e2e: screenshot difference only (D-924): ${name}`);
+      }
+      return;
+    }
+  }
+  throw suiteFailure;
+}
+
+function readJsonOrNull(path: string): unknown {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return null;
+  }
 }
 
 async function pnpmSteps(ctx: JobContext, commands: readonly (readonly string[])[]): Promise<void> {
@@ -899,6 +927,19 @@ async function pnpmSteps(ctx: JobContext, commands: readonly (readonly string[])
     await step(ctx, 'pnpm', args);
   }
 }
+
+/**
+ * The jobs of ci.yml that have no local form: the plan, the unit and integration shards and
+ * unsplit runs, which `unit` and `integration` run here in one piece, and the verdict (D-1038).
+ */
+export const CI_ONLY_JOBS: readonly string[] = [
+  'plan',
+  'unit-shard',
+  'unit-full',
+  'integration-shard',
+  'integration-full',
+  'verdict',
+];
 
 export const CI_JOBS: readonly CiJob[] = [
   {
@@ -1513,21 +1554,30 @@ export type DurationsReport = {
   environment: 'github' | 'local';
   machine: string;
   static: DurationFigure;
+  /** From the first unit shard's start to the last one's end; never the aggregating job. */
   unit: DurationFigure;
+  /** The unit shards' summed runner time, when the GitHub runs had shards (D-1038). */
+  unitRunnerSeconds?: DurationFigure;
   budgetSeconds: 600;
   withinBudget: boolean;
 };
 
 const BUDGET_SECONDS = 600; // D-013: each of static and unit under 10 minutes
-const DURATION_JOBS = ['static', 'unit'] as const;
-type DurationJob = (typeof DURATION_JOBS)[number];
+type DurationJob = 'static' | 'unit';
 
 const GhRunsSchema = z.array(z.object({ databaseId: z.number() }));
 const GhJobsSchema = z.object({
   jobs: z.array(
-    z.object({ name: z.string(), startedAt: z.string(), completedAt: z.string().nullable() }),
+    z.object({
+      name: z.string(),
+      startedAt: z.string(),
+      completedAt: z.string().nullable(),
+      conclusion: z.string().nullable().optional(),
+    }),
   ),
 });
+
+type GithubDurations = Record<DurationJob, number[]> & { unitRunner: number[] };
 
 async function ghOutput(args: readonly string[], env: Env): Promise<string | null> {
   try {
@@ -1538,8 +1588,12 @@ async function ghOutput(args: readonly string[], env: Env): Promise<string | nul
   }
 }
 
-/** The static and unit durations of the last successful ci.yml runs on main, or null. */
-async function githubDurations(env: Env): Promise<Record<DurationJob, number[]> | null> {
+/**
+ * The static and unit durations of the last successful ci.yml runs on main, or null. A skipped
+ * job and a run that reused an earlier verdict give no sample; the unit suite's time is its
+ * shards' span (D-1038).
+ */
+async function githubDurations(env: Env): Promise<GithubDurations | null> {
   if ((await ghOutput(['auth', 'status'], env)) === null) {
     return null;
   }
@@ -1564,20 +1618,22 @@ async function githubDurations(env: Env): Promise<Record<DurationJob, number[]> 
   if (runs === null || !runs.success || runs.data.length === 0) {
     return null;
   }
-  const durations: Record<DurationJob, number[]> = { static: [], unit: [] };
+  const durations: GithubDurations = { static: [], unit: [], unitRunner: [] };
   for (const { databaseId } of runs.data) {
     const viewed = await ghOutput(['run', 'view', String(databaseId), '--json', 'jobs'], env);
     const parsed = viewed === null ? null : GhJobsSchema.safeParse(JSON.parse(viewed));
     if (parsed === null || !parsed.success) {
       continue;
     }
-    for (const name of DURATION_JOBS) {
-      const job = parsed.data.jobs.find((entry) => entry.name === name);
-      if (job?.completedAt != null) {
-        const seconds = (Date.parse(job.completedAt) - Date.parse(job.startedAt)) / 1000;
-        if (Number.isFinite(seconds) && seconds >= 0) {
-          durations[name].push(seconds);
-        }
+    const staticJob = staticSpan(parsed.data.jobs);
+    if (staticJob !== null) {
+      durations.static.push(staticJob.wallSeconds);
+    }
+    const unit = unitSpan(parsed.data.jobs);
+    if (unit !== null) {
+      durations.unit.push(unit.wallSeconds);
+      if (parsed.data.jobs.some((job) => /^unit-shard-\d+$/.test(job.name))) {
+        durations.unitRunner.push(unit.runnerSeconds);
       }
     }
   }
@@ -1633,6 +1689,9 @@ export async function readDurations(options: {
     machine: options.machine,
     static: staticFigure,
     unit: unitFigure,
+    ...(github !== null && github.unitRunner.length > 0
+      ? { unitRunnerSeconds: figure(github.unitRunner) }
+      : {}),
     budgetSeconds: BUDGET_SECONDS,
     withinBudget: within(staticFigure.medianSeconds) && within(unitFigure.medianSeconds),
   };

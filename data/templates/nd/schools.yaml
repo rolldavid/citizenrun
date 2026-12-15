@@ -1,0 +1,332 @@
+# North Dakota: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/nd/).
+schema_version: 1
+state: 'ND'
+calendar_pages:
+  - url: 'https://www.sos.nd.gov/sites/www/files/documents/elections/election-candidate-filing-info.pdf'
+    scope: 'school_district'
+    notes: "The Secretary of State's Election & Candidate Filing guide: the school district election window and the school board candidates' filing deadline."
+statewide:
+  - key: 'superintendent-of-public-instruction'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'North Dakota Superintendent of Public Instruction'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://ndlegis.gov/cencode/t15-1c02.pdf'
+        quote: 'The qualified electors of this state shall elect a superintendent of public instruction at the appropriate general election.'
+        citation: 'N.D.C.C. § 15.1-02-01'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://ndlegis.gov/cencode/t15-1c02.pdf'
+      quote: 'The qualified electors of this state shall elect a superintendent of public instruction at the appropriate general election.'
+      citation: 'N.D.C.C. § 15.1-02-01'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://ndlegis.gov/constit/a05.pdf'
+      quote: 'Terms of office of the elected officials except the public service commissioners are four years, except that in 2004 the agriculture commissioner, attorney general, secretary of state, and tax commissioner are elected to a term of two years.'
+      citation: 'N.D. Const. art. V, § 5'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: 1
+        nth_weekday: null
+        year_offset: 0
+      source_url: 'https://ndlegis.gov/cencode/t44c01.pdf'
+      quote: 'The agriculture commissioner, attorney general, auditor, insurance commissioner, public service commissioners, secretary of state, superintendent of public instruction, tax commissioner, and treasurer shall qualify on the first day of December next succeeding their election and shall enter upon the discharge of the duties of their respective offices.'
+      citation: 'N.D.C.C. § 44-01-03.1'
+    schedule: 'nd_school_superintendent'
+    track_set: 'nd_school_statewide'
+    partisan:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
+      quote: 'No reference may be made to a party ballot or to the party affiliation of a candidate in a petition and affidavit filed by or on behalf of a candidate for nomination in the primary election to an elective county office, the office of judge of the supreme court, judge of the district court, or superintendent of public instruction.'
+      citation: 'N.D.C.C. § 16.1-11-08'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://ndlegis.gov/cencode/t15-1c02.pdf'
+        quote: '1. Shall supervise the provision of elementary and secondary education to the students of this state.'
+        citation: 'N.D.C.C. § 15.1-02-04(1)'
+    pay:
+      kind: 'salary'
+      amount_cents: 15241700
+      period: 'year'
+      source_url: 'https://ndlegis.gov/cencode/t15-1c02.pdf'
+      quote: 'The annual salary of the superintendent of public instruction is one hundred forty-seven thousand nine hundred seventy-eight dollars through June 30, 2026, and one hundred fifty-two thousand four hundred seventeen dollars thereafter.'
+      citation: 'N.D.C.C. § 15.1-02-02'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of North Dakota'
+        source_url: 'https://ndlegis.gov/constit/a05.pdf'
+        quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
+        citation: 'N.D. Const. art. V, § 4'
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://ndlegis.gov/cencode/t15-1c02.pdf'
+        quote: "The superintendent must be at least twenty-five years of age on the day of the election and have the qualifications of an elector for that office at all times during the superintendent's term of office."
+        citation: 'N.D.C.C. § 15.1-02-01'
+      - kind: 'residency'
+        value: 'resident of North Dakota for the five years before the election'
+        source_url: 'https://ndlegis.gov/constit/a05.pdf'
+        quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
+        citation: 'N.D. Const. art. V, § 4'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7055069'
+    roster_url: 'https://www.nd.gov/dpi/state-superintendent'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '02 - SECONDARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+      - '06 - NON-OPERATING'
+    elected:
+      value: true
+      source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+      quote: 'The voters of a school district shall elect school board members at large.'
+      citation: 'N.D.C.C. § 15.1-09-01(4)'
+    offices:
+      # 15.1-09-01(1) sets a board of five, seven or nine with no default (08 section 5.6 rule 2): a
+      # board whose own district publishes its size has its own entry, most enrolled first.
+      - key: 'minot-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Minot Public School District 1$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.minot.k12.nd.us/en-US/school-board'
+            quote: 'Minot Public Schools has five school board members who are elected for four-year terms.'
+            citation: 'Minot Public Schools, MPS School Board Information'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.minot.k12.nd.us/en-US/school-board'
+          quote: 'Minot Public Schools has five school board members who are elected for four-year terms.'
+          citation: 'Minot Public Schools, MPS School Board Information'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.minot.k12.nd.us/en-US/school-board'
+          quote: 'Minot Public Schools has five school board members who are elected for four-year terms.'
+          citation: 'Minot Public Schools, MPS School Board Information; N.D.C.C. § 15.1-09-03'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_school_board'
+        track_set: 'nd_school_board'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'The ballot must be nonpartisan in form and include:'
+          citation: 'N.D.C.C. § 15.1-09-11(2)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '1. Establish a system of free public schools for all children of legal school age residing within the district.'
+            citation: 'N.D.C.C. § 15.1-09-33(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '31. Levy a tax upon property in the district for school purposes, as permitted in accordance with chapter 57-15.'
+            citation: 'N.D.C.C. § 15.1-09-33(31)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '20. Contract with, employ, and compensate school district personnel.'
+            citation: 'N.D.C.C. § 15.1-09-33(20)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'mandan-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Mandan Public School District 1$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://www.mandan.k12.nd.us/en-US/school-board-70834dde'
+            quote: 'There are nine school board members.'
+            citation: 'Mandan Public Schools, School Board'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.mandan.k12.nd.us/en-US/school-board-70834dde'
+          quote: 'There are nine school board members.'
+          citation: 'Mandan Public Schools, School Board'
+        stagger: []
+        # The statute's three years (15.1-09-02); the district's page states no term.
+        term_years:
+          value: 3
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'The term of each elected member of a school board is three years, except when the member is completing the unexpired term of another.'
+          citation: 'N.D.C.C. § 15.1-09-02'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_school_board'
+        track_set: 'nd_school_board'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'The ballot must be nonpartisan in form and include:'
+          citation: 'N.D.C.C. § 15.1-09-11(2)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '1. Establish a system of free public schools for all children of legal school age residing within the district.'
+            citation: 'N.D.C.C. § 15.1-09-33(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '31. Levy a tax upon property in the district for school purposes, as permitted in accordance with chapter 57-15.'
+            citation: 'N.D.C.C. § 15.1-09-33(31)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '20. Contract with, employ, and compensate school district personnel.'
+            citation: 'N.D.C.C. § 15.1-09-33(20)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'dickinson-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dickinson Public School District 1$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.dickinson.k12.nd.us/school-board/index'
+            quote: 'Dickinson Public Schools is governed by a school board of education, comprising five members who serve four-year terms.'
+            citation: 'Dickinson Public Schools, DPS School Board'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.dickinson.k12.nd.us/school-board/index'
+          quote: 'Dickinson Public Schools is governed by a school board of education, comprising five members who serve four-year terms.'
+          citation: 'Dickinson Public Schools, DPS School Board'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.dickinson.k12.nd.us/school-board/index'
+          quote: 'Dickinson Public Schools is governed by a school board of education, comprising five members who serve four-year terms.'
+          citation: 'Dickinson Public Schools, DPS School Board; N.D.C.C. § 15.1-09-03'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_school_board'
+        track_set: 'nd_school_board'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'The ballot must be nonpartisan in form and include:'
+          citation: 'N.D.C.C. § 15.1-09-11(2)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '1. Establish a system of free public schools for all children of legal school age residing within the district.'
+            citation: 'N.D.C.C. § 15.1-09-33(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '31. Levy a tax upon property in the district for school purposes, as permitted in accordance with chapter 57-15.'
+            citation: 'N.D.C.C. § 15.1-09-33(31)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+            quote: '20. Contract with, employ, and compensate school district personnel.'
+            citation: 'N.D.C.C. § 15.1-09-33(20)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Every other board (D-772): the board is the only elected body of the type and its size is
+      # each district's own, so it takes the placeholder entry's office (PIPE-expand step 2). The
+      # boards of the two military installation districts are appointed (15.1-08-02), so the entry
+      # leaves them out.
+      - key: 'school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(Grand Forks Afb Sch Dist 140|Minot Afb 160 School District)$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'The term of each elected member of a school board is three years, except when the member is completing the unexpired term of another.'
+          citation: 'N.D.C.C. § 15.1-09-02'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_school_board'
+        track_set: 'nd_school_board'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t15-1c09.pdf'
+          quote: 'The ballot must be nonpartisan in form and include:'
+          citation: 'N.D.C.C. § 15.1-09-11(2)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

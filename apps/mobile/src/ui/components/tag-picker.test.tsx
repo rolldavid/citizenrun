@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, rule, space } from '@/ui/tokens';
+import { color, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { TagPicker } from './tag-picker';
@@ -207,11 +207,14 @@ describe('TagPicker', () => {
     // The drawn words are for the eye, and a press on them falls through to the row.
     const words = screen.getByText('City Council, Ward 3');
     expect(words.closest('[aria-hidden="true"]')).not.toBeNull();
-    // Rows after the first are split by a soft hairline.
-    const rules = boxes.map((box) => box.closest<HTMLElement>('[style*="border-top-width"]'));
-    expect(rules[0]).toBeNull();
-    expect(rules[1]?.style.borderTopWidth).toBe(`${String(rule.hairline)}px`);
-    expect(rules[1]?.style.borderTopColor).toBe(written(color.light.ruleSoft));
+    // No line stands between two rows: each is told from the next by its own room.
+    for (const box of boxes) {
+      for (let part: HTMLElement | null = box; part !== null;) {
+        expect(part.style.borderTopWidth).toBe('');
+        expect(part.style.borderBottomWidth).toBe('');
+        part = part.parentElement;
+      }
+    }
 
     const office = boxes[0];
     if (office === undefined) throw new Error('no office row');

@@ -1,3 +1,5 @@
+import { FEED_CONSTANTS } from '../feed/constants.ts';
+
 // The product limits this module owns (L-limits, D-475). A limit another element owns keeps its one
 // constant there and is not repeated here.
 
@@ -23,4 +25,6 @@ export const LIMITS = {
   commentChars: 1_000, // L-limits
   followListPage: 50, // L-limits
   followListMaxForOthers: 1_000, // L-limits
+  feedSnapshotBuildSeconds: FEED_CONSTANTS.snapshotMinIntervalSeconds, // L-limits
+  feedEventsPerBatch: 100, // L-limits
 } as const;

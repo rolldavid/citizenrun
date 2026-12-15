@@ -70,7 +70,8 @@ import {
   unitKind,
 } from './base/listing.ts';
 import type { UnitCounts } from './base/listing.ts';
-import { acsIndex, acsPopulation } from './base/population.ts';
+import { acsIndex, acsPopulation, blockSumPopulation } from './base/population.ts';
+import type { RegistryDistrict } from './base/registry-boundaries.ts';
 import {
   BudgetRefreshError,
   STATE_GOVERNMENT_BUDGET_COUNTER,
@@ -79,6 +80,7 @@ import {
   s01Base,
   stateGovernmentBudget,
   withBudget,
+  withRegistryDistricts,
 } from './s01-base.ts';
 
 const LISTING_SAMPLE = 'census-gus/govt-units-2026-first50.xlsx';
@@ -411,6 +413,72 @@ describe('stage 1: joins, populations, districts and zones', () => {
       outline_bbox: [0, 0, 10, 10],
       geom_hash: fallbackGeomHash(['tiger:county:99001']),
     });
+  });
+
+  it('a matched registry district is exact and has no fallback', () => {
+    // Made-up ZZ units: two special districts in county 99001; a registry layer drew the first.
+    const unit = (pid6: string): ApproxUnit => ({
+      pid6,
+      tab: 'Special District',
+      fips_state: '99',
+      fips_county: '001',
+      parent_pid6: null,
+      kind: 'special_district',
+      name: `Fixture water district ${pid6}`,
+    });
+    const { approx } = planApproxDistricts({
+      units: [unit('990020'), unit('990060')],
+      exactByPid6: new Map(),
+      countyGeoids: new Set(['99001']),
+    });
+    const drawnKey = 'county_approx:census:990020';
+    const geometry: GeometryRow = {
+      source_key: drawnKey,
+      lookup_wkb: 'ab',
+      display_wkb: 'cd',
+      label_point: [-80.5, 35.5],
+      outline_svg: 'M0 0L1000 0L1000 1000Z',
+      outline_bbox: [0, 0, 10, 10],
+      geom_hash: 'f'.repeat(64),
+    };
+    const drawn: RegistryDistrict = {
+      key: drawnKey,
+      pid6: '990020',
+      jurisdictionKey: 'census:990020',
+      name: 'Fixture water district 990020',
+      layer: 'Fixture registry layer',
+      publisher: 'Fixture State Department of Local Affairs',
+      geometry,
+      lookupWkbHex: 'ab',
+      display: [],
+    };
+    const plUrl = 'https://www2.census.gov/fixture/pl94171.zip';
+    const sums = new Map([[drawnKey, { p1: 1234, p3: 987, blocks: 7 }]]);
+    const result = withRegistryDistricts(approx, [drawn], (key) => {
+      const sum = sums.get(key);
+      return sum === undefined ? null : blockSumPopulation(sum, plUrl, CHECKED_AT);
+    });
+    // The drawn district is exact under its own key, with the block-sum population.
+    expect(result.districts).toHaveLength(1);
+    expect(result.districts[0]).toMatchObject({
+      source_key: drawnKey,
+      jurisdiction_key: 'census:990020',
+      level: 'special',
+      geometry_quality: 'exact',
+      geom_hash: 'f'.repeat(64),
+      population: 1234,
+      population_18: 987,
+    });
+    expect(result.districts[0]?.field_meta['population']).toMatchObject({
+      source_url: plUrl,
+      population_source: 'pl94171-block-sum',
+    });
+    expect(result.geometry).toEqual([geometry]);
+    // It leaves the stand-ins, so no county_approx row and no fallback row is written for it.
+    expect(result.approx.map((district) => district.key)).toEqual(['county_approx:census:990060']);
+    expect(result.approx.map(fallbackRow).map((row) => row.district_key)).not.toContain(drawnKey);
+    // With no registry layer, every stand-in stays.
+    expect(withRegistryDistricts(approx, [], () => null).approx).toEqual(approx);
   });
 
   it('a municipality or township whose TIGER feature is missing stands in through its county', () => {

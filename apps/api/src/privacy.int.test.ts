@@ -19,6 +19,7 @@ import {
   insertComment,
   insertConsents,
   insertElection,
+  insertFeedSnapshot,
   insertFilingTrack,
   insertJurisdiction,
   insertMoneySurfaceFixture,
@@ -89,6 +90,7 @@ import { insertIdentity } from './testing/factories.ts';
 import { queuedJobs } from './testing/jobs.ts';
 import { fakeAddressSuggestions, fakeCensusGeocoder } from './testing/fakes/geocoder.ts';
 import { FIXTURE_APPLE, FakeIdentityProviders } from './testing/fakes/identity.ts';
+import { postSnapshotItem, runAgainstSnapshotItem } from './testing/feed-items.ts';
 import { findTextInTables } from './testing/find-in-tables.ts';
 import {
   DEFAULT_FIXTURE_POINT,
@@ -2032,6 +2034,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listPersonQuotes: 'Codes, keys and cursors only.',
   getPersonDocuments: 'Codes, keys and cursors only.',
   listPersonExecutiveActions: 'Codes, keys and cursors only.',
+  getPersonIssueLens: 'Issue ids from the reference list only.',
   listOfficeExecutiveActions: 'Codes, keys and cursors only.',
   getTopicMoneyList: 'Codes, keys and cursors only.',
   deletePersonReply: 'Codes, keys and cursors only.',
@@ -2043,6 +2046,10 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listReplies: 'An opaque cursor the server made.',
   listOfficePosts: 'An opaque cursor the server made.',
   listPersonPosts: 'An opaque cursor the server made and an enumerated kind.',
+  getFeed: 'cursor is an opaque server-made token; limit and refresh are not user text',
+  recordFeedEvents: 'ids, item keys and numbers only; no user-typed text',
+  hideFeedItem: 'ids, item keys and numbers only; no user-typed text',
+  listSuggestions: 'ids, item keys and numbers only; no user-typed text',
 };
 
 function setAt(body: Record<string, unknown>, path: string, value: unknown): void {
@@ -2893,6 +2900,75 @@ describe('the API privacy suite', () => {
       }
     }
     await expectNothingLeaked(testApp, []);
+  });
+
+  it('feed events and hides are not logged', async () => {
+    const testApp = await createTestApp();
+    await getTestDb().execute(sql`select os_ensure_month_partitions('feed_events', 2)`);
+    const { userId, auth } = await unmarkedUserWithId(testApp);
+    const watched = postSnapshotItem(newId());
+    const hidden = runAgainstSnapshotItem(newId(), { issueId: 'schools' });
+    const snapshot = await insertFeedSnapshot(testApp.deps.db, {
+      userId,
+      items: [watched, hidden],
+    });
+    const sessionId = newId();
+    const dwell = 424242;
+    const events = await sendSignedIn(
+      testApp,
+      '/v1/feed/events',
+      {
+        sessionId,
+        events: [
+          {
+            snapshotId: snapshot.id,
+            position: 0,
+            itemKey: watched.key,
+            event: 'dwell',
+            value: dwell,
+          },
+        ],
+      },
+      {},
+      auth,
+    );
+    expect(events.status).toBe(200);
+    const hide = await sendSignedIn(
+      testApp,
+      '/v1/feed/hide',
+      { snapshotId: snapshot.id, position: 1, itemKey: hidden.key },
+      {},
+      auth,
+    );
+    expect(hide.status).toBe(204);
+    // The stored rows hold the values.
+    const stored = await testApp.deps.db.execute<{
+      event: string;
+      value: number | null;
+      item_key: string;
+      session_id: string | null;
+    }>(
+      sql`select event, value, item_key, session_id from feed_events
+          where user_id = ${userId}::uuid order by id`,
+      'objects',
+    );
+    expect(stored).toEqual([
+      { event: 'dwell', value: dwell, item_key: watched.key, session_id: sessionId },
+      { event: 'hide', value: null, item_key: hidden.key, session_id: null },
+    ]);
+    const hides = await testApp.deps.db.execute<{ item_key: string }>(
+      sql`select item_key from feed_hides where user_id = ${userId}::uuid`,
+      'objects',
+    );
+    expect(hides.map((row) => row.item_key)).toEqual([hidden.key]);
+    // No log line holds any of them.
+    await expectNothingLeaked(testApp, [
+      String(dwell),
+      watched.key,
+      hidden.key,
+      sessionId,
+      snapshot.id,
+    ]);
   });
 
   it('every operation that takes text is listed', async () => {

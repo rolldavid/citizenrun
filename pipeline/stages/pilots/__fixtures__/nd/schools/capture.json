@@ -1,0 +1,26 @@
+{
+  "state": "ND",
+  "counties": [
+    "38053",
+    "38059",
+    "38089",
+    "38101"
+  ],
+  "captured_at": "2026-12-15T01:03:10.128Z",
+  "stage1_finished_at": "2026-12-14T05:04:05.797Z",
+  "stage2_finished_at": "2026-12-04T11:38:43.717Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 7,
+    "districts": 9,
+    "district_fallbacks": 2,
+    "geometry": 9,
+    "listing": 6,
+    "known_refs": 98
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 6 school district units chosen by PID6 in the counties 38053, 38059, 38089, 38101.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

@@ -584,9 +584,18 @@ export type IdentityTermsFile = z.infer<typeof IdentityTermsFileSchema>;
 
 // --- data/funding/topics/<issue id>.yaml (DATA-funding-topics) ---
 
+/** A topic decision's entity: a committee, or a state donor `state:<ST>:<slug>` (12a 1.3). */
+const TopicEntityKeySchema = z
+  .string()
+  .max(200)
+  .refine((key) => {
+    const kind = parseEntityKey(key)?.kind;
+    return kind === 'fec' || kind === 'state';
+  }, 'not an fec:<committee id> or state:<ST>:<slug> entity key');
+
 const TopicDecisionSchema = z
   .strictObject({
-    entity: FecEntityKeySchema,
+    entity: TopicEntityKeySchema,
     status: z.enum(['listed', 'rejected', 'withdrawn']),
     // `described_by` is not a basis (L-33).
     basis: z.enum(['name', 'own_statement', 'connected_org_statement']),
@@ -605,6 +614,13 @@ const TopicDecisionSchema = z
     decided_on: IsoDateSchema,
   })
   .superRefine((decision, ctx) => {
+    if (
+      decision.basis === 'connected_org_statement' &&
+      parseEntityKey(decision.entity)?.kind === 'state'
+    ) {
+      // A state donor files no Form 1, so it has no connected organisation to quote.
+      issue(ctx, ['basis'], 'a state donor has no connected_org_statement basis');
+    }
     if ((decision.term !== null) !== (decision.basis === 'name')) {
       issue(ctx, ['term'], 'term is given exactly when the basis is name');
     }

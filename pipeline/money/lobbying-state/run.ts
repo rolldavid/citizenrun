@@ -58,10 +58,15 @@ const LEGISLATIVE_ROLE = /\b(legislator|senator|representative)\b/i;
 const byteOrder = (a: string, b: string): number =>
   Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
 
-/** The current calendar year and the two before it, ascending. */
+/** The first lobbying year every state's run reads: a fixed floor, not a rolling window (D-1024). */
+export const LOBBYING_FIRST_YEAR = 2018;
+
+/** Every calendar year from LOBBYING_FIRST_YEAR to the current one, ascending. */
 export function lobbyingYears(today: string): number[] {
   const year = Number(today.slice(0, 4));
-  return [year - 2, year - 1, year];
+  const years: number[] = [];
+  for (let y = LOBBYING_FIRST_YEAR; y <= year; y += 1) years.push(y);
+  return years;
 }
 
 // ---- The people of the state ------------------------------------------------------------------

@@ -1,3 +1,4 @@
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import type { PersonDetail } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -203,5 +204,26 @@ describe('buildPerson', () => {
         isOwner: false,
       });
     });
+  });
+});
+
+describe('seat district', () => {
+  it('uses the first current office and keeps the main page independent from the district', () => {
+    const office = fixtureOfficeSummary({
+      outline: { svg: 'M0 0 L1000 0 L1000 1000 Z', bbox: [0, 0, 20000, 20000] },
+    });
+    const open = vi.fn();
+    const input = { person: CAROL, seatPartisan: null, openExternal: noop, onRefresh: noop };
+    const seatMap = { office, meta: null, open };
+    expect(buildPerson(input).where).toBeNull();
+    expect(buildPerson({ ...input, person: { ...CAROL, seats: [] }, seatMap }).where).toBeNull();
+    expect(buildPerson({ ...input, seatMap: { ...seatMap, office: null } }).where).toEqual({
+      status: 'loading',
+    });
+    const where = buildPerson({ ...input, seatMap }).where;
+    if (where?.status !== 'ready') throw new Error('Expected seat district');
+    expect(where.map.district).toEqual(office.district);
+    where.map.onOpen?.();
+    expect(open).toHaveBeenCalledWith(office.slug);
   });
 });

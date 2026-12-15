@@ -10,7 +10,10 @@ import { renderPhrasesYaml } from '../extract/phrases-draft.ts';
 import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
 import {
   DATA_FILE_LOADERS,
+  ExecutiveActionIssuesFileSchema,
+  FundingTopicsFileSchema,
   PartiesFileSchema,
+  RegistryEntrySchema,
   REGISTER_FILES,
   SnapshotSourcesFileSchema,
   SourcesFileSchema,
@@ -26,6 +29,7 @@ import {
   loadBoundarySources,
   loadCoopEinOverrides,
   loadCountyNameOverrides,
+  loadExecutiveActionIssues,
   loadNicknameSupplement,
   loadIssues,
   loadMedslOfficeMap,
@@ -156,34 +160,40 @@ describe('the register files', () => {
       { canonical: 'francisco', alias: 'paco', note: 'Spanish hypocorism' },
     ]);
     expect(timezones.map((entry) => entry.state).sort()).toEqual([
+      'AK',
       'AL',
       'AR',
       'AZ',
       'CA',
       'CO',
       'DC',
+      'FL',
       'GA',
       'HI',
       'IA',
       'ID',
       'IL',
       'IN',
+      'KS',
       'KY',
       'LA',
       'MA',
       'MD',
       'ME',
+      'MI',
       'MN',
       'MO',
       'MS',
       'MT',
       'NC',
+      'ND',
       'NE',
       'NJ',
       'NM',
       'NV',
       'NY',
       'OH',
+      'OK',
       'OR',
       'PA',
       'SC',
@@ -221,11 +231,11 @@ describe('the register files', () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
     // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
-    // and LegiScan (D-331), and the Colorado and Nebraska Secretaries of State, whose terms forbid
-    // automated collection and whose lists (the candidate lists and TRACER's candidate
-    // registrations) are read only from owner-saved copies (D-989), and the Senate's eFD search,
-    // behind a terms gate (D-331 rule 2, D-942); robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(14);
+    // and LegiScan (D-331), and the Colorado, Nebraska and Florida election offices, whose terms
+    // forbid automated collection and whose lists (the candidate lists and TRACER's candidate
+    // registrations) are read only from owner-saved copies (D-989, D-1005), and the Senate's eFD
+    // search, behind a terms gate (D-331 rule 2, D-942); robots.txt alone forbids none (D-982).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(15);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -234,7 +244,7 @@ describe('the register files', () => {
     ).toEqual([
       'ak-doe-results',
       'al-sos-results',
-      'ar-sos-results',
+      'ar-results',
       'az-sos-results',
       'ca-county-results',
       'ca-sos-results',
@@ -247,6 +257,7 @@ describe('the register files', () => {
       'fl-dos-results',
       'hi-oe-results',
       'ia-sos-results',
+      'id-results',
       'ks-sos-results',
       'la-results',
       'md-sbe-results',
@@ -259,7 +270,7 @@ describe('the register files', () => {
       'mo-sos-results',
       'mt-results',
       'nc-enrs',
-      'nd-sos-results',
+      'nd-results',
       'ne-sos-results',
       'nh-sos-results',
       'nm-sos-results',
@@ -269,6 +280,7 @@ describe('the register files', () => {
       'ok-sos-results',
       'pa-dos-results',
       'ri-boe-results',
+      'sc-results',
       'tn-sos-results',
       'tx-sos-results',
       'va-results',
@@ -629,6 +641,7 @@ describe('sourceHostRules', () => {
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
       'app.enhancedvoting.com',
+      'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
       'azsos.gov',
       'ct.elstats.civera.com',
@@ -665,6 +678,7 @@ describe('sourceHostRules', () => {
       'rigov.s3.amazonaws.com',
       's3-us-west-2.amazonaws.com',
       's3.amazonaws.com',
+      'scvotes.gov',
       'silverstateelection.nv.gov',
       'sos-prod.tnsosgovfiles.com',
       'sos.iowa.gov',
@@ -674,11 +688,13 @@ describe('sourceHostRules', () => {
       'sos.wyo.gov',
       'sosmt.gov',
       'va2.elstats.civera.com',
+      'voteidaho.gov',
       'voterportal.sos.la.gov',
       'vt2.elstats.civera.com',
       'vt2.elstats3.civera.com',
       'www.electionreturns.pa.gov',
       'www.elections.alaska.gov',
+      'www.enr-scvotes.org',
       'www.maine.gov',
       'www.michigan.gov',
       'www.nvsos.gov',
@@ -686,7 +702,9 @@ describe('sourceHostRules', () => {
       'www.ri.gov',
       'www.sdvote.com',
       'www.sos.alabama.gov',
+      'www.sos.arkansas.gov',
       'www.sos.ca.gov',
+      'www.sos.nd.gov',
       'www.sos.nh.gov',
     ]);
   });
@@ -806,6 +824,9 @@ describe('keyed_api (D-981)', () => {
   it('an unknown key variable, a Cookie or Authorization header, a zero limit and an unknown key fail', () => {
     for (const keyed of [
       '{ key_variable: OTHER_KEY, key_header: X-Api-Key, limit_per_hour: 1000 }',
+      // The GitHub token goes to GitHub's two hosts only; no entry registers another.
+      '{ key_variable: GITHUB_TOKEN, key_header: X-Api-Key, limit_per_hour: 1000 }',
+      '{ key_variable: GITHUB_TOKEN, key_header: Authorization, limit_per_hour: 1000 }',
       '{ key_variable: FEC_API_KEY, key_header: Cookie, limit_per_hour: 1000 }',
       '{ key_variable: FEC_API_KEY, key_header: authorization, limit_per_hour: 1000 }',
       "{ key_variable: FEC_API_KEY, key_header: 'X Api Key', limit_per_hour: 1000 }",
@@ -957,6 +978,96 @@ describe('UnitOverrideSchema', () => {
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '1571550' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '7155' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse(base).success).toBe(false);
+  });
+});
+
+describe('data/registries.yaml and its boundary blocks', () => {
+  /** A made-up registry row of the fixture state with a boundary block. */
+  const row = (boundary: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) => ({
+    state: 'NC',
+    name: 'Fixture Special Districts',
+    url: 'https://gis.example.gov/districts',
+    publisher: 'Fixture State Agency',
+    licence_text: 'Published by the Fixture State Agency.',
+    retrieved_on: '2026-11-26',
+    provides: ['boundaries'],
+    boundary: {
+      url: 'https://gis.example.gov/arcgis/rest/services/Districts/FeatureServer/0',
+      format: 'geojson',
+      name_field: 'NAME',
+      id_field: 'ID',
+      type_field: 'KIND',
+      type_values: ['6', '7'],
+      licence_text: 'Published by the Fixture State Agency.',
+      retrieved_on: '2026-11-26',
+      ...boundary,
+    },
+    ...extra,
+  });
+
+  it('accepts a boundary block and a row without one', () => {
+    expect(RegistryEntrySchema.safeParse(row()).success).toBe(true);
+    expect(
+      RegistryEntrySchema.safeParse(
+        row({ format: 'shapefile', type_field: null, type_values: null }),
+      ).success,
+    ).toBe(true);
+    const listOnly = Object.fromEntries(
+      Object.entries(row()).filter(([key]) => key !== 'boundary'),
+    );
+    expect(
+      RegistryEntrySchema.safeParse({ ...listOnly, provides: ['district_list'] }).success,
+    ).toBe(true);
+  });
+
+  it('refuses a boundary block on a row that does not provide boundaries', () => {
+    const result = RegistryEntrySchema.safeParse(row({}, { provides: ['district_list'] }));
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.message)).toContain(
+      'a row with a boundary block provides boundaries',
+    );
+  });
+
+  it('refuses a type field without type values, an unknown format, an http layer and an unknown key', () => {
+    expect(RegistryEntrySchema.safeParse(row({ type_values: null })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ type_field: null })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ type_values: [] })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ format: 'kml' })).success).toBe(false);
+    expect(
+      RegistryEntrySchema.safeParse(row({ url: 'http://gis.example.gov/layer/FeatureServer/0' }))
+        .success,
+    ).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ label_field: 'NAME' })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ retrieved_on: '26 November 2026' })).success).toBe(
+      false,
+    );
+  });
+
+  it('credits every boundary layer to its publisher through a source entry of its host', async () => {
+    const [registries, sources] = await Promise.all([loadRegistries(), loadSources()]);
+    const layers = registries.filter((entry) => entry.boundary !== undefined);
+    expect(layers.map((entry) => entry.state)).toEqual(
+      expect.arrayContaining(['AR', 'CO', 'MT', 'OR']),
+    );
+    const uncredited = layers.flatMap((entry) => {
+      const host = new URL(entry.boundary?.url ?? entry.url).hostname;
+      const credited = sources.some(
+        (source) =>
+          (source.kind === 'dataset' || source.kind === 'crawl_host') &&
+          new URL(source.url).hostname === host &&
+          source.attribution !== null &&
+          source.attribution.includes(entry.publisher),
+      );
+      return credited ? [] : [`${entry.state} ${entry.name}`];
+    });
+    expect(uncredited).toEqual([]);
+  });
+
+  it('names each boundary layer once', async () => {
+    const urls = (await loadRegistries()).flatMap((entry) =>
+      entry.boundary === undefined ? [] : [entry.boundary.url],
+    );
+    expect(new Set(urls).size).toBe(urls.length);
   });
 });
 
@@ -2757,5 +2868,109 @@ describe("state donors' category keys (D-946)", () => {
       await expect(checkStateDonorCategories(join(root, 'data'))).resolves.toBeUndefined();
     });
     expect(DATA_FILE_LOADERS['stateDonorCategories']).toBe(checkStateDonorCategories);
+  });
+});
+
+describe('data/records/executive-action-issues.yaml (DATA-records-executive-action-issues)', () => {
+  it('the committed rule file passes and ties 287(g) agreements to policing-justice', async () => {
+    const rules = await loadExecutiveActionIssues();
+    expect(rules).not.toBeNull();
+    expect(rules?.map((rule) => [rule.id, rule.kind, rule.issue])).toEqual([
+      ['287g-policing', 'agreement_287g', 'policing-justice'],
+    ]);
+    expect(rules?.[0]?.basis).toContain('8 U.S.C. 1357(g)');
+    expect(Object.keys(DATA_FILE_LOADERS)).toContain('executiveActionIssues');
+  });
+
+  it('a fixture with a placeholder parses under __fixtures__/', async () => {
+    expect(
+      await fixtureProblems('executive-action-issues', ExecutiveActionIssuesFileSchema),
+    ).toEqual([]);
+  });
+
+  it('a placeholder outside __fixtures__/ fails', async () => {
+    const text = await readFile(fixturePath('executive-action-issues'), 'utf8');
+    expect(() =>
+      parseDataFile(
+        text,
+        'data/records/executive-action-issues.yaml',
+        ExecutiveActionIssuesFileSchema,
+      ),
+    ).toThrow(DataFileError);
+  });
+
+  it('a rule entry with an unknown issue fails, by path and never by value', async () => {
+    const problems = await fixtureProblems(
+      'executive-action-issues-unknown-issue',
+      ExecutiveActionIssuesFileSchema,
+    );
+    expect(problems.join('\n')).toContain('[0].issue');
+    expect(problems.join('\n')).not.toContain('fixture-issue');
+  });
+
+  it('a kind with no fixed subject fails', async () => {
+    const problems = await fixtureProblems(
+      'executive-action-issues-order',
+      ExecutiveActionIssuesFileSchema,
+    );
+    expect(problems.join('\n')).toContain('[0].kind');
+  });
+
+  it('a basis under 20 or over 300 characters, or of two lines, fails; a duplicate id fails', () => {
+    const entry = (basis: string, id = 'fixture-287g') =>
+      `- { id: ${id}, kind: agreement_287g, issue: policing-justice, basis: ${JSON.stringify(basis)}, written_on: 2026-12-01 }`;
+    const ok = 'A fixture statute that fixes the subject.';
+    expect(problemsOf(entry(ok), ExecutiveActionIssuesFileSchema)).toEqual([]);
+    expect(problemsOf(entry('Too short.'), ExecutiveActionIssuesFileSchema).join('\n')).toContain(
+      'a basis is 20 to 300 characters',
+    );
+    expect(problemsOf(entry(`${'A'.repeat(300)}.`), ExecutiveActionIssuesFileSchema)).not.toEqual(
+      [],
+    );
+    expect(
+      problemsOf(
+        entry('A fixture statute.\nA second line of it.'),
+        ExecutiveActionIssuesFileSchema,
+      ).join('\n'),
+    ).toContain('one sentence');
+    expect(
+      problemsOf(`${entry(ok)}\n${entry(ok)}`, ExecutiveActionIssuesFileSchema).join('\n'),
+    ).toContain('duplicate id');
+    expect(
+      problemsOf(
+        `- { id: fixture-287g, kind: agreement_287g, issue: policing-justice, basis: ${JSON.stringify(ok)}, written_on: 2026-12-01, notes: x }`,
+        ExecutiveActionIssuesFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+});
+
+describe('DATA-funding-topics with state donor keys', () => {
+  it('a state donor decision on its name parses', async () => {
+    expect(await fixtureProblems('topics-state', FundingTopicsFileSchema)).toEqual([]);
+  });
+
+  it('a state-key topic decision with connected_org_statement fails', async () => {
+    const problems = await fixtureProblems('topics-state-connected-org', FundingTopicsFileSchema);
+    expect(problems.join('\n')).toContain(
+      'decisions[0].basis (line 5): a state donor has no connected_org_statement basis',
+    );
+    // The same decision on a committee key parses.
+    const text = (await readFile(fixturePath('topics-state-connected-org'), 'utf8')).replace(
+      'state:ZZ:fixture-teachers-association',
+      'fec:C00000001',
+    );
+    expect(problemsOf(text, FundingTopicsFileSchema)).toEqual([]);
+  });
+
+  it('an org key or a malformed state key fails', async () => {
+    const text = await readFile(fixturePath('topics-state'), 'utf8');
+    for (const key of ['org:fixture-org', 'state:zz:fixture', 'state:ZZ:Fixture']) {
+      const problems = problemsOf(
+        text.replace('state:ZZ:fixture-teachers-association', key),
+        FundingTopicsFileSchema,
+      );
+      expect(problems.join('\n'), key).toContain('decisions[0].entity');
+    }
   });
 });

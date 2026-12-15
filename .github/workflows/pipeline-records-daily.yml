@@ -71,6 +71,18 @@ jobs:
           path: ${{ runner.temp }}/records-artifact
           retention-days: 1
           if-no-files-found: error
+      # Own words once a day, in the first run of the UTC day (D-945): the people due, a new holder
+      # the day after the seat appears and each page every 30 days. A page that needs the browser
+      # waits for the weekly run, which has one (D-1005); the next bundle carries the quotes.
+      - if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          hour=$((10#$(date -u +%H)))
+          if [ "$GITHUB_EVENT_NAME" = 'schedule' ] && [ "$hour" -ge 3 ]; then
+            echo "not the first run of the UTC day: no own words"
+            exit 0
+          fi
+          pnpm run pipeline own-words
 
   states-plan:
     if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 11 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'states')) }}
@@ -125,6 +137,15 @@ jobs:
           pattern='^[A-Z]{2}$'
           if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
           pnpm run pipeline records-openstates --daily --state "$STATE"
+      # Own words for the state's people due (D-945), after the ingest whatever its outcome; a page
+      # that needs the browser waits for the weekly run, which has one (D-1005).
+      - if: ${{ !cancelled() }}
+        env:
+          STATE: ${{ matrix.state }}
+        run: |
+          pattern='^[A-Z]{2}$'
+          if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+          pnpm run pipeline own-words --state "$STATE"
 
   states-build:
     needs: [states-plan, states]

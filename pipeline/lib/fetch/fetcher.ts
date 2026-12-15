@@ -20,6 +20,7 @@ import { HostLock } from './host-lock.ts';
 import { FALLBACK_ZONE, electionNightAllowed, isElectionNight } from './hours.ts';
 import {
   API_KEY_VARIABLES,
+  GITHUB_TOKEN_HOSTS,
   HostRegistry,
   assertHostClass,
   assertPathAllowed,
@@ -84,13 +85,15 @@ export const ELECTION_NIGHT_DIR = 'election-night';
 /** The header an API key travels in when no keyed_api entry names another (D-981). */
 export const DEFAULT_KEY_HEADER = 'x-api-key';
 /**
- * The only hosts an Authorization header may go to: those of the api.data.gov key, and Corpus Law,
- * whose key travels as a bearer token (PIPE-fetch, D-1005).
+ * The only hosts an Authorization header may go to: those of the api.data.gov key, Corpus Law,
+ * whose key travels as a bearer token (PIPE-fetch, D-1005), and GitHub's, which take the job's
+ * GITHUB_TOKEN as one.
  */
 export const AUTHORIZATION_HOSTS: readonly string[] = [
   'api.data.gov',
   'api.congress.gov',
   'corpuslaw.us',
+  ...GITHUB_TOKEN_HOSTS,
 ];
 
 export { FetchRequestError, ForbiddenHostError };
@@ -272,7 +275,7 @@ function checkHeaders(headers: Readonly<Record<string, string>>, host: string): 
     }
     if (lower === 'authorization' && !AUTHORIZATION_HOSTS.includes(host)) {
       throw new FetchRequestError(
-        'an Authorization header goes only to the api.data.gov hosts and corpuslaw.us',
+        'an Authorization header goes only to the api.data.gov hosts, corpuslaw.us and GitHub',
       );
     }
   }
@@ -474,7 +477,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   const keyHostsOf = (name: string, value: string): ReadonlySet<string> | null => {
     for (const variable of API_KEY_VARIABLES) {
       const key = deps.apiKeys[variable] ?? null;
-      if (key !== null && key !== '' && value === key) {
+      if (key !== null && key !== '' && (value === key || value === `Bearer ${key}`)) {
         return new Set(keyRegisteredHosts(variable, deps.hostRules));
       }
     }
@@ -505,6 +508,32 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   };
 
   const baseHeaders = (): Record<string, string> => ({ 'User-Agent': deps.userAgent });
+
+  /**
+   * A request to one of GITHUB_TOKEN_HOSTS carries the job's token as a bearer token when it is
+   * set and the caller sent no Authorization of its own; a request to any other host never does,
+   * and a redirect off those hosts withholds it (headersForRedirect). The token is never logged.
+   */
+  const githubToken = deps.apiKeys.GITHUB_TOKEN ?? null;
+  const withGithubToken = (req: FetchRequest): FetchRequest => {
+    if (githubToken === null || githubToken === '') {
+      return req;
+    }
+    let host: string;
+    try {
+      host = new URL(req.url).hostname.toLowerCase();
+    } catch {
+      return req;
+    }
+    const headers = req.headers ?? {};
+    if (
+      !GITHUB_TOKEN_HOSTS.includes(host) ||
+      Object.keys(headers).some((name) => name.toLowerCase() === 'authorization')
+    ) {
+      return req;
+    }
+    return { ...req, headers: { ...headers, Authorization: `Bearer ${githubToken}` } };
+  };
 
   // The host modes as they stood when the run began: a strike written in this run changes the
   // host's mode for the next run (D-1005).
@@ -1492,7 +1521,8 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     };
   };
 
-  const run = async (req: FetchRequest, mode: Mode): Promise<FetchResult | Streamed> => {
+  const run = async (asked: FetchRequest, mode: Mode): Promise<FetchResult | Streamed> => {
+    const req = withGithubToken(asked);
     const started = clock.now();
     const trace: Trace = { host: null, status: null, robots: null, bytes: 0, cached: false };
     let result: FetchResult | Streamed;

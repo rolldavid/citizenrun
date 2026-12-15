@@ -136,6 +136,7 @@ export async function loadMe(
       notificationSettings: users.notificationSettings,
       tagPolicy: users.tagPolicy,
       bioHeld: users.bioHeld,
+      personalize: users.personalize,
       calendarFeedEnabled: sql<boolean>`users.calendar_token_hash is not null`,
     })
     .from(users)
@@ -251,5 +252,6 @@ export async function loadMe(
     tagPolicy: user.tagPolicy,
     bioHeld: user.bioHeld,
     flags: await loadKillSwitches(deps),
+    personalize: user.personalize,
   });
 }
