@@ -757,6 +757,79 @@ describe('PostScreenView', () => {
     ]);
   });
 
+  it('when the dialog has gone, the focus goes back to what opened it, or to the heading of the page', async () => {
+    const post = readyOf(fixtures.postDialog);
+    const { href } = post.data.entry;
+    type Under = { linked: boolean; reachable: boolean; open: boolean };
+    /**
+     * The page the dialog stands over: its heading, a link to the post as a cell of a grid is,
+     * another control, and the dialog while it is open. A page under a route in front of it is
+     * out of the keyboard's reach.
+     */
+    function under({ linked, reachable, open }: Under): ReactElement {
+      return createElement(
+        'div',
+        null,
+        createElement('h1', { tabIndex: -1, 'data-testid': 'probe.heading' }),
+        createElement(
+          'div',
+          reachable ? null : { inert: true },
+          linked ? createElement('a', { href, 'data-testid': 'probe.cell' }) : null,
+        ),
+        createElement('button', { type: 'button', 'data-testid': 'probe.other' }),
+        open ? createElement(Page, { vm: post }) : null,
+      );
+    }
+    /** The page once the change is whole: what was set to run after it has run. */
+    async function settled(): Promise<void> {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    }
+    /** Opens the dialog over the page and closes it again, as going back does. */
+    async function openAndClose(page: Omit<Under, 'open'>): Promise<RenderResult> {
+      cleanup();
+      setViewport(EXPANDED[0], EXPANDED[1]);
+      const view = renderWithProviders(under({ ...page, open: true }));
+      await settled();
+      expect(screen.getByTestId('post.dialog')).toBeTruthy();
+      view.rerender(under({ ...page, open: false }));
+      expect(screen.queryByTestId('post.dialog')).toBeNull();
+      return view;
+    }
+
+    // The link to the post on the page under the dialog is what opened it.
+    await openAndClose({ linked: true, reachable: true });
+    // Nothing has the focus as the dialog leaves: it was on a control of the dialog.
+    expect(document.activeElement).toBe(document.body);
+    await settled();
+    expect(document.activeElement).toBe(screen.getByTestId('probe.cell'));
+
+    // With no such link on the page, or none the keyboard can reach, the page's heading takes it.
+    await openAndClose({ linked: false, reachable: true });
+    await settled();
+    expect(document.activeElement).toBe(screen.getByTestId('probe.heading'));
+    await openAndClose({ linked: true, reachable: false });
+    await settled();
+    expect(document.activeElement).toBe(screen.getByTestId('probe.heading'));
+
+    // A control that took the focus meanwhile keeps it.
+    await openAndClose({ linked: true, reachable: true });
+    const other = screen.getByTestId('probe.other');
+    act(() => {
+      other.focus();
+    });
+    await settled();
+    expect(document.activeElement).toBe(other);
+
+    // While the dialog stands, nothing is taken from it.
+    cleanup();
+    renderWithProviders(under({ linked: true, reachable: true, open: true }));
+    await settled();
+    expect(document.activeElement).not.toBe(screen.getByTestId('probe.cell'));
+    expect(document.activeElement).not.toBe(screen.getByTestId('probe.heading'));
+  });
+
   it('in the medium shell a post opened over a page is still a page', () => {
     draw(fixtures.postDialog, MEDIUM);
     expect(screen.queryByRole('dialog')).toBeNull();

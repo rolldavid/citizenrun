@@ -12,7 +12,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
 import type { LazyCropper } from '@/ui/components/lazy-media-input';
-import { size, space } from '@/ui/tokens';
+import { gutter, size, space } from '@/ui/tokens';
 
 import { boxWidthFor } from '../components/create-frame';
 
@@ -642,11 +642,11 @@ describe('CreateScreenView', () => {
     );
   });
 
-  it('on a phone the crop box gives way, so the strip and its button stay above the footer', () => {
-    // Where the views stand in the window: the media under the app bar, the footer above the tab bar.
+  it('on a phone the photo under the cropper keeps the full width of the screen', () => {
+    // Where the views stand in the window: the media under the app bar, the footer above the tab
+    // bar. Whatever room that leaves, the photo is not drawn narrower to fit it.
     const MEDIA_TOP = 109;
     const FOOT_TOP = 669;
-    const PHONE = [402, 874] as const;
     const place = vi
       .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
       .mockImplementation(function placed(this: HTMLElement): DOMRect {
@@ -658,34 +658,72 @@ describe('CreateScreenView', () => {
               : 0;
         return new DOMRect(0, top, 0, 0);
       });
-    // The page reads the window on timers of its own: the test's clock runs them, whatever the
-    // machine is doing.
+    // Anything the page reads of the window on a timer runs on the test's clock.
     vi.useFakeTimers();
     try {
-      cleanup();
-      cropper.props = [];
-      setViewport(PHONE[0], PHONE[1]);
-      renderWithProviders(screenOf(fixture('createCropMany')));
-      // The window is read once the page has laid the views out.
-      act(() => {
-        vi.advanceTimersByTime(50);
-      });
-      const room = FOOT_TOP - MEDIA_TOP;
-      const controls = screen
-        .getByRole('list')
-        .closest<HTMLElement>(`[style*="padding-bottom: ${String(space.x6)}px"]`);
-      const controlsHeight = 140;
-      const width = Number.parseFloat(cropBox().style.maxWidth);
-      layOut(cropBox(), width, width / BOX + RATIO_ROW);
-      layOut(controls, PHONE[0], controlsHeight);
-      const fitted = Number.parseFloat(cropBox().style.maxWidth);
-      // The photo, the ratio control, the strip and "Remove photo" stand above the footer together.
-      expect(fitted / BOX + RATIO_ROW + controlsHeight).toBeLessThanOrEqual(room);
-      expect(fitted).toBeLessThan(PHONE[0]);
-      expect(fitted).toBeGreaterThanOrEqual(size.canvasMinCell);
-      // A box narrower than the screen stands in its middle.
-      expect(cropBox().parentElement?.style.alignItems).toBe('center');
-      expect(stripButtons().map(nameOf).at(-1)).toBe('Remove photo 1');
+      for (const phone of [
+        [360, 740],
+        [402, 874],
+        [430, 932],
+      ] as const) {
+        const where = `${String(phone[0])} by ${String(phone[1])}`;
+        const side = phone[0] < gutter.narrowBelow ? gutter.narrow : gutter.regular;
+        /** The box of the cropper runs from edge to edge, and nothing narrows it. */
+        const fullBleed = (when: string): void => {
+          const box = cropBox();
+          const at = `${where}, ${when}`;
+          // Out of the column's gutter at both sides, by the whole gutter.
+          expect(box.style.marginLeft, at).toBe(`${String(-side)}px`);
+          expect(box.style.marginRight, at).toBe(`${String(-side)}px`);
+          // No width of its own, and no place in the middle of a wider row.
+          expect(box.style.maxWidth, at).toBe('');
+          expect(box.style.width, at).toBe('');
+          expect(box.style.alignItems, at).toBe('');
+          expect(box.parentElement?.style.alignItems, at).not.toBe('center');
+        };
+        cleanup();
+        cropper.props = [];
+        setViewport(phone[0], phone[1]);
+        const view = renderWithProviders(screenOf(fixture('createCropMany')));
+        fullBleed('at first');
+        act(() => {
+          vi.advanceTimersByTime(50);
+        });
+        fullBleed('once the page has read the window');
+
+        // The strip and its button follow the cropper down the page, which scrolls: they are
+        // reached there, and the footer holds the stage's one button alone.
+        const page = screen.getByTestId('post.create-scroll');
+        const crop = screen.getByTestId('post.cropper');
+        expect(page.contains(crop), where).toBe(true);
+        expect(stripButtons().map(nameOf).at(-1), where).toBe('Remove photo 1');
+        for (const button of stripButtons()) {
+          expect(page.contains(button), `${where}: ${nameOf(button)}`).toBe(true);
+          expect(
+            crop.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
+            `${where}: ${nameOf(button)}`,
+          ).not.toBe(0);
+        }
+        expect(page.contains(screen.getByTestId('post.crop-confirm')), where).toBe(false);
+
+        // On to the details and back: the box is the same from its first frame, so the cropper
+        // that starts from the photo's saved crop is never laid out at another width first.
+        view.rerender(screenOf(fixture('createDetails')));
+        expect(screen.queryByTestId('post.cropper'), where).toBeNull();
+        view.rerender(screenOf(fixture('createCropMany')));
+        fullBleed('back from the details');
+        act(() => {
+          vi.advanceTimersByTime(50);
+        });
+        fullBleed('back from the details, once the page has read the window');
+
+        // A notice above the button takes room from the stage, and none from the photo.
+        view.rerender(screenOf({ ...fixture('createFailedPrepareFailed'), stage: 'crop' }));
+        act(() => {
+          vi.advanceTimersByTime(50);
+        });
+        fullBleed('with a notice above the button');
+      }
     } finally {
       vi.useRealTimers();
       place.mockRestore();

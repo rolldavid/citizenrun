@@ -22,7 +22,8 @@ export type CreateFrameProps = {
   vm: CreateViewModel;
   /**
    * The stage's media: the drop zone, the cropper or the preview. On the screen it runs from edge
-   * to edge above the stage's controls; in the dialog it is the pane at the left.
+   * to edge above the stage's controls, at the column's full width; in the dialog it is the pane
+   * at the left.
    */
   media: ReactNode;
   /** How the media stands in the dialog's pane: filling it, or in a 4:5 box of its own height. */
@@ -39,14 +40,15 @@ export type CreateFrameProps = {
 
 /** The shared box of a post's media: four wide by five high. */
 const BOX_RATIO = 4 / 5;
-/** The narrowest the box is drawn. Where even that does not fit, the stage scrolls. */
+/** The narrowest the dialog draws the box. */
 const BOX_MIN = size.canvasMinCell;
 /** C-Dialog's large frame is at most this share of the window's height. */
 const DIALOG_SHARE = 0.9;
 
 /**
- * The widest the 4:5 box may be so that it, and the `reach` points its media draws under it, stand
- * in `room` points of height; never under the narrowest box. Null while the room is not known.
+ * The widest the 4:5 box may be in the dialog so that it, and the `reach` points its media draws
+ * under it, stand in `room` points of height; never under the narrowest box. Null while the room
+ * is not known.
  */
 export function boxWidthFor(room: number | null, reach: number): number | null {
   if (room === null) {
@@ -73,8 +75,6 @@ const FOOT_COLUMN: ViewStyle = { width: '100%', maxWidth: size.feedColumn, align
 // Clear of what scrolls under it: on a short phone the stage's controls end behind the footer.
 const FOOT_NOTICE: ViewStyle = { paddingTop: space.x3, paddingBottom: space.x3 };
 const CONTROLS: ViewStyle = { paddingBottom: space.x6 };
-// A box narrower than the column stands in its middle.
-const MIDDLE: ViewStyle = { alignItems: 'center' };
 
 const ROW: ViewStyle = { flexDirection: 'row' };
 const MEDIA_PANE: ViewStyle = { flex: 1, minWidth: 0, alignItems: 'center' };
@@ -107,12 +107,14 @@ function PausedBanner({ vm }: { vm: CreateViewModel }): JSX.Element | null {
 
 /**
  * The screen form: one column under an app bar whose back asks before work is lost, the media
- * from edge to edge, the stage's controls at the gutter, and the stage's button in a footer.
+ * from edge to edge, the stage's controls at the gutter, and the stage's button in a footer. The
+ * media keeps the column's full width on every stage: a photo under the cropper is never drawn
+ * narrower to make room. On a screen too short for the stage, the page scrolls and the footer's
+ * edge cuts what goes on under it.
  */
 function ScreenFrame({
   vm,
   media,
-  mediaFit,
   controls,
   notice,
   primary,
@@ -122,40 +124,6 @@ function ScreenFrame({
   const layout = useBreakpoint();
   // Out of the column's gutter, to the edges of the column.
   const bleed: ViewStyle = { marginHorizontal: -layout.gutter };
-
-  // A boxed media, the cropper, at the column's width can be as tall as the screen: its controls
-  // would then lie under the footer with nothing to say so. The box is drawn as wide as lets it,
-  // what it draws under it and the stage's controls stand between the app bar and the footer.
-  const boxed = media !== null && mediaFit === 'box';
-  const footed = primary !== null;
-  const mediaRef = useRef<ViewInstance>(null);
-  const footRef = useRef<ViewInstance>(null);
-  // From the top of the media to the top of the footer, in the window.
-  const [room, setRoom] = useState<number | null>(null);
-  const [controlsHeight, setControlsHeight] = useState(0);
-  const { reach, onLayout: onBoxLayout } = useReach();
-  const measure = useCallback((): void => {
-    const top = mediaRef.current;
-    const foot = footRef.current;
-    if (top === null || foot === null) {
-      return;
-    }
-    top.measureInWindow((_x, mediaTop) => {
-      foot.measureInWindow((_footX, footTop) => {
-        const between = Math.round(footTop - mediaTop);
-        setRoom(between > 0 ? between : null);
-      });
-    });
-  }, []);
-  // When the stage brings a box, and again whenever the window changes size.
-  useEffect(() => {
-    if (boxed && footed) {
-      measure();
-    }
-  }, [boxed, footed, layout.width, layout.height, measure]);
-  const fits =
-    boxed && footed ? boxWidthFor(room === null ? null : room - controlsHeight, reach) : null;
-
   return (
     <>
       <Screen
@@ -163,8 +131,7 @@ function ScreenFrame({
         appBar={{ variant: 'screen', title: t('post:create.title'), onBack: vm.onBack }}
         footer={
           primary === null ? null : (
-            // Its place in the window is read: the view is kept as one of its own.
-            <View ref={footRef} collapsable={false} style={FOOT_COLUMN} onLayout={measure}>
+            <View style={FOOT_COLUMN}>
               {notice === null ? null : (
                 <View style={[FOOT_NOTICE, { paddingHorizontal: layout.gutter }]}>{notice}</View>
               )}
@@ -174,25 +141,11 @@ function ScreenFrame({
         }
         testID={CREATE_TEST_IDS.screen}
       >
-        {/* A banner that comes or goes moves the media under it. */}
-        <View style={bleed} onLayout={measure}>
+        <View style={bleed}>
           <PausedBanner vm={vm} />
         </View>
-        {media === null ? null : boxed ? (
-          <View ref={mediaRef} collapsable={false} style={[bleed, MIDDLE]}>
-            <View style={[BOXED, fits === null ? null : { maxWidth: fits }]} onLayout={onBoxLayout}>
-              {media}
-            </View>
-          </View>
-        ) : (
-          <View style={bleed}>{media}</View>
-        )}
-        <View
-          style={CONTROLS}
-          onLayout={(event) => {
-            setControlsHeight(Math.round(event.nativeEvent.layout.height));
-          }}
-        >
+        {media === null ? null : <View style={bleed}>{media}</View>}
+        <View style={CONTROLS}>
           {controls}
           {primary === null ? notice : null}
         </View>
