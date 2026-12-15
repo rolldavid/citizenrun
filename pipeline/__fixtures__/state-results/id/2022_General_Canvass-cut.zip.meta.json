@@ -6,7 +6,9 @@
   "originalSha256": "27aac1e2c391b2d50541bc231550c48c101385714eeda53b92bd4fd6e83d5a69",
   "transformations": [
     "archive cut to 2 of its 6 workbooks: 22 General Statewide - County.xlsx and 22 General Legislative - Precinct.xlsx",
-    "22 General Statewide - County.xlsx cut to its sheets US Rep and Gov (of 7); 22 General Legislative - Precinct.xlsx cut to Leg Dist 1 and Leg Dist 2 (of 35); every kept cell unchanged but the issuer line, which reads Issued by the Secretary of State",
+    "22 General Statewide - County.xlsx cut to its sheets US Rep and Gov (of 7)",
+    "22 General Legislative - Precinct.xlsx cut to Leg Dist 1 and Leg Dist 2 (of 35)",
+    "every kept cell unchanged but the issuer line, which reads Issued by the Secretary of State",
     "each workbook written again; re-zipped under the archive folder 2022_General_Canvass/"
   ]
 }

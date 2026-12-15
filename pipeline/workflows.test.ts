@@ -16,6 +16,8 @@ import { z } from 'zod';
 import { loadSources } from './lib/data-files.ts';
 import { repoRoot } from './lib/paths.ts';
 import { DOCUMENT_SCOPES } from './records/documents.ts';
+import { RESULTS_STATES, STATE_RESULTS_SOURCES } from './sources/state-results/index.ts';
+import { CANVASS_HOUR, resultsDue } from './stages/s07-results-plan.ts';
 
 const StepSchema = z.looseObject({
   uses: z.string().optional(),
@@ -141,16 +143,18 @@ describe('pipeline-base.yml', () => {
         'budgets',
         'pay',
         'finance-links',
+        'wards',
       ],
       default: 'base',
     });
     expect(inputs.states).toMatchObject({ type: 'string', default: 'all' });
   });
 
-  it('has the thirteen jobs, each with its trigger and time limit', () => {
+  it('has the fourteen jobs, each with its trigger and time limit', () => {
     expect(Object.keys(base.jobs)).toEqual([
       'plan',
       'base',
+      'wards',
       'base-us',
       'lean',
       'known',
@@ -182,6 +186,11 @@ describe('pipeline-base.yml', () => {
       expect(job(base, id).if, id).toContain(trigger(cron, command));
       expect(job(base, id)['timeout-minutes'], id).toBe(minutes);
     }
+    // The wards job runs on its dispatch only.
+    expect(job(base, 'wards').if).toContain(
+      "(github.event_name == 'workflow_dispatch' && inputs.command == 'wards')",
+    );
+    expect(job(base, 'wards')['timeout-minutes']).toBe(120);
   });
 
   it('a job whose needs may be skipped still runs unless the run is cancelled', () => {
@@ -209,7 +218,45 @@ describe('pipeline-base.yml', () => {
       'max-parallel': 20,
       'fail-fast': false,
     });
-    expect(runs(base, 'base')).toEqual(['pnpm run pipeline base --state "${{ matrix.state }}"']);
+    expect(runs(base, 'base')).toEqual([
+      'pnpm run pipeline wards discover --state "${{ matrix.state }}"',
+      'pnpm run pipeline base --state "${{ matrix.state }}"',
+    ]);
+  });
+
+  it('the yearly base job runs wards discover before base, and a failed search does not stop base', () => {
+    const steps = job(base, 'base').steps;
+    const discover = steps.findIndex((step) =>
+      step.run?.trim().startsWith('pnpm run pipeline wards discover'),
+    );
+    const load = steps.findIndex((step) => step.run?.trim().startsWith('pnpm run pipeline base '));
+    expect(discover).toBeGreaterThan(1);
+    expect(discover).toBeLessThan(load);
+    expect(steps[discover]?.['continue-on-error']).toBe(true);
+    expect(steps[load]?.['continue-on-error']).toBeUndefined();
+    expect(holds(job(base, 'base').if, { schedule: YEARLY, name: 'schedule', command: '' })).toBe(
+      true,
+    );
+  });
+
+  it('a wards dispatch runs only plan and the wards matrix, which runs wards discover alone', () => {
+    const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'wards' };
+    expect(
+      Object.entries(base.jobs)
+        .filter(([, entry]) => holds(entry.if, dispatch))
+        .map(([id]) => id),
+    ).toEqual(['plan', 'wards']);
+    for (const cron of [YEARLY, DAILY, MONTHLY, PAY_DAILY, FINANCE_DAILY]) {
+      expect(holds(job(base, 'wards').if, { schedule: cron, name: 'schedule', command: '' })).toBe(
+        false,
+      );
+    }
+    expect(job(base, 'wards').needs).toBe('plan');
+    expect(job(base, 'wards').strategy).toEqual(job(base, 'base').strategy);
+    expect(job(base, 'wards').services).toBeUndefined();
+    expect(runs(base, 'wards')).toEqual([
+      'pnpm run pipeline wards discover --state "${{ matrix.state }}"',
+    ]);
   });
 
   it('the base, base-us and lean jobs have the postgres service and no other job has a service', () => {
@@ -1804,6 +1851,36 @@ describe('pipeline-results.yml', () => {
     );
     expect(Object.keys(results.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
     expect(Object.keys(results.jobs)).toEqual(['plan', 'results', 'money', 'spike-fec-selftest']);
+  });
+
+  it("the results job's schedule stays hourly at 37 minutes past, 11:37 UTC included, and its daily canvass run reads every new reader's state", () => {
+    expect(results.on.schedule.map((entry) => entry.cron)).toEqual(['37 * * * *']);
+    // The state results readers of the results repair are registered, so the plan's daily canvass
+    // run (06:00 local, the morning after) reads them with --part state.
+    const added = ['AR', 'CO', 'ID', 'MD', 'ND', 'SC'];
+    for (const state of added) {
+      expect(RESULTS_STATES, state).toContain(state);
+      expect(STATE_RESULTS_SOURCES[state as 'AR']?.[0]?.status, state).toBe('export');
+    }
+    const zone = 'America/Chicago';
+    // 2026-11-04 06:37 in Chicago is 12:37 UTC: a run of the hourly schedule.
+    const now = new Date('2026-11-04T12:37:00.000Z');
+    expect(CANVASS_HOUR).toBe(6);
+    const plan = resultsDue({
+      states: added.map((state) => ({
+        state,
+        electionDates: ['2026-11-03'],
+        zone,
+        pollsCloseLocal: null,
+        electionNightReads: false,
+        certifiedSeen: new Map(),
+      })),
+      now,
+    });
+    expect(plan).toEqual(added.map((state) => ({ state, mode: 'canvass' })));
+    const step = job(results, 'results').steps.find((entry) => entry.name === 'Results');
+    expect(step?.run).toContain('if [ "$MODE" = "weekly" ]; then part=all; else part=state; fi');
+    expect(step?.run).toContain('pnpm run pipeline results --state "$STATE" --part "$part"');
   });
 
   it('the dispatch command input offers all, results, money and spike-fec-selftest', () => {

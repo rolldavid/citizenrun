@@ -74,6 +74,7 @@ import {
 } from '../sources/state-results/index.ts';
 import { listStoredExports, readTallies } from '../sources/state-results/store.ts';
 import type { InventoryResolveContext, ResultsState } from '../sources/state-results/index.ts';
+import { HistoryDateRefusedError, runHistory } from '../sources/state-results/history.ts';
 import { loadPastLayer, pastDataset } from '../sources/tiger-past.ts';
 import type { PastLayer } from '../sources/tiger-past.ts';
 import {
@@ -165,7 +166,17 @@ export type S07ResultsDeps = {
   readonly loadLocalRules?: () => Promise<readonly LocalContestRule[]>;
   /** The state's units for the inventory resolver; stage 1's jurisdictions and the Census listing by default. */
   readonly loadUnits?: (ctx: RunContext, state: string) => Promise<readonly UnitIndexEntry[]>;
+  /**
+   * `results --part state --date <YYYY-MM-DD>` (PIPE-results-state rule 7): the state part reads
+   * this one past election of every source of the state instead of its due dates.
+   */
+  readonly historyDate?: string;
+  /** One source's past election; runHistory unless a test gives another. */
+  readonly runHistory?: typeof runHistory;
 };
+
+/** The check of a history run, with its counts as JSON (`results_history:<ST>` and per source). */
+export const RESULTS_HISTORY_CHECK = 'results_history';
 
 /**
  * Reads the newest stored export's tallies (the cache, or a fresh parse); a ResultsFormatError on
@@ -902,6 +913,26 @@ function isExportCheck(name: string): boolean {
   );
 }
 
+function isHistoryCheck(name: string): boolean {
+  return name === RESULTS_HISTORY_CHECK || name.startsWith(`${RESULTS_HISTORY_CHECK}:`);
+}
+
+/**
+ * The fresh state-export rows, except that a key whose previous state-export row is certified and
+ * whose fresh row is not keeps the previous row as stored: a canvass the authority labelled
+ * certified (PIPE-results-state rule 3 as amended, rule 7) is not undone by a later read that
+ * cannot see the label.
+ */
+export function keepCertifiedRows(
+  previous: readonly StoredRow[],
+  fresh: readonly BResult[],
+): (StoredRow | BResult)[] {
+  const certified = new Map(
+    previous.filter((item) => item.row.certified).map((item) => [item.row.source_key, item]),
+  );
+  return fresh.map((row) => (row.certified ? row : (certified.get(row.source_key) ?? row)));
+}
+
 function parsedRows(list: readonly (StoredRow | BResult)[]): BResult[] {
   return list.map((item) => ('raw' in item && 'row' in item ? item.row : item));
 }
@@ -1200,6 +1231,79 @@ async function statePart(
   }
 }
 
+/**
+ * PIPE-results-state rule 7 for one state: every source of the state reads its export of `date`
+ * (runHistory), one source after another; a key two sources give keeps the first source's row. A
+ * date refused for now (not past, or its election night) makes no request and fails the check.
+ */
+async function historyPart(
+  ctx: RunContext,
+  state: ResultsState,
+  date: string,
+  deps: S07ResultsDeps,
+  inventory: InventoryResolveContext,
+): Promise<{ rows: BResult[]; checks: Check[]; datasets: Datasets }> {
+  const certification = new Map(
+    (
+      (await loadStageRows(
+        ctx,
+        's05-deadlines',
+        state,
+        CERTIFICATION_FILE,
+        CertificationRowSchema,
+      )) ?? []
+    ).map((row) => [row.election_key, row.date] as const),
+  );
+  const parseContext = await loadParseContext(ctx, state, ctx.today);
+  const rows = new Map<string, BResult>();
+  const checks: Check[] = [];
+  const datasets: Datasets = {};
+  let passed = true;
+  const details: Record<string, unknown>[] = [];
+  for (const source of STATE_RESULTS_SOURCES[state] ?? []) {
+    try {
+      const outcome = await (deps.runHistory ?? runHistory)(
+        ctx,
+        source,
+        date,
+        parseContext,
+        certification,
+        { inventory },
+      );
+      for (const row of outcome.rows) {
+        if (!rows.has(row.source_key)) rows.set(row.source_key, row);
+      }
+      Object.assign(datasets, outcome.datasets);
+      passed &&= outcome.check.passed;
+      checks.push({ ...outcome.check, name: `${RESULTS_HISTORY_CHECK}:${state}:${source.id}` });
+      details.push(JSON.parse(outcome.check.detail) as Record<string, unknown>);
+    } catch (error) {
+      if (!(error instanceof HistoryDateRefusedError)) throw error;
+      ctx.log.info('results_history.refused', { state, source: source.id, reason: error.reason });
+      passed = false;
+      const detail = { source: source.id, date, refused: error.reason };
+      checks.push({
+        name: `${RESULTS_HISTORY_CHECK}:${state}:${source.id}`,
+        passed: false,
+        detail: JSON.stringify(detail),
+      });
+      details.push(detail);
+    }
+  }
+  return {
+    rows: [...rows.values()].sort((a, b) => byteOrder(a.source_key, b.source_key)),
+    checks: [
+      {
+        name: `${RESULTS_HISTORY_CHECK}:${state}`,
+        passed,
+        detail: JSON.stringify({ date, sources: details }).slice(0, 2000),
+      },
+      ...checks,
+    ],
+    datasets,
+  };
+}
+
 async function runPart(
   ctx: RunContext,
   state: string,
@@ -1245,6 +1349,42 @@ async function runPart(
       );
     }
     const offices = await stateOffices(ctx, state);
+    const previousExport = previous.results.filter((item) => isStateExportRow(item.row, hosts));
+    if (deps.historyDate !== undefined) {
+      // One past election: its rows replace the previous rows of that date, every other date's
+      // state-export rows, the checks and the datasets are kept.
+      const date = deps.historyDate;
+      const history = await historyPart(
+        ctx,
+        state,
+        date,
+        deps,
+        await localContext(ctx, state, offices, deps),
+      );
+      const exportRows =
+        history.rows.length === 0
+          ? previousExport
+          : [
+              ...previousExport.filter((item) => item.row.election_date !== date),
+              ...keepCertifiedRows(previousExport, history.rows),
+            ];
+      const merged = await mergeParts(
+        ctx,
+        state,
+        opts,
+        medsl,
+        exportRows,
+        previous.coverage,
+        await previousModeConflicts(ctx, state),
+      );
+      return write(
+        merged.results,
+        previous.unmapped,
+        merged.coverage,
+        [...previous.checks.filter((check) => !isHistoryCheck(check.name)), ...history.checks],
+        { ...history.datasets, ...previous.datasets },
+      );
+    }
     const exported = await statePart(
       ctx,
       state,
@@ -1259,7 +1399,7 @@ async function runPart(
       state,
       opts,
       medsl,
-      exported.rows,
+      keepCertifiedRows(previousExport, exported.rows),
       previous.coverage,
       await previousModeConflicts(ctx, state),
     );
@@ -1309,12 +1449,15 @@ async function runPart(
   if (exported.kind === 'failed') {
     return { files: [], checks: [...fresh.checks, exported.check], datasets: fresh.datasets };
   }
+  const previousExport = (await previousOutput(ctx, state)).results.filter((item) =>
+    isStateExportRow(item.row, hosts),
+  );
   const merged = await mergeParts(
     ctx,
     state,
     opts,
     fresh.results,
-    exported.rows,
+    keepCertifiedRows(previousExport, exported.rows),
     fresh.coverage,
     fresh.modeConflicts,
   );

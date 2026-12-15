@@ -2,7 +2,7 @@
 // mapped to offices through each state's filing contest map or the contest inventory, certified only
 // after the state's certification date, and asked for on election night only where the host's
 // terms allow it (D-945).
-import { classifyTurnout, novemberElectionDay } from '@citizenrun/rules';
+import { classifyTurnout, novemberElectionDay, rulesFor, toDayNumber } from '@citizenrun/rules';
 import { STATE_CODES, TurnoutClassSchema } from '@citizenrun/shared';
 import type { StateCode } from '@citizenrun/shared';
 import type { BResult, TurnoutClass } from '@citizenrun/shared';
@@ -23,18 +23,23 @@ import { loadTimezoneRegister, zoneForState } from '../../lib/timezones.ts';
 import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-map.ts';
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { tallyToResult } from './aggregate.ts';
+import { SOURCE as arResults } from './ar.ts';
 import { claritySource } from './clarity.ts';
 import { SOURCE as coSosResults } from './co.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext, ResolvedResultContest } from './contest.ts';
-import { dueElectionDates, isElectionNight, localDateTime } from './due.ts';
+import { DUE_DAYS, dueElectionDates, isElectionNight, localDateTime } from './due.ts';
 import { SOURCE as flDosResults } from './fl.ts';
+import { SOURCE as idResults } from './id.ts';
 import { laResults } from './la.ts';
+import { mdResults } from './md.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
 import { ncEnrs } from './nc.ts';
+import { ndResults } from './nd.ts';
 import { SOURCE as neSosResults } from './ne.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
 import { SOURCE as paDosResults } from './pa.ts';
+import { scResults } from './sc.ts';
 import { listStoredExports, readListing, readTallies, writeListing } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
@@ -56,11 +61,34 @@ const clarityCounty: Readonly<Partial<Record<StateCode, StateResultsSource>>> = 
   Object.fromEntries(CLARITY_COUNTY_STATES.map((state) => [state, claritySource(state, 'county')])),
 );
 
+/** The November general election of `today`'s year when the year is even, else null. */
+function generalOf(today: string): string | null {
+  const year = Number(today.slice(0, 4));
+  return year % 2 === 0 ? novemberElectionDay(year) : null;
+}
+
+/**
+ * A statewide source of a state with no rules module, whose elections stage 4 cannot list: it also
+ * lists the year's November general, so the general is due from the morning after and, with no
+ * certification date known, for 45 days (PIPE-results-state rules 3 and 8).
+ */
+export function withGeneralDate(source: StateResultsSource): StateResultsSource {
+  if (rulesFor(source.state) !== null) return source;
+  return {
+    ...source,
+    async listDates(ctx: RunContext): Promise<readonly string[] | null> {
+      const own = await source.listDates(ctx);
+      const general = generalOf(ctx.today);
+      return general === null ? own : [...new Set([...(own ?? []), general])].sort();
+    },
+  };
+}
+
 /** A state's statewide source (if any), then its county Clarity source (if any). */
 function sourcesOf(state: StateCode, statewide: StateResultsSource | null) {
   const county = clarityCounty[state];
   return Object.freeze([
-    ...(statewide === null ? [] : [statewide]),
+    ...(statewide === null ? [] : [withGeneralDate(statewide)]),
     ...(county === undefined ? [] : [county]),
   ]);
 }
@@ -69,19 +97,24 @@ function sourcesOf(state: StateCode, statewide: StateResultsSource | null) {
 export const STATE_RESULTS_SOURCES: Readonly<
   Partial<Record<StateCode, readonly StateResultsSource[]>>
 > = Object.freeze({
-  NC: sourcesOf('NC', ncEnrs),
-  WA: sourcesOf('WA', waResults),
-  LA: sourcesOf('LA', laResults),
-  VA: sourcesOf('VA', vaResults),
-  MN: sourcesOf('MN', mnSosResults),
-  NE: sourcesOf('NE', neSosResults),
+  AR: sourcesOf('AR', arResults),
   CO: sourcesOf('CO', coSosResults),
   FL: sourcesOf('FL', flDosResults),
-  WI: sourcesOf('WI', wiWecResults),
+  ID: sourcesOf('ID', idResults),
+  LA: sourcesOf('LA', laResults),
+  MD: sourcesOf('MD', mdResults),
+  MI: sourcesOf('MI', null),
+  MN: sourcesOf('MN', mnSosResults),
+  NC: sourcesOf('NC', ncEnrs),
+  ND: sourcesOf('ND', ndResults),
+  NE: sourcesOf('NE', neSosResults),
   OH: sourcesOf('OH', ohSosResults),
   PA: sourcesOf('PA', paDosResults),
-  MI: sourcesOf('MI', null),
+  SC: sourcesOf('SC', scResults),
   TX: sourcesOf('TX', null),
+  VA: sourcesOf('VA', vaResults),
+  WA: sourcesOf('WA', waResults),
+  WI: sourcesOf('WI', wiWecResults),
 });
 
 /** The states with a results source. */
@@ -238,6 +271,32 @@ function stillUncertified(
     .sort();
   const latest = known.at(-1);
   return latest === undefined || today <= latest;
+}
+
+/**
+ * The dates more than 45 days past whose latest known certification date is today or later: they
+ * stay due daily until certification and on that date (PIPE-results-state rule 8). A date with no
+ * certification date known is due for 45 days only (dueElectionDates).
+ */
+export function dueUntilCertified(input: {
+  readonly electionDates: readonly string[];
+  readonly localToday: string;
+  readonly parse: Pick<ParseContext, 'elections'>;
+  readonly certification: ReadonlyMap<string, string>;
+}): readonly string[] {
+  const today = toDayNumber(input.localToday);
+  const out = new Set<string>();
+  for (const date of input.electionDates) {
+    if (today - toDayNumber(date) <= DUE_DAYS) continue;
+    const latest = input.parse.elections
+      .filter((election) => election.date === date)
+      .map((election) => input.certification.get(election.key))
+      .filter((certifiedOn): certifiedOn is string => certifiedOn !== undefined)
+      .sort()
+      .at(-1);
+    if (latest !== undefined && input.localToday <= latest) out.add(date);
+  }
+  return [...out].sort();
 }
 
 type Counts = { contests: number; mapped: number; unmapped: number; tooMany: number; tie: number };
@@ -438,13 +497,23 @@ async function runSource(
   if (night && !readsTonight) {
     ctx.log.info('results_export.election_night', { state, source: source.id });
   } else {
-    const due = dueElectionDates({
-      electionDates: stateDates,
-      now: ctx.now,
-      zone,
-      electionNight: pollsClose !== null,
-      pollsCloseLocal: pollsClose,
-    });
+    const due = [
+      ...new Set([
+        ...dueElectionDates({
+          electionDates: stateDates,
+          now: ctx.now,
+          zone,
+          electionNight: pollsClose !== null,
+          pollsCloseLocal: pollsClose,
+        }),
+        ...dueUntilCertified({
+          electionDates: stateDates,
+          localToday,
+          parse,
+          certification: input.certificationByElectionKey,
+        }),
+      ]),
+    ].sort();
     let backfill: readonly string[];
     if (state === 'NC') {
       const listing = await readListing(ctx, state);

@@ -1,12 +1,13 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAiClient } from '@citizenrun/ai';
+import { stringify as stringifyYaml } from 'yaml';
 import { rulesFor, toDayNumber } from '@citizenrun/rules';
-import { SafeUrlSchema, createLogger } from '@citizenrun/shared';
+import { BJurisdictionSchema, SafeUrlSchema, createLogger } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
@@ -87,8 +88,11 @@ import {
   loadWaveDates,
   sourceHostRules,
   validateDataFiles,
+  BoundarySourceSchema,
+  loadBoundarySources,
 } from './lib/data-files.ts';
 import type {
+  BoundarySource,
   LoadedRecordsFiles,
   RecordsBodyEntry,
   RecordsFiles,
@@ -236,7 +240,14 @@ import { labelQueueKey, recordsLabelSource } from './records/label-queue.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
 import { s07Money } from './stages/s07-money.ts';
 import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
-import { runResults, s07Results } from './stages/s07-results.ts';
+import { makeS07Results, runResults, s07Results } from './stages/s07-results.ts';
+import { discoverWards, wardCandidates, wardUnits } from './stages/base/ward-discover.ts';
+import type { DiscoverKind } from './stages/base/ward-discover.ts';
+import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/census-gus.ts';
+import type { ParsedListingRow } from './sources/census-gus.ts';
+import { loadStageRows } from './stages/shared/stage-io.ts';
+import { readTemplateOutput } from './templates/output.ts';
+import { withScratchDb } from './lib/scratch-db.ts';
 import { planResults } from './stages/s07-results-plan.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
@@ -340,6 +351,13 @@ export type CliDeps = {
   readonly tableAdapterConfigs?: () => Promise<readonly TableAdapterConfig[]>;
   /** `derive` (PIPE-derived): s10Derive unless a test gives another. */
   readonly derive?: StageModule;
+  /** `results --part state --date`: the results stage reading one past election; makeS07Results unless a test gives another. */
+  readonly resultsForDate?: (date: string) => StageModule;
+  /** `wards discover`: runWardsDiscover unless a test gives another. */
+  readonly wardsDiscover?: (
+    ctx: RunContext,
+    opts: WardsDiscoverOptions,
+  ) => Promise<WardsDiscoverResult>;
   /** `registration`: the stage with the command's `--fetch`; makeS07Registration unless a test gives another. */
   readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
   /** `records-congress`, `records-openstates`: both ingest stages over the composed records method. */
@@ -499,14 +517,30 @@ const PART = 'part';
 const RESULTS_PARTS: readonly ResultsPart[] = ['medsl', 'state', 'all'];
 /** The commands that take `--part`: `results` (its parts) and `spike-labels` (its own). */
 const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
+const HISTORY_DATE = 'date';
+
+/** `--date`: a calendar date `YYYY-MM-DD`, or null. */
+function historyDate(value: string | undefined): string | null {
+  if (value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value
+    ? null
+    : value;
+}
 
 /**
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
  * runs only for the states with a results source (runResults). `--plan-out` writes the states and
  * each one's mode for this hour's run of the results workflow (PIPE-wf-results, D-945).
+ * `--part state --date <YYYY-MM-DD>` reads that one past election of each state's sources
+ * (PIPE-results-state rule 7) through `forDate`'s module; a date not before today is refused.
  */
-function resultsCommand(module: StageModule): Command {
-  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all]`;
+function resultsCommand(
+  module: StageModule,
+  forDate: (date: string) => StageModule = (date) =>
+    makeS07Results({ withScratchDb, historyDate: date }),
+): Command {
+  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--date <YYYY-MM-DD> with --part state]`;
   return {
     name: 'results',
     usage,
@@ -514,9 +548,15 @@ function resultsCommand(module: StageModule): Command {
     async run(ctx, args) {
       const part = args.flags.get(PART) ?? 'all';
       const known = RESULTS_PARTS.find((value) => value === part);
+      const dateFlag = args.flags.get(HISTORY_DATE);
+      const date = historyDate(dateFlag);
       if (
-        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== PART) ||
-        known === undefined
+        [...args.flags.keys()].some(
+          (flag) => flag !== PLAN_OUT && flag !== PART && flag !== HISTORY_DATE,
+        ) ||
+        known === undefined ||
+        (dateFlag !== undefined &&
+          (date === null || known !== 'state' || args.flags.has(PLAN_OUT) || date >= ctx.today))
       ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
@@ -531,10 +571,12 @@ function resultsCommand(module: StageModule): Command {
         writeFileSync(planOut, `${JSON.stringify({ states, modes })}\n`);
         return 0;
       }
-      const { exitCode, summaries } = await runResults(module, ctx, args.states ?? 'all', {
-        dryRun: args.dryRun,
-        part: known,
-      });
+      const { exitCode, summaries } = await runResults(
+        date === null ? module : forDate(date),
+        ctx,
+        args.states ?? 'all',
+        { dryRun: args.dryRun, part: known },
+      );
       if (args.dryRun) {
         for (const summary of summaries) {
           const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
@@ -542,6 +584,206 @@ function resultsCommand(module: StageModule): Command {
         }
       }
       return exitCode;
+    },
+  };
+}
+
+/** The unit kinds `wards discover` searches, in this order: municipalities first. */
+const WARD_KINDS: readonly DiscoverKind[] = ['city', 'county', 'school_district'];
+const WARDS_DISCOVER_USAGE =
+  'wards discover --state <ST,ST|all> [--kinds city,county,school_district] [--dry-run]';
+const WARD_KINDS_FLAG = 'kinds';
+/** How long a run waits for another run's write of data/boundary_sources.yaml. */
+const REGISTER_LOCK_WAIT_MS = 60_000;
+const BOUNDARY_SOURCES_HEADER =
+  '# Ward and council-district boundary layers from outside TIGER/Line, each with its licence.\n';
+
+export type WardsDiscoverOptions = {
+  readonly states: readonly string[];
+  readonly dryRun: boolean;
+  /** The unit kinds searched, in this order; all three by default. */
+  readonly kinds?: readonly DiscoverKind[];
+};
+
+export type WardsDiscoverLine =
+  | {
+      readonly state: string;
+      readonly candidates: number;
+      readonly accepted: number;
+      readonly rejected: number;
+    }
+  | { readonly state: string; readonly skipped: 'no_base' | 'no_template' };
+
+export type WardsDiscoverResult = {
+  readonly lines: readonly WardsDiscoverLine[];
+  /** Entries added to data/boundary_sources.yaml (none in a dry run). */
+  readonly added: number;
+};
+
+function keyOrder(a: BoundarySource, b: BoundarySource): number {
+  return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+}
+
+/**
+ * data/boundary_sources.yaml as `wards discover` writes it: the file's comment line, then every
+ * entry, sorted by `key`, each checked against BoundarySourceSchema; a key given twice is refused.
+ */
+export function renderBoundarySources(entries: readonly BoundarySource[]): string {
+  const rows = z.array(BoundarySourceSchema).parse(entries).sort(keyOrder);
+  for (let i = 1; i < rows.length; i += 1) {
+    if (rows[i]?.key === rows[i - 1]?.key) {
+      throw new Error(`boundary_sources.yaml would hold the key ${rows[i]?.key ?? ''} twice`);
+    }
+  }
+  return `${BOUNDARY_SOURCES_HEADER}${stringifyYaml(rows, { lineWidth: 0, singleQuote: true })}`;
+}
+
+/** `--kinds`: a comma list of the unit kinds, each once, or null. */
+function wardKinds(value: string | undefined): readonly DiscoverKind[] | null {
+  if (value === undefined) return WARD_KINDS;
+  const kinds = value.split(',');
+  return new Set(kinds).size === kinds.length &&
+    kinds.every((kind) => (WARD_KINDS as readonly string[]).includes(kind))
+    ? WARD_KINDS.filter((kind) => kinds.includes(kind))
+    : null;
+}
+
+/**
+ * Adds `entries` to data/boundary_sources.yaml as it is on disk now, under a lock folder beside it,
+ * so runs over other states at the same time keep each other's entries. A key or place already
+ * there keeps its entry.
+ */
+async function addBoundarySources(path: string, entries: readonly BoundarySource[]): Promise<void> {
+  const lock = `${path}.lock`;
+  const started = Date.now();
+  for (;;) {
+    try {
+      mkdirSync(lock);
+      break;
+    } catch (error) {
+      if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) throw error;
+      if (Date.now() - started > REGISTER_LOCK_WAIT_MS) {
+        throw new Error('data/boundary_sources.yaml stayed locked by another run');
+      }
+      await new Promise((done) => setTimeout(done, 200));
+    }
+  }
+  try {
+    const current = await loadBoundarySources(dirname(path));
+    const keys = new Set(current.map((entry) => entry.key));
+    const places = new Set(current.map((entry) => entry.place_geoid));
+    const added = entries.filter((entry) => !keys.has(entry.key) && !places.has(entry.place_geoid));
+    if (added.length > 0) writeFileSync(path, renderBoundarySources([...current, ...added]));
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+
+/**
+ * `wards discover` (PIPE-ward-boundaries; D-320): for each state, its municipalities,
+ * then counties and school units, of 10,000 people or more whose template seats are elected by
+ * district or ward (wardCandidates over stage 1's jurisdictions, the Census listing and the stage 3
+ * template), searched in both catalogs (discoverWards); each state's accepted layers are written
+ * to data/boundary_sources.yaml before the next state is searched, except in a dry run. A state
+ * with no stage 1 or stage 3 output is skipped.
+ */
+export async function runWardsDiscover(
+  ctx: RunContext,
+  opts: WardsDiscoverOptions,
+): Promise<WardsDiscoverResult> {
+  const path = join(dataDir(), 'boundary_sources.yaml');
+  let registered: BoundarySource[] = [...(await loadBoundarySources())];
+  const listings = new Map<string, Map<string, ParsedListingRow>>();
+  const lines: WardsDiscoverLine[] = [];
+  let added = 0;
+  for (const state of opts.states) {
+    const jurisdictions = await loadStageRows(
+      ctx,
+      's01-base',
+      state,
+      'jurisdictions',
+      BJurisdictionSchema,
+    );
+    if (jurisdictions === null) {
+      lines.push({ state, skipped: 'no_base' });
+      continue;
+    }
+    const template = await readTemplateOutput(ctx, state);
+    if (template === null) {
+      lines.push({ state, skipped: 'no_template' });
+      continue;
+    }
+    const meta = await readStageMeta(ctx.bucket, 's01-base', state);
+    const edition = meta?.datasets[LISTING_DATASET]?.edition ?? LISTING_EDITION;
+    let listing = listings.get(edition);
+    if (listing === undefined) {
+      listing = new Map();
+      for await (const row of readParsedListing(ctx, edition)) listing.set(row.pid6, row);
+      listings.set(edition, listing);
+    }
+    const units = wardUnits(state, jurisdictions, listing);
+    const candidates = (opts.kinds ?? WARD_KINDS).flatMap((kind) =>
+      wardCandidates(state, template.template, units, [kind]),
+    );
+    if (!opts.dryRun) registered = [...(await loadBoundarySources())];
+    const found = await discoverWards(ctx, { state, candidates, registered });
+    lines.push({
+      state,
+      candidates: candidates.length,
+      accepted: found.accepted.length,
+      rejected: found.report.length,
+    });
+    if (found.accepted.length > 0) {
+      registered = [...registered, ...found.accepted];
+      added += found.accepted.length;
+      if (!opts.dryRun) await addBoundarySources(path, found.accepted);
+    }
+  }
+  return { lines, added: opts.dryRun ? 0 : added };
+}
+
+/** `wards discover --state <ST,ST|all> [--dry-run]`: one line per state, then the entries added. */
+function wardsDiscoverCommand(deps: CliDeps): Command {
+  return {
+    name: 'wards discover',
+    usage: WARDS_DISCOVER_USAGE,
+    description:
+      'search the ArcGIS Online and Socrata catalogs for the ward layers of district-elected units of 10,000 people or more and register those that meet every rule in data/boundary_sources.yaml',
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      const states = args.states;
+      if (
+        states === null ||
+        [...args.flags.keys()].some((flag) => flag !== WARD_KINDS_FLAG) ||
+        wardKinds(args.flags.get(WARD_KINDS_FLAG)) === null ||
+        (states !== 'all' && states.includes('US'))
+      ) {
+        console.error(`usage: pnpm run pipeline ${WARDS_DISCOVER_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      const wanted = args.states ?? 'all';
+      const states = (
+        wanted === 'all'
+          ? PIPELINE_STATES.map((row) => row.code).filter((code) => code !== 'US')
+          : [...wanted]
+      ).sort();
+      const result = await (deps.wardsDiscover ?? runWardsDiscover)(ctx, {
+        states,
+        dryRun: args.dryRun,
+        kinds: wardKinds(args.flags.get(WARD_KINDS_FLAG)) ?? WARD_KINDS,
+      });
+      for (const line of result.lines) {
+        console.log(
+          'skipped' in line
+            ? `wards discover ${line.state}: skipped ${line.skipped}`
+            : `wards discover ${line.state}: candidates=${String(line.candidates)} accepted=${String(line.accepted)} rejected=${String(line.rejected)}`,
+        );
+      }
+      console.log(`wards discover: ${String(result.added)} entries added`);
+      return 0;
     },
   };
 }
@@ -4339,7 +4581,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     }),
     localBodiesCommand(stages['local-bodies']),
     bodiesDiscoverCommand(),
-    resultsCommand(stages.results),
+    resultsCommand(stages.results, deps.resultsForDate),
+    wardsDiscoverCommand(deps),
     stageCommand({
       name: 'money',
       states: 'ST,ST|all',

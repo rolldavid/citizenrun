@@ -5,7 +5,8 @@
   "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "originalSha256": "7bb35774f2521b3b75f8bc0c7b188c0cccde2399700841210c67d050e84fc65e",
   "transformations": [
-    "first sheet cut to 5590 of its 79624 rows: the rows of three federal and legislative races, and of three county races in Ada and Adams counties only; the header row and every kept row's cells unchanged",
+    "first sheet cut to 5590 of its 79624 rows: the rows of three federal and legislative races, and of three county races in Ada and Adams counties only",
+    "the header row and every kept row's cells unchanged",
     "written again as a one-sheet workbook"
   ]
 }
