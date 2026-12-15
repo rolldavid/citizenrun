@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-26 01:33:47.330574+00",
+      "2024-08-29 18:33:31.36643+00",
+      "{}",
+      "ocd-vote/e14e63ac-3ca2-40a1-9a71-7b28701ba1f5",
+      "",
+      "3/5",
+      "{}",
+      "2023-03-09",
+      "pass",
+      "ocd-bill/5aa8b192-525b-425d-944e-d6eb32ab6721",
+      null,
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "HB 2 in 152#54080#3/5#lower#2023-03-09"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "aafe13fb-b15e-4d22-b681-f1d25cd88ad4",
+        "yes",
+        "27",
+        "ocd-vote/e14e63ac-3ca2-40a1-9a71-7b28701ba1f5"
+      ],
+      [
+        "f9647bdc-a027-4eaa-9524-2af83df7988d",
+        "no",
+        "13",
+        "ocd-vote/e14e63ac-3ca2-40a1-9a71-7b28701ba1f5"
+      ],
+      [
+        "19276789-3d4b-4884-9137-b3c7ffd04721",
+        "other",
+        "1",
+        "ocd-vote/e14e63ac-3ca2-40a1-9a71-7b28701ba1f5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-21 00:06:13.079303+00",
+      "2024-11-07 16:31:35.220928+00",
+      "{\"amendment\": \"HA 1, HA 2\"}",
+      "ocd-bill/5aa8b192-525b-425d-944e-d6eb32ab6721",
+      "HB 2",
+      "AN ACT TO AMEND TITLES 4, 11, 16, AND 30 OF THE DELAWARE CODE RELATING TO CREATION OF THE DELAWARE MARIJUANA CONTROL ACT.",
+      "{bill}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "2023-01-20",
+      "2023-04-27",
+      "Enact w/o Sign by Governor",
+      "2023-03-28",
+      "[{\"url\": \"https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=596859\", \"expires\": null, \"citation\": \"Volume 84 Chapter 24\", \"effective\": null, \"publication\": \"The Laws of Delaware\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a46e91dc-7d24-4eea-91a9-3703cbdc3208",
+        "Bill Text",
+        "",
+        "ocd-bill/5aa8b192-525b-425d-944e-d6eb32ab6721",
+        "{}",
+        ""
+      ],
+      [
+        "ebff1e3a-2879-4674-9886-b7bc0a399686",
+        "HA 1 to HB 2",
+        "",
+        "ocd-bill/5aa8b192-525b-425d-944e-d6eb32ab6721",
+        "{}",
+        ""
+      ],
+      [
+        "f50aef0a-c9d7-4bbd-9a0c-90220ed30729",
+        "HA 2 to HB 2",
+        "",
+        "ocd-bill/5aa8b192-525b-425d-944e-d6eb32ab6721",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

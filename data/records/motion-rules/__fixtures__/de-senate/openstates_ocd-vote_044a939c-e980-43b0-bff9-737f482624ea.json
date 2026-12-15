@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-26 01:43:32.639223+00",
+      "2024-08-29 18:32:50.432015+00",
+      "{}",
+      "ocd-vote/044a939c-e980-43b0-bff9-737f482624ea",
+      "",
+      "SM",
+      "{}",
+      "2023-01-10",
+      "pass",
+      "ocd-bill/5e3bafa6-a6ef-4952-a97d-31c29df7e076",
+      null,
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "0",
+      "SR 3 in 152#53970#SM#upper#2023-01-10"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7ab1ec6f-6505-4c95-afe4-e210bb1ad929",
+        "yes",
+        "21",
+        "ocd-vote/044a939c-e980-43b0-bff9-737f482624ea"
+      ],
+      [
+        "7d91b45a-0a86-44c5-8521-65ef78d402ce",
+        "no",
+        "0",
+        "ocd-vote/044a939c-e980-43b0-bff9-737f482624ea"
+      ],
+      [
+        "512be9d0-fa89-4d23-ab26-f1f561cf9c4a",
+        "other",
+        "0",
+        "ocd-vote/044a939c-e980-43b0-bff9-737f482624ea"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-11 00:03:55.417878+00",
+      "2024-08-29 18:32:09.898479+00",
+      "{}",
+      "ocd-bill/5e3bafa6-a6ef-4952-a97d-31c29df7e076",
+      "SR 3",
+      "RELATING TO THE ELECTION OF THE PRESIDENT PRO TEMPORE.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "2023-01-10",
+      "2023-01-10",
+      "Passed By Senate. Votes: 21 YES",
+      "2023-01-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ecaa4e51-fc60-4684-b109-f57559afc19c",
+        "Bill Text",
+        "",
+        "ocd-bill/5e3bafa6-a6ef-4952-a97d-31c29df7e076",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

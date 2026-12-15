@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 07:49:34.832079+00",
+      "2026-10-27 07:49:34.832102+00",
+      "{\"vote_requirement\": \"SM\"}",
+      "ocd-vote/7c6a4925-d509-4a03-af2e-65abc263603c",
+      "",
+      "Veto Override",
+      "{veto-override}",
+      "2026-01-28",
+      "pass",
+      "ocd-bill/63ae2cc9-8d8b-4a0f-9abf-bbb1461b66a8",
+      null,
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "SB 63 in 153#57734#SM#lower#2026-01-28"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "320128db-6201-4ce2-adf3-fa3e8e7b2598",
+        "yes",
+        "25",
+        "ocd-vote/7c6a4925-d509-4a03-af2e-65abc263603c"
+      ],
+      [
+        "7e5b652f-5966-4194-8240-83dd4a6478eb",
+        "no",
+        "15",
+        "ocd-vote/7c6a4925-d509-4a03-af2e-65abc263603c"
+      ],
+      [
+        "5f4932ec-dad9-4dca-9b48-7321a29aeb44",
+        "other",
+        "1",
+        "ocd-vote/7c6a4925-d509-4a03-af2e-65abc263603c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-06 16:05:08.267655+00",
+      "2026-11-19 19:45:55.473743+00",
+      "{\"amendment\": \"SA 1\"}",
+      "ocd-bill/63ae2cc9-8d8b-4a0f-9abf-bbb1461b66a8",
+      "SB 63",
+      "AN ACT TO AMEND TITLE 19 OF THE DELAWARE CODE RELATING TO LABOR.",
+      "{bill}",
+      "{}",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "2025-03-06",
+      "2026-01-28",
+      "Enacted into Law",
+      "2025-06-25",
+      "[{\"url\": \"https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=652673\", \"expires\": null, \"citation\": \"Volume 85 Chapter 232\", \"effective\": null, \"publication\": \"The Laws of Delaware\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3ab61464-afab-468f-a04f-fcf138f5ae8b",
+        "Bill Text",
+        "",
+        "ocd-bill/63ae2cc9-8d8b-4a0f-9abf-bbb1461b66a8",
+        "{}",
+        ""
+      ],
+      [
+        "66c677e7-e6b3-476e-9107-61c8aae74ffd",
+        "SA 1 to SB 63",
+        "",
+        "ocd-bill/63ae2cc9-8d8b-4a0f-9abf-bbb1461b66a8",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}
