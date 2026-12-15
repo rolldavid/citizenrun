@@ -1,0 +1,26 @@
+{
+  "state": "VT",
+  "counties": [
+    "50007",
+    "50021",
+    "50023",
+    "50025"
+  ],
+  "captured_at": "2026-12-15T20:08:43.444Z",
+  "stage1_finished_at": "2026-12-14T05:06:23.426Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 26,
+    "districts": 30,
+    "district_fallbacks": 25,
+    "geometry": 30,
+    "listing": 25,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 25 special districts chosen by PID6 in four counties: blocks of the fragment and kinds no block classifies.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
