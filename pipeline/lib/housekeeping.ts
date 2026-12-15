@@ -48,6 +48,8 @@ export function yearEditionDatasets(): ReadonlySet<string> {
 }
 /** The edition record beside a dataset edition's files (`EDITION_RECORD_FILE` of sources/dataset.ts). */
 export const EDITION_RECORD = '_edition.json';
+/** A partial download a stopped run leaves (`<file>.part-<run id>`): no reader reads it. */
+const PART_FILE = /\.part-[^/]+$/;
 /** The one field housekeeping reads of an edition record: `true` for an edition `datasets seed` stored. */
 const SeededRecordSchema = z.looseObject({ seeded: z.boolean() });
 const AI_BATCH_DAYS = 60;
@@ -358,6 +360,36 @@ function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }
 
+/**
+ * The editions of one dataset, given each edition's file names, that hold no copy a reader may
+ * still read: every edition but the two greatest, and but the two greatest that hold each of its
+ * files (PIPE-housekeeping). A dataset that keeps one file per cycle, year, Congress or place in its
+ * own edition (the FEC bulk files, the State Auditor's yearly reports, the ward layers) so keeps the
+ * newest two copies of each, as its readers find them by file name. The edition record and a partial
+ * download are not files of the dataset. Editions are ordered by their bytes.
+ */
+export function supersededEditions(files: ReadonlyMap<string, readonly string[]>): string[] {
+  const names = [...files.keys()].sort(byteOrder);
+  const kept = new Set(names.slice(-KEEP_EDITIONS));
+  const holders = new Map<string, string[]>();
+  for (const edition of names) {
+    for (const file of files.get(edition) ?? []) {
+      if (file === EDITION_RECORD || PART_FILE.test(file)) {
+        continue;
+      }
+      const held = holders.get(file) ?? [];
+      holders.set(file, held);
+      held.push(edition);
+    }
+  }
+  for (const held of holders.values()) {
+    for (const edition of held.slice(-KEEP_EDITIONS)) {
+      kept.add(edition);
+    }
+  }
+  return names.filter((edition) => !kept.has(edition));
+}
+
 /** The dated ops snapshots more than `days` before `today`, by the stamp in their keys. */
 async function oldSnapshots(bucket: DataBucket, today: number, days: number): Promise<string[]> {
   return (await listAll(bucket, OPS_PREFIX))
@@ -505,9 +537,10 @@ function expiredPages(
  * Deletes what has outlived its retention (PIPE-housekeeping): `raw/filings/` objects whose key
  * date is more than 400 days before today (the key's date, never LastModified, since the home
  * copy rewrites LastModified); `cache/raw/` and `cache/text/` objects older than 400 days that no
- * page index references; dataset editions beyond the two greatest, but never a four-digit year
+ * page index references; dataset editions beyond the two greatest and beyond the two greatest that
+ * hold each file of the dataset (`supersededEditions`), but never a four-digit year
  * edition of a dataset whose editions are data years (`yearEditionDatasets`, D-1024), whose other
- * editions are kept two by the same rule, and never one `datasets seed` stored (its edition record
+ * editions are kept by the same rule, and never one `datasets seed` stored (its edition record
  * says `seeded: true`); AI batches whose manifest is
  * more than 60 days old; AI ledger months before the month 24 months back, every file of the month
  * folder included; `raw/fec-filings/` objects whose LastModified is more than 7 days before `now`;
@@ -582,12 +615,22 @@ export async function housekeeping(
   const datasets: string[] = [];
   const yearKeyed = opts.yearEditions ?? yearEditionDatasets();
   let seededKept = 0;
+  let fileKept = 0;
   for (const [id, byEdition] of editions) {
     // A data year's edition is the only copy of that year: every one is kept.
-    const names = [...byEdition.keys()]
-      .filter((edition) => !(yearKeyed.has(id) && YEAR_EDITION.test(edition)))
-      .sort(byteOrder);
-    for (const edition of names.slice(0, Math.max(0, names.length - KEEP_EDITIONS))) {
+    const ranked = new Map<string, string[]>();
+    for (const [edition, keys] of byEdition) {
+      if (!(yearKeyed.has(id) && YEAR_EDITION.test(edition))) {
+        const folder = `${bucketKeys.datasetsRoot()}${id}/${edition}/`;
+        ranked.set(
+          edition,
+          keys.map((key) => key.slice(folder.length)),
+        );
+      }
+    }
+    const superseded = supersededEditions(ranked);
+    fileKept += Math.max(0, ranked.size - KEEP_EDITIONS) - superseded.length;
+    for (const edition of superseded) {
       if (await seededEdition(bucket, id, edition)) {
         seededKept += 1;
         continue;
@@ -595,6 +638,7 @@ export async function housekeeping(
       appendAll(datasets, byEdition.get(edition) ?? []);
     }
   }
+  log.info('housekeeping.file_editions_kept', { kept: fileKept });
   log.info('housekeeping.seeded_editions_kept', { kept: seededKept });
 
   const batchObjects = await listAll(bucket, bucketKeys.aiBatchesPrefix());
