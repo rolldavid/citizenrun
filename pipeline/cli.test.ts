@@ -885,7 +885,7 @@ describe('the AI commands', () => {
     const { deps } = fixtureDeps({
       loadEnv: (envLog) =>
         loadEnv(
-          { ...FIXTURE_ENV, ANTHROPIC_API_KEY: 'fixture-ai-key', AI_BUDGET_USD: '43' },
+          { ...FIXTURE_ENV, ANTHROPIC_API_KEY: 'fixture-ai-key', AI_BUDGET_USD: '73' },
           envLog,
         ),
     });
