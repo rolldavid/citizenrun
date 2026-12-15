@@ -1,0 +1,17 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. Every roll call of the chamber carries the same motion text,
+# "Senate Roll Call Vote", with the roll call's number after it from 2026; the text names no motion,
+# so a rule reads the measure's type alone.
+body: ct-senate
+version: '2026.1'
+rules:
+  - id: ct-senate-roll-call-on-a-bill
+    match: { question_pattern: '^Senate Roll Call Vote( [0-9]+)?$', measure_types: [bill] }
+    kind: passage
+  - id: ct-senate-roll-call-on-a-resolution
+    match: { question_pattern: '^Senate Roll Call Vote( [0-9]+)?$', measure_types: [resolution] }
+    kind: passage
+  - id: ct-senate-roll-call-on-a-joint-resolution
+    match: { question_pattern: '^Senate Roll Call Vote( [0-9]+)?$', measure_types: [joint_resolution] }
+    kind: nomination
+default: unknown
