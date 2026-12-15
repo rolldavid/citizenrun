@@ -1,0 +1,1405 @@
+schema_version: 1
+state: 'KS'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.salinecountyks.gov/media/Election%20Office/Election%20Calendar%20GN2026.pdf'
+    scope: 'county'
+    notes: 'Saline County Clerk/Election Officer: the general election calendar, with the independent and write-in deadlines and the county canvass'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_001_0001.html'
+      quote: 'at each alternate election there shall be elected, in each county, a county clerk, county treasurer, register of deeds, county or district attorney, sheriff and such other officers as provided by law'
+      citation: 'K.S.A. 25-101(a)(10)'
+    offices:
+      - key: 'johnson-county-commission-chair'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Johnson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners Chair'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
+            quote: "The seventh Commissioner shall be elected at-large and shall serve as the Commission's Chair."
+            citation: 'Johnson County Home Rule Charter, § 2.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
+          quote: 'composed of seven members. Six of the districts shall each have one Commissioner elected from its respective district.'
+          citation: 'Johnson County Home Rule Charter, § 2.01'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2002
+        term_years:
+          value: 4
+          source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
+          quote: 'The Seventh District Commissioner shall be elected to a four-year term in November 2002 and shall serve as Chair of the Commission immediately upon taking office.'
+          citation: 'Johnson County Home Rule Charter, § 2.02'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+          quote: 'all county commissioners shall hold office for a term of four years from the second Monday of January next after their election and until their successors are qualified.'
+          citation: 'K.S.A. 19-202(d)'
+        schedule: 'ks_county_nonpartisan'
+        track_set: 'ks_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
+          quote: 'Elections of the members of the Commission and, if authorized, any elected Chair of the Commission shall be non-partisan.'
+          citation: 'Johnson County Home Rule Charter, § 3.01'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
+            quote: 'Members of the Commission shall be qualified electors of the County. Members shall reside in the district from which they are elected.'
+            citation: 'Johnson County Home Rule Charter, § 2.03'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'johnson-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Johnson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
+            quote: 'composed of seven members. Six of the districts shall each have one Commissioner elected from its respective district.'
+            citation: 'Johnson County Home Rule Charter, § 2.01'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
+          quote: 'composed of seven members. Six of the districts shall each have one Commissioner elected from its respective district.'
+          citation: 'Johnson County Home Rule Charter, § 2.01'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
+          quote: 'Beginning in November 2004, three Commissioners shall be elected to four-year terms, and in November 2006, four Commissioners shall be elected to four-year terms.'
+          citation: 'Johnson County Home Rule Charter, § 2.02'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+          quote: 'all county commissioners shall hold office for a term of four years from the second Monday of January next after their election and until their successors are qualified.'
+          citation: 'K.S.A. 19-202(d)'
+        schedule: 'ks_county_nonpartisan'
+        track_set: 'ks_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
+          quote: 'Elections of the members of the Commission and, if authorized, any elected Chair of the Commission shall be non-partisan.'
+          citation: 'Johnson County Home Rule Charter, § 3.01'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the commissioner district'
+            source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
+            quote: 'Members of the Commission shall be qualified electors of the County. Members shall reside in the district from which they are elected.'
+            citation: 'Johnson County Home Rule Charter, § 2.03'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'douglas-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Douglas County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.dgcoks.gov/county-commission'
+            quote: 'The Board of County Commissioners is a five-member group of elected officials who proudly represent the citizens of Douglas County, Kansas.'
+            citation: 'Douglas County, Board of County Commissioners'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.dgcoks.gov/county-commission'
+          quote: 'The Board of County Commissioners is a five-member group of elected officials who proudly represent the citizens of Douglas County, Kansas.'
+          citation: 'Douglas County, Board of County Commissioners'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+          quote: 'all county commissioners shall hold office for a term of four years from the second Monday of January next after their election and until their successors are qualified.'
+          citation: 'K.S.A. 19-202(d)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+          quote: 'all county commissioners shall hold office for a term of four years from the second Monday of January next after their election and until their successors are qualified.'
+          citation: 'K.S.A. 19-202(d)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in and represents the commissioner district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+            quote: 'one county commissioner shall reside in and represent each commissioner district within the county.'
+            citation: 'K.S.A. 19-202(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'leavenworth-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Leavenworth County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://files.leavenworthcounty.gov/government/county_commission/index.php'
+            quote: 'Composed of five members, the Board is elected to staggered four year terms. Each Commissioner represents a district of the County.'
+            citation: 'Leavenworth County, County Commission'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://files.leavenworthcounty.gov/government/county_commission/index.php'
+          quote: 'Composed of five members, the Board is elected to staggered four year terms. Each Commissioner represents a district of the County.'
+          citation: 'Leavenworth County, County Commission'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+          quote: 'all county commissioners shall hold office for a term of four years from the second Monday of January next after their election and until their successors are qualified.'
+          citation: 'K.S.A. 19-202(d)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+          quote: 'all county commissioners shall hold office for a term of four years from the second Monday of January next after their election and until their successors are qualified.'
+          citation: 'K.S.A. 19-202(d)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in and represents the commissioner district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+            quote: 'one county commissioner shall reside in and represent each commissioner district within the county.'
+            citation: 'K.S.A. 19-202(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(Johnson|Douglas|Leavenworth) County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0004.html'
+            quote: 'shall meet and divide the county into three commissioner districts or such number of districts as is prescribed by resolution of the board'
+            citation: 'K.S.A. 19-204(a)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0004.html'
+          quote: 'shall meet and divide the county into three commissioner districts or such number of districts as is prescribed by resolution of the board'
+          citation: 'K.S.A. 19-204(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+          quote: 'all county commissioners shall hold office for a term of four years from the second Monday of January next after their election and until their successors are qualified.'
+          citation: 'K.S.A. 19-202(d)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+          quote: 'all county commissioners shall hold office for a term of four years from the second Monday of January next after their election and until their successors are qualified.'
+          citation: 'K.S.A. 19-202(d)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in and represents the commissioner district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_002_0002.html'
+            quote: 'one county commissioner shall reside in and represent each commissioner district within the county.'
+            citation: 'K.S.A. 19-202(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^(?!Johnson County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_003_0001.html'
+            quote: 'Beginning with the general election in 1976, a county clerk shall be elected in each county, for a term of four (4) years.'
+            citation: 'K.S.A. 19-301'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_003_0001.html'
+          quote: 'Beginning with the general election in 1976, a county clerk shall be elected in each county, for a term of four (4) years.'
+          citation: 'K.S.A. 19-301'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_003_0001.html'
+          quote: 'Beginning with the general election in 1976, a county clerk shall be elected in each county, for a term of four (4) years.'
+          citation: 'K.S.A. 19-301'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!Johnson County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_005_0001.html'
+            quote: 'At the general election in 1980, and every four (4) years thereafter, a county treasurer shall be elected in each county for a term of four (4) years, commencing on the second Tuesday in October following the election, and until a successor is elected and qualified.'
+            citation: 'K.S.A. 19-501'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_005_0001.html'
+          quote: 'At the general election in 1980, and every four (4) years thereafter, a county treasurer shall be elected in each county for a term of four (4) years, commencing on the second Tuesday in October following the election, and until a successor is elected and qualified.'
+          citation: 'K.S.A. 19-501'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_005_0001.html'
+          quote: 'At the general election in 1980, and every four (4) years thereafter, a county treasurer shall be elected in each county for a term of four (4) years, commencing on the second Tuesday in October following the election, and until a successor is elected and qualified.'
+          citation: 'K.S.A. 19-501'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 10
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_005_0001.html'
+          quote: 'At the general election in 1980, and every four (4) years thereafter, a county treasurer shall be elected in each county for a term of four (4) years, commencing on the second Tuesday in October following the election, and until a successor is elected and qualified.'
+          citation: 'K.S.A. 19-501'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Johnson County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_012_0001.html'
+            quote: 'Beginning with the general election in 1976, a register of deeds shall be elected in each county for a term of four (4) years.'
+            citation: 'K.S.A. 19-1201'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_012_0001.html'
+          quote: 'Beginning with the general election in 1976, a register of deeds shall be elected in each county for a term of four (4) years.'
+          citation: 'K.S.A. 19-1201'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_012_0001.html'
+          quote: 'Beginning with the general election in 1976, a register of deeds shall be elected in each county for a term of four (4) years.'
+          citation: 'K.S.A. 19-1201'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(?!Riley County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0001a.html'
+            quote: 'Except in those counties operating under the provisions of any consolidated law enforcement act, beginning with the general election in 1976, a sheriff shall be elected in each county, for four (4) years.'
+            citation: 'K.S.A. 19-801a'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0001a.html'
+          quote: 'Except in those counties operating under the provisions of any consolidated law enforcement act, beginning with the general election in 1976, a sheriff shall be elected in each county, for four (4) years.'
+          citation: 'K.S.A. 19-801a'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0001a.html'
+          quote: 'Except in those counties operating under the provisions of any consolidated law enforcement act, beginning with the general election in 1976, a sheriff shall be elected in each county, for four (4) years.'
+          citation: 'K.S.A. 19-801a'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0001b.html'
+            quote: '(1) Is a citizen of the United States and a qualified elector of the county;'
+            citation: 'K.S.A. 19-801b(a)(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^(?!(Johnson|Sedgwick|Shawnee|Douglas|Reno) County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_007_0001.html'
+            quote: 'Except as otherwise provided by law, beginning with the general election in 1976, a county attorney shall be elected in each county who shall hold office for a term of four (4) years.'
+            citation: 'K.S.A. 19-701'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_007_0001.html'
+          quote: 'Except as otherwise provided by law, beginning with the general election in 1976, a county attorney shall be elected in each county who shall hold office for a term of four (4) years.'
+          citation: 'K.S.A. 19-701'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_007_0001.html'
+          quote: 'Except as otherwise provided by law, beginning with the general election in 1976, a county attorney shall be elected in each county who shall hold office for a term of four (4) years.'
+          citation: 'K.S.A. 19-701'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in Kansas and a qualified practicing attorney'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_007_0001.html'
+            quote: 'No person shall be eligible for the nomination or election to the office of county attorney of any county unless such person shall have been regularly admitted to practice law within the state of Kansas, and is at the time of nomination and election a regularly qualified practicing attorney of this state.'
+            citation: 'K.S.A. 19-701'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-3rd-district'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Shawnee County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 3rd Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+            quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+            citation: 'K.S.A. 22a-101(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in Kansas for the five years before nomination'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'No person shall be eligible for nomination to the office of district attorney unless such person shall have been regularly admitted to practice law in the state of Kansas for five years next preceding his nomination for such office.'
+            citation: 'K.S.A. 22a-102'
+          - kind: 'residency'
+            value: 'qualified elector residing in the judicial district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of district attorney, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the judicial district.'
+            citation: 'K.S.A. 22a-102(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-7th-district'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Douglas County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 7th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0008.html'
+            quote: 'Commencing with the general election in 1980, and at the general election every four (4) years thereafter, a district attorney shall be elected in said judicial district for a four-year term, commencing on the second Monday in January next following the election.'
+            citation: 'K.S.A. 22a-108(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0008.html'
+          quote: 'Commencing with the general election in 1980, and at the general election every four (4) years thereafter, a district attorney shall be elected in said judicial district for a four-year term, commencing on the second Monday in January next following the election.'
+          citation: 'K.S.A. 22a-108(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2000
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0008.html'
+          quote: 'Commencing with the general election in 1980, and at the general election every four (4) years thereafter, a district attorney shall be elected in said judicial district for a four-year term, commencing on the second Monday in January next following the election.'
+          citation: 'K.S.A. 22a-108(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0008.html'
+          quote: 'Commencing with the general election in 1980, and at the general election every four (4) years thereafter, a district attorney shall be elected in said judicial district for a four-year term, commencing on the second Monday in January next following the election.'
+          citation: 'K.S.A. 22a-108(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in Kansas for the five years before nomination'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'No person shall be eligible for nomination to the office of district attorney unless such person shall have been regularly admitted to practice law in the state of Kansas for five years next preceding his nomination for such office.'
+            citation: 'K.S.A. 22a-102'
+          - kind: 'residency'
+            value: 'qualified elector residing in the judicial district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of district attorney, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the judicial district.'
+            citation: 'K.S.A. 22a-102(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-10th-district'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Johnson County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 10th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+            quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+            citation: 'K.S.A. 22a-101(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in Kansas for the five years before nomination'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'No person shall be eligible for nomination to the office of district attorney unless such person shall have been regularly admitted to practice law in the state of Kansas for five years next preceding his nomination for such office.'
+            citation: 'K.S.A. 22a-102'
+          - kind: 'residency'
+            value: 'qualified elector residing in the judicial district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of district attorney, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the judicial district.'
+            citation: 'K.S.A. 22a-102(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-18th-district'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Sedgwick County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 18th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+            quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+            citation: 'K.S.A. 22a-101(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in Kansas for the five years before nomination'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'No person shall be eligible for nomination to the office of district attorney unless such person shall have been regularly admitted to practice law in the state of Kansas for five years next preceding his nomination for such office.'
+            citation: 'K.S.A. 22a-102'
+          - kind: 'residency'
+            value: 'qualified elector residing in the judicial district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of district attorney, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the judicial district.'
+            citation: 'K.S.A. 22a-102(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-27th-district'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Reno County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 27th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0009.html'
+            quote: 'Commencing with the general election in 2000, and at the general election every four years thereafter, a district attorney shall be elected in the judicial district for a four-year term, commencing on the second Monday in January next following the election.'
+            citation: 'K.S.A. 22a-109(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0009.html'
+          quote: 'Commencing with the general election in 2000, and at the general election every four years thereafter, a district attorney shall be elected in the judicial district for a four-year term, commencing on the second Monday in January next following the election.'
+          citation: 'K.S.A. 22a-109(b)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2000
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0009.html'
+          quote: 'Commencing with the general election in 2000, and at the general election every four years thereafter, a district attorney shall be elected in the judicial district for a four-year term, commencing on the second Monday in January next following the election.'
+          citation: 'K.S.A. 22a-109(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0009.html'
+          quote: 'Commencing with the general election in 2000, and at the general election every four years thereafter, a district attorney shall be elected in the judicial district for a four-year term, commencing on the second Monday in January next following the election.'
+          citation: 'K.S.A. 22a-109(b)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in Kansas for the five years before nomination'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'No person shall be eligible for nomination to the office of district attorney unless such person shall have been regularly admitted to practice law in the state of Kansas for five years next preceding his nomination for such office.'
+            citation: 'K.S.A. 22a-102'
+          - kind: 'residency'
+            value: 'qualified elector residing in the judicial district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of district attorney, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the judicial district.'
+            citation: 'K.S.A. 22a-102(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'city'
+    offices:
+      - key: 'greeley-county-supervisors'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Greeley County unified government$'
+          population_min: null
+          population_max: null
+        title: 'Greeley County Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.greeleycountyks.gov/documents/elections/primary-election-candidate-list-2026.pdf'
+          quote: 'COUNTY OFFICES For At-Large Supervisor race'
+          citation: 'Greeley County primary election candidate list, 2026'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'greeley-county-clerk'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^Greeley County unified government$'
+          population_min: null
+          population_max: null
+        title: 'Greeley County Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_003_0001.html'
+            quote: 'Beginning with the general election in 1976, a county clerk shall be elected in each county, for a term of four (4) years.'
+            citation: 'K.S.A. 19-301'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_003_0001.html'
+          quote: 'Beginning with the general election in 1976, a county clerk shall be elected in each county, for a term of four (4) years.'
+          citation: 'K.S.A. 19-301'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_003_0001.html'
+          quote: 'Beginning with the general election in 1976, a county clerk shall be elected in each county, for a term of four (4) years.'
+          citation: 'K.S.A. 19-301'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'greeley-county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Greeley County unified government$'
+          population_min: null
+          population_max: null
+        title: 'Greeley County Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_005_0001.html'
+            quote: 'At the general election in 1980, and every four (4) years thereafter, a county treasurer shall be elected in each county for a term of four (4) years, commencing on the second Tuesday in October following the election, and until a successor is elected and qualified.'
+            citation: 'K.S.A. 19-501'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_005_0001.html'
+          quote: 'At the general election in 1980, and every four (4) years thereafter, a county treasurer shall be elected in each county for a term of four (4) years, commencing on the second Tuesday in October following the election, and until a successor is elected and qualified.'
+          citation: 'K.S.A. 19-501'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_005_0001.html'
+          quote: 'At the general election in 1980, and every four (4) years thereafter, a county treasurer shall be elected in each county for a term of four (4) years, commencing on the second Tuesday in October following the election, and until a successor is elected and qualified.'
+          citation: 'K.S.A. 19-501'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 10
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_005_0001.html'
+          quote: 'At the general election in 1980, and every four (4) years thereafter, a county treasurer shall be elected in each county for a term of four (4) years, commencing on the second Tuesday in October following the election, and until a successor is elected and qualified.'
+          citation: 'K.S.A. 19-501'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'greeley-register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Greeley County unified government$'
+          population_min: null
+          population_max: null
+        title: 'Greeley County Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_012_0001.html'
+            quote: 'Beginning with the general election in 1976, a register of deeds shall be elected in each county for a term of four (4) years.'
+            citation: 'K.S.A. 19-1201'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_012_0001.html'
+          quote: 'Beginning with the general election in 1976, a register of deeds shall be elected in each county for a term of four (4) years.'
+          citation: 'K.S.A. 19-1201'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_012_0001.html'
+          quote: 'Beginning with the general election in 1976, a register of deeds shall be elected in each county for a term of four (4) years.'
+          citation: 'K.S.A. 19-1201'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'greeley-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Greeley County unified government$'
+          population_min: null
+          population_max: null
+        title: 'Greeley County Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0001a.html'
+            quote: 'Except in those counties operating under the provisions of any consolidated law enforcement act, beginning with the general election in 1976, a sheriff shall be elected in each county, for four (4) years.'
+            citation: 'K.S.A. 19-801a'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0001a.html'
+          quote: 'Except in those counties operating under the provisions of any consolidated law enforcement act, beginning with the general election in 1976, a sheriff shall be elected in each county, for four (4) years.'
+          citation: 'K.S.A. 19-801a'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0001a.html'
+          quote: 'Except in those counties operating under the provisions of any consolidated law enforcement act, beginning with the general election in 1976, a sheriff shall be elected in each county, for four (4) years.'
+          citation: 'K.S.A. 19-801a'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'citizen of the United States and qualified elector of the county'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_008_0001b.html'
+            quote: '(1) Is a citizen of the United States and a qualified elector of the county;'
+            citation: 'K.S.A. 19-801b(a)(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'greeley-county-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Greeley County unified government$'
+          population_min: null
+          population_max: null
+        title: 'Greeley County Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_007_0001.html'
+            quote: 'Except as otherwise provided by law, beginning with the general election in 1976, a county attorney shall be elected in each county who shall hold office for a term of four (4) years.'
+            citation: 'K.S.A. 19-701'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_007_0001.html'
+          quote: 'Except as otherwise provided by law, beginning with the general election in 1976, a county attorney shall be elected in each county who shall hold office for a term of four (4) years.'
+          citation: 'K.S.A. 19-701'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_007_0001.html'
+          quote: 'Except as otherwise provided by law, beginning with the general election in 1976, a county attorney shall be elected in each county who shall hold office for a term of four (4) years.'
+          citation: 'K.S.A. 19-701'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html'
+          quote: 'the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.'
+          citation: 'K.S.A. 25-313(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in Kansas and a qualified practicing attorney'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch19/019_007_0001.html'
+            quote: 'No person shall be eligible for the nomination or election to the office of county attorney of any county unless such person shall have been regularly admitted to practice law within the state of Kansas, and is at the time of nomination and election a regularly qualified practicing attorney of this state.'
+            citation: 'K.S.A. 19-701'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-29th-district'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Kansas City city$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 29th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+            quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+            citation: 'K.S.A. 22a-101(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0001.html'
+          quote: 'Commencing with the general election in 1972, and at the general election every four (4) years thereafter, a district attorney shall be elected in each judicial district for a term of four (4) years, commencing on the second Monday in January next following his election.'
+          citation: 'K.S.A. 22a-101(a)'
+        schedule: 'ks_county_partisan'
+        track_set: 'ks_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
+          quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: 'K.S.A. 25-202(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in Kansas for the five years before nomination'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'No person shall be eligible for nomination to the office of district attorney unless such person shall have been regularly admitted to practice law in the state of Kansas for five years next preceding his nomination for such office.'
+            citation: 'K.S.A. 22a-102'
+          - kind: 'residency'
+            value: 'qualified elector residing in the judicial district'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch22a/022a_001_0002.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of district attorney, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the judicial district.'
+            citation: 'K.S.A. 22a-102(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets: []
