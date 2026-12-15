@@ -1,0 +1,248 @@
+import { gunzipSync } from 'node:zlib';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
+import type { CategoryFiles } from '../../lib/data-files-categories.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import type { MemoryBucket } from '../../testing/memory-bucket.ts';
+import {
+  INDIV_URL_2026,
+  LAST_MODIFIED,
+  MARKERS,
+  fixtureEmployer,
+  fixtureLawFirm,
+  fixtureOccupation,
+  fixtureRun,
+  indivText,
+} from './__fixtures__/federal/federal.fixtures.ts';
+import type { IndivRow } from './__fixtures__/federal/federal.fixtures.ts';
+import {
+  CATEGORY_CURSOR_KEY,
+  categoryPartialsKey,
+  readCategoryCursor,
+  readPartials,
+  writePartials,
+} from './partials.ts';
+import type { PartialLine } from './partials.ts';
+import { UnknownTransactionTypesError, runBulkPass } from './stream.ts';
+
+const CAMPAIGN = 'C99999101';
+const PAC = 'C99999201';
+const FILE = 1_900_101;
+
+let files: CategoryFiles;
+
+beforeAll(async () => {
+  files = await loadCategoryFiles();
+});
+
+function row(person: number, overrides: Partial<IndivRow> = {}): IndivRow {
+  return {
+    cmte: CAMPAIGN,
+    type: '15',
+    person,
+    employer: fixtureEmployer(person),
+    occupation: fixtureOccupation(person),
+    dollars: 100,
+    fileNum: FILE,
+    ...overrides,
+  };
+}
+
+async function runOn(
+  bucket: MemoryBucket,
+  rows: readonly IndivRow[],
+  opts: { ifChanged?: boolean; dryRun?: boolean; lastModified?: string } = {},
+) {
+  const run = await fixtureRun(bucket, {
+    indiv: new Map([
+      [INDIV_URL_2026, { text: indivText(rows), lastModified: opts.lastModified ?? LAST_MODIFIED }],
+    ]),
+  });
+  const report = await runBulkPass(run.ctx, {
+    cycle: 2026,
+    ifChanged: opts.ifChanged ?? false,
+    dryRun: opts.dryRun ?? false,
+    files,
+  });
+  return { report, requests: run.requests };
+}
+
+function cellsOf(lines: readonly PartialLine[]) {
+  return lines.filter((line) => line.kind === 'cell');
+}
+
+/** Every stored object as text, gzip bodies unpacked. */
+async function storedTexts(bucket: MemoryBucket, prefix: string): Promise<string[]> {
+  const out: string[] = [];
+  for (const key of bucket.keys().filter((candidate) => candidate.startsWith(prefix))) {
+    const bytes = Buffer.from((await bucket.getBytes(key)) ?? new Uint8Array());
+    out.push(key.endsWith('.gz') ? gunzipSync(bytes).toString('utf8') : bytes.toString('utf8'));
+  }
+  return out;
+}
+
+describe('the bulk pass', () => {
+  it('rows of an excluded type are skipped', async () => {
+    const bucket = createMemoryBucket();
+    const { report } = await runOn(bucket, [
+      row(1),
+      row(2, { type: '22Y', dollars: -50 }),
+      row(3, { type: '24T', dollars: 900 }),
+      row(4, { memo: true, dollars: 700 }),
+    ]);
+    expect(report.counts).toEqual({
+      rows: 4,
+      memoSkipped: 1,
+      noCommittee: 0,
+      excludedRows: 2,
+      unknownRows: 0,
+      unknownCents: 0,
+      keptRows: 1,
+      keptCents: 10_000,
+    });
+    const cells = cellsOf(await readPartials(bucket, 2026, CAMPAIGN));
+    expect(cells.map((line) => line.cents)).toEqual([10_000]);
+  });
+
+  it('an unknown type above 0.1% fails the pass', async () => {
+    const bucket = createMemoryBucket();
+    await expect(
+      runOn(bucket, [row(1, { dollars: 1_000 }), row(2, { type: '99', dollars: 5 })]),
+    ).rejects.toBeInstanceOf(UnknownTransactionTypesError);
+    expect(bucket.keys()).toEqual([]);
+    // At or under 0.1% the unknown rows are counted and skipped.
+    const { report } = await runOn(bucket, [
+      row(1, { dollars: 100_000 }),
+      row(2, { type: '99', dollars: 100 }),
+    ]);
+    expect(report.counts?.unknownRows).toBe(1);
+    expect(report.counts?.keptCents).toBe(10_000_000);
+  });
+
+  it('two rows of one contributor count once', async () => {
+    const bucket = createMemoryBucket();
+    // Person 1 gives twice to the PAC, as a retiree; persons 1 to 5 give to the campaign through
+    // a law firm employer the rules decide.
+    await runOn(bucket, [
+      row(1, { cmte: PAC, employer: null, occupation: 'RETIRED' }),
+      row(1, { cmte: PAC, employer: null, occupation: 'RETIRED', dollars: 50 }),
+      ...[1, 2, 3, 4, 5].map((n) => row(n, { employer: fixtureLawFirm(n) })),
+    ]);
+    const pac = cellsOf(await readPartials(bucket, 2026, PAC));
+    expect(pac).toEqual([
+      {
+        kind: 'cell',
+        source: 'bulk:2026-12-14',
+        file_num: FILE,
+        code: 'st-retired',
+        cents: 15_000,
+        rule_cents: 15_000,
+        model_cents: 0,
+        bound: 1,
+      },
+    ]);
+    const campaign = await readPartials(bucket, 2026, CAMPAIGN);
+    expect(cellsOf(campaign)).toEqual([
+      expect.objectContaining({ code: 'naics-5411', cents: 50_000, bound: 5 }),
+    ]);
+    expect(campaign).toContainEqual({ kind: 'subject', source: 'bulk:2026-12-14', bound: 5 });
+    const cursor = await readCategoryCursor(bucket);
+    expect(cursor.indiv['2026']).toEqual({
+      last_modified: LAST_MODIFIED,
+      edition: '2026-12-14',
+      streamed_at: '2026-12-15T13:07:00.000Z',
+      file_numbers: [FILE],
+    });
+  });
+
+  it('if-changed with the same Last-Modified reads nothing', async () => {
+    const bucket = createMemoryBucket();
+    await runOn(bucket, [row(1)]);
+    const before = new Map(
+      await Promise.all(
+        bucket.keys().map(async (key) => [key, await bucket.getBytes(key)] as const),
+      ),
+    );
+    const { report, requests } = await runOn(bucket, [row(1), row(2)], { ifChanged: true });
+    expect(report.changed).toBe(false);
+    expect(requests).toEqual([`HEAD ${INDIV_URL_2026}`]);
+    expect(
+      new Map(
+        await Promise.all(
+          bucket.keys().map(async (key) => [key, await bucket.getBytes(key)] as const),
+        ),
+      ),
+    ).toEqual(before);
+    // A new Last-Modified streams the file again.
+    const again = await runOn(bucket, [row(1), row(2)], {
+      ifChanged: true,
+      lastModified: 'Tue, 15 Dec 2026 06:00:00 GMT',
+    });
+    expect(again.report.changed).toBe(true);
+    expect(again.requests).toEqual([`HEAD ${INDIV_URL_2026}`, `GET ${INDIV_URL_2026}`]);
+    expect((await readCategoryCursor(bucket)).indiv['2026']?.edition).toBe('2026-12-15');
+    const lines = await readPartials(bucket, 2026, CAMPAIGN);
+    expect(new Set(lines.map((line) => line.source))).toEqual(new Set(['bulk:2026-12-15']));
+  });
+
+  it('a dry run streams and writes nothing', async () => {
+    const bucket = createMemoryBucket();
+    const { report, requests } = await runOn(bucket, [row(1), row(2)], { dryRun: true });
+    expect(report.changed).toBe(true);
+    expect(report.counts?.keptRows).toBe(2);
+    expect(requests).toEqual([`HEAD ${INDIV_URL_2026}`, `GET ${INDIV_URL_2026}`]);
+    expect(bucket.keys()).toEqual([]);
+  });
+
+  it('a new edition keeps the electronic filings it does not cover', async () => {
+    const bucket = createMemoryBucket();
+    await runOn(bucket, [row(1)]);
+    const key = categoryPartialsKey(2026, CAMPAIGN);
+    const efile: PartialLine[] = [
+      {
+        kind: 'filing',
+        source: 'efile:1900500',
+        file_num: 1_900_500,
+        bound: 1,
+        amends: null,
+        coverage_from: null,
+        coverage_through: null,
+      },
+      {
+        kind: 'filing',
+        source: `efile:${String(FILE)}`,
+        file_num: FILE,
+        bound: 1,
+        amends: null,
+        coverage_from: null,
+        coverage_through: null,
+      },
+    ];
+    await writePartials(bucket, 2026, CAMPAIGN, [
+      ...(await readPartials(bucket, 2026, CAMPAIGN)),
+      ...efile,
+    ]);
+    await runOn(bucket, [row(1), row(2)], { lastModified: 'Tue, 15 Dec 2026 06:00:00 GMT' });
+    const sources = new Set(
+      (await readPartials(bucket, 2026, CAMPAIGN)).map((line) => line.source),
+    );
+    expect(sources).toEqual(new Set(['bulk:2026-12-15', 'efile:1900500']));
+    expect(bucket.keys()).toContain(key);
+  });
+
+  it('no partial line holds a name, employer or occupation', async () => {
+    const bucket = createMemoryBucket();
+    await runOn(bucket, [
+      ...[1, 2, 3, 4, 5, 6].map((n) => row(n)),
+      ...[7, 8].map((n) => row(n, { occupation: 'RETIRED', employer: null })),
+    ]);
+    const texts = [
+      ...(await storedTexts(bucket, 'funding-private/categories/partials/')),
+      ...(await storedTexts(bucket, CATEGORY_CURSOR_KEY)),
+    ];
+    expect(texts.length).toBeGreaterThan(1);
+    for (const text of texts) {
+      for (const marker of MARKERS) expect(text).not.toContain(marker);
+    }
+  });
+});

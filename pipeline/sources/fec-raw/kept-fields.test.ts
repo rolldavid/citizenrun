@@ -1,10 +1,49 @@
 import { describe, expect, it } from 'vitest';
+import { repoRoot } from '../../lib/paths.ts';
 import {
+  CLASSIFIER_FIELDS,
+  CLASSIFIER_RECORD_TYPES,
   DROPPED_FIELD_PATTERNS,
   KEPT_FIELDS,
   SUMMARY_FIELDS,
   isDroppedField,
 } from './kept-fields.ts';
+import { fieldsFor, loadFecMapping } from './mapping.ts';
+
+describe('the classifier fields', () => {
+  it('every text the classifier callback reads is a dropped field and none is kept', () => {
+    const kept = new Set(Object.values(KEPT_FIELDS).flatMap((fields) => Object.values(fields)));
+    // An organisation's name as filed is not a person's text; it is read only to name an
+    // individual row's contributor and is never kept either.
+    expect(kept.has(CLASSIFIER_FIELDS.organisationName)).toBe(false);
+    for (const key of [
+      'lastName',
+      'firstName',
+      'middleName',
+      'zip',
+      'employer',
+      'occupation',
+    ] as const) {
+      expect(isDroppedField(CLASSIFIER_FIELDS[key]), key).toBe(true);
+      expect(kept.has(CLASSIFIER_FIELDS[key]), key).toBe(false);
+    }
+  });
+
+  it('the mapping names every classifier field for each record type it reads', () => {
+    const mapping = loadFecMapping(repoRoot());
+    for (const recordType of [
+      ...CLASSIFIER_RECORD_TYPES.individual,
+      ...CLASSIFIER_RECORD_TYPES.organisation,
+    ]) {
+      for (const version of ['8.1', '8.2', '8.3', '8.4', '8.5']) {
+        const names = fieldsFor(mapping, recordType, version) ?? [];
+        for (const name of Object.values(CLASSIFIER_FIELDS)) {
+          expect(names, `${recordType} ${version} ${name}`).toContain(name);
+        }
+      }
+    }
+  });
+});
 
 describe('the kept and dropped fields', () => {
   it('no kept field but the earmark texts is a dropped field', () => {
