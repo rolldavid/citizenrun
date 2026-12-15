@@ -9,7 +9,7 @@ on:
       command:
         description: Which command to run
         type: choice
-        options: [ops-snapshot, coverage-diff, results-rekey]
+        options: [ops-snapshot, coverage-diff, office-coverage, results-rekey]
         default: ops-snapshot
       before:
         description: coverage-diff only, the earlier full bundle version
@@ -17,6 +17,34 @@ on:
         default: ''
       after:
         description: coverage-diff only, the later full bundle version
+        type: string
+        default: ''
+      full:
+        description: office-coverage only, the full bundle version, or latest
+        type: string
+        default: ''
+      filings:
+        description: office-coverage only, the filings bundle version, or latest; empty for none
+        type: string
+        default: ''
+      records:
+        description: office-coverage only, the records bundle version; empty for none
+        type: string
+        default: ''
+      money:
+        description: office-coverage only, the money bundle version; empty for none
+        type: string
+        default: ''
+      states:
+        description: office-coverage only, a comma list of state codes (never all)
+        type: string
+        default: ''
+      jurisdictions:
+        description: office-coverage only, a comma list of jurisdiction keys in those states; empty for every one
+        type: string
+        default: ''
+      baseline:
+        description: office-coverage only, an earlier office-coverage report id to compare with
         type: string
         default: ''
 
@@ -32,7 +60,7 @@ jobs:
     # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
     # Logs print counts only, and the job uploads no artifact (D-116).
     # The schedule has no inputs, so it always runs the existing steps.
-    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'results-rekey'
+    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 30
@@ -77,6 +105,44 @@ jobs:
           BEFORE: ${{ inputs.before }}
           AFTER: ${{ inputs.after }}
         run: pnpm run pipeline coverage-diff --before "$BEFORE" --after "$AFTER"
+
+  # The office-coverage report of one pinned edition, counts only. Dispatch only: it reads immutable
+  # bundle versions and earlier reports, and writes reports/office-coverage/ in the staging bucket.
+  # It loads no owner save, publishes no bundle, moves no pointer and uploads no artifact.
+  office-coverage:
+    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'office-coverage'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 30
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      S3_FORCE_PATH_STYLE: 'false'
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The inputs reach the command only through env; an empty one passes no flag.
+      - env:
+          FULL: ${{ inputs.full }}
+          FILINGS: ${{ inputs.filings }}
+          RECORDS: ${{ inputs.records }}
+          MONEY: ${{ inputs.money }}
+          STATES: ${{ inputs.states }}
+          JURISDICTIONS: ${{ inputs.jurisdictions }}
+          BASELINE: ${{ inputs.baseline }}
+        run: |
+          args=(--full "$FULL" --state "$STATES")
+          if [ -n "$FILINGS" ]; then args+=(--filings "$FILINGS"); fi
+          if [ -n "$RECORDS" ]; then args+=(--records "$RECORDS"); fi
+          if [ -n "$MONEY" ]; then args+=(--money "$MONEY"); fi
+          if [ -n "$JURISDICTIONS" ]; then args+=(--jurisdictions "$JURISDICTIONS"); fi
+          if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi
+          pnpm run pipeline office-coverage "${args[@]}"
 
   # One time, by dispatch only: the stored exports of the results sources that serve several states
   # move under their states' keys, and the old keys' cached tallies are dropped. Run it when no

@@ -262,6 +262,13 @@ import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
+import {
+  EditionIncompatible,
+  ReportIdSchema,
+  officeCoverageLines,
+  runOfficeCoverageReport,
+} from './ops/office-coverage/report/index.ts';
+import type { KindRequest } from './ops/office-coverage/report/index.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -4432,6 +4439,121 @@ const coverageDiffCommand: Command = {
   },
 };
 
+const OFFICE_COVERAGE_USAGE =
+  'office-coverage --full <version|latest> --state <ST,ST> [--filings <version|latest>] [--records <version>] [--money <version>] [--jurisdictions <key,key>] [--as-of <instant>] [--baseline <report id>] [--out <dir>] [--dry-run]';
+const OFFICE_COVERAGE_FLAGS: ReadonlySet<string> = new Set([
+  'full',
+  'filings',
+  'records',
+  'money',
+  'jurisdictions',
+  'as-of',
+  'baseline',
+  'out',
+]);
+const LATEST = 'latest';
+const AS_OF = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+/** A kind's flag as a request: a version of that kind, `latest` where a pointer may resolve it, or absent. */
+function kindRequest(
+  value: string | undefined,
+  kind: 'full' | 'filings' | 'records' | 'money',
+): KindRequest | null {
+  if (value === undefined) {
+    return kind === 'full' ? null : { from: 'absent' };
+  }
+  if (value === LATEST) {
+    return kind === 'full' || kind === 'filings' ? { from: 'pointer' } : null;
+  }
+  return new RegExp(`^\\d{8}T\\d{6}Z-${kind}$`).test(value)
+    ? { from: 'version', version: value }
+    : null;
+}
+
+/** The flags of `office-coverage` read, or null for a usage error. An empty or `all` scope is refused. */
+function officeCoverageArgs(args: ParsedArgs): {
+  kinds: Record<'full' | 'filings' | 'records' | 'money', KindRequest>;
+  states: string[];
+  jurisdictions: string[] | null;
+  asOf: string | undefined;
+  baseline: string | undefined;
+  out: string | undefined;
+} | null {
+  if ([...args.flags.keys()].some((flag) => !OFFICE_COVERAGE_FLAGS.has(flag))) return null;
+  const { states } = args;
+  if (states === null || states === 'all' || states.includes('US')) return null;
+  const full = kindRequest(args.flags.get('full'), 'full');
+  const filings = kindRequest(args.flags.get('filings'), 'filings');
+  const records = kindRequest(args.flags.get('records'), 'records');
+  const money = kindRequest(args.flags.get('money'), 'money');
+  if (full === null || filings === null || records === null || money === null) return null;
+  const asOf = args.flags.get('as-of');
+  if (asOf !== undefined && !AS_OF.test(asOf)) return null;
+  const baseline = args.flags.get('baseline');
+  if (baseline !== undefined && !ReportIdSchema.safeParse(baseline).success) return null;
+  const listed = args.flags.get('jurisdictions');
+  const jurisdictions = listed === undefined ? null : listed.split(',');
+  if (jurisdictions !== null && jurisdictions.some((key) => key === '' || key.length > 600)) {
+    return null;
+  }
+  return {
+    kinds: { full, filings, records, money },
+    states: [...states],
+    jurisdictions,
+    asOf,
+    baseline,
+    out: args.flags.get('out'),
+  };
+}
+
+/**
+ * `office-coverage`: the counts-only coverage report of one pinned edition, state by state, written
+ * under `reports/office-coverage/<report id>/` and, with `--out`, a local folder (a relative path
+ * from the repository root). Reads immutable bundle versions only; loads, seeds and publishes
+ * nothing. Exit 1 when the report is incomplete or the edition's kinds do not read together, 2 on a
+ * usage error.
+ */
+const officeCoverageCommand: Command = {
+  name: 'office-coverage',
+  usage: OFFICE_COVERAGE_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (officeCoverageArgs(args) === null) {
+      console.error(`usage: pnpm run pipeline ${OFFICE_COVERAGE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = officeCoverageArgs(args);
+    if (parsed === null) {
+      console.error(`usage: pnpm run pipeline ${OFFICE_COVERAGE_USAGE}`);
+      return 2;
+    }
+    try {
+      const result = await runOfficeCoverageReport(ctx, {
+        kinds: parsed.kinds,
+        scope: { states: parsed.states, jurisdictions: parsed.jurisdictions },
+        ...(parsed.asOf === undefined ? {} : { asOf: parsed.asOf }),
+        ...(parsed.baseline === undefined ? {} : { baseline: parsed.baseline }),
+        ...(parsed.out === undefined
+          ? {}
+          : { out: isAbsolute(parsed.out) ? parsed.out : resolve(repoRoot(), parsed.out) }),
+      });
+      for (const line of officeCoverageLines(result)) {
+        console.log(args.dryRun ? `dry run ${line}` : line);
+      }
+      return result.summary.status === 'complete' ? 0 : 1;
+    } catch (error) {
+      if (error instanceof EditionIncompatible) {
+        console.error(error.message);
+        return 1;
+      }
+      throw error;
+    }
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -4742,6 +4864,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     filingsSeedCommand(deps),
     coverageCommand,
     coverageDiffCommand,
+    officeCoverageCommand,
     crawlSizeCommand,
     crawlInventoryCommand,
     crawlRegistryCommand,
