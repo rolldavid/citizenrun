@@ -26,6 +26,20 @@ import {
   testContext,
 } from './own-words.fixtures.ts';
 import type { Answer } from './own-words.fixtures.ts';
+import {
+  AG_HOME,
+  AG_QUOTE,
+  ATTORNEY_GENERAL,
+  COMMISSIONER,
+  COMMISSIONER_HOME,
+  COMMISSIONER_QUOTE,
+  SHERIFF,
+  SHERIFF_HOME,
+  SHERIFF_QUOTE,
+  holderSite,
+  publishHoldersFullBundle,
+  putHolderFindings,
+} from './__fixtures__/own-words/holders/zz-holders.ts';
 import { readPageRecords } from './own-words-pages.ts';
 import { runOwnWords } from './own-words.ts';
 
@@ -212,6 +226,65 @@ describe('own-words runs', () => {
         'buses must run',
         'rent increases',
       ]) {
+        expect(raw).not.toContain(marker);
+      }
+    }
+  });
+});
+
+describe('own words for every holder', () => {
+  it("a run over a state with a statewide officer and a county commissioner writes both people's quotes", async () => {
+    const { config } = await getTestBucket('data');
+    const { log, lines } = captureLogger();
+    const bucket = createDataBucket(config, { dryRun: false, log });
+    const fetcher = new FakePageFetcher(bucket, holderSite());
+    const ctx = () => testContext({ bucket, fetcher, now: DAY_ONE, log, runId: testRunId() });
+    await publishHoldersFullBundle(bucket);
+    const inputs = await fixtureInputs(false);
+
+    // The first run reads the pages and queues them; collect then stores each page's findings.
+    await runOwnWords(ctx(), 'NC', inputs);
+    const queue = await readLabelQueue(bucket);
+    const shaOf = (url: string): string => {
+      const sha = queue.find((entry) => entry.page_url === url)?.text_sha256;
+      if (sha === undefined) throw new Error('the page was not queued');
+      return sha;
+    };
+    await putHolderFindings(bucket, shaOf(AG_HOME), AG_HOME, [
+      { issue: 'policing-justice', quote: AG_QUOTE },
+    ]);
+    await putHolderFindings(bucket, shaOf(COMMISSIONER_HOME), COMMISSIONER_HOME, [
+      { issue: 'healthcare', quote: COMMISSIONER_QUOTE },
+    ]);
+    // The sheriff's page gives no date, so his quote is not written, whatever his tier.
+    await putHolderFindings(bucket, shaOf(SHERIFF_HOME), SHERIFF_HOME, [
+      { issue: 'policing-justice', quote: SHERIFF_QUOTE },
+    ]);
+
+    await runOwnWords(ctx(), 'NC', inputs);
+    const rows = await readQuoteRows(bucket, 'NC');
+    for (const row of rows) expect(BPersonQuoteSchema.parse(row)).toEqual(row);
+    expect(
+      rows
+        .map((row) => [row.person_key, row.issue_id, row.page_date, row.source_url, row.quote])
+        .sort(),
+    ).toEqual([
+      [ATTORNEY_GENERAL, 'policing-justice', '2026-05-04', AG_HOME, AG_QUOTE],
+      [COMMISSIONER, 'healthcare', '2026-06-01', COMMISSIONER_HOME, COMMISSIONER_QUOTE],
+    ]);
+    expect(rows.every((row) => row.replaced_by_key === null && row.checked_at === DAY_ONE)).toBe(
+      true,
+    );
+    expect(rows.some((row) => row.person_key === SHERIFF)).toBe(false);
+
+    const { report } = await readReport(bucket, 'NC');
+    expect(report.quotes.current).toBe(2);
+    expect(report.quotes.undated).toBe(1);
+    expect(report.tiers.statewide).toEqual({ people: 1, without_words: 0 });
+    expect(report.tiers.county).toEqual({ people: 2, without_words: 1 });
+    expect(report.without_words.map((entry) => entry.person_key)).not.toContain(COMMISSIONER);
+    for (const { raw } of lines) {
+      for (const marker of ['example.test', ATTORNEY_GENERAL, COMMISSIONER, 'county clinic']) {
         expect(raw).not.toContain(marker);
       }
     }
