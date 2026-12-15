@@ -147,6 +147,7 @@ export const explore = {
     metricEase: 'Ease',
     metricPay: 'Pay',
     metricDeadline: 'Filing deadline',
+    showWholeMap: 'Whole map',
     zoomToOffices: 'Zoom to offices',
     zoomInNotice: 'Zoom in to see offices.',
     offline: 'No connection. The map loads when you are back online.',

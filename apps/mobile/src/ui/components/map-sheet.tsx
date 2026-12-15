@@ -2,7 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import type { AccessibilityActionEvent, LayoutChangeEvent, ViewStyle } from 'react-native';
+import type {
+  AccessibilityActionEvent,
+  LayoutChangeEvent,
+  ViewProps,
+  ViewStyle,
+} from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -18,9 +23,9 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
+import { Button } from './button';
 import { DeadlineLine } from './deadline-line';
 import { Icon } from './icon';
-import { IconButton } from './icon-button';
 import { IssueTile } from './issue-tile';
 import { OfficeTile } from './office-tile';
 import { Pressable } from './pressable';
@@ -39,7 +44,7 @@ export type MapSheetProps = {
     /** The lead issue's short name, the label of its tile; the tile is decorative without it. */
     issueName?: string | null;
     title: string;
-    /** One line: the place and the pay. */
+    /** Place and pay, wrapping as needed. */
     line: string;
     /** How the last general election went, in words, under `line`; null draws nothing. */
     result: string | null;
@@ -57,6 +62,8 @@ export type MapSheetProps = {
   onHoverOffice?: (id: string | null) => void;
   /** The points of the screen the sheet covers, each time it settles; 0 when it closes. Never called by the panel. */
   onCoveredHeightChange?: (height: number) => void;
+  /** The visible action that returns to the whole map. */
+  closeLabel: string;
   onClose: () => void;
   /** The detent the sheet first rises to. Default 'half'. */
   initialDetent?: 'peek' | 'half' | 'full';
@@ -145,12 +152,22 @@ function detentAt(top: number, tops: Tops): Detent {
   return nearest;
 }
 
-type HeaderProps = Pick<MapSheetProps, 'place' | 'onSwipePlace' | 'testID' | 'onClose'> & {
+type HeaderProps = Pick<
+  MapSheetProps,
+  'place' | 'onSwipePlace' | 'testID' | 'onClose' | 'closeLabel'
+> & {
   gutter: number;
 };
 
 /** The place and its count. With `onSwipePlace` it carries the two actions a swipe stands for. */
-function Header({ place, onSwipePlace, testID, gutter, onClose }: HeaderProps): JSX.Element {
+function Header({
+  place,
+  onSwipePlace,
+  testID,
+  gutter,
+  closeLabel,
+  onClose,
+}: HeaderProps): JSX.Element {
   const { t } = useTranslation('common');
   const actions =
     onSwipePlace === undefined
@@ -186,10 +203,11 @@ function Header({ place, onSwipePlace, testID, gutter, onClose }: HeaderProps): 
         )}
       </View>
       <View style={CLOSE}>
-        <IconButton
+        <Button
           icon="close"
-          variant="plain"
-          label={t('ui.close')}
+          size="sm"
+          variant="quiet"
+          label={closeLabel}
           onPress={onClose}
           testID={`${testID}-close`}
         />
@@ -337,6 +355,19 @@ function Content({
   );
 }
 
+/** Only handle an unmodified Escape from the selection, never from the map or another panel. */
+function dismissal(onClose: () => void): Pick<ViewProps, 'onAccessibilityEscape' | 'onKeyDown'> {
+  return {
+    onAccessibilityEscape: onClose,
+    onKeyDown: (event) => {
+      const { key, altKey, ctrlKey, metaKey, shiftKey } = event.nativeEvent;
+      if (key !== 'Escape' || altKey || ctrlKey || metaKey || shiftKey) return;
+      event.preventDefault();
+      onClose();
+    },
+  };
+}
+
 /** The expanded form: a card beside the map. It covers none of the map and has no drag. */
 function Panel({
   place,
@@ -346,6 +377,7 @@ function Panel({
   caution,
   onSwipePlace,
   onHoverOffice,
+  closeLabel,
   onClose,
   testID,
 }: MapSheetProps): JSX.Element {
@@ -353,6 +385,7 @@ function Panel({
   const { gutter } = useBreakpoint();
   return (
     <View
+      {...dismissal(onClose)}
       style={[PANEL, { backgroundColor: theme.color.surface }, elevationStyle(theme.name, 'card')]}
       testID={testID}
     >
@@ -361,6 +394,7 @@ function Panel({
         testID={testID}
         gutter={gutter}
         {...(onSwipePlace === undefined ? {} : { onSwipePlace })}
+        closeLabel={closeLabel}
         onClose={onClose}
       />
       <Rule variant="soft" />
@@ -398,6 +432,7 @@ function Sheet({
   onSwipePlace,
   onHoverOffice,
   onCoveredHeightChange,
+  closeLabel,
   onClose,
   initialDetent = 'half',
   testID,
@@ -620,6 +655,7 @@ function Sheet({
               </View>
               <Header
                 place={place}
+                closeLabel={closeLabel}
                 onClose={close}
                 testID={testID}
                 gutter={gutter}
@@ -660,6 +696,7 @@ function SheetBox(props: MapSheetProps): JSX.Element {
     <View
       style={[StyleSheet.absoluteFill, CLIP]}
       pointerEvents="box-none"
+      {...dismissal(props.onClose)}
       testID={props.testID}
       onLayout={(event) => {
         setHeight(event.nativeEvent.layout.height);

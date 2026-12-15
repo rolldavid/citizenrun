@@ -404,7 +404,7 @@ describe('MapSheet', () => {
     const grabber = part(testID, 'grabber');
     expect(grabber.getAttribute('role')).toBe('button');
     expect(grabber.getAttribute('aria-label')).toBe('Expand offices');
-    expect(part(testID, 'close').getAttribute('aria-label')).toBe('Close');
+    expect(part(testID, 'close').getAttribute('aria-label')).toBe('Whole map');
     // A row is one link to its office, and its name is the text it prints.
     const [first] = rows(testID);
     if (first === undefined) {
@@ -433,7 +433,7 @@ describe('MapSheet', () => {
     draw(STATES.half, EXPANDED);
     const close = part(STATES.half.testID, 'close');
     expect(close.getAttribute('role')).toBe('button');
-    expect(close.getAttribute('aria-label')).toBe('Close');
+    expect(close.getAttribute('aria-label')).toBe('Whole map');
 
     // Loading is one busy bar a row, named.
     draw(STATES.loading, EXPANDED);
@@ -688,6 +688,22 @@ describe('MapSheet', () => {
     await land();
     expect(topOf(testID)).toBe(BOX / 2);
     expect(part(testID, 'grabber').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('shows the return action and closes on Escape from inside either layout', async () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      const onClose = vi.fn();
+      const fixture = { ...STATES.longTitles, onClose };
+      if (viewport === COMPACT) await open(fixture, viewport, { textScale: 1.3 });
+      else draw(fixture, viewport);
+      const button = part(fixture.testID, 'close');
+      expect(button.textContent).toContain('Whole map');
+      const first = part(fixture.testID, fixture.offices[0].id);
+      fireEvent.keyDown(first, { key: 'Escape', ctrlKey: true });
+      expect(onClose).not.toHaveBeenCalled();
+      fireEvent.keyDown(first, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledTimes(1);
+    }
   });
 
   it('the heading and the count', async () => {

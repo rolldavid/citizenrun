@@ -617,7 +617,9 @@ describe('ExploreScreenView', () => {
     expect(screen.queryByTestId(EXPLORE_TEST_IDS.grid)).toBeNull();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Offices in your districts');
     expect(mapAt(EXPANDED[0] / 2)).toBeTruthy();
-    fireEvent.click(screen.getByTestId('explore.map-sheet-close'));
+    const wholeMap = screen.getByRole('button', { name: 'Whole map' });
+    expect(wholeMap).toBe(screen.getByTestId('explore.map-sheet-close'));
+    fireEvent.click(wholeMap);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

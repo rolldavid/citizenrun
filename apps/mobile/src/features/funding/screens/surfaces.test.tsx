@@ -108,6 +108,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'onSwipePlace',
     'onHoverOffice',
     'onCoveredHeightChange',
+    'closeLabel',
     'onClose',
     'initialDetent',
     'testID',
