@@ -1,0 +1,459 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a68768f4-5936-4d49-8667-d7a5e599e77a",
+  "prevIds": [
+    "25beb9ba-da96-470c-972b-6973abc97e3a"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_win_benchmarks"
+      ],
+      "writes": [
+        "s|tbl|public.money_win_benchmarks",
+        "n|tbl|public.money_win_benchmarks",
+        "e|tbl|public.money_win_benchmarks",
+        "n|rel|public.money_win_benchmarks",
+        "n|type|public.money_win_benchmarks",
+        "n|rel|public.money_win_benchmarks_pkey",
+        "n|rel|public.money_win_benchmarks_source_key_key",
+        "n|rel|public.money_win_benchmarks_group_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "candidate_contributions_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.candidate_contributions_cents",
+        "n|col|public.money_person_cycles.candidate_contributions_cents",
+        "e|col|public.money_person_cycles.candidate_contributions_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_person_cycles",
+        "candidate_loans_cents"
+      ],
+      "writes": [
+        "s|col|public.money_person_cycles.candidate_loans_cents",
+        "n|col|public.money_person_cycles.candidate_loans_cents",
+        "e|col|public.money_person_cycles.candidate_loans_cents"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_win_benchmarks"
+      ],
+      "writes": [
+        "s|fk|public.money_win_benchmarks.money_win_benchmarks_office_type_id_fkey",
+        "n|fk|public.money_win_benchmarks.money_win_benchmarks_office_type_id_fkey",
+        "e|fk|public.money_win_benchmarks.money_win_benchmarks_office_type_id_fkey",
+        "n|con|public.money_win_benchmarks.money_win_benchmarks_office_type_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_win_benchmarks",
+        "n|sch|public",
+        "n|tbl|public.office_types",
+        "n|sch|public",
+        "n|col|public.money_win_benchmarks.office_type_id",
+        "n|col|public.office_types.id",
+        "e|uniqueness|public.office_types.id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_person_cycles"
+      ],
+      "writes": [
+        "s|ck|public.money_person_cycles.money_person_cycles_own_check",
+        "n|ck|public.money_person_cycles.money_person_cycles_own_check",
+        "e|ck|public.money_person_cycles.money_person_cycles_own_check",
+        "n|con|public.money_person_cycles.money_person_cycles_own_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_person_cycles",
+        "n|sch|public",
+        "n|col|public.money_person_cycles.candidate_contributions_cents",
+        "n|col|public.money_person_cycles.candidate_loans_cents"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "money_win_benchmarks",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "candidate_contributions_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "candidate_loans_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "office_type_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "state",
+        "type": "char(2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "level",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "cycles",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "sample",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "median_receipts_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "group_level",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "money_win_benchmarks_office_type_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_type_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "office_types",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "money_win_benchmarks_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "money_win_benchmarks_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "money_win_benchmarks_group_key",
+        "nameExplicit": true,
+        "columns": [
+          "scope",
+          "office_type_id",
+          "state"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_person_cycles",
+        "name": "money_person_cycles_own_check",
+        "value": "(candidate_contributions_cents is null or candidate_contributions_cents >= 0)\n    and (candidate_loans_cents is null or candidate_loans_cents >= 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "money_win_benchmarks_scope_check",
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "money_win_benchmarks_group_check",
+        "value": "group_level in ('state', 'national') and ((group_level = 'national') = (state is null))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "money_win_benchmarks_median_check",
+        "value": "(median_receipts_cents is null) = (sample < 5) and sample >= 0\n    and (median_receipts_cents is null or median_receipts_cents >= 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_win_benchmarks",
+        "name": "money_win_benchmarks_cycles_check",
+        "value": "cardinality(cycles) between 1 and 2",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

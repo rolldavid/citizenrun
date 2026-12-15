@@ -171,6 +171,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   state_lobbying_rows: 'public civic record; no user column',
   donor_categories: 'public civic record; no user column',
   money_category_breakdowns: 'public civic record; no user column',
+  money_win_benchmarks: 'public civic record; no user column',
   money_person_cycles: 'public civic record; no user column',
   money_comparisons: 'public civic record; no user column',
   label_changes: 'public civic record; no user column',

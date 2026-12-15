@@ -596,9 +596,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 24 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(24);
-    expect(LOADER_SCHEMA_REVISION).toBe(24);
+  it('the schema revision is 25 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(25);
+    expect(LOADER_SCHEMA_REVISION).toBe(25);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {
@@ -1179,7 +1179,7 @@ describe('the donor category rows (D-946)', () => {
   it('the two files are money files from revision 24', () => {
     expect(MONEY_FILE_FIRST_REVISION.donor_categories).toBe(DONOR_CATEGORIES_REVISION);
     expect(MONEY_FILE_FIRST_REVISION.money_category_breakdowns).toBe(DONOR_CATEGORIES_REVISION);
-    expect(DONOR_CATEGORIES_REVISION).toBe(BUNDLE_SCHEMA_REVISION);
+    expect(DONOR_CATEGORIES_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const files: readonly string[] = MONEY_KIND_FILES;
     expect(files.indexOf('donor_categories')).toBe(files.indexOf('state_lobbying_rows') + 1);
     expect(files.indexOf('money_category_breakdowns')).toBe(files.indexOf('donor_categories') + 1);
