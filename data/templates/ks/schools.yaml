@@ -3,10 +3,9 @@
 # community college by an elected board of trustees of six (or, under a seven member plan, seven);
 # both are nonpartisan and elected in November of odd-numbered years. The ten members of the State
 # Board of Education are elected by member district at the partisan state elections of even-numbered
-# years. The commissioner of education, district superintendents, the State Board of Regents, the
-# municipal university's regents and the technical college boards are appointed or governed by
-# another body, so no such office is elected. The county superintendent of public instruction no
-# longer exists, and the state superintendent was abolished in 1969.
+# years. The commissioner of education, district superintendents, the State Board of Regents and the
+# municipal university's regents are appointed, and the state superintendent was abolished in 1969;
+# a technical college is governed under its own plan or by a state university.
 schema_version: 1
 state: 'KS'
 government_types:
