@@ -19,7 +19,7 @@ import {
   personCycle,
   writeBuildWorld,
   writeFundingOutput,
-} from './__fixtures__/build/build.fixtures.ts';
+} from './__fixtures__/build/zz-build.fixtures.ts';
 import { CATEGORIES_STAGE, CATEGORY_OUTPUT } from './build.ts';
 import { moneyCategoriesArgs, moneyCategoriesCommand } from './commands.ts';
 import type { MoneyCategoriesArgs } from './commands.ts';

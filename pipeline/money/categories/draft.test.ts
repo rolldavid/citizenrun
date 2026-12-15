@@ -20,7 +20,7 @@ import {
   committeeEntity,
   directRow,
   writeBuildWorld,
-} from './__fixtures__/build/build.fixtures.ts';
+} from './__fixtures__/build/zz-build.fixtures.ts';
 import { addToCategoryCache, categoryInputHash } from './cache.ts';
 import { COMMITTEE_DRAFT_FILES, proposeCommittees, runCategoriesDraft } from './draft.ts';
 import { normaliseText } from './employer-key.ts';

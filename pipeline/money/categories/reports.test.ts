@@ -8,7 +8,7 @@ import {
   categoriesContext,
   categoriesOutput,
   writeBuildWorld,
-} from './__fixtures__/build/build.fixtures.ts';
+} from './__fixtures__/build/zz-build.fixtures.ts';
 import { CATEGORY_OUTPUT, runCategoriesBuild } from './build.ts';
 import {
   AgreementQueueSchema,

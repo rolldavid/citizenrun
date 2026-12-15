@@ -3,7 +3,7 @@ import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
 import type { CategoryFiles } from '../../lib/data-files-categories.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { FilingLogEntry } from '../types.ts';
-import { fixtureRun } from './__fixtures__/federal/federal.fixtures.ts';
+import { fixtureRun } from './__fixtures__/federal/zz-federal.fixtures.ts';
 import { federalCells, supersededByLog } from './federal.ts';
 import { writePartials } from './partials.ts';
 import type { PartialLine } from './partials.ts';

@@ -13,8 +13,8 @@ import {
   fixtureOccupation,
   fixtureRun,
   indivText,
-} from './__fixtures__/federal/federal.fixtures.ts';
-import type { IndivRow } from './__fixtures__/federal/federal.fixtures.ts';
+} from './__fixtures__/federal/zz-federal.fixtures.ts';
+import type { IndivRow } from './__fixtures__/federal/zz-federal.fixtures.ts';
 import {
   CATEGORY_CURSOR_KEY,
   categoryPartialsKey,

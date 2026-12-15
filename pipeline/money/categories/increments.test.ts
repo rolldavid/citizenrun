@@ -13,8 +13,8 @@ import {
   fixtureOccupation,
   fixtureRun,
   rssFeed,
-} from './__fixtures__/federal/federal.fixtures.ts';
-import type { FecFiling, FeedItem } from './__fixtures__/federal/federal.fixtures.ts';
+} from './__fixtures__/federal/zz-federal.fixtures.ts';
+import type { FecFiling, FeedItem } from './__fixtures__/federal/zz-federal.fixtures.ts';
 import { runIncrements } from './increments.ts';
 import type { IncrementsOptions } from './increments.ts';
 import {

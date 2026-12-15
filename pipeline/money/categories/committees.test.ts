@@ -10,7 +10,7 @@ import {
   PAC_SSF,
   directRow,
   giverEntities,
-} from './__fixtures__/build/build.fixtures.ts';
+} from './__fixtures__/build/zz-build.fixtures.ts';
 import { committeeCategory, committeeCells, reviewedDecisions } from './committees.ts';
 import { schemeIndex } from './state.ts';
 import type { SchemeIndex } from './state.ts';
