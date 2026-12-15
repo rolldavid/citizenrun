@@ -125,6 +125,23 @@ export const SEED_FACTS: readonly { key: string; sql: string }[] = [
       limit 1`,
   },
   {
+    // One public officeholder with a single current seat and a drawable district. The office
+    // chosen for the filing deadline journey can have no known holder.
+    key: 'districtHolder',
+    sql: `
+      select json_build_object('person', p.slug, 'office', o.slug)
+      from people p
+      join officeholders oh on oh.person_id = p.id and oh.until is null
+      join offices o on o.id = oh.office_id
+      join districts d on d.id = o.district_id
+      where p.retired_at is null and p.merged_into is null and p.roster_only = false
+        and p.claimed_by is null and o.retired_at is null and o.placeholder = false
+        and d.retired_at is null and d.outline_svg is not null and d.outline_bbox is not null
+        and not exists (select 1 from officeholders other
+                        where other.person_id = p.id and other.until is null and other.office_id <> o.id)
+      order by p.slug, o.slug limit 1`,
+  },
+  {
     // Every unclaimed, current, listed person with a covered federal money period, as
     // `[{ id, slug }]` by slug; [] when none (TC-33).
     key: 'fundingPeople',
