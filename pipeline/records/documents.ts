@@ -1,7 +1,8 @@
 // PIPE-records-documents: `records-documents --scope <US|ST[,ST...]|all> [--if-changed]`, stage
 // `s13-records-documents`. For one scope: the readers (US: the House Clerk's financial disclosure
-// index, House Ethics and Senate Ethics; WA: the PDC's enforcement records and F-1 statement index;
-// each further state: the readers of its row of STATE_READERS),
+// index, House Ethics, Senate Ethics and CourtListener's index of judges' financial disclosure
+// reports; WA: the PDC's enforcement records and F-1 statement index; each further state: the
+// readers of its row of STATE_READERS, its judicial conduct commission's included),
 // the person match (M1 to M4), the grounded quote of each ethics document (Q1), and one
 // `person_documents` row per document and linked person, beside the texts the quotes ground in. The
 // daily change test (D-945) compares the Clerk's current-year edition and each listing's text hash
@@ -42,6 +43,13 @@ import {
   NH_READERS,
   VT_READERS,
 } from '../sources/ethics-batch3.ts';
+import {
+  CA_JUDICIAL_READERS,
+  CL_FD_SOURCE,
+  TX_JUDICIAL_READERS,
+  clFdKind,
+} from '../sources/judicial-disclosures.ts';
+import type { ClFdRead, ClFdReadOptions } from '../sources/judicial-disclosures.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 import {
   buildMemberIndex,
@@ -51,7 +59,9 @@ import {
   matchEthicsName,
   matchMemberFiling,
   matchStateName,
+  nameTokens,
   sharedTokens,
+  tokensAgree,
 } from './documents-match.ts';
 import type {
   AliasEntry,
@@ -89,6 +99,8 @@ export const DOCUMENT_SCOPES = [
   'AR',
   'DC',
   'VT',
+  'TX',
+  'CA',
 ] as const;
 export type DocumentScope = (typeof DOCUMENT_SCOPES)[number];
 
@@ -98,7 +110,7 @@ export function isDocumentScope(value: string): value is DocumentScope {
 
 /** The change-test state files of each scope, one per reader (by its source id). */
 export const SCOPE_STATES: Readonly<Record<DocumentScope, readonly string[]>> = {
-  US: ['house-fd', 'house-ethics', 'senate-ethics'],
+  US: ['house-fd', 'house-ethics', 'senate-ethics', CL_FD_SOURCE],
   WA: ['wa-pdc-enforcement', 'wa-pdc-f1'],
   NY: ['ny-ethics-enforcement', 'ny-ethics-fds'],
   WV: ['wv-ethics-decisions', 'wv-ethics-fds'],
@@ -111,6 +123,8 @@ export const SCOPE_STATES: Readonly<Record<DocumentScope, readonly string[]>> = 
   AR: ['ar-ethics-decisions'],
   DC: ['dc-ethics-orders'],
   VT: ['vt-ethics-fds'],
+  TX: ['tx-scjc-sanctions'],
+  CA: ['ca-cjp-decisions'],
 };
 
 /** The states whose readers share one shape: an ethics reader, a statement reader, or both. */
@@ -129,6 +143,8 @@ export const STATE_READERS: Readonly<Record<StateReaderScope, StateReaderRow>> =
   AR: AR_READERS,
   DC: DC_READERS,
   VT: VT_READERS,
+  TX: TX_JUDICIAL_READERS,
+  CA: CA_JUDICIAL_READERS,
 });
 
 // ---- Kinds -------------------------------------------------------------------------------------
@@ -262,6 +278,8 @@ export type DocumentsDeps = {
     ctx: RunContext,
     opts: Pick<WaReadOptions, 'prior'>,
   ) => Promise<WaStatementsRead>;
+  /** CourtListener's index of judges' financial disclosure reports. */
+  readonly readCourtListenerFd: (ctx: RunContext, opts: ClFdReadOptions) => Promise<ClFdRead>;
   readonly people: (ctx: RunContext) => Promise<PeopleFacts>;
   readonly congress: (ctx: RunContext) => Promise<ReadonlyMap<string, CongressMember>>;
   readonly candidates: (ctx: RunContext) => Promise<readonly CandidateFiling[]>;
@@ -464,6 +482,63 @@ function fdRows(
     });
   }
   return { id: 'house-fd', rows, faults: [...read.faults], counts, nameDisagrees };
+}
+
+/**
+ * CourtListener's disclosure reports, links only: a report links the person whose people key is the
+ * report's CourtListener person (`courtlistener:<id>`, the judge the people bundle holds from the
+ * same database) when the filer's name its file is named by agrees with the person's name (two facts,
+ * D-944; basis `filing_name`). A report of an unknown type writes no row.
+ */
+function courtListenerFdRows(build: Build, read: ClFdRead): SourceOutcome {
+  const counts: Counter = { ...read.counts, filings: read.disclosures.length };
+  const rows: BPersonDocument[] = [];
+  const checkedAt = build.ctx.now.toISOString();
+  const sourceUrl = read.listings[0]?.url;
+  for (const disclosure of read.disclosures) {
+    const entry = clFdKind(disclosure);
+    if (entry === null) {
+      bump(counts, 'no_kind');
+      continue;
+    }
+    const personKey = `courtlistener:${disclosure.personId}`;
+    if (!build.people.known.has(personKey)) {
+      bump(counts, 'unlinked_no_person');
+      continue;
+    }
+    const name = build.people.nameOf(personKey);
+    if (
+      name === null ||
+      disclosure.filedName === null ||
+      !tokensAgree(nameTokens(disclosure.filedName), nameTokens(name))
+    ) {
+      bump(counts, 'unlinked_name_disagrees');
+      continue;
+    }
+    if (sourceUrl === undefined) continue;
+    bump(counts, 'linked_filing_name');
+    rows.push({
+      source_key: `doc:${CL_FD_SOURCE}:${disclosure.id}`,
+      person_key: personKey,
+      scope: 'US',
+      family: 'financial_disclosure',
+      kind: entry.kind,
+      publisher: CL_FD_SOURCE,
+      title: entry.title,
+      quote: null,
+      report_year: disclosure.year,
+      filed_on: null,
+      published_on: null,
+      disposition: null,
+      filing_type_code: disclosure.reportType,
+      document_url: disclosure.documentUrl,
+      source_url: sourceUrl,
+      match_basis: 'filing_name',
+      checked_at: checkedAt,
+      quote_text_sha256: null,
+    });
+  }
+  return { id: CL_FD_SOURCE, rows, faults: [...read.faults], counts };
 }
 
 /** M3 over the printed name and its leading words, longest first: the first that any Member agrees with decides. */
@@ -670,6 +745,12 @@ export async function changeTest(
       const senate = await deps.checkSenateEthics(ctx, prior('senate-ethics').listings);
       if (senate.changed && !stopped(senate.faults)) return changed;
       if (answered(senate)) polled.push('senate-ethics');
+      const judges = await deps.readCourtListenerFd(ctx, {
+        prior: prior(CL_FD_SOURCE).listings,
+        changeTest: true,
+      });
+      if (judges.changed && answered(judges)) return changed;
+      if (answered(judges)) polled.push(CL_FD_SOURCE);
       break;
     }
     case 'WA': {
@@ -701,8 +782,19 @@ export async function changeTest(
     case 'ND':
     case 'AR':
     case 'DC':
-    case 'VT': {
+    case 'VT':
+    case 'TX':
+    case 'CA': {
       const readers = readersOf(deps, scope);
+      for (const reader of readers.judicial ?? []) {
+        const judicial = await reader.read(ctx, {
+          prior: prior(reader.id).listings,
+          readText: () => false,
+          changeTest: true,
+        });
+        if (judicial.changed && !stopped(judicial.faults)) return changed;
+        if (answered(judicial)) polled.push(reader.id);
+      }
       if (readers.ethics !== undefined) {
         const ethics = await readers.ethics.read(ctx, {
           prior: prior(readers.ethics.id).listings,
@@ -844,7 +936,29 @@ async function buildUs(
       if (first !== undefined) datasets[id] = crawlDataset(ctx, first.url);
     }
   }
+  const judgesBefore = prior(CL_FD_SOURCE);
+  const judges = await deps.readCourtListenerFd(ctx, { prior: judgesBefore.listings });
+  outcomes.push(courtListenerFdRows(build, judges));
+  const judgesNext = nextState(ctx, CL_FD_SOURCE, judgesBefore, judges);
+  states.push(judgesNext ?? { ...judgesBefore, source: CL_FD_SOURCE });
+  if (judgesNext !== null && judges.edition !== null) {
+    datasets[CL_FD_SOURCE] = courtListenerFdDataset(ctx, judges.edition, judges.listings);
+  }
   return { outcomes, states, unknownCodes, datasets };
+}
+
+/** The disclosure index's dataset entry: its edition record's, or the edition alone. */
+function courtListenerFdDataset(
+  ctx: RunContext,
+  edition: string,
+  listings: readonly ListingCheck[],
+): DatasetEntry {
+  try {
+    return datasetEntry(ctx, CL_FD_SOURCE, edition);
+  } catch (error) {
+    if (!(error instanceof DatasetRecordMissingError)) throw error;
+    return { edition, downloaded_on: edition, source_url: listings[0]?.url ?? '' };
+  }
 }
 
 /** The current officeholders of the state and its House candidates: the people an M4 name is proposed against. */
@@ -958,8 +1072,8 @@ function nextState(
 
 /**
  * A state of the reader table: its ethics documents (a document's text is read only when one of its
- * names links, since M4 links nothing else) and its statement links, both matched by M4; a state
- * whose row has one reader reads that one.
+ * names links, since M4 links nothing else), its judicial conduct commission's orders read the same
+ * way, and its statement links, all matched by M4; a state whose row has one reader reads that one.
  */
 async function buildRegisteredState(
   build: Build,
@@ -976,10 +1090,14 @@ async function buildRegisteredState(
   const outcomes: SourceOutcome[] = [];
   const states: DocumentsState[] = [];
   const datasets: Datasets = {};
-  if (readers.ethics !== undefined) {
-    const ethicsId = readers.ethics.id;
+  const orderReaders = [
+    ...(readers.ethics === undefined ? [] : [readers.ethics]),
+    ...(readers.judicial ?? []),
+  ];
+  for (const reader of orderReaders) {
+    const ethicsId = reader.id;
     const ethicsBefore = prior(ethicsId);
-    const ethics = await readers.ethics.read(ctx, {
+    const ethics = await reader.read(ctx, {
       prior: ethicsBefore.listings,
       known: seenMap(ethicsBefore, 'documentUrl'),
       readText: (document) => document.namedPersons.some((name) => isLink(link(name))),

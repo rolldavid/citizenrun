@@ -16930,6 +16930,93 @@
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
 
+- id: courtlistener-fd
+  kind: crawl_host
+  name: 'CourtListener financial disclosure reports of judges, quarterly bulk file (the index only)'
+  publisher: 'Free Law Project'
+  url: https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/bulk-data/
+  terms_url: https://www.courtlistener.com/terms/
+  terms_read_on: null
+  basis: 'Financial disclosure reports that federal judges file under the Ethics in Government Act, which Free Law Project collects and publishes in its bulk files. Each report is linked, never fetched or parsed (D-942).'
+  licence_spdx: null
+  attribution: 'Free Law Project, CourtListener'
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: US
+  hosts: [com-courtlistener-storage.s3-us-west-2.amazonaws.com, storage.courtlistener.com]
+  robots_decisions:
+    - {
+        url: 'https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/bulk-data/financial-disclosures-2026-09-30.csv.bz2',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [id, year, filepath, report_type, is_amended, person_id]
+  notes: "Read without a key (D-981) on 2026-12-15: the bucket listing of the prefix bulk-data/financial-disclosures- names one file per edition (financial-disclosures-<YYYY-MM-DD>.csv.bz2, monthly to quarterly, newest 2026-09-30, 5.6 MB packed, 27 MB unpacked) beside the sibling tables of the reports' contents (gifts, investments, spousal income and the like), which share the prefix and are never read. The 2026-09-30 file holds 32,336 reports of 3,392 judges, every one stored under us/federal/judicial/financial-disclosures/, so the index has federal judges only; years 1987 to 2022. It is a PostgreSQL COPY export (a backslash escapes a quote); only the six fields are read, and the addendum text, thumbnails and hashes are dropped at parse. report_type is the CourtListener code: -1 Unknown Report (13,879 reports, no kind, counted only), 0 Nomination Report, 1 Initial Report, 2 Annual Report, 3 Final Report. A report links a person only when the people bundle holds the same CourtListener person (courtlistener:<person_id>) and the name the report's file carries agrees with the person's; the PDF on storage.courtlistener.com (a HEAD answered 200, application/pdf) is the document link and the edition file the source link. The terms page answered 403 to the pipeline user agent on 2026-12-14 and 2026-12-15, so its reading waits for OI-local-fetches, as for the courtlistener row. robots.txt answered 404 on both hosts."
+  fetch_class: dataset
+  cadence: on_publication
+  publication:
+    name: 'Free Law Project publishes a new edition of the bulk files every month or quarter; the listing is checked daily'
+    every_days: 1
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+
+- id: tx-scjc-sanctions
+  kind: dataset
+  name: Texas State Commission on Judicial Conduct public sanctions
+  publisher: Texas State Commission on Judicial Conduct
+  url: https://www.scjc.texas.gov/discipline/public-sanctions/
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-15
+  basis: 'Public sanctions the Commission issues and publishes as final orders. The Texas Judicial Branch site policies the Commission links (accessibility, open records, privacy and security, linking) state no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Texas State Commission on Judicial Conduct
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: TX
+  hosts: [www.scjc.texas.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.scjc.texas.gov/discipline/public-sanctions/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-15 }
+  notes: "Read through the pipeline host lock on 2026-12-15 (200, no challenge). The public sanctions page links one page per fiscal year (Issued FY 2000 to Issued FY 2027, /discipline/public-sanctions/fy<YYYY>/); the pages from FY 2018 are read (D-1016). Each holds one table with the headings Judge, Date Issued, Court, Case Number(s) and Action; the action cell links the signed order (a PDF under /media/ with a text layer: a public admonition, reprimand or warning, or an order of additional education), whose link text is kept as the disposition and the case numbers as the title. The FY 2019 and FY 2026 pages were read and share the layout; a page without that table stops the publisher's read as a changed layout. The Court column (the judge's court, city and county) is never read past the parser (D-084). The suspensions, resignations and private sanctions pages are not read. Dates print as MM/DD/YY or MM/DD/YYYY. robots.txt answered 404; the pages send neither ETag nor Last-Modified, so the text hash decides whether a page changed."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ca-cjp-decisions
+  kind: dataset
+  name: California Commission on Judicial Performance public decisions by judge's name
+  publisher: California Commission on Judicial Performance
+  url: https://cjp.ca.gov/decisions_by_judges/
+  terms_url: https://cjp.ca.gov/use/
+  terms_read_on: 2026-12-15
+  basis: 'Public discipline decisions of the Commission and the Supreme Court. The Conditions of Use (dated October 26, 2009) state that information on the site is, unless otherwise indicated, considered to exist in the public domain and may be distributed or copied as permitted by law, and set no limit on automated reading. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: California Commission on Judicial Performance
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: CA
+  hosts: [cjp.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://cjp.ca.gov/decisions_by_judges/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  notes: 'Read through the pipeline host lock on 2026-12-15 (200, no challenge). One page, Decisions by Judge''s Name, A to Z: one line per decision, "<FAMILY NAME>, <Given> – <court>, <disposition> (<year>)", the family name linking the decision''s PDF under /wp-content/uploads/sites/40/ (the 2026 decision read had a text layer); 260 lines on 2026-12-15, back to the 1970s, every one read. The disposition is the last comma-separated part before the year (for example Public Admonishment by Commission, Censure by Supreme Court, Case Dismissed by the Commission); the court is never kept (D-084). The court cases about the Commission listed below the decisions (Other Cases Relating to the Commission) are not read, nor are the pending cases page (matters not decided) and the private discipline summaries (no names). robots.txt allows the path for every agent (its Crawl-delay of 10 is not part of the standard). The page sends Last-Modified.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
 # --- browser collection: sources and pages registered with their collection mode (D-1005) ---
 - id: nh-cfs
   kind: crawl_host

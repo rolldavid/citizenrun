@@ -1,5 +1,5 @@
 // The real dependencies of `records-documents`: the readers of the House Clerk, House Ethics, Senate
-// Ethics and the Washington PDC; the full bundle's people; congress-legislators' terms; the House
+// Ethics, CourtListener's judges' disclosure index and the Washington PDC; the full bundle's people; congress-legislators' terms; the House
 // candidates stage 8 filed (F9 `filing:` keys); the national nickname list; the reviewed aliases;
 // and the stored texts. Every request goes through the run's fetcher.
 import { join } from 'node:path';
@@ -12,6 +12,7 @@ import { loadFederalFilings, loadFederalOffices } from '../money/inputs.ts';
 import { loadCongressTerms } from '../sources/congress-terms.ts';
 import { checkHouseEthics, readHouseEthics, storedText } from '../sources/house-ethics.ts';
 import { readHouseFd } from '../sources/house-fd.ts';
+import { readCourtListenerFd } from '../sources/judicial-disclosures.ts';
 import { NICKNAMES_DATASET, loadNicknames } from '../sources/nicknames.ts';
 import { checkSenateEthics, readSenateEthics } from '../sources/senate-ethics.ts';
 import { readWaPdcEnforcement, readWaPdcStatements } from '../sources/states/wa-pdc-ethics.ts';
@@ -73,6 +74,7 @@ export function defaultDocumentsDeps(): DocumentsDeps {
     checkSenateEthics,
     readWaEnforcement: readWaPdcEnforcement,
     readWaStatements: readWaPdcStatements,
+    readCourtListenerFd: (ctx, opts) => readCourtListenerFd(ctx, opts),
     people(ctx) {
       people ??= readPeopleFacts(ctx);
       return people;
