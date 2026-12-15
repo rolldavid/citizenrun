@@ -1,0 +1,369 @@
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { RecordsBodyEntry } from '../lib/data-files.ts';
+import { openRestoredTables } from '../sources/openstates-dump/source.ts';
+import type { DumpTables } from '../sources/openstates-dump/source.ts';
+import { quietLog } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import type { RawEvent } from './openstates-build.ts';
+import { extractStates, readStateSessions, tallyExtract } from './openstates-extract.ts';
+import type { ExtractInput, SessionExtract, SessionShared } from './openstates-extract.ts';
+
+/** A fixture dump of state ZZ with a 2016, a 2017 and a 2023 session (synthetic rows). */
+const FIXTURE_DIR = join(import.meta.dirname, '__fixtures__', 'openstates-history');
+
+const id = (kind: string, tail: string): string =>
+  `ocd-${kind}/00000000-0000-4000-8000-${tail.padStart(12, '0')}`;
+const vote = (n: number): string => id('vote', `e${String(n)}`);
+const bill = (n: number): string => id('bill', `b${String(n)}`);
+const S2016 = id('legislative-session', '2016');
+const S2017 = id('legislative-session', '2017');
+const S2023 = id('legislative-session', '2023');
+
+function body(key: string, windowFrom: string | null, sort: number): RecordsBodyEntry {
+  return {
+    key,
+    name: key === 'zz-house' ? 'Fixture House' : 'Fixture Senate',
+    tier: 'state',
+    scope: 'ZZ',
+    state: 'ZZ',
+    office_type_ids: [key === 'zz-house' ? 'state-house' : 'state-senate'],
+    jurisdiction: null,
+    legistar_client: null,
+    source: 'openstates',
+    screen: 'off',
+    clerk_contact_url: null,
+    coverage: 'votes',
+    coverage_reason: null,
+    stage_target: 'listed',
+    window_from: windowFrom,
+    minutes_url: null,
+    official_hosts: ['legislature.example'],
+    sort,
+  };
+}
+
+/** The House from 2017-01-01 (a session convened in 2016), the Senate from its 2017 session's first day. */
+const INPUTS: readonly ExtractInput[] = [
+  {
+    state: 'ZZ',
+    bodies: [body('zz-house', '2017-01-01', 9910), body('zz-senate', '2017-01-10', 9920)],
+  },
+];
+
+/** The rows a session holds: each event with its counts, votes and sources, each bill with its parts. */
+function rowsOf(extract: { events: readonly RawEvent[]; bills: SessionExtract['bills'] }): number {
+  let rows = 0;
+  for (const event of extract.events) {
+    rows += 1 + event.counts.size + event.votes.length + event.sources.length;
+  }
+  for (const found of extract.bills.values()) {
+    rows +=
+      1 +
+      found.abstracts.length +
+      found.versions.length +
+      found.sponsors.length +
+      found.sources.length;
+  }
+  return rows;
+}
+
+/** An event as plain data, for comparing the two readers. */
+function plain(event: RawEvent): unknown {
+  return { ...event, counts: [...event.counts] };
+}
+
+let spoolDir: string;
+let tables: DumpTables;
+
+beforeEach(async () => {
+  spoolDir = await mkdtemp(join(tmpdir(), 'openstates-extract-test-'));
+  tables = await openRestoredTables(FIXTURE_DIR);
+});
+
+afterEach(async () => {
+  await rm(spoolDir, { recursive: true, force: true });
+});
+
+describe('readStateSessions', () => {
+  it('hands over the 2017 and 2023 sessions in date order, each cut at its body window', async () => {
+    const seen: SessionExtract[] = [];
+    const read = await readStateSessions(
+      tables,
+      INPUTS,
+      (session) => {
+        seen.push(session);
+      },
+      { log: quietLog(), spoolDir },
+    );
+
+    expect(seen.map((s) => [s.session.identifier, s.order])).toEqual([
+      ['2017', 0],
+      ['2023', 1],
+    ]);
+    // Within a session the events keep their table order.
+    expect(seen[0]?.events.map((e) => e.id)).toEqual([vote(3), vote(5), vote(6)]);
+    expect(seen[1]?.events.map((e) => e.id)).toEqual([vote(7), vote(8)]);
+    for (const session of seen) {
+      for (const event of session.events) {
+        expect(event.sessionId).toBe(session.session.id);
+        const from = event.bodyKey === 'zz-house' ? '2017-01-01' : '2017-01-10';
+        expect(event.voteDate >= from).toBe(true);
+      }
+    }
+    expect([...(seen[0]?.bills.keys() ?? [])].sort()).toEqual([bill(2), bill(4)]);
+    expect([...(seen[1]?.bills.keys() ?? [])]).toEqual([bill(3)]);
+
+    // The 2016 events and the Senate's 2017-01-05 vote fall before the window; the committee's
+    // vote and the vote with no date are counted and dropped; the other state is not read.
+    const zz = read.states.get('ZZ');
+    expect(zz?.counts).toEqual({
+      vote_events_before_window: 3,
+      vote_events_other_org: 1,
+      vote_events_no_date: 1,
+    });
+    expect(read.states.size).toBe(1);
+  });
+
+  it('keeps every row exactly as extractStates keeps it', async () => {
+    const seen: SessionExtract[] = [];
+    let shared: SessionShared | null = null;
+    const read = await readStateSessions(
+      tables,
+      INPUTS,
+      (session, all) => {
+        seen.push(session);
+        shared = all;
+      },
+      { log: quietLog(), spoolDir },
+    );
+    const whole = await extractStates(await openRestoredTables(FIXTURE_DIR), INPUTS, quietLog());
+    const state = whole.states.get('ZZ');
+    if (state === undefined) throw new Error('no ZZ extract');
+
+    const byId = (a: RawEvent, b: RawEvent): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    expect(
+      seen
+        .flatMap((s) => s.events)
+        .sort(byId)
+        .map(plain),
+    ).toEqual([...state.events].sort(byId).map(plain));
+    const bills = new Map(seen.flatMap((s) => [...s.bills]));
+    expect(bills).toEqual(state.bills);
+    expect(read.personIds).toEqual(whole.personIds);
+    expect(read.memberships).toEqual(whole.memberships);
+    expect(read.partyOrgs).toEqual(whole.partyOrgs);
+    expect(shared).not.toBeNull();
+    expect(read.states.get('ZZ')?.counts).toEqual(state.counts);
+    expect(read.states.get('ZZ')?.sessions).toEqual(state.sessions);
+    expect(read.states.get('ZZ')?.chambers).toEqual(state.chambers);
+
+    // The member votes keep the artefact flag and never a name.
+    const e3 = seen[0]?.events.find((e) => e.id === vote(3));
+    expect(e3?.votes).toEqual([
+      { option: 'yes', voterId: id('person', 'a1'), artefact: false },
+      { option: 'no', voterId: id('person', 'a3'), artefact: false },
+      { option: 'other', voterId: null, artefact: true },
+    ]);
+    expect(JSON.stringify(seen)).not.toContain('Fixture One');
+    // The negative count is dropped; the abstract keeps its line break.
+    expect([...(e3?.counts ?? [])]).toEqual([
+      ['yes', 1],
+      ['no', 1],
+    ]);
+    expect(bills.get(bill(2))?.abstracts).toEqual([
+      { id: 'ab2', text: 'Fixture abstract of HB 20.\nSecond line.' },
+    ]);
+  });
+
+  it('holds no more than one session of rows at once, and reads the next only after the last settles', async () => {
+    const heldLog: number[] = [];
+    const atHandOver: number[] = [];
+    const sessionRows: number[] = [];
+    let current = 0;
+    let open = false;
+    const read = await readStateSessions(
+      tables,
+      INPUTS,
+      async (session) => {
+        expect(open).toBe(false);
+        open = true;
+        atHandOver.push(current);
+        sessionRows.push(rowsOf(session));
+        // The sink writes the session before the reader moves on.
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        expect(current).toBe(atHandOver.at(-1));
+        open = false;
+      },
+      {
+        log: quietLog(),
+        spoolDir,
+        onHeld: (rows) => {
+          current = rows;
+          heldLog.push(rows);
+        },
+      },
+    );
+
+    // The rows held when a session is handed over are that session's rows, no more.
+    expect(atHandOver).toEqual(sessionRows);
+    const peak = Math.max(...heldLog);
+    expect(peak).toBe(Math.max(...sessionRows));
+    const total = sessionRows.reduce((a, b) => a + b, 0);
+    expect(peak).toBeLessThan(total);
+    // Released after each session.
+    expect(heldLog.filter((rows) => rows === 0)).toHaveLength(2);
+    expect(heldLog.at(-1)).toBe(0);
+    expect(read.states.get('ZZ')?.tallies.sessions.map((s) => s.voteEvents)).toEqual([3, 2]);
+  });
+
+  it('counts rows per session and per year, and the earliest vote year', async () => {
+    const read = await readStateSessions(tables, INPUTS, () => undefined, {
+      log: quietLog(),
+      spoolDir,
+    });
+    const tallies = read.states.get('ZZ')?.tallies;
+    expect(tallies?.sessions).toEqual([
+      {
+        sessionId: S2017,
+        identifier: '2017',
+        startDate: '2017-01-10',
+        endDate: '2018-12-31',
+        voteEvents: 3,
+        memberVotes: 7,
+        bills: 2,
+        firstVoteDate: '2017-02-01',
+        lastVoteDate: '2018-04-01',
+      },
+      {
+        sessionId: S2023,
+        identifier: '2023',
+        startDate: '2023-01-10',
+        endDate: '2024-12-31',
+        voteEvents: 2,
+        memberVotes: 5,
+        bills: 1,
+        firstVoteDate: '2023-02-01',
+        lastVoteDate: '2024-03-01',
+      },
+    ]);
+    expect(tallies?.years).toEqual([
+      { year: 2017, voteEvents: 1, memberVotes: 3 },
+      { year: 2018, voteEvents: 2, memberVotes: 4 },
+      { year: 2023, voteEvents: 1, memberVotes: 3 },
+      { year: 2024, voteEvents: 1, memberVotes: 2 },
+    ]);
+    expect(tallies?.earliestVoteYear).toBe(2017);
+    // The 2016 session ended before the earliest window and is not listed.
+    expect(tallies?.sessions.some((s) => s.sessionId === S2016)).toBe(false);
+  });
+
+  it('lists a session of the window that kept nothing, with zeros, and reads the old session when the window reaches it', async () => {
+    const wide: readonly ExtractInput[] = [
+      {
+        state: 'ZZ',
+        bodies: [body('zz-house', '2016-01-01', 9910), body('zz-senate', null, 9920)],
+      },
+    ];
+    const order: string[] = [];
+    const read = await readStateSessions(
+      tables,
+      wide,
+      (session) => {
+        order.push(session.session.identifier);
+      },
+      { log: quietLog(), spoolDir },
+    );
+    // The Senate's window is not known and falls back to the default (2023-01-01): its 2024 vote
+    // is kept and its older votes are not.
+    expect(order).toEqual(['2016', '2017', '2023']);
+    const tallies = read.states.get('ZZ')?.tallies;
+    expect(tallies?.earliestVoteYear).toBe(2016);
+    expect(tallies?.sessions.map((s) => [s.identifier, s.voteEvents])).toEqual([
+      ['2016', 1],
+      ['2017', 2],
+      ['2023', 2],
+    ]);
+    expect(read.states.get('ZZ')?.counts['window_from_unknown']).toBe(1);
+
+    // From 2024-06-01 the House keeps no vote; the 2023 session still runs then and is listed.
+    const narrow: readonly ExtractInput[] = [
+      { state: 'ZZ', bodies: [body('zz-house', '2024-06-01', 9910)] },
+    ];
+    const none = await readStateSessions(
+      tables,
+      narrow,
+      () => {
+        throw new Error('no session expected');
+      },
+      { log: quietLog(), spoolDir },
+    );
+    expect(none.states.get('ZZ')?.tallies).toEqual({
+      sessions: [
+        {
+          sessionId: S2023,
+          identifier: '2023',
+          startDate: '2023-01-10',
+          endDate: '2024-12-31',
+          voteEvents: 0,
+          memberVotes: 0,
+          bills: 0,
+          firstVoteDate: null,
+          lastVoteDate: null,
+        },
+      ],
+      years: [],
+      earliestVoteYear: null,
+    });
+  });
+
+  it('removes its spool when it ends, and when the sink fails', async () => {
+    await readStateSessions(tables, INPUTS, () => undefined, { log: quietLog(), spoolDir });
+    expect(await readdir(spoolDir)).toEqual([]);
+
+    let calls = 0;
+    await expect(
+      readStateSessions(
+        tables,
+        INPUTS,
+        () => {
+          calls += 1;
+          throw new Error('fixture write failed');
+        },
+        { log: quietLog(), spoolDir },
+      ),
+    ).rejects.toThrow('fixture write failed');
+    expect(calls).toBe(1);
+    expect(await readdir(spoolDir)).toEqual([]);
+  });
+
+  it('counts a state the dump does not hold', async () => {
+    const read = await readStateSessions(
+      tables,
+      [{ state: 'ZX', bodies: [] }],
+      () => {
+        throw new Error('no session expected');
+      },
+      { log: quietLog(), spoolDir },
+    );
+    expect(read.states.get('ZX')?.counts).toEqual({ jurisdiction_missing: 1 });
+  });
+});
+
+describe('tallyExtract', () => {
+  it('gives the same per-session and per-year rows from a whole extraction', async () => {
+    const whole = await extractStates(tables, INPUTS, quietLog());
+    const state = whole.states.get('ZZ');
+    if (state === undefined) throw new Error('no ZZ extract');
+    const tallies = tallyExtract(state);
+    expect(
+      tallies.sessions.map((s) => [s.identifier, s.voteEvents, s.memberVotes, s.bills]),
+    ).toEqual([
+      ['2017', 3, 7, 2],
+      ['2023', 2, 5, 1],
+    ]);
+    expect(tallies.years.map((y) => y.year)).toEqual([2017, 2018, 2023, 2024]);
+    expect(tallies.earliestVoteYear).toBe(2017);
+  });
+});
