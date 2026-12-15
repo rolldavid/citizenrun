@@ -7,7 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, size, space } from '@/ui/tokens';
+import { color, rule, size, space } from '@/ui/tokens';
 
 import { MediaCarousel } from './media-carousel';
 import type { MediaCarouselProps } from './media-carousel';
@@ -325,6 +325,34 @@ describe('MediaCarousel', () => {
     ));
     expect(screen.getAllByRole('link')).toHaveLength(3);
     expect(pager()['tabIndex']).toBeUndefined();
+  });
+
+  it('the pager shows a ring only while it has the focus', () => {
+    // A phone draws an outline that has a width whether or not the view has focus, so at rest the
+    // pager carries none: the three-photo post showed the focus ring round its photos on a phone.
+    const outline = (): Record<string, unknown> => {
+      const style = [pager()['style']].flat(Infinity) as (Record<string, unknown> | null)[];
+      return Object.fromEntries(
+        style
+          .flatMap((each) => (each === null ? [] : Object.entries(each)))
+          .filter(([name]) => name.startsWith('outline')),
+      );
+    };
+    const tell = (name: 'onFocus' | 'onBlur'): void => {
+      const callback = pager()[name];
+      if (typeof callback !== 'function') {
+        throw new Error(`the pager has no ${name}`);
+      }
+      act(() => {
+        (callback as () => void)();
+      });
+    };
+    draw(STATES.three);
+    expect(outline()).toEqual({});
+    tell('onFocus');
+    expect(outline()).toEqual({ outlineColor: color.light.focusRing, outlineWidth: rule.focus });
+    tell('onBlur');
+    expect(outline()).toEqual({});
   });
 
   it('has a testID', () => {

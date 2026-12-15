@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mdRules } from '@citizenrun/rules/states/md';
 import { mdPartyPart } from '@citizenrun/rules/states/md/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -176,7 +178,10 @@ describe('Maryland party family', () => {
         true,
       ],
     ]);
-    expect(committee.offices.map((o) => o.eligibility.map((e) => [e.kind, e.citation]))).toEqual([
+    // The wave's two leading rows; the statute pass appends its own (below).
+    expect(
+      committee.offices.map((o) => o.eligibility.slice(0, 2).map((e) => [e.kind, e.citation])),
+    ).toEqual([
       [
         ['party_member', 'Md. Code, Election Law § 5-203(a)(2)'],
         ['residency', 'Md. Code, Election Law § 4-202(c)(1)'],
@@ -291,6 +296,107 @@ describe('Maryland party family', () => {
             'The local board of elections of the county',
           ],
         ]);
+      }
+    }
+  });
+});
+
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'md');
+const ELECTION_LAW = (section: string) =>
+  `https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=${section}&enactments=false`;
+
+/**
+ * Each entry's eligibility after the pass, written by hand from the fragment: kind, value, citation
+ * and page. The wave's two rows, then the candidate qualifications of §§ 5-202 and 5-201.
+ */
+const PASS_ROWS = [
+  [
+    'party_member',
+    'a registered voter affiliated with the party',
+    'Md. Code, Election Law § 5-203(a)(2)',
+    ELECTION_LAW('5-203'),
+  ],
+  [
+    'residency',
+    'a resident of the county',
+    'Md. Code, Election Law § 4-202(c)(1)',
+    ELECTION_LAW('4-202'),
+  ],
+  [
+    'registered_voter',
+    'a registered voter at an address that meets any residence requirement for the office',
+    'Md. Code, Election Law § 5-202',
+    ELECTION_LAW('5-202'),
+  ],
+  [
+    'other',
+    "meets the qualifications the party's constitution or bylaws establish for the office",
+    'Md. Code, Election Law § 5-201',
+    ELECTION_LAW('5-201'),
+  ],
+] as const;
+
+describe('Maryland statute pass, party', () => {
+  // The merged folder (every family's fragment) expanded with the registered module over the
+  // family's saved units, Carroll County and Baltimore City.
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'md') as { party_committee: PartyCommittee })
+      .party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: mdRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template holds the fragment's committee unchanged.
+    expect(mergedCommittee).toEqual(committee);
+    for (const office of mergedCommittee.offices) {
+      expect(
+        office.eligibility.map((e) => [e.kind, e.value, e.citation, e.source_url]),
+        office.key,
+      ).toEqual(PASS_ROWS);
+    }
+    // O-D: tenure begins at the certification of the results, or for a Republican member on the
+    // 14th day after the gubernatorial general election (§ 4-202(f)): no fixed day, no term start.
+    expect(
+      merged.template.template.party_committee.offices.map((o) => [o.key, o.term_start]),
+    ).toEqual([
+      [CARROLL_KEY, null],
+      [MEMBER_KEY, null],
+    ]);
+    // Every party office of the saved counties carries the four rows in the expansion's kind order
+    // (residency, registered_voter, party_member, other), each with the fragment's quote and page.
+    // The entry's § 5-202 row takes the place of the state's common registered-voter row (Md. Const.
+    // art. I, § 12), so no office carries the constitution's row. The harness grounds nothing, so
+    // each row is low.
+    const source = mergedCommittee.offices[1]?.eligibility ?? [];
+    expect(source).toHaveLength(4);
+    const rows = [1, 2, 0, 3].map((i) => ({
+      kind: source[i]?.kind,
+      value: source[i]?.value,
+      quote: source[i]?.quote,
+      source_url: source[i]?.source_url,
+      confidence: 'low',
+    }));
+    for (const [geoid] of COUNTIES) {
+      for (const [party] of PARTIES) {
+        const jurisdiction = `party:MD:${geoid}:${party}`;
+        const offices = officesOf(merged, jurisdiction);
+        expect(
+          offices.map((o) => o.office_type_id),
+          jurisdiction,
+        ).toEqual(['party-committee']);
+        for (const office of offices) {
+          expect(office.eligibility, jurisdiction).toEqual(rows);
+        }
       }
     }
   });

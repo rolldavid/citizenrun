@@ -1,0 +1,244 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|mayor|Ansaun Jahmaal Fisher",
+      "election_kind": "general",
+      "row": {
+        "name": "Ansaun Jahmaal Fisher",
+        "first_name": "Ansaun",
+        "middle_name": "Jahmaal",
+        "last_name": "Fisher",
+        "suffix": null,
+        "office_text": "Mayor",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "independent",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|property appraiser|Joyce Morgan",
+      "election_kind": "general",
+      "row": {
+        "name": "Joyce Morgan",
+        "first_name": "Joyce",
+        "middle_name": null,
+        "last_name": "Morgan",
+        "suffix": null,
+        "office_text": "Property Appraiser",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|sheriff|Donzalo Solomon",
+      "election_kind": "general",
+      "row": {
+        "name": "Donzalo Solomon",
+        "first_name": "Donzalo",
+        "middle_name": null,
+        "last_name": "Solomon",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|supervisor of elections|Jerry Holland",
+      "election_kind": "general",
+      "row": {
+        "name": "Jerry Holland",
+        "first_name": "Jerry",
+        "middle_name": null,
+        "last_name": "Holland",
+        "suffix": null,
+        "office_text": "Supervisor of Elections",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|tax collector|Addison Jade Patrick",
+      "election_kind": "general",
+      "row": {
+        "name": "Addison Jade Patrick",
+        "first_name": "Addison",
+        "middle_name": "Jade",
+        "last_name": "Patrick",
+        "suffix": null,
+        "office_text": "Tax Collector",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "wri",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|city council district 6|Adam Brandon",
+      "election_kind": "general",
+      "row": {
+        "name": "Adam Brandon",
+        "first_name": "Adam",
+        "middle_name": null,
+        "last_name": "Brandon",
+        "suffix": null,
+        "office_text": "City Council District 6",
+        "district_text": "6",
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|city council district 8|Andrea Lavette Waugh",
+      "election_kind": "general",
+      "row": {
+        "name": "Andrea Lavette Waugh",
+        "first_name": "Andrea",
+        "middle_name": "Lavette",
+        "last_name": "Waugh",
+        "suffix": null,
+        "office_text": "City Council District 8",
+        "district_text": "8",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|city council district 3|Andrew Joseph Wulfeck",
+      "election_kind": "general",
+      "row": {
+        "name": "Andrew Joseph Wulfeck",
+        "first_name": "Andrew",
+        "middle_name": "Joseph",
+        "last_name": "Wulfeck",
+        "suffix": null,
+        "office_text": "City Council District 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|city council district 7|Benjamin Frierson Sandlin",
+      "election_kind": "general",
+      "row": {
+        "name": "Benjamin Frierson Sandlin",
+        "first_name": "Benjamin",
+        "middle_name": "Frierson",
+        "last_name": "Sandlin",
+        "suffix": null,
+        "office_text": "City Council District 7",
+        "district_text": "7",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|city council district 9|Damascus Romocelly",
+      "election_kind": "general",
+      "row": {
+        "name": "Damascus Romocelly",
+        "first_name": "Damascus",
+        "middle_name": null,
+        "last_name": "Romocelly",
+        "suffix": null,
+        "office_text": "City Council District 9",
+        "district_text": "9",
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|city council district 4|Darren Jayce Borsani",
+      "election_kind": "general",
+      "row": {
+        "name": "Darren Jayce Borsani",
+        "first_name": "Darren",
+        "middle_name": "Jayce",
+        "last_name": "Borsani",
+        "suffix": null,
+        "office_text": "City Council District 4",
+        "district_text": "4",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-duval-soe-jacksonville-2027|2027-05-18|city council district 1|Demetris Antonio Harrison",
+      "election_kind": "general",
+      "row": {
+        "name": "Demetris Antonio Harrison",
+        "first_name": "Demetris",
+        "middle_name": "Antonio",
+        "last_name": "Harrison",
+        "suffix": null,
+        "office_text": "City Council District 1",
+        "district_text": "1",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-05-18",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=duval&election=41"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "DEM",
+    "NOP",
+    "NPA",
+    "REP",
+    "WRI"
+  ],
+  "statusLabels": [
+    "Filed",
+    "Withdrawn"
+  ]
+}

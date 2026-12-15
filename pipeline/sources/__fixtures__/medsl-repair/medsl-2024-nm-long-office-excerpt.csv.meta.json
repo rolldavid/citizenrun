@@ -1,0 +1,13 @@
+{
+  "url": "https://doi.org/10.7910/DVN/NYTPDU",
+  "fetchedAt": "2026-12-01T06:15:39.000Z",
+  "sha256": "d238c95b05f2d9e5ae4902a6994fc35b95aff28b97a8e5cbd00e845dba76ba96",
+  "contentType": "text/csv",
+  "originalSha256": "e8f45707787cc943632f33cfb9799cc79494df0fe9550076c7cc6e6a3fae89b5",
+  "transformations": [
+    "2024-nm-precinct-general.csv of the release, edition 2026-05-01",
+    "kept the first four rows of county 35028 of each question whose office is over 400 characters",
+    "kept the columns the reader reads (with mode, county_fips, jurisdiction_fips and precinct), dropped the rest",
+    "a field is quoted only where it holds a comma or a quote"
+  ]
+}

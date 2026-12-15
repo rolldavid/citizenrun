@@ -1,0 +1,192 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:25:56.8868+00",
+      "2026-10-30 23:25:56.886819+00",
+      "{}",
+      "ocd-vote/fc890943-aea8-4e71-913f-3f202abeab61",
+      "",
+      "Butler motion to Non-Concur and Appoint Conference Committee- Smith to Table Motion",
+      "{}",
+      "2026-04-01",
+      "pass",
+      "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "HB475#lower#1160"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d259187d-69d7-4de5-82c2-423a98b6051d",
+        "yes",
+        "68",
+        "ocd-vote/fc890943-aea8-4e71-913f-3f202abeab61"
+      ],
+      [
+        "d6c8c62d-5521-47e5-a6ce-e2bab8aea153",
+        "no",
+        "31",
+        "ocd-vote/fc890943-aea8-4e71-913f-3f202abeab61"
+      ],
+      [
+        "e0849b1f-877b-45b1-91ce-a50b4361773b",
+        "abstain",
+        "1",
+        "ocd-vote/fc890943-aea8-4e71-913f-3f202abeab61"
+      ],
+      [
+        "34c056e8-d2f3-43c5-8713-c1d944ea52e7",
+        "not voting",
+        "5",
+        "ocd-vote/fc890943-aea8-4e71-913f-3f202abeab61"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-19 18:21:52.01308+00",
+      "2026-07-09 22:40:53.21839+00",
+      "{\"AL_BILL_ID\": \"24089670\"}",
+      "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+      "HB 475",
+      "Public Service Commission; number of commissioners expanded to represent congressional districts, phase-in by election provided, term of office revised, position of Secretary of Energy established as cabinet member, calculation of electric utility rates revised; rate hearings authorized",
+      "{bill}",
+      "{\"Telecommunications & Utilities\"}",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-02-19T05:00:00+00:00",
+      "2026-04-03T04:00:00+00:00",
+      "Enacted",
+      "2026-04-01T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a27a8336-5736-4742-aeef-ad403fb1cf34",
+        "Introduced",
+        "",
+        "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+        "{}",
+        ""
+      ],
+      [
+        "4250d5f2-538a-4ec8-9baf-39f44f782bb6",
+        "Engrossed",
+        "",
+        "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+        "{}",
+        ""
+      ],
+      [
+        "565dfff5-894a-47de-bea0-f711f5a2702d",
+        "Enrolled",
+        "",
+        "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+        "{}",
+        ""
+      ],
+      [
+        "7b5dd2fb-d3b0-4149-a069-c27971a3fef6",
+        "Smitherman motion to Adopt - Adopted Roll Call 1028",
+        "",
+        "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+        "{}",
+        ""
+      ],
+      [
+        "1eba6cdb-2b57-49c8-9442-66fc9d863d3e",
+        "Chambliss motion to Adopt - Adopted Roll Call 1027",
+        "",
+        "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+        "{}",
+        ""
+      ],
+      [
+        "efa86842-f908-42d5-9d1e-f35ea9b97306",
+        "Robbins 2nd Amendment Offered",
+        "",
+        "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+        "{}",
+        ""
+      ],
+      [
+        "1c6a1d93-8e3d-4fda-b67d-ceee5fd76de0",
+        "Robbins 1st Amendment Offered",
+        "",
+        "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+        "{}",
+        ""
+      ],
+      [
+        "fd5457c8-92ad-45a1-8a09-c8c15d505719",
+        "Motion to Adopt - Adopted Roll Call 943",
+        "",
+        "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+        "{}",
+        ""
+      ],
+      [
+        "b088608f-118c-4471-b4ca-14120b95dfef",
+        "Motion to Adopt - Adopted Roll Call 942",
+        "",
+        "ocd-bill/826b6a4e-ccc7-4d9c-860c-31d2f90ecb81",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

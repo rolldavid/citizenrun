@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-lake-soe-2028|2028-11-07|county commission district 1|Anthony Sabatini",
+      "election_kind": "general",
+      "row": {
+        "name": "Anthony Sabatini",
+        "first_name": "Anthony",
+        "middle_name": null,
+        "last_name": "Sabatini",
+        "suffix": null,
+        "office_text": "County Commission District 1",
+        "district_text": "1",
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=lake&election=18"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "REP"
+  ],
+  "statusLabels": [
+    "Filed"
+  ]
+}

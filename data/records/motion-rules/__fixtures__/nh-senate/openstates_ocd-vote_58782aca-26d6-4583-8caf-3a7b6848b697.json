@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-13 02:06:07.810283+00",
+      "2023-12-07 08:12:08.772724+00",
+      "{}",
+      "ocd-vote/58782aca-26d6-4583-8caf-3a7b6848b697",
+      "",
+      "Committee Amendment",
+      "{passage}",
+      "2023-05-11T00:00:00-04:00",
+      "pass",
+      "ocd-bill/2f4f931c-7307-4283-830d-cb3b9defa5c8",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2023S46"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9ac3fffc-210b-474d-a4df-19da20780b6a",
+        "yes",
+        "14",
+        "ocd-vote/58782aca-26d6-4583-8caf-3a7b6848b697"
+      ],
+      [
+        "d7b8a3d2-f413-4984-85f8-8fc5c4fc138a",
+        "no",
+        "10",
+        "ocd-vote/58782aca-26d6-4583-8caf-3a7b6848b697"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 00:02:21.533607+00",
+      "2023-11-27 06:03:48.088877+00",
+      "{\"_code\": \"4006\"}",
+      "ocd-bill/2f4f931c-7307-4283-830d-cb3b9defa5c8",
+      "HB 536",
+      "relative to the chartered public school joint legislative oversight committee, and relative to chartered public school use of unused district facilities.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-11",
+      "2023-08-09",
+      "Signed by Governor Sununu 08/04/2023; Chapter 198; eff: 08/04/2023  HJ 17",
+      "2023-05-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "007e950d-c779-4514-9825-96894df2d1a5",
+        "Amendment #2023-1419s",
+        "",
+        "ocd-bill/2f4f931c-7307-4283-830d-cb3b9defa5c8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

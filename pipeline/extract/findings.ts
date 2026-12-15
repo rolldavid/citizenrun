@@ -1,17 +1,22 @@
 // The findings a parsed answer keeps (PIPE-grounding, PIPE-plausibility, PIPE-second-pass): each one
 // grounded against the text that was sent, its value found in its quote, then checked for
 // plausibility. A finding that fails a step is dropped and counted under its reason.
-import { EXTRACTION_FIELDS } from '@citizenrun/ai';
+import { EXTRACTION_FIELDS, HOLDER_DETAIL_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField, ExtractionParse, SecondPassParse } from '@citizenrun/ai';
+import { looksPersonal } from '@citizenrun/shared';
 import {
+  PERSONAL_DATA_CHECK,
   checkAgainstTemplate,
+  checkCandidateName,
   checkDateInRange,
+  checkElectionDateInRange,
   checkFee,
   checkHours,
   checkPay,
   checkSeats,
   checkSignatures,
   checkTerm,
+  checkVacantSeats,
 } from '../lib/plausibility.ts';
 import type { PlausibilityFailure } from '../lib/plausibility.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
@@ -20,6 +25,7 @@ import type { CanonicalValue } from './canonical.ts';
 import type { Finding } from './findings-file.ts';
 import { groundFinding, textKeys, valueInQuote } from './grounding.ts';
 import type { TextKeys } from './grounding.ts';
+import { namedHolder } from './holder-details.ts';
 import type { QueueRef } from './queue.ts';
 
 export type PlausibilityContext = {
@@ -102,6 +108,20 @@ function plausibility(
   if (FIELD_FORMAT[finding.field] === 'date') {
     return typeof value === 'string' ? checkDateInRange(value, ctx.today) : null;
   }
+  if (finding.field === 'holder_term_end') {
+    // A term end lies as far ahead as the office's next election may (PIPE-plausibility); a year
+    // and month is checked at its first day.
+    return typeof value === 'string'
+      ? checkElectionDateInRange(
+          value.length === 7 ? `${value}-01` : value,
+          ctx.today,
+          office?.term_years ?? null,
+        )
+      : null;
+  }
+  if (finding.field === 'candidate_name') {
+    return typeof value === 'string' ? checkCandidateName(value) : null;
+  }
   if (typeof value !== 'number') {
     return null;
   }
@@ -146,6 +166,8 @@ function plausibility(
       return checkHours(value);
     case 'filing_fee':
       return checkFee(value);
+    case 'vacant_seats':
+      return checkVacantSeats(value, office?.seats ?? null);
     case 'pay_period':
     case 'benefits':
     case 'full_time':
@@ -157,63 +179,61 @@ function plausibility(
     case 'where_to_file':
     case 'pay_change_note':
     case 'holder_name':
-    case 'vacant_seats':
+    case 'holder_seat':
       return null;
   }
 }
 
-/** The words that state a vacancy; a page that names a resignation alone states none. */
-const VACANCY_WORD = /\bvacan(?:t|cy|cies)\b/iu;
-
-/**
- * `vacant_seats`: kept only when its quote states the vacancy, and only for a single-seat
- * office, where it is the office's `vacant_seats_up_next`, capped at 1. Any other office's finding is
- * counted `vacancy_seat_unknown` and dropped. Returns the value kept, or null when dropped.
- */
-function vacancyValue(
-  finding: Grounded,
-  ctx: PlausibilityContext,
-  dropped: Record<string, number>,
-): number | null {
-  if (typeof finding.value !== 'number') {
-    count(dropped, 'value_format');
-    return null;
+/** The holder names each ref's grounded pass A findings state on this page. */
+function holderNames(grounded: readonly Grounded[]): ReadonlyMap<string, readonly string[]> {
+  const names = new Map<string, string[]>();
+  for (const finding of grounded) {
+    if (finding.field !== 'holder_name' || typeof finding.value !== 'string') continue;
+    const list = names.get(finding.ref);
+    if (list === undefined) names.set(finding.ref, [finding.value]);
+    else list.push(finding.value);
   }
-  if (!VACANCY_WORD.test(finding.quote)) {
-    count(dropped, 'vacancy_not_stated');
-    return null;
-  }
-  const ref = ctx.refsByRef.get(finding.ref);
-  const office = ref?.kind === 'office' ? ctx.officeRefs.get(ref.key) : undefined;
-  if (office?.seats !== 1) {
-    count(dropped, 'vacancy_seat_unknown');
-    return null;
-  }
-  return Math.min(finding.value, 1);
+  return names;
 }
 
 function finish(
   grounded: readonly Grounded[],
   ctx: PlausibilityContext,
   dropped: Record<string, number>,
+  pass: 'A' | 'B',
 ): Finding[] {
   const periods = payPeriods(grounded);
+  const names = holderNames(grounded);
   const findings: Finding[] = [];
   for (const finding of grounded) {
-    const failure = plausibility(finding, ctx, periods.get(finding.ref) ?? null);
-    if (failure !== null) {
-      count(dropped, `implausible:${failure.check}`);
+    // Pass A: a holder's seat or term end is kept only when its quote names one of the page's
+    // holders of that ref; pass B's are tied to pass A's names when the facts are built.
+    if (
+      pass === 'A' &&
+      HOLDER_DETAIL_FIELDS.has(finding.field) &&
+      namedHolder(names.get(finding.ref) ?? [], finding.quote) === null
+    ) {
+      count(dropped, 'holder_not_named');
       continue;
     }
-    let value = finding.value;
-    if (finding.field === 'vacant_seats') {
-      const vacant = vacancyValue(finding, ctx, dropped);
-      if (vacant === null) {
-        continue;
-      }
-      value = vacant;
+    const failure = plausibility(finding, ctx, periods.get(finding.ref) ?? null);
+    if (failure !== null) {
+      // A candidate name that looks personal is dropped and counted apart (10.1, D-084).
+      count(
+        dropped,
+        failure.check === PERSONAL_DATA_CHECK
+          ? 'personal_data_dropped'
+          : `implausible:${failure.check}`,
+      );
+      continue;
     }
-    const quote = storedQuote(finding.quote);
+    const value = finding.value;
+    let quote = storedQuote(finding.quote);
+    // A notice often prints a candidate's address beside the name: such a quote is kept as the
+    // grounded name alone, which the quote holds (D-084).
+    if (finding.field === 'candidate_name' && typeof value === 'string' && looksPersonal(quote)) {
+      quote = value;
+    }
     if (quote.length > QUOTE_MAX) {
       count(dropped, 'quote_too_long');
       continue;
@@ -310,5 +330,5 @@ export function keptFindings(
   } else if (pass === 'B' && parsed.kind === 'lines') {
     grounded = passB(parsed, keys, dropped);
   }
-  return { findings: finish(grounded, ctx, dropped), dropped };
+  return { findings: finish(grounded, ctx, dropped, pass), dropped };
 }

@@ -1,0 +1,8 @@
+# The fixture city's Legistar client (DATA-records-legistar-clients); a fixture jurisdiction code.
+- client: fixture-city
+  jurisdiction: census:999004
+  body: legistar:fixture-city
+  office_type_ids: [city-council]
+  action_rules:
+    - { action_name: Passed, final: true }
+  from: 2025-01-01

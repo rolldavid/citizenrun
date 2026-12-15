@@ -1,0 +1,218 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:10:46.743926+00",
+      "2026-06-17 00:10:46.743951+00",
+      "{}",
+      "ocd-vote/43a7acca-cca7-4cad-bc13-9228750fb7ff",
+      "949-S",
+      "Senate/ passed 2nd reading",
+      "{passage}",
+      "2026-02-23T22:49:07+00:00",
+      "pass",
+      "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e2471b18-881f-4313-81e9-cd72e4d84c4f",
+        "yes",
+        "17",
+        "ocd-vote/43a7acca-cca7-4cad-bc13-9228750fb7ff"
+      ],
+      [
+        "4d81c0bf-4044-49a0-8a9d-e37744b81aa1",
+        "no",
+        "7",
+        "ocd-vote/43a7acca-cca7-4cad-bc13-9228750fb7ff"
+      ],
+      [
+        "1d461331-0231-4e19-879b-cad30cde35bd",
+        "other",
+        "5",
+        "ocd-vote/43a7acca-cca7-4cad-bc13-9228750fb7ff"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 01:17:56.165493+00",
+      "2026-10-27 13:41:13.669866+00",
+      "{}",
+      "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+      "SB 170",
+      "Vitamin K Amendments",
+      "{bill}",
+      "{\"Health Care\",\"Health Care Professionals\",\"Health and Human Services\",Midwives}",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2026-01-20T22:38:07+00:00",
+      "2026-03-18T15:59:00+00:00",
+      "Governor Signed",
+      "2026-03-11T19:13:11+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eeec3446-ec67-4a8e-bea2-c902161a2d33",
+        "Introduced",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "9c8575e2-5665-4d92-9804-09524598314a",
+        "Comparison to Original Bill",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "3ca3db14-d8be-490b-a71d-96093ca72f31",
+        "Substitute #1",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "d096bd9e-61ae-4d60-a9ec-c07234f262ad",
+        "Comparison to Sub #1",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "c99f2805-dd4e-4bf2-8800-56bcbd658d4e",
+        "Substitute #2",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "ee92c799-8ea2-4a60-80e7-9ca3354b571e",
+        "Comparison to Sub #2",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "b1cdf80b-ed81-40b6-9774-dbd62d9b2787",
+        "Substitute #3",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "9243cfbd-255e-470a-a7f2-795c11650873",
+        "Enrolled",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "b1837a50-a918-4513-8f68-71a90af80483",
+        "Amended 3/3/2026 19:03:272",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "79de728a-6806-42d7-8833-86de35c5ee49",
+        "Amended Excerpts 3/3/2026 19:03:272",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "56890ded-77d3-4c9c-834d-4d75aace29f2",
+        "Comparison to Sub #3",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "0f0039aa-1f99-4b31-a054-ac90b91349c9",
+        "House Amendment 1",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ],
+      [
+        "56ee8260-e56d-461c-beb1-dbcc4b6837d1",
+        "Substitute #4",
+        "",
+        "ocd-bill/b8895bb1-4519-418e-94c8-defda7a4431c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

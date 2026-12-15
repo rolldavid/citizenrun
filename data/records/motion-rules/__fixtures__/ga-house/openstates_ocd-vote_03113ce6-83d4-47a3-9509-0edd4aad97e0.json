@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-01 07:42:31.56097+00",
+      "2026-11-19 09:58:44.647881+00",
+      "{}",
+      "ocd-vote/03113ce6-83d4-47a3-9509-0edd4aad97e0",
+      "House Vote #342 - 2025-2026 Regular Session",
+      "Local Calendar Without HBs 851 & 852",
+      "{passage}",
+      "2025-03-31",
+      "pass",
+      "ocd-bill/c8541f6f-bf71-46ad-9784-3a8cca345327",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "HB 860 in 2025_26#2025-03-31#House Vote #342 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "00150a93-c1c2-413c-bdf1-d42670cfc415",
+        "yes",
+        "165",
+        "ocd-vote/03113ce6-83d4-47a3-9509-0edd4aad97e0"
+      ],
+      [
+        "51180c28-cc74-4076-bc19-04a266c7d993",
+        "no",
+        "0",
+        "ocd-vote/03113ce6-83d4-47a3-9509-0edd4aad97e0"
+      ],
+      [
+        "9f26888b-e7e3-4c52-9505-382c9cd89e1f",
+        "other",
+        "15",
+        "ocd-vote/03113ce6-83d4-47a3-9509-0edd4aad97e0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-26 05:30:15.336158+00",
+      "2026-11-19 09:18:23.89037+00",
+      "{\"guid\": 71662}",
+      "ocd-bill/c8541f6f-bf71-46ad-9784-3a8cca345327",
+      "HB 860",
+      "Gordon County; school district ad valorem tax; increase homestead exemption for certain residents",
+      "{bill}",
+      "{}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-03-25",
+      "2025-05-14",
+      "Effective Date",
+      "2025-04-04",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 351\", \"effective\": null, \"publication\": \"Acts of Georgia, 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "cbd1bc5e-0ae8-4803-b86d-d9b150236a85",
+        "HB 860/AP*",
+        "",
+        "ocd-bill/c8541f6f-bf71-46ad-9784-3a8cca345327",
+        "{\"_version_id\": 4, \"_internal_document_id\": 239298}",
+        ""
+      ],
+      [
+        "88c54d31-32ea-4187-b6fe-5c9ab31235fe",
+        "LC 47 3648/a",
+        "",
+        "ocd-bill/c8541f6f-bf71-46ad-9784-3a8cca345327",
+        "{\"_version_id\": 3, \"_internal_document_id\": 237283}",
+        ""
+      ],
+      [
+        "51589644-59a6-4f52-a069-2a2c9d0d633f",
+        "Local Ad",
+        "",
+        "ocd-bill/c8541f6f-bf71-46ad-9784-3a8cca345327",
+        "{\"_version_id\": 2, \"_internal_document_id\": 237366}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'KY'
+name: 'Kentucky'
+rules_module: 'ky'
+notes: null

@@ -182,6 +182,39 @@ export const MoneyPeriodSchema = z
   .meta({ id: 'MoneyPeriod' });
 export type MoneyPeriod = z.infer<typeof MoneyPeriodSchema>;
 
+const LobbyingYearSchema = z.number().int().min(2000).max(2100);
+
+/** One of an official's state lobbying records in a state scope (D-942; INV-77: no vote). */
+export const StateLobbyingLineSchema = z
+  .strictObject({
+    key: z.string(),
+    kind: z.enum(['official_employment', 'official_benefit']),
+    year: LobbyingYearSchema,
+    employerName: z.string(),
+    roleText: z.string().nullable(),
+    benefitKind: z.enum(['employment', 'entertainment', 'gift', 'travel', 'other']),
+    amountCents: CentsSchema.nullable(),
+    amountText: z.string().nullable(),
+    sourceUrl: z.string(),
+    checkedAt: InstantSchema,
+  })
+  .meta({ id: 'StateLobbyingLine' });
+export type StateLobbyingLine = z.infer<typeof StateLobbyingLineSchema>;
+
+/** One employer year linked by review to a committee's entity (`CommitteeDetail.stateLobbying`). */
+export const CommitteeStateLobbyingSchema = z.strictObject({
+  scope: z.string().regex(/^[A-Z]{2}$/),
+  year: LobbyingYearSchema,
+  employerName: z.string(),
+  compensationCents: CentsSchema.nullable(),
+  expensesCents: CentsSchema.nullable(),
+  crossCheck: z.enum(['agrees', 'conflict', 'single_source']),
+  crossCheckCents: CentsSchema.nullable(),
+  sourceUrl: z.string(),
+  checkedAt: InstantSchema,
+});
+export type CommitteeStateLobbying = z.infer<typeof CommitteeStateLobbyingSchema>;
+
 /** The Funding section of one person (E-FND-01). */
 export const PersonMoneySchema = z
   .object({
@@ -205,6 +238,7 @@ export const PersonMoneySchema = z
     stateSummary: RenderedLineSchema.nullable(),
     asFiled: z.boolean(),
     stateSiteUrl: z.string().nullable(),
+    lobbying: z.array(StateLobbyingLineSchema),
     footer: RenderedLineSchema,
     itemUrl: z.string(),
   })
@@ -296,6 +330,7 @@ export const CommitteeDetailSchema = z
     registrant: z
       .object({ name: z.string(), issueCodes: z.array(z.string()).nullable() })
       .nullable(),
+    stateLobbying: z.array(CommitteeStateLobbyingSchema),
     links: z.array(ReceiptLinkSchema),
     changes: z.array(CorrectionItemSchema),
     itemUrl: z.string(),

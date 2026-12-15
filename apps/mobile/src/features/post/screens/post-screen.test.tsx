@@ -13,6 +13,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import { ToastHost } from '@/ui/components/toast';
+import { space } from '@/ui/tokens';
 
 import { PostScreenView } from './post-screen';
 
@@ -131,6 +132,9 @@ const FIXTURES: Readonly<Record<string, PostViewModel>> = fixtures;
 const NAMES = Object.keys(FIXTURES);
 /** Noon on Sunday, November 15 in New York: the time the fixtures are written for. */
 const NOW = new Date('2026-11-15T17:00:00.000Z');
+/** How long the first load of the composer may take before the cases start. */
+const WARM_UP_MS = 8_000;
+const NARROW = [360, 740] as const;
 const COMPACT = [430, 932] as const;
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
@@ -175,6 +179,18 @@ function withEntry(vm: PostViewModel, entry: Partial<PostData['entry']>): Ready 
   return withData(ready, { entry: { ...ready.data.entry, ...entry } });
 }
 
+/** The nearest box round an element that keeps room at its sides or above it. */
+function barOf(element: HTMLElement): HTMLElement {
+  let box = element.parentElement;
+  while (box !== null && box.style.paddingLeft === '' && box.style.paddingTop === '') {
+    box = box.parentElement;
+  }
+  if (box === null) {
+    throw new Error('nothing round the element keeps any room');
+  }
+  return box;
+}
+
 /** What a screen reader calls an element: its label, or the words in it. */
 function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
@@ -202,7 +218,8 @@ beforeAll(async () => {
   // The composer arrives on demand: it is loaded once here, so every case draws it at once.
   markNavigationReady();
   draw(fixtures.postPhoto);
-  await screen.findByTestId('post.comment-field');
+  // Loading it can take longer than a query waits by default on a busy machine.
+  await screen.findByTestId('post.comment-field', {}, { timeout: WARM_UP_MS });
   cleanup();
   resetNavigationState();
 });
@@ -334,6 +351,52 @@ describe('PostScreenView', () => {
     }
   });
 
+  it('the card is as wide as the column and nothing round it cuts it', () => {
+    for (const viewport of [COMPACT, MEDIUM] as const) {
+      draw(fixtures.postPhoto, viewport);
+      const where = String(viewport[0]);
+      const root = screen.getByTestId('post.screen');
+      // No box between the card and the screen pulls it sideways or keeps a gutter it would be
+      // cut at: the list that scrolls it is as wide as the column.
+      for (
+        let box = screen.getByTestId('post.card').parentElement;
+        box !== null && box !== root;
+        box = box.parentElement
+      ) {
+        expect(['', '0px'], where).toContain(box.style.marginLeft);
+        expect(['', '0px'], where).toContain(box.style.paddingLeft);
+        expect(['', '0px'], where).toContain(box.style.paddingRight);
+      }
+      // What stands under the card keeps the gutter itself.
+      for (const part of [
+        screen.getByTestId('post.tag-row-office'),
+        screen.getByRole('heading', { name: 'Comments' }),
+        screen.getAllByTestId('post.comment-row')[0] as HTMLElement,
+      ]) {
+        let box = part.parentElement;
+        while (box !== null && box !== root && box.style.paddingLeft !== '24px') {
+          box = box.parentElement;
+        }
+        expect(box === null || box === root, where).toBe(false);
+        expect(box?.style.paddingRight, where).toBe('24px');
+      }
+    }
+  });
+
+  it('the loading card stands where the post does', () => {
+    draw(fixtures.postLoading, COMPACT);
+    const phone = screen
+      .getByTestId('post.screen')
+      .querySelector<HTMLElement>('[style*="margin-left"]');
+    // The feed gap inside each edge of a phone: the gutter is 24 and the gap is 12.
+    expect(phone?.style.marginLeft).toBe(`${String(space.feedGap - 24)}px`);
+    draw(fixtures.postLoading, MEDIUM);
+    const wide = screen
+      .getByTestId('post.screen')
+      .querySelector<HTMLElement>('[style*="margin-left"]');
+    expect(wide?.style.marginLeft).toBe('-24px');
+  });
+
   it('a post with no comments says so in one line', () => {
     draw(fixtures.postNoComments);
     expect(screen.getByTestId('post.no-comments').textContent).toBe('No comments yet.');
@@ -407,6 +470,33 @@ describe('PostScreenView', () => {
     // Nobody is answered, and no comment has a menu.
     expect(screen.queryByTestId('post.comment-row-reply')).toBeNull();
     expect(screen.queryByTestId('post.comment-row-menu')).toBeNull();
+  });
+
+  it("the sign-in line keeps the screen's gutter", () => {
+    for (const [viewport, gutter] of [
+      [NARROW, '16px'],
+      [COMPACT, '24px'],
+    ] as const) {
+      draw(fixtures.postSignedOut, viewport);
+      const bar = barOf(screen.getByTestId('post.sign-in'));
+      expect(bar.style.paddingLeft, String(viewport[0])).toBe(gutter);
+      expect(bar.style.paddingRight, String(viewport[0])).toBe(gutter);
+    }
+  });
+
+  it('a refusal above the field keeps the gutter too', () => {
+    draw(fixtures.postComposerError);
+    const frame = screen.getByTestId('post.comment-error').parentElement;
+    expect(frame?.style.paddingLeft).toBe('24px');
+    expect(frame?.style.paddingRight).toBe('24px');
+  });
+
+  it('the comments start a section, with room above their heading', () => {
+    for (const viewport of [COMPACT, EXPANDED] as const) {
+      draw(fixtures.postComments, viewport);
+      const section = barOf(screen.getByRole('heading', { name: 'Comments' }));
+      expect(section.style.paddingTop, String(viewport[0])).toBe(`${String(space.x6)}px`);
+    }
   });
 
   it('a removed post says why and that comments are closed', () => {
@@ -665,6 +755,79 @@ describe('PostScreenView', () => {
       'Report',
       'Block @test_bell',
     ]);
+  });
+
+  it('when the dialog has gone, the focus goes back to what opened it, or to the heading of the page', async () => {
+    const post = readyOf(fixtures.postDialog);
+    const { href } = post.data.entry;
+    type Under = { linked: boolean; reachable: boolean; open: boolean };
+    /**
+     * The page the dialog stands over: its heading, a link to the post as a cell of a grid is,
+     * another control, and the dialog while it is open. A page under a route in front of it is
+     * out of the keyboard's reach.
+     */
+    function under({ linked, reachable, open }: Under): ReactElement {
+      return createElement(
+        'div',
+        null,
+        createElement('h1', { tabIndex: -1, 'data-testid': 'probe.heading' }),
+        createElement(
+          'div',
+          reachable ? null : { inert: true },
+          linked ? createElement('a', { href, 'data-testid': 'probe.cell' }) : null,
+        ),
+        createElement('button', { type: 'button', 'data-testid': 'probe.other' }),
+        open ? createElement(Page, { vm: post }) : null,
+      );
+    }
+    /** The page once the change is whole: what was set to run after it has run. */
+    async function settled(): Promise<void> {
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+    }
+    /** Opens the dialog over the page and closes it again, as going back does. */
+    async function openAndClose(page: Omit<Under, 'open'>): Promise<RenderResult> {
+      cleanup();
+      setViewport(EXPANDED[0], EXPANDED[1]);
+      const view = renderWithProviders(under({ ...page, open: true }));
+      await settled();
+      expect(screen.getByTestId('post.dialog')).toBeTruthy();
+      view.rerender(under({ ...page, open: false }));
+      expect(screen.queryByTestId('post.dialog')).toBeNull();
+      return view;
+    }
+
+    // The link to the post on the page under the dialog is what opened it.
+    await openAndClose({ linked: true, reachable: true });
+    // Nothing has the focus as the dialog leaves: it was on a control of the dialog.
+    expect(document.activeElement).toBe(document.body);
+    await settled();
+    expect(document.activeElement).toBe(screen.getByTestId('probe.cell'));
+
+    // With no such link on the page, or none the keyboard can reach, the page's heading takes it.
+    await openAndClose({ linked: false, reachable: true });
+    await settled();
+    expect(document.activeElement).toBe(screen.getByTestId('probe.heading'));
+    await openAndClose({ linked: true, reachable: false });
+    await settled();
+    expect(document.activeElement).toBe(screen.getByTestId('probe.heading'));
+
+    // A control that took the focus meanwhile keeps it.
+    await openAndClose({ linked: true, reachable: true });
+    const other = screen.getByTestId('probe.other');
+    act(() => {
+      other.focus();
+    });
+    await settled();
+    expect(document.activeElement).toBe(other);
+
+    // While the dialog stands, nothing is taken from it.
+    cleanup();
+    renderWithProviders(under({ linked: true, reachable: true, open: true }));
+    await settled();
+    expect(document.activeElement).not.toBe(screen.getByTestId('probe.cell'));
+    expect(document.activeElement).not.toBe(screen.getByTestId('probe.heading'));
   });
 
   it('in the medium shell a post opened over a page is still a page', () => {

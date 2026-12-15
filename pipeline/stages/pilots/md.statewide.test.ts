@@ -11,13 +11,18 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mdRules } from '@citizenrun/rules/states/md';
 import { mdHolidays } from '@citizenrun/rules/states/md/holidays';
 import { mdStatewidePart } from '@citizenrun/rules/states/md/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -355,5 +360,198 @@ describe('MD statewide family', () => {
       ['tiger:sldl:2401A', 1, 'md_gubernatorial'],
       ['tiger:sldl:2402A', 2, 'md_gubernatorial'],
     ]);
+  });
+});
+
+describe('Maryland statute pass, statewide', () => {
+  // The merged template (data/templates/md/) with the registered module, over this family's saved
+  // state unit and stage 2's refs as the wave's test completes them.
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'md');
+  const SECTION = (article: string, section: string) =>
+    `https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=${article}&section=${section}&enactments=false`;
+  const TRUSTEE_KEYS = [
+    'srps-trustee-employees',
+    'srps-trustee-teachers',
+    'srps-trustee-state-police',
+  ] as const;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    const units = await loadPilotUnits(UNITS);
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: mdRules,
+      units: { ...units, knownRefs: refs },
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(title: string): string {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return only.slug;
+  }
+
+  function powerRowsOf(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('citation: Md. Code, State Personnel and Pensions § 21-108(c)');
+    expect(text).toContain('citation: Md. Const. art. III, § 10\n');
+  });
+
+  it('statute powers carry their quotes', () => {
+    const shape = (title: string) => powerRowsOf(slugOf(title)).map((r) => [r[0], r[1], r[2]]);
+    // The veto (Const. art. II, § 17(a)); the appointment of the Insurance Commissioner (Insurance
+    // § 2-103(a)(1)), of the State Board of Education (Education § 2-202(a)), of the pension
+    // system's public trustees (State Personnel and Pensions § 21-104(b)(3)) and of the Public
+    // Service Commission (Public Utilities § 2-102(a)).
+    expect(shape('Governor of Maryland')).toEqual([
+      ['insurance-rate-review', 1, SECTION('gin', '2-103')],
+      ['pension-investment', 1, SECTION('gsp', '21-104')],
+      ['state-education-policy', 1, SECTION('ged', '2-202')],
+      ['state-legislation', 2, SECTION('c2', '17')],
+      ['utility-rates', 1, SECTION('gpu', '2-102')],
+    ]);
+    // An ex officio trustee, one of fifteen on the board that invests (§ 21-104(a)(2)).
+    expect(shape('Comptroller of Maryland')).toEqual([
+      ['pension-investment', 2, SECTION('gsp', '21-104')],
+    ]);
+    // A State's Attorney's powers in the investigations of police-involved deaths (State
+    // Government § 6-602(d)); the wage actions the Commissioner asks for (Labor and Employment
+    // § 3-507(a)(2)).
+    expect(shape('Attorney General of Maryland')).toEqual([
+      ['charging-decisions', 2, SECTION('gsg', '6-602')],
+      ['labor-law-enforcement', 2, SECTION('gle', '3-507')],
+    ]);
+    // The board has full power to invest the systems' assets (§ 21-108(c)).
+    for (const [, title] of TRUSTEES) {
+      expect(shape(title), title).toEqual([['pension-investment', 3, SECTION('gsp', '21-108')]]);
+    }
+    // Each row carries its entry's quote and source.
+    const byKey: readonly (readonly [string, string])[] = [
+      ['Governor of Maryland', 'governor'],
+      ['Comptroller of Maryland', 'comptroller'],
+      ['Attorney General of Maryland', 'attorney-general'],
+      [TRUSTEES[0][1], 'srps-trustee-employees'],
+      [TRUSTEES[1][1], 'srps-trustee-state-police'],
+      [TRUSTEES[2][1], 'srps-trustee-teachers'],
+    ];
+    for (const [title, key] of byKey) {
+      expect(powerRowsOf(slugOf(title)), key).toEqual(asRows(entry(key).powers));
+    }
+    expect(
+      powerRowsOf(slugOf('Governor of Maryland')).find((r) => r[0] === 'utility-rates')?.[3],
+    ).toBe(
+      '(a) The Commission consists of five commissioners, appointed by the Governor with the advice and consent of the Senate.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Lieutenant Governor has "only the duties delegated to him by the Governor" (art. II,
+    // § 1A) and its type has no default: no rows.
+    expect(entry('lieutenant-governor').powers).toEqual([]);
+    expect(powerRowsOf(slugOf('Lieutenant Governor of Maryland'))).toEqual([]);
+    // The Comptroller's default public-fund-investment is not carried: art. VI gives the deposit
+    // of State money to the Treasurer, whom the General Assembly chooses.
+    expect(entry('comptroller').powers.map((p) => p.power)).toEqual(['pension-investment']);
+    // The chambers keep their national defaults: art. III grants no power an id names beyond
+    // lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Const. art. III, § 9 (State and district residence, citizenship, age), § 10 and § 11 (no
+    // federal office, no State office of profit or trust) and art. I, § 12 (a registered voter).
+    const rest = [
+      ['residency', 'a resident of Maryland for at least the year before the election'],
+      [
+        'residency',
+        'a resident of the district for the six months before the election and, from 1 January 2024, keeping a primary place of abode there for those six months, where the district has existed that long',
+      ],
+      [
+        'residency',
+        'where the district has existed less than six months, a resident of it, keeping a primary place of abode there from 1 January 2024, for as long as it has existed',
+      ],
+      [
+        'registered_voter',
+        'a registered voter in Maryland on the date of election or appointment and through the term',
+      ],
+      [
+        'outside_employment_ban',
+        'may not be a member of Congress or hold a civil or military office under the United States, other than in a reserve component of the armed forces or the militia',
+      ],
+      [
+        'outside_employment_ban',
+        'may not hold a civil office of profit or trust under Maryland, other than as a nonelected law enforcement officer or a fire or rescue squad worker',
+      ],
+      ['other', 'a citizen of Maryland on the date of the election'],
+    ];
+    for (const [type, age] of [
+      ['state-senate', '25'],
+      ['state-house', '21'],
+    ] as const) {
+      const items = chamberEligibility(merged.template, type, `${STATE}|${type}`);
+      expect(
+        items?.map((e) => [e.kind, e.value]),
+        type,
+      ).toEqual([['min_age', age], ...rest]);
+      expect(
+        items?.filter((e) => e.kind === 'outside_employment_ban').map((e) => e.source_url),
+        type,
+      ).toEqual([SECTION('c3', '10'), SECTION('c3', '11')]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Art. II, §§ 1 and 3: the third Wednesday of January after the election, so 20 January 2027
+    // for the 2026 winners; art. III, § 6: the second Wednesday, 13 January 2027.
+    for (const key of ['governor', 'lieutenant-governor']) {
+      const rule = entry(key).term_start;
+      expect(rule?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 3, weekday: 'wed' },
+        year_offset: 1,
+      });
+      expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-20');
+    }
+    expect(entry('lieutenant-governor').term_start?.citation).toBe('Md. Const. art. II, § 3');
+    for (const chamber of merged.template.template.legislature) {
+      const rule = chamber.term_start;
+      expect(rule?.citation, chamber.office_type).toBe('Md. Const. art. III, § 6');
+      expect(rule === null ? null : termStartDate(rule.value, 2026), chamber.office_type).toBe(
+        '2027-01-13',
+      );
+    }
+    // The Comptroller's and the Attorney General's terms run from the election and qualification
+    // (art. VI, § 1(b); art. V, § 1; art. XVII, § 4), and § 21-104(d) states no start for the
+    // trustees: no rule is written.
+    expect(
+      ['comptroller', 'attorney-general', ...TRUSTEE_KEYS].map((key) => entry(key).term_start),
+    ).toEqual([null, null, null, null, null]);
   });
 });

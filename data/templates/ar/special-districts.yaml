@@ -1,0 +1,427 @@
+schema_version: 1
+state: 'AR'
+special_districts:
+  # D-321: fire first. No block classifies Arkansas's fire protection districts: under the 1979 law
+  # a district formed on or before July 3, 1989 has an appointed board and one formed later an
+  # elected board, and no source read says which district is which, so each gets PIPE-expand step
+  # 3's placeholder. Fire improvement districts (suburban and property owners' improvement
+  # districts) fall to the improvement-district blocks below.
+  #
+  # Water: regional water distribution districts (an elected board). No source on a government host
+  # states the board's size, so the block has no office entry and each district gets PIPE-expand
+  # step 3's placeholder.
+  - key: 'regional-water-distribution-district'
+    enabling_statute:
+      value: 'Regional water distribution districts established by the circuit court on petition of the voters'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'These districts are established by the circuit court on petition of the voters after a public hearing.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: true
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'An elected board of directors governs each district.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\bregional water (distribution )?dist'
+    offices: []
+  # Public water authorities: directors elected by the board or by the water users, never by the
+  # voters at a public election.
+  - key: 'public-water-authority'
+    enabling_statute:
+      value: 'Public water authorities formed by public bodies or converted from nonprofit water corporations'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Also, nonprofit corporations involved in the sale and distribution of water may convert to public water authorities.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'A board of directors elected either by the existing board or by water users governs the authority.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '59 - OTHER NATURAL RESOURCES'
+      name_patterns:
+        - '\bpublic (water )?authority\b'
+    offices: []
+  # Rural waterworks facilities boards: appointed, then self-perpetuating.
+  - key: 'rural-waterworks-facilities-board'
+    enabling_statute:
+      value: 'Rural waterworks facilities boards created by ordinance of a county quorum court'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Any county Quorum Court may create by ordinance one or more rural waterworks facilities boards to own, acquire, construct, equip, improve, operate, sell, or lease waterworks treatment and distribution facilities and wastewater collection, treatment, and disposal facilities.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Each board consists of a minimum of five members who are initially appointed; thereafter, the remaining board members fill vacancies on the board.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_patterns:
+        - '\bfacilities board\b'
+    offices: []
+  # D-321: hospital districts next; the listing holds no Arkansas hospital district. Then soil and
+  # water conservation: conservation districts, three of the five directors elected.
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'Conservation districts established by the state Soil and Water Conservation Commission'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'These districts are established by the state Soil and Water Conservation Commission upon petition of landowners and after a public hearing and local referendum.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: true
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'A five-member board of supervisors governs each district, with two members appointed by the state Soil and Water Conservation Commission and three members elected.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+      name_patterns:
+        - '\bconservation district\b'
+    offices:
+      - key: 'conservation-district-elected-directors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+            quote: 'A five-member board of supervisors governs each district, with two members appointed by the state Soil and Water Conservation Commission and three members elected.'
+            citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+          quote: 'A five-member board of supervisors governs each district, with two members appointed by the state Soil and Water Conservation Commission and three members elected.'
+          citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+        stagger: []
+        # The term and the election date are in Title 14, chapter 125, which no government host
+        # serves: not known yet.
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ar_district_conservation'
+        track_set: 'ar_district_conservation'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Then every other kind, largest unit count first; each board is appointed.
+  # Property owners' and municipal property owners' improvement districts (1983 and 1987 laws) and
+  # municipal improvement districts, by the words of their names.
+  - key: 'property-owners-improvement-district'
+    enabling_statute:
+      value: "Property owners' improvement districts (1983 law) and municipal property owners' improvement districts (1987 law)"
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Under the 1983 law, districts are created upon landowner petition by the county court or, if the district includes multiple counties, by the circuit court.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Each district is governed by a board of commissioners appointed by the creating court or governing body.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+        - '44 - HIGHWAYS'
+        - '60 - PARKING FACILITIES'
+        - '61 - PARKS AND RECREATION'
+        - '64 - IRRIGATION'
+        - '80 - SEWERAGE'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '91 - WATER SUPPLY UTILITY'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^(?!.*\b(levee|watershed|drainage|suburban)\b)(?!.*\broad (improvement|imp|district)\b).*\b(imp|improv|imrpov|improvement|improvementdistrict)\b'
+        - '^(?!.*\b(levee|watershed|drainage|suburban)\b)(?!.*\broad (improvement|imp|district)\b).*(\bmulti-? ?purp|\bprop(erty|\.)? own|\bp/o\b)'
+    offices: []
+  # Housing authorities.
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'Municipal, county, consolidated and regional housing authorities created by resolution'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Under general law, housing authorities are created upon the adoption of a resolution by the governing body of the city or county.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'The executive head of the municipality appoints the housing commissioners of a municipal housing authority. The governing body of the county appoints the commissioners of a county housing authority.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - '\bhousing\b'
+    offices: []
+  # Drainage improvement districts (1907 law); levee districts are left out (no block).
+  - key: 'drainage-district'
+    enabling_statute:
+      value: 'Drainage improvement districts established by the county or circuit court on petition of real property owners'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Under general law, these districts may be established for the construction of levees upon petition by real property owners to the county court (or to the circuit court if more than one county is encompassed by the proposed district) and after a public hearing.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'A board of commissioners, appointed by the county or circuit court, governs each district.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+        - '63 - FLOOD CONTROL'
+        - '64 - IRRIGATION'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^(?!.*\b(levee|watershed)\b).*\bdrainage\b'
+    offices: []
+  # Irrigation, drainage and watershed improvement districts (1949 law); the regional irrigation
+  # water distribution districts are left out (no block).
+  - key: 'watershed-improvement-district'
+    enabling_statute:
+      value: 'Irrigation, drainage and watershed improvement districts created by the circuit court on petition of landowners'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'These districts for coordinated irrigation, flood control and drainage improvements are created on petition of landowners to the circuit court after a public hearing.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'A board of commissioners appointed by the establishing court governs each district.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '63 - FLOOD CONTROL'
+        - '64 - IRRIGATION'
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns:
+        - '^(?!.*\b(levee|regional)\b).*\b(watershed|irrigation)\b'
+    offices: []
+  # Regional solid waste management districts.
+  - key: 'regional-solid-waste-management-district'
+    enabling_statute:
+      value: 'Regional solid waste management districts designated by the Arkansas Pollution Control and Ecology Commission'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'New districts may be created by designation of the Arkansas Pollution Control and Ecology Commission.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Each district is governed by a board consisting of representatives of the participating counties, all first-class cities, all cities with a population of more than 2,000, and the largest city in each county.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '81 - SOLID WASTE MANAGEMENT'
+      name_patterns:
+        - '\bdist(rict)?\b'
+    offices: []
+  # Regional library systems.
+  - key: 'regional-library-system'
+    enabling_statute:
+      value: 'Regional library systems established by cities and counties by agreement and ordinance'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'These systems may be established by any combination of cities and counties by agreement and ordinance.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'The systems are governed by boards of trustees appointed by the county and municipal library boards if they exist or by the county or municipal governing bodies.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns: []
+    offices: []
+  # Rural road improvement districts.
+  - key: 'rural-road-improvement-district'
+    enabling_statute:
+      value: 'Rural road improvement districts created by the county court on petition of landowners'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Districts for the improvement of roads, highways, and streets that are not part of the state highway system are created by the county court after petition of landowners and public hearing.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'The board is initially appointed by the court, if not named in the initiating petition. Thereafter, the remaining commissioners fill vacancies on the district board.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+      name_patterns:
+        - '\broad\b'
+    offices: []
+  # Suburban improvement districts, created by the county court.
+  - key: 'suburban-improvement-district'
+    enabling_statute:
+      value: 'Suburban improvement districts created by the county court on petition of landowners'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'The county court may create such districts on petition of landowners.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'A board of commissioners appointed by the county court governs each district.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+        - '44 - HIGHWAYS'
+        - '51 - DRAINAGE'
+        - '61 - PARKS AND RECREATION'
+        - '80 - SEWERAGE'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '91 - WATER SUPPLY UTILITY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bsuburban\b'
+    offices: []
+  # Regional airport authorities.
+  - key: 'regional-airport-authority'
+    enabling_statute:
+      value: 'Regional airport authorities established by municipalities and counties by mutual agreement'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Any two or more municipalities, any two or more contiguous counties, or any combination thereof may establish a regional airport authority by mutual agreement.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'A management board appointed by the mayor or county judge of each participating municipality and county governs the authority, with each participating government appointing at least one board member.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '01 - AIR TRANSPORTATION'
+      name_patterns: []
+    offices: []
+  # Regional intermodal facilities authorities.
+  - key: 'regional-intermodal-authority'
+    enabling_statute:
+      value: 'Regional intermodal facilities authorities created by municipalities and contiguous counties'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'These authorities may be created by two or more municipalities, two or more contiguous counties, or one or more municipalities together with one or more contiguous counties.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'The chief executive officers of the participating governments appoint the board.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '41 - INDUSTRIAL DEVELOPMENT'
+        - '87 - SEA AND INLAND PORT FACILITIES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bintermodal\b'
+    offices: []
+  # Joint county and municipal solid waste disposal authorities.
+  - key: 'solid-waste-disposal-authority'
+    enabling_statute:
+      value: 'Joint county and municipal solid waste disposal authorities created by agreement'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Designated as sanitation authorities by legislation, these authorities are created by agreement between any combination of counties, municipalities, and suburban improvement districts, which include one or more counties.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'A board of directors, appointed by the participating governments, governs each authority.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '81 - SOLID WASTE MANAGEMENT'
+      name_patterns:
+        - '\bauthority\b'
+    offices: []
+  # Metropolitan port authorities.
+  - key: 'port-authority'
+    enabling_statute:
+      value: 'Metropolitan port authorities established by the circuit court'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Metropolitan port authorities are established by the circuit court following ordinance of each participating county and municipal government and petition of each county court to the circuit court.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'The governing body of each participating municipality and county appoints at least one representative to the authority board of directors, with additional members determined by population apportionment.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '41 - INDUSTRIAL DEVELOPMENT'
+        - '87 - SEA AND INLAND PORT FACILITIES'
+      name_patterns:
+        - '\bport authority\b'
+    offices: []
+  # Public transportation authorities.
+  - key: 'public-transportation-authority'
+    enabling_statute:
+      value: 'Public transportation authorities created by agreement between two or more governments'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Authorities to provide a transit system are created by agreement between two or more governments.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'The authority governing body consists, at a minimum, of one representative for each participating county appointed by the county judge and one representative of the cities within each participating county selected by the mayors.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns: []
+    offices: []
+  # Regional mobility authorities.
+  - key: 'regional-mobility-authority'
+    enabling_statute:
+      value: 'Regional mobility authorities created by one or more contiguous counties by ordinance and joint agreement'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Regional mobility authorities may be created by one county or a combination of contiguous counties by adopting an ordinance and entering into a joint agreement with the other participating counties.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'A board of directors (having no fewer than five members including the county judge) or designated representative of each member county and the mayor or designated representative of each member first-class city, govern the authority.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+      name_patterns:
+        - '\bregional mobility authority\b'
+    offices: []
+  # Public facilities boards of a county or municipality.
+  - key: 'public-facilities-board'
+    enabling_statute:
+      value: 'Public facilities boards created by ordinance of a municipality or county'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'The governing body of any municipality or county may create by ordinance public facilities boards to acquire, construct, equip, operate, and maintain facilities for health care, residential housing, off-street parking, recreation, tourism, hydroelectric, waterworks, transit, energy facilities, education facilities, and sewers.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Each board consists of five members who are initially appointed; thereafter, the remaining board members fill vacancies on the board.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - '\bpublic facilities board\b'
+    offices: []

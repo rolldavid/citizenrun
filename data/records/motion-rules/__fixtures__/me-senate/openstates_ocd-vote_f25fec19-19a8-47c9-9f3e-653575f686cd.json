@@ -1,0 +1,113 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-18 06:15:56.616116+00",
+      "2024-04-18 06:15:56.616143+00",
+      "{}",
+      "ocd-vote/f25fec19-19a8-47c9-9f3e-653575f686cd",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2024-04-17",
+      "pass",
+      "ocd-bill/129aedb1-385e-4731-bf67-b60dcd18aa22",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280093287&chamber=Senate&serialnumber=756"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e5fa56ea-a782-48cb-bf2f-9aad627ebbb1",
+        "yes",
+        "30",
+        "ocd-vote/f25fec19-19a8-47c9-9f3e-653575f686cd"
+      ],
+      [
+        "83c34f0d-25d8-46a0-84bb-c42ad1c87e3b",
+        "no",
+        "2",
+        "ocd-vote/f25fec19-19a8-47c9-9f3e-653575f686cd"
+      ],
+      [
+        "e044e726-1f81-483b-90ef-5ca49f7a32a7",
+        "other",
+        "3",
+        "ocd-vote/f25fec19-19a8-47c9-9f3e-653575f686cd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-04-18 00:40:32.183762+00",
+      "2024-04-18 01:19:10.990965+00",
+      "{}",
+      "ocd-bill/129aedb1-385e-4731-bf67-b60dcd18aa22",
+      "SP 1007",
+      "Ordered, The House Concurring, That When The Senate And House Adjourn, They Do So Until The Call Of The President Of The Senate And The Speaker Of The House, Respectively, When There Is A Need To Conduct Business Or Consider Objections Of The Governor.",
+      "{bill}",
+      "{}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2024-04-17",
+      "2024-04-17",
+      "In concurrence. ORDERED SENT FORTHWITH.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

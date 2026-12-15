@@ -101,7 +101,23 @@ function rubricYaml(
 describe('the record reference files', () => {
   it('the committed rule files, rubric files, screen keywords and mapping source validate', async () => {
     const rules = await loadMotionRules();
-    expect([...rules.keys()].sort()).toEqual(['us-house', 'us-senate', 'wa-house']);
+    expect([...rules.keys()].sort()).toEqual([
+      'al-house',
+      'al-senate',
+      'ga-house',
+      'ga-senate',
+      'ma-house',
+      'ma-senate',
+      'me-house',
+      'me-senate',
+      'nh-house',
+      'nh-senate',
+      'us-house',
+      'us-senate',
+      'ut-house',
+      'ut-senate',
+      'wa-house',
+    ]);
     expect(Object.isFrozen(rules.get('us-senate'))).toBe(true);
     // Absent files are allowed: each loader gives an empty map or null for them.
     const rubric = await loadRubricFiles();

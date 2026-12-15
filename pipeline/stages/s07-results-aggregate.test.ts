@@ -12,16 +12,19 @@ import type { MedslRow } from '../sources/medsl.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import {
   ContestTally,
+  ModeCheck,
   buildContestResult,
   buildResult,
   dropDuplicateContests,
   dropSpecialsWonByRegularWinner,
   medslCandidateParty,
   medslKind,
+  modeOutcome,
   retentionResult,
 } from './s07-results-aggregate.ts';
 import type { BuiltContest, ContestInput, RetentionRule } from './s07-results-aggregate.ts';
 import { concurrentTopOffice, emptyDateOffices } from './s07-results-map.ts';
+import { scanPrecincts } from './s07-results.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
 const CHECKED_AT = '2026-11-29T12:00:00.000Z';
@@ -801,5 +804,87 @@ describe('the candidate party', () => {
       'ISAIAH FLETCHER': 'libertarian',
       'ALLEN J CANNON': 'cannon_fire',
     });
+  });
+});
+
+describe('modes', () => {
+  const header =
+    'year,stage,special,state_po,office,district,candidate,party_simplified,writein,votes,magnitude,date,dataverse,mode,county_fips,jurisdiction_fips,precinct';
+  /** One ZZ row of a 2024 general contest in county 99001. */
+  const zz = (office: string, candidate: string, votes: number, precinct: string, mode: string) =>
+    `2024,GEN,FALSE,ZZ,${office},STATEWIDE,${candidate},,FALSE,${String(votes)},1,2024-11-05,STATE,${mode},99001,99001,${precinct}`;
+
+  /** Each contest's counted votes by candidate, and the scan's mode judgement, as the stage reads them. */
+  async function read(lines: readonly string[]) {
+    const text = `${[header, ...lines].join('\n')}\n`;
+    const scan = await scanPrecincts(linesOf(text), 'ZZ');
+    const votes: Record<string, Record<string, number>> = {};
+    const skipped: Record<string, number> = {};
+    for (const row of await rowsOf(text, 'ZZ')) {
+      const verdict = scan.verdict(row);
+      if (verdict !== 'count') {
+        skipped[verdict] = (skipped[verdict] ?? 0) + 1;
+        continue;
+      }
+      const contest = (votes[row.office] ??= {});
+      contest[row.candidate] = (contest[row.candidate] ?? 0) + row.votes;
+    }
+    return { votes, skipped, modes: scan.modes };
+  }
+
+  it('a partial mode breakdown keeps the total', async () => {
+    const { votes, skipped, modes } = await read([
+      zz('GOVERNOR', 'Fixture Alpha', 100, 'P1', 'TOTAL'),
+      zz('GOVERNOR', 'Fixture Alpha', 60, 'P1', 'ELECTION DAY'),
+      zz('GOVERNOR', 'Fixture Alpha', 30, 'P1', 'ABSENTEE'),
+    ]);
+    expect(votes).toEqual({ GOVERNOR: { 'Fixture Alpha': 100 } });
+    expect(skipped).toEqual({ mode_breakdown: 2 });
+    expect(modes.partial).toBe(1);
+    expect(modes.conflicts).toEqual([]);
+  });
+
+  it('modes above the total skip the contest only', async () => {
+    const { votes, skipped, modes } = await read([
+      zz('GOVERNOR', 'Fixture Alpha', 100, 'P1', 'TOTAL'),
+      zz('GOVERNOR', 'Fixture Alpha', 70, 'P1', 'ELECTION DAY'),
+      zz('GOVERNOR', 'Fixture Alpha', 40, 'P1', 'ABSENTEE'),
+      // Another precinct and candidate of the same contest: skipped with it.
+      zz('GOVERNOR', 'Fixture Beta', 50, 'P2', 'TOTAL'),
+      // Another contest of the year: kept.
+      zz('STATE AUDITOR', 'Fixture Gamma', 80, 'P1', 'TOTAL'),
+      zz('STATE AUDITOR', 'Fixture Gamma', 80, 'P1', 'ELECTION DAY'),
+    ]);
+    expect(votes).toEqual({ 'STATE AUDITOR': { 'Fixture Gamma': 80 } });
+    expect(skipped).toEqual({ mode_conflict: 4, mode_breakdown: 1 });
+    expect(modes.conflicts).toEqual([
+      {
+        contest: 'STATE|GOVERNOR|STATEWIDE|GEN|false|2024-11-05',
+        precinct: '99001|99001|P1',
+        total: 100,
+        modes: 110,
+      },
+    ]);
+    expect(modes.skippedContests).toBe(1);
+    // The auditor's ELECTION DAY row equals its TOTAL: a partial breakdown.
+    expect(modes.partial).toBe(1);
+  });
+
+  it('the rule compares the sum of the other modes with the TOTAL', () => {
+    expect(modeOutcome({ total: 100, other: 90 })).toBe('mode_partial');
+    expect(modeOutcome({ total: 100, other: 100 })).toBe('mode_partial');
+    expect(modeOutcome({ total: 100, other: 101 })).toBe('mode_conflict');
+    expect(modeOutcome({ total: 100, other: null })).toBe('one_mode');
+    expect(modeOutcome({ total: null, other: 7 })).toBe('one_mode');
+    const check = new ModeCheck();
+    expect(check.judge('c1', 'p1', { total: 5, other: 9 })).toBe('mode_conflict');
+    expect(check.judge('c1', 'p2', { total: 5, other: 9 })).toBe('mode_conflict');
+    expect(check.judge('c2', 'p1', { total: 5, other: 5 })).toBe('mode_partial');
+    expect([check.skips('c1'), check.skips('c2'), check.skippedContests, check.partial]).toEqual([
+      true,
+      false,
+      1,
+      1,
+    ]);
   });
 });

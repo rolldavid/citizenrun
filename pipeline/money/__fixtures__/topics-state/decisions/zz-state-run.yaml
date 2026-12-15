@@ -1,0 +1,13 @@
+# Made-up DATA-funding-topics entry for the fake ZZ state run: its teachers' donor listed by name.
+issue: schools
+decisions:
+  - entity: state:ZZ:fixture-teachers-union
+    status: listed
+    basis: name
+    term: TEACHERS
+    quote: null
+    quote_url: null
+    read_on: null
+    saved_copy_sha256: null
+    connected_org: null
+    decided_on: '2026-05-01'

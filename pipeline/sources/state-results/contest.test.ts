@@ -350,9 +350,15 @@ describe('resolveResultContest through the contest inventory', () => {
     const mayor = find(list, 'CITY OF CHARLOTTE MAYOR');
     const expected = resolveResultContest('NC', mayor, '2025-11-04', URL_OF, context('NC'));
     expect(expected?.officeSlug).toBe('nc-charlotte-city-mayor-of-charlotte');
+    // Each pilot's statewide source, listed first, reads its filing map; an archive source beside
+    // it (Washington's Enhanced Voting county sites) reads the inventory.
     for (const state of ['NC', 'WA', 'LA', 'VA'] as const) {
-      const sources = STATE_RESULTS_SOURCES[state] ?? [];
-      expect(sources.map((source) => source.resolver ?? 'filing_map')).toEqual(['filing_map']);
+      const [first, ...others] = STATE_RESULTS_SOURCES[state] ?? [];
+      expect(first?.resolver ?? 'filing_map', state).toBe('filing_map');
+      expect(
+        others.map((source) => source.resolver),
+        state,
+      ).toEqual(state === 'WA' ? ['inventory'] : []);
     }
     const [nc] = STATE_RESULTS_SOURCES.NC ?? [];
     expect(

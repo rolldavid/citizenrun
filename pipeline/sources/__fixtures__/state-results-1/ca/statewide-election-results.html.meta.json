@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sos.ca.gov/elections/prior-elections/statewide-election-results",
+  "fetchedAt": "2026-12-14T15:01:43.000Z",
+  "sha256": "c778376827fb386a20fad25c8d544178402d8711718b2a8d785434dcdf036cbf",
+  "contentType": "text/html",
+  "originalSha256": "92bc01c59f7f91d8d89403b582c716512e54a6ee714cfec40ed2ffa8cf642487",
+  "transformations": [
+    "kept only the page's 103 links, each its href and text as written, one per line",
+    "dropped 2 mail, telephone and script links"
+  ]
+}

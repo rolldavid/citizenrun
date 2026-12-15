@@ -337,6 +337,16 @@ export function fixtureDocumentsDeps(
       const prior = readOpts.prior?.[0]?.textSha256;
       return Promise.resolve({ ...read, changed: prior !== read.listings[0]?.textSha256 });
     },
+    // The judges' disclosure index answers nothing here: no edition, no fault.
+    readCourtListenerFd: () =>
+      Promise.resolve({
+        edition: null,
+        disclosures: [],
+        listings: [],
+        changed: false,
+        counts: {},
+        faults: [],
+      }),
     people: () => Promise.resolve(fixturePeople()),
     congress: () => Promise.resolve(fixtureCongress()),
     candidates: () => Promise.resolve(CANDIDATES),

@@ -1,0 +1,84 @@
+form_id: tx-judicial-write-in-general
+sha256: c5aea86da8338ca42aeff594c2f7b148a519a74b59ab04b2751a4b6d936dd928
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The jurat of the oath (English page and Spanish page).
+  - day
+  - month
+  - year
+  - Name of officer
+  - Title of Officer
+  - day 2
+  - month 2
+  - year 2
+  - Name of officer 2
+  - Title of Officer 2
+  # To be completed by the filing officer (English page and Spanish page).
+  - cash
+  - check
+  - money
+  - cashiers
+  - petition in lieu
+  - filing fee
+  - number of pages
+  - vr status verified
+  - date filed month
+  - date filed day
+  - date filed year
+  - date accepted month
+  - date accepted day
+  - date accepted year
+  - date rejected month
+  - date rejected day
+  - date rejected year
+  - cash 2
+  - check 2
+  - money 2
+  - cashiers 2
+  - petition in lieu 2
+  - filing fee 2
+  - number of pages 2
+  - vr status verified 2
+  - date filed month 2
+  - date filed day 2
+  - date filed year 2
+  - date accepted month 2
+  - date accepted day 2
+  - date accepted year 2
+  - date rejected month 2
+  - date rejected day 2
+  - date rejected year 2
+fields:
+  - {
+      pdf_name: date of election,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: office sought,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: full name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: print name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

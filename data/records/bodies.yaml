@@ -13,7 +13,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: directed
-  window_from: 2023-01-03
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [clerk.house.gov, www.congress.gov, www.govinfo.gov]
   sort: 10
@@ -31,7 +31,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: directed
-  window_from: 2023-01-03
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.senate.gov, www.congress.gov, www.govinfo.gov]
   sort: 20
@@ -49,7 +49,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-11
+  window_from: 2017-01-11
   minutes_url: null
   official_hosts: [www.ncleg.gov]
   sort: 110
@@ -67,7 +67,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-11
+  window_from: 2017-01-11
   minutes_url: null
   official_hosts: [www.ncleg.gov]
   sort: 120
@@ -85,7 +85,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-09
   minutes_url: null
   official_hosts: [leg.wa.gov, app.leg.wa.gov, lawfilesext.leg.wa.gov]
   sort: 210
@@ -103,7 +103,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-09
   minutes_url: null
   official_hosts: [leg.wa.gov, app.leg.wa.gov, lawfilesext.leg.wa.gov]
   sort: 220
@@ -121,7 +121,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-10
+  window_from: 2017-01-13
   minutes_url: null
   official_hosts: [capitol.texas.gov, journals.house.texas.gov, journals.senate.texas.gov]
   sort: 310
@@ -139,7 +139,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-10
+  window_from: 2017-01-13
   minutes_url: null
   official_hosts: [capitol.texas.gov, journals.house.texas.gov, journals.senate.texas.gov]
   sort: 320
@@ -157,7 +157,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-30
+  window_from: 2017-02-13
   minutes_url: null
   official_hosts: [legis.la.gov, www.legis.la.gov]
   sort: 410
@@ -175,7 +175,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-30
+  window_from: 2017-02-13
   minutes_url: null
   official_hosts: [legis.la.gov, www.legis.la.gov]
   sort: 420
@@ -193,7 +193,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-11
+  window_from: 2017-01-11
   minutes_url: null
   official_hosts: [lis.virginia.gov, legacylis.virginia.gov]
   sort: 510
@@ -211,10 +211,46 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-11
+  window_from: 2017-01-11
   minutes_url: null
   official_hosts: [lis.virginia.gov, legacylis.virginia.gov]
   sort: 520
+- key: al-house
+  name: Alabama House of Representatives
+  tier: state
+  scope: AL
+  state: AL
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-02-07
+  minutes_url: null
+  official_hosts: [alison.legislature.state.al.us, alaleg.gov]
+  sort: 530
+- key: al-senate
+  name: Alabama State Senate
+  tier: state
+  scope: AL
+  state: AL
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-02-07
+  minutes_url: null
+  official_hosts: [alison.legislature.state.al.us, alaleg.gov]
+  sort: 540
 - key: az-house
   name: Arizona House of Representatives
   tier: state
@@ -229,7 +265,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-09
   minutes_url: null
   official_hosts: [www.azleg.gov, apps.azleg.gov]
   sort: 610
@@ -247,7 +283,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-09
   minutes_url: null
   official_hosts: [www.azleg.gov, apps.azleg.gov]
   sort: 620
@@ -265,7 +301,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-04
+  window_from: 2017-01-01
   minutes_url: null
   official_hosts: [leginfo.legislature.ca.gov, assembly.ca.gov, senate.ca.gov]
   sort: 710
@@ -283,7 +319,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-04
+  window_from: 2017-01-01
   minutes_url: null
   official_hosts: [leginfo.legislature.ca.gov, assembly.ca.gov, senate.ca.gov]
   sort: 720
@@ -301,7 +337,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-11
   minutes_url: null
   official_hosts: [leg.colorado.gov]
   sort: 810
@@ -319,7 +355,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-11
   minutes_url: null
   official_hosts: [leg.colorado.gov]
   sort: 820
@@ -337,7 +373,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-02
+  window_from: 2017-01-02
   minutes_url: null
   official_hosts: [lims.dccouncil.gov, dccouncil.gov]
   sort: 910
@@ -355,9 +391,9 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-09
   minutes_url: null
-  official_hosts: [www.legis.ga.gov, legis.ga.gov]
+  official_hosts: [www.legis.ga.gov, legis.ga.gov, webservices.legis.ga.gov]
   sort: 1010
 - key: ga-senate
   name: Georgia State Senate
@@ -373,9 +409,9 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-09
   minutes_url: null
-  official_hosts: [www.legis.ga.gov, legis.ga.gov]
+  official_hosts: [www.legis.ga.gov, legis.ga.gov, webservices.legis.ga.gov]
   sort: 1020
 - key: hi-house
   name: Hawaii House of Representatives
@@ -391,7 +427,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-18
+  window_from: 2017-01-18
   minutes_url: null
   official_hosts: [www.capitol.hawaii.gov, capitol.hawaii.gov]
   sort: 1110
@@ -409,7 +445,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-18
+  window_from: 2017-01-18
   minutes_url: null
   official_hosts: [www.capitol.hawaii.gov, capitol.hawaii.gov]
   sort: 1120
@@ -427,7 +463,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-09
   minutes_url: null
   official_hosts: [www.legis.iowa.gov, legis.iowa.gov]
   sort: 1210
@@ -445,7 +481,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-09
   minutes_url: null
   official_hosts: [www.legis.iowa.gov, legis.iowa.gov]
   sort: 1220
@@ -463,7 +499,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-09
   minutes_url: null
   official_hosts: [legislature.idaho.gov]
   sort: 1310
@@ -481,7 +517,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-09
   minutes_url: null
   official_hosts: [legislature.idaho.gov]
   sort: 1320
@@ -499,7 +535,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-11
+  window_from: 2017-01-01
   minutes_url: null
   official_hosts: [www.ilga.gov, ilga.gov]
   sort: 1410
@@ -517,7 +553,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-11
+  window_from: 2017-01-01
   minutes_url: null
   official_hosts: [www.ilga.gov, ilga.gov]
   sort: 1420
@@ -535,7 +571,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [iga.in.gov]
   sort: 1510
@@ -553,7 +589,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-09
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [iga.in.gov]
   sort: 1520
@@ -567,11 +603,11 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://malegislature.gov/ClerksOffice/House
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-04
+  window_from: 2017-01-04
   minutes_url: null
   official_hosts: [malegislature.gov]
   sort: 1610
@@ -585,11 +621,11 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://malegislature.gov/ClerksOffice/Senate
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-04
+  window_from: 2017-01-04
   minutes_url: null
   official_hosts: [malegislature.gov]
   sort: 1620
@@ -607,7 +643,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-11
+  window_from: 2017-01-11
   minutes_url: null
   official_hosts: [mgaleg.maryland.gov]
   sort: 1710
@@ -625,7 +661,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-11
+  window_from: 2017-01-11
   minutes_url: null
   official_hosts: [mgaleg.maryland.gov]
   sort: 1720
@@ -639,11 +675,11 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legislature.maine.gov/house/StaffProfiles/Index/2
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2022-12-07
+  window_from: 2017-01-01
   minutes_url: null
   official_hosts: [legislature.maine.gov, www.mainelegislature.org]
   sort: 1810
@@ -657,11 +693,11 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legislature.maine.gov/senate/office-of-the-secretary-of-the-senate/9339
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2022-12-07
+  window_from: 2017-01-01
   minutes_url: null
   official_hosts: [legislature.maine.gov, www.mainelegislature.org]
   sort: 1820
@@ -679,7 +715,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-03
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.revisor.mn.gov, www.house.mn.gov, www.senate.mn, www.leg.mn.gov]
   sort: 1910
@@ -697,7 +733,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-03
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.revisor.mn.gov, www.house.mn.gov, www.senate.mn, www.leg.mn.gov]
   sort: 1920
@@ -715,7 +751,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-04
+  window_from: 2017-01-04
   minutes_url: null
   official_hosts: [house.mo.gov, www.senate.mo.gov, senate.mo.gov]
   sort: 2010
@@ -733,7 +769,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-04
+  window_from: 2017-01-04
   minutes_url: null
   official_hosts: [house.mo.gov, www.senate.mo.gov, senate.mo.gov]
   sort: 2020
@@ -751,7 +787,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-03
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [billstatus.ls.state.ms.us, www.legislature.ms.gov]
   sort: 2110
@@ -769,7 +805,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-03
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [billstatus.ls.state.ms.us, www.legislature.ms.gov]
   sort: 2120
@@ -787,7 +823,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-02
+  window_from: 2017-01-02
   minutes_url: null
   official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov]
   sort: 2210
@@ -805,7 +841,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-02
+  window_from: 2017-01-02
   minutes_url: null
   official_hosts: [laws.leg.mt.gov, bills.legmt.gov, leg.mt.gov]
   sort: 2220
@@ -823,10 +859,46 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-04
+  window_from: 2017-01-04
   minutes_url: null
   official_hosts: [nebraskalegislature.gov]
   sort: 2310
+- key: nh-house
+  name: New Hampshire House of Representatives
+  tier: state
+  scope: NH
+  state: NH
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://gc.nh.gov/house/staff/clerksOffice.aspx
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-04
+  minutes_url: null
+  official_hosts: [gc.nh.gov, www.gencourt.state.nh.us]
+  sort: 2330
+- key: nh-senate
+  name: New Hampshire State Senate
+  tier: state
+  scope: NH
+  state: NH
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://gc.nh.gov/senate/clerk/clerk.aspx
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-04
+  minutes_url: null
+  official_hosts: [gc.nh.gov, www.gencourt.state.nh.us]
+  sort: 2340
 - key: nj-house
   name: New Jersey General Assembly
   tier: state
@@ -841,7 +913,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-10
+  window_from: 2017-01-01
   minutes_url: null
   official_hosts: [www.njleg.state.nj.us, njleg.state.nj.us]
   sort: 2410
@@ -859,7 +931,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-10
+  window_from: 2017-01-01
   minutes_url: null
   official_hosts: [www.njleg.state.nj.us, njleg.state.nj.us]
   sort: 2420
@@ -877,7 +949,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-17
+  window_from: 2017-01-01
   minutes_url: null
   official_hosts: [www.nmlegis.gov, nmlegis.gov]
   sort: 2510
@@ -895,7 +967,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-17
+  window_from: 2017-01-01
   minutes_url: null
   official_hosts: [www.nmlegis.gov, nmlegis.gov]
   sort: 2520
@@ -913,7 +985,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-02-06
+  window_from: 2017-02-06
   minutes_url: null
   official_hosts: [www.leg.state.nv.us, leg.state.nv.us]
   sort: 2610
@@ -931,7 +1003,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-02-06
+  window_from: 2017-02-06
   minutes_url: null
   official_hosts: [www.leg.state.nv.us, leg.state.nv.us]
   sort: 2620
@@ -949,7 +1021,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-04
+  window_from: 2017-01-04
   minutes_url: null
   official_hosts: [www.nysenate.gov, nyassembly.gov, assembly.state.ny.us, legislation.nysenate.gov]
   sort: 2710
@@ -967,7 +1039,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-04
+  window_from: 2017-01-04
   minutes_url: null
   official_hosts: [www.nysenate.gov, nyassembly.gov, assembly.state.ny.us, legislation.nysenate.gov]
   sort: 2720
@@ -985,7 +1057,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-03
+  window_from: 2017-01-02
   minutes_url: null
   official_hosts: [www.legislature.ohio.gov, legislature.ohio.gov, search-prod.lis.state.oh.us]
   sort: 2810
@@ -1003,7 +1075,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-03
+  window_from: 2017-01-02
   minutes_url: null
   official_hosts: [www.legislature.ohio.gov, legislature.ohio.gov, search-prod.lis.state.oh.us]
   sort: 2820
@@ -1021,7 +1093,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-03
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.legis.state.pa.us, www.palegis.us]
   sort: 2910
@@ -1039,7 +1111,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-03
+  window_from: 2017-01-03
   minutes_url: null
   official_hosts: [www.legis.state.pa.us, www.palegis.us]
   sort: 2920
@@ -1057,7 +1129,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-10
+  window_from: 2017-01-10
   minutes_url: null
   official_hosts: [www.scstatehouse.gov, scstatehouse.gov]
   sort: 3010
@@ -1075,7 +1147,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-10
+  window_from: 2017-01-10
   minutes_url: null
   official_hosts: [www.scstatehouse.gov, scstatehouse.gov]
   sort: 3020
@@ -1093,7 +1165,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-10
+  window_from: 2017-01-10
   minutes_url: null
   official_hosts: [sdlegislature.gov, mylrc.sdlegislature.gov]
   sort: 3110
@@ -1111,7 +1183,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-10
+  window_from: 2017-01-10
   minutes_url: null
   official_hosts: [sdlegislature.gov, mylrc.sdlegislature.gov]
   sort: 3120
@@ -1129,7 +1201,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-10
+  window_from: 2017-01-10
   minutes_url: null
   official_hosts: [wapp.capitol.tn.gov, www.capitol.tn.gov, capitol.tn.gov]
   sort: 3210
@@ -1147,7 +1219,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-10
+  window_from: 2017-01-10
   minutes_url: null
   official_hosts: [wapp.capitol.tn.gov, www.capitol.tn.gov, capitol.tn.gov]
   sort: 3220
@@ -1165,7 +1237,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-17
+  window_from: 2017-01-23
   minutes_url: null
   official_hosts: [le.utah.gov]
   sort: 3310
@@ -1183,7 +1255,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-17
+  window_from: 2017-01-23
   minutes_url: null
   official_hosts: [le.utah.gov]
   sort: 3320
@@ -1201,7 +1273,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-11
+  window_from: 2017-02-08
   minutes_url: null
   official_hosts: [www.wvlegislature.gov, wvlegislature.gov]
   sort: 3410
@@ -1219,7 +1291,7 @@
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2023-01-11
+  window_from: 2017-02-08
   minutes_url: null
   official_hosts: [www.wvlegislature.gov, wvlegislature.gov]
   sort: 3420

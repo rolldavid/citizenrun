@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.maryland.gov/elections/archive/2022/election_data/GP22_AllPrecinctsNon-partisian.csv",
+  "fetchedAt": "2026-12-14T15:19:00.000Z",
+  "sha256": "bc5905105263a9ef46a50f87e8929e9c7bf08a5aa6f9b173cdf848080a144048",
+  "contentType": "application/octet-stream",
+  "originalSha256": "28aea482d9ee8358f68cef9b4f86c2ca65887331c4b57c3191e23768d54d87ef",
+  "transformations": [
+    "kept the header line and the Board of Education rows of county 01 (Allegany), unchanged and in file order",
+    "CRLF line ends converted to LF, as the repository stores text files with LF"
+  ]
+}

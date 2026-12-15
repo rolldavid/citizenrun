@@ -1,0 +1,107 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-27 08:04:15.766956+00",
+      "2023-12-07 08:12:11.70632+00",
+      "{}",
+      "ocd-vote/9214ce50-1ce5-4c92-bd94-58d006d7c0b9",
+      "",
+      "Ought to Pass",
+      "{passage}",
+      "2023-01-26T00:00:00-05:00",
+      "pass",
+      "ocd-bill/4cc75b69-2350-4a01-b7b0-06605cd0a9bf",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2023S2"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d531b4ca-9b10-4815-b269-cb95137540a9",
+        "yes",
+        "14",
+        "ocd-vote/9214ce50-1ce5-4c92-bd94-58d006d7c0b9"
+      ],
+      [
+        "29ab0f94-1e87-45c2-b135-b9ea62fd81cd",
+        "no",
+        "10",
+        "ocd-vote/9214ce50-1ce5-4c92-bd94-58d006d7c0b9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 04:02:45.157086+00",
+      "2023-11-27 06:08:00.659966+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/4cc75b69-2350-4a01-b7b0-06605cd0a9bf",
+      "SB 77",
+      "relative to changes in school placement for students.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-18",
+      "2023-06-02",
+      "Signed by the Governor on 06/01/2023; Chapter 0059; Effective 07/31/2023",
+      "2023-05-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

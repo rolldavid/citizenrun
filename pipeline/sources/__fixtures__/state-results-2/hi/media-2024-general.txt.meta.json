@@ -1,0 +1,12 @@
+{
+  "url": "https://elections.hawaii.gov/wp-content/results/2024%20General/media.txt",
+  "fetchedAt": "2026-12-14T15:27:00.000Z",
+  "sha256": "eafed6241f4b8faa856a1b113f376052509c5505627d07b43bc246c4d8a43df1",
+  "contentType": "text/plain; charset=UTF-8",
+  "originalSha256": "d0a1cf58c7def1ccca8792c6e6545b9b485c33f893ba95aed59fa060daa9f247",
+  "transformations": [
+    "kept the two header lines and the rows below, unchanged and in file order, in the file's UTF-16 encoding",
+    "contest 125 (Mayor): every row",
+    "contest 283 (President and Vice President) and 297 (Question #1): the rows of precincts 01-01 to 01-99"
+  ]
+}

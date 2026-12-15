@@ -1,8 +1,9 @@
 // The labels queue and its submit, `ai-submit --kind label` (PIPE-ai-label): reserve each queued
 // label request on the `labels` line, then create batches, each manifest written before its batch
 // exists (D-284). A refusal on the `labels` line stops label submissions only (PC12B-55). The
-// rubric gate holds pass A and pass B while any issue has no rubric family (D-784). Also the
-// queue builders, order and re-labelling plan, and the records label source.
+// rubric gate holds pass A and pass B while any issue has no rubric family (D-784); the screen,
+// own-words and tag entries are submitted under it. Also the queue builders, order and
+// re-labelling plan, and the records label source.
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import {
@@ -14,6 +15,7 @@ import {
   PROMPT_TOKEN_LIMIT,
   PromptTooLargeError,
   ProviderError,
+  SCREEN_ISSUE_LINES,
   SCREEN_MAX_TOKENS,
   SCREEN_PROMPT_VERSION,
   UsageLimitError,
@@ -21,6 +23,7 @@ import {
   buildLabelARequest,
   buildLabelBRequest,
   buildOwnWordsRequest,
+  buildTagOnlyRequest,
   estimateTokens,
   issueScreenJsonSchema,
   labelFixedBlock,
@@ -30,18 +33,25 @@ import {
   ownWordsFixedBlock,
   screenFixedBlock,
   shareMicroUsd,
+  splitTagDocument,
+  tagOnlyCustomId,
+  tagOnlyFixedBlock,
   toLabelMeasureInput,
   toMessageParams,
 } from '@citizenrun/ai';
 import type { AiBatchItem, AiClient, AiRequest, IssueLine, LabelVocabulary } from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
 import { parseBodyKey } from '@citizenrun/shared/record';
+import { z } from 'zod';
 import { RECORDS_PREFIXES, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { loadIssues } from '../lib/data-files.ts';
-import { loadRecordsFiles, loadRubricFiles } from '../lib/data-files-records.ts';
+import type { RecordsBodyEntry } from '../lib/data-files.ts';
+import { loadRecordsBodies, loadRecordsFiles, loadRubricFiles } from '../lib/data-files-records.ts';
+import { readIfPresentSync } from '../lib/data-files-yaml.ts';
 import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
-import { repoRoot } from '../lib/paths.ts';
+import { dataDir, repoRoot } from '../lib/paths.ts';
+import { parseYamlWith } from '../lib/yaml.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { writeManifest, writeOpenMarker } from '../extract/batch-files.ts';
 import {
@@ -58,8 +68,8 @@ import type { LabelManifest } from '../extract/manifest.ts';
 import { groupBatches } from '../extract/submit.ts';
 import { readRecordsRows } from './io.ts';
 import type { RecordsIngestStage } from './io.ts';
-import { LabelQueueEntrySchema, Sha256 } from './label-queue-entry.ts';
-import type { LabelKind, LabelQueueEntry } from './label-queue-entry.ts';
+import { LabelQueueEntrySchema, Sha256, TIER_RANK } from './label-queue-entry.ts';
+import type { LabelKind, LabelQueueEntry, TierRank } from './label-queue-entry.ts';
 import { RecordsMeasureRowSchema, RecordsVersionRowSchema } from './rows.ts';
 import type { RecordsMeasureRow } from './rows.ts';
 import {
@@ -73,8 +83,13 @@ import type { RubricGateInputs } from './rubric.ts';
 import type { VersionRow } from './types.ts';
 import { appendAll } from '../lib/arrays.ts';
 
-export { LABEL_KINDS, LabelQueueEntrySchema } from './label-queue-entry.ts';
-export type { LabelKind, LabelQueueEntry } from './label-queue-entry.ts';
+export {
+  LABEL_KINDS,
+  LabelQueueEntrySchema,
+  TIER_RANK,
+  TierRankSchema,
+} from './label-queue-entry.ts';
+export type { LabelKind, LabelQueueEntry, TierRank } from './label-queue-entry.ts';
 
 /** The body order of the queue until `bodies.yaml` gives one: Congress first, then Washington. */
 export const LABEL_BODY_ORDER: readonly string[] = [
@@ -89,16 +104,101 @@ const KIND_ORDER: Readonly<Record<LabelKind, number>> = {
   label_a: 1,
   issue_screen: 2,
   own_words: 3,
+  tag_only: 4,
 };
+/** The rank of an entry whose tier is not known: after every tier. */
+const NO_TIER = 5;
 const NDJSON_GZ_TYPE = 'application/gzip';
 
 function byString(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-function bodyRank(body: string | null): number {
-  const index = body === null ? -1 : LABEL_BODY_ORDER.indexOf(body);
-  return index === -1 ? LABEL_BODY_ORDER.length : index;
+/**
+ * A holder's tier from the office type and its `level` in `data/office-types.yaml`: federal 0; a
+ * state legislative seat 2 and any other state office 1; county 3; every other level 4.
+ */
+export function holderTierRank(officeTypeId: string, level: string | null): TierRank {
+  if (level === 'federal') return TIER_RANK.federal;
+  if (level === 'state') {
+    return officeTypeId === 'state-house' || officeTypeId === 'state-senate'
+      ? TIER_RANK.state_legislature
+      : TIER_RANK.statewide;
+  }
+  return level === 'county' ? TIER_RANK.county : TIER_RANK.local;
+}
+
+/**
+ * A body's tier: Congress 0, a state chamber 2, a local body 3 when one of its office types is a
+ * county office (`levelOf`), else 4.
+ */
+export function bodyTierRank(
+  body: Pick<RecordsBodyEntry, 'tier' | 'office_type_ids'>,
+  levelOf: (officeTypeId: string) => string | null,
+): TierRank {
+  if (body.tier === 'congress') return TIER_RANK.federal;
+  if (body.tier === 'state') return TIER_RANK.state_legislature;
+  return body.office_type_ids.some((id) => levelOf(id) === 'county')
+    ? TIER_RANK.county
+    : TIER_RANK.local;
+}
+
+/** A body's tier from its key alone, for a body `bodies.yaml` does not list. */
+function tierOfBodyKey(body: string): number {
+  const chamber = parseBodyKey(body);
+  if (chamber !== null) {
+    return chamber.scope === 'US' ? TIER_RANK.federal : TIER_RANK.state_legislature;
+  }
+  return body.startsWith('legistar:') ? TIER_RANK.local : NO_TIER;
+}
+
+/** What 5.2's order reads from the registry: each body's `sort` and tier. */
+export type LabelQueueBodies = {
+  readonly sort: ReadonlyMap<string, number>;
+  readonly tier: ReadonlyMap<string, TierRank>;
+};
+
+const OfficeLevelRowsSchema = z.array(
+  z.looseObject({ id: z.string().min(1), level: z.string().min(1) }),
+);
+
+/** Each body's `sort` and tier: the `bodies.yaml` entries and each office type's level. */
+export function labelQueueBodies(
+  bodies: readonly RecordsBodyEntry[],
+  levels: ReadonlyMap<string, string>,
+): LabelQueueBodies {
+  return {
+    sort: new Map(bodies.map((body) => [body.key, body.sort])),
+    tier: new Map(
+      bodies.map((body) => [body.key, bodyTierRank(body, (id) => levels.get(id) ?? null)]),
+    ),
+  };
+}
+
+let registry: LabelQueueBodies | null | undefined;
+
+/** The repository's registry, read once; null when `bodies.yaml` is absent (milestone 3). */
+function registryBodies(): LabelQueueBodies | null {
+  if (registry === undefined) {
+    const dir = dataDir();
+    const bodies = loadRecordsBodies(dir);
+    const path = join(dir, 'office-types.yaml');
+    const text = readIfPresentSync(path);
+    const levels = new Map(
+      (text === null ? [] : parseYamlWith(text, path, OfficeLevelRowsSchema)).map((row) => [
+        row.id,
+        row.level,
+      ]),
+    );
+    registry = bodies === null ? null : labelQueueBodies(bodies, levels);
+  }
+  return registry;
+}
+
+/** An entry's tier: its body's (the registry's, else from the key); a null body's, its own. */
+function entryTier(entry: LabelQueueEntry, tiers: ReadonlyMap<string, TierRank> | null): number {
+  if (entry.body === null) return entry.tier ?? NO_TIER;
+  return tiers?.get(entry.body) ?? tierOfBodyKey(entry.body);
 }
 
 /** Newest roll call first, none last; then the hash. */
@@ -112,22 +212,55 @@ function byVoteThenHash(a: LabelQueueEntry, b: LabelQueueEntry): number {
 }
 
 /**
- * PC12B-54: pass B, then pass A, the screen, then own words; within a kind by the body's place in
- * LABEL_BODY_ORDER (any other body after them by key, a null body last); then the newest roll call
- * first, none last; then the hash.
+ * 5.2's order with the body places given: the kind (pass B, pass A, the screen, own words, tags);
+ * the tier rank; the body's place (a body with none after the placed ones of its tier by key, a
+ * null body after every body of its tier); the newest roll call first, none last; the hash.
+ */
+function queueComparator(
+  place: (body: string) => number | undefined,
+  tiers: ReadonlyMap<string, TierRank> | null,
+): (a: LabelQueueEntry, b: LabelQueueEntry) => number {
+  const rank = (body: string | null): readonly [number, number] => {
+    if (body === null) return [2, 0];
+    const at = place(body);
+    return at === undefined ? [1, 0] : [0, at];
+  };
+  return (a, b) => {
+    const kind = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
+    if (kind !== 0) return kind;
+    const tier = entryTier(a, tiers) - entryTier(b, tiers);
+    if (tier !== 0) return tier;
+    const [groupA, atA] = rank(a.body);
+    const [groupB, atB] = rank(b.body);
+    if (groupA !== groupB) return groupA - groupB;
+    if (atA !== atB) return atA - atB;
+    if (a.body !== null && b.body !== null && a.body !== b.body) return byString(a.body, b.body);
+    return byVoteThenHash(a, b);
+  };
+}
+
+/**
+ * PC12B-54 as amended (5.2): pass B, then pass A, the screen, own words, then tags; within a kind
+ * by tier rank (`TIER_RANK`); then by the body's `sort` in `bodies.yaml` (in milestone 3, with no
+ * `bodies.yaml`, its place in LABEL_BODY_ORDER), any other body after them by key, a null body
+ * last; then the newest roll call first, none last; then the hash. The queue is written and
+ * submitted in this order.
  */
 export function compareLabelQueue(a: LabelQueueEntry, b: LabelQueueEntry): number {
-  const kind = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
-  if (kind !== 0) return kind;
-  const rank = bodyRank(a.body) - bodyRank(b.body);
-  if (rank !== 0) return rank;
-  if (a.body !== b.body) {
-    if (a.body === null) return 1;
-    if (b.body === null) return -1;
-    return byString(a.body, b.body);
+  if (defaultCompare === undefined) {
+    const bodies = registryBodies();
+    defaultCompare =
+      bodies === null
+        ? queueComparator((body) => {
+            const index = LABEL_BODY_ORDER.indexOf(body);
+            return index === -1 ? undefined : index;
+          }, null)
+        : queueComparator((body) => bodies.sort.get(body), bodies.tier);
   }
-  return byVoteThenHash(a, b);
+  return defaultCompare(a, b);
 }
+
+let defaultCompare: ((a: LabelQueueEntry, b: LabelQueueEntry) => number) | undefined;
 
 /** `<kind>|<text_sha256>`: the queue holds one entry per key. */
 export function labelQueueKey(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'>): string {
@@ -135,8 +268,8 @@ export function labelQueueKey(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'>):
 }
 
 /**
- * L + 40 hex + A or B for the label passes, S + 40 hex for a screen, W + 40 hex for own words
- * (PC12B-53).
+ * L + 40 hex + A or B for the label passes, S + 40 hex for a screen, W + 40 hex for own words, T +
+ * 40 hex for a local tag (PC12B-53).
  */
 export function customIdForLabel(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'>): string {
   const hex = e.text_sha256.slice(0, 40);
@@ -149,12 +282,14 @@ export function customIdForLabel(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'
       return `S${hex}`;
     case 'own_words':
       return ownWordsCustomId(e.text_sha256);
+    case 'tag_only':
+      return tagOnlyCustomId(e.text_sha256);
   }
 }
 
-export type FindingsPass = 'LA' | 'LB' | 'S' | 'W';
+export type FindingsPass = 'LA' | 'LB' | 'S' | 'W' | 'T';
 
-/** The findings pass of a kind: `LA`, `LB`, `S` or `W`. */
+/** The findings pass of a kind: `LA`, `LB`, `S`, `W` or `T`. */
 export function findingsPassOf(kind: LabelKind): FindingsPass {
   switch (kind) {
     case 'label_a':
@@ -165,13 +300,15 @@ export function findingsPassOf(kind: LabelKind): FindingsPass {
       return 'S';
     case 'own_words':
       return 'W';
+    case 'tag_only':
+      return 'T';
   }
 }
 
-/** `labels/findings/<text_sha256>/<pass>.json`, the own-words pass `W` included. */
+/** `labels/findings/<text_sha256>/<pass>.json`, the own-words `W` and tag `T` passes included. */
 export function labelFindingsKey(textSha256: string, pass: FindingsPass): string {
-  if (pass !== 'W') return bucketKeys.labelFindings(textSha256, pass);
-  return `${RECORDS_PREFIXES.findings}${Sha256.parse(textSha256)}/W.json`;
+  if (pass !== 'W' && pass !== 'T') return bucketKeys.labelFindings(textSha256, pass);
+  return `${RECORDS_PREFIXES.findings}${Sha256.parse(textSha256)}/${pass}.json`;
 }
 
 /** A label pass's max_tokens: 2,500, or 4,000 for the retry after a max_tokens stop (PC12B-57). */
@@ -367,6 +504,8 @@ export async function runLabelSubmit(
   const removed: string[] = [];
   let tooLarge = 0;
   let textMissing = 0;
+  // A tag document not in the cache: the next records-build queues the entry again.
+  let tagTextMissing = 0;
   let stopped: LabelSubmitReport['stopped'] = null;
   for (const entry of candidates) {
     const customId = customIdForLabel(entry);
@@ -386,6 +525,7 @@ export async function runLabelSubmit(
     if (resolved === null) {
       removed.push(labelQueueKey(entry));
       textMissing += 1;
+      if (entry.kind === 'tag_only') tagTextMissing += 1;
       continue;
     }
     const { request, fixedTokens } = resolved;
@@ -413,6 +553,7 @@ export async function runLabelSubmit(
       reservedMicroUsd: sum(reserved),
       tooLarge,
       textMissing,
+      tagTextMissing,
       stopped,
     });
     return { reserved: reserved.length, batches: [], dropped, stopped, exitCode: 0 };
@@ -554,6 +695,7 @@ export async function runLabelSubmit(
     reservedMicroUsd: sum(kept),
     tooLarge,
     textMissing,
+    tagTextMissing,
     stopped,
     exitCode,
   });
@@ -582,6 +724,16 @@ export type OwnWordsPage = {
   readonly pageUrl: string;
   readonly textSha256: string;
   readonly textChars: number;
+  /** The page owner's tier (`holderTierRank`), which places the entry in 5.2's order. */
+  readonly tier?: TierRank;
+};
+/** One local matter to tag: body, version, the tag document's hash and length, last vote. */
+export type TagJob = {
+  readonly body: string;
+  readonly versionKey: string;
+  readonly textSha256: string;
+  readonly textChars: number;
+  readonly lastVoteOn: string | null;
 };
 
 /** PIPE-text-extract rule 6: the fixed block and the variable text at 2.5 characters a token. */
@@ -641,7 +793,7 @@ export function screenEntries(
     .filter(underLimit);
 }
 
-/** One `own_words` entry per page, with no body and its page URL. */
+/** One `own_words` entry per page, with no body, its page URL and, when known, its owner's tier. */
 export function ownWordsEntries(
   pages: readonly OwnWordsPage[],
   fixedBlockChars: number,
@@ -659,14 +811,40 @@ export function ownWordsEntries(
       est_input_tokens: estimate(fixedBlockChars, page.textChars),
       attempt: 1,
       enqueued_at: now.toISOString(),
+      ...(page.tier === undefined ? {} : { tier: page.tier }),
+    }))
+    .filter(underLimit);
+}
+
+/**
+ * One `tag_only` entry per local matter (PIPE-ai-label): its body, its version and its last vote;
+ * the estimate is the fixed block and the tag document at 2.5 characters a token.
+ */
+export function tagOnlyEntries(
+  jobs: readonly TagJob[],
+  fixedBlockChars: number,
+  now: Date,
+): LabelQueueEntry[] {
+  return jobs
+    .map((job): LabelQueueEntry => ({
+      kind: 'tag_only',
+      text_sha256: job.textSha256,
+      body: job.body,
+      version_key: job.versionKey,
+      items: null,
+      page_url: null,
+      last_vote_on: job.lastVoteOn,
+      est_input_tokens: estimate(fixedBlockChars, job.textChars),
+      attempt: 1,
+      enqueued_at: now.toISOString(),
     }))
     .filter(underLimit);
 }
 
 /**
  * The queue with `added` merged in: one entry per kind and text; an added entry whose text already
- * has findings for its pass is dropped unless its hash is in `relabel`; a queued entry is kept as
- * it is, with its `enqueued_at`.
+ * has findings for its pass is dropped unless its hash is in `relabel` (never for a tag: a tag
+ * reads the issue list, not the rubric); a queued entry is kept as it is, with its `enqueued_at`.
  */
 export function mergeLabelsQueue(
   existing: readonly LabelQueueEntry[],
@@ -683,36 +861,26 @@ export function mergeLabelsQueue(
     const key = labelQueueKey(entry);
     if (merged.has(key)) continue;
     const done = hasFindings(entry.text_sha256, findingsPassOf(entry.kind));
-    if (done && !relabel.has(entry.text_sha256)) continue;
+    if (done && (entry.kind === 'tag_only' || !relabel.has(entry.text_sha256))) continue;
     merged.set(key, entry);
   }
   return [...merged.values()];
 }
 
 /**
- * PC12B-54 with the body order of `bodies.yaml`: pass B, pass A, the screen, own words; within a
- * kind by the body's `sort` (a body with none after them by key, a null body after every body),
- * then the newest roll call first (none last), then the hash. The same entries give the same order.
+ * 5.2's order with the body order of `bodies.yaml`: pass B, pass A, the screen, own words, tags;
+ * within a kind by tier rank (each body's from `bodyTiers`, else the repository's registry, else
+ * its key; a null body's from the entry's `tier`, none after every tier), then by the body's
+ * `sort` (a body with none after them by key, a null body after every body of its tier), then the
+ * newest roll call first (none last), then the hash. The same entries give the same order.
  */
 export function orderLabelsQueue(
   entries: readonly LabelQueueEntry[],
   bodySort: ReadonlyMap<string, number>,
+  bodyTiers?: ReadonlyMap<string, TierRank>,
 ): LabelQueueEntry[] {
-  const rank = (body: string | null): readonly [number, number] => {
-    if (body === null) return [2, 0];
-    const sort = bodySort.get(body);
-    return sort === undefined ? [1, 0] : [0, sort];
-  };
-  return [...entries].sort((a, b) => {
-    const kind = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
-    if (kind !== 0) return kind;
-    const [groupA, sortA] = rank(a.body);
-    const [groupB, sortB] = rank(b.body);
-    if (groupA !== groupB) return groupA - groupB;
-    if (sortA !== sortB) return sortA - sortB;
-    if (a.body !== null && b.body !== null && a.body !== b.body) return byString(a.body, b.body);
-    return byVoteThenHash(a, b);
-  });
+  const tiers = bodyTiers ?? registryBodies()?.tier ?? null;
+  return [...entries].sort(queueComparator((body) => bodySort.get(body), tiers));
 }
 
 /** The issue of a family id: the part before its first dot. */
@@ -786,7 +954,9 @@ async function collectRows<T>(
  * The records label source: the resolver building each queue entry's request, the vocabulary of
  * the rubric (with every issue of data/issues.yaml, so the screen answers over all of them) and no
  * held entry. A label pass reads its version and measure rows from the newest ingest output of
- * its body's scope; every request reads its text from `cache/text/` exactly as stored.
+ * its body's scope; every request reads its text from `cache/text/` exactly as stored. A tag
+ * request reads the screen's issue lines and the tag document; a document with no text part is
+ * treated as missing.
  */
 export async function recordsLabelSource(
   ctx: RunContext,
@@ -808,6 +978,7 @@ export async function recordsLabelSource(
   const screenBlock = screenFixedBlock();
   const screenBlockTokens = estimateTokens(screenBlock.length);
   const ownWordsBlockTokens = estimateTokens(ownWordsFixedBlock(issueLines).length);
+  const tagBlockTokens = estimateTokens(tagOnlyFixedBlock(SCREEN_ISSUE_LINES).length);
   const bodies = new Map((loadRecordsFiles(root).bodies ?? []).map((body) => [body.key, body]));
   const scopes = new Map<string, Promise<ScopeRows>>();
 
@@ -849,6 +1020,17 @@ export async function recordsLabelSource(
           issueLines,
         );
         return { request, fixedTokens: ownWordsBlockTokens, basis: null };
+      }
+      case 'tag_only': {
+        // The cached document is exactly what is sent: the title line, then the matter's text.
+        const matter = splitTagDocument(text);
+        if (matter.text === '') return null;
+        const { request } = buildTagOnlyRequest(
+          tagOnlyCustomId(entry.text_sha256),
+          matter,
+          SCREEN_ISSUE_LINES,
+        );
+        return { request, fixedTokens: tagBlockTokens, basis: null };
       }
       case 'issue_screen': {
         const estimatedPromptTokens = estimateTokens(screenBlock.length + text.length);

@@ -1,0 +1,42 @@
+# Lee County Supervisor of Elections: candidates for the Village of Estero in the 3/2/2027 election, as the county's VoterFocus
+# campaign finance site exports them (CSV). Contact columns are listed and never mapped.
+source: fl-lee-soe-estero-2027
+state: FL
+jurisdiction_key: 'census:244716'
+url: https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=lee&election=38
+format: csv
+conditional: false
+header:
+  - Name
+  - Address1
+  - Address2
+  - City
+  - State
+  - Zip
+  - email
+  - phone1
+  - phone2
+  - party
+  - office
+  - status
+columns:
+  name: Name
+  party: party
+  office: office
+  status: status
+name_format: first_last
+status_map:
+  'Prefiled': filed
+  'Filed': filed
+  'Qualified': qualified
+  'Unopposed': qualified
+  'Runoff': advanced
+  'Withdrawn': withdrawn
+  'Redesignated': withdrawn
+  'Did not Qualify': disqualified
+contest_rules:
+  - id: city-council
+    office_text: '^village of estero council-(?<district>\d+)$'
+    office_key: city-council
+    case: { office_text: 'VILLAGE OF ESTERO COUNCIL-3', office_key: city-council }
+election: { from: fixed, date: '2027-03-02', kind: general }

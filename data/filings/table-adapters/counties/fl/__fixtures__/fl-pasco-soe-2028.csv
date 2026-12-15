@@ -1,0 +1,4 @@
+Name,Address1,Address2,City,State,Zip,email,phone1,phone2,party,office,status
+Angelo Musicaro,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,REP,Sheriff,Prefiled
+Kayla N. Hobson,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,,,REP,Sheriff,Prefiled
+Janine M. Duffy,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,REP,County Commissioner District 3,Withdrawn

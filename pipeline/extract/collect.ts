@@ -4,11 +4,11 @@
 // output, and write the ledger with the month total last.
 import { gunzipSync } from 'node:zlib';
 import {
-  ACT_ON_FIELDS,
   AI_MODEL,
   EXTRACTION_FIELDS,
   LedgerSession,
   PROMPT_TOKEN_LIMIT,
+  SECOND_PASS_FIELDS,
   allowedFieldKeys,
   costMicroUsd,
   estimateExtractionTokens,
@@ -35,6 +35,7 @@ import { collectLabelItem } from '../records/label-collect.ts';
 import { enqueueLabels } from '../records/label-queue.ts';
 import type { LabelQueueEntry } from '../records/label-queue.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext, StageId } from '../lib/runner.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
@@ -62,7 +63,7 @@ import {
 } from './ledger.ts';
 import { combineEntries, logUnionMismatches, queueKey, readQueue, writeQueue } from './queue.ts';
 import type { QueueEntry, QueueRef, QueueUnionMismatchSample } from './queue.ts';
-import { findingsExist, mergeIncoming } from './queue.ts';
+import { mergeIncoming } from './queue.ts';
 import { appendAll } from '../lib/arrays.ts';
 
 export type CollectDeps = {
@@ -273,14 +274,43 @@ function secondPassKeys(entry: QueueEntry, passA: FindingsFile | null): string[]
   return keys;
 }
 
-/** The pass B entry of a pass A text with kept act-on findings, or null (PIPE-second-pass). */
+/**
+ * True when a pass A text with kept findings needs pass B: it has no pass B file yet, or its pass B
+ * file did not ask a `(ref, field)` pair pass B re-reads that pass A now kept (a text extracted
+ * once more under `extract-v3` kept a holder's seat or term end; D-1017).
+ */
+async function passBWanted(
+  bucket: DataBucket,
+  textSha256: string,
+  refs: readonly QueueRef[],
+  findings: readonly Finding[],
+): Promise<boolean> {
+  const b = await readFindings(bucket, textSha256, 'B');
+  if (b === null) {
+    return true;
+  }
+  const keyOf = new Map(refs.map((ref) => [ref.ref, ref.key]));
+  const asked = new Set<string>();
+  for (const ref of b.refs) {
+    for (const field of b.fields) {
+      asked.add(JSON.stringify([ref.key, field]));
+    }
+  }
+  return findings.some(
+    (f) =>
+      SECOND_PASS_FIELDS.has(f.field) &&
+      !asked.has(JSON.stringify([keyOf.get(f.ref) ?? '', f.field])),
+  );
+}
+
+/** The pass B entry of a pass A text with kept findings pass B re-reads, or null (PIPE-second-pass). */
 function passBEntry(
   entry: QueueEntry,
   findings: readonly Finding[],
   text: string,
   now: Date,
 ): QueueEntry | null {
-  const actOn = findings.filter((f) => ACT_ON_FIELDS.has(f.field));
+  const actOn = findings.filter((f) => SECOND_PASS_FIELDS.has(f.field));
   if (actOn.length === 0) {
     return null;
   }
@@ -664,7 +694,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
         batch_id: batchId,
         custom_id: item.custom_id,
         model: AI_MODEL,
-        prompt_version: manifest.prompt_versions[item.pass],
+        prompt_version: item.prompt_version ?? manifest.prompt_versions[item.pass],
         collected_at: ctx.now.toISOString(),
       };
       if (result === undefined || result.type !== 'succeeded') {
@@ -752,7 +782,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
           item.pass === 'A' &&
           entry.content === 'text' &&
           text !== null &&
-          !(await findingsExist(bucket, item.text_sha256, 'B'))
+          (await passBWanted(bucket, item.text_sha256, item.refs, kept.findings))
         ) {
           // Native PDFs get no pass B: scanned documents are not citable (PIPE-second-pass).
           const second = passBEntry(entry, kept.findings, text, ctx.now);

@@ -1,0 +1,11 @@
+{
+  "url": "https://msa.maryland.gov/msa/mdmanual/37mun/accident/html/a.html",
+  "fetchedAt": "2026-12-14T15:29:00.000Z",
+  "sha256": "c1d84423ee15e1eaffdd9c12b5722d07d5fd52c708518fe3eb0413f38b397a90",
+  "contentType": "text/html",
+  "originalSha256": "07f81835af7eca98851947539427c928ded0f3d4d7b6067388ac112cbb1253a8",
+  "transformations": [
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers",
+    "line endings changed from CRLF to LF"
+  ]
+}

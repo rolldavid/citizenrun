@@ -581,3 +581,92 @@ export async function newestMoneyBundle(
   );
   return row ?? null;
 }
+
+/**
+ * A state lobbying row as the funding reads send it (T-state_lobbying_rows), with its scope's
+ * `money_scopes.official_hosts` (null when the scope has no row) for the link check. The filed
+ * spellings (`employer_names_as_filed`) are never read here.
+ */
+export type StateLobbyingRead = {
+  key: string;
+  scope: string;
+  kind: string;
+  year: number;
+  employerName: string;
+  roleText: string | null;
+  benefitKind: string | null;
+  compensationCents: number | null;
+  expensesCents: number | null;
+  amountCents: number | null;
+  amountText: string | null;
+  crossCheck: string;
+  crossCheckCents: number | null;
+  sourceUrl: string;
+  checkedAt: string;
+  officialHosts: string[] | null;
+};
+
+type StateLobbyingDbRow = Omit<
+  StateLobbyingRead,
+  'compensationCents' | 'expensesCents' | 'amountCents' | 'crossCheckCents'
+> & {
+  compensationCents: number | string | null;
+  expensesCents: number | string | null;
+  amountCents: number | string | null;
+  crossCheckCents: number | string | null;
+};
+
+const STATE_LOBBYING_COLUMNS = sql`r.source_key as key, r.scope::text as scope, r.kind, r.year,
+  r.employer_display_name as "employerName", r.official_role_text as "roleText",
+  r.benefit_kind as "benefitKind", r.compensation_cents::float8 as "compensationCents",
+  r.expenses_cents::float8 as "expensesCents", r.amount_cents::float8 as "amountCents",
+  r.amount_text as "amountText", r.cross_check as "crossCheck",
+  r.cross_check_cents::float8 as "crossCheckCents", r.source_url as "sourceUrl",
+  to_char(r.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "checkedAt",
+  s.official_hosts as "officialHosts"`;
+
+function stateLobbyingOf(row: StateLobbyingDbRow): StateLobbyingRead {
+  return {
+    ...row,
+    compensationCents: num(row.compensationCents),
+    expensesCents: num(row.expensesCents),
+    amountCents: num(row.amountCents),
+    crossCheckCents: num(row.crossCheckCents),
+  };
+}
+
+/** A person's official rows (`official_employment`, `official_benefit`) in one state scope, newest year first, then key. */
+export async function stateLobbyingForPerson(
+  db: Db | Tx,
+  personId: string,
+  scope: string,
+): Promise<StateLobbyingRead[]> {
+  // index: state_lobbying_rows_person, money_scopes_scope_key
+  const rows = await db.execute<StateLobbyingDbRow>(
+    sql`select ${STATE_LOBBYING_COLUMNS}
+        from state_lobbying_rows r
+        left join money_scopes s on s.scope = r.scope::text
+        where r.person_id = ${personId}::uuid and r.scope = ${scope}
+          and r.kind in ('official_employment', 'official_benefit')
+        order by r.year desc, r.source_key`,
+    'objects',
+  );
+  return rows.map(stateLobbyingOf);
+}
+
+/** The employer years linked by review to an entity, in every state scope, newest year first, then scope and key. */
+export async function stateLobbyingForEntity(
+  db: Db | Tx,
+  entityId: string,
+): Promise<StateLobbyingRead[]> {
+  // index: state_lobbying_rows_entity, money_scopes_scope_key
+  const rows = await db.execute<StateLobbyingDbRow>(
+    sql`select ${STATE_LOBBYING_COLUMNS}
+        from state_lobbying_rows r
+        left join money_scopes s on s.scope = r.scope::text
+        where r.entity_id = ${entityId}::uuid and r.kind = 'employer_year'
+        order by r.year desc, r.scope, r.source_key`,
+    'objects',
+  );
+  return rows.map(stateLobbyingOf);
+}

@@ -1,0 +1,780 @@
+schema_version: 1
+state: 'AR'
+calendar_pages:
+  - url: 'https://www.sos.arkansas.gov/uploads/elections/2026_Election_Calendar_Rev._11-2026_.pdf'
+    scope: 'state'
+    notes: 'Secretary of State: the 2026 election dates and calendar, with the party filing period, the independent candidate deadlines and the election days'
+  - url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    scope: 'state'
+    notes: "State Board of Election Commissioners: Running for Public Office, 2026 edition, with each office's terms, qualifications and filing dates"
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Arkansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+        citation: 'Ark. Code § 7-1-101'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+      citation: 'Ark. Code § 7-1-101'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Four-year term of office Amendment 63, §1'
+      citation: 'Ark. Const. amend. 63, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Limited to two (2) four-year terms Amendment 73, §1'
+      citation: 'Ark. Const. amend. 73, § 1'
+    schedule: 'ar_preferential_primary'
+    track_set: 'ar_party'
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of thirty (30) years of age Article 6, §5'
+        citation: 'Ark. Const. art. 6, § 5'
+      - kind: 'residency'
+        value: 'resident of Arkansas for the seven years before the election'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be an Arkansas resident for seven (7) years Article 6, §5'
+        citation: 'Ark. Const. art. 6, § 5'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a U. S. citizen Article 6, §5'
+        citation: 'Ark. Const. art. 6, § 5'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any other state or federal office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must not hold any other state or federal office Article 6, §11'
+        citation: 'Ark. Const. art. 6, § 11'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Arkansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+        citation: 'Ark. Code § 7-1-101'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+      citation: 'Ark. Code § 7-1-101'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Four-year term of office Amendment 63, §1'
+      citation: 'Ark. Const. amend. 63, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Limited to two (2) four-year terms Amendment 73, §1'
+      citation: 'Ark. Const. amend. 73, § 1'
+    schedule: 'ar_preferential_primary'
+    track_set: 'ar_party'
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of thirty (30) years of age Article 6, §5'
+        citation: 'Ark. Const. art. 6, § 5'
+      - kind: 'residency'
+        value: 'resident of Arkansas for the seven years before the election'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be an Arkansas resident for seven (7) years Article 6, §5'
+        citation: 'Ark. Const. art. 6, § 5'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a U. S. citizen Article 6, §5'
+        citation: 'Ark. Const. art. 6, § 5'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any other state or federal office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must not hold any other state or federal office Article 6, §11'
+        citation: 'Ark. Const. art. 6, § 11'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Arkansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+        citation: 'Ark. Code § 7-1-101'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+      citation: 'Ark. Code § 7-1-101'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Four-year term of office Amendment 63, §1'
+      citation: 'Ark. Const. amend. 63, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Limited to two (2) four-year terms Amendment 73, §1'
+      citation: 'Ark. Const. amend. 73, § 1'
+    schedule: 'ar_preferential_primary'
+    track_set: 'ar_party'
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Article 3, §1'
+        citation: 'Ark. Const. art. 3, § 1'
+      - kind: 'residency'
+        value: 'resident of Arkansas'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be an Arkansas resident Article 19, §4'
+        citation: 'Ark. Const. art. 19, § 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a U. S. citizen Article 3, §1'
+        citation: 'Ark. Const. art. 3, § 1'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any other state, federal or civil office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must not hold any other state, federal or civil office Article 6, §22'
+        citation: 'Ark. Const. art. 6, § 22'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Secretary of State of Arkansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+        citation: 'Ark. Code § 7-1-101'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+      citation: 'Ark. Code § 7-1-101'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Four-year term of office Amendment 63, §1'
+      citation: 'Ark. Const. amend. 63, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Limited to two (2) four-year terms Amendment 73, §1'
+      citation: 'Ark. Const. amend. 73, § 1'
+    schedule: 'ar_preferential_primary'
+    track_set: 'ar_party'
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Article 3, §1'
+        citation: 'Ark. Const. art. 3, § 1'
+      - kind: 'residency'
+        value: 'resident of Arkansas'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be an Arkansas resident Article 19, §4'
+        citation: 'Ark. Const. art. 19, § 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a U. S. citizen Article 3, §1'
+        citation: 'Ark. Const. art. 3, § 1'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any other state, federal or civil office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must not hold any other state, federal or civil office Article 6, §22'
+        citation: 'Ark. Const. art. 6, § 22'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'treasurer-of-state'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Treasurer of State of Arkansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+        citation: 'Ark. Code § 7-1-101'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+      citation: 'Ark. Code § 7-1-101'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Four-year term of office Amendment 63, §1'
+      citation: 'Ark. Const. amend. 63, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Limited to two (2) four-year terms Amendment 73, §1'
+      citation: 'Ark. Const. amend. 73, § 1'
+    schedule: 'ar_preferential_primary'
+    track_set: 'ar_party'
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Article 3, §1'
+        citation: 'Ark. Const. art. 3, § 1'
+      - kind: 'residency'
+        value: 'resident of Arkansas'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be an Arkansas resident Article 19, §4'
+        citation: 'Ark. Const. art. 19, § 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a U. S. citizen Article 3, §1'
+        citation: 'Ark. Const. art. 3, § 1'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any other state, federal or civil office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must not hold any other state, federal or civil office Article 6, §22'
+        citation: 'Ark. Const. art. 6, § 22'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://artreasury.gov/for-arkansans/about-us/meet-the-treasurer/'
+  - key: 'auditor-of-state'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Auditor of State of Arkansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+        citation: 'Ark. Code § 7-1-101'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+      citation: 'Ark. Code § 7-1-101'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Four-year term of office Amendment 63, §1'
+      citation: 'Ark. Const. amend. 63, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Limited to two (2) four-year terms Amendment 73, §1'
+      citation: 'Ark. Const. amend. 73, § 1'
+    schedule: 'ar_preferential_primary'
+    track_set: 'ar_party'
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Article 3, §1'
+        citation: 'Ark. Const. art. 3, § 1'
+      - kind: 'residency'
+        value: 'resident of Arkansas'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be an Arkansas resident Article 19, §4'
+        citation: 'Ark. Const. art. 19, § 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a U. S. citizen Article 3, §1'
+        citation: 'Ark. Const. art. 3, § 1'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any other state, federal or civil office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must not hold any other state, federal or civil office Article 6, §22'
+        citation: 'Ark. Const. art. 6, § 22'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://portal.arkansas.gov/agency/auditor-of-state'
+  - key: 'commissioner-of-state-lands'
+    office_type: 'oil-gas-land-commission'
+    applies_to: null
+    title: 'Commissioner of State Lands of Arkansas'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+        citation: 'Ark. Code § 7-1-101'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Constitutional officers - the offices of the Governor, Lieutenant Governor, Secretary of State, Attorney General, Auditor of State, Treasurer of State, and Commissioner of State Lands. [A.C.A. §7-1-101]'
+      citation: 'Ark. Code § 7-1-101'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Four-year term of office Amendment 63, §1'
+      citation: 'Ark. Const. amend. 63, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Limited to two (2) four-year terms Amendment 73, §1'
+      citation: 'Ark. Const. amend. 73, § 1'
+    schedule: 'ar_preferential_primary'
+    track_set: 'ar_party'
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Article 3, §1'
+        citation: 'Ark. Const. art. 3, § 1'
+      - kind: 'residency'
+        value: 'resident of Arkansas'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be an Arkansas resident Article 19, §4'
+        citation: 'Ark. Const. art. 19, § 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a U. S. citizen Article 3, §1'
+        citation: 'Ark. Const. art. 3, § 1'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any other state, federal or civil office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must not hold any other state, federal or civil office Article 6, §22'
+        citation: 'Ark. Const. art. 6, § 22'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://portal.arkansas.gov/agency/commissioner-of-state-lands/'
+  - key: 'atrs-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Arkansas Teacher Retirement System Board of Trustees, elected members'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 11
+        source_url: 'https://www.artrs.gov/PolicyManual/Code_of_Arkansas_Rules_CAR/24_CAR_10-0201_et_seq.pdf'
+        quote: 'The board shall consist of eleven (11) elected members and four (4) ex officio members.'
+        citation: '24 CAR § 10-202(a)(2)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 15
+      source_url: 'https://www.artrs.gov/PolicyManual/Code_of_Arkansas_Rules_CAR/24_CAR_10-0201_et_seq.pdf'
+      quote: 'The board shall consist of eleven (11) elected members and four (4) ex officio members.'
+      citation: '24 CAR § 10-202(a)(2)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'ar_pension_board'
+    track_set: 'ar_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'ashers-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Arkansas State Highway Employees' Retirement System Board of Trustees, elected members"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://media.ark.org/ardot/Retirement-Booklet-Revised-6-2025.pdf'
+        quote: 'Two Board members are elected by the active members of the System; and the retired member is elected by retirees and active DROP (Deferred Retirement Option Plan) participants.'
+        citation: "Arkansas State Highway Employees' Retirement System Guide, History"
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://media.ark.org/ardot/Retirement-Booklet-Revised-6-2025.pdf'
+      quote: 'A seven-person Board of Trustees and an Executive Secretary administer its operation.'
+      citation: "Arkansas State Highway Employees' Retirement System Guide, History"
+    stagger: []
+    term_years:
+      value: 2
+      source_url: 'https://media.ark.org/ardot/Retirement-Booklet-Revised-6-2025.pdf'
+      quote: 'An election is held each June to replace the Board members whose two-year term is expiring.'
+      citation: "Arkansas State Highway Employees' Retirement System Guide, History"
+    term_limit_terms: null
+    schedule: 'ar_pension_board'
+    track_set: 'ar_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'asprs-member-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Arkansas State Police Retirement System Board of Trustees, member trustees'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://apers.org/wp-content/uploads/2024/05/ASPRS-Handbook-compressed_1.pdf'
+        quote: '1. One active member or retiree enrolled in the Tier One benefits program; 2. One active vested member enrolled in the Tier Two benefits program;'
+        citation: 'Arkansas State Police Retirement System Member Handbook, Board of Trustees'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://apers.org/wp-content/uploads/2024/05/ASPRS-Handbook-compressed_1.pdf'
+      quote: 'The seven board members are:'
+      citation: 'Arkansas State Police Retirement System Member Handbook, Board of Trustees'
+    stagger: []
+    term_years:
+      value: 7
+      source_url: 'https://apers.org/wp-content/uploads/2024/05/ASPRS-Handbook-compressed_1.pdf'
+      quote: 'The regular term of office for member trustees will be seven years.'
+      citation: 'Arkansas State Police Retirement System Member Handbook, Board of Trustees'
+    term_limit_terms: null
+    schedule: 'ar_pension_board'
+    track_set: 'ar_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts:
+          [
+            '2',
+            '7',
+            '9',
+            '10',
+            '11',
+            '13',
+            '14',
+            '15',
+            '16',
+            '21',
+            '24',
+            '27',
+            '28',
+            '30',
+            '31',
+            '32',
+            '35',
+          ]
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts:
+          [
+            '1',
+            '3',
+            '4',
+            '5',
+            '6',
+            '8',
+            '12',
+            '17',
+            '18',
+            '19',
+            '20',
+            '22',
+            '23',
+            '25',
+            '26',
+            '29',
+            '33',
+            '34',
+          ]
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Generally, a four-year term of office; after redistricting following the census, some members serve a two-year term Article 5, §3'
+      citation: 'Ark. Const. art. 5, § 3'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    pay: null
+    schedule: 'ar_senate'
+    track_set: 'ar_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of twenty-five (25) years of age Article 5, §4'
+        citation: 'Ark. Const. art. 5, § 4'
+      - kind: 'residency'
+        value: 'resident of Arkansas for the two years before the election'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be an Arkansas resident for two (2) years preceding election Article 5, §4'
+        citation: 'Ark. Const. art. 5, § 4'
+      - kind: 'residency'
+        value: 'resident of the district for the year before the general election'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a resident of the district to be represented for one (1) year preceding the general election Article 5, §4, AG Opinion 99-020'
+        citation: 'Ark. Const. art. 5, § 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a U. S. citizen Article 5, §4'
+        citation: 'Ark. Const. art. 5, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any other state, federal or civil office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must not hold any other state, federal, or civil office Article 5, §§7, 10'
+        citation: 'Ark. Const. art. 5, §§ 7, 10'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Two-year term of office Article 5, §2'
+      citation: 'Ark. Const. art. 5, § 2'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    pay: null
+    schedule: 'ar_preferential_primary'
+    track_set: 'ar_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of twenty-one (21) years of age Article 5, §4'
+        citation: 'Ark. Const. art. 5, § 4'
+      - kind: 'residency'
+        value: 'resident of Arkansas for the two years before the election'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be an Arkansas resident for two (2) years preceding election Article 5, §4'
+        citation: 'Ark. Const. art. 5, § 4'
+      - kind: 'residency'
+        value: 'resident of the district for the year before the general election'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a resident of the district to be represented for one (1) year preceding the general election Article 5, §4, AG Opinion 99-020'
+        citation: 'Ark. Const. art. 5, § 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a U. S. citizen Article 5, §4'
+        citation: 'Ark. Const. art. 5, § 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold any other state, federal or civil office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must not hold any other state, federal, or civil office Article 5, §§7, 10'
+        citation: 'Ark. Const. art. 5, §§ 7, 10'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    schedule: 'ar_preferential_primary'
+    track_set: 'ar_party'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'The filing period for a political party candidate to be on the ballot in the March 3, 2026 Preferential Primary Election begins at noon on November 3, 2025 and ends at noon on November 12, 2025*.'
+      citation: 'Ark. Code § 7-7-203(c)(1)'
+    schedule: 'ar_preferential_primary'
+    track_set: 'ar_party'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'registered to vote'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Must be lawfully registered to vote Article 3, §1'
+    citation: 'Ark. Const. art. 3, § 1'
+  - kind: 'other'
+    value: 'has the qualifications of an elector'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Must possess the qualifications of an elector Article 19, §3'
+    citation: 'Ark. Const. art. 19, § 3'
+  - kind: 'other'
+    value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or other infamous crime'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime Article 3 § 6; Article 5 § 9'
+    citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'

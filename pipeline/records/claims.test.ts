@@ -1,5 +1,6 @@
 import {
   BPositionClaimSchema,
+  BRecordBodyMemberSchema,
   BRecordBodySchema,
   type BPositionClaim,
   type BRollCall,
@@ -14,8 +15,10 @@ import {
   type ClaimRows,
 } from './claims.ts';
 import {
+  FAMILY,
   HOUSE,
   IRAN,
+  PERSON,
   listed,
   loadSixExpected,
   loadSixMembers,
@@ -25,6 +28,13 @@ import {
   world,
   type Spec,
 } from './claims.fixtures.ts';
+import { reviewedPriorOffice } from './prior-office.ts';
+import {
+  MEMBER_1,
+  MEMBER_1_EARLIER,
+  buildPriorOfficeWorld,
+  loadPriorOfficeWorld,
+} from './__fixtures__/prior-office/zz-world.ts';
 
 const PUBLISH = { mode: 'publish', fairnessSigned: true } as const;
 
@@ -77,7 +87,12 @@ describe('buildVoteClaims', () => {
       const [claim] = mine;
       expect(claim?.body_key).toBe(want.body_key);
       expect(claim?.family_id).toBe(want.family_id);
-      expect(claim?.kind).toBe('votes');
+      // The kind comes from the member row: a row with is_current false is an earlier office's
+      // (DATA-records-prior-office), so members 5 and 6 read as `prior_office_votes`, same numbers.
+      const member = rows.members.find(
+        (row) => row.person_key === want.person_key && row.body_key === want.body_key,
+      );
+      expect(claim?.kind).toBe(member?.is_current === true ? 'votes' : 'prior_office_votes');
       expect(claim && numbers(claim)).toEqual({
         advances: want.advances,
         reverses: want.reverses,
@@ -420,6 +435,97 @@ describe('buildVoteClaims', () => {
       expect(result.held).toBe('local_body');
       expect(result.claims).toEqual([]);
     }
+  });
+
+  it('an earlier-office row gives prior_office_votes', () => {
+    const earlierRow = BRecordBodyMemberSchema.parse({
+      ...memberRow(),
+      office_key: null,
+      last_day: '2025-12-31',
+      is_current: false,
+    });
+    const specs: Spec[] = [1, 2, 3, 4, 5].map(() => ({ vote: 'yes' }));
+    const current = world(specs);
+    const earlier = world(specs, earlierRow);
+    const [votes] = buildVoteClaims(current.body, current.rows, PUBLISH).claims;
+    const result = buildVoteClaims(earlier.body, earlier.rows, PUBLISH);
+    expectParses(result.claims);
+    expect(result.claims).toHaveLength(1);
+    const [claim] = result.claims;
+    expect(claim?.kind).toBe('prior_office_votes');
+    expect(claim?.source_key).toBe(`${PERSON}|us-house|${FAMILY}|prior_office_votes`);
+    expect(claim?.office_key).toBeNull();
+    // The same counts and category as a current member's claim on the same votes.
+    expect(votes?.kind).toBe('votes');
+    expect(claim && numbers(claim)).toEqual(votes && numbers(votes));
+    expect(claim?.category).toBe('mostly_for');
+    // The fixture world: Fixture Member 1's zz-senate claims are all earlier-office claims.
+    const fixture = loadPriorOfficeWorld();
+    const built = buildPriorOfficeWorld(fixture, reviewedPriorOffice(fixture.priorOffice), PUBLISH);
+    const senate = built.claims.filter((c) => c.body_key === 'zz-senate');
+    expectParses(built.claims);
+    expect(senate.map((c) => [c.person_key, c.kind])).toEqual([[MEMBER_1, 'prior_office_votes']]);
+  });
+
+  it('a listed earlier body gives no claim', () => {
+    const fixture = loadPriorOfficeWorld();
+    const bodies = fixture.bodies.map((body) =>
+      body.source_key === 'zz-senate' ? listed(body) : body,
+    );
+    const built = buildPriorOfficeWorld(fixture, reviewedPriorOffice(fixture.priorOffice), {
+      ...PUBLISH,
+      bodies,
+    });
+    const senate = built.byBody.get('zz-senate');
+    expect(senate?.members.map((m) => [m.person_key, m.is_current])).toEqual([[MEMBER_1, false]]);
+    expect(senate?.result.held).toBe('not_directed');
+    expect(senate?.result.claims).toEqual([]);
+    expect(built.claims).toEqual([]);
+  });
+
+  it('an unsigned fairness file gives no earlier-office claim', () => {
+    const fixture = loadPriorOfficeWorld();
+    expect(fairnessSigned(fixture.families, [])).toBe(false);
+    expect(fairnessSigned(fixture.families, fixture.fairness)).toBe(true);
+    const built = buildPriorOfficeWorld(fixture, reviewedPriorOffice(fixture.priorOffice), {
+      mode: 'publish',
+      fairnessSigned: fairnessSigned(fixture.families, []),
+    });
+    const senate = built.byBody.get('zz-senate');
+    expect(senate?.members).toHaveLength(1);
+    expect(senate?.result.held).toBe('fairness_unsigned');
+    expect(built.claims).toEqual([]);
+  });
+
+  it('an incomplete earlier member gets no claim', () => {
+    const fixture = loadPriorOfficeWorld();
+    // Two of the earlier key's five zz-senate rows are missing: 3 of 5 is under 95%.
+    const built = buildPriorOfficeWorld(fixture, reviewedPriorOffice(fixture.priorOffice), {
+      ...PUBLISH,
+      editVotes: (bodyKey, votes) =>
+        bodyKey === 'zz-senate'
+          ? votes.filter(
+              (vote) =>
+                !(
+                  vote.person_key === MEMBER_1_EARLIER &&
+                  (vote.roll_call_key.endsWith('201') || vote.roll_call_key.endsWith('202'))
+                ),
+            )
+          : votes,
+    });
+    const senate = built.byBody.get('zz-senate');
+    expect(senate?.members).toEqual([
+      expect.objectContaining({
+        person_key: MEMBER_1,
+        is_current: false,
+        roll_calls_in_service: 5,
+        roll_calls_linked: 3,
+        complete: false,
+      }),
+    ]);
+    expect(senate?.result.held).toBeNull();
+    expect(senate?.result.incompleteMembers).toBe(1);
+    expect(senate?.result.claims).toEqual([]);
   });
 
   it('a withdrawn label never counts, even in preview', () => {

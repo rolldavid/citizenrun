@@ -215,20 +215,19 @@ describe('buildOffice', () => {
   });
 
   it('the map row opens the map on an office with an outline', () => {
-    const opened: OfficeDetail[] = [];
+    const opened: string[] = [];
     const given = input();
     const onOpen = buildOffice({
       ...given,
       callbacks: { ...given.callbacks, onOpenMap: (office) => opened.push(office) },
-    }).mapRow.onOpen;
+    }).where.onOpen;
     expect(onOpen).not.toBeNull();
     onOpen?.();
-    expect(opened).toEqual([OFFICE]);
-    expect(opened[0]).toBe(OFFICE);
+    expect(opened).toEqual([OFFICE.slug]);
   });
 
   it('the map row has no tap without an outline', () => {
-    expect(buildOffice(input({ office: { ...OFFICE, outline: null } })).mapRow.onOpen).toBeNull();
+    expect(buildOffice(input({ office: { ...OFFICE, outline: null } })).where.onOpen).toBeNull();
   });
 
   it('record pointers pass through unchanged', () => {

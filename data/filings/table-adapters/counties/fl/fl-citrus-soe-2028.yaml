@@ -1,0 +1,46 @@
+# Citrus County Supervisor of Elections: candidates of the 2028 county election cycle, as the county's VoterFocus
+# campaign finance site exports them (CSV). Contact columns are listed and never mapped.
+source: fl-citrus-soe-2028
+state: FL
+jurisdiction_key: 'census:211663'
+url: https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=citrus&election=22
+format: csv
+conditional: false
+header:
+  - Name
+  - Address1
+  - Address2
+  - City
+  - State
+  - Zip
+  - email
+  - phone1
+  - phone2
+  - party
+  - office
+  - status
+columns:
+  name: Name
+  party: party
+  office: office
+  status: status
+name_format: first_last
+status_map:
+  'Prefiled': filed
+  'Filed': filed
+  'Qualified': qualified
+  'Unopposed': qualified
+  'Runoff': advanced
+  'Withdrawn': withdrawn
+  'Redesignated': withdrawn
+  'Did not Qualify': disqualified
+contest_rules:
+  - id: county-commission
+    office_text: '^county commissioner district (?<district>\d+)$'
+    office_key: county-commission
+    case: { office_text: 'County Commissioner District 2', office_key: county-commission }
+  - id: school-board
+    office_text: '^school board district (?<district>\d+)$'
+    office_key: school-board
+    case: { office_text: 'School Board District 1', office_key: school-board }
+election: { from: fixed, date: '2028-11-07', kind: general }

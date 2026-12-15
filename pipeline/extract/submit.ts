@@ -1,5 +1,7 @@
 // `ai-submit` (PIPE-ai-runner "Submit", D-283, D-284): reserve the worst case of each queued entry
 // against the month's share, then create batches, each manifest written before its batch exists.
+// The daily run also merges the entries of the daily crawl's change events; `--urgent` submits only
+// the open-window notice and calendar entries, under the same ledger (PIPE-extract-on-change).
 import {
   AI_MODEL,
   EXTRACTION_MAX_TOKENS,
@@ -15,10 +17,14 @@ import {
   shareMicroUsd,
   toMessageParams,
 } from '@citizenrun/ai';
-import type { AiBatchItem, AiClient } from '@citizenrun/ai';
+import type { AiBatchItem, AiClient, ExtractPromptVersion } from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { NdjsonLineError } from '../lib/ndjson.ts';
+import { StageOutputMismatchError, StageOutputMissingError, readStageRows } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { URGENT_PAGE_KINDS, changeEntriesSince } from './changes.ts';
 import { writeManifest, writeOpenMarker } from './batch-files.ts';
 import type { Manifest } from './batch-files.ts';
 import {
@@ -40,7 +46,8 @@ import {
   readQueue,
   writeQueue,
 } from './queue.ts';
-import type { QueueEntry } from './queue.ts';
+import type { QueueEntry, QueuePageKind } from './queue.ts';
+import { S06_CRAWL_FILES, UnitRowSchema } from './stage6-files.ts';
 import { appendAll } from '../lib/arrays.ts';
 
 /** At most this many requests in one batch (P8-42; the API allows 100,000). */
@@ -53,6 +60,13 @@ export type SubmitDeps = {
   readonly budgetUsd: number;
   readonly purpose: 'extract' | 'calibration';
   readonly select?: (queue: readonly QueueEntry[]) => readonly QueueEntry[];
+  /** `ai-submit --urgent`: only `selectUrgent`'s entries are reserved and batched. */
+  readonly urgent?: boolean;
+  /**
+   * The entries of the daily crawl's change events, merged with the incoming files; for an
+   * `extract` run `changeEntriesSince` unless a test gives them. A calibration reads none.
+   */
+  readonly changes?: (ctx: RunContext, urgent: boolean) => Promise<readonly QueueEntry[]>;
 };
 
 export type SubmitReport = {
@@ -104,8 +118,96 @@ export function groupBatches<T extends { readonly customId: string; readonly byt
   return groups;
 }
 
+/** A pass A item's `prompt_version`, when its request carried one. */
+function prompted(version: ExtractPromptVersion | undefined): {
+  readonly prompt_version?: ExtractPromptVersion;
+} {
+  return version === undefined ? {} : { prompt_version: version };
+}
+
 function sum(items: readonly Reserved[]): number {
   return items.reduce((total, item) => total + item.microUsd, 0);
+}
+
+/** `<state>|<text_sha256>`: the key of `crawlPageKinds`. */
+function kindKey(entry: Pick<QueueEntry, 'state' | 'text_sha256'>): string {
+  return `${entry.state}|${entry.text_sha256}`;
+}
+
+/** True for an entry `--urgent` takes up: its filing window's urgency 0 (PIPE-extract-on-change). */
+function urgentCandidate(entry: QueueEntry): boolean {
+  return entry.urgency_days === 0;
+}
+
+/**
+ * The page kinds of the crawl's current pages that hold each text of `entries` with urgency 0 and
+ * no urgent page kind of its own, from the states' `units` files (an entry the crawl queued names
+ * none). A units file being replaced gives no kind this time.
+ */
+export async function crawlPageKinds(
+  bucket: DataBucket,
+  entries: readonly QueueEntry[],
+): Promise<ReadonlyMap<string, ReadonlySet<QueuePageKind>>> {
+  const wanted = new Set<string>();
+  const states = new Set<string>();
+  for (const entry of entries) {
+    if (
+      urgentCandidate(entry) &&
+      (entry.page_kind === undefined || !URGENT_PAGE_KINDS.has(entry.page_kind))
+    ) {
+      wanted.add(kindKey(entry));
+      states.add(entry.state);
+    }
+  }
+  const kinds = new Map<string, Set<QueuePageKind>>();
+  for (const state of [...states].sort()) {
+    const found = new Map<string, Set<QueuePageKind>>();
+    try {
+      for await (const unit of readStageRows(
+        bucket,
+        's06-crawl',
+        state,
+        S06_CRAWL_FILES.units,
+        UnitRowSchema,
+      )) {
+        const key = kindKey({ state, text_sha256: unit.unit_sha256 });
+        if (!wanted.has(key)) continue;
+        const set = found.get(key) ?? new Set<QueuePageKind>();
+        set.add(unit.page_kind);
+        found.set(key, set);
+      }
+    } catch (error) {
+      if (
+        error instanceof StageOutputMismatchError ||
+        error instanceof StageOutputMissingError ||
+        error instanceof NdjsonLineError
+      ) {
+        continue;
+      }
+      throw error;
+    }
+    for (const [key, set] of found) kinds.set(key, set);
+  }
+  return kinds;
+}
+
+/**
+ * The entries `ai-submit --urgent` reserves and batches, in queue order: urgency 0 and a notice
+ * or calendar page, by the entry's own `page_kind` or a page of the crawl that holds its text
+ * (`crawlKinds`, from `crawlPageKinds`). Every other entry stays queued for the daily run.
+ */
+export function selectUrgent(
+  entries: readonly QueueEntry[],
+  crawlKinds: ReadonlyMap<string, ReadonlySet<QueuePageKind>> = new Map(),
+): QueueEntry[] {
+  return entries
+    .filter((entry) => {
+      if (!urgentCandidate(entry)) return false;
+      if (entry.page_kind !== undefined && URGENT_PAGE_KINDS.has(entry.page_kind)) return true;
+      const kinds = crawlKinds.get(kindKey(entry));
+      return kinds !== undefined && [...kinds].some((kind) => URGENT_PAGE_KINDS.has(kind));
+    })
+    .sort(compareQueue);
 }
 
 /**
@@ -129,11 +231,18 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
   }
 
   const dryRun = bucket.dryRun;
+  const urgent = deps.urgent === true;
+  const changes =
+    deps.changes !== undefined
+      ? await deps.changes(ctx, urgent)
+      : deps.purpose === 'extract'
+        ? await changeEntriesSince(ctx, { urgent })
+        : [];
   let queueEntries: QueueEntry[];
   if (dryRun) {
-    queueEntries = (await mergedQueue(bucket, log)).queue;
+    queueEntries = (await mergedQueue(bucket, log, changes)).queue;
   } else {
-    await mergeIncoming(bucket, log);
+    await mergeIncoming(bucket, log, changes);
     queueEntries = await readQueue(bucket);
   }
   const queue = new Map(queueEntries.map((entry) => [queueKey(entry), entry]));
@@ -150,7 +259,11 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
     newId,
   });
 
-  const candidates = deps.select ? deps.select(queueEntries) : [...queueEntries].sort(compareQueue);
+  const candidates = urgent
+    ? selectUrgent(queueEntries, await crawlPageKinds(bucket, queueEntries))
+    : deps.select
+      ? deps.select(queueEntries)
+      : [...queueEntries].sort(compareQueue);
   const reserved: Reserved[] = [];
   const removed: string[] = [];
   let droppedTooLarge = 0;
@@ -204,6 +317,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
 
   if (dryRun) {
     log.info('ai_submit.dry_run', {
+      urgent,
       entries: candidates.length,
       reserved: reserved.length,
       batches: groups.length,
@@ -227,11 +341,13 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
       session.drop(groups.slice(index).flatMap((g) => g.map((item) => item.reservationId)));
     };
     const items: AiBatchItem[] = [];
+    const versions = new Map<string, ExtractPromptVersion>();
     for (const item of group) {
-      items.push({
-        customId: item.customId,
-        request: (await requestForEntry(bucket, item.entry)).request,
-      });
+      const built = await requestForEntry(bucket, item.entry);
+      items.push({ customId: item.customId, request: built.request });
+      if (built.promptVersion !== null) {
+        versions.set(item.customId, built.promptVersion);
+      }
     }
     const manifest: Manifest = {
       run_id: ctx.runId,
@@ -248,6 +364,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
         fields: item.entry.fields,
         entry: item.entry,
         reserved_micro_usd: item.microUsd,
+        ...prompted(versions.get(item.customId)),
       })),
     };
     const pendingKey = bucketKeys.aiBatchPendingManifest(ctx.runId, index + 1);
@@ -325,6 +442,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
     await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log);
   }
   log.info('ai_submit.done', {
+    urgent,
     entries: candidates.length,
     reserved: kept.length,
     batches: batches.length,

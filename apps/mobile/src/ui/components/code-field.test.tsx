@@ -433,6 +433,9 @@ describe('CodeField', () => {
     for (const theme of ['light', 'dark'] as const) {
       const input = drawState('locked', { theme });
       expect(input).toHaveProperty('readOnly', true);
+      // Inactive, and not waiting.
+      expect(input.getAttribute('aria-disabled')).toBe('true');
+      expect(input.getAttribute('aria-busy')).toBeNull();
       for (const box of boxesOf(input)) {
         expect(box.style.backgroundColor).toBe(written(color[theme].disabledBg));
         expect(box.style.borderWidth).toBe('');
@@ -455,11 +458,72 @@ describe('CodeField', () => {
   it('checking is not editable and keeps its boxes', () => {
     const input = drawState('checking');
     expect(input).toHaveProperty('readOnly', true);
+    // While the code is checked the field waits and is inactive (D-971).
+    expect(input.getAttribute('aria-disabled')).toBe('true');
+    expect(input.getAttribute('aria-busy')).toBe('true');
+    // It waits: it is not switched off, so it stays a Tab stop.
+    expect(input).toHaveProperty('disabled', false);
     expect(lineOf(input).textContent).toBe(NO_BREAK_SPACE);
     for (const box of boxesOf(input)) {
       expect(box.style.borderWidth).toBe(`${String(rule.control)}px`);
       expect(box.style.backgroundColor).toBe(written(color.light.surface));
     }
+    // A field that takes digits is neither.
+    for (const state of ['empty', 'partial', 'wrong'] as const) {
+      const open = drawState(state);
+      expect(open.getAttribute('aria-disabled'), state).toBeNull();
+      expect(open.getAttribute('aria-busy'), state).toBeNull();
+    }
+  });
+
+  it('while the code is checked the field keeps the focus and its place in the Tab order', () => {
+    cleanup();
+    setViewport(...COMPACT);
+    const view = renderWithProviders(<CodeField {...probe({ value: '12345' })} />);
+    const input = screen.getByTestId(PROBE);
+    act(() => {
+      input.focus();
+    });
+    expect(document.activeElement).toBe(input);
+
+    // The last digit arrives and the code is checked: the field waits, and is not switched off.
+    view.rerender(<CodeField {...probe({ value: '123456', status: 'checking' })} />);
+    expect(screen.getByTestId(PROBE)).toBe(input);
+    expect(input.getAttribute('aria-disabled')).toBe('true');
+    expect(input.getAttribute('aria-busy')).toBe('true');
+    expect(input).toHaveProperty('readOnly', true);
+    expect(input).toHaveProperty('disabled', false);
+    expect(input.hasAttribute('disabled')).toBe(false);
+    expect(input.matches(':disabled')).toBe(false);
+    expect(input.tabIndex).toBe(0);
+    expect(document.activeElement).toBe(input);
+
+    // The code was wrong: it is typed again from the first box, with no press on the field.
+    view.rerender(
+      <CodeField {...probe({ status: 'wrong', statusText: STATES.wrong.statusText })} />,
+    );
+    expect(input.getAttribute('aria-disabled')).toBeNull();
+    expect(input.getAttribute('aria-busy')).toBeNull();
+    expect(input).toHaveProperty('readOnly', false);
+    expect(input).toHaveProperty('disabled', false);
+    expect(document.activeElement).toBe(input);
+
+    // Checked again, and this time the field is locked: only then is it switched off.
+    view.rerender(<CodeField {...probe({ value: '123456', status: 'checking' })} />);
+    expect(input.getAttribute('aria-disabled')).toBe('true');
+    expect(input).toHaveProperty('disabled', false);
+    view.rerender(
+      <CodeField {...probe({ status: 'locked', statusText: STATES.locked.statusText })} />,
+    );
+    expect(input.getAttribute('aria-disabled')).toBe('true');
+    expect(input.getAttribute('aria-busy')).toBeNull();
+    expect(input).toHaveProperty('disabled', true);
+
+    // Open again: nothing of either state is left on the input.
+    view.rerender(<CodeField {...probe()} />);
+    expect(input.getAttribute('aria-disabled')).toBeNull();
+    expect(input).toHaveProperty('disabled', false);
+    expect(input).toHaveProperty('readOnly', false);
   });
 
   it('one text field', () => {

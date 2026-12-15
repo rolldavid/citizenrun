@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:15:32.861816+00",
+      "2026-06-17 00:15:32.861848+00",
+      "{}",
+      "ocd-vote/13d9a7b9-08c8-427d-a60f-8ad3b23c8b1c",
+      "8-S",
+      "Senate/ passed 2nd & 3rd readings/ suspension",
+      "{passage}",
+      "2026-01-20T22:21:08+00:00",
+      "pass",
+      "ocd-bill/35276f75-fee8-48c4-980d-3adf9a42d036",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9ff60cdb-4eb5-4735-90c6-25e7addccb9e",
+        "yes",
+        "26",
+        "ocd-vote/13d9a7b9-08c8-427d-a60f-8ad3b23c8b1c"
+      ],
+      [
+        "0c76b128-ed2d-49fd-ae67-02766771126a",
+        "no",
+        "0",
+        "ocd-vote/13d9a7b9-08c8-427d-a60f-8ad3b23c8b1c"
+      ],
+      [
+        "0e40da67-be89-45e1-b73f-4ed2601a1c20",
+        "other",
+        "3",
+        "ocd-vote/13d9a7b9-08c8-427d-a60f-8ad3b23c8b1c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-05 00:58:55.13829+00",
+      "2026-10-27 13:39:35.809713+00",
+      "{}",
+      "ocd-bill/35276f75-fee8-48c4-980d-3adf9a42d036",
+      "SB 16",
+      "Tax Credit Review Process Amendments",
+      "{bill}",
+      "{\"Corporate Tax\",\"Income Tax\",\"Individual Income Tax\",\"Revenue and Taxation\",\"Tax Credits\"}",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2025-12-04T23:09:17+00:00",
+      "2026-03-23T13:21:00+00:00",
+      "Governor Signed",
+      "2026-02-05T21:13:18+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"59-10-137\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"59-10-1403.3\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"59-13-202\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63I-2-259\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4fa1def0-5ed7-47a4-8984-d92fe611f488",
+        "Enrolled",
+        "",
+        "ocd-bill/35276f75-fee8-48c4-980d-3adf9a42d036",
+        "{}",
+        ""
+      ],
+      [
+        "aed3f908-aee9-42dd-a489-45333f00d9db",
+        "Introduced",
+        "",
+        "ocd-bill/35276f75-fee8-48c4-980d-3adf9a42d036",
+        "{}",
+        ""
+      ],
+      [
+        "8900e7f0-ec9f-4a5a-9a3c-252942e9c88b",
+        "Amended 1/20/2026 15:01:582",
+        "",
+        "ocd-bill/35276f75-fee8-48c4-980d-3adf9a42d036",
+        "{}",
+        ""
+      ],
+      [
+        "fcc2f50f-4f7e-4d9c-b47f-1b7ab43a57e6",
+        "Amended Excerpts 1/20/2026 15:01:582",
+        "",
+        "ocd-bill/35276f75-fee8-48c4-980d-3adf9a42d036",
+        "{}",
+        ""
+      ],
+      [
+        "7c1717d4-bcec-449d-a92a-f941a663b1f3",
+        "Senate Amendment 1",
+        "",
+        "ocd-bill/35276f75-fee8-48c4-980d-3adf9a42d036",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

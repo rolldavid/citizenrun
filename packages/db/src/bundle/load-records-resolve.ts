@@ -11,7 +11,8 @@ import type { PersonResolution } from './load-money-resolve.ts';
 // Step 4 of PIPE-records-loader (F9): person keys resolved by the money loader's resolvePersonKeys,
 // rows resting only on a pending `filing:` key skipped and counted, and every other key a staged
 // row names checked by an anti-join against the staged rows of this bundle or the live rows of the
-// parts this load leaves alone. Evidence keys are records_gate_01's, not checked here.
+// parts this load leaves alone. Evidence keys are records_gate_01's, and a committee seat's or an
+// attendance row's keys records_gate_13's, not checked here.
 
 /** The files whose rows name a person by `person_key`. */
 export const PERSON_FILES: readonly RecordsBundleFileName[] = [
@@ -21,6 +22,8 @@ export const PERSON_FILES: readonly RecordsBundleFileName[] = [
   'position_claims',
   'person_quotes',
   'person_documents',
+  'committee_seats',
+  'member_attendance',
 ];
 
 /** The distinct person keys of the staged rows that name a person. */

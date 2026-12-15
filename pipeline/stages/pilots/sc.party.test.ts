@@ -7,10 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { scRules } from '@citizenrun/rules/states/sc';
 import { scPartyPart } from '@citizenrun/rules/states/sc/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { PartyCommitteeSchema } from '../../templates/schema.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -259,5 +262,109 @@ describe('South Carolina party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+// The statute pass (D-942): S.C. Code Title 7, Chapter 9 (§§ 7-9-10 to 7-9-110) fixes no day on
+// which a county chairman's or a state committee member's term begins (§ 7-9-90 counts the state
+// committee member's two years "from the time of their election", at a county convention whose
+// date the party's committees set under §§ 7-9-70 and 7-9-100), and states no qualification for
+// either office (§ 7-9-20 qualifies party members and primary voters only). The pass wrote no
+// term_start and no eligibility row, so the merged template carries the fragment's empty values
+// and each saved county's party offices carry only the state's common rows.
+describe('South Carolina statute pass, party', () => {
+  /** The state's common rows (S.C. Const. art. II, § 4 and art. VI, § 1). */
+  const COMMON = [
+    ['min_age', '18', 'https://www.scstatehouse.gov/scconstitution/A02.pdf'],
+    [
+      'registered_voter',
+      'qualified elector (a registered voter)',
+      'https://www.scstatehouse.gov/scconstitution/A06.pdf',
+    ],
+    [
+      'other',
+      'citizen of the United States and of South Carolina',
+      'https://www.scstatehouse.gov/scconstitution/A02.pdf',
+    ],
+  ] as const;
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const folder = join(repoRoot(), 'data', 'templates', 'sc');
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(folder), {
+      state: 'SC',
+      officeTypeIds,
+      powerIds,
+      rules: scRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: folder,
+      rules: scRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template's party block is the fragment's, with the schema's defaults.
+    expect(merged.party_committee).toEqual(PartyCommitteeSchema.parse(committee));
+    expect(
+      merged.party_committee.offices.map((o) => [
+        o.key,
+        o.term_start,
+        o.term_years?.value ?? null,
+        o.eligibility,
+        o.job_restrictions,
+      ]),
+    ).toEqual([
+      ['county-chairman', null, null, [], []],
+      ['state-committee-member', null, 2, [], []],
+    ]);
+    expect(
+      mergedRun.template.template.party_committee.offices.map((o) => [o.key, o.term_start]),
+    ).toEqual([
+      ['county-chairman', null],
+      ['state-committee-member', null],
+    ]);
+    expect(merged.eligibility_common.map((row) => [row.kind, row.value, row.source_url])).toEqual(
+      COMMON,
+    );
+
+    // Each saved county's party offices: the chairman and the state committee member, with no row
+    // of the fragment's own and the common rows only (the harness grounds nothing: low).
+    for (const [geoid] of COUNTIES) {
+      for (const [party] of PARTIES) {
+        const key = `party:SC:${geoid}:${party}`;
+        const offices = officesOf(mergedRun, key);
+        expect(
+          offices.map((o) => [o.office_type_id, o.term_years]),
+          key,
+        ).toEqual([
+          ['party-committee', null],
+          ['party-committee', 2],
+        ]);
+        for (const office of offices) {
+          expect(
+            (office.eligibility ?? []).map((row) => [
+              row.kind,
+              row.value,
+              row.source_url,
+              row.confidence,
+            ]),
+            office.title,
+          ).toEqual(COMMON.map(([kind, value, url]) => [kind, value, url, 'low']));
+          expect(office.party_selection).toBe('party_meeting');
+          expect(electionsOf(mergedRun, office.slug)).toEqual([]);
+        }
+      }
+    }
   });
 });

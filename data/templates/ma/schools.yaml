@@ -3,6 +3,7 @@
 # regional school district committees. A committee whose size a charter or special act fixes has its own entry; every
 # other committee is sized by its town, charter or regional agreement and takes a placeholder entry (08 section 5.6
 # rule 2). No statute fixes their election dates, so the schedule computes none (D-330).
+# Powers and pay of the school committees (D-942): M.G.L. c. 71, §§ 16B, 37 and 52; c. 150E, § 1.
 schema_version: 1
 state: 'MA'
 government_types:
@@ -79,8 +80,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -111,8 +123,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -143,8 +166,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -183,8 +217,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -228,8 +273,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -269,8 +325,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -314,8 +381,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -347,8 +425,24 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section16B'
+            quote: 'The regional district school committee, by a two-thirds vote of all its members, shall annually determine the amounts necessary to be raised, after deducting the amount of aid such district is to receive pursuant to section sixteen D, to maintain and operate the district school or schools during the next fiscal year, and amounts required for payment of debt and interest incurred by the district which will be due in the said year, and shall apportion the amount so determined among the several municipalities in accordance with the terms of the regional school district agreement.'
+            citation: 'M.G.L. c. 71, § 16B'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -376,8 +470,24 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section16B'
+            quote: 'The regional district school committee, by a two-thirds vote of all its members, shall annually determine the amounts necessary to be raised, after deducting the amount of aid such district is to receive pursuant to section sixteen D, to maintain and operate the district school or schools during the next fiscal year, and amounts required for payment of debt and interest incurred by the district which will be due in the said year, and shall apportion the amount so determined among the several municipalities in accordance with the terms of the regional school district agreement.'
+            citation: 'M.G.L. c. 71, § 16B'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -405,8 +515,24 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section16B'
+            quote: 'The regional district school committee, by a two-thirds vote of all its members, shall annually determine the amounts necessary to be raised, after deducting the amount of aid such district is to receive pursuant to section sixteen D, to maintain and operate the district school or schools during the next fiscal year, and amounts required for payment of debt and interest incurred by the district which will be due in the said year, and shall apportion the amount so determined among the several municipalities in accordance with the terms of the regional school district agreement.'
+            citation: 'M.G.L. c. 71, § 16B'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -434,8 +560,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -463,8 +600,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -492,8 +640,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -521,8 +680,19 @@ government_types:
         schedule: 'ma_school_unit'
         track_set: 'ma_school_local'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXII/Chapter71/Section37'
+            quote: 'The school committee in each city and town and each regional school district shall have the power to select and to terminate the superintendent, shall review and approve budgets for public education in the district, and shall establish educational goals and policies for the schools in the district consistent with the requirements of law and statewide goals and standards established by the board of education.'
+            citation: 'M.G.L. c. 71, § 37'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1'
+            quote: 'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.'
+            citation: 'M.G.L. c. 150E, § 1'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []

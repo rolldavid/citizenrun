@@ -76,6 +76,10 @@ export const office = {
   },
   holder: {
     since: 'Holder since {{year}}',
+    seatSince: '{{seat}} · {{since}}',
+    term: '{{holder}} · term ends {{date}}',
+    termTitle: 'Term end date',
+    termSource: '{{name}} · term ends {{date}}',
     current: 'Current holder',
     none: 'Holder not known yet.',
     entrenched: 'May be entrenched: nobody has run against the holder in years.',
@@ -90,6 +94,15 @@ export const office = {
   documentTitle: 'Office',
   notFound: {
     title: "We can't find that office.",
+  },
+  issues: {
+    all: 'Show all {{count}} issues',
+    fewer: 'Show fewer issues',
+  },
+  jump: {
+    controls: 'Powers',
+    holders: 'In office',
+    filing: 'Filing',
   },
   section: {
     deal: 'The deal',
@@ -286,6 +299,8 @@ export const office = {
   },
   sources: {
     title: 'Sources',
+    view_one: 'View source',
+    view_other: 'View all {{count}} sources',
   },
   report: {
     open: 'Report a mistake',
@@ -374,6 +389,8 @@ export const office = {
     hours_other: '{{count, number}} hours',
     estimatedCost: 'Estimated cost',
     assumptionsLead: 'This estimate assumes:',
+    showEstimate: 'How we estimate time and cost',
+    hideEstimate: 'Hide estimate details',
     conversationsPerVote: '{{value}} conversations for each vote needed',
     conversationsPerHour: '{{value}} conversations an hour',
     paperworkHours: '{{value}} hours of filing and paperwork',

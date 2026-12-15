@@ -1,0 +1,58 @@
+# Flagler County Supervisor of Elections: candidates for the municipalities of Flagler County in the 3/2/2027 election, as the county's VoterFocus
+# campaign finance site exports them (CSV). Contact columns are listed and never mapped.
+source: fl-flagler-soe-municipal-2027
+state: FL
+jurisdiction_key: 'census:161552'
+url: https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=flagler&election=42
+format: csv
+conditional: false
+header:
+  - Name
+  - Address1
+  - Address2
+  - City
+  - State
+  - Zip
+  - email
+  - phone1
+  - phone2
+  - party
+  - office
+  - status
+columns:
+  name: Name
+  party: party
+  office: office
+  status: status
+name_format: first_last
+status_map:
+  'Prefiled': filed
+  'Filed': filed
+  'Qualified': qualified
+  'Unopposed': qualified
+  'Runoff': advanced
+  'Withdrawn': withdrawn
+  'Redesignated': withdrawn
+  'Did not Qualify': disqualified
+contest_rules:
+  - id: mayor-beverly-beach
+    office_text: '^(?<jurisdiction>beverly beach) mayor$'
+    office_key: mayor
+    jurisdiction: row
+    case: { office_text: 'Beverly Beach Mayor', office_key: mayor }
+  - id: city-council-beverly-beach
+    office_text: '^(?<jurisdiction>beverly beach) town commissioner$'
+    office_key: city-council
+    jurisdiction: row
+    case: { office_text: 'Beverly Beach Town Commissioner', office_key: city-council }
+  - id: city-council-flagler-beach
+    office_text: '^(?<jurisdiction>flagler beach) city commissioner$'
+    office_key: city-council
+    jurisdiction: row
+    case: { office_text: 'Flagler Beach City Commissioner', office_key: city-council }
+  - id: mayor-flagler-beach
+    office_text: '^(?<jurisdiction>flagler beach) mayor$'
+    office_key: mayor
+    jurisdiction: row
+    case: { office_text: 'Flagler Beach Mayor', office_key: mayor }
+election: { from: fixed, date: '2027-03-02', kind: general }

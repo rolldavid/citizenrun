@@ -36,6 +36,8 @@ describe('the Explore fixtures', () => {
         'exploreMapLoading',
         'exploreMap',
         'exploreMapSelected',
+        'exploreMapOpenedOnOffice',
+        'exploreMapClearedFromOffice',
         'exploreMapSheetLoading',
         'exploreMapSheetEmpty',
         'exploreMapSheetTooLarge',

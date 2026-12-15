@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.cdn.sos.ca.gov/sov/2024-primary/sov/csv-all-candidates-updated.xlsx",
+  "fetchedAt": "2026-12-14T15:04:16.000Z",
+  "sha256": "99ecf8960231b95aa9d904372696c5109f10cf9917f3f8096094d2cfa10f5129",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "16a6b0cd10d93ee1e8b363208f5cc6813595d78cd9aa8c1632b88d1de8e589e1",
+  "transformations": [
+    "kept the header and the 218 of 9059 rows whose County Name is Alpine or Mono",
+    "written again as a one-sheet workbook, cell values unchanged"
+  ]
+}

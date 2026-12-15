@@ -1,0 +1,111 @@
+SSAF:
+- name: John Boozman
+  party: majority
+  rank: 1
+  title: Chairman
+  bioguide: B001236
+- name: Mitch McConnell
+  party: majority
+  rank: 2
+  bioguide: M000355
+- name: Amy Klobuchar
+  party: minority
+  rank: 1
+  title: Ranking Member
+  bioguide: K000367
+SSAF13:
+- name: Cindy Hyde-Smith
+  party: majority
+  rank: 1
+  title: Chairman
+  bioguide: H001079
+- name: John Boozman
+  party: majority
+  rank: 7
+  title: Ex Officio
+  bioguide: B001236
+- name: Cory A. Booker
+  party: minority
+  rank: 1
+  title: Ranking Member
+  bioguide: B001288
+- name: Amy Klobuchar
+  party: minority
+  rank: 6
+  title: Ex Officio
+  bioguide: K000367
+JSEC:
+- name: Eric Schmitt
+  party: majority
+  rank: 1
+  title: Vice Chairman
+  bioguide: S001227
+  chamber: senate
+- name: David Schweikert
+  party: majority
+  rank: 1
+  title: Chairman
+  bioguide: S001183
+  chamber: house
+- name: Margaret Wood Hassan
+  party: minority
+  rank: 1
+  title: Ranking Member
+  bioguide: H001076
+  chamber: senate
+- name: Donald S. Beyer, Jr.
+  party: minority
+  rank: 7
+  bioguide: B001292
+  chamber: house
+HSAG:
+- name: Glenn Thompson
+  party: majority
+  rank: 1
+  title: Chair
+  bioguide: T000467
+- name: Angie Craig
+  party: minority
+  rank: 1
+  title: Ranking Member
+  bioguide: C001119
+- name: Frank D. Lucas
+  party: majority
+  rank: 2
+  bioguide: L000491
+- name: Jim Costa
+  party: minority
+  rank: 2
+  bioguide: C001059
+- name: Austin Scott
+  party: majority
+  rank: 3
+  title: Vice Chair
+  bioguide: S001189
+HLIG:
+- name: Eric A. "Rick" Crawford
+  party: majority
+  rank: 1
+  title: Chairman
+  bioguide: C001087
+- name: James A. Himes
+  party: minority
+  rank: 1
+  title: Ranking Member
+  bioguide: H001047
+HSAG15:
+- name: Dan Newhouse
+  party: majority
+  rank: 1
+  title: Chair
+  bioguide: N000189
+- name: Andrea Salinas
+  party: minority
+  rank: 1
+  title: Ranking Member
+  bioguide: S001226
+- name: Barry Moore
+  party: majority
+  rank: 2
+  title: Vice Chair
+  bioguide: M001212

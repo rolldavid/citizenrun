@@ -1,6 +1,7 @@
 // The crawl registries under data/crawl-registries/ (PIPE-data-registers): one file per category of
 // official site the daily crawl checks, and the terms decisions for hosts held by the terms screen
-// (D-945, D-331). No entry holds a person's name, an email address or a phone number.
+// (D-945, D-331), and the verified additions and corrections to the discovered governing bodies
+// (`governing-bodies.yaml`). No entry holds a person's name, an email address or a phone number.
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -15,6 +16,7 @@ import {
 } from '@citizenrun/shared';
 import { z } from 'zod';
 import { dataDir } from '../lib/paths.ts';
+import type { StageId } from '../lib/runner.ts';
 import { DataFileError, readYamlFile } from '../lib/yaml.ts';
 import { CRAWL_CATEGORIES } from './sizing.ts';
 import type { CrawlCategory } from './sizing.ts';
@@ -40,17 +42,21 @@ export type WatchedPageKind = (typeof WATCHED_PAGE_KINDS)[number];
 /** PIPE-page-selection: a site's watch list holds at most 12 pages. */
 export const REGISTRY_PAGES_MAX = 12;
 
+/** The categories whose sites a registry file lists with CrawlRegistryEntrySchema. */
+export type RegistryCategory = Exclude<CrawlCategory, 'unit' | 'governing_body'>;
+
 /** The registry file of each category, under `data/crawl-registries/`. */
-export const REGISTRY_FILES: Readonly<Record<Exclude<CrawlCategory, 'unit'>, string>> =
-  Object.freeze({
-    election_authority: 'election-authorities.yaml',
-    legislature: 'legislatures.yaml',
-    court: 'courts.yaml',
-    party: 'parties.yaml',
-    finance_agency: 'finance-agencies.yaml',
-    other_public: 'other-public.yaml',
-  });
+export const REGISTRY_FILES: Readonly<Record<RegistryCategory, string>> = Object.freeze({
+  election_authority: 'election-authorities.yaml',
+  legislature: 'legislatures.yaml',
+  court: 'courts.yaml',
+  party: 'parties.yaml',
+  finance_agency: 'finance-agencies.yaml',
+  other_public: 'other-public.yaml',
+});
 export const TERMS_DECISIONS_FILE = 'terms-decisions.yaml';
+/** The verified additions and corrections to the discovered governing bodies. */
+export const GOVERNING_BODIES_FILE = 'governing-bodies.yaml';
 
 /** The folder of the registries. */
 export function crawlRegistriesDir(): string {
@@ -177,7 +183,7 @@ export const TermsDecisionsFileSchema = z
 
 /** A registry entry with the category of the file it is listed in. */
 export type CategorisedEntry = {
-  readonly category: Exclude<CrawlCategory, 'unit'>;
+  readonly category: RegistryCategory;
   readonly entry: CrawlRegistryEntry;
 };
 
@@ -224,7 +230,7 @@ export async function loadCrawlRegistries(
   }[] = [];
   const problems: string[] = [];
   for (const category of CRAWL_CATEGORIES) {
-    if (category === 'unit') {
+    if (category === 'unit' || category === 'governing_body') {
       continue;
     }
     const file = REGISTRY_FILES[category];
@@ -265,4 +271,211 @@ export async function loadCrawlRegistries(
     ),
     termsDecisions,
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Governing bodies (the `governing_body` category): one row per county, city, township, school
+// district or special district governing body, with the pages of the body on its official site.
+
+/** The stage whose output lists the discovered bodies: `stage-out/s09-bodies/<ST>/`. */
+export const BODIES_STAGE: StageId = 's09-bodies';
+/** The discovered bodies, one row per body (`bodies.ndjson.gz`). */
+export const BODIES_FILE = 'bodies';
+/** What discovery found for each unit it read, one row per unit (`units.ndjson.gz`). */
+export const BODY_UNITS_FILE = 'units';
+
+/** What a body's page is for. */
+export const GOVERNING_BODY_ROLES = [
+  'home',
+  'members',
+  'meetings',
+  'compensation',
+  'contact',
+] as const;
+export type GoverningBodyRole = (typeof GOVERNING_BODY_ROLES)[number];
+
+/** The watched page kind of each role: a members page is a roster, every other page a site page. */
+export const BODY_ROLE_PAGE_KIND: Readonly<Record<GoverningBodyRole, WatchedPageKind>> =
+  Object.freeze({
+    home: 'site',
+    members: 'roster',
+    meetings: 'site',
+    compensation: 'site',
+    contact: 'site',
+  });
+
+/** The site or meeting platform a body's pages are published with, known by its markers. */
+export const BODY_PLATFORMS = [
+  'civicplus',
+  'granicus',
+  'revize',
+  'legistar',
+  'primegov',
+  'escribe',
+  'municode',
+  'finalsite',
+  'edlio',
+  'apptegy',
+  'blackboard',
+  'wordpress',
+  'drupal',
+  'boarddocs',
+  'civicweb',
+  'civicclerk',
+  'other',
+] as const;
+export type BodyPlatform = (typeof BODY_PLATFORMS)[number];
+
+/** Platforms a body is recorded on but that are never crawled (D-331). */
+export const FORBIDDEN_BODY_PLATFORMS = ['boarddocs', 'civicweb', 'civicclerk'] as const;
+export type ForbiddenBodyPlatform = (typeof FORBIDDEN_BODY_PLATFORMS)[number];
+
+/** The registrable domain of each forbidden platform. */
+const FORBIDDEN_PLATFORM_DOMAINS: readonly (readonly [string, ForbiddenBodyPlatform])[] = [
+  ['boarddocs.com', 'boarddocs'],
+  ['civicweb.net', 'civicweb'],
+  ['civicclerk.com', 'civicclerk'],
+];
+
+/** The forbidden platform a host belongs to, or null. */
+export function forbiddenPlatformOf(host: string): ForbiddenBodyPlatform | null {
+  const lower = host.toLowerCase().replace(/\.$/, '');
+  for (const [domain, platform] of FORBIDDEN_PLATFORM_DOMAINS) {
+    if (lower === domain || lower.endsWith(`.${domain}`)) {
+      return platform;
+    }
+  }
+  return null;
+}
+
+/** The forbidden platform a URL is on, or null (a URL that does not parse is on none). */
+export function forbiddenPlatformOfUrl(url: string): ForbiddenBodyPlatform | null {
+  try {
+    return forbiddenPlatformOf(new URL(url).hostname);
+  } catch {
+    return null;
+  }
+}
+
+/** Where a body's site was found. */
+export const BODY_FOUND_VIA = [
+  'unit_website',
+  'census_listing',
+  'state_directory',
+  'legistar',
+  'nces',
+  'civic_platform',
+  'registry',
+] as const;
+export type BodyFoundVia = (typeof BODY_FOUND_VIA)[number];
+
+/**
+ * A word every governing body's name holds. A name without one (a person's name, a department) is
+ * refused.
+ */
+export const BODY_NAME_WORD =
+  /\b(?:council|board|commission|commissioners|supervisors|trustees|directors|aldermen|selectmen|selectboard|select board|legislature|legislators|freeholders|fiscal court|commissioners'? court|quorum court|police jury|school committee|assembly)\b/i;
+
+const BodyNameSchema = noPersonal(text(200)).refine(
+  (name) => BODY_NAME_WORD.test(name),
+  'does not name a governing body',
+);
+
+/** A unit's key as stage 1 writes it: `census:<PID6>`. */
+export const BodyUnitKeySchema = z.string().regex(/^census:\d{6}$/, 'not a unit key');
+
+const BodyUrlSchema = RegistryUrlSchema.refine(
+  (url) => forbiddenPlatformOfUrl(url) === null,
+  'on a platform that is not crawled',
+);
+
+export const GoverningBodyPageSchema = z
+  .strictObject({
+    url: BodyUrlSchema,
+    page_kind: z.enum(WATCHED_PAGE_KINDS),
+    role: z.enum(GOVERNING_BODY_ROLES),
+  })
+  .superRefine((page, ctx) => {
+    if (page.page_kind !== BODY_ROLE_PAGE_KIND[page.role]) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['page_kind'],
+        message: `a ${page.role} page is watched as ${BODY_ROLE_PAGE_KIND[page.role]}`,
+      });
+    }
+  });
+export type GoverningBodyPage = z.infer<typeof GoverningBodyPageSchema>;
+
+const governingBodyFields = {
+  unit_key: BodyUnitKeySchema,
+  office_type_ids: z.array(RefIdSchema).min(1).max(10),
+  name: BodyNameSchema,
+  site: BodyUrlSchema,
+  platform: z.enum(BODY_PLATFORMS),
+  pages: z.array(GoverningBodyPageSchema).min(1).max(REGISTRY_PAGES_MAX),
+  found_via: z.enum(BODY_FOUND_VIA),
+  read_on: IsoDateSchema,
+  terms: RegistryTermsSchema,
+};
+
+function checkBody(
+  body: {
+    readonly office_type_ids: readonly string[];
+    readonly pages: readonly GoverningBodyPage[];
+  },
+  ctx: z.RefinementCtx,
+): void {
+  const ids = new Set<string>();
+  body.office_type_ids.forEach((id, index) => {
+    if (ids.has(id)) {
+      ctx.addIssue({ code: 'custom', path: ['office_type_ids', index], message: 'listed twice' });
+    }
+    ids.add(id);
+  });
+  const urls = new Set<string>();
+  body.pages.forEach((page, index) => {
+    if (urls.has(page.url)) {
+      ctx.addIssue({ code: 'custom', path: ['pages', index, 'url'], message: 'listed twice' });
+    }
+    urls.add(page.url);
+  });
+}
+
+/** One row of `stage-out/s09-bodies/<ST>/bodies.ndjson.gz`: a discovered governing body. */
+export const GoverningBodyRowSchema = z.strictObject(governingBodyFields).superRefine(checkBody);
+export type GoverningBodyRow = z.infer<typeof GoverningBodyRowSchema>;
+
+/** One entry of `governing-bodies.yaml`: a verified body that adds to or corrects a discovered one. */
+export const GoverningBodyEntrySchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    ...governingBodyFields,
+    notes: noPersonal(text(1000)).optional(),
+  })
+  .superRefine(checkBody);
+export type GoverningBodyEntry = z.infer<typeof GoverningBodyEntrySchema>;
+
+/** `governing-bodies.yaml`: at most one entry per unit. */
+export const GoverningBodiesFileSchema = z
+  .array(GoverningBodyEntrySchema)
+  .max(50_000)
+  .superRefine((entries, ctx) => {
+    const seen = new Set<string>();
+    for (const [index, entry] of entries.entries()) {
+      if (seen.has(entry.unit_key)) {
+        ctx.addIssue({ code: 'custom', path: [index, 'unit_key'], message: 'a duplicate unit' });
+      }
+      seen.add(entry.unit_key);
+    }
+  });
+
+/** `governing-bodies.yaml` validated; a missing file is an empty list. Throws DataFileError. */
+export async function loadGoverningBodies(
+  dir: string = crawlRegistriesDir(),
+): Promise<readonly GoverningBodyEntry[]> {
+  const path = join(dir, GOVERNING_BODIES_FILE);
+  if (!existsSync(path)) {
+    return [];
+  }
+  return readYamlFile(path, GoverningBodiesFileSchema);
 }

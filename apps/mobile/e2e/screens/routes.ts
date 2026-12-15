@@ -3129,6 +3129,31 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officeNotFound',
     auth: 'none',
   },
+  {
+    id: 'office-slug-office-map-still',
+    path: '/dev/screens/office-slug/officeMapStill',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-map-approximate',
+    path: '/dev/screens/office-slug/officeMapApproximate',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-map-no-outline',
+    path: '/dev/screens/office-slug/officeMapNoOutline',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-map-special',
+    path: '/dev/screens/office-slug/officeMapSpecial',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-map-long-name',
+    path: '/dev/screens/office-slug/officeMapLongName',
+    auth: 'none',
+  },
   { id: 'office-slug-office-ready', path: '/dev/screens/office-slug/officeReady', auth: 'none' },
   {
     id: 'office-slug-office-ready-sources',
@@ -3498,6 +3523,22 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-loading', path: '/dev/screens/c-slug/personLoading', auth: 'none' },
   { id: 'c-slug-person-error', path: '/dev/screens/c-slug/personError', auth: 'none' },
   { id: 'c-slug-person-offline', path: '/dev/screens/c-slug/personOffline', auth: 'none' },
+  { id: 'c-slug-person-seat-map', path: '/dev/screens/c-slug/personSeatMap', auth: 'none' },
+  {
+    id: 'c-slug-person-seat-map-loading',
+    path: '/dev/screens/c-slug/personSeatMapLoading',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-seat-map-approximate',
+    path: '/dev/screens/c-slug/personSeatMapApproximate',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-no-current-seat',
+    path: '/dev/screens/c-slug/personNoCurrentSeat',
+    auth: 'none',
+  },
   {
     id: 'c-slug-person-officeholder',
     path: '/dev/screens/c-slug/personOfficeholder',
@@ -5284,6 +5325,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'explore-explore-map',
     path: '/dev/screens/explore/exploreMap',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-opened-on-office',
+    path: '/dev/screens/explore/exploreMapOpenedOnOffice',
+    auth: 'none',
+  },
+  {
+    id: 'explore-explore-map-cleared-from-office',
+    path: '/dev/screens/explore/exploreMapClearedFromOffice',
     auth: 'none',
   },
   {

@@ -1,0 +1,101 @@
+# Alabama: party offices and precinct seats, one fragment of the state template
+# (PIPE-template-schema, D-950). A party's state or county executive committee may require by
+# resolution that its members be elected on the ballot of the gubernatorial primary (Ala. Code
+# § 17-13-45), and both parties' committees are on the 2026 primary ballots. Each committee sets
+# its own seats (places, districts and at-large seats per county, § 17-13-44), numbers no entry
+# can state, so each entry is a placeholder (PIPE-expand steps 2 and 6).
+schema_version: 1
+state: 'AL'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://alaleg.gov/files/pdf/lsa/ALI/election_handbook/Elect_Hndbk_20th_edition/chapters/law-institute-final-chapter-2.pdf'
+    quote: 'State and county executive committees may, by resolution, require their members be elected. When these committee members are elected, the election is held on the same ballot as the gubernatorial primary election.'
+    citation: 'Ala. Code § 17-13-45'
+  unit: 'county'
+  seats_rule:
+    value: 'as many seats as each party’s state or county executive committee sets, by place, district or at large within the county; no statute fixes a number'
+    source_url: 'https://alaleg.gov/files/pdf/lsa/ALI/election_handbook/Elect_Hndbk_20th_edition/chapters/law-institute-final-chapter-2.pdf'
+    quote: 'A political party subject to the primary law may establish governing committees for the state and any political subdivision of the state, including counties, but general authority is vested in the state executive committee.'
+    citation: 'Ala. Code § 17-13-44'
+  term_years: null
+  parties: ['democratic', 'republican']
+  offices:
+    # A county executive committee: the 2026 primary ballots elect its members by place, by
+    # district and at large (DeKalb County Republican), or by district for women and for men
+    # (Madison County Democratic), as each committee sets.
+    - key: 'county-executive-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} Executive Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      term_start: null
+      schedule: 'al_party_committee'
+      track_set: 'al_party_committee'
+      partisan:
+        value: true
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Madison%20-%20Dem.pdf'
+        quote: 'FOR MADISON COUNTY DEMOCRATIC EXECUTIVE COMMITTEE (FEMALE), DISTRICT NO. 4'
+        citation: 'Ala. Code § 17-13-45'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'other'
+          value: 'qualifications fixed by the party’s state executive committee'
+          source_url: 'https://alaleg.gov/files/pdf/lsa/ALI/election_handbook/Elect_Hndbk_20th_edition/chapters/law-institute-final-chapter-2.pdf'
+          quote: 'The state committee of each political party may fix the political or other qualifications of its own members and may determine who is qualified to be a candidate or to vote in the primary.'
+          citation: 'Ala. Code § 17-13-7(a)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # The state executive committee: the 2026 primary ballots elect its Republican members by
+    # county and place (Elmore County, places 1 and 2) and its Democratic members by district for
+    # women and for men, so a county party votes on the seats its committee assigns to the county.
+    - key: 'state-executive-committee-member'
+      office_type: 'party-committee'
+      applies_to: null
+      title: '{jurisdiction} State Executive Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      term_start: null
+      schedule: 'al_party_committee'
+      track_set: 'al_party_committee'
+      partisan:
+        value: true
+        source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Elmore%20-%20Rep.pdf'
+        quote: 'FOR STATE REPUBLICAN EXECUTIVE COMMITTEE, ELMORE COUNTY, PLACE NO. 1'
+        citation: 'Ala. Code § 17-13-45'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'other'
+          value: 'qualifications fixed by the party’s state executive committee'
+          source_url: 'https://alaleg.gov/files/pdf/lsa/ALI/election_handbook/Elect_Hndbk_20th_edition/chapters/law-institute-final-chapter-2.pdf'
+          quote: 'The state committee of each political party may fix the political or other qualifications of its own members and may determine who is qualified to be a candidate or to vote in the primary.'
+          citation: 'Ala. Code § 17-13-7(a)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

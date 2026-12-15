@@ -5,13 +5,17 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { RouteContext } from '../../router.ts';
 import { getPersonDocumentsRoute } from './get-person-documents.ts';
+import { getPersonIssueLensRoute } from './get-person-issue-lens.ts';
 import { getPersonRecordRoute } from './get-person-record.ts';
+import { getPersonServiceRoute } from './get-person-service.ts';
+import { listOfficeExecutiveActionsRoute } from './list-office-executive-actions.ts';
+import { listPersonExecutiveActionsRoute } from './list-person-executive-actions.ts';
 import { listPersonQuotesRoute } from './list-person-quotes.ts';
 import { listPersonRecordVotesRoute } from './list-person-record-votes.ts';
 import { personRecordRoutes } from './person-record-routes.ts';
 
-// The person-record sub-router (E-REC-01, E-REC-02, E-REC-08, E-REC-11): its four operations, mounted
-// inside the record routes' no-store middleware (INV-87).
+// The person-record sub-router (E-REC-01, E-REC-02, E-REC-08, E-REC-11, E-REC-12, E-REC-13,
+// E-REC-14, E-REC-15): its eight operations, each answering with no-store (INV-87).
 
 const SUB_ROUTER_CONTEXT: RouteContext = {
   routeMiddleware: [],
@@ -48,7 +52,7 @@ afterEach(() => {
 });
 
 describe('the person-record sub-router', () => {
-  it('attaches the record, votes, quotes and documents reads and nothing else', () => {
+  it('attaches the record, votes, quotes, documents, executive actions and service reads and nothing else', () => {
     const router = personRecordRoutes(app.deps, SUB_ROUTER_CONTEXT);
     expect(routesOf(router)).toEqual(
       [
@@ -56,6 +60,10 @@ describe('the person-record sub-router', () => {
         listPersonRecordVotesRoute,
         listPersonQuotesRoute,
         getPersonDocumentsRoute,
+        listPersonExecutiveActionsRoute,
+        listOfficeExecutiveActionsRoute,
+        getPersonServiceRoute,
+        getPersonIssueLensRoute,
       ]
         .map((route) => `${route.method.toUpperCase()} ${honoPath(route.path)}`)
         .sort(),
@@ -69,6 +77,10 @@ describe('the person-record sub-router', () => {
       `/v1/people/${id}/record/${ISSUE_IDS[0]}/votes`,
       `/v1/people/${id}/quotes`,
       `/v1/people/${id}/documents`,
+      `/v1/people/${id}/executive-actions`,
+      `/v1/offices/${id}/executive-actions`,
+      `/v1/people/${id}/service`,
+      `/v1/people/${id}/issues`,
     ]) {
       const response = await app.request.get(path);
       expect(response.status, path).toBe(404);

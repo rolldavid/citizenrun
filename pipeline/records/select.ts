@@ -1,6 +1,7 @@
 // Contested, lopsided or unanimous, the measures selected for labelling and the stored roll-call
-// reason (PIPE-records-select rules 1, 2, 3 and 5), and the facts PIPE-spike-labels reads for
-// each roll call of a measure. Pure: no clock, network or bucket.
+// reason (PIPE-records-select rules 1 to 5), the sponsored-only and executive-action measures
+// joined after them (rules 6 and 7) with where each goes, and the facts PIPE-spike-labels reads
+// for each roll call of a measure. Pure: no clock, network or bucket.
 import { openStatesMeasureKey, parseMeasureKey, rollCallKey } from '@citizenrun/shared/record';
 import type {
   Contest,
@@ -22,7 +23,13 @@ import {
   yesRelationOf,
 } from './motion-rules.ts';
 import type { CompiledMotionRules, DecidingInput } from './motion-rules.ts';
-import type { ClassifiedRollCall, SelectionRow } from './types.ts';
+import type { LocalSalienceFile, RecordsBodyEntry } from '../lib/data-files.ts';
+import type {
+  ExecutiveMeasureSelection,
+  SponsoredSelection,
+  VersionHint,
+} from './select-sponsored.ts';
+import type { BodyTier, ClassifiedRollCall, SelectionRow } from './types.ts';
 import { tieCongressVersion, tieStateVersion } from './versions.ts';
 
 export { contestOf };
@@ -40,10 +47,13 @@ const CONGRESS_SELECTING: ReadonlySet<RollCallKind> = new Set(['passage', 'fast_
  * `selected: false, lopsided_only: true`. The screen is left for records-build.
  */
 export function selectMeasures(
-  tier: 'congress' | 'state',
+  tier: BodyTier,
   bodyKey: string,
   rollCalls: readonly ClassifiedRollCall[],
 ): SelectionRow[] {
+  if (tier === 'local') {
+    throw new RangeError('a local body is selected by selectLocalMeasures');
+  }
   const byMeasure = new Map<string, ClassifiedRollCall[]>();
   for (const row of rollCalls) {
     if (row.body_key !== bodyKey || row.measure_key === null) continue;
@@ -86,6 +96,58 @@ export function selectMeasures(
     }
   }
   return out;
+}
+
+const salienceCache = new WeakMap<LocalSalienceFile, readonly RegExp[]>();
+
+/** Every pattern of every family of the salience list, compiled with flags `iu`. */
+function saliencePatterns(salience: LocalSalienceFile): readonly RegExp[] {
+  const found = salienceCache.get(salience);
+  if (found !== undefined) return found;
+  const compiled = salience.flatMap((entry) =>
+    entry.patterns.map((pattern) => new RegExp(pattern, 'iu')),
+  );
+  salienceCache.set(salience, compiled);
+  return compiled;
+}
+
+/**
+ * Rule 4 (local bodies): one selection row per measure with a roll call in the body, selected
+ * `local_dissent` when any of its roll calls is not unanimous (a recorded dissent), else
+ * `local_salience` when its whole title (`titles`, by measure key) matches a pattern of any family
+ * of the salience list; otherwise not selected. A local body has no screen and no lopsided mark.
+ */
+export function selectLocalMeasures(
+  bodyKey: string,
+  rollCalls: readonly ClassifiedRollCall[],
+  titles: ReadonlyMap<string, string>,
+  salience: LocalSalienceFile,
+): SelectionRow[] {
+  const patterns = saliencePatterns(salience);
+  const dissent = new Map<string, boolean>();
+  for (const row of rollCalls) {
+    if (row.body_key !== bodyKey || row.measure_key === null) continue;
+    dissent.set(
+      row.measure_key,
+      (dissent.get(row.measure_key) ?? false) || row.contest !== 'unanimous',
+    );
+  }
+  return [...dissent.keys()].sort().map((measureKey): SelectionRow => {
+    const title = titles.get(measureKey) ?? '';
+    const basis: SelectionRow['basis'] = dissent.get(measureKey)
+      ? 'local_dissent'
+      : patterns.some((pattern) => pattern.test(title))
+        ? 'local_salience'
+        : null;
+    return {
+      body_key: bodyKey,
+      measure_key: measureKey,
+      selected: basis !== null,
+      basis,
+      lopsided_only: false,
+      screen: null,
+    };
+  });
 }
 
 /** Rule 5: the first roll-call reason that applies, in L-claim-rule's order; null when none. */
@@ -298,4 +360,167 @@ export function stateRollCallFacts(p: {
     };
   });
   return finish(drafts, (_draft, i) => i);
+}
+
+// --- Rules 6 and 7 after rules 1 to 5 ---
+
+/** Why a measure is selected: rules 1 to 5 (`vote`), 6 (`sponsorship`), 7 (`executive`). */
+export const SELECTION_REASONS = ['vote', 'sponsorship', 'executive'] as const;
+export type SelectionReason = (typeof SELECTION_REASONS)[number];
+
+/** Where a selected measure goes: the label call, the issue screen first, or a local tag. */
+export type SelectionRoute = 'label_a' | 'issue_screen' | 'tag_only';
+
+/** The reason a selection row holds; a row written before rules 6 and 7 has none and reads `vote`. */
+export function selectionReasonOf(row: Pick<SelectionRow, 'reason'>): SelectionReason {
+  return row.reason ?? 'vote';
+}
+
+/**
+ * Rules 2, 3, 4, 6 and 7: Congress goes straight to the label call; a state body through
+ * PIPE-issue-screen unless its `screen` is `off`; a local body to `tag_only`
+ * (PIPE-records-legistar).
+ */
+export function selectionRoute(body: Pick<RecordsBodyEntry, 'tier' | 'screen'>): SelectionRoute {
+  if (body.tier === 'congress') return 'label_a';
+  if (body.tier === 'local') return 'tag_only';
+  return body.screen === 'off' ? 'label_a' : 'issue_screen';
+}
+
+/** One selected measure of a body, with its reason, its route and the text its rule labels. */
+export type RuleSelection = {
+  readonly bodyKey: string;
+  readonly measureKey: string;
+  readonly reason: SelectionReason;
+  readonly route: SelectionRoute;
+  /** `voted`: the roll calls' versions (PIPE-version-match); else rule 6's or rule 7's text. */
+  readonly versionHint: 'voted' | VersionHint;
+};
+
+export type RuleSelectionResult = {
+  /** Every body's selection rows: rules 1 to 5's, then the rows rules 6 and 7 add or select. */
+  readonly rows: SelectionRow[];
+  /** Every selected measure once, by body then measure key. */
+  readonly selected: RuleSelection[];
+  /** Rule 6 and 7 measures whose body is not one of `bodies` (counted, never placed). */
+  readonly unplaced: number;
+};
+
+function keyOrder(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+/**
+ * Joins rules 6 and 7 to the rows of rules 1 to 5. A measure keeps the first rule that selected it
+ * (`vote`, then `sponsorship`, then `executive`), so a measure selected twice is fetched and
+ * labelled once. A rule 7 measure with an unselected roll-call row (a lopsided state bill) has that
+ * row selected with basis and reason `executive`, its lopsided mark kept; a measure with no row
+ * gains one. A sponsored measure's body is its sponsor's; an executive measure's is
+ * `bodyOfMeasure`'s. Rows are sorted by body then measure key; a selected row carries its reason.
+ */
+export function selectByRules(i: {
+  readonly bodies: readonly Pick<RecordsBodyEntry, 'key' | 'tier' | 'screen'>[];
+  readonly voted: readonly SelectionRow[];
+  readonly sponsored: readonly SponsoredSelection[];
+  readonly executive: readonly ExecutiveMeasureSelection[];
+  readonly bodyOfMeasure: (measureKey: string) => string | null;
+}): RuleSelectionResult {
+  const bodies = new Map(i.bodies.map((body) => [body.key, body]));
+  const rows = new Map<string, SelectionRow>();
+  const hints = new Map<string, RuleSelection['versionHint']>();
+  const rowKey = (body: string, measure: string): string => `${body}\u0000${measure}`;
+  const measureBody = new Map<string, string>();
+  for (const row of i.voted) {
+    if (!bodies.has(row.body_key)) continue;
+    rows.set(
+      rowKey(row.body_key, row.measure_key),
+      row.selected ? { ...row, reason: selectionReasonOf(row) } : row,
+    );
+    if (row.selected) {
+      measureBody.set(row.measure_key, row.body_key);
+      hints.set(row.measure_key, 'voted');
+    }
+  }
+  let unplaced = 0;
+  const add = (
+    bodyKey: string | null,
+    measureKey: string,
+    reason: 'sponsorship' | 'executive',
+    hint: VersionHint,
+  ): void => {
+    if (measureBody.has(measureKey)) return;
+    if (bodyKey === null || !bodies.has(bodyKey)) {
+      unplaced += 1;
+      return;
+    }
+    const key = rowKey(bodyKey, measureKey);
+    const before = rows.get(key);
+    rows.set(key, {
+      body_key: bodyKey,
+      measure_key: measureKey,
+      selected: true,
+      basis: reason,
+      reason,
+      lopsided_only: before?.lopsided_only ?? false,
+      screen: before?.screen ?? null,
+    });
+    measureBody.set(measureKey, bodyKey);
+    hints.set(measureKey, hint);
+  };
+  for (const entry of i.sponsored) add(entry.bodyKey, entry.measureKey, 'sponsorship', 'newest');
+  for (const entry of i.executive) {
+    add(i.bodyOfMeasure(entry.measureKey), entry.measureKey, 'executive', entry.versionHint);
+  }
+  const sorted = [...rows.values()].sort(
+    (a, b) => keyOrder(a.body_key, b.body_key) || keyOrder(a.measure_key, b.measure_key),
+  );
+  const selected: RuleSelection[] = [];
+  for (const row of sorted) {
+    const body = bodies.get(row.body_key);
+    if (!row.selected || body === undefined) continue;
+    selected.push({
+      bodyKey: row.body_key,
+      measureKey: row.measure_key,
+      reason: selectionReasonOf(row),
+      route: selectionRoute(body),
+      versionHint: hints.get(row.measure_key) ?? 'voted',
+    });
+  }
+  return { rows: sorted, selected, unplaced };
+}
+
+/** A version of a measure as the text choice reads it. */
+export type LabelVersionInput = {
+  readonly source_key: string;
+  readonly measure_key: string;
+  readonly version_code: string;
+  readonly version_date: string | null;
+};
+
+/** Congress's enrolled text code (GovInfo `enr`), which GovInfo often leaves undated. */
+const ENROLLED_CODE = 'enr';
+
+/**
+ * The version rules 6 and 7 label (PIPE-version-match rule 4's choice for an untied text): with
+ * `enrolled`, the enrolled text when the measure lists one; otherwise the newest: the enrolled
+ * text (the last a measure has, whatever its date), then the latest `version_date`, an undated
+ * version after every dated one, ties by key. A state measure has one version, the dump's text.
+ * Null when the measure has none.
+ */
+export function labelVersionOf(
+  versions: readonly LabelVersionInput[],
+  measureKey: string,
+  hint: VersionHint,
+): string | null {
+  const own = versions.filter((row) => row.measure_key === measureKey);
+  if (hint === 'enrolled') {
+    const enrolled = own.find((row) => row.version_code === ENROLLED_CODE);
+    if (enrolled !== undefined) return enrolled.source_key;
+  }
+  const rank = (row: LabelVersionInput): string =>
+    row.version_code === ENROLLED_CODE ? '9999-99-99' : (row.version_date ?? '');
+  const newest = [...own].sort(
+    (a, b) => keyOrder(rank(b), rank(a)) || keyOrder(b.source_key, a.source_key),
+  )[0];
+  return newest?.source_key ?? null;
 }

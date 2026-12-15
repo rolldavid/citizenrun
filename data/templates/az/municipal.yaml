@@ -48,7 +48,62 @@ government_types:
           source_url: https://www.azleg.gov/ars/9/00821-01.htm
           quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
           citation: A.R.S. § 9-821.01(B)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'In addition to the powers already vested in cities by their respective charters and by general law, cities and their governing bodies may: 1. Lay out and establish, regulate the use, open, vacate, alter, widen, extend, grade, pave, plant trees or otherwise improve streets, alleys, avenues, sidewalks, parks, public grounds and off-street parking sites and acquire any property necessary or convenient for that purpose by the exercise of the right of eminent domain.'
+            citation: 'A.R.S. § 9-276(A)(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'Prescribe the thickness, strength and manner of constructing stone, brick and other buildings, and construction of fire escapes.'
+            citation: 'A.R.S. § 9-276(A)(14)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           local: true
         pay_range: null
@@ -97,7 +152,62 @@ government_types:
           source_url: https://www.azleg.gov/ars/9/00821-01.htm
           quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
           citation: A.R.S. § 9-821.01(B)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'In addition to the powers already vested in cities by their respective charters and by general law, cities and their governing bodies may: 1. Lay out and establish, regulate the use, open, vacate, alter, widen, extend, grade, pave, plant trees or otherwise improve streets, alleys, avenues, sidewalks, parks, public grounds and off-street parking sites and acquire any property necessary or convenient for that purpose by the exercise of the right of eminent domain.'
+            citation: 'A.R.S. § 9-276(A)(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'Prescribe the thickness, strength and manner of constructing stone, brick and other buildings, and construction of fire escapes.'
+            citation: 'A.R.S. § 9-276(A)(14)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           local: true
         pay_range: null
@@ -183,7 +293,62 @@ government_types:
           source_url: https://www.tucsonaz.gov/Departments/Clerks/Elections/About-City-of-Tucson-Elections
           quote: The City of Tucson conducts regularly scheduled partisan elections. These Primary and General Elections are held every odd numbered year.
           citation: City of Tucson City Clerk, About City of Tucson Elections
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'In addition to the powers already vested in cities by their respective charters and by general law, cities and their governing bodies may: 1. Lay out and establish, regulate the use, open, vacate, alter, widen, extend, grade, pave, plant trees or otherwise improve streets, alleys, avenues, sidewalks, parks, public grounds and off-street parking sites and acquire any property necessary or convenient for that purpose by the exercise of the right of eminent domain.'
+            citation: 'A.R.S. § 9-276(A)(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'Prescribe the thickness, strength and manner of constructing stone, brick and other buildings, and construction of fire escapes.'
+            citation: 'A.R.S. § 9-276(A)(14)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           local: true
         pay_range: null
@@ -261,7 +426,62 @@ government_types:
           source_url: https://www.azleg.gov/ars/9/00821-01.htm
           quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
           citation: A.R.S. § 9-821.01(B)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'In addition to the powers already vested in cities by their respective charters and by general law, cities and their governing bodies may: 1. Lay out and establish, regulate the use, open, vacate, alter, widen, extend, grade, pave, plant trees or otherwise improve streets, alleys, avenues, sidewalks, parks, public grounds and off-street parking sites and acquire any property necessary or convenient for that purpose by the exercise of the right of eminent domain.'
+            citation: 'A.R.S. § 9-276(A)(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'Prescribe the thickness, strength and manner of constructing stone, brick and other buildings, and construction of fire escapes.'
+            citation: 'A.R.S. § 9-276(A)(14)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           local: true
         pay_range: null
@@ -302,7 +522,62 @@ government_types:
           source_url: https://www.azleg.gov/ars/9/00821-01.htm
           quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
           citation: A.R.S. § 9-821.01(B)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'In addition to the powers already vested in cities by their respective charters and by general law, cities and their governing bodies may: 1. Lay out and establish, regulate the use, open, vacate, alter, widen, extend, grade, pave, plant trees or otherwise improve streets, alleys, avenues, sidewalks, parks, public grounds and off-street parking sites and acquire any property necessary or convenient for that purpose by the exercise of the right of eminent domain.'
+            citation: 'A.R.S. § 9-276(A)(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'Prescribe the thickness, strength and manner of constructing stone, brick and other buildings, and construction of fire escapes.'
+            citation: 'A.R.S. § 9-276(A)(14)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           local: true
         pay_range: null
@@ -347,7 +622,62 @@ government_types:
           source_url: https://www.azleg.gov/ars/9/00821-01.htm
           quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
           citation: A.R.S. § 9-821.01(B)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'In addition to the powers already vested in cities by their respective charters and by general law, cities and their governing bodies may: 1. Lay out and establish, regulate the use, open, vacate, alter, widen, extend, grade, pave, plant trees or otherwise improve streets, alleys, avenues, sidewalks, parks, public grounds and off-street parking sites and acquire any property necessary or convenient for that purpose by the exercise of the right of eminent domain.'
+            citation: 'A.R.S. § 9-276(A)(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'Prescribe the thickness, strength and manner of constructing stone, brick and other buildings, and construction of fire escapes.'
+            citation: 'A.R.S. § 9-276(A)(14)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           local: true
         pay_range: null
@@ -392,7 +722,62 @@ government_types:
           source_url: https://www.azleg.gov/ars/9/00821-01.htm
           quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
           citation: A.R.S. § 9-821.01(B)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'In addition to the powers already vested in cities by their respective charters and by general law, cities and their governing bodies may: 1. Lay out and establish, regulate the use, open, vacate, alter, widen, extend, grade, pave, plant trees or otherwise improve streets, alleys, avenues, sidewalks, parks, public grounds and off-street parking sites and acquire any property necessary or convenient for that purpose by the exercise of the right of eminent domain.'
+            citation: 'A.R.S. § 9-276(A)(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'Prescribe the thickness, strength and manner of constructing stone, brick and other buildings, and construction of fire escapes.'
+            citation: 'A.R.S. § 9-276(A)(14)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           kind: salary
           amount_cents: 524200
@@ -454,7 +839,62 @@ government_types:
           source_url: https://www.azleg.gov/ars/9/00821-01.htm
           quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
           citation: A.R.S. § 9-821.01(B)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'In addition to the powers already vested in cities by their respective charters and by general law, cities and their governing bodies may: 1. Lay out and establish, regulate the use, open, vacate, alter, widen, extend, grade, pave, plant trees or otherwise improve streets, alleys, avenues, sidewalks, parks, public grounds and off-street parking sites and acquire any property necessary or convenient for that purpose by the exercise of the right of eminent domain.'
+            citation: 'A.R.S. § 9-276(A)(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'Prescribe the thickness, strength and manner of constructing stone, brick and other buildings, and construction of fire escapes.'
+            citation: 'A.R.S. § 9-276(A)(14)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           kind: salary
           amount_cents: 318900
@@ -504,7 +944,57 @@ government_types:
           source_url: https://www.azleg.gov/ars/9/00821-01.htm
           quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
           citation: A.R.S. § 9-821.01(B)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To exercise exclusive control over the streets, alleys, avenues and sidewalks of the town and to give and change the names thereof.'
+            citation: 'A.R.S. § 9-240(B)(3)(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           local: true
         pay_range: null
@@ -564,7 +1054,57 @@ government_types:
           source_url: https://www.azleg.gov/ars/9/00821-01.htm
           quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
           citation: A.R.S. § 9-821.01(B)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To exercise exclusive control over the streets, alleys, avenues and sidewalks of the town and to give and change the names thereof.'
+            citation: 'A.R.S. § 9-240(B)(3)(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           local: true
         pay_range: null
@@ -624,7 +1164,62 @@ government_types:
           source_url: https://www.azleg.gov/ars/9/00821-01.htm
           quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
           citation: A.R.S. § 9-821.01(B)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00462-01.htm
+            quote: 'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.'
+            citation: 'A.R.S. § 9-462.01(A)(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/42/17151.htm
+            quote: 'On or before the third Monday in August each year, the governing body of each county, city, town, community college district and school district shall: 1. Fix, levy and assess the amount to be raised from primary property taxation and secondary property taxation.'
+            citation: 'A.R.S. § 42-17151(A)(1)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.azleg.gov/ars/9/00511-01.htm
+            quote: 'After holding the public hearing, the governing body may adopt, by ordinance or resolution, the proposed rate or rate component, fee or service charge increase or any lesser increase.'
+            citation: 'A.R.S. § 9-511.01(B) (water and wastewater rates)'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00511.htm
+            quote: 'A municipal corporation may engage in any business or enterprise which may be engaged in by persons by virtue of a franchise from the municipal corporation, and may construct, purchase, acquire, own and maintain within or without its corporate limits any such business or enterprise. A municipal corporation may also purchase, acquire and own real property for sites and rights-of-way for public utility and public park purposes, and for the location thereon of waterworks, electric and gas plants, municipal quarantine stations, garbage reduction plants, electric lines for the transmission of electricity, pipelines for the transportation of oil, gas, water and sewage, and for plants for the manufacture of any material for public improvement purposes or public buildings.'
+            citation: 'A.R.S. § 9-511(A)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'In addition to the powers already vested in cities by their respective charters and by general law, cities and their governing bodies may: 1. Lay out and establish, regulate the use, open, vacate, alter, widen, extend, grade, pave, plant trees or otherwise improve streets, alleys, avenues, sidewalks, parks, public grounds and off-street parking sites and acquire any property necessary or convenient for that purpose by the exercise of the right of eminent domain.'
+            citation: 'A.R.S. § 9-276(A)(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00276.htm
+            quote: 'Prescribe the thickness, strength and manner of constructing stone, brick and other buildings, and construction of fire escapes.'
+            citation: 'A.R.S. § 9-276(A)(14)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00240.htm
+            quote: 'To establish and regulate the police of the town, to appoint watchmen and policemen, and to remove them, and to prescribe their powers and duties.'
+            citation: 'A.R.S. § 9-240(B)(12); cities: § 9-499.01'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00242.htm
+            quote: 'The corporation may own, operate and control hospitals in the interest of the general welfare.'
+            citation: 'A.R.S. § 9-242(A); cities: § 9-499.01'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/23/00364.htm
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/16/00978.htm
+            quote: 'Nothing in this act prevents the legislature, a county board of supervisors or a municipal government from enacting or enforcing additional or more stringent disclosure provisions for campaign media spending than those contained in this chapter.'
+            citation: 'A.R.S. § 16-978(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.azleg.gov/ars/9/00239.htm
+            quote: 'The common council may prescribe the duties and compensation of all officers of the town, and provide, by ordinance, the manner of filling vacancies in such offices.'
+            citation: 'A.R.S. § 9-239(A); cities: § 9-499.01'
         pay:
           local: true
         pay_range: null

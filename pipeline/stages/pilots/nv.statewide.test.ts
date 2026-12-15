@@ -11,13 +11,18 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nvRules } from '@citizenrun/rules/states/nv';
 import { nvHolidays } from '@citizenrun/rules/states/nv/holidays';
 import { nvStatewidePart } from '@citizenrun/rules/states/nv/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -313,7 +318,8 @@ describe('NV statewide family', () => {
     for (const chamber of [senate, house]) {
       expect(chamber?.pay).toBeNull();
       expect(chamber?.term_start).toBeNull();
-      expect(chamber?.eligibility.map((e) => [e.kind, e.value])).toEqual([
+      // The wave's three rows; the row the statute pass added after them is checked below.
+      expect(chamber?.eligibility.slice(0, 3).map((e) => [e.kind, e.value])).toEqual([
         ['min_age', '21'],
         ['residency', 'citizen resident of Nevada for the year before the election'],
         ['registered_voter', 'registered to vote in the district'],
@@ -440,5 +446,170 @@ describe('NV statewide family', () => {
       ['tiger:sldu:32001', 'B', 'nv_legislature', 'nv_partisan'],
       ['tiger:sldu:32002', 'A', 'nv_legislature', 'nv_partisan'],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/nv, expanded with the
+// registered module over this family's saved state unit. Every expected value is written by hand
+// from the fragment's entries and the sections they quote.
+describe('Nevada statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'nv');
+  const CONST = 'https://www.leg.state.nv.us/Const/NvConst.html';
+  const NRS = (chapter: string) => `https://www.leg.state.nv.us/NRS/NRS-${chapter}.html`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: nvRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(title: string): string {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return only.slug;
+  }
+
+  function powerRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const slug = slugOf(title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('NRS 355.045');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The veto (Const. art. 4, sec. 35); a seat on the State Board of Finance, which approves the
+    // Treasurer's investment policies (NRS 355.010(2), 355.045); and the appointment of the
+    // Public Employees' Retirement Board (NRS 286.120(1)) and the Public Utilities Commission
+    // (NRS 703.030(1)).
+    expect(powerRows('Governor of Nevada').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['pension-investment', 1, NRS('286')],
+      ['public-fund-investment', 2, NRS('355')],
+      ['state-legislation', 2, CONST],
+      ['utility-rates', 1, NRS('703')],
+    ]);
+    // President of the Senate with a casting vote (Const. art. 5, sec. 17).
+    expect(powerRows('Lieutenant Governor of Nevada').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['state-legislation', 2, CONST],
+    ]);
+    // The Chief Officer of Elections, beside the county clerks who conduct them, and the maker of
+    // the regulations for every election (NRS 293.124(1), 293.247(1)).
+    expect(powerRows('Nevada Secretary of State').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-administration', 2, NRS('293')],
+      ['election-rules-enforcement', 3, NRS('293')],
+    ]);
+    // The Treasurer sets the investment policies the Board of Finance approves (NRS
+    // 226.110(1)(c)); the Controller sits on that board (NRS 355.010(2), 355.045).
+    expect(powerRows('Nevada State Treasurer').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['public-fund-investment', 2, NRS('226')],
+    ]);
+    expect(powerRows('Nevada State Controller').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['public-fund-investment', 2, NRS('355')],
+    ]);
+    // Any prosecution the Attorney General takes charge of (NRS 228.120(3)), and the crimes the
+    // Labor Commissioner reports (NRS 607.220).
+    expect(powerRows('Attorney General of Nevada').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['charging-decisions', 2, NRS('228')],
+      ['labor-law-enforcement', 2, NRS('607')],
+    ]);
+    // Each row carries its entry's quote and source.
+    for (const [key, , title] of EXECUTIVES) {
+      expect(powerRows(title), key).toEqual(asRows(mergedEntry(key).powers));
+    }
+    expect(powerRows('Nevada State Treasurer')[0]?.[3]).toBe(
+      'Shall establish the policies to be followed in the investment of money of the State, subject to the periodic review and approval or disapproval of those policies by the State Board of Finance.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Treasurer's type default pension-investment is not carried: the retirement board is
+    // the Governor's seven appointees (NRS 286.120(1)), and the Treasurer is not one of them.
+    expect(powerRows('Nevada State Treasurer').map((r) => r[0])).not.toContain(
+      'pension-investment',
+    );
+    expect(powerRows('Nevada State Controller').map((r) => r[0])).not.toContain(
+      'pension-investment',
+    );
+    // The chambers keep their national defaults: the Constitution gives them no power an id
+    // names beyond lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // NRS 218A.200 (the wave's rows), Const. art. 4, sec. 5 (a qualified elector of the county
+    // and district) and art. 3, sec. 1(1) (no function of another department); the state's
+    // common rows merge in for the kind the chambers do not set (art. 15, sec. 3(1)).
+    const expected = [
+      ['min_age', '21'],
+      ['residency', 'citizen resident of Nevada for the year before the election'],
+      ['registered_voter', 'registered to vote in the district'],
+      ['registered_voter', 'qualified elector of the county and district represented'],
+      [
+        'outside_employment_ban',
+        'may not exercise any function of the executive or judicial department, except where the Constitution directs or permits it',
+      ],
+      ['other', 'qualified elector of Nevada'],
+    ];
+    for (const type of ['state-senate', 'state-house']) {
+      const rows = chamberEligibility(merged.template, type, `${STATE}|${type}`);
+      expect(
+        rows?.map((e) => [e.kind, e.value]),
+        type,
+      ).toEqual(expected);
+      expect(rows?.[3]?.quote, type).toBe(
+        'Senators and members of the Assembly shall be duly qualified electors in the respective counties and districts which they represent',
+      );
+      expect(rows?.[3]?.source_url, type).toBe(CONST);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // NRS 223.030 and 224.030: the oath on the first Monday of January after the election, so the
+    // 2026 winners take office on 4 January 2027.
+    for (const [key, citation] of [
+      ['governor', 'NRS 223.030'],
+      ['lieutenant-governor', 'NRS 224.030'],
+    ] as const) {
+      const rule = mergedEntry(key).term_start;
+      expect(rule?.citation, key).toBe(citation);
+      expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-04');
+    }
+    // The four other officers hold office "from the time of his or her installment" (NRS
+    // 225.020(2), 226.020(2), 227.020(2), 228.020(2)), a day no section read fixes; a legislator's
+    // term runs "from the day next after their election" (Const. art. 4, secs. 3 and 4), which the
+    // term-start rule (a day or an nth weekday of a month) cannot state. None has a rule.
+    expect(
+      ['secretary-of-state', 'state-treasurer', 'state-controller', 'attorney-general'].map(
+        (key) => mergedEntry(key).term_start,
+      ),
+    ).toEqual([null, null, null, null]);
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
   });
 });

@@ -49,6 +49,10 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: N.J.S.A. 19:5-3 has the members take office "by the third Saturday following the
+      # certification of the results of their election", a latest day counted from the canvass, not a
+      # fixed day of the year, so no term start is written.
+      term_start: null
       schedule: 'nj_party_county_committee'
       track_set: 'nj_party_county_committee'
       partisan:
@@ -71,6 +75,14 @@ party_committee:
           source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
           quote: 'Members of the county committee shall actually reside in the districts or units which they respectively represent.'
           citation: 'N.J.S.A. 19:5-3'
+        # The acceptance every candidate on a primary petition files (N.J.S.A. 19:23-15); a county
+        # committee member is elected in the manner of a party candidate at the primary (N.J.S.A. 19:5-3,
+        # 19:23-5).
+        - kind: 'registered_voter'
+          value: 'a resident of and a legal voter in the jurisdiction of the office'
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Such acceptance shall certify that the candidate is a resident of and a legal voter in the jurisdiction of the office for which the nomination is to be made'
+          citation: 'N.J.S.A. 19:23-15'
       job_restrictions: []
       district: null
       wikidata_position: null

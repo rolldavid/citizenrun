@@ -343,14 +343,20 @@ describe('Switch', () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(hapticsFake.calls).toEqual([]);
     expect(target.getAttribute('aria-busy')).toBe('true');
-    // It is waiting, not off: it keeps its place in the Tab order, its fill and its state.
-    expect(target.getAttribute('aria-disabled')).toBeNull();
+    // A switch that waits is inactive and says so (D-971). It is not off: it keeps its place in
+    // the Tab order, the focus, its fill and its state.
+    expect(target.getAttribute('aria-disabled')).toBe('true');
     expect(target.getAttribute('tabindex')).toBe('0');
+    act(() => {
+      target.focus();
+    });
+    expect(document.activeElement).toBe(target);
     expect(target.getAttribute('aria-checked')).toBe('true');
     expect(onTrackOf(target)?.style.backgroundColor).toBe(written(color.light.brand));
     expect(onTrackOf(target)?.style.opacity).toBe('1');
     // A switch that is not waiting says so.
     expect(draw().getAttribute('aria-busy')).toBe('false');
+    expect(draw().getAttribute('aria-disabled')).toBeNull();
   });
 
   it('disabled ignores presses and leaves the Tab order', () => {

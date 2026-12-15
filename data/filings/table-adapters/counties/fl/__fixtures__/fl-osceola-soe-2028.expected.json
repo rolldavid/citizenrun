@@ -1,0 +1,108 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-osceola-soe-2028|2028-11-07|clerk of the circuit court|Jennifer Soto",
+      "election_kind": "general",
+      "row": {
+        "name": "Jennifer Soto",
+        "first_name": "Jennifer",
+        "middle_name": null,
+        "last_name": "Soto",
+        "suffix": null,
+        "office_text": "Clerk of the Circuit Court",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=osceola&election=18"
+      }
+    },
+    {
+      "filing_key": "FL|fl-osceola-soe-2028|2028-11-07|clerk of the circuit court|Jossue Lorenzo",
+      "election_kind": "general",
+      "row": {
+        "name": "Jossue Lorenzo",
+        "first_name": "Jossue",
+        "middle_name": null,
+        "last_name": "Lorenzo",
+        "suffix": null,
+        "office_text": "Clerk of the Circuit Court",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=osceola&election=18"
+      }
+    },
+    {
+      "filing_key": "FL|fl-osceola-soe-2028|2028-11-07|sheriff|Christopher Blackmon",
+      "election_kind": "general",
+      "row": {
+        "name": "Christopher Blackmon",
+        "first_name": "Christopher",
+        "middle_name": null,
+        "last_name": "Blackmon",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=osceola&election=18"
+      }
+    },
+    {
+      "filing_key": "FL|fl-osceola-soe-2028|2028-11-07|sheriff|Donnie R. Martinez",
+      "election_kind": "general",
+      "row": {
+        "name": "Donnie R. Martinez",
+        "first_name": "Donnie",
+        "middle_name": "R.",
+        "last_name": "Martinez",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=osceola&election=18"
+      }
+    },
+    {
+      "filing_key": "FL|fl-osceola-soe-2028|2028-11-07|kissimmee city commission seat 3|Wanda Roman-Aviles",
+      "election_kind": "general",
+      "row": {
+        "name": "Wanda Roman-Aviles",
+        "first_name": "Wanda",
+        "middle_name": null,
+        "last_name": "Roman-Aviles",
+        "suffix": null,
+        "office_text": "Kissimmee City Commission Seat 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=osceola&election=18"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "DEM",
+    "NON",
+    "REP"
+  ],
+  "statusLabels": [
+    "Filed"
+  ]
+}

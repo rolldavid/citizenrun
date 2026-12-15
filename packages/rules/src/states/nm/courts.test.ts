@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { fixture as RETENTION_FIXTURE } from '../../__fixtures__/nm/courts/2026-retention.fixtures.ts';
 import { NM_COURTS_FIXTURES } from '../../__fixtures__/nm/courts/index.ts';
 import {
   COURT_OF_APPEALS,
@@ -662,6 +663,74 @@ describe('New Mexico courts part', () => {
       const text = JSON.stringify(fixture);
       expect(text).not.toContain('2028-02-01');
       expect(text).not.toMatch(/"2028-\d\d-\d\d"/);
+    }
+  });
+});
+
+describe('New Mexico courts statute pass', () => {
+  const RETENTION_2026: ContestRef = { date: '2026-11-03', kind: 'retention', party: null };
+
+  it('retention contests are retention', () => {
+    // Art. VI, § 33 and §§ 1-26-3(B), 1-26-4(B), 1-26-5(B), 1-26-6(B): seats of the courts of record
+    // fall to retention in every even year; the question is on the general election ballot.
+    for (const ref of [supreme, appeals, firstDistrict, secondDistrict, metro]) {
+      const retention = rules
+        .contests({ office: ref, year: 2026 })
+        .filter((c) => c.kind === 'retention');
+      expect(retention.map((c) => [c.date, c.kind, c.party, c.electsOutright])).toEqual([
+        ['2026-11-03', 'retention', null, false],
+      ]);
+    }
+    // The declaration for retention (§ 1-26-2(C)) is the track the 2026 guide publishes.
+    for (const fixtureCase of RETENTION_FIXTURE.cases) {
+      const ref = fixtureOffice('NM', fixtureCase.office, fixtureCase.office.templateKey);
+      expect(fixtureCase.contest).toEqual(RETENTION_2026);
+      expect(
+        tracks(ref, RETENTION_2026).map((t) => ({
+          track: t.track,
+          opensOn: t.opensOn?.value ?? null,
+          closesOn: t.closesOn.value,
+          closesTime: t.closesTime?.value ?? null,
+        })),
+        fixtureCase.id,
+      ).toEqual(fixtureCase.expect);
+    }
+  });
+
+  it('no retention without an anchored year', () => {
+    // Odd years hold no state election (art. XX, § 6), so no seat is retained in one.
+    for (const ref of [supreme, appeals, firstDistrict, secondDistrict, metro]) {
+      expect(rules.contests({ office: ref, year: 2027 })).toEqual([]);
+    }
+    // Magistrates and probate judges are elected, never retained (§§ 35-1-3, 34-7-2; art. VI,
+    // § 33 names only the courts of record).
+    for (const ref of [magistrate, probate]) {
+      expect(
+        rules.contests({ office: ref, year: 2026 }).filter((c) => c.kind === 'retention'),
+      ).toEqual([]);
+    }
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // Magistrates: the general elections at which the governor is elected (§ 35-1-3): 2026, not
+    // 2028.
+    expect(
+      rules
+        .contests({ office: magistrate, year: 2026 })
+        .filter((c) => c.kind === 'general')
+        .map((c) => c.date),
+    ).toEqual(['2026-11-03']);
+    expect(rules.contests({ office: magistrate, year: 2028 })).toEqual([]);
+    // A municipal judge of the 2027 cycle (the 2023 proclamation): 2027, not 2025; a municipal
+    // judge whose year no proclamation read names: no contest in any year.
+    const local2027 = office(MUNICIPAL_LOCAL_2027);
+    expect(rules.contests({ office: local2027, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-11-02',
+    ]);
+    expect(rules.contests({ office: local2027, year: 2025 })).toEqual([]);
+    const unanchored = { ...local2027, schedule: NM_COURT_MUNI_UNANCHORED };
+    for (const year of [2025, 2026, 2027, 2028]) {
+      expect(rules.contests({ office: unanchored, year })).toEqual([]);
     }
   });
 });

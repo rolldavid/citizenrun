@@ -1,0 +1,22 @@
+{
+  "filers": [
+    {
+      "filerId": "ZX-F-1",
+      "officeText": "STATE REPRESENTATIVE",
+      "district": "1",
+      "candidateName": "Hal Fixturer",
+      "electionYear": 2026
+    }
+  ],
+  "contributions": [
+    {
+      "filerId": "ZX-F-1",
+      "reportId": "ZX-R-1",
+      "date": "2026-01-01",
+      "amountCents": 100000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE ZX GROUP"
+    }
+  ],
+  "spending": null
+}

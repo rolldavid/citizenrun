@@ -2,34 +2,53 @@ import { existsSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
+import { AI_SHARE_USD } from '@citizenrun/ai';
 import { RunRecordSchema } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleTooLarge } from './bundle/sample.ts';
 import type { SampleOptions } from './bundle/sample.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleRunResult } from './bundle/writer.ts';
-import { collectLocalRepoOptions, commandNames, defaultCliDeps, main } from './cli.ts';
+import {
+  collectLocalRepoOptions,
+  commandNames,
+  defaultCliDeps,
+  main,
+  moneyLobbyingArgs,
+  renderBoundarySources,
+} from './cli.ts';
 import { COLLECT_RECIPES } from './collect/registry.ts';
-import type { BundleOptions, CliDeps, CollectLocalArgs } from './cli.ts';
-import { SourceEntrySchema } from './lib/data-files.ts';
+import type { BundleOptions, CliDeps, CollectLocalArgs, WardsDiscoverOptions } from './cli.ts';
+import { SourceEntrySchema, loadBoundarySources } from './lib/data-files.ts';
+import type { BoundarySource } from './lib/data-files.ts';
 import type { SourceEntry } from './lib/data-files.ts';
 import { loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
+import { fixtureEntry, fixtureSha } from './extract/queue.fixtures.ts';
+import { writeQueue } from './extract/queue.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
 import type * as BucketModule from './lib/bucket.ts';
 import { bucketKeys } from './lib/bucket.ts';
 import type { DataBucket } from './lib/bucket.ts';
+import { parseArgs } from './lib/args.ts';
 import { validateDataFiles } from './lib/data-files.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
 import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
+import type { LocalRunOptions } from './records/local.ts';
+import type { LocalDiscoverOptions } from './records/local-discover.ts';
+import type { IntakeReport, LocalIntakeOptions } from './records/local-intake.ts';
+import { localFiles } from './records/__fixtures__/local/zz-local.ts';
 import type { RecordsBundleOptions } from './records/bundle.ts';
 import { makeDocumentsStage } from './records/documents.ts';
 import type { DocumentsStageOptions } from './records/documents.ts';
+import type { RecordsExecutiveOptions, RecordsExecutiveStage } from './records/executive.ts';
+import type { ExecutiveReport } from './records/executive-types.ts';
 import { fixtureDocumentsDeps } from './records/__fixtures__/documents/zz-documents.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { captureLogger } from './testing/capture-log.ts';
 import { FakeAi } from './testing/fakes/ai.ts';
+import { createMemoryBucket as newMemoryBucket } from './testing/memory-bucket.ts';
 import type { MemoryBucket } from './testing/memory-bucket.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import type { FetchRequest } from './lib/fetch/types.ts';
@@ -37,6 +56,16 @@ import { dueStates, sortedStateCodes } from './stages/s06-crawl.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
 import type * as MeasureModule from './stages/contests/measure.ts';
 import { MedslHeaderError } from './sources/medsl.ts';
+import type { LobbyingDraftDeps } from './money/lobbying-state/draft.ts';
+import type { StateLobbyingDeps } from './money/lobbying-state/run.ts';
+import {
+  employerYear,
+  fixturePeople,
+  fixtureReview,
+  officialRecord,
+  scriptedAdapter,
+} from './money/lobbying-state/testing.ts';
+import type { ScriptedAdapterInput } from './money/lobbying-state/testing.ts';
 
 // Every bucket the command line makes records each call made on it. With `memory` set, the command
 // line gets an empty memory bucket in place of the store, kept in `made`. A run record's write
@@ -48,6 +77,8 @@ const bucketCalls = vi.hoisted(() => ({
   made: [] as MemoryBucket[],
   records: [] as { key: string; record: unknown }[],
   failRecords: false,
+  /** With `memory` set, the bucket the command line gets in place of an empty one. */
+  preset: null as MemoryBucket | null,
 }));
 vi.mock('./lib/bucket.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof BucketModule>();
@@ -57,7 +88,7 @@ vi.mock('./lib/bucket.ts', async (importOriginal) => {
     createDataBucket: (...args: Parameters<typeof actual.createDataBucket>): DataBucket => {
       let inner: DataBucket;
       if (bucketCalls.memory) {
-        const memory = createMemoryBucket({ dryRun: args[1].dryRun });
+        const memory = bucketCalls.preset ?? createMemoryBucket({ dryRun: args[1].dryRun });
         bucketCalls.made.push(memory);
         inner = memory;
       } else {
@@ -165,6 +196,7 @@ beforeEach(async () => {
   bucketCalls.made.length = 0;
   bucketCalls.records.length = 0;
   bucketCalls.failRecords = false;
+  bucketCalls.preset = null;
   measureCalls.states.length = 0;
   measureCalls.headerErrors.clear();
   vi.spyOn(console, 'log').mockImplementation((...parts: unknown[]) => {
@@ -226,7 +258,9 @@ describe('the command line', () => {
         'campaign-links',
         'people',
         'local-bodies',
+        'bodies-discover',
         'results',
+        'wards discover',
         'money',
         'lean',
         'registration',
@@ -245,6 +279,7 @@ describe('the command line', () => {
         'collect-local',
         'collect',
         'housekeeping',
+        'results-rekey',
         'home-copy',
         'datasets seed',
         'crawl',
@@ -262,11 +297,19 @@ describe('the command line', () => {
         'money-raw',
         'money-build',
         'money-bundle',
+        'money-lobbying',
         'money-window',
         'money-exports pull',
+        'money-state',
         'promote',
         'coverage',
         'coverage-diff',
+        'office-coverage',
+        'replay plan',
+        'replay shadow',
+        'replay execute',
+        'replay stop',
+        'replay resume',
         'crawl-size',
         'crawl-inventory',
         'crawl-registry',
@@ -274,6 +317,7 @@ describe('the command line', () => {
         'pay-discover',
         'pay',
         'templates-reground',
+        'local-cycles',
         'second-pass',
         'legistar-discover',
         'owner-saves load',
@@ -281,6 +325,7 @@ describe('the command line', () => {
         'ops-snapshot',
         'records-congress',
         'records-openstates',
+        'records-intake',
         'records-daily-plan',
         'records-local',
         'records-build',
@@ -291,6 +336,9 @@ describe('the command line', () => {
         'money-notice-list',
         'records-dump-check',
         'records-documents',
+        'records-executive',
+        'records-committees',
+        'ai-forecast',
       ].sort(),
     );
   });
@@ -329,6 +377,18 @@ describe('the command line', () => {
     expect(await main(['people', '--state', 'all', '--plan-out', out], deps)).toBe(0);
     expect(await readFile(out, 'utf8')).toBe('{"states":["AK","AL","US"]}\n');
     expect(stub.runs()).toBe(0);
+  });
+
+  it('money-links builds the fetcher, since sponsor proposals make requests', async () => {
+    let built = 0;
+    const { deps } = fixtureDeps({
+      makeFetcher: () => {
+        built += 1;
+        return Promise.resolve(null);
+      },
+    });
+    await main(['money-links', '--dry-run'], deps);
+    expect(built).toBe(1);
   });
 
   it('--plan-out does not build the fetcher', async () => {
@@ -379,6 +439,118 @@ describe('the command line', () => {
       vi.useRealTimers();
     }
     expect(stub.runs()).toBe(0);
+  });
+
+  it('results --date parses: the history run reads one past date of the state part', async () => {
+    const dates: string[] = [];
+    const ran: string[] = [];
+    const history = (date: string): StageModule => {
+      dates.push(date);
+      return {
+        id: 's07-results',
+        milestone: 3,
+        blockingChecks: [],
+        states: () => Promise.resolve(['CO', 'TX']),
+        run(_ctx, state, opts: StageOptions) {
+          ran.push(`${state}:${opts.part ?? 'all'}`);
+          return Promise.resolve({ files: [], checks: [], datasets: {} });
+        },
+      };
+    };
+    const stub = stubStage(['CO']);
+    // The data files are checked by their own tests; skipping the check keeps each call quick.
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, results: stub.module },
+      resultsForDate: history,
+      validateDataFiles: () => Promise.resolve(),
+    });
+    bucketCalls.memory = true;
+    const argv = ['results', '--part', 'state', '--date', '2022-11-08', '--state', 'CO'];
+    expect(await main([...argv, '--dry-run'], deps)).toBe(0);
+    expect(dates).toEqual(['2022-11-08']);
+    expect(ran).toEqual(['CO:state']);
+    // The date needs the state part, a real past calendar day, no plan and no --from.
+    for (const bad of [
+      ['results', '--date', '2022-11-08', '--state', 'CO'],
+      ['results', '--part', 'medsl', '--date', '2022-11-08', '--state', 'CO'],
+      ['results', '--part', 'all', '--date', '2022-11-08', '--state', 'CO'],
+      ['results', '--part', 'state', '--date', '2022-02-30', '--state', 'CO'],
+      ['results', '--part', 'state', '--date', '20221108', '--state', 'CO'],
+      ['results', '--part', 'state', '--date', '2999-11-05', '--state', 'CO'],
+      ['results', '--part', 'state', '--date', '2022-11-08', '--plan-out', join(dir, 'p.json')],
+      ['results', '--part', 'state', '--date', '2022-11-08', '--from', '2018', '--state', 'CO'],
+    ]) {
+      expect(await main(bad, deps), bad.join(' ')).toBe(2);
+    }
+    expect(dates).toEqual(['2022-11-08']);
+    expect(stub.runs()).toBe(0);
+    const { deps: helpDeps } = fixtureDeps();
+    expect(await main(['--help'], helpDeps)).toBe(0);
+    expect(printed.join('\n')).toContain('[--date <YYYY-MM-DD> with --part state]');
+  });
+
+  it('wards discover parses its states and dry run, and refuses anything else', async () => {
+    const calls: WardsDiscoverOptions[] = [];
+    // The data files are checked by their own tests; skipping the check keeps each call quick.
+    const { deps } = fixtureDeps({
+      validateDataFiles: () => Promise.resolve(),
+      wardsDiscover: (_ctx, opts) => {
+        calls.push(opts);
+        return Promise.resolve({
+          lines: opts.states.map((state) =>
+            state === 'AZ'
+              ? { state, candidates: 3, accepted: 1, rejected: 2 }
+              : { state, skipped: 'no_base' as const },
+          ),
+          added: opts.dryRun ? 0 : 1,
+        });
+      },
+    });
+    bucketCalls.memory = true;
+    expect(await main(['wards', 'discover', '--state', 'CO,AZ', '--dry-run'], deps)).toBe(0);
+    expect(calls).toEqual([
+      { states: ['AZ', 'CO'], dryRun: true, kinds: ['city', 'county', 'school_district'] },
+    ]);
+    expect(printed).toContain('wards discover AZ: candidates=3 accepted=1 rejected=2');
+    expect(printed).toContain('wards discover CO: skipped no_base');
+    expect(printed).toContain('wards discover: 0 entries added');
+    expect(await main(['wards', 'discover', '--state', 'all'], deps)).toBe(0);
+    const all = calls[1];
+    expect(all?.dryRun).toBe(false);
+    expect(all?.states).toHaveLength(51);
+    expect(all?.states).toContain('DC');
+    expect(all?.states).not.toContain('US');
+    // --kinds narrows the unit kinds, kept in the search order.
+    expect(await main(['wards', 'discover', '--state', 'OH', '--kinds', 'county,city'], deps)).toBe(
+      0,
+    );
+    expect(calls[2]).toEqual({ states: ['OH'], dryRun: false, kinds: ['city', 'county'] });
+    for (const bad of [
+      ['wards', 'discover'],
+      ['wards', 'discover', '--state', 'US'],
+      ['wards', 'discover', '--state', 'CO', '--kinds', 'township'],
+      ['wards', 'discover', '--state', 'CO', '--kinds', 'city,city'],
+      ['wards', 'discover', '--state', 'CO', '--out', 'x'],
+      ['wards', '--state', 'CO'],
+    ]) {
+      expect(await main(bad, deps), bad.join(' ')).toBe(2);
+    }
+    expect(calls).toHaveLength(3);
+  });
+
+  it('data/boundary_sources.yaml is sorted by key, as wards discover writes it', async () => {
+    const entries = await loadBoundarySources();
+    expect(entries.length).toBeGreaterThan(0);
+    const text = await readFile(join(dataDir(), 'boundary_sources.yaml'), 'utf8');
+    expect(renderBoundarySources(entries)).toBe(text);
+    // A later entry is placed by its key, and a key given twice is refused.
+    const [first] = entries;
+    if (first === undefined) throw new Error('no entry');
+    const extra: BoundarySource = { ...first, key: 'aa-fixture-council-districts' };
+    expect(renderBoundarySources([...entries, extra]).split('\n')[1]).toBe(
+      '- key: aa-fixture-council-districts',
+    );
+    expect(() => renderBoundarySources([...entries, first])).toThrow(/twice/);
   });
 
   it('money is registered', async () => {
@@ -823,6 +995,20 @@ describe('the AI commands', () => {
     expect(bucketCalls.calls).toEqual([]);
   });
 
+  it('ai-submit --urgent without a key skips and exits 0; it takes no value and is given once', async () => {
+    const { deps, lines } = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('ai-submit --urgent builds no fetcher')),
+    });
+    expect(await main(['ai-submit', '--urgent'], deps)).toBe(0);
+    expect(events(lines, 'ai.skipped')).toEqual([
+      expect.objectContaining({ level: 'warn', command: 'ai-submit --urgent', reason: 'no_key' }),
+    ]);
+    expect(bucketCalls.calls).toEqual([]);
+    expect(await main(['ai-submit', '--urgent', '--urgent'], deps)).toBe(2);
+    expect(await main(['ai-submit', '--urgent', '--kind', 'label'], deps)).toBe(2);
+    expect(await main(['ai-calibrate', '--pages', '3', '--urgent'], deps)).toBe(2);
+  });
+
   it('with a key and no budget each AI command exits 2 naming AI_BUDGET_USD', async () => {
     for (const name of AI_COMMAND_NAMES) {
       const { deps, lines } = fixtureDeps({
@@ -842,7 +1028,7 @@ describe('the AI commands', () => {
     const { deps } = fixtureDeps({
       loadEnv: (envLog) =>
         loadEnv(
-          { ...FIXTURE_ENV, ANTHROPIC_API_KEY: 'fixture-ai-key', AI_BUDGET_USD: '43' },
+          { ...FIXTURE_ENV, ANTHROPIC_API_KEY: 'fixture-ai-key', AI_BUDGET_USD: '500.01' },
           envLog,
         ),
     });
@@ -861,6 +1047,59 @@ describe('the AI commands', () => {
     expect(await main(['ai-calibrate', '--pages', '1001'], deps)).toBe(2);
     expect(events(lines, 'cli.usage')).toHaveLength(2);
     expect(bucketCalls.calls).toEqual([]);
+  });
+});
+
+describe('ai-forecast', () => {
+  it('ai-forecast prints a forecast without a key', async () => {
+    bucketCalls.memory = true;
+    const bucket = newMemoryBucket();
+    await writeQueue(bucket, [
+      fixtureEntry({ text_sha256: fixtureSha('one'), est_input_tokens: 10_000 }),
+      fixtureEntry({ text_sha256: fixtureSha('one'), pass: 'B', est_input_tokens: 2_000 }),
+    ]);
+    const keys = bucket.keys();
+    bucketCalls.preset = bucket;
+    const { deps, lines } = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('ai-forecast builds no fetcher')),
+    });
+    expect(await main(['ai-forecast'], deps)).toBe(0);
+    const json = printed.filter((line) => line.startsWith('{'));
+    expect(json).toHaveLength(1);
+    const forecast = JSON.parse(json[0] ?? '') as Record<string, unknown>;
+    expect(Object.keys(forecast)).toEqual(
+      expect.arrayContaining([
+        'entries',
+        'estInputTokens',
+        'worstCaseMicroUsd',
+        'expectedMicroUsd',
+        'monthSpentMicroUsd',
+        'budgetMicroUsd',
+        'monthsToDrain',
+        'byState',
+        'worstCaseUsd',
+        'budgetUsd',
+      ]),
+    );
+    expect(forecast).toMatchObject({
+      entries: { A: 1, B: 1 },
+      estInputTokens: 12_000,
+      worstCaseMicroUsd: 1_125 + 725,
+      budgetMicroUsd: AI_SHARE_USD.pipeline * 1_000_000,
+      monthsToDrain: 1,
+    });
+    expect(events(lines, 'ai.skipped')).toEqual([]);
+    expect(bucket.keys()).toEqual(keys);
+  });
+
+  it('ai-forecast takes no state and no option', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    expect(await main(['ai-forecast', '--state', 'NC'], deps)).toBe(2);
+    expect(await main(['ai-forecast', '--urgent'], deps)).toBe(2);
   });
 });
 
@@ -1776,6 +2015,61 @@ describe('coverage-diff', () => {
   });
 });
 
+describe('office-coverage', () => {
+  const quick = { validateDataFiles: () => Promise.resolve() };
+
+  it('is registered with its options', async () => {
+    const { deps } = fixtureDeps(quick);
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  office-coverage --full <version|latest> --state <ST,ST>',
+    );
+  });
+
+  it('a usage error exits 2 before the environment is read: an empty or all scope is never all', async () => {
+    const { deps } = fixtureDeps({
+      ...quick,
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    const full = ['--full', '20270301T120000Z-full'];
+    for (const argv of [
+      ['office-coverage', ...full],
+      ['office-coverage', ...full, '--state', 'all'],
+      ['office-coverage', ...full, '--state', 'US'],
+      ['office-coverage', '--state', 'KY'],
+      ['office-coverage', '--full', '20270301T120000Z-filings', '--state', 'KY'],
+      ['office-coverage', ...full, '--state', 'KY', '--records', 'latest'],
+      ['office-coverage', ...full, '--state', 'KY', '--money', '20270301T120000Z-records'],
+      ['office-coverage', ...full, '--state', 'KY', '--as-of', '2027-03-01'],
+      ['office-coverage', ...full, '--state', 'KY', '--baseline', '../x'],
+      ['office-coverage', ...full, '--state', 'KY', '--jurisdictions', 'a,,b'],
+      ['office-coverage', ...full, '--state', 'KY', '--kind', 'x'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('an edition the home does not hold exits 1 with an incomplete report and no other write', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps(quick);
+    expect(
+      await main(['office-coverage', '--full', '20270301T120000Z-full', '--state', 'KY,WA'], deps),
+    ).toBe(1);
+    const [bucket] = bucketCalls.made;
+    const written = bucket?.keys() ?? [];
+    expect(written.filter((key) => key.startsWith('reports/office-coverage/'))).toHaveLength(3);
+    expect(
+      written.filter(
+        (key) => !key.startsWith('reports/office-coverage/') && !key.startsWith('reports/runs/'),
+      ),
+    ).toEqual([]);
+    expect(printed.join('\n')).toContain('KY incomplete full:manifest:manifest_missing');
+  });
+});
+
 describe('local-bodies', () => {
   const quick = { validateDataFiles: () => Promise.resolve() };
 
@@ -1799,7 +2093,8 @@ describe('local-bodies', () => {
       ['local-bodies', '--dry-run'],
       ['local-bodies', '--state', 'US'],
       ['local-bodies', '--state', 'WA,US'],
-      ['local-bodies', '--state', 'WA', '--plan-out', join(dir, 'plan.json')],
+      ['local-bodies', '--state', 'WA', '--legistar-budget', '0'],
+      ['local-bodies', '--state', 'WA', '--legistar-budget', '701'],
       ['local-bodies', '--state', 'WA', '--budget', '10'],
     ]) {
       expect(await main(argv, deps)).toBe(2);
@@ -2040,7 +2335,9 @@ describe('the records ingest commands', () => {
       '  records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run]',
     );
     expect(help).toContain('  records-daily-plan\n');
-    expect(help).toContain('  records-local --daily [--dry-run]\n');
+    expect(help).toContain(
+      '  records-local --state <ST,ST|all> [--dry-run], records-local --plan, records-local --daily [--dry-run], records-local --discover --out <dir> [--names-file <path>], or records-local --intake --client <slug> --out <dir> [--save-fixtures]\n',
+    );
   });
 
   it('--state pilots --plan-out writes the configured Open States states in sort order', async () => {
@@ -2050,6 +2347,7 @@ describe('the records ingest commands', () => {
       'TX',
       'LA',
       'VA',
+      'AL',
       'AZ',
       'CA',
       'CO',
@@ -2068,6 +2366,7 @@ describe('the records ingest commands', () => {
       'MS',
       'MT',
       'NE',
+      'NH',
       'NJ',
       'NM',
       'NV',
@@ -2146,6 +2445,8 @@ describe('the records commands', { timeout: 30_000 }, () => {
     'money-notice-list',
     'records-dump-check',
     'records-documents',
+    'records-executive',
+    'records-committees',
   ];
 
   /** Deps whose environment must never be read: a refusal comes before any bucket access. */
@@ -2164,13 +2465,48 @@ describe('the records commands', { timeout: 30_000 }, () => {
     const { deps } = fixtureDeps();
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
-    expect(help).toContain('  records-build --scope <US|ST> [--dry-run]\n      ');
+    expect(help).toContain('  records-build --scope <US|ST> [--dry-run] [--labels-plan]\n      ');
     expect(help).toContain('  records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]\n      ');
     expect(help).toContain('  own-words [--state <ST>]\n      ');
     expect(help).toContain('  records-notice-list --body <key>\n      ');
     expect(help).toContain('  money-notice-list\n      ');
     expect(help).toContain('  records-dump-check\n      ');
+    expect(help).toContain(
+      '  records-executive --scope <US|ST[,ST...]|all> [--daily] [--checks-only] [--dry-run]\n      ',
+    );
     expect(help).toContain('  records-audit (--body <key> --draw golive|recall');
+  });
+
+  it('records-intake is in the usage text', async () => {
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    const help = printed.join('\n');
+    expect(help).toContain(
+      '  records-intake --state <ST[,ST...]> --out <dir> [--from-restore <dir> --month <YYYY-MM> [--fetched-at <instant>]] [--extract-to <dir> [--with-text]] [--aliases <file>]\n',
+    );
+    expect(help).toContain(
+      '  records-intake --state <ST> --from-restore <dir> --month <YYYY-MM> --save-fixtures <vote id,...> --body <key> [--fetched-at <instant>]\n      ',
+    );
+  });
+
+  it('records-intake without --state exits 2 before the environment or the bucket', async () => {
+    const { deps, lines } = noEnvDeps();
+    const usageReasons = () =>
+      events(lines, 'intake.usage_error').map((fields) => fields['reason']);
+    expect(await main(['records-intake', '--out', dir], deps)).toBe(2);
+    expect(usageReasons()).toContain('intake.bad_state');
+    expect(await main(['records-intake', '--state', 'ZZ'], deps)).toBe(2);
+    expect(usageReasons()).toContain('intake.out_required');
+    expect(await main(['records-intake', '--state', 'ZZ', '--out', dir, '--with-text'], deps)).toBe(
+      2,
+    );
+    expect(usageReasons()).toContain('intake.with_text_needs_extract');
+    expect(
+      await main(['records-intake', '--state', 'ZZ', '--out', dir, '--bogus', 'x'], deps),
+    ).toBe(2);
+    expect(usageReasons()).toContain('intake.unknown_option');
+    expect(usageReasons()).toHaveLength(4);
+    expect(bucketCalls.calls).toEqual([]);
   });
 
   it('--scope nc and --body NC-HOUSE exit 2 before any bucket access', async () => {
@@ -2265,6 +2601,24 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(await main(['records-bundle'], deps)).toBe(1);
   });
 
+  it('records-build --labels-plan takes no value and refuses one before the environment', async () => {
+    const { deps } = noEnvDeps();
+    expect(await main(['records-build', '--scope', 'US', '--labels-plan', 'yes'], deps)).toBe(2);
+    expect(await main(['records-build', '--labels-plan'], deps)).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('records-build --scope US --labels-plan prints the plan by kind and tier and writes nothing', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = fixtureDeps();
+    expect(await main(['records-build', '--scope', 'US', '--labels-plan'], deps)).toBe(0);
+    // An empty queue: the total line alone, and no full bundle is needed.
+    expect(printed).toEqual(['total entries=0 reserved_usd=0.00']);
+    expect(events(lines, 'full_bundle_missing')).toHaveLength(0);
+    const writes = bucketCalls.calls.filter((call) => /^(put|delete|copy)/.test(call));
+    expect(writes).toEqual([]);
+  });
+
   it('records-build with no full bundle exits 1 with full_bundle_missing', async () => {
     bucketCalls.memory = true;
     const { deps, lines } = fixtureDeps();
@@ -2310,6 +2664,84 @@ describe('the records commands', { timeout: 30_000 }, () => {
     ).toBeNull();
   });
 
+  it('records-committees is registered with --scope and --dry-run and refuses anything else before the environment', async () => {
+    const { deps: helpDeps } = fixtureDeps();
+    expect(await main(['--help'], helpDeps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  records-committees --scope <US|ST[,ST...]|all> [--dry-run]\n      ',
+    );
+    for (const argv of [
+      ['records-committees'],
+      ['records-committees', '--scope', 'us'],
+      ['records-committees', '--scope', 'US,US'],
+      ['records-committees', '--scope', 'US', '--state', 'NC'],
+      ['records-committees', '--scope', 'US', '--if-changed'],
+      ['records-committees', '--scope', ''],
+    ]) {
+      const { deps } = noEnvDeps();
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+  });
+
+  it('records-committees --scope US,NC --dry-run runs each scope, prints its counts and writes nothing', async () => {
+    bucketCalls.memory = true;
+    const ran: { scope: string; dryRun: boolean }[] = [];
+    const { deps } = fixtureDeps({
+      recordsCommittees: () => ({
+        id: 's13-records-committees',
+        milestone: 15,
+        blockingChecks: ['committees_source'],
+        states: () => Promise.resolve(['US', 'AK']),
+        async run(_ctx, scope, opts) {
+          ran.push({ scope, dryRun: opts.dryRun });
+          const files = [
+            await opts.out.writeRows('committees', [{ source_key: `fixture-${scope}` }]),
+            await opts.out.writeRows('seats', []),
+          ];
+          return { files, checks: [], datasets: {} };
+        },
+      }),
+    });
+    expect(await main(['records-committees', '--scope', 'US,NC', '--dry-run'], deps)).toBe(0);
+    expect(ran).toEqual([
+      { scope: 'US', dryRun: true },
+      { scope: 'NC', dryRun: true },
+    ]);
+    expect(printed).toContain('dry run US: done; committees 1, seats 0');
+    expect(printed).toContain('dry run NC: done; committees 1, seats 0');
+    expect(
+      await bucketCalls.made[0]?.getBytes('stage-out/s13-records-committees/US/_meta.json'),
+    ).toBeNull();
+  });
+
+  it('records-committees --scope all runs the stage over its own scope list', async () => {
+    bucketCalls.memory = true;
+    const scopes: string[] = [];
+    const { deps } = fixtureDeps({
+      recordsCommittees: () => ({
+        id: 's13-records-committees',
+        milestone: 15,
+        blockingChecks: ['committees_source'],
+        states: () => Promise.resolve(['US', 'AK', 'HI']),
+        run(_ctx, scope) {
+          scopes.push(scope);
+          return Promise.resolve(
+            scope === 'HI'
+              ? {
+                  files: [],
+                  checks: [{ name: 'committees_source', passed: false, detail: 'x' }],
+                  datasets: {},
+                }
+              : { files: [], checks: [], datasets: {} },
+          );
+        },
+      }),
+    });
+    // A scope whose source failed keeps its last output and the command exits 1.
+    expect(await main(['records-committees', '--scope', 'all'], deps)).toBe(1);
+    expect(scopes).toEqual(['US', 'AK', 'HI']);
+  });
+
   it('--if-changed reaches the stage, and a run whose scopes are all unchanged prints changed=false', async () => {
     bucketCalls.memory = true;
     const made: DocumentsStageOptions[] = [];
@@ -2331,7 +2763,679 @@ describe('the records commands', { timeout: 30_000 }, () => {
     });
     expect(await main(['records-documents', '--scope', 'all', '--if-changed'], deps)).toBe(0);
     expect(made).toEqual([{ ifChanged: true }]);
-    expect(scopes).toEqual(['US', 'WA', 'NY', 'WV']);
+    expect(scopes).toEqual([
+      'US',
+      'WA',
+      'NY',
+      'WV',
+      'SC',
+      'OK',
+      'KY',
+      'NV',
+      'NH',
+      'ND',
+      'AR',
+      'DC',
+      'VT',
+      'TX',
+      'CA',
+      'FL',
+      'GA',
+      'IL',
+      'MN',
+      'CT',
+    ]);
     expect(printed.at(-1)).toBe('changed=false');
+  });
+
+  /** A stand-in executive stage: each scope in `written` is written with `report`'s counts. */
+  function executiveStage(
+    opts: RecordsExecutiveOptions,
+    written: readonly string[],
+    seen: string[],
+  ): RecordsExecutiveStage {
+    const reports = new Map<string, ExecutiveReport>();
+    const report = (scope: string): ExecutiveReport => ({
+      scope,
+      rows: 3,
+      by_kind: {
+        bill_signed: 2,
+        bill_vetoed: 0,
+        bill_line_item_veto: 0,
+        bill_pocket_veto: 0,
+        bill_became_law_unsigned: 0,
+        veto_overridden: 0,
+        executive_order: 0,
+        tie_breaking_vote: 0,
+        agreement_287g: 1,
+        matter_vetoed: 0,
+      },
+      holder: { resolved: 3, no_row: 0, several_rows: 0, since_unknown: 0, named_differs: 0 },
+      single_source: 3,
+      source_agreed: 0,
+      holder_conflicts: 0,
+      agencies_unmatched: 0,
+      dropped: {},
+    });
+    let committed = 0;
+    return {
+      id: 's13-records-executive',
+      milestone: 15,
+      blockingChecks: [],
+      reports,
+      polled: new Set(opts.checksOnly ? ['ice-287g'] : []),
+      states: () => Promise.resolve(opts.scopes),
+      run(_ctx, scope) {
+        seen.push(scope);
+        if (!written.includes(scope)) {
+          return Promise.resolve({ skipped: true, files: [], checks: [], datasets: {} });
+        }
+        reports.set(scope, report(scope));
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+      commitChecks() {
+        committed += 1;
+        seen.push(`commit ${String(committed)}`);
+        return Promise.resolve();
+      },
+    };
+  }
+
+  it('records-executive refuses a bad scope or flag before the environment, and an unknown scope with 2', async () => {
+    for (const argv of [
+      ['records-executive'],
+      ['records-executive', '--scope', 'us'],
+      ['records-executive', '--scope', 'US,US'],
+      ['records-executive', '--scope', 'US', '--state', 'NC'],
+      ['records-executive', '--scope', 'US', '--body', 'us-house'],
+      ['records-executive', '--scope', 'NC', '--daily', '--checks-only'],
+      ['records-executive', '--scope', 'NC', '--daily', '--daily'],
+      ['records-executive', '--scope', 'all', '--checks-only', '--checks-only'],
+    ]) {
+      const { deps } = noEnvDeps();
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    for (const scope of ['PR', 'US,GU']) {
+      const { deps, lines } = noEnvDeps();
+      expect(await main(['records-executive', '--scope', scope], deps), scope).toBe(2);
+      expect(events(lines, 'records.unknown_scope'), scope).toHaveLength(1);
+    }
+  });
+
+  it('records-executive --scope US,NC --dry-run runs both scopes, prints the counts per kind and commits nothing', async () => {
+    bucketCalls.memory = true;
+    const made: RecordsExecutiveOptions[] = [];
+    const seen: string[] = [];
+    const { deps } = fixtureDeps({
+      recordsExecutive: (opts) => {
+        made.push(opts);
+        return executiveStage(opts, ['US', 'NC'], seen);
+      },
+    });
+    expect(await main(['records-executive', '--scope', 'US,NC', '--dry-run'], deps)).toBe(0);
+    expect(made).toEqual([{ scopes: ['US', 'NC'], daily: false, checksOnly: false }]);
+    expect(seen).toEqual(['US', 'NC']);
+    expect(printed).toContain('scope=US rows=3 bill_signed=2 agreement_287g=1');
+    expect(printed).toContain('scope=NC rows=3 bill_signed=2 agreement_287g=1');
+    expect(printed.some((line) => line.startsWith('dry run US: done'))).toBe(true);
+    expect(printed.some((line) => line.startsWith('changed='))).toBe(false);
+  });
+
+  it('records-executive --scope all --checks-only runs every scope, commits the checks and prints changed=, scopes= and build=', async () => {
+    bucketCalls.memory = true;
+    const made: RecordsExecutiveOptions[] = [];
+    const seen: string[] = [];
+    const { deps } = fixtureDeps({
+      recordsExecutive: (opts) => {
+        made.push(opts);
+        // FL has no records body: the bundle reads its part itself, so it is not built.
+        return executiveStage(opts, ['FL', 'NC'], seen);
+      },
+    });
+    expect(await main(['records-executive', '--scope', 'all', '--checks-only'], deps)).toBe(0);
+    expect(made[0]?.checksOnly).toBe(true);
+    expect(made[0]?.daily).toBe(false);
+    expect(made[0]?.scopes).toHaveLength(52);
+    expect(made[0]?.scopes.slice(0, 2)).toEqual(['US', 'AL']);
+    expect(made[0]?.scopes.at(-1)).toBe('DC');
+    expect(seen.at(-1)).toBe('commit 1');
+    expect(seen.filter((entry) => !entry.startsWith('commit'))).toEqual(made[0]?.scopes);
+    expect(printed.slice(-3)).toEqual(['changed=true', 'scopes=["FL","NC"]', 'build=["NC"]']);
+  });
+
+  it('records-executive --daily reaches the stage, and a scope not written prints its status only', async () => {
+    bucketCalls.memory = true;
+    const made: RecordsExecutiveOptions[] = [];
+    const seen: string[] = [];
+    const { deps } = fixtureDeps({
+      recordsExecutive: (opts) => {
+        made.push(opts);
+        return executiveStage(opts, [], seen);
+      },
+    });
+    expect(await main(['records-executive', '--scope', 'NC', '--daily'], deps)).toBe(0);
+    expect(made).toEqual([{ scopes: ['NC'], daily: true, checksOnly: false }]);
+    expect(seen).toEqual(['NC', 'commit 1']);
+    expect(printed.filter((line) => line.startsWith('scope='))).toEqual(['scope=NC skipped']);
+  });
+});
+
+describe('records-local --state and --plan', () => {
+  /** Deps with runRecordsLocal stubbed (unless `realRun`) and the fixture tree's records files (unless `repositoryFiles`). */
+  function localDeps(
+    opts: { realRun?: boolean; repositoryFiles?: boolean; refuseEnv?: boolean } = {},
+  ) {
+    const calls: LocalRunOptions[] = [];
+    const { deps, lines } = fixtureDeps({
+      // These cases test records-local; the data files are checked by their own tests.
+      validateDataFiles: () => Promise.resolve(),
+      ...(opts.realRun === true
+        ? {}
+        : {
+            runRecordsLocal: (_ctx: RunContext, run: LocalRunOptions) => {
+              calls.push(run);
+              return Promise.resolve({ files: [], checks: [], datasets: {} });
+            },
+          }),
+      ...(opts.repositoryFiles === true ? {} : { recordsLocalFiles: () => localFiles() }),
+      ...(opts.refuseEnv === true
+        ? {
+            loadEnv: () => {
+              throw new Error('a refused argument reads no environment');
+            },
+          }
+        : {}),
+    });
+    return { deps, lines, calls };
+  }
+
+  /** Deps whose environment must never be read: an argument refused before it. */
+  function refusingDeps(opts: { repositoryFiles?: boolean } = {}) {
+    return localDeps({ ...opts, refuseEnv: true });
+  }
+
+  it('records-local --state all and --state WA,ZZ parse', async () => {
+    bucketCalls.memory = true;
+    const { deps, calls } = localDeps();
+    expect(await main(['records-local', '--state', 'all'], deps)).toBe(0);
+    expect(await main(['records-local', '--state', 'WA,ZZ'], deps)).toBe(0);
+    expect(await main(['records-local', '--state=ZZ', '--dry-run'], deps)).toBe(0);
+    expect(calls.map((call) => call.states)).toEqual(['all', ['WA', 'ZZ'], ['ZZ']]);
+    // The request budget is the stage's own; the command line never sets it.
+    expect(calls.every((call) => call.requestBudget === undefined)).toBe(true);
+  });
+
+  it('records-local --state wa and --state alone exit 2', async () => {
+    const { deps, calls } = refusingDeps();
+    for (const argv of [
+      ['records-local', '--state', 'wa'],
+      ['records-local', '--state'],
+      ['records-local', '--state='],
+      ['records-local', '--state', 'WA,,ZZ'],
+      ['records-local', '--state', 'all,WA'],
+      ['records-local', '--state', 'WAS'],
+      ['records-local', '--state', 'WA', '--state', 'ZZ'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(calls).toEqual([]);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('records-local --plan exits 0 and prints the states of the local bodies in sort order', async () => {
+    const { deps, calls } = refusingDeps();
+    expect(await main(['records-local', '--plan'], deps)).toBe(0);
+    expect(printed).toEqual(['states=["WA","MI","CA","ZZ"]']);
+    printed.length = 0;
+    const repository = refusingDeps({ repositoryFiles: true });
+    expect(await main(['records-local', '--plan'], repository.deps)).toBe(0);
+    expect(printed).toHaveLength(1);
+    expect(printed[0]).toMatch(/^states=\[("[A-Z]{2}"(,"[A-Z]{2}")*)?\]$/);
+    expect(calls).toEqual([]);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('any other records-local flag exits 2', async () => {
+    const { deps, calls } = refusingDeps();
+    for (const argv of [
+      ['records-local'],
+      ['records-local', '--plan', '--state', 'ZZ'],
+      ['records-local', '--plan', '--daily'],
+      ['records-local', '--plan', '--plan'],
+      ['records-local', '--plan', '--dry-run'],
+      ['records-local', '--state', 'ZZ', '--daily'],
+      ['records-local', '--state', 'ZZ', '--scope', 'ZZ'],
+      ['records-local', '--scope', 'ZZ'],
+      ['records-local', '--discover'],
+      ['records-local', '--local-states', 'ZZ'],
+      ['records-local', '--local-plan=on'],
+      ['records-local', '--daily', '--state', 'ZZ'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(calls).toEqual([]);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('a named state with no local body exits 2 with records.unknown_scope', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = localDeps({ realRun: true });
+    expect(await main(['records-local', '--state', 'NC'], deps)).toBe(2);
+    expect(events(lines, 'records.unknown_scope')).toHaveLength(1);
+  });
+
+  it('a missing full bundle stops with full_bundle_missing', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = localDeps({ realRun: true });
+    expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(1);
+    expect(events(lines, 'full_bundle_missing')).toHaveLength(1);
+  });
+
+  it('a failed state output exits 1', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps({
+      validateDataFiles: () => Promise.resolve(),
+      runRecordsLocal: () =>
+        Promise.resolve({
+          files: [],
+          checks: [{ name: 'local_output:ZZ', passed: false, detail: 'failed' }],
+          datasets: {},
+        }),
+      recordsLocalFiles: () => localFiles(),
+    });
+    expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(1);
+  });
+});
+
+describe('records-local --discover and --intake', () => {
+  const INTAKE_REPORT: IntakeReport = {
+    client: 'fixture-city',
+    source: 'legistar',
+    main_body: null,
+    bodies: [],
+    action_names: [],
+    vote_values: [],
+    sample_items: [],
+    hosts: ['webapi.legistar.com'],
+    window: { first_event_on: null, last_event_on: null },
+    requests: 3,
+    saved_fixtures: [
+      {
+        roll_call: 'legistar:fixture-city:1',
+        action_name: 'Passed',
+        files: ['fixture/a.items.json', 'fixture/a.items.json.meta.json'],
+      },
+    ],
+  };
+
+  /** Deps with every records-local run stubbed and kept, and the fixture tree's records files. */
+  function toolDeps(opts: { refuseEnv?: boolean } = {}) {
+    const discovers: LocalDiscoverOptions[] = [];
+    const intakes: LocalIntakeOptions[] = [];
+    const states: LocalRunOptions[] = [];
+    const { deps } = fixtureDeps({
+      // These cases read the command line only; the data files are checked by their own tests.
+      validateDataFiles: () => Promise.resolve(),
+      runRecordsLocal: (_ctx: RunContext, run: LocalRunOptions) => {
+        states.push(run);
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+      recordsLocalFiles: () => localFiles(),
+      runLocalDiscover: (_ctx: RunContext, run: LocalDiscoverOptions) => {
+        discovers.push(run);
+        return Promise.resolve({
+          exitCode: 0,
+          stopped: 'budget',
+          next: 5,
+          total: 12,
+          probed: 5,
+          clients: 1,
+          requests: 9,
+        });
+      },
+      runLocalIntake: (_ctx: RunContext, run: LocalIntakeOptions) => {
+        intakes.push(run);
+        return Promise.resolve({
+          exitCode: 0,
+          reason: null,
+          report: INTAKE_REPORT,
+          officeRecords: 9,
+        });
+      },
+      ...(opts.refuseEnv === true
+        ? {
+            loadEnv: () => {
+              throw new Error('a refused argument reads no environment');
+            },
+          }
+        : {}),
+    });
+    return { deps, discovers, intakes, states };
+  }
+
+  it('the four records-local forms parse', async () => {
+    bucketCalls.memory = true;
+    const { deps, discovers, intakes, states } = toolDeps();
+    const out = join(dir, 'discover');
+    expect(await main(['records-local', '--discover', '--out', out], deps)).toBe(0);
+    expect(printed.at(-1)).toBe(
+      'records-local --discover: stopped=budget next=5/12 probed=5 clients=1 requests=9',
+    );
+    const names = join(dir, 'names.txt');
+    expect(
+      await main(['records-local', '--discover', '--out', out, '--names-file', names], deps),
+    ).toBe(0);
+    expect(discovers).toEqual([
+      { out, namesFile: null },
+      { out, namesFile: names },
+    ]);
+    expect(
+      await main(
+        ['records-local', '--intake', '--client', 'fixture-city', '--out', join(dir, 'intake')],
+        deps,
+      ),
+    ).toBe(0);
+    expect(printed.some((line) => line.startsWith('fixtures_saved='))).toBe(false);
+    expect(
+      await main(
+        [
+          'records-local',
+          '--intake',
+          '--client=fixture-city',
+          '--out',
+          join(dir, 'intake'),
+          '--save-fixtures',
+        ],
+        deps,
+      ),
+    ).toBe(0);
+    expect(printed.at(-1)).toBe('fixtures_saved=1 privacy_read=pending');
+    expect(intakes).toEqual([
+      {
+        client: 'fixture-city',
+        out: join(dir, 'intake'),
+        saveFixtures: false,
+        repoRoot: repoRoot(),
+      },
+      {
+        client: 'fixture-city',
+        out: join(dir, 'intake'),
+        saveFixtures: true,
+        repoRoot: repoRoot(),
+      },
+    ]);
+    // A relative --out is read from the repository root; a git-ignored folder there is accepted.
+    expect(
+      await main(['records-local', '--discover', '--out', '.review-evidence/zz-discover'], deps),
+    ).toBe(0);
+    expect(discovers.at(-1)?.out).toBe(join(repoRoot(), '.review-evidence', 'zz-discover'));
+    expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(0);
+    expect(await main(['records-local', '--plan'], deps)).toBe(0);
+    expect(states.map((run) => run.states)).toEqual([['ZZ']]);
+  });
+
+  it('two forms at once exit 2', async () => {
+    const { deps, discovers, intakes, states } = toolDeps({ refuseEnv: true });
+    const out = join(dir, 'out');
+    for (const argv of [
+      ['records-local', '--discover', '--intake', '--client', 'fixture-city', '--out', out],
+      ['records-local', '--discover', '--out', out, '--state', 'ZZ'],
+      ['records-local', '--discover', '--out', out, '--plan'],
+      ['records-local', '--discover', '--out', out, '--daily'],
+      ['records-local', '--intake', '--client', 'fixture-city', '--out', out, '--plan'],
+      ['records-local', '--intake', '--client', 'fixture-city', '--out', out, '--state', 'all'],
+      ['records-local', '--discover', '--out', out, '--save-fixtures'],
+      ['records-local', '--intake', '--client', 'fixture-city', '--out', out, '--names-file', out],
+      ['records-local', '--discover', '--discover', '--out', out],
+      ['records-local', '--discover', '--out', out, '--dry-run'],
+      ['records-local', '--discover'],
+      ['records-local', '--intake', '--out', out],
+      ['records-local', '--save-fixtures'],
+      ['records-local', '--plan', '--save-fixtures'],
+      ['records-local', '--local-discover=on', '--out', out],
+      ['records-local', '--local-save-fixtures', 'on'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(discovers).toEqual([]);
+    expect(intakes).toEqual([]);
+    expect(states).toEqual([]);
+  });
+
+  it('an out folder git does not ignore exits 2', async () => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((...parts: unknown[]) => {
+      errors.push(parts.map(String).join(' '));
+    });
+    const { deps, discovers, intakes } = toolDeps({ refuseEnv: true });
+    for (const argv of [
+      ['records-local', '--discover', '--out', 'pipeline/records/zz-discover-out'],
+      ['records-local', '--discover', '--out', '.'],
+      ['records-local', '--discover', '--out', join(repoRoot(), 'data', 'zz-out')],
+      ['records-local', '--intake', '--client', 'fixture-city', '--out', 'pipeline'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(errors.filter((line) => line === 'records-local: out_not_ignored')).toHaveLength(4);
+    expect(discovers).toEqual([]);
+    expect(intakes).toEqual([]);
+  });
+
+  it('--client Fixture_City exits 2', async () => {
+    const { deps, intakes } = toolDeps({ refuseEnv: true });
+    for (const client of ['Fixture_City', 'fixture_city', '-fixture', 'fixture--city']) {
+      expect(
+        await main(
+          ['records-local', '--intake', '--client', client, '--out', join(dir, 'o')],
+          deps,
+        ),
+        client,
+      ).toBe(2);
+    }
+    expect(intakes).toEqual([]);
+  });
+});
+
+describe('money-lobbying', { timeout: 30_000 }, () => {
+  const LOBBYING_META = (state: string) => bucketKeys.stageMeta('s07-lobbying-state', state);
+
+  /** Deps whose environment must never be read: a refused argument stops before it. */
+  function noEnvDeps() {
+    return fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a refused argument reads no environment');
+      },
+    });
+  }
+
+  /** Parsed as the command line parses it, with `--draft` and `--if-changed` as switches. */
+  function argsOf(argv: readonly string[], switches: readonly string[] = []) {
+    const parsed = parseArgs(argv);
+    return {
+      ...parsed,
+      flags: new Map([...parsed.flags, ...switches.map((name) => [name, ''] as const)]),
+    };
+  }
+
+  /** Scripted Fixture Employer adapters per state; every state but `unreviewed` has a reviewed table. */
+  function lobbyingDeps(
+    states: Readonly<Record<string, ScriptedAdapterInput>>,
+    unreviewed: readonly string[] = [],
+  ): { deps: StateLobbyingDeps; calls: Map<string, string[]> } {
+    const calls = new Map<string, string[]>();
+    const adapters = Object.entries(states).map(([state, input]) => {
+      const scripted = scriptedAdapter({ ...input, state });
+      calls.set(state, scripted.calls);
+      return scripted.entry;
+    });
+    return {
+      deps: {
+        adapters,
+        review: (state) => (unreviewed.includes(state) ? null : fixtureReview()),
+        people: () => Promise.resolve(fixturePeople()),
+      },
+      calls,
+    };
+  }
+
+  const GOOD: ScriptedAdapterInput = {
+    employerYears: [employerYear({ employerId: '11' }), employerYear({ employerId: '12' })],
+    officials: [officialRecord({ recordId: '501' })],
+  };
+
+  it('money-lobbying parses state lists, all, and the draft form; the draft refuses without --out', async () => {
+    expect(moneyLobbyingArgs(argsOf(['money-lobbying', '--state', 'WA,NY']))).toEqual({
+      mode: 'run',
+      states: ['WA', 'NY'],
+      ifChanged: false,
+      dryRun: false,
+    });
+    expect(
+      moneyLobbyingArgs(argsOf(['money-lobbying', '--state', 'all', '--dry-run'], ['if-changed'])),
+    ).toEqual({ mode: 'run', states: 'all', ifChanged: true, dryRun: true });
+    expect(
+      moneyLobbyingArgs(argsOf(['money-lobbying', '--state', 'WA', '--out', dir], ['draft'])),
+    ).toEqual({ mode: 'draft', state: 'WA', out: dir });
+    for (const [argv, switches] of [
+      [['money-lobbying'], []],
+      [['money-lobbying', '--state', 'US'], []],
+      [['money-lobbying', '--state', 'WA,US'], []],
+      [['money-lobbying', '--state', 'WA', '--body', 'x'], []],
+      [['money-lobbying', '--state', 'WA', '--out', dir], []],
+      [['money-lobbying', '--state', 'WA'], ['draft']],
+      [['money-lobbying', '--state', 'all', '--out', dir], ['draft']],
+      [['money-lobbying', '--state', 'WA,NY', '--out', dir], ['draft']],
+      [
+        ['money-lobbying', '--state', 'WA', '--out', dir],
+        ['draft', 'if-changed'],
+      ],
+      [['money-lobbying', '--state', 'WA', '--out', dir, '--dry-run'], ['draft']],
+    ] as const) {
+      expect(moneyLobbyingArgs(argsOf(argv, switches)), argv.join(' ')).toBeNull();
+    }
+    // The command line refuses each before the environment is read.
+    for (const argv of [
+      ['money-lobbying'],
+      ['money-lobbying', '--state', 'WA', '--draft'],
+      ['money-lobbying', '--state', 'WA,NY', '--draft', '--out', dir],
+      ['money-lobbying', '--state', 'WA', '--out', dir],
+      ['money-lobbying', '--state', 'WA', '--draft', '--draft', '--out', dir],
+      ['money-lobbying', '--state', 'all', '--if-changed', '--if-changed'],
+    ]) {
+      const { deps } = noEnvDeps();
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+  });
+
+  it('--help lists money-lobbying with its options', async () => {
+    const { deps } = noEnvDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  money-lobbying --state <ST[,ST...]|all> [--if-changed] [--dry-run] | money-lobbying --state <ST> --draft --out <dir>',
+    );
+  });
+
+  it('--state all with no reviewed table in the repository writes nothing and exits 0', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = fixtureDeps();
+    expect(await main(['money-lobbying', '--state', 'all'], deps)).toBe(0);
+    const keys: string[] = [];
+    for await (const info of bucketCalls.made[0]?.list('') ?? []) keys.push(info.key);
+    expect(keys).toEqual([]);
+    expect(events(lines, 'stage.done')).toEqual([]);
+  });
+
+  it('a named state without a reviewed table is refused and makes no request', async () => {
+    bucketCalls.memory = true;
+    const { deps: lobbying, calls } = lobbyingDeps({ WA: GOOD }, ['WA']);
+    const { deps, lines } = fixtureDeps({ stateLobbying: () => lobbying });
+    expect(await main(['money-lobbying', '--state', 'WA'], deps)).toBe(0);
+    expect(calls.get('WA')).toEqual([]);
+    expect(events(lines, 'money_lobbying.refused')).toMatchObject([
+      { state: 'WA', reason: 'no_reviewed_lobbying_table' },
+    ]);
+    expect(await bucketCalls.made[0]?.getBytes(LOBBYING_META('WA'))).toBeNull();
+  });
+
+  it('--state all runs every reviewed state in order, and one failure never stops another', async () => {
+    bucketCalls.memory = true;
+    const { deps: lobbying, calls } = lobbyingDeps(
+      {
+        WA: { ...GOOD, failOn: 'employerYears' },
+        NY: GOOD,
+        TX: GOOD,
+      },
+      ['TX'],
+    );
+    const { deps } = fixtureDeps({ stateLobbying: () => lobbying });
+    expect(await main(['money-lobbying', '--state', 'all'], deps)).toBe(1);
+    const bucket = bucketCalls.made[0];
+    expect(await bucket?.getBytes(LOBBYING_META('WA'))).toBeNull();
+    expect(await bucket?.getBytes(LOBBYING_META('NY'))).not.toBeNull();
+    // TX has no reviewed table: not a state of `all`, and no request.
+    expect(calls.get('TX')).toEqual([]);
+    expect(await bucket?.getBytes(LOBBYING_META('TX'))).toBeNull();
+    expect(printed.some((line) => line.startsWith('changed='))).toBe(false);
+  });
+
+  it('--if-changed runs only the states whose sources changed and prints changed=', async () => {
+    bucketCalls.memory = true;
+    const first = lobbyingDeps({ WA: { ...GOOD, changed: true }, NY: { ...GOOD, changed: false } });
+    const { deps } = fixtureDeps({ stateLobbying: () => first.deps });
+    expect(await main(['money-lobbying', '--state', 'all', '--if-changed'], deps)).toBe(0);
+    expect(printed.at(-1)).toBe('changed=true');
+    expect(first.calls.get('NY')).toEqual(['changed']);
+    expect(first.calls.get('WA')?.[0]).toBe('changed');
+    expect(await bucketCalls.made[0]?.getBytes(LOBBYING_META('WA'))).not.toBeNull();
+    expect(await bucketCalls.made[0]?.getBytes(LOBBYING_META('NY'))).toBeNull();
+
+    const unchanged = lobbyingDeps({ WA: { ...GOOD, changed: false } });
+    const next = fixtureDeps({ stateLobbying: () => unchanged.deps });
+    expect(await main(['money-lobbying', '--state', 'WA', '--if-changed'], next.deps)).toBe(0);
+    expect(printed.at(-1)).toBe('changed=false');
+    expect(unchanged.calls.get('WA')).toEqual(['changed']);
+  });
+
+  it('--if-changed prints changed=false and exits 1 when the only changed state fails', async () => {
+    bucketCalls.memory = true;
+    const { deps: lobbying } = lobbyingDeps({ WA: { ...GOOD, failOn: 'officialRecords' } });
+    const { deps } = fixtureDeps({ stateLobbying: () => lobbying });
+    expect(await main(['money-lobbying', '--state', 'all', '--if-changed'], deps)).toBe(1);
+    expect(printed.at(-1)).toBe('changed=false');
+  });
+
+  it('--draft writes the review package to --out only, and refuses a folder git does not ignore', async () => {
+    const { entry, calls } = scriptedAdapter({ ...GOOD, state: 'WA' });
+    const draft: LobbyingDraftDeps = {
+      adapters: [entry],
+      people: () => Promise.resolve(fixturePeople()),
+      committees: () => Promise.resolve([]),
+      givenNames: () => Promise.resolve(new Set<string>()),
+      repoRoot: repoRoot(),
+    };
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps({ lobbyingDraft: () => draft });
+    const out = join(dir, 'draft-wa');
+    expect(await main(['money-lobbying', '--state', 'WA', '--draft', '--out', out], deps)).toBe(0);
+    for (const name of [
+      'employers.draft.yaml',
+      'officials.draft.yaml',
+      'not-organisation.draft.yaml',
+      'summary.json',
+    ]) {
+      expect(existsSync(join(out, name)), name).toBe(true);
+    }
+    expect(calls).toEqual(['employerYears', 'officialRecords']);
+    // The draft publishes nothing to the home.
+    const keys: string[] = [];
+    for await (const info of bucketCalls.made[0]?.list('stage-out/') ?? []) keys.push(info.key);
+    expect(keys).toEqual([]);
+
+    const inside = join(repoRoot(), 'pipeline', 'money');
+    const refused = fixtureDeps({ lobbyingDraft: () => draft });
+    expect(
+      await main(['money-lobbying', '--state', 'WA', '--draft', '--out', inside], refused.deps),
+    ).toBe(2);
+    expect(existsSync(join(inside, 'summary.json'))).toBe(false);
   });
 });

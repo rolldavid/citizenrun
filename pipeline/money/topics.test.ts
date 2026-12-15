@@ -16,6 +16,7 @@ import {
   listableKind,
   normaliseWords,
   scanCommittees,
+  scanNames,
   topicLabelChanges,
   topicLinesQueueOpen,
 } from './topics.ts';
@@ -117,6 +118,49 @@ describe('whole words', () => {
     expect(listableKind(committee(LEADERSHIP))).toBe(false);
     expect(listableKind(committee(PLATFORM))).toBe(false);
     expect(listableKind(committee(PRO_ISRAEL))).toBe(true);
+  });
+});
+
+describe('scanNames', () => {
+  const housing = BLOCKS.find((b) => b.issueId === 'rent-housing');
+  const israel = BLOCKS.find((b) => b.issueId === ISSUE);
+  if (housing === undefined || israel === undefined) {
+    throw new Error('the fixture blocks lack an issue');
+  }
+
+  it('finds whole-word terms in any of the names, in the block order', () => {
+    expect(scanNames(['FIXTURE AIPAC FRIENDS', 'Fixture Israel Fund'], israel, IDENTITY)).toEqual({
+      terms: ['ISRAEL', 'AIPAC'],
+      exclusions: [],
+      identityName: false,
+    });
+    expect(
+      scanNames(['FIXTURE SHIELD AI (SAIPAC)', 'FIXTURE ISRAELI FUND'], israel, IDENTITY),
+    ).toMatchObject({ terms: [] });
+  });
+
+  it('finds an exclusion as consecutive whole words', () => {
+    expect(scanNames(['FIXTURE HOUSING AUTHORITY FUND'], housing, IDENTITY)).toMatchObject({
+      terms: ['HOUSING'],
+      exclusions: ['HOUSING AUTHORITY'],
+    });
+    expect(scanNames(['FIXTURE AUTHORITY ON HOUSING'], housing, IDENTITY).exclusions).toEqual([]);
+  });
+
+  it('flags an identity term matched or held in a name', () => {
+    expect(scanNames(['FIXTURE JEWISH FUND'], israel, IDENTITY)).toMatchObject({
+      terms: ['JEWISH'],
+      identityName: true,
+    });
+    expect(scanNames(['FIXTURE ISRAELI HOUSING FUND'], housing, IDENTITY)).toMatchObject({
+      terms: ['HOUSING'],
+      identityName: true,
+    });
+    expect(scanNames([], housing, IDENTITY)).toEqual({
+      terms: [],
+      exclusions: [],
+      identityName: false,
+    });
   });
 });
 

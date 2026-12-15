@@ -1,0 +1,11 @@
+{
+  "url": "https://electionarchive.vermont.gov/search",
+  "fetchedAt": "2026-12-14T16:49:00.000Z",
+  "sha256": "9d76b15b63f5b40fa73711cdde06a02e191008b915d175446f16ee6eb83ac4d8",
+  "contentType": "text/html",
+  "originalSha256": "f073022a19410c858a0c36753d2ddf2e03d660fbf1fc3c5676d26b4a381e31c2",
+  "transformations": [
+    "kept the title and the script element __NEXT_DATA__ only, in a bare document",
+    "kept of that script's JSON only props.pageProps.suggestions.events, its first 14 entries unchanged and in order, written without spaces"
+  ]
+}

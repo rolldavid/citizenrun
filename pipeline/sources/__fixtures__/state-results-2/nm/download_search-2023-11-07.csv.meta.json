@@ -1,0 +1,13 @@
+{
+  "url": "https://nm.elstats.civera.com/api/download_search.csv?search=%7B%22global%22%3A%7B%22events%22%3A%5B29%5D%7D%2C%22ballotQuestions%22%3A%7B%22text%22%3A%22%22%2C%22types%22%3A%5B%5D%2C%22number%22%3A%22%22%2C%22divisions%22%3A%5B%5D%7D%2C%22contests%22%3A%7B%22candidates%22%3A%5B%5D%2C%22divisions%22%3A%5B%5D%2C%22offices%22%3A%5B%5D%7D%2C%22specialElectionsOnly%22%3Afalse%2C%22voterStats%22%3Afalse%2C%22stages%22%3A%5B%5D%7D",
+  "fetchedAt": "2026-12-14T15:06:00.000Z",
+  "sha256": "144ae47e030091b50f14b8b200ac3f1de8157768cc1fa86bf8932d9e441ccdfc",
+  "contentType": "text/csv",
+  "originalSha256": "39b708da2bc5fb4b8dde24ec83ffd013d9081158c90a869daabb930a4956563c",
+  "transformations": [
+    "kept the header line and the lines of seven contests, unchanged and in file order",
+    "contests 13778, 13915, 13759, 14266 and 14044 (municipal judge, village and city council, soil and water supervisor): every row",
+    "contest 13884 (soil and water supervisor, Ciudad, three counties): its County rows only",
+    "contest 14420 (a ballot question): its first 12 rows"
+  ]
+}

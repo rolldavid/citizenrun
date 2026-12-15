@@ -1,0 +1,12 @@
+{
+  "url": "https://admin.cdn.sos.ca.gov/ca-roster/2026/cities-towns.pdf",
+  "fetchedAt": "2026-12-14T15:02:00.000Z",
+  "sha256": "a9083234aa8464895dc3dd27ad12b225ab1e92d3ac58c5840ec5ed16b838143f",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "51f00cf603880e631aa953bc39930561078ea3b2e91f822e5c219e6220a2895e",
+  "transformations": [
+    "the PDF text layer as unpdf extracts it, pages joined with a form feed",
+    "cut to the entries from Adelanto to Aliso Viejo, Anaheim to Apple Valley, Blythe to Brisbane, and San Francisco",
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers"
+  ]
+}

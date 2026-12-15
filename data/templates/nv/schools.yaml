@@ -53,7 +53,17 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
           citation: 'NRS 293.195(1)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'The board of trustees of a school district located in a county whose population is 100,000 or more shall: (a) Employ any person who meets the requirements of this paragraph to serve as the superintendent of schools of the school district.'
+            citation: 'NRS 391.110(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'Boards of trustees of the school districts in this State may employ legally qualified teachers and other licensed personnel and may determine their salaries and the length of the term of school for which they are employed.'
+            citation: 'NRS 391.120(1)'
         pay:
           kind: 'salary'
           amount_cents: 75000
@@ -119,7 +129,17 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
           citation: 'NRS 293.195(1)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'The board of trustees of a school district located in a county whose population is 100,000 or more shall: (a) Employ any person who meets the requirements of this paragraph to serve as the superintendent of schools of the school district.'
+            citation: 'NRS 391.110(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'Boards of trustees of the school districts in this State may employ legally qualified teachers and other licensed personnel and may determine their salaries and the length of the term of school for which they are employed.'
+            citation: 'NRS 391.120(1)'
         pay:
           kind: 'salary'
           amount_cents: 75000
@@ -167,7 +187,17 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
           citation: 'NRS 293.195(1)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'The board of trustees of a school district that is located in a county whose population is less than 100,000 may: (a) Employ any person the board of trustees of the school district determines is qualified to serve as superintendent of schools of the school district.'
+            citation: 'NRS 391.110(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'Boards of trustees of the school districts in this State may employ legally qualified teachers and other licensed personnel and may determine their salaries and the length of the term of school for which they are employed.'
+            citation: 'NRS 391.120(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -214,8 +244,14 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Except as otherwise provided in subsections 2 and 3, the State Board shall prescribe and cause to be enforced the courses of study for the public schools of this State.'
+        citation: 'NRS 385.114(1)'
+    pay:
+      local: true
     pay_range: null
     benefits: null
     eligibility:
@@ -274,8 +310,14 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Except as otherwise provided in subsections 2 and 3, the State Board shall prescribe and cause to be enforced the courses of study for the public schools of this State.'
+        citation: 'NRS 385.114(1)'
+    pay:
+      local: true
     pay_range: null
     benefits: null
     eligibility:
@@ -334,8 +376,14 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Except as otherwise provided in subsections 2 and 3, the State Board shall prescribe and cause to be enforced the courses of study for the public schools of this State.'
+        citation: 'NRS 385.114(1)'
+    pay:
+      local: true
     pay_range: null
     benefits: null
     eligibility:
@@ -394,8 +442,14 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
-    pay: null
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Except as otherwise provided in subsections 2 and 3, the State Board shall prescribe and cause to be enforced the courses of study for the public schools of this State.'
+        citation: 'NRS 385.114(1)'
+    pay:
+      local: true
     pay_range: null
     benefits: null
     eligibility:
@@ -446,7 +500,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -499,7 +558,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -552,7 +616,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -605,7 +674,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -658,7 +732,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -711,7 +790,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -764,7 +848,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -817,7 +906,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -870,7 +964,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -923,7 +1022,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -976,7 +1080,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -1029,7 +1138,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000
@@ -1082,7 +1196,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
       citation: 'NRS 293.195(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents shall have the power to fix the salaries of the academic staff of the System.'
+        citation: 'NRS 396.280'
     pay:
       kind: 'per_meeting'
       amount_cents: 8000

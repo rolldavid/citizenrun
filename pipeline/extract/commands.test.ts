@@ -4,16 +4,21 @@ import { EnvError } from '../env.ts';
 import { parseArgs } from '../lib/args.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
-import { readStageMeta } from '../lib/runner.ts';
+import { readStageMeta, runStage } from '../lib/runner.ts';
+import type { StageModule } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { FakeAi } from '../testing/fakes/ai.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { writeOpenMarker } from './batch-files.ts';
+import { ledgerMonth, readStopped } from './ledger.ts';
 import { aiCommands, requireAiBudget, requireLabelsBudget, skipWithoutKey } from './commands.ts';
 import { customIdFor } from './prompts.ts';
-import { writeIncoming, writeQueue } from './queue.ts';
+import { queueKey, readQueue, writeIncoming, writeQueue } from './queue.ts';
+import type { QueueEntry } from './queue.ts';
 import { FIXTURE_NOW, fixtureContext, fixtureEntry, storedEntry } from './queue.fixtures.ts';
-import { runSubmit } from './submit.ts';
+import { S06_CRAWL_FILES, UnitRowSchema } from './stage6-files.ts';
+import type { UnitRow } from './stage6-files.ts';
+import { runSubmit, selectUrgent } from './submit.ts';
 
 /** Records every method called on the bucket, reads and writes alike. */
 function watchedBucket(inner: DataBucket): { bucket: DataBucket; calls: string[] } {
@@ -276,7 +281,206 @@ describe('the AI commands', () => {
     expect(exit).toBe(0);
     const meta = await readStageMeta(bucket, 's06-extract', 'ZZ');
     expect(meta?.run_id).toBe('collect-1');
-    expect(meta?.files.map((file) => file.name)).toEqual(['facts', 'notices', 'holders']);
+    expect(meta?.files.map((file) => file.name)).toEqual([
+      'facts',
+      'notices',
+      'holders',
+      'candidates',
+    ]);
     expect(await bucket.head(bucketKeys.findings(entry.text_sha256, 'A'))).not.toBeNull();
+  });
+});
+
+/** The parsed command line of `ai-submit --urgent`, as the command line hands the switch on. */
+function urgentArgs(extra: readonly string[] = []) {
+  const args = parseArgs(['ai-submit', ...extra]);
+  return { ...args, flags: new Map([...args.flags, ['urgent', '']]) };
+}
+
+/** Writes the state's `s06-crawl` units file with the given rows. */
+async function writeUnits(bucket: DataBucket, units: readonly UnitRow[]): Promise<void> {
+  const stage: StageModule = {
+    id: 's06-crawl',
+    milestone: 3,
+    blockingChecks: [],
+    states: () => Promise.resolve(['ZZ']),
+    async run(_ctx, _state, opts) {
+      const file = await opts.out.writeRows(
+        S06_CRAWL_FILES.units,
+        units.map((unit) => UnitRowSchema.parse(unit)),
+      );
+      return { files: [file], checks: [], datasets: {} };
+    },
+  };
+  const ctx = fixtureContext(bucket, { runId: 'crawl-1' });
+  expect((await runStage(stage, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+}
+
+async function urgentWorld(bucket: DataBucket) {
+  const notice = await storedEntry(bucket, 'Notice of election: candidates file by today.', {
+    urgency_days: 0,
+    page_kind: 'notice',
+  });
+  const site = await storedEntry(bucket, 'Council members are paid $52,941 per year.', {
+    urgency_days: 0,
+    page_kind: 'site',
+  });
+  const later = await storedEntry(bucket, 'Notice of election: candidates file in five days.', {
+    urgency_days: 5,
+    page_kind: 'notice',
+  });
+  await writeQueue(bucket, [notice, site, later]);
+  return { notice, site, later };
+}
+
+describe('ai-submit --urgent', () => {
+  it('urgent submits only open-window notices', async () => {
+    const bucket = createMemoryBucket();
+    const { notice, site, later } = await urgentWorld(bucket);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    for (const entry of [notice, site, later]) {
+      ai.script(customIdFor(entry), { kind: 'findings', findings: [] });
+    }
+    const { log, lines } = captureLogger();
+    const exit = await command('ai-submit', ai).run(
+      fixtureContext(bucket, { log, runId: 'urgent-1' }),
+      urgentArgs(),
+      null,
+    );
+    expect(exit).toBe(0);
+    expect(ai.batches.map((batch) => batch.customIds)).toEqual([[customIdFor(notice)]]);
+    expect((await readQueue(bucket)).map(queueKey).sort()).toEqual(
+      [queueKey(site), queueKey(later)].sort(),
+    );
+    expect(lines.find((line) => line.parsed.event === 'ai_submit.done')?.parsed).toMatchObject({
+      urgent: true,
+      entries: 1,
+      reserved: 1,
+      batches: 1,
+    });
+    // The daily run then submits the rest.
+    const daily = await command('ai-submit', ai).run(
+      fixtureContext(bucket, { runId: 'daily-1' }),
+      parseArgs(['ai-submit']),
+      null,
+    );
+    expect(daily).toBe(0);
+    expect(ai.batches.map((batch) => batch.customIds.length)).toEqual([1, 2]);
+    expect(await readQueue(bucket)).toEqual([]);
+  });
+
+  it('urgent stops at the budget like the daily run', async () => {
+    const bucket = createMemoryBucket();
+    const { notice } = await urgentWorld(bucket);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    // A millionth of a dollar is less than one reservation.
+    const ctx = withEnv(fixtureContext(bucket, { runId: 'urgent-1' }), { AI_BUDGET_USD: 0.000001 });
+    expect(await command('ai-submit', ai).run(ctx, urgentArgs(), null)).toBe(0);
+    expect(ai.batches).toEqual([]);
+    expect(await readStopped(bucket, ledgerMonth(FIXTURE_NOW))).toEqual({
+      at: FIXTURE_NOW.toISOString(),
+      reason: 'share_exhausted',
+    });
+    expect(bucket.keys()).toContain(bucketKeys.aiLedgerStopped(ledgerMonth(FIXTURE_NOW)));
+    expect((await readQueue(bucket)).map(queueKey)).toContain(queueKey(notice));
+    // The stopped month holds the daily run too: one ledger, one stop.
+    const { log, lines } = captureLogger();
+    const daily = fixtureContext(bucket, { log, runId: 'daily-1' });
+    expect(await command('ai-submit', ai).run(daily, parseArgs(['ai-submit']), null)).toBe(0);
+    expect(ai.batches).toEqual([]);
+    expect(lines.find((line) => line.parsed.event === 'ai_submit.stopped')?.parsed).toMatchObject({
+      reason: 'share_exhausted',
+    });
+  });
+
+  it("an entry the crawl queued is urgent when the crawl's units file puts its text on a notice page", async () => {
+    const bucket = createMemoryBucket();
+    const crawled = await storedEntry(bucket, 'Notice of election: the list of candidates.', {
+      urgency_days: 0,
+    });
+    const calendarUnit = await storedEntry(bucket, 'Election calendar: filing closes today.', {
+      urgency_days: 0,
+    });
+    const siteUnit = await storedEntry(bucket, 'The board meets on the first Monday.', {
+      urgency_days: 0,
+    });
+    await writeQueue(bucket, [crawled, calendarUnit, siteUnit]);
+    const unit = (entry: QueueEntry, pageKind: UnitRow['page_kind']): UnitRow => ({
+      unit_sha256: entry.text_sha256,
+      page_text_sha256: entry.text_sha256,
+      url: entry.url,
+      jurisdiction_key: 'census:000001',
+      page_kind: pageKind,
+      content: 'text',
+      part: 1,
+      parts: 1,
+    });
+    await writeUnits(bucket, [
+      unit(crawled, 'notice'),
+      unit(calendarUnit, 'calendar'),
+      unit(siteUnit, 'site'),
+    ]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    for (const entry of [crawled, calendarUnit, siteUnit]) {
+      ai.script(customIdFor(entry), { kind: 'findings', findings: [] });
+    }
+    const report = await runSubmit(fixtureContext(bucket, { runId: 'urgent-1' }), {
+      ai,
+      budgetUsd: 42,
+      purpose: 'extract',
+      urgent: true,
+    });
+    expect(report.exitCode).toBe(0);
+    expect(ai.batches.flatMap((batch) => batch.customIds).sort()).toEqual(
+      [customIdFor(crawled), customIdFor(calendarUnit)].sort(),
+    );
+    expect((await readQueue(bucket)).map(queueKey)).toEqual([queueKey(siteUnit)]);
+  });
+
+  it('selectUrgent keeps queue order and needs both urgency 0 and a notice or calendar page', () => {
+    const a = fixtureEntry({
+      text_sha256: 'a'.repeat(64),
+      urgency_days: 0,
+      page_kind: 'notice',
+      population: 10,
+    });
+    const b = fixtureEntry({
+      text_sha256: 'b'.repeat(64),
+      urgency_days: 0,
+      page_kind: 'calendar',
+      population: 500,
+    });
+    const c = fixtureEntry({ text_sha256: 'c'.repeat(64), urgency_days: 0, page_kind: 'roster' });
+    const d = fixtureEntry({
+      text_sha256: 'd'.repeat(64),
+      urgency_days: null,
+      page_kind: 'notice',
+    });
+    const e = fixtureEntry({ text_sha256: 'e'.repeat(64), urgency_days: 0 });
+    expect(selectUrgent([a, b, c, d, e])).toEqual([b, a]);
+    expect(
+      selectUrgent([e], new Map([[`ZZ|${e.text_sha256}`, new Set(['notice' as const])]])),
+    ).toEqual([e]);
+  });
+
+  it('ai-submit --urgent takes no value and only the pages queue; without a key it skips', async () => {
+    const submit = command('ai-submit', new FakeAi());
+    const ctx = fixtureContext(createMemoryBucket());
+    expect(await submit.run(ctx, urgentArgs(['--kind', 'label']), null)).toBe(2);
+    expect(await submit.run(ctx, parseArgs(['ai-submit', '--urgent=yes']), null)).toBe(2);
+    expect(await submit.run(ctx, urgentArgs(['--state', 'NC']), null)).toBe(2);
+    const { bucket, calls } = watchedBucket(createMemoryBucket());
+    const { log, lines } = captureLogger();
+    const noKey = withEnv(fixtureContext(bucket, { log }), { ANTHROPIC_API_KEY: null });
+    lines.length = 0;
+    expect(await submit.run(noKey, urgentArgs(), null)).toBe(0);
+    expect(lines.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({
+        event: 'ai.skipped',
+        command: 'ai-submit --urgent',
+        reason: 'no_key',
+      }),
+    ]);
+    expect(calls).toEqual([]);
   });
 });

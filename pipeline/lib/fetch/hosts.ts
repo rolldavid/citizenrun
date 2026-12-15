@@ -41,6 +41,7 @@ export const RECORD_HOST_CLASSES: Readonly<Record<string, FetchClass>> = {
   // Local votes: Legistar, the CivicClerk tenants and the cities' Socrata portals.
   'webapi.legistar.com': 'api',
   'stjosephmo.api.civicclerk.com': 'api',
+  'penderconc.api.civicclerk.com': 'api',
   'datahub.austintexas.gov': 'api',
   'www.dallasopendata.com': 'api',
   // State campaign finance files. data.wa.gov, prd.tecprd.ethicsefile.com and the host its zip
@@ -80,8 +81,12 @@ export function assertPathAllowed(host: string, pathname: string): void {
 /** A blocked host is tried again from CI once this long has passed. */
 export const BLOCKED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** The pipeline variables that hold a key a public API issued the project (D-981, D-1005). */
-export const API_KEY_VARIABLES = ['FEC_API_KEY', 'CORPUS_LAW_KEY'] as const;
+/**
+ * The pipeline variables that hold a key a public API issued the project (D-981, D-1005), and
+ * the GitHub Actions job token, which lifts the per-address limit of GitHub's API off a shared
+ * runner.
+ */
+export const API_KEY_VARIABLES = ['FEC_API_KEY', 'CORPUS_LAW_KEY', 'GITHUB_TOKEN'] as const;
 export type ApiKeyVariable = (typeof API_KEY_VARIABLES)[number];
 
 /**
@@ -131,12 +136,23 @@ export function keyedApiFor(host: string, rules: SourceHostRules): KeyedApiHost 
 }
 
 /**
+ * The only hosts the GitHub token goes to: GitHub's API and its raw file host. It is withheld
+ * from any other host a redirect names, codeload.github.com included, which serves a public
+ * repository's archive without it.
+ */
+export const GITHUB_TOKEN_HOSTS: readonly string[] = [
+  'api.github.com',
+  'raw.githubusercontent.com',
+];
+
+/**
  * The hosts beyond its keyed_api entry that a key is sent to on purpose: the api.data.gov key that
  * OpenFEC takes is also the key of api.congress.gov, which congress-photos reads (D-981).
  */
 export const KEY_ALSO_REGISTERED_HOSTS: Readonly<Record<ApiKeyVariable, readonly string[]>> = {
   FEC_API_KEY: ['api.congress.gov'],
   CORPUS_LAW_KEY: [],
+  GITHUB_TOKEN: GITHUB_TOKEN_HOSTS,
 };
 
 /** Every host the key in `variable` is registered for: its keyed_api hosts and the pairs above. */
@@ -156,6 +172,25 @@ export function hostIsOrUnder(host: string, listed: string): boolean {
   const h = host.toLowerCase();
   const l = listed.toLowerCase();
   return h === l || h.endsWith(`.${l}`);
+}
+
+/**
+ * Shared object storage: Amazon S3 (path-style and bucket hosts of every region), Google Cloud
+ * Storage and Azure Blob Storage. One such host serves the buckets of many publishers, and it
+ * answers 403 for a key that does not exist when the bucket does not let anyone list it, so a plain
+ * 403 there is that one object's answer, never the host refusing the crawler (7.1 rule 5). A
+ * challenge page from such a host still blocks it.
+ */
+const SHARED_STORAGE_HOSTS: readonly RegExp[] = [
+  /^(?:[a-z0-9.-]+\.)?s3(?:[.-][a-z0-9-]+)*\.amazonaws\.com$/,
+  /^(?:[a-z0-9._-]+\.)?storage\.googleapis\.com$/,
+  /^[a-z0-9]+\.blob\.core\.windows\.net$/,
+];
+
+/** True when `host` is a shared object storage host (SHARED_STORAGE_HOSTS). */
+export function isSharedStorageHost(host: string): boolean {
+  const lower = host.toLowerCase();
+  return SHARED_STORAGE_HOSTS.some((pattern) => pattern.test(lower));
 }
 
 /** A forbidden source's host, a subdomain of one, or a never-fetched host. */
@@ -224,6 +259,30 @@ export class HostRegistry {
       last_checked_at: nowIso,
       reason,
     };
+  }
+
+  /**
+   * Removes every `first_request_403` mark on a shared object storage host, which the fetcher no
+   * longer sets (a 403 there is one object's answer), so each such host is asked again. Returns
+   * the hosts removed, in byte order; the caller saves the file when there are any.
+   */
+  liftSharedStorageBlocks(): readonly string[] {
+    const lifted = Object.entries(this.#hosts)
+      .filter(
+        ([host, entry]) =>
+          entry.status === 'blocked_from_ci' &&
+          entry.reason === 'first_request_403' &&
+          isSharedStorageHost(host),
+      )
+      .map(([host]) => host)
+      .sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+    if (lifted.length > 0) {
+      const removed = new Set(lifted);
+      this.#hosts = Object.fromEntries(
+        Object.entries(this.#hosts).filter(([host]) => !removed.has(host)),
+      );
+    }
+    return lifted;
   }
 
   markOk(host: string, status: number, nowIso: string): void {

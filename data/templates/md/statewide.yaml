@@ -59,7 +59,32 @@ statewide:
       source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
       quote: '(a) A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
       citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c2&section=17&enactments=false'
+        quote: 'every Bill passed by the House of Delegates and the Senate, before it becomes a law, shall be presented to the Governor of the State. If the Governor approves the Bill, the Governor shall sign the Bill. Except for the Budget Bill, if the Governor disapproves the Bill, the Governor shall return it with objections to the House in which it originated,'
+        citation: 'Md. Const. art. II, § 17(a)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gpu&section=2-102&enactments=false'
+        quote: '(a) The Commission consists of five commissioners, appointed by the Governor with the advice and consent of the Senate.'
+        citation: 'Md. Code, Public Utilities § 2-102(a)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gin&section=2-103&enactments=false'
+        quote: 'The Governor shall appoint the Commissioner with the advice and consent of the Senate.'
+        citation: 'Md. Code, Insurance § 2-103(a)(1)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=2-202&enactments=false'
+        quote: '(a) The State Board consists of 13 regular members, and 1 student member, appointed by the Governor with the advice and consent of the Senate.'
+        citation: 'Md. Code, Education § 2-202(a)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+        quote: '(3) The trustees who represent the public shall be appointed by the Governor with the advice and consent of the Senate.'
+        citation: 'Md. Code, State Personnel and Pensions § 21-104(b)(3)'
     pay:
       kind: 'salary'
       amount_cents: 19500000
@@ -192,7 +217,12 @@ statewide:
       source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
       quote: '(a) A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
       citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-104&enactments=false'
+        quote: '(2) the State Comptroller, ex officio, who may appoint a deputy comptroller as designee;'
+        citation: 'Md. Code, State Personnel and Pensions § 21-104(a)(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -237,7 +267,17 @@ statewide:
       source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
       quote: '(a) A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
       citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsg&section=6-602&enactments=false'
+        quote: '(d) In conducting an investigation under subsection (c) of this section, the Division may act with the full powers, rights, privileges, and duties of a State’s Attorney, including the use of a grand jury in any county.'
+        citation: 'Md. Code, State Government § 6-602(d)'
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gle&section=3-507&enactments=false'
+        quote: '(2) with the written consent of the employee, may ask the Attorney General to bring an action in accordance with this section on behalf of the employee; and'
+        citation: 'Md. Code, Labor and Employment § 3-507(a)(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -279,7 +319,12 @@ statewide:
     schedule: 'md_pension_board'
     track_set: 'md_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-108&enactments=false'
+        quote: 'Subject to §§ 21–122 and 21–123 of this subtitle, the Board of Trustees shall have full power to invest the assets of the several systems.'
+        citation: 'Md. Code, State Personnel and Pensions § 21-108(c)'
     pay: null
     pay_range: null
     benefits: null
@@ -321,7 +366,12 @@ statewide:
     schedule: 'md_pension_board'
     track_set: 'md_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-108&enactments=false'
+        quote: 'Subject to §§ 21–122 and 21–123 of this subtitle, the Board of Trustees shall have full power to invest the assets of the several systems.'
+        citation: 'Md. Code, State Personnel and Pensions § 21-108(c)'
     pay: null
     pay_range: null
     benefits: null
@@ -363,7 +413,12 @@ statewide:
     schedule: 'md_pension_board'
     track_set: 'md_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gsp&section=21-108&enactments=false'
+        quote: 'Subject to §§ 21–122 and 21–123 of this subtitle, the Board of Trustees shall have full power to invest the assets of the several systems.'
+        citation: 'Md. Code, State Personnel and Pensions § 21-108(c)'
     pay: null
     pay_range: null
     benefits: null
@@ -425,16 +480,36 @@ legislature:
         quote: 'A person is eligible to serve as a Senator, if the person has attained the age of twenty–five years, or as a Delegate, if the person has attained the age of twenty–one years, on the date of the person’s election.'
         citation: 'Md. Const. art. III, § 9'
       - kind: 'residency'
-        value: 'a citizen of Maryland, resident of the State for one year and of the district for six months before the election'
+        value: 'a resident of Maryland for at least the year before the election'
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
-        quote: 'A person is eligible to serve as a Senator or Delegate, who on the date of the person’s election, (1) is a citizen of the State of Maryland, (2) has resided therein for at least one year next preceding that date, and (3) if the district that the person has been chosen to represent has been established for at least six months prior to the date of the person’s election, has resided in that district for six months next preceding that date'
+        quote: 'A person is eligible to serve as a Senator or Delegate, who on the date of the person’s election, (1) is a citizen of the State of Maryland, (2) has resided therein for at least one year next preceding that date,'
+        citation: 'Md. Const. art. III, § 9'
+      - kind: 'residency'
+        value: 'a resident of the district for the six months before the election and, from 1 January 2024, keeping a primary place of abode there for those six months, where the district has existed that long'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
+        quote: '(3) if the district that the person has been chosen to represent has been established for at least six months prior to the date of the person’s election, has resided in that district for six months next preceding that date and, beginning January 1, 2024, has maintained a primary place of abode in that district for six months next preceding that date.'
+        citation: 'Md. Const. art. III, § 9'
+      - kind: 'residency'
+        value: 'where the district has existed less than six months, a resident of it, keeping a primary place of abode there from 1 January 2024, for as long as it has existed'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
+        quote: 'If the district that the person has been chosen to represent has been established less than six months prior to the date of the person’s election, then in addition to (1) and (2) above, the person shall have resided in the district for as long as it has been established and, beginning January 1, 2024, shall have maintained a primary place of abode in the district for as long as it has been established.'
+        citation: 'Md. Const. art. III, § 9'
+      - kind: 'other'
+        value: 'a citizen of Maryland on the date of the election'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
+        quote: 'A person is eligible to serve as a Senator or Delegate, who on the date of the person’s election, (1) is a citizen of the State of Maryland,'
         citation: 'Md. Const. art. III, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
-        value: 'may not be a member of Congress or hold a civil or military office under the United States, or a civil office of profit or trust under the State'
+        value: 'may not be a member of Congress or hold a civil or military office under the United States, other than in a reserve component of the armed forces or the militia'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=10&enactments=false'
+        quote: 'No member of Congress, or person holding any civil, or military office under the United States, shall be eligible as a Senator, or Delegate; and if any person shall after his election as Senator, or Delegate, be elected to Congress, or be appointed to any office, civil, or military, under the Government of the United States, his acceptance thereof, shall vacate his seat; except that a Senator or Delegate may be a member of a reserve component of the armed forces of the United States or a member of the militia of the United States or this State.'
+        citation: 'Md. Const. art. III, § 10'
+      - kind: 'outside_employment_ban'
+        value: 'may not hold a civil office of profit or trust under Maryland, other than as a nonelected law enforcement officer or a fire or rescue squad worker'
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=11&enactments=false'
         quote: 'No person holding any civil office of profit, or trust, under this State shall be eligible as Senator or Delegate; however, a Senator or Delegate may be a nonelected law enforcement officer or a fire or rescue squad worker.'
-        citation: 'Md. Const. art. III, §§ 10, 11'
+        citation: 'Md. Const. art. III, § 11'
   - office_type: 'state-house'
     title: 'Delegate, District {label}'
     seats_per_district:
@@ -534,16 +609,36 @@ legislature:
         quote: 'A person is eligible to serve as a Senator, if the person has attained the age of twenty–five years, or as a Delegate, if the person has attained the age of twenty–one years, on the date of the person’s election.'
         citation: 'Md. Const. art. III, § 9'
       - kind: 'residency'
-        value: 'a citizen of Maryland, resident of the State for one year and of the district for six months before the election'
+        value: 'a resident of Maryland for at least the year before the election'
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
-        quote: 'A person is eligible to serve as a Senator or Delegate, who on the date of the person’s election, (1) is a citizen of the State of Maryland, (2) has resided therein for at least one year next preceding that date, and (3) if the district that the person has been chosen to represent has been established for at least six months prior to the date of the person’s election, has resided in that district for six months next preceding that date'
+        quote: 'A person is eligible to serve as a Senator or Delegate, who on the date of the person’s election, (1) is a citizen of the State of Maryland, (2) has resided therein for at least one year next preceding that date,'
+        citation: 'Md. Const. art. III, § 9'
+      - kind: 'residency'
+        value: 'a resident of the district for the six months before the election and, from 1 January 2024, keeping a primary place of abode there for those six months, where the district has existed that long'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
+        quote: '(3) if the district that the person has been chosen to represent has been established for at least six months prior to the date of the person’s election, has resided in that district for six months next preceding that date and, beginning January 1, 2024, has maintained a primary place of abode in that district for six months next preceding that date.'
+        citation: 'Md. Const. art. III, § 9'
+      - kind: 'residency'
+        value: 'where the district has existed less than six months, a resident of it, keeping a primary place of abode there from 1 January 2024, for as long as it has existed'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
+        quote: 'If the district that the person has been chosen to represent has been established less than six months prior to the date of the person’s election, then in addition to (1) and (2) above, the person shall have resided in the district for as long as it has been established and, beginning January 1, 2024, shall have maintained a primary place of abode in the district for as long as it has been established.'
+        citation: 'Md. Const. art. III, § 9'
+      - kind: 'other'
+        value: 'a citizen of Maryland on the date of the election'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=9&enactments=false'
+        quote: 'A person is eligible to serve as a Senator or Delegate, who on the date of the person’s election, (1) is a citizen of the State of Maryland,'
         citation: 'Md. Const. art. III, § 9'
     job_restrictions:
       - kind: 'outside_employment_ban'
-        value: 'may not be a member of Congress or hold a civil or military office under the United States, or a civil office of profit or trust under the State'
+        value: 'may not be a member of Congress or hold a civil or military office under the United States, other than in a reserve component of the armed forces or the militia'
+        source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=10&enactments=false'
+        quote: 'No member of Congress, or person holding any civil, or military office under the United States, shall be eligible as a Senator, or Delegate; and if any person shall after his election as Senator, or Delegate, be elected to Congress, or be appointed to any office, civil, or military, under the Government of the United States, his acceptance thereof, shall vacate his seat; except that a Senator or Delegate may be a member of a reserve component of the armed forces of the United States or a member of the militia of the United States or this State.'
+        citation: 'Md. Const. art. III, § 10'
+      - kind: 'outside_employment_ban'
+        value: 'may not hold a civil office of profit or trust under Maryland, other than as a nonelected law enforcement officer or a fire or rescue squad worker'
         source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c3&section=11&enactments=false'
         quote: 'No person holding any civil office of profit, or trust, under this State shall be eligible as Senator or Delegate; however, a Senator or Delegate may be a nonelected law enforcement officer or a fire or rescue squad worker.'
-        citation: 'Md. Const. art. III, §§ 10, 11'
+        citation: 'Md. Const. art. III, § 11'
 federal:
   us_house:
     partisan:

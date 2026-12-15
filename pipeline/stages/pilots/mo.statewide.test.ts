@@ -7,15 +7,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { moRules } from '@citizenrun/rules/states/mo';
 import { moHolidays } from '@citizenrun/rules/states/mo/holidays';
 import { moStatewidePart } from '@citizenrun/rules/states/mo/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -271,5 +274,271 @@ describe('MO statewide family', () => {
       ['independent', '2024-11-06', '2026-07-27', '17:00'],
       ['write_in', null, '2026-10-23', '17:00'],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, the folder data/templates/mo/, with the
+// registered module, over the same saved state unit. Every expected value is written by hand from
+// the cited sections.
+const MERGED = join(repoRoot(), 'data', 'templates', 'mo');
+const RSMO = 'https://revisor.mo.gov/main/OneSection.aspx?section=';
+const constitution = (article: string, section: string, bid: number) =>
+  `${RSMO}${article}%20%20%20%20${section}&bid=${String(bid)}&constit=y`;
+const ART_III_4 = constitution('III', '4', 31742);
+const ART_III_6 = constitution('III', '6', 31744);
+const ART_III_12 = constitution('III', '12', 31750);
+const ART_IV_15 = constitution('IV', '15', 31829);
+const ART_VII_8 = constitution('VII', '8', 32001);
+
+/** Each executive entry's key and the section that starts its term. */
+const EXECUTIVE_TERMS = [
+  ['governor', 'RSMo 26.015'],
+  ['lieutenant-governor', 'RSMo 26.015'],
+  ['secretary-of-state', 'RSMo 28.005'],
+  ['state-auditor', 'RSMo 29.015'],
+  ['state-treasurer', 'RSMo 30.005'],
+  ['attorney-general', 'RSMo 27.010'],
+] as const;
+
+/** Each board's trustee entries and the section that vests the investment of its funds. */
+const BOARD_POWERS = [
+  [TRUSTEES[0][0], 'RSMo 104.440.1', `${RSMO}104.440`],
+  [TRUSTEES[1][0], 'RSMo 104.440.1', `${RSMO}104.440`],
+  [TRUSTEES[2][0], 'RSMo 104.150.1', `${RSMO}104.150`],
+  [TRUSTEES[3][0], 'RSMo 104.150.1', `${RSMO}104.150`],
+  [TRUSTEES[4][0], 'RSMo 104.150.1', `${RSMO}104.150`],
+  [TRUSTEES[5][0], 'RSMo 104.150.1', `${RSMO}104.150`],
+  [TRUSTEES[6][0], 'RSMo 169.020.1', `${RSMO}169.020`],
+  [TRUSTEES[7][0], 'RSMo 50.1030.1', `${RSMO}50.1030`],
+  [TRUSTEES[8][0], 'RSMo 56.809.13', `${RSMO}56.809`],
+  [TRUSTEES[9][0], 'RSMo 57.958.1', `${RSMO}57.958`],
+] as const;
+
+describe('Missouri statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: moRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function mergedEntry(key: string) {
+    const found = merged.template.template.statewide.filter((e) => e.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return only;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => a.power_id.localeCompare(b.power_id));
+  }
+
+  function summary(title: string) {
+    return powersOf(title).map((p) => [p.power_id, p.relevance, p.source_url]);
+  }
+
+  it('the merged folder carries this fragment', () => {
+    // Other families add statewide entries of their own (the courts family's appellate judges).
+    const own = fragment.template.statewide.map((e) => e.key);
+    const keys = merged.template.template.statewide.map((e) => e.key);
+    expect(keys.filter((key) => own.includes(key))).toEqual(own);
+    for (const key of own) {
+      expect(mergedEntry(key), key).toEqual(fragment.template.statewide.find((e) => e.key === key));
+    }
+    expect(merged.template.template.legislature).toEqual(fragment.template.legislature);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // Mo. Const. art. III, sec. 31 (every bill goes to the governor, whose veto two thirds of each
+    // house may override, sec. 32) and art. IX, sec. 2(a) (the state board of education); the
+    // governor appoints the Public Service Commission (RSMo 386.050) and three of the seven
+    // trustees of the public school retirement system (169.020.2).
+    expect(summary('Governor of Missouri')).toEqual([
+      ['pension-investment', 1, `${RSMO}169.020`],
+      ['state-education-policy', 1, constitution('IX', '2(a)', 31883)],
+      ['state-legislation', 2, constitution('III', '31', 31771)],
+      ['utility-rates', 1, `${RSMO}386.050`],
+    ]);
+    expect(
+      powersOf('Governor of Missouri').find((p) => p.power_id === 'utility-rates')?.quote,
+    ).toBe(
+      'The commission shall consist of five members who shall be appointed by the governor, with the advice and consent of the senate,',
+    );
+    // Art. IV, sec. 10: president of the senate, with the deciding vote on a tie.
+    expect(summary('Lieutenant Governor of Missouri')).toEqual([
+      ['state-legislation', 1, constitution('IV', '10', 31822)],
+    ]);
+    // 115.225.1 and .3: the secretary approves the voting equipment the election authorities use
+    // and writes the rules for computerized voting.
+    expect(summary('Missouri Secretary of State')).toEqual([
+      ['election-administration', 2, `${RSMO}115.225`],
+      ['election-rules-enforcement', 2, `${RSMO}115.225`],
+    ]);
+    // Art. IV, sec. 15: the treasurer's depositaries are approved by the governor and the auditor.
+    expect(summary('Missouri State Auditor')).toEqual([['public-fund-investment', 2, ART_IV_15]]);
+    expect(summary('Missouri State Treasurer')).toEqual([
+      ['pension-investment', 2, `${RSMO}104.450`],
+      ['public-fund-investment', 2, ART_IV_15],
+    ]);
+    // 27.105: a concurrent duty, with the prosecuting attorneys, to enforce the gambling chapter.
+    expect(
+      powersOf('Missouri Attorney General').map((p) => [p.power_id, p.relevance, p.quote]),
+    ).toEqual([
+      [
+        'charging-decisions',
+        2,
+        'The attorney general shall have a concurrent duty to enforce the provisions of chapter 572.',
+      ],
+    ]);
+    // Each board invests its system's funds.
+    expect(BOARD_POWERS).toHaveLength(TRUSTEES.length);
+    for (const [title, citation, url] of BOARD_POWERS) {
+      expect(summary(title), title).toEqual([['pension-investment', 3, url]]);
+      const entry = merged.template.template.statewide.find((e) => e.title === title);
+      expect(
+        entry?.powers.map((p) => p.citation),
+        title,
+      ).toEqual([citation]);
+    }
+    // Every row carries its entry's quote and page.
+    for (const entry of merged.template.template.statewide) {
+      const want = entry.powers
+        .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+        .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+      expect(
+        powersOf(entry.title).map((p) => [p.power_id, p.relevance, p.quote, p.source_url]),
+        entry.key,
+      ).toEqual(want);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The attorney general's labor-law-enforcement default is not carried: the director of the
+    // department of labor investigates wages (290.510) and the employee sues (290.527).
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect(summary('Missouri Attorney General').map(([id]) => id)).not.toContain(
+      'labor-law-enforcement',
+    );
+    // The treasurer's investment default of 3 is 2: the depositaries need the governor's and the
+    // auditor's approval (art. IV, sec. 15).
+    expect([...(defaults.get('state-treasurer') ?? [])]).toEqual([
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ]);
+    // The chambers keep their national defaults: article III grants no power beyond lawmaking that
+    // an id names.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.powers, chamber.office_type).toEqual([]);
+    }
+    expect([...(defaults.get('state-senate') ?? [])]).toEqual([
+      ['state-legislation', 2],
+      ['state-health-law', 2],
+    ]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. III, secs. 6 and 4 (age, years a voter, a year in the district), art. VII, sec. 8
+    // (citizenship and a year in the state, for every civil office) and art. III, sec. 12 (no
+    // lucrative office or employment under the United States, the state or a municipality).
+    const shared = [
+      ['residency', 'resident of Missouri for one year before the election', ART_VII_8],
+      [
+        'outside_employment_ban',
+        'may not hold a lucrative office or employment under the United States, Missouri or a municipality of it',
+        ART_III_12,
+      ],
+    ];
+    const senate = chamberEligibility(merged.template, 'state-senate', `${STATE}|state-senate`);
+    expect(senate?.map((e) => [e.kind, e.value, e.source_url])).toEqual([
+      ['min_age', '30', ART_III_6],
+      ['residency', 'resident of the district for one year before the election', ART_III_6],
+      ...shared,
+      ['other', 'a qualified voter of the state for three years before the election', ART_III_6],
+      ['other', 'United States citizen', ART_VII_8],
+    ]);
+    const house = chamberEligibility(merged.template, 'state-house', `${STATE}|state-house`);
+    expect(house?.map((e) => [e.kind, e.value, e.source_url])).toEqual([
+      ['min_age', '24', ART_III_4],
+      [
+        'residency',
+        'resident of the county or district for one year before the election',
+        ART_III_4,
+      ],
+      ...shared,
+      ['other', 'a qualified voter for two years before the election', ART_III_4],
+      ['other', 'United States citizen', ART_VII_8],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // RSMo 26.015, 27.010, 28.005, 29.015 and 30.005: noon on the second Monday in January next
+    // after the election.
+    for (const [key, citation] of EXECUTIVE_TERMS) {
+      const rule = mergedEntry(key).term_start;
+      expect([rule?.value, rule?.citation], key).toEqual([
+        { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+        citation,
+      ]);
+    }
+    // A governor elected on 7 November 2028 takes office on Monday 8 January 2029; the auditor
+    // elected on 3 November 2026 on Monday 11 January 2027.
+    const governor = mergedEntry('governor').term_start?.value;
+    const auditor = mergedEntry('state-auditor').term_start?.value;
+    expect([
+      governor === undefined ? null : termStartDate(governor, 2028),
+      auditor === undefined ? null : termStartDate(auditor, 2026),
+    ]).toEqual(['2029-01-08', '2027-01-11']);
+    // Three boards' terms run from the first day of January next following the election
+    // (50.1030.1, 56.809.1, 57.958.1).
+    for (const [key, citation] of [
+      ['cerf-director', 'RSMo 50.1030.1'],
+      ['pacars-trustee', 'RSMo 56.809.1'],
+      ['sheriffs-retirement-director', 'RSMo 57.958.1'],
+    ] as const) {
+      const rule = mergedEntry(key).term_start;
+      expect([rule?.value, rule?.citation], key).toEqual([
+        { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+        citation,
+      ]);
+    }
+    const cerf = mergedEntry('cerf-director').term_start?.value;
+    expect(cerf === undefined ? null : termStartDate(cerf, 2026)).toBe('2027-01-01');
+    // The other boards' statutes state no start a rule can hold (104.450 none; 104.160 and
+    // 169.020.3 a first of July whose year depends on when the board holds its election).
+    for (const key of [
+      'mosers-employee-trustee',
+      'mosers-retiree-trustee',
+      'mpers-transportation-employee-trustee',
+      'mpers-patrol-employee-trustee',
+      'mpers-transportation-retiree-trustee',
+      'mpers-patrol-retiree-trustee',
+      'psrs-peers-elected-trustee',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+    // Article III and chapter 21 state no day a legislator's term begins.
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
   });
 });

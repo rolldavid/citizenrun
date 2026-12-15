@@ -1,0 +1,718 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "c274d33b-a038-41fd-a869-f97b5dbf0fc5",
+  "prevIds": [
+    "bcb25b34-b182-4901-9cc4-88a0249dd452",
+    "9a54da9e-f3a8-4380-805c-5a85cc665224"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "state_lobbying_rows"
+      ],
+      "writes": [
+        "s|tbl|public.state_lobbying_rows",
+        "n|tbl|public.state_lobbying_rows",
+        "e|tbl|public.state_lobbying_rows",
+        "n|rel|public.state_lobbying_rows",
+        "n|type|public.state_lobbying_rows",
+        "n|rel|public.state_lobbying_rows_pkey",
+        "n|rel|public.state_lobbying_rows_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "state_lobbying_rows",
+        "state_lobbying_rows_person"
+      ],
+      "writes": [
+        "s|idx|public.state_lobbying_rows_person",
+        "n|idx|public.state_lobbying_rows_person",
+        "e|idx|public.state_lobbying_rows_person",
+        "n|rel|public.state_lobbying_rows_person"
+      ],
+      "reads": [
+        "n|tbl|public.state_lobbying_rows",
+        "n|sch|public",
+        "n|col|public.state_lobbying_rows.person_id",
+        "n|col|public.state_lobbying_rows.scope",
+        "n|col|public.state_lobbying_rows.year"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "state_lobbying_rows",
+        "state_lobbying_rows_entity"
+      ],
+      "writes": [
+        "s|idx|public.state_lobbying_rows_entity",
+        "n|idx|public.state_lobbying_rows_entity",
+        "e|idx|public.state_lobbying_rows_entity",
+        "n|rel|public.state_lobbying_rows_entity"
+      ],
+      "reads": [
+        "n|tbl|public.state_lobbying_rows",
+        "n|sch|public",
+        "n|col|public.state_lobbying_rows.entity_id",
+        "n|col|public.state_lobbying_rows.scope",
+        "n|col|public.state_lobbying_rows.year"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "state_lobbying_rows"
+      ],
+      "writes": [
+        "s|fk|public.state_lobbying_rows.state_lobbying_rows_entity_id_fkey",
+        "n|fk|public.state_lobbying_rows.state_lobbying_rows_entity_id_fkey",
+        "e|fk|public.state_lobbying_rows.state_lobbying_rows_entity_id_fkey",
+        "n|con|public.state_lobbying_rows.state_lobbying_rows_entity_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.state_lobbying_rows",
+        "n|sch|public",
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.state_lobbying_rows.entity_id",
+        "n|col|public.donor_entities.id",
+        "e|uniqueness|public.donor_entities.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "state_lobbying_rows"
+      ],
+      "writes": [
+        "s|fk|public.state_lobbying_rows.state_lobbying_rows_person_id_fkey",
+        "n|fk|public.state_lobbying_rows.state_lobbying_rows_person_id_fkey",
+        "e|fk|public.state_lobbying_rows.state_lobbying_rows_person_id_fkey",
+        "n|con|public.state_lobbying_rows.state_lobbying_rows_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.state_lobbying_rows",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.state_lobbying_rows.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "state_lobbying_rows",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "scope",
+        "type": "char(2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "period_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "period_to",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "employer_display_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "employer_names_as_filed",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "official_role_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "compensation_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "expenses_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "amount_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "amount_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "benefit_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "cross_check",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "cross_check_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "scope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "year",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "person_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_entity",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "entity_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "scope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "year",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "entity_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_entity_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "entity_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "donor_entities",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_source_key_check",
+        "value": "source_key ~ '^lobby:[A-Z]{2}:[a-z0-9-]+:[A-Za-z0-9._-]{1,80}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_scope_check",
+        "value": "scope ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_kind_check",
+        "value": "kind in ('employer_year', 'official_employment', 'official_benefit')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_person_check",
+        "value": "(kind = 'employer_year') = (person_id is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_benefit_check",
+        "value": "(kind = 'employer_year' and benefit_kind is null and official_role_text is null and amount_cents is null and amount_text is null)\n    or (kind <> 'employer_year' and benefit_kind in ('employment', 'entertainment', 'gift', 'travel', 'other'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_amounts_check",
+        "value": "coalesce(compensation_cents, 0) >= 0 and coalesce(expenses_cents, 0) >= 0 and coalesce(amount_cents, 0) >= 0\n    and coalesce(cross_check_cents, 0) >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_cross_check",
+        "value": "(cross_check = 'single_source' and cross_check_cents is null)\n    or (cross_check in ('agrees', 'conflict') and cross_check_cents is not null and kind = 'employer_year')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_source_url_check",
+        "value": "source_url ~ '^https://'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "state_lobbying_rows",
+        "name": "state_lobbying_rows_year_check",
+        "value": "year between 2000 and 2100",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -163,6 +163,10 @@ describe('readRawForCommittees in the test bucket', () => {
       }),
     ]);
     expect(await keysOf(bucket)).toContain(bucketKeys.rawFecFiling(C3, 103));
+    // The two committees read are in the output, so no journal entry is left.
+    const journal = async () =>
+      (await keysOf(bucket)).filter((key) => key.startsWith(bucketKeys.rawBackfillPrefix()));
+    expect(await journal()).toEqual([]);
     const report = await bucket.getJson(
       bucketKeys.stageOut('s07-money-raw', 'US', RAW_RUN_REPORT),
       RawRunReportSchema,
@@ -193,6 +197,7 @@ describe('readRawForCommittees in the test bucket', () => {
       source_files: [103, 104],
     });
     expect((await keysOf(bucket)).filter((key) => key.startsWith('raw/'))).toEqual([]);
+    expect(await journal()).toEqual([]);
   });
 
   it('a refused posted file with a known date is read from the e-filing zip', async () => {

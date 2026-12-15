@@ -136,7 +136,7 @@ describe('the export store', () => {
       ['2025-10-07', 'datasets/nc-enrs-20251007/2026-12-04/results_pct_20251007.zip'],
       ['2025-11-04', 'datasets/nc-enrs-20251104/2026-12-05/results_pct_20251104.zip'],
     ]);
-    expect(exportKey('nc-enrs', '2025-11-04', '2026-12-05', 'results_pct_20251104.zip')).toBe(
+    expect(exportKey(ncEnrs, '2025-11-04', '2026-12-05', 'results_pct_20251104.zip')).toBe(
       'datasets/nc-enrs-20251104/2026-12-05/results_pct_20251104.zip',
     );
   });

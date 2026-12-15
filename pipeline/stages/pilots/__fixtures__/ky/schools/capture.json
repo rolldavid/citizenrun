@@ -1,0 +1,24 @@
+{
+  "state": "KY",
+  "counties": [
+    "21021",
+    "21111"
+  ],
+  "captured_at": "2026-12-14T08:44:24.262Z",
+  "stage1_finished_at": "2026-12-14T05:01:32.007Z",
+  "stage2_finished_at": "2026-12-04T11:38:18.505Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 146
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 4 school district units chosen by PID6 in the counties 21021, 21111.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

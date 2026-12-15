@@ -165,6 +165,10 @@ export const SELECTORS = {
     followButton: 'office.follow-button',
     bookmarkButton: 'office.bookmark-button',
     miniMap: 'office.mini-map',
+    miniMapPart: derived(
+      'office.mini-map',
+      (part: 'frame' | 'credit' | 'map') => `office.mini-map-${part}`,
+    ),
     stepsOpen: 'office.steps-open',
     stepsSheet: 'office.steps-sheet',
     reportOpen: 'office.report-open',
@@ -305,6 +309,8 @@ export const SELECTORS = {
       (level: 'local' | 'county' | 'state' | 'federal') => `explore.level-${level}`,
     ),
     mapSheet: 'explore.map-sheet',
+    mapSheetClose: derived<'close'>('explore.map-sheet', () => 'explore.map-sheet-close'),
+    mapCleared: 'explore.map-cleared',
     mapNearMe: 'explore.map-near-me',
     mapJump: 'explore.map-jump',
     mapLegend: 'explore.map-legend',
@@ -355,6 +361,11 @@ export const SELECTORS = {
     postCell: derived('profile.post-grid', (postId: string) => `profile.post-grid-${postId}`),
   },
   person: {
+    miniMap: 'person.mini-map',
+    miniMapPart: derived(
+      'person.mini-map',
+      (part: 'frame' | 'credit' | 'map') => `person.mini-map-${part}`,
+    ),
     screen: 'person.screen',
     menu: 'person.menu',
     postGrid: 'person.post-grid',

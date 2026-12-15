@@ -61,6 +61,13 @@ export type ParseResult = {
    * not written. A snapshot of 0 rows with such records is a read list, not an empty one.
    */
   readonly withheld?: number;
+  /**
+   * True when the body is the source's own list in its known shape with no record in it: the
+   * source answering that no one has filed (a list between filing periods), not a broken read. The
+   * snapshot is still `none` (`empty`) where P8-47 says so, but it does not fail the run. Only an
+   * adapter that has checked the body's shape sets it; a body it does not know is FilingFormatError.
+   */
+  readonly listedEmpty?: boolean;
 };
 
 export type ContestJurisdiction = {

@@ -1,4 +1,5 @@
 import { STATE_CODES } from '../constants/geo.ts';
+import { FEED_REASON_LABEL_KEYS } from '../feed/reasons.ts';
 import { funding } from './en/funding.ts';
 import { method } from './en/method.ts';
 import { record } from './en/record.ts';
@@ -24,6 +25,7 @@ const REVEAL_SUMMARY =
 const TEMPLATE = 'rendered by renderLine from RenderedLine.template';
 const NESTED_PHRASE = 'nested phrase rendered by renderLine from a code in RenderedLine.values';
 const ENUMERATED = 'keyed by the enumerated value the API sends';
+const FEED_REASON_LABEL = 'returned by reasonLabelKey and translated from FeedReasonView.labelKey';
 
 /** One entry per key of a catalog family: `<namespace>:<prefix>.<key>` for each key of the object. */
 function family(
@@ -165,4 +167,5 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'method:coverage.democratic', reason: ENUMERATED },
   { key: 'method:coverage.both', reason: ENUMERATED },
   { key: 'method:coverage.neither', reason: ENUMERATED },
+  ...FEED_REASON_LABEL_KEYS.map((key) => ({ key, reason: FEED_REASON_LABEL })),
 ];

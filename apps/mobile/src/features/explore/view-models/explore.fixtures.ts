@@ -1,3 +1,4 @@
+import { selectionForOffice } from '../map/office-selection';
 // SCR-explore: one view-model per state of the screen, for the screen registry and the design
 // review. Every office is an invented "Fixture" office of the state ZZ; a fixture that draws the map
 // carries a sentinel tile version, and the dev wrapper draws the running stack's map in its place.
@@ -195,6 +196,7 @@ const MAP_PROPS: MapProps = {
 };
 
 const MAP: ExploreMap = {
+  clearedSeq: 0,
   status: 'ready',
   props: MAP_PROPS,
   sheet: null,
@@ -439,3 +441,23 @@ export const exploreError = {
 export const exploreOffline = { status: 'offline', onRetry: noop } satisfies ExploreViewModel;
 
 export const exploreStale = { ...exploreGrid, stale: true } satisfies ExploreViewModel;
+
+const [linkedOffice] = FIXTURE_EXPLORE_OFFICES;
+if (!linkedOffice) throw new Error('Missing county fixture');
+const linked = selectionForOffice(linkedOffice, 1);
+export const exploreMapOpenedOnOffice = ready(
+  mapPropsData(
+    {
+      level: linked.level ?? 'county',
+      selection: linked.selection,
+      cameraRequest: linked.cameraRequest,
+    },
+    { sheet: SHEET },
+  ),
+);
+export const exploreMapClearedFromOffice = ready(
+  mapPropsData(
+    { level: linked.level ?? 'county', selection: null, cameraRequest: linked.cameraRequest },
+    { clearedSeq: 1 },
+  ),
+);

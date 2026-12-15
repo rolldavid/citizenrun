@@ -1,10 +1,10 @@
 import { appEvents, issues, userConsents, users } from '@citizenrun/db';
 import { LocationResultSchema } from '@citizenrun/shared';
-import { insertUser } from '@citizenrun/db/testing';
-import { LEGAL_VERSIONS, MeSchema } from '@citizenrun/shared';
+import { getTestDb, insertUser } from '@citizenrun/db/testing';
+import { FeedPageSchema, LEGAL_VERSIONS, MeSchema } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { asc, eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -29,6 +29,14 @@ function freshIp(): string {
   nextHost += 1;
   return ip;
 }
+
+beforeAll(async () => {
+  // GET /v1/feed may write feed_features, which has no default partition; the template's are from
+  // the day it was built.
+  const harness = getTestDb();
+  await harness.execute(sql`select os_ensure_month_partitions('feed_events', 2)`);
+  await harness.execute(sql`select os_ensure_month_partitions('feed_features', 2)`);
+});
 
 beforeEach(async () => {
   testApp = await createTestApp();
@@ -203,6 +211,20 @@ describe('L-onboarding', () => {
     const auth = await signIn(testApp.deps.db, user, 'bearer');
     const me = await expectMe(await skip('location', auth));
     expect(me.onboardingStep).toBe('done');
+  });
+
+  it('ends on the feed', async () => {
+    const user = await insertUser(testApp.deps.db, {
+      onboardingStep: 'location',
+      onboardedAt: null,
+    });
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    await expectMe(await skip('location', auth));
+    const response = await testApp.request.get('/v1/feed', { auth });
+    expect(response.status).toBe(200);
+    const page = FeedPageSchema.parse(await response.json());
+    expect(page.items.length).toBeGreaterThan(0);
+    expect(page.items.map((item) => item.type)).toContain('set_location');
   });
 
   it('records the time to finish', async () => {

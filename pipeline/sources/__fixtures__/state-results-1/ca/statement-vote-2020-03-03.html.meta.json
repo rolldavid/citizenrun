@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sos.ca.gov/elections/prior-elections/statewide-election-results/presidential-primary-election-march-3-2020/statement-vote",
+  "fetchedAt": "2026-12-14T15:05:51.000Z",
+  "sha256": "66ab369490fc4ebb316821a1e6c6dce706199228efcd042050c8f4e0f368bd1c",
+  "contentType": "text/html",
+  "originalSha256": "168ff1c108aecad524174d1b53c01139a5318d9adee102d9a0554835a48edbc6",
+  "transformations": [
+    "kept only the page's 129 links, each its href and text as written, one per line",
+    "dropped 2 mail, telephone and script links"
+  ]
+}

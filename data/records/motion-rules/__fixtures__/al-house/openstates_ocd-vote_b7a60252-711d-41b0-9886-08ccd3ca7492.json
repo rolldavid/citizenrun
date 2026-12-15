@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:36:00.331287+00",
+      "2026-10-30 23:36:00.331306+00",
+      "{}",
+      "ocd-vote/b7a60252-711d-41b0-9886-08ccd3ca7492",
+      "",
+      "BIR Lost in House of Origin",
+      "{}",
+      "2026-03-17",
+      "fail",
+      "ocd-bill/8cf1335e-3254-4c6d-8cbb-c2141b25bb84",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "HB583#lower#950"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "65b2aa88-0039-4bb2-bab4-d93cb729efb7",
+        "yes",
+        "47",
+        "ocd-vote/b7a60252-711d-41b0-9886-08ccd3ca7492"
+      ],
+      [
+        "0304d4ce-43c0-48ac-998d-c57c85ae6df7",
+        "no",
+        "37",
+        "ocd-vote/b7a60252-711d-41b0-9886-08ccd3ca7492"
+      ],
+      [
+        "075ab2fd-327c-435b-b8f3-4c74356ec4b8",
+        "abstain",
+        "18",
+        "ocd-vote/b7a60252-711d-41b0-9886-08ccd3ca7492"
+      ],
+      [
+        "c4ba71a2-eab7-461a-85f8-37fd28f5f5e9",
+        "not voting",
+        "3",
+        "ocd-vote/b7a60252-711d-41b0-9886-08ccd3ca7492"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-05 20:29:27.431418+00",
+      "2026-07-09 22:44:48.184135+00",
+      "{\"AL_BILL_ID\": \"25647687\"}",
+      "ocd-bill/8cf1335e-3254-4c6d-8cbb-c2141b25bb84",
+      "HB 583",
+      "Alabama Work Zone Safety Act; pilot program to establish photographic speed enforcement system in a work zone on interstate highway, provided; civil penalties for violations, provided",
+      "{bill}",
+      "{\"Motor Vehicles & Traffic\"}",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-03-05T05:00:00+00:00",
+      "2026-03-17T04:00:00+00:00",
+      "BIR Lost in House of Origin",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d3ffe604-8fa3-4eb0-9b14-46ad04ca11ea",
+        "Introduced",
+        "",
+        "ocd-bill/8cf1335e-3254-4c6d-8cbb-c2141b25bb84",
+        "{}",
+        ""
+      ],
+      [
+        "4b98375e-b7a7-43bc-974a-f1021f9b215a",
+        "Reported Out of Committee House of Origin",
+        "",
+        "ocd-bill/8cf1335e-3254-4c6d-8cbb-c2141b25bb84",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

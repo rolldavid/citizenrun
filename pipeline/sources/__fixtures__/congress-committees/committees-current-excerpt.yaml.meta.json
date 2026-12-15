@@ -1,0 +1,10 @@
+{
+  "url": "https://unitedstates.github.io/congress-legislators/committees-current.yaml",
+  "fetchedAt": "2026-12-14T04:25:06.000Z",
+  "sha256": "bf62f8127fe797db460938dbef2d850f1c262a5fd473143b74fbdd1272d3a047",
+  "contentType": "text/yaml",
+  "originalSha256": "3885591df90465f004695444aca47db88188471542cb35cf8a88f24c8649b4b4",
+  "transformations": [
+    "kept the entries HSAG, HLIG, JSEC and SSAF whole, in file order, lines as written"
+  ]
+}

@@ -1,0 +1,534 @@
+# Oklahoma: special districts (PIPE-template-schema; a fragment of the folder data/templates/ok/).
+# Blocks in D-321's order: fire, water (each statutory water-district kind), hospital (the listing
+# holds no hospital district: community hospital authorities are public trusts), soil and water
+# conservation, then every other kind, largest unit count first. Two kinds are elected by the
+# district's registered voters: fire protection districts and conservation districts. Every water
+# kind is elected by its members or landowners or appointed, and every other kind is appointed, so
+# those blocks are `elected: false` with the section that says so and get no office.
+schema_version: 1
+state: 'OK'
+calendar_pages:
+  - url: 'https://oklahoma.gov/elections/candidates/candidate-filing.html'
+    scope: 'special_district'
+    notes: 'State Election Board candidate filing page: the July fire protection district board filing packet is posted here with the November election date.'
+  - url: 'https://conservation.ok.gov/events/'
+    scope: 'special_district'
+    notes: 'Conservation Commission events: the May filing period and the June election of a conservation district director, with the position up that year.'
+special_districts:
+  # Fire protection districts (19 O.S. § 901.1 et seq.): a board elected by the electors of the
+  # district. The statute gives three directors with six-year terms, one elected every two years at
+  # the General Election (§ 901.5(B)); a board may grow to five, seven or nine by resolution or
+  # petition (§ 901.5(C)), and such a board elects yearly. The entry carries the statute's
+  # three-member default; a district that enlarged its board is a local exception left
+  # to scraped notices (D-330). The three stagger groups say only that one seat is up in each even
+  # year; no source read ties a group to a seat.
+  - key: 'fire-protection-district'
+    enabling_statute:
+      value: 'Fire protection districts organized by the board of county commissioners'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'the said board of county commissioners shall enter its order organizing such district, and when so organized such district shall have the powers conferred herein or such as hereafter may be conferred by law upon such fire protection districts.'
+      citation: '19 O.S. § 901.1'
+    elected:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'All polling places of precincts, all or any part of which include areas within the boundaries of the district, shall be supplied ballots for the purpose of permitting electors of the district to vote for members of the board of directors of the district.'
+      citation: '19 O.S. § 901.5(E)(3)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '\bfire\b'
+    offices:
+      - key: 'fire-protection-district-directors'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: 'At the time of making its order organizing the district, the board of county commissioners shall appoint three directors who shall hold their office until the next General Election, at which time their successors shall be elected.'
+            citation: '19 O.S. § 901.5(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+          quote: 'At the time of making its order organizing the district, the board of county commissioners shall appoint three directors who shall hold their office until the next General Election, at which time their successors shall be elected.'
+          citation: '19 O.S. § 901.5(B)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 2022
+          - group: 'B'
+            seats: 1
+            every: 6
+            first: 2024
+          - group: 'C'
+            seats: 1
+            every: 6
+            first: 2026
+        term_years:
+          value: 6
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+          quote: 'Each two (2) years thereafter, there shall be elected for a term of six (6) years one member of said the board of directors.'
+          citation: '19 O.S. § 901.5(B)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ok_district_fire'
+        track_set: 'ok_district_fire'
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+          quote: 'Filing for the office of member of the board of directors shall be with the county election board on a nonpartisan basis from 8 a.m. on the first Monday after Independence Day until 5 p.m. on the next succeeding Wednesday each year.'
+          citation: '19 O.S. § 901.5(E)(4)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+          quote: 'The chairman and members of the board shall serve without compensation.'
+          citation: '19 O.S. § 901.6'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a surface owner of real property in, and a resident of, the district'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: 'A. Directors of a fire protection district shall be the surface owners of real property in and residents of the district and shall not be paid firefighters for the fire protection district.'
+            citation: '19 O.S. § 901.5(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not a paid firefighter for the fire protection district'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+            quote: 'A. Directors of a fire protection district shall be the surface owners of real property in and residents of the district and shall not be paid firefighters for the fire protection district.'
+            citation: '19 O.S. § 901.5(A)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Water: rural water, sewer, gas and solid waste management districts. Directors are elected at
+  # the annual meeting of the district's participating members, one vote per member: a member
+  # electorate, so no public office.
+  - key: 'rural-water-sewer-gas-solid-waste-district'
+    enabling_statute:
+      value: 'Rural Water, Sewer, Gas and Solid Waste Management Districts Act'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
+      quote: 'Public nonprofit rural water districts, public nonprofit rural sewer districts, public nonprofit natural gas distribution districts and public nonprofit rural solid waste management districts may be organized under this act'
+      citation: '82 O.S. § 1324.3'
+    elected:
+      value: false
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
+      quote: 'For the purpose of election of board members and for such other purposes as the bylaws may prescribe, annual meetings of participating members shall be held by each district each year following the year of incorporation of such district.'
+      citation: '82 O.S. § 1324.16(A)(3)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '80 - SEWERAGE'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+        - '93 - GAS SUPPLY UTILITY'
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - '\brural (water|sewer|gas)\b'
+        - '\br water dist'
+    offices: []
+  # Master conservancy districts: each component area or contracting user selects its directors,
+  # whom the district judge appoints.
+  - key: 'master-conservancy-district'
+    enabling_statute:
+      value: 'Conservancy districts and master conservancy districts established by the district court'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
+      quote: 'There is hereby authorized the formation of conservancy districts within this state. Each such district shall be designated as a "conservancy district" or "master conservancy district".'
+      citation: '82 O.S. § 541(A)'
+    elected:
+      value: false
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
+      quote: 'The governing body of each such area or user such as a municipal corporation, city, town, irrigation district, conservation district, and/or other user may select or cause to be elected the person or persons to represent them on the board of directors of the master conservancy district and shall submit the name or names of those selected to the district judge who shall appoint said person or persons to membership on the board of directors.'
+      citation: '82 O.S. § 541(D)(5)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '63 - FLOOD CONTROL'
+      name_patterns:
+        - '\bmaster conservancy district\b'
+    offices: []
+  # Conservancy districts: directors elected by the owners of the land on which benefits are
+  # appraised, one vote per owner, in open court (a landowner electorate).
+  - key: 'conservancy-district'
+    enabling_statute:
+      value: 'Conservancy districts established by the district court'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
+      quote: 'There is hereby authorized the formation of conservancy districts within this state. Each such district shall be designated as a "conservancy district" or "master conservancy district".'
+      citation: '82 O.S. § 541(A)'
+    elected:
+      value: false
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
+      quote: 'The president of the temporary board of firectors shall, in open court and under the supervision of the district judge, conduct the election, and at such election each and every owner of any lands on which appraised benefits have been confirmed shall be entitled to one vote for each director, in person or by proxy in writing duly signed and verified by affidavit.'
+      citation: '82 O.S. § 561'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '63 - FLOOD CONTROL'
+        - '51 - DRAINAGE'
+        - '91 - WATER SUPPLY UTILITY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bconservancy dist'
+    offices: []
+  # Irrigation districts: the electors are the owners of at least ten acres of irrigable land (a
+  # landowner electorate).
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'Irrigation districts organized under the Oklahoma Irrigation District Act'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
+      quote: 'The United States or the State of Oklahoma or any agency or instrumentality thereof, and the Commissioners of the Land Office, may become electors in districts organized pursuant to the Oklahoma Irrigation District Act'
+      citation: '82 O.S. § 277.23(C)'
+    elected:
+      value: false
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
+      quote: '"Elector" means any person who is of legal voting age and is the owner in fee or the owner of a life estate in at least ten (10) acres or an undivided interest equaling ten (10) acres of irrigable land within said district or proposed district'
+      citation: '82 O.S. § 277.1(5)'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+      name_patterns:
+        - '\birrigation district\b'
+    offices: []
+  # D-321: hospital districts next. The listing holds none: a hospital district is the area of a
+  # community hospital public trust authority (63 O.S. § 3250.2), whose trustees are appointed.
+  # Then soil and water conservation: conservation districts, three of the five directors elected
+  # by the district's registered voters, one each year on the first Tuesday in June.
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'Conservation districts perpetuated by the Conservation District Act'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+      quote: 'A district perpetuated by the provisions of the Conservation District Act shall constitute a governmental subdivision of this state, and a public body corporate and politic, exercising public powers.'
+      citation: '27A O.S. § 3-3-101'
+    elected:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+      quote: 'B. All registered voters in a district shall be eligible to vote in the election.'
+      citation: '27A O.S. § 3-3-301(B)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '59 - OTHER NATURAL RESOURCES'
+      name_patterns:
+        - '\bconservation district\b'
+    offices:
+      # The three elected directors hold positions 1, 2 and 3, elected in turn, one a year
+      # (§ 3-3-301(A)); each position is an office of one seat whose years the rules module gives by
+      # its key, from the Conservation Commission's notices: position 3 on the 2022 and 2025 ballots,
+      # position 2 on 2024's and position 1 on 2026's. The other two directors are appointed by the
+      # Commission (§ 3-3-201(C)).
+      - key: 'conservation-district-director-position-1'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Position 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: "2. The three elected directors' positions shall be designated as position number one, position number two and position number three by the Commission."
+            citation: '27A O.S. § 3-3-201(B)(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: 'A. The governing body of the district shall consist of five (5) directors, elected or appointed as provided in the Conservation District Act.'
+          citation: '27A O.S. § 3-3-201(A)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: '1. Three directors shall be elected for a term of three (3) years and shall be elected for staggered terms beginning July 1 and ending June 30.'
+          citation: '27A O.S. § 3-3-201(B)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: '1. Three directors shall be elected for a term of three (3) years and shall be elected for staggered terms beginning July 1 and ending June 30.'
+          citation: '27A O.S. § 3-3-201(B)(1)'
+        retention: null
+        schedule: 'ok_district_conservation'
+        track_set: 'ok_district_conservation'
+        # No section read says whether the Commission's ballot carries a party: not known yet.
+        partisan: null
+        powers: []
+        # A per diem of at most $50 a meeting, as the Commission sets it (§ 3-3-201(G)): no amount.
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a registered voter in the district'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: '3. To be eligible for election as a director of a conservation district, a person must be a registered voter in the district, and must be a cooperator of the district.'
+            citation: '27A O.S. § 3-3-201(B)(3)'
+          - kind: 'other'
+            value: 'a cooperator of the district'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: '3. To be eligible for election as a director of a conservation district, a person must be a registered voter in the district, and must be a cooperator of the district.'
+            citation: '27A O.S. § 3-3-201(B)(3)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'the office becomes vacant when the director files as a candidate for nomination to a county or state elective office'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: 'If any director shall, during their term of office as director, be elected or appointed to any county or state elective office, or if they shall file as a candidate for the nomination to be elected to any such other office, their office as director shall become vacant'
+            citation: '27A O.S. § 3-3-201(H)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'conservation-district-director-position-2'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Position 2'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: "2. The three elected directors' positions shall be designated as position number one, position number two and position number three by the Commission."
+            citation: '27A O.S. § 3-3-201(B)(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: 'A. The governing body of the district shall consist of five (5) directors, elected or appointed as provided in the Conservation District Act.'
+          citation: '27A O.S. § 3-3-201(A)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: '1. Three directors shall be elected for a term of three (3) years and shall be elected for staggered terms beginning July 1 and ending June 30.'
+          citation: '27A O.S. § 3-3-201(B)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: '1. Three directors shall be elected for a term of three (3) years and shall be elected for staggered terms beginning July 1 and ending June 30.'
+          citation: '27A O.S. § 3-3-201(B)(1)'
+        retention: null
+        schedule: 'ok_district_conservation'
+        track_set: 'ok_district_conservation'
+        # No section read says whether the Commission's ballot carries a party: not known yet.
+        partisan: null
+        powers: []
+        # A per diem of at most $50 a meeting, as the Commission sets it (§ 3-3-201(G)): no amount.
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a registered voter in the district'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: '3. To be eligible for election as a director of a conservation district, a person must be a registered voter in the district, and must be a cooperator of the district.'
+            citation: '27A O.S. § 3-3-201(B)(3)'
+          - kind: 'other'
+            value: 'a cooperator of the district'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: '3. To be eligible for election as a director of a conservation district, a person must be a registered voter in the district, and must be a cooperator of the district.'
+            citation: '27A O.S. § 3-3-201(B)(3)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'the office becomes vacant when the director files as a candidate for nomination to a county or state elective office'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: 'If any director shall, during their term of office as director, be elected or appointed to any county or state elective office, or if they shall file as a candidate for the nomination to be elected to any such other office, their office as director shall become vacant'
+            citation: '27A O.S. § 3-3-201(H)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'conservation-district-director-position-3'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Position 3'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: "2. The three elected directors' positions shall be designated as position number one, position number two and position number three by the Commission."
+            citation: '27A O.S. § 3-3-201(B)(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: 'A. The governing body of the district shall consist of five (5) directors, elected or appointed as provided in the Conservation District Act.'
+          citation: '27A O.S. § 3-3-201(A)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: '1. Three directors shall be elected for a term of three (3) years and shall be elected for staggered terms beginning July 1 and ending June 30.'
+          citation: '27A O.S. § 3-3-201(B)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+          quote: '1. Three directors shall be elected for a term of three (3) years and shall be elected for staggered terms beginning July 1 and ending June 30.'
+          citation: '27A O.S. § 3-3-201(B)(1)'
+        retention: null
+        schedule: 'ok_district_conservation'
+        track_set: 'ok_district_conservation'
+        # No section read says whether the Commission's ballot carries a party: not known yet.
+        partisan: null
+        powers: []
+        # A per diem of at most $50 a meeting, as the Commission sets it (§ 3-3-201(G)): no amount.
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a registered voter in the district'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: '3. To be eligible for election as a director of a conservation district, a person must be a registered voter in the district, and must be a cooperator of the district.'
+            citation: '27A O.S. § 3-3-201(B)(3)'
+          - kind: 'other'
+            value: 'a cooperator of the district'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: '3. To be eligible for election as a director of a conservation district, a person must be a registered voter in the district, and must be a cooperator of the district.'
+            citation: '27A O.S. § 3-3-201(B)(3)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'the office becomes vacant when the director files as a candidate for nomination to a county or state elective office'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os27A.pdf'
+            quote: 'If any director shall, during their term of office as director, be elected or appointed to any county or state elective office, or if they shall file as a candidate for the nomination to be elected to any such other office, their office as director shall become vacant'
+            citation: '27A O.S. § 3-3-201(H)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Then every other kind, largest unit count first; each board is appointed.
+  # Housing authorities (126 units).
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'City and county housing authorities'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os63.pdf'
+      quote: 'In each city and in each county of the state there is hereby created a public body corporate and politic to be known as the "housing authority" of the city or county'
+      citation: '63 O.S. § 1055'
+    elected:
+      value: false
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os63.pdf'
+      quote: 'When a housing authority is authorized to transact business and exercise powers hereunder, five (5) persons shall be appointed as commissioners of the authority as follows:'
+      citation: '63 O.S. § 1058(A)'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - '\bhousing authority\b'
+    offices: []
+  # Emergency medical service districts (46 units): trustees chosen by the county commissioners.
+  - key: 'emergency-medical-service-district'
+    enabling_statute:
+      value: 'Emergency medical service districts formed under Section 9C of Article X of the Oklahoma Constitution'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Emergency medical service districts formed pursuant to said Section 9C of Article X of the Oklahoma Constitution may own and operate the ambulance service or may provide ambulance service through contracts with one or more ambulance service providers.'
+      citation: '19 O.S. § 1710.1(B)'
+    elected:
+      value: false
+      source_url: 'https://www.oklegislature.gov/OKStatutes/CompleteTitles/oc10.rtf'
+      quote: 'Such trustees shall be chosen jointly by the board or boards of county commissioners, provided that such membership shall be composed of not less than one individual from each county or part thereof which is included in said district.'
+      citation: 'Okla. Const. art. X, § 9C(a)'
+    classifier:
+      function_names:
+        - '32 - HEALTH'
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '\b(emergency|ambulance|ems)\b.*\bdis'
+    offices: []
+  # Circuit engineering districts (8 units): counties joined under the Interlocal Cooperation Act;
+  # the act provides no election of a board, and its members are the counties.
+  - key: 'circuit-engineering-district'
+    enabling_statute:
+      value: 'Circuit engineering districts created by boards of county commissioners'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os69.pdf'
+      quote: '1. To comply with and carry out the provisions of the Interlocal Cooperation Act;'
+      citation: '69 O.S. § 687.1(B)(1)'
+    elected:
+      value: false
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os69.pdf'
+      quote: 'A. The board of county commissioners of any county in this state may create a circuit engineering district with any other county or counties.'
+      citation: '69 O.S. § 687.1(A)'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+      name_patterns:
+        - '\bcircuit engineering district\b'
+    offices: []
+  # Multicounty public library systems (6 units).
+  - key: 'public-library-system'
+    enabling_statute:
+      value: 'Multicounty public library systems'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os65.pdf'
+      quote: 'Counties, cities and towns are hereby authorized and empowered to join in creation, development, operation and maintenance of public libraries to serve multicounty systems'
+      citation: '65 O.S. § 4-101'
+    elected:
+      value: false
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os65.pdf'
+      quote: 'There shall be at least one member from each county appointed by the board of county commissioners. Additional members shall be appointed for each city within the system with a public library located in the city, with these appointments to be made by the governing body of the city.'
+      citation: '65 O.S. § 4-103(A)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns:
+        - '\blibrary system\b'
+    offices: []
+  # Rural road improvement districts (2 units): directors elected by the property owners at a mass
+  # meeting (a landowner electorate).
+  - key: 'rural-road-improvement-district'
+    enabling_statute:
+      value: 'Oklahoma Rural Road Improvement District Act'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'This act shall be known and may be cited as the "Oklahoma Rural Road Improvement District Act".'
+      citation: '19 O.S. § 902.1'
+    elected:
+      value: false
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os19.pdf'
+      quote: 'Subsequent elections for directors of the district may be held at a mass meeting or convention of the owners of real property in and residents of the district, or if there are no residents of the district, the owners of real property in the district, who are qualified to vote.'
+      citation: '19 O.S. § 902.21'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+      name_patterns:
+        - '\brural road improvement district\b'
+    offices: []
+  # Port authorities (2 units).
+  - key: 'port-authority'
+    enabling_statute:
+      value: 'Port authorities created by municipalities, counties or both'
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
+      quote: '(a) "Port authority" means a port authority created pursuant to authority of Section 2 of this act.'
+      citation: '82 O.S. § 1101(a)'
+    elected:
+      value: false
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os82.pdf'
+      quote: 'Members of a board of directors of a port authority created by the exclusive action of a municipal corporation shall consist of the number of members it deems necessary and be appointed by the mayor with the advice and consent of the council.'
+      citation: '82 O.S. § 1103(a)'
+    classifier:
+      function_names:
+        - '87 - SEA AND INLAND PORT FACILITIES'
+      name_patterns:
+        - '\bport authority\b'
+    offices: []

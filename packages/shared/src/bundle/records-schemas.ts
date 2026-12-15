@@ -28,6 +28,15 @@ import {
   RubricVersionSchema,
   Sha256Schema,
 } from './kinds-common.ts';
+import {
+  BExecutiveActionLabelSchema,
+  BExecutiveActionSchema,
+} from './records-executive-schemas.ts';
+import {
+  BCommitteeSeatSchema,
+  BMemberAttendanceSchema,
+  BRecordCommitteeSchema,
+} from './records-service-schemas.ts';
 
 // The row schemas of the records kind. Each refines, after its fields, every check constraint of
 // its table that reads only the row; the issue message is the constraint's name. A key is compared
@@ -733,13 +742,33 @@ export type RecordsFileName = (typeof RECORDS_FILES_R7)[number];
 
 /** The files of a revision 16 records bundle, in load order: revision 7's and the person documents. */
 export const RECORDS_FILES_R16 = [...RECORDS_FILES_R7, 'person_documents'] as const;
-/** Any file a records bundle may carry; a file a lower revision lacks leaves its table untouched. */
-export type RecordsBundleFileName = (typeof RECORDS_FILES_R16)[number];
+/** The files of a revision 18 records bundle, in load order: revision 16's and the executive actions. */
+export const RECORDS_FILES_R18 = [...RECORDS_FILES_R16, 'executive_actions'] as const;
+/** The files of a revision 19 records bundle, in load order: revision 18's, the committees and their seats, and attendance (D-1014). */
+export const RECORDS_FILES_R19 = [
+  ...RECORDS_FILES_R18,
+  'record_committees',
+  'committee_seats',
+  'member_attendance',
+] as const;
+/** The first revision of the committee and attendance files; a bundle below it has none of them. */
+export const RECORDS_SERVICE_REVISION = 19;
+/** The files of a revision 25 records bundle, in load order: revision 19's and the executive action labels, after their actions. */
+export const RECORDS_FILES_R25 = [...RECORDS_FILES_R19, 'executive_action_labels'] as const;
+/** The first revision of the executive action labels file; a bundle below it has none. */
+export const EXECUTIVE_LABELS_REVISION = 25;
+/** Any file a records bundle may carry and the loader stages; a file a lower revision lacks leaves its table untouched. */
+export type RecordsLoadFileName = (typeof RECORDS_FILES_R25)[number];
+/** The files the pipeline's records writer composes: every file but the executive actions and their labels, which the bundle adds itself. */
+export type RecordsBundleFileName = Exclude<
+  RecordsLoadFileName,
+  'executive_actions' | 'executive_action_labels'
+>;
+/** How a records file is cut: unparted, by measure part, by body key, or by record scope (`US` or a state code). */
+export type RecordsFilePart = 'none' | 'measure' | 'body' | 'scope';
 
-/** Which part a file is cut by: none, the measure part, or the body key. */
-export const RECORDS_FILE_PART: {
-  readonly [F in RecordsBundleFileName]: 'none' | 'measure' | 'body';
-} = {
+/** Which part a file is cut by: none, the measure part, the body key, or the record scope (`US` or a state code). */
+export const RECORDS_FILE_PART: { readonly [F in RecordsLoadFileName]: RecordsFilePart } = {
   record_bodies: 'none',
   issue_families: 'none',
   measures: 'measure',
@@ -755,10 +784,15 @@ export const RECORDS_FILE_PART: {
   override_resolutions: 'none',
   record_report_resolutions: 'none',
   person_documents: 'none',
+  executive_actions: 'scope',
+  record_committees: 'scope',
+  committee_seats: 'scope',
+  member_attendance: 'body',
+  executive_action_labels: 'scope',
 };
 
 /** The strict row schema of each records file. */
-export const RECORDS_ROW_SCHEMAS: { readonly [F in RecordsBundleFileName]: z.ZodType } = {
+export const RECORDS_ROW_SCHEMAS: { readonly [F in RecordsLoadFileName]: z.ZodType } = {
   record_bodies: BRecordBodySchema,
   issue_families: BIssueFamilySchema,
   measures: BMeasureSchema,
@@ -774,6 +808,11 @@ export const RECORDS_ROW_SCHEMAS: { readonly [F in RecordsBundleFileName]: z.Zod
   override_resolutions: BOverrideResolutionSchema,
   record_report_resolutions: BRecordReportResolutionSchema,
   person_documents: BPersonDocumentSchema,
+  executive_actions: BExecutiveActionSchema,
+  record_committees: BRecordCommitteeSchema,
+  committee_seats: BCommitteeSeatSchema,
+  member_attendance: BMemberAttendanceSchema,
+  executive_action_labels: BExecutiveActionLabelSchema,
 };
 
 export type BRecordBody = z.infer<typeof BRecordBodySchema>;

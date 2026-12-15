@@ -35,6 +35,7 @@
     "ci:local": "tsx scripts/ci-local.ts",
     "perf:android": "tsx scripts/perf/android.ts",
     "perf:api": "tsx scripts/perf/api.ts",
+    "perf:media": "tsx scripts/perf/media.ts",
     "perf:tiles": "tsx scripts/perf/tiles.ts",
     "screenshots": "tsx scripts/screenshots.ts",
     "check:bundle": "tsx scripts/check-bundle.ts",

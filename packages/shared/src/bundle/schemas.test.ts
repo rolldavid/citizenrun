@@ -13,6 +13,7 @@ import {
   BGeometrySchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -515,6 +516,15 @@ describe('bundle row schemas', () => {
     expect(holder.field_meta).toEqual({});
   });
 
+  it('an election carries whether it elects outright, and a row of an earlier revision parses with null', () => {
+    expect(passes('elections', rowWith('elections', ['elects_outright'], true))).toBe(true);
+    expect(passes('elections', rowWith('elections', ['elects_outright'], null))).toBe(true);
+    expect(passes('elections', rowWith('elections', ['elects_outright'], 'yes'))).toBe(false);
+    const earlier: Record<string, unknown> = { ...ROW_FIXTURES.elections };
+    delete earlier.elects_outright;
+    expect(BElectionSchema.parse(earlier).elects_outright).toBeNull();
+  });
+
   it('a retention result with yes, no and retained parses', () => {
     const row = BResultSchema.parse(RETENTION_RESULT_FIXTURE);
     expect(row).toMatchObject({ kind: 'retention', yes_votes: 640, no_votes: 360, retained: true });
@@ -573,9 +583,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 17 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(17);
-    expect(LOADER_SCHEMA_REVISION).toBe(17);
+  it('the schema revision is 25 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(25);
+    expect(LOADER_SCHEMA_REVISION).toBe(25);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {
@@ -645,6 +655,125 @@ describe('bundle row schemas', () => {
     expect(parsed.pay_max_annual_cents).toBeNull();
   });
 
+  describe('the body page and contact page of an office', () => {
+    // Fixture values only: the host and the link texts are made up.
+    const pageProof = {
+      source_url: 'https://fixture-county.example.test/government',
+      quote: 'Board of Supervisors',
+      confidence: 'medium',
+      checked_at: '2026-12-14T03:00:00.000Z',
+    };
+    const contactProof = { ...pageProof, quote: 'Contact the Board' };
+    const linked = {
+      ...ROW_FIXTURES.offices,
+      body_page_url: 'https://fixture-county.example.test/board-of-supervisors',
+      contact_url: 'https://fixture-county.example.test/board-of-supervisors/contact',
+      field_meta: {
+        ...ROW_FIXTURES.offices.field_meta,
+        body_page_url: pageProof,
+        contact_url: contactProof,
+      },
+    };
+
+    it('both links with their proof parse as given', () => {
+      const parsed = BOfficeSchema.parse(linked);
+      expect(parsed.body_page_url).toBe(linked.body_page_url);
+      expect(parsed.contact_url).toBe(linked.contact_url);
+      expect(parsed.field_meta.body_page_url).toEqual(pageProof);
+      expect(parsed.field_meta.contact_url).toEqual(contactProof);
+      // Either link alone, or both null with no proof, parses too.
+      const base = ROW_FIXTURES.offices.field_meta;
+      expect(
+        passes('offices', {
+          ...linked,
+          contact_url: null,
+          field_meta: { ...base, body_page_url: pageProof },
+        }),
+      ).toBe(true);
+      expect(
+        passes('offices', {
+          ...linked,
+          body_page_url: null,
+          field_meta: { ...base, contact_url: contactProof },
+        }),
+      ).toBe(true);
+      expect(
+        passes('offices', {
+          ...linked,
+          body_page_url: null,
+          contact_url: null,
+          field_meta: ROW_FIXTURES.offices.field_meta,
+        }),
+      ).toBe(true);
+    });
+
+    it('an office of an earlier revision parses with neither link', () => {
+      const earlier: Record<string, unknown> = { ...ROW_FIXTURES.offices };
+      expect('body_page_url' in earlier || 'contact_url' in earlier).toBe(false);
+      const parsed = BOfficeSchema.parse(earlier);
+      expect(parsed.body_page_url ?? null).toBeNull();
+      expect(parsed.contact_url ?? null).toBeNull();
+    });
+
+    it('a link is https on a safe host', () => {
+      for (const column of ['body_page_url', 'contact_url'] as const) {
+        for (const bad of [
+          'http://fixture-county.example.test/board',
+          'ftp://fixture-county.example.test/board',
+          'mailto:clerk@fixture-county.example.test',
+          'tel:+15555550100',
+          'https://localhost/board',
+          'https://10.0.0.1/board',
+          'fixture-county.example.test/board',
+          `https://fixture-county.example.test/${'a'.repeat(2100)}`,
+        ]) {
+          expect(passes('offices', { ...linked, [column]: bad }), `${column} ${bad}`).toBe(false);
+        }
+      }
+    });
+
+    it("a link never holds a person's email address", () => {
+      for (const column of ['body_page_url', 'contact_url'] as const) {
+        for (const bad of [
+          'https://fixture-county.example.test/contact?to=clerk@fixture-county.example.test',
+          'https://fixture-county.example.test/contact/clerk%40fixture-county.example.test',
+          'https://clerk@fixture-county.example.test/contact',
+        ]) {
+          expect(passes('offices', { ...linked, [column]: bad }), `${column} ${bad}`).toBe(false);
+        }
+      }
+    });
+
+    it('a link needs its page URL and link text, and a null link no proof', () => {
+      for (const column of ['body_page_url', 'contact_url'] as const) {
+        const rest = Object.fromEntries(
+          Object.entries(linked.field_meta).filter(([key]) => key !== column),
+        );
+        expect(passes('offices', { ...linked, field_meta: rest }), `${column} unproved`).toBe(
+          false,
+        );
+        const low = { ...pageProof, confidence: 'low' };
+        expect(
+          passes('offices', {
+            ...linked,
+            field_meta: { ...linked.field_meta, [column]: { ...low, quote: null } },
+          }),
+          `${column} with no link text`,
+        ).toBe(false);
+        expect(
+          passes('offices', {
+            ...linked,
+            field_meta: { ...linked.field_meta, [column]: { ...low, source_url: null } },
+          }),
+          `${column} with no page URL`,
+        ).toBe(false);
+        expect(passes('offices', { ...linked, [column]: null }), `${column} null with proof`).toBe(
+          false,
+        );
+      }
+    });
+  });
+
   it('a registration row counts no more active than registered voters', () => {
     expect(
       passes('district_registrations', rowWith('district_registrations', ['active'], 9000)),
@@ -712,6 +841,88 @@ describe('bundle row schemas', () => {
     expect(
       passes('district_registrations', rowWith('district_registrations', ['checked_at'], null)),
     ).toBe(false);
+  });
+
+  describe('B-office_pay_years', () => {
+    const payYear = {
+      source_key: 'fixture-office|2018|year',
+      office_key: 'fixture-office',
+      year: 2018,
+      period: 'year',
+      amount_cents: 1_250_000,
+      basis: 'register',
+      source_url: 'https://example.test/fixture-pay-register',
+      quote: 'Fixture Office 2018 12,500.00',
+      checked_at: '2026-11-16T03:00:00.000Z',
+    };
+    const parses = (change: Record<string, unknown>): boolean =>
+      BOfficePayYearSchema.safeParse({ ...payYear, ...change }).success;
+
+    it('a year of pay parses with its source and quote', () => {
+      expect(BOfficePayYearSchema.parse(payYear)).toEqual(payYear);
+      for (const period of ['year', 'month', 'meeting', 'day']) {
+        expect(parses({ period, source_key: `fixture-office|2018|${period}` }), period).toBe(true);
+      }
+      expect(parses({ basis: 'statute' })).toBe(true);
+      // A real zero: the source states the office is unpaid that year.
+      expect(parses({ amount_cents: 0 })).toBe(true);
+    });
+
+    it('refuses a negative or fractional amount', () => {
+      expect(parses({ amount_cents: -1 })).toBe(false);
+      expect(parses({ amount_cents: -1_250_000 })).toBe(false);
+      expect(parses({ amount_cents: 10.5 })).toBe(false);
+      expect(parses({ amount_cents: null })).toBe(false);
+    });
+
+    it('refuses a year outside 2000 to 2100', () => {
+      for (const year of [2000, 2100]) {
+        expect(
+          parses({ year, source_key: `fixture-office|${String(year)}|year` }),
+          String(year),
+        ).toBe(true);
+      }
+      for (const year of [1999, 2101, 18, 2018.5]) {
+        expect(
+          parses({ year, source_key: `fixture-office|${String(year)}|year` }),
+          String(year),
+        ).toBe(false);
+      }
+      expect(parses({ year: '2018' })).toBe(false);
+    });
+
+    it('keys the row by office, year and period', () => {
+      expect(parses({ source_key: 'fixture-office|2019|year' })).toBe(false);
+      expect(parses({ source_key: 'fixture-office|2018|month' })).toBe(false);
+      expect(parses({ source_key: 'other-office|2018|year' })).toBe(false);
+      expect(parses({ office_key: 'Fixture Office' })).toBe(false);
+    });
+
+    it('needs an https source, a quote and a check time, and names only the stated periods and bases', () => {
+      expect(parses({ source_url: 'http://example.test/fixture-pay-register' })).toBe(false);
+      expect(parses({ source_url: null })).toBe(false);
+      expect(parses({ quote: null })).toBe(false);
+      expect(parses({ quote: '' })).toBe(false);
+      expect(parses({ quote: 'x'.repeat(2001) })).toBe(false);
+      expect(parses({ checked_at: null })).toBe(false);
+      expect(parses({ period: 'week', source_key: 'fixture-office|2018|week' })).toBe(false);
+      expect(parses({ basis: 'estimate' })).toBe(false);
+      expect(parses({ pay_kind: 'salary' })).toBe(false);
+    });
+
+    it('the pay years file first appears in revision 24', () => {
+      expect(FILE_FIRST_REVISION.office_pay_years).toBe(24);
+      expect(filesOfRevision(24)).toContain('office_pay_years');
+      expect(filesOfRevision(23)).not.toContain('office_pay_years');
+    });
+
+    it('carries no personal contact data in the fixture', () => {
+      const strings: { key: string; value: string }[] = [];
+      stringsOf(payYear, '', strings);
+      for (const { key, value } of strings) {
+        expect(looksPersonal(value), `${key}: ${value}`).toBe(false);
+      }
+    });
   });
 
   it('the registrations file first appears in revision 11', () => {

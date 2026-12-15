@@ -250,6 +250,17 @@ export function familyVersionMap(
   return versions;
 }
 
+/** Every family's country by family id: its code, or null for a family that takes none. */
+export function familyCountryMap(
+  files: ReadonlyMap<string, RubricFile>,
+): ReadonlyMap<string, string | null> {
+  const countries = new Map<string, string | null>();
+  for (const file of files.values()) {
+    for (const family of file.families) countries.set(family.id, family.country);
+  }
+  return countries;
+}
+
 /**
  * One `issue_families` row per family, issues by id and families by `sort`; `audit_full` and the
  * examples are not loaded (PC12A-11).

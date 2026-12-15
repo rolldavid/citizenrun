@@ -1,0 +1,13 @@
+{
+  "url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=seminole&election=130",
+  "fetchedAt": "2026-12-14T20:04:32.000Z",
+  "sha256": "29570af6937094f4521056dd56544e9b22bebb2c6c58b7c5072992709f8bd3f6",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "5f5a81be7374295345ce63bf838ca6f737989d72b6843c207a10278cfcee2cbf",
+  "transformations": [
+    "columns Address1, City, State and Zip overwritten with 123 Fixture St, Testville, ZZ and 00000 in every kept row; Address2 emptied",
+    "column email overwritten with fixture@example.test in every kept row",
+    "columns phone1 and phone2 overwritten with 555-0100 where the list gave a value, left empty where it gave none",
+    "fields quoted only where needed, and CRLF line ends converted to LF"
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-27 07:03:44.416713+00",
+      "2026-11-19 09:48:00.546973+00",
+      "{}",
+      "ocd-vote/d3a51c44-1e3f-4a2e-a471-3c78cb3644cf",
+      "Senate Vote #91 - 2025-2026 Regular Session",
+      "MOTION TO WITHDRAW AND COMMIT",
+      "{}",
+      "2025-02-26",
+      "pass",
+      "ocd-bill/c484207f-dca6-479c-8138-41c478025743",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SB 151 in 2025_26#2025-02-26#Senate Vote #91 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1335dcda-757a-4d5c-9961-4d0fc32fc50a",
+        "yes",
+        "31",
+        "ocd-vote/d3a51c44-1e3f-4a2e-a471-3c78cb3644cf"
+      ],
+      [
+        "761389c1-9db1-4223-be52-8e8d8debbb55",
+        "no",
+        "23",
+        "ocd-vote/d3a51c44-1e3f-4a2e-a471-3c78cb3644cf"
+      ],
+      [
+        "bdd63fcc-12f9-407c-8c21-c212e0e5822f",
+        "other",
+        "2",
+        "ocd-vote/d3a51c44-1e3f-4a2e-a471-3c78cb3644cf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-13 06:38:03.4995+00",
+      "2026-11-19 09:29:58.307252+00",
+      "{\"guid\": 70239}",
+      "ocd-bill/c484207f-dca6-479c-8138-41c478025743",
+      "SB 151",
+      "\"Joint Development Authority of North Fulton Municipalities Act\"; enact",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-02-12",
+      "2025-03-31",
+      "House Passed/Adopted By Substitute",
+      "2025-03-31",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "684016cf-9bf0-43fe-8cab-9bf78bfc67c6",
+        "LC 47 3657S/hss",
+        "",
+        "ocd-bill/c484207f-dca6-479c-8138-41c478025743",
+        "{\"_version_id\": 8, \"_internal_document_id\": 236821}",
+        ""
+      ],
+      [
+        "5672a96d-28f4-4ca2-aa2a-f6e828a8b4b0",
+        "LC 47 3627S/hss",
+        "",
+        "ocd-bill/c484207f-dca6-479c-8138-41c478025743",
+        "{\"_version_id\": 6, \"_internal_document_id\": 236244}",
+        ""
+      ],
+      [
+        "d5131b9e-4cfc-4878-af1e-058b1c64d9b7",
+        "As Passed Senate",
+        "",
+        "ocd-bill/c484207f-dca6-479c-8138-41c478025743",
+        "{\"_version_id\": 4, \"_internal_document_id\": 235011}",
+        ""
+      ],
+      [
+        "22903b27-0ec1-4afd-8147-6796396bcad6",
+        "As introduced LC 47 3121",
+        "",
+        "ocd-bill/c484207f-dca6-479c-8138-41c478025743",
+        "{\"_version_id\": 3, \"_internal_document_id\": 232186}",
+        ""
+      ],
+      [
+        "746b0488-d798-4959-9405-78078a6654dd",
+        "SB 151 Local Ad",
+        "",
+        "ocd-bill/c484207f-dca6-479c-8138-41c478025743",
+        "{\"_version_id\": 2, \"_internal_document_id\": 232189}",
+        ""
+      ]
+    ]
+  }
+}

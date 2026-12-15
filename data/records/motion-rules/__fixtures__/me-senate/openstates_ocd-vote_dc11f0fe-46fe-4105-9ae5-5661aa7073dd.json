@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-16 20:51:38.613697+00",
+      "2024-04-16 20:51:38.613724+00",
+      "{}",
+      "ocd-vote/dc11f0fe-46fe-4105-9ae5-5661aa7073dd",
+      "",
+      "SUSPEND RULES (2/3)",
+      "{passage}",
+      "2024-04-16",
+      "fail",
+      "ocd-bill/3434c66c-4cf2-43ae-ab24-233a68a13fae",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280088973&chamber=Senate&serialnumber=741"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5f7195a9-aa87-4d3b-a047-ad000114eb53",
+        "yes",
+        "15",
+        "ocd-vote/dc11f0fe-46fe-4105-9ae5-5661aa7073dd"
+      ],
+      [
+        "14560234-fc2a-4d07-a07c-25127ab47f72",
+        "no",
+        "19",
+        "ocd-vote/dc11f0fe-46fe-4105-9ae5-5661aa7073dd"
+      ],
+      [
+        "8e25ca36-6532-4eb9-ad71-b9fbcdeae34c",
+        "other",
+        "1",
+        "ocd-vote/dc11f0fe-46fe-4105-9ae5-5661aa7073dd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-21 20:39:46.59042+00",
+      "2024-10-03 01:21:57.808781+00",
+      "{\"ld_number\": \"LD 1777\"}",
+      "ocd-bill/3434c66c-4cf2-43ae-ab24-233a68a13fae",
+      "LD 1777",
+      "An Act To Create Economic Opportunity For Wabanaki Nations Through Internet Gaming",
+      "{bill}",
+      "{CASINO,\"INTERNET GAMING\",\"NATIVE AMERICANS\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-04-25",
+      "2024-04-17",
+      "Placed in Legislative Files (DEAD)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0a12b092-7691-403f-a139-40646e518535",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/3434c66c-4cf2-43ae-ab24-233a68a13fae",
+        "{}",
+        ""
+      ],
+      [
+        "13437dfb-a7cf-46f5-94e8-0827d1aa10fa",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/3434c66c-4cf2-43ae-ab24-233a68a13fae",
+        "{}",
+        ""
+      ],
+      [
+        "813b4ec1-edfe-442f-ad9c-6e49d4cb059f",
+        "Status In Committee",
+        "",
+        "ocd-bill/3434c66c-4cf2-43ae-ab24-233a68a13fae",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

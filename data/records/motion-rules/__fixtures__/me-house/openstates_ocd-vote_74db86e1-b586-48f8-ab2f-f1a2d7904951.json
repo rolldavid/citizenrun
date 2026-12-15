@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-04 12:46:51.415275+00",
+      "2024-10-04 18:38:59.511203+00",
+      "{}",
+      "ocd-vote/74db86e1-b586-48f8-ab2f-f1a2d7904951",
+      "",
+      "RULING OF THE CHAIR",
+      "{passage}",
+      "2023-06-22",
+      "pass",
+      "ocd-bill/60b92125-7225-4891-8b3c-6faace228034",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280088641&chamber=House&serialnumber=319"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "17c9c66a-da53-48c9-bcaa-ada061858cc4",
+        "yes",
+        "87",
+        "ocd-vote/74db86e1-b586-48f8-ab2f-f1a2d7904951"
+      ],
+      [
+        "9050a204-8c57-400b-a306-36b241b08e7b",
+        "no",
+        "54",
+        "ocd-vote/74db86e1-b586-48f8-ab2f-f1a2d7904951"
+      ],
+      [
+        "122edb5f-24b4-43a4-be2c-7bccdeae7d9d",
+        "other",
+        "10",
+        "ocd-vote/74db86e1-b586-48f8-ab2f-f1a2d7904951"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-11 23:27:59.11559+00",
+      "2024-10-03 01:21:57.099767+00",
+      "{\"ld_number\": \"LD 1619\"}",
+      "ocd-bill/60b92125-7225-4891-8b3c-6faace228034",
+      "LD 1619",
+      "An Act To Improve Maine'S Reproductive Privacy Laws",
+      "{bill}",
+      "{ABORTION,\"AUTHORIZED ACTS & REPORTING\",PROCEDURES}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-04-12",
+      "2023-07-19",
+      "Signed by Governor",
+      "2023-07-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "09534a6e-58fa-4dd0-baea-ac351dad3caa",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/60b92125-7225-4891-8b3c-6faace228034",
+        "{}",
+        ""
+      ],
+      [
+        "8d65cf40-b654-4adc-a281-d94fd5a1a7b9",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/60b92125-7225-4891-8b3c-6faace228034",
+        "{}",
+        ""
+      ],
+      [
+        "4cfb14a8-7572-4654-9bf7-7f396c5ee4ca",
+        "Final Disposition",
+        "",
+        "ocd-bill/60b92125-7225-4891-8b3c-6faace228034",
+        "{}",
+        ""
+      ],
+      [
+        "6f103d54-cc07-4350-89eb-74599743b915",
+        "Status In Committee",
+        "",
+        "ocd-bill/60b92125-7225-4891-8b3c-6faace228034",
+        "{}",
+        ""
+      ],
+      [
+        "3001c406-ff1a-419d-b8fa-bc203efbbc41",
+        "Divided Reports",
+        "",
+        "ocd-bill/60b92125-7225-4891-8b3c-6faace228034",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

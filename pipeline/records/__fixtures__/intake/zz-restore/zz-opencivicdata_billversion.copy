@@ -1,0 +1,13 @@
+--
+-- PostgreSQL database dump
+--
+
+SET client_encoding = 'UTF8';
+
+COPY public.opencivicdata_billversion (id, note, date, bill_id, extras, classification) FROM stdin;
+zz-bv-1	Introduced	2023-01-05	ocd-bill/00000000-0000-4000-9000-000000000001	{}	
+zz-bv-2	Introduced		ocd-bill/00000000-0000-4000-9000-000000000002	{}	
+zz-bv-4	Filed	2023-09-01	ocd-bill/00000000-0000-4000-9000-000000000004	{}	
+zz-bv-7	Introduced	2020-01-10	ocd-bill/00000000-0000-4000-9000-000000000007	{}	
+\.
+

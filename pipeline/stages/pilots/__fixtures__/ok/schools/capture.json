@@ -1,0 +1,23 @@
+{
+  "state": "OK",
+  "counties": [
+    "40027"
+  ],
+  "captured_at": "2026-12-14T17:58:13.622Z",
+  "stage1_finished_at": "2026-12-14T05:04:30.099Z",
+  "stage2_finished_at": "2026-12-04T11:39:02.203Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 1,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 156
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 3 school district units chosen by PID6 in the counties 40027.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

@@ -10,6 +10,7 @@ import {
   emptyDateOffices,
   noteDateOffice,
   parseDistrictCode,
+  positionOfSlug,
   resolveOffice,
   retentionOffices,
   retentionRuleOf,
@@ -17,6 +18,7 @@ import {
   titleKey,
 } from './s07-results-map.ts';
 import type { MapContext, MapOffice } from './s07-results-map.ts';
+import { MEDSL_LABEL_RULES, medslLabelRule } from '../sources/medsl-labels/index.ts';
 
 /** A MapContext of the fixture state ZZ (FIPS 99) from fixture rows. */
 function context(overrides: Partial<MapContext> = {}): MapContext {
@@ -366,5 +368,114 @@ describe('retention contests', () => {
     expect(contestKind('general', JUDGE, '2024-11-05', retention)).toBe('general');
     expect(contestKind('general', ELECTED_JUDGE, '2028-11-07', retention)).toBe('general');
     expect(contestKind('special', 'zz-governor', '2028-11-07', retention)).toBe('special');
+  });
+});
+
+describe('lettered and named districts (label rules)', () => {
+  /** A Massachusetts context: two House districts of the 2024 vintage mapped to current ones. */
+  function massachusetts(overrides: Partial<MapContext> = {}): MapContext {
+    return context({
+      state: 'MA',
+      stateFips: '25',
+      officesByDistrict: new Map([
+        [
+          'tiger:sldl:25019',
+          [{ slug: 'ma-10th-bristol', officeTypeId: 'state-house', position: null }],
+        ],
+        [
+          'tiger:sldl:25006',
+          [{ slug: 'ma-barnstable-dukes-nantucket', officeTypeId: 'state-house', position: null }],
+        ],
+      ]),
+      overlap: new Map([
+        ['2024|sldl|25019', 'tiger:sldl:25019'],
+        ['2024|sldl|25006', 'tiger:sldl:25006'],
+      ]),
+      pastNames: new Map([
+        [
+          '2024|sldl',
+          [
+            { geoid: '25019', name: '10th Bristol District' },
+            { geoid: '25006', name: 'Barnstable-Dukes-Nantucket District' },
+          ],
+        ],
+      ]),
+      labelRule: medslLabelRule('MA'),
+      ...overrides,
+    });
+  }
+  const house = (district: string, year = 2024) =>
+    row({ year, dataverse: 'STATE', office: 'STATE HOUSE', district, statePo: 'MA' });
+
+  it('a named district maps through the label rule and the overlap', () => {
+    expect(resolveOffice(house('10TH BRISTOL'), massachusetts())).toEqual({
+      slug: 'ma-10th-bristol',
+    });
+    expect(resolveOffice(house('BARNSTABLE, DUKES AND NANTUCKET'), massachusetts())).toEqual({
+      slug: 'ma-barnstable-dukes-nantucket',
+    });
+  });
+
+  it('a string the rule cannot place is label, and a placed district with no overlap stays district_overlap', () => {
+    expect(resolveOffice(house('11TH BARNSTABLE'), massachusetts())).toEqual({ unmapped: 'label' });
+    // A year with no past layer names nothing.
+    expect(resolveOffice(house('10TH BRISTOL', 2022), massachusetts())).toEqual({
+      unmapped: 'label',
+    });
+    expect(resolveOffice(house('10TH BRISTOL'), massachusetts({ overlap: new Map() }))).toEqual({
+      unmapped: 'district_overlap',
+    });
+  });
+
+  it("Idaho's seat letter is the position of the office", () => {
+    const idaho = context({
+      state: 'ID',
+      stateFips: '16',
+      officesByDistrict: new Map([
+        [
+          'tiger:sldl:16001',
+          [
+            { slug: 'id-rep-1-position-a', officeTypeId: 'state-house', position: 1 },
+            { slug: 'id-rep-1-position-b', officeTypeId: 'state-house', position: 2 },
+          ],
+        ],
+      ]),
+      overlap: new Map([['2024|sldl|16001', 'tiger:sldl:16001']]),
+      pastNames: new Map([['2024|sldl', [{ geoid: '16001', name: 'State House District 1' }]]]),
+      labelRule: medslLabelRule('ID'),
+    });
+    const seat = (district: string) =>
+      resolveOffice(row({ dataverse: 'STATE', office: 'STATE HOUSE', district }), idaho);
+    expect(seat('DISTRICT 1 SEAT A')).toEqual({ slug: 'id-rep-1-position-a' });
+    expect(seat('DISTRICT 1 SEAT B')).toEqual({ slug: 'id-rep-1-position-b' });
+    expect(seat('DISTRICT 1')).toEqual({ unmapped: 'label' });
+  });
+
+  it('a lettered seat in a slug is a position', () => {
+    expect(positionOfSlug('id-idaho-state-representative-district-1-position-a')).toBe(1);
+    expect(positionOfSlug('id-idaho-state-representative-district-1-position-b')).toBe(2);
+    expect(positionOfSlug('wa-state-representative-12-position-2')).toBe(2);
+    expect(positionOfSlug('zz-state-senator-7')).toBeNull();
+  });
+
+  it('a state without a rule reads the district number as before', () => {
+    expect(medslLabelRule('ZZ')).toBeNull();
+    expect(Object.keys(MEDSL_LABEL_RULES)).toEqual([
+      'AK',
+      'ID',
+      'MA',
+      'MD',
+      'MN',
+      'ND',
+      'NH',
+      'SD',
+      'VT',
+    ]);
+    expect(
+      resolveOffice(
+        row({ dataverse: 'STATE', office: 'STATE SENATE', district: '007' }),
+        context(),
+      ),
+    ).toEqual({ slug: 'zz-state-senator-7' });
   });
 });

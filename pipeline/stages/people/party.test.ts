@@ -290,6 +290,28 @@ describe('resolveParty', () => {
     });
   });
 
+  it('a hyphenated surname matches its winner written with a space or a hyphen (D-1016)', () => {
+    const hyphenated = { ...LEGISLATOR, name: 'Ada Member-Vale', last_name: 'Member-Vale' };
+    for (const name of ['ADA MEMBER VALE', 'ADA MEMBER-VALE']) {
+      const found = partyEvidence(
+        input({
+          person: hyphenated,
+          results: [
+            result({
+              election_date: '2024-11-05',
+              candidates: [{ name, party: 'republican', votes: 600, winner: true }],
+            }),
+          ],
+        }),
+      );
+      expect({
+        name,
+        unmatched: found.counts.result_name_unmatched,
+        n: found.evidence.length,
+      }).toEqual({ name, unmatched: 0, n: 1 });
+    }
+  });
+
   it('a winner whose name does not match', () => {
     const other = result({
       election_date: '2024-11-05',

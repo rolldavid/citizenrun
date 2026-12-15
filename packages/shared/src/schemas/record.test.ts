@@ -759,3 +759,302 @@ describe('record override members', () => {
     expect(OverrideValueSchema.safeParse({ ...value, basis: 'name' }).success).toBe(false);
   });
 });
+
+describe('the person service shapes', () => {
+  const SEAT = {
+    committeeKey: 'congress-committee:HSAG15',
+    scope: 'US',
+    chamber: 'house',
+    name: 'Fixture Subcommittee',
+    parent: { committeeKey: 'congress-committee:HSAG', name: 'Fixture Committee' },
+    role: 'ranking_member',
+    roleAsWritten: 'Ranking Member',
+    side: 'minority',
+    rank: 1,
+    url: 'https://fixture.example.test/committee',
+    sources: [
+      { sourceId: 'congress-committee-membership', url: 'https://fixture.example.test/a.yaml' },
+      { sourceId: 'house-clerk-members', url: 'https://fixture.example.test/b.xml' },
+    ],
+    conflict: true,
+    checkedAt: '2026-11-01T06:43:00.000Z',
+  };
+  const PERIOD = {
+    bodyKey: 'us-house',
+    bodyName: 'Fixture House',
+    period: { kind: 'congress', congress: 119 },
+    from: '2025-01-03',
+    to: '2026-11-01',
+    rollCallsHeld: 400,
+    recorded: 390,
+    present: 380,
+    missed: 10,
+    excused: null,
+    complete: true,
+    sourceUrl: 'https://fixture.example.test/votes',
+    asOf: '2026-11-01',
+  };
+  const SERVICE = {
+    personId: '00000000-0000-7000-8000-000000000001',
+    committees: [SEAT],
+    attendance: [
+      { ...PERIOD, period: { kind: 'term' } },
+      PERIOD,
+      { ...PERIOD, period: { kind: 'session', session: '2025-2026' }, excused: 0 },
+    ],
+  };
+
+  it('CommitteeSeatViewSchema parses a full example and refuses an extra key', () => {
+    expect(record.CommitteeSeatViewSchema.parse(SEAT)).toEqual(SEAT);
+    expect(record.CommitteeSeatViewSchema.parse({ ...SEAT, parent: null })).toMatchObject({
+      parent: null,
+    });
+    expect(record.CommitteeSeatViewSchema.safeParse({ ...SEAT, email: 'x' }).success).toBe(false);
+    expect(
+      record.CommitteeSeatViewSchema.safeParse({
+        ...SEAT,
+        sources: [{ sourceId: 'house-clerk-members', url: 'https://x.test/', name: 'x' }],
+      }).success,
+    ).toBe(false);
+    expect(
+      record.CommitteeSeatViewSchema.safeParse({ ...SEAT, parent: { ...SEAT.parent, url: null } })
+        .success,
+    ).toBe(false);
+  });
+
+  it('CommitteeSeatViewSchema refuses a role, side or chamber outside its table', () => {
+    expect(record.CommitteeSeatViewSchema.safeParse({ ...SEAT, role: 'whip' }).success).toBe(false);
+    expect(record.CommitteeSeatViewSchema.safeParse({ ...SEAT, side: 'third' }).success).toBe(
+      false,
+    );
+    expect(record.CommitteeSeatViewSchema.safeParse({ ...SEAT, chamber: 'council' }).success).toBe(
+      false,
+    );
+    expect(record.CommitteeSeatViewSchema.safeParse({ ...SEAT, rank: 0 }).success).toBe(false);
+    expect(
+      record.CommitteeSeatViewSchema.safeParse({ ...SEAT, url: 'http://fixture.example.test/' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('AttendancePeriodSchema parses a full example and refuses an extra key', () => {
+    expect(record.AttendancePeriodSchema.parse(PERIOD)).toEqual(PERIOD);
+    expect(record.AttendancePeriodSchema.safeParse({ ...PERIOD, held: 1 }).success).toBe(false);
+    expect(
+      record.AttendancePeriodSchema.safeParse({
+        ...PERIOD,
+        period: { kind: 'term', congress: 119 },
+      }).success,
+    ).toBe(false);
+    expect(
+      record.AttendancePeriodSchema.safeParse({ ...PERIOD, period: { kind: 'year', year: 2025 } })
+        .success,
+    ).toBe(false);
+    expect(record.AttendancePeriodSchema.safeParse({ ...PERIOD, from: '2025-1-3' }).success).toBe(
+      false,
+    );
+  });
+
+  it('AttendancePeriodSchema keeps a null excused count as null', () => {
+    expect(record.AttendancePeriodSchema.parse(PERIOD).excused).toBeNull();
+    expect(record.AttendancePeriodSchema.parse({ ...PERIOD, excused: 2 }).excused).toBe(2);
+    expect(record.AttendancePeriodSchema.safeParse({ ...PERIOD, excused: -1 }).success).toBe(false);
+  });
+
+  it('PersonServiceSchema parses a full example and refuses an extra key', () => {
+    expect(record.PersonServiceSchema.parse(SERVICE)).toEqual(SERVICE);
+    expect(
+      record.PersonServiceSchema.parse({ ...SERVICE, committees: [], attendance: [] }),
+    ).toEqual({ ...SERVICE, committees: [], attendance: [] });
+    expect(record.PersonServiceSchema.safeParse({ ...SERVICE, address: 'x' }).success).toBe(false);
+    expect(
+      record.PersonServiceSchema.safeParse({ ...SERVICE, personId: 'not-a-uuid' }).success,
+    ).toBe(false);
+  });
+
+  it('the person service shapes declare no forbidden key', () => {
+    const names = propertyNames(z.toJSONSchema(record.PersonServiceSchema));
+    for (const key of FORBIDDEN_RECORD_KEYS) {
+      expect(names.has(key), key).toBe(false);
+    }
+    expect(names.has('committeeKey')).toBe(true);
+  });
+});
+
+describe('the executive action row (E-REC-12, E-REC-13)', () => {
+  const ROW = {
+    key: 'exec:US:executive_order:99001',
+    kind: 'executive_order',
+    scope: 'US',
+    office: { id: '00000000-0000-7000-8000-000000000001', title: 'Fixture Chief Executive' },
+    person: { id: '00000000-0000-7000-8000-000000000002', name: 'Fixture Person' },
+    holderBasis: 'term_dates_and_source',
+    holderConflict: false,
+    date: '2025-02-03',
+    actionText: 'Signed',
+    identifier: 'E.O. 99001',
+    title: 'Fixture order',
+    number: '99001',
+    agreementModel: null,
+    measure: null,
+    links: [
+      { kind: 'source', url: 'https://fixture.example.gov/d/x', host: 'fixture.example.gov' },
+    ],
+    checkedAt: '2026-12-01T12:00:00.000Z',
+  } as const;
+
+  it('a row parses, with the holder unknown and with a measure', () => {
+    const { ExecutiveActionRowSchema } = record;
+    expect(ExecutiveActionRowSchema.parse(ROW)).toEqual(ROW);
+    const unknownHolder = { ...ROW, person: null, holderBasis: null, holderConflict: true };
+    expect(ExecutiveActionRowSchema.parse(unknownHolder)).toEqual(unknownHolder);
+    const bill = {
+      ...ROW,
+      kind: 'bill_signed',
+      measure: { key: 'congress:119:hr:9001', slug: 'fixture-measure' },
+    };
+    expect(ExecutiveActionRowSchema.parse(bill)).toEqual(bill);
+  });
+
+  it('an unknown kind, model, basis or link kind is refused', () => {
+    const { ExecutiveActionRowSchema } = record;
+    expect(ExecutiveActionRowSchema.safeParse({ ...ROW, kind: 'pardon' }).success).toBe(false);
+    expect(ExecutiveActionRowSchema.safeParse({ ...ROW, agreementModel: 'patrol' }).success).toBe(
+      false,
+    );
+    expect(ExecutiveActionRowSchema.safeParse({ ...ROW, holderBasis: 'name' }).success).toBe(false);
+    expect(
+      ExecutiveActionRowSchema.safeParse({
+        ...ROW,
+        links: [{ kind: 'scorecard', url: 'https://example.org/', host: 'example.org' }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('a row with a missing key is refused', () => {
+    const { ExecutiveActionRowSchema } = record;
+    const rest: Record<string, unknown> = { ...ROW };
+    delete rest['checkedAt'];
+    expect(ExecutiveActionRowSchema.safeParse(rest).success).toBe(false);
+  });
+
+  it('the query takes one kind, defaults limit to 20 and refuses limit 51', () => {
+    const { ExecutiveActionsQuerySchema } = record;
+    expect(ExecutiveActionsQuerySchema.parse({})).toEqual({ limit: 20 });
+    expect(ExecutiveActionsQuerySchema.parse({ kind: 'bill_vetoed', limit: '5' })).toEqual({
+      kind: 'bill_vetoed',
+      limit: 5,
+    });
+    expect(ExecutiveActionsQuerySchema.safeParse({ limit: '51' }).success).toBe(false);
+    expect(ExecutiveActionsQuerySchema.safeParse({ kind: 'proclamation' }).success).toBe(false);
+  });
+});
+
+describe('the issue lens (GET /v1/people/:id/issues)', () => {
+  const NOT_LIVE = {
+    status: 'not_live',
+    committees: [],
+    window: null,
+    through: null,
+    checked: null,
+    unchecked: null,
+    uncheckedCommittees: [],
+  } as const;
+  const OFFICE_ID = '00000000-0000-7000-8000-000000000001';
+  const ACTION = {
+    key: 'exec:US:agreement_287g:fixture-1',
+    kind: 'agreement_287g',
+    scope: 'US',
+    office: { id: OFFICE_ID, title: 'Fixture Sheriff' },
+    person: { id: '00000000-0000-7000-8000-000000000002', name: 'Fixture Person' },
+    holderBasis: 'term_dates',
+    holderConflict: false,
+    date: '2025-02-03',
+    actionText: 'Signed',
+    identifier: null,
+    title: 'Fixture agreement',
+    number: null,
+    agreementModel: 'task_force',
+    measure: null,
+    links: [
+      { kind: 'source', url: 'https://fixture.example.gov/d/x', host: 'fixture.example.gov' },
+    ],
+    checkedAt: '2026-12-01T12:00:00.000Z',
+  } as const;
+  const SPONSORED = {
+    measureKey: 'congress:119:hr:9001',
+    slug: 'fixture-measure',
+    identifier: 'H.R. 9001',
+    title: 'Fixture act',
+    introducedOn: '2025-01-03',
+    quote: 'Fixture quote',
+    method: 'tag_only',
+    status: 'tagged',
+  } as const;
+  const LINE = {
+    issueId: 'policing-justice',
+    topicName: 'Fixture policing',
+    officeRelevance: [{ officeId: OFFICE_ID, relevance: 3 }],
+    votes: { listed: 0, larger: 0, counted: null, familyLines: [], votesHref: null },
+    sponsored: { count: 1, latest: [SPONSORED] },
+    statement: null,
+    executive: { count: 1, latest: [{ action: ACTION, via: 'rule', quote: null }] },
+    moneyLine: NOT_LIVE,
+  } as const;
+
+  it('a lens parses, with a rule-tied action carrying no quote', () => {
+    const { PersonIssueLensSchema } = record;
+    const lens = { personId: '00000000-0000-7000-8000-000000000002', issues: [LINE] };
+    expect(PersonIssueLensSchema.parse(lens)).toEqual(lens);
+  });
+
+  it('a relevance outside 1 to 3, an unknown tie, a title-only method or a fourth item is refused', () => {
+    const { IssueLensLineSchema } = record;
+    expect(
+      IssueLensLineSchema.safeParse({
+        ...LINE,
+        officeRelevance: [{ officeId: OFFICE_ID, relevance: 4 }],
+      }).success,
+    ).toBe(false);
+    expect(
+      IssueLensLineSchema.safeParse({
+        ...LINE,
+        executive: { count: 1, latest: [{ action: ACTION, via: 'signature', quote: null }] },
+      }).success,
+    ).toBe(false);
+    expect(
+      IssueLensLineSchema.safeParse({
+        ...LINE,
+        sponsored: { count: 1, latest: [{ ...SPONSORED, method: 'title_only' }] },
+      }).success,
+    ).toBe(false);
+    expect(
+      IssueLensLineSchema.safeParse({
+        ...LINE,
+        sponsored: { count: 4, latest: [SPONSORED, SPONSORED, SPONSORED, SPONSORED] },
+      }).success,
+    ).toBe(false);
+  });
+
+  it('the line carries no direction key', () => {
+    const { IssueLensLineSchema } = record;
+    const keys = JSON.stringify(z.toJSONSchema(IssueLensLineSchema));
+    expect(keys).not.toContain('yesMeans');
+    expect(keys).not.toContain('"direction"');
+  });
+
+  it('the query takes a comma list of known issues and refuses an unknown one', () => {
+    const { PersonIssueLensQuerySchema } = record;
+    expect(PersonIssueLensQuerySchema.parse({})).toEqual({});
+    expect(PersonIssueLensQuerySchema.parse({ issueIds: 'rent-housing,climate' })).toEqual({
+      issueIds: 'rent-housing,climate',
+    });
+    expect(
+      PersonIssueLensQuerySchema.safeParse({ issueIds: 'rent-housing,unicorns' }).success,
+    ).toBe(false);
+    expect(PersonIssueLensQuerySchema.safeParse({ issueIds: '' }).success).toBe(false);
+    expect(PersonIssueLensQuerySchema.safeParse({ issueIds: 'climate,' }).success).toBe(false);
+    const twenty = Array.from({ length: 20 }, () => 'climate').join(',');
+    expect(PersonIssueLensQuerySchema.safeParse({ issueIds: twenty }).success).toBe(false);
+  });
+});

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A made-up bill text for the selection tests. -->
+<bill bill-stage="Introduced-in-House">
+  <form>
+    <legis-num>H. R. 9001</legis-num>
+    <official-title>To make a fixture of transit for the selection tests.</official-title>
+  </form>
+  <legis-body>
+    <section>
+      <enum>1.</enum>
+      <header>Short title</header>
+      <text>This Act may be cited as the Fixture Transit Act.</text>
+    </section>
+    <section>
+      <enum>2.</enum>
+      <header>Fixture transit grants</header>
+      <text>The fixture agency shall make grants for fixture bus service.</text>
+    </section>
+  </legis-body>
+</bill>

@@ -1,5 +1,6 @@
 // TEST-records-label-flow, the submit half: the labels queue, its order and ids, the labels line
-// and its stop file, the cache switch, the retry, and `ai-submit --kind label` without the key.
+// and its stop file, the cache switch, the retry, the tag entries, and `ai-submit --kind label`
+// without the key.
 import { LedgerObjectSchema } from '@citizenrun/ai';
 import type { AiBatchItem, LedgerObject } from '@citizenrun/ai';
 import { AiLabelsTotalSchema } from '@citizenrun/shared';
@@ -17,6 +18,7 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { FakeAi } from '../testing/fakes/ai.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  FIXTURE_LOCAL_BODY,
   FIXTURE_TEXT,
   FixtureLabels,
   fixtureMeasure,
@@ -27,7 +29,10 @@ import {
 import {
   LABEL_BODY_ORDER,
   LabelQueueEntrySchema,
+  TIER_RANK,
+  bodyTierRank,
   compareLabelQueue,
+  holderTierRank,
   customIdForLabel,
   enqueueLabels,
   labelAEntries,
@@ -39,9 +44,10 @@ import {
   relabelPlan,
   runLabelSubmit,
   screenEntries,
+  tagOnlyEntries,
   writeLabelQueue,
 } from './label-queue.ts';
-import type { LabelQueueEntry } from './label-queue.ts';
+import type { LabelQueueEntry, TierRank } from './label-queue.ts';
 
 // The commands-level cases here run with the rubric gate open (an empty issue list); the gate
 // itself is covered in extract/submit.test.ts.
@@ -597,5 +603,314 @@ describe('the labels queue', () => {
     const same = new Map([['defund-israel.military-aid-israel', '2026.1']]);
     // The plan takes no model: findings an older model made under the same rubric stay.
     expect(relabelPlan(labelled, same, families).size).toBe(0);
+  });
+});
+
+describe('tag_only entries', () => {
+  it('tag entries', () => {
+    const job = {
+      body: FIXTURE_LOCAL_BODY,
+      versionKey: `${FIXTURE_LOCAL_BODY}:101@t${SHA_A.slice(0, 12)}`,
+      textSha256: SHA_A,
+      textChars: 10_000,
+      lastVoteOn: '2026-11-03',
+    };
+    const [entry, ...rest] = tagOnlyEntries([job], 15_000, FIXTURE_NOW);
+    expect(rest).toEqual([]);
+    expect(entry).toEqual({
+      kind: 'tag_only',
+      text_sha256: SHA_A,
+      body: FIXTURE_LOCAL_BODY,
+      version_key: job.versionKey,
+      items: null,
+      page_url: null,
+      last_vote_on: '2026-11-03',
+      est_input_tokens: 10_000,
+      attempt: 1,
+      enqueued_at: FIXTURE_NOW.toISOString(),
+    });
+    expect(LabelQueueEntrySchema.safeParse(entry).success).toBe(true);
+    expect(customIdForLabel({ kind: 'tag_only', text_sha256: SHA_A })).toBe(
+      `T${SHA_A.slice(0, 40)}`,
+    );
+    // A tag entry names its body and its version.
+    expect(LabelQueueEntrySchema.safeParse({ ...entry, version_key: null }).success).toBe(false);
+    expect(LabelQueueEntrySchema.safeParse({ ...entry, body: null }).success).toBe(false);
+    // Above the 60,000-token guard nothing is queued (D-282).
+    expect(tagOnlyEntries([{ ...job, textChars: 150_001 }], 0, FIXTURE_NOW)).toEqual([]);
+  });
+
+  it('order', () => {
+    const tag = (sha: string, body: string, lastVoteOn: string | null) =>
+      labelEntry('tag_only', sha, {
+        body,
+        version_key: `${body}:1@t${sha.slice(0, 12)}`,
+        last_vote_on: lastVoteOn,
+      });
+    const entries = [
+      tag(SHA_A, 'legistar:fixture-town', '2026-10-01'),
+      labelEntry('own_words', SHA_A),
+      tag(SHA_B, 'legistar:fixture-city', '2026-09-01'),
+      labelEntry('issue_screen', SHA_B, { body: 'wa-house' }),
+      tag(SHA_C, 'legistar:fixture-city', '2026-10-01'),
+      labelEntry('label_a', SHA_C, { body: 'wa-house' }),
+      labelEntry('label_b', SHA_C, { body: 'wa-house' }),
+    ];
+    const bodySort = new Map([
+      ['wa-house', 110],
+      ['legistar:fixture-city', 5000],
+      ['legistar:fixture-town', 5010],
+    ]);
+    const ordered = orderLabelsQueue(entries, bodySort);
+    expect(ordered.map((e) => [e.kind, e.body, e.last_vote_on])).toEqual([
+      ['label_b', 'wa-house', '2026-10-01'],
+      ['label_a', 'wa-house', '2026-10-01'],
+      ['issue_screen', 'wa-house', '2026-10-01'],
+      ['own_words', null, '2026-10-01'],
+      ['tag_only', 'legistar:fixture-city', '2026-10-01'],
+      ['tag_only', 'legistar:fixture-city', '2026-09-01'],
+      ['tag_only', 'legistar:fixture-town', '2026-10-01'],
+    ]);
+    expect(orderLabelsQueue([...entries].reverse(), bodySort)).toEqual(ordered);
+    // The same order without bodies.yaml: tags come after every other kind.
+    expect([...entries].sort(compareLabelQueue).map((e) => e.kind)).toEqual([
+      'label_b',
+      'label_a',
+      'issue_screen',
+      'own_words',
+      'tag_only',
+      'tag_only',
+      'tag_only',
+    ]);
+  });
+
+  it('dedupe with T findings', () => {
+    const added = [labelEntry('tag_only', SHA_A), labelEntry('tag_only', SHA_B)];
+    const done = new Set([`${SHA_A}|T`, `${SHA_B}|LA`]);
+    const hasFindings = (sha: string, pass: string) => done.has(`${sha}|${pass}`);
+    const merged = mergeLabelsQueue([], added, hasFindings, new Set());
+    expect(merged.map((e) => [e.kind, e.text_sha256[0]])).toEqual([['tag_only', 'b']]);
+  });
+
+  it('a rubric version bump re-queues no tag', () => {
+    // A rubric family edit names this text for the label passes; the tag on the same text stays.
+    const labelled = [
+      {
+        textSha256: SHA_A,
+        issueIds: ['defund-israel'],
+        familyVersions: { 'defund-israel.military-aid-israel': '2026.1' },
+      },
+    ];
+    const families = new Map([['defund-israel', ['defund-israel.military-aid-israel']]]);
+    const bumped = new Map([['defund-israel.military-aid-israel', '2026.2']]);
+    const relabel = relabelPlan(labelled, bumped, families);
+    expect([...relabel]).toEqual([SHA_A]);
+    const hasFindings = () => true;
+    const merged = mergeLabelsQueue(
+      [],
+      [labelEntry('tag_only', SHA_A), labelEntry('label_a', SHA_A)],
+      hasFindings,
+      relabel,
+    );
+    expect(merged.map((e) => e.kind)).toEqual(['label_a']);
+  });
+
+  it('the sub-cap stops tags', async () => {
+    const bucket = createMemoryBucket();
+    // 0.9999 dollars of the 1-dollar labels line are already settled this month.
+    await writeLedgerObject(
+      bucket,
+      MONTH,
+      LedgerObjectSchema.parse({
+        run_id: 'earlier-labels',
+        workflow: 'ai-collect',
+        created_at: '2026-11-10T10:00:00.000Z',
+        entries: [
+          {
+            kind: 'settle',
+            reservation_id: '00000000-0000-4000-8000-000000000001',
+            micro_usd: 999_900,
+            input_tokens: 1,
+            output_tokens: 1,
+            cache_read_tokens: 0,
+            cache_write_tokens: 0,
+            line: 'labels',
+          },
+        ],
+      }),
+    );
+    const labels = new FixtureLabels();
+    // Its 1,000 output tokens alone are reserved at 250 micro-USD.
+    const sha = await labels.addMatter(bucket);
+    const entry = labelEntry('tag_only', sha);
+    await writeLabelQueue(bucket, [entry]);
+    const ai = fakeAi();
+    ai.scriptTagOnly(sha, { kind: 'tags', tags: [] });
+    const report = await runLabelSubmit(
+      labelContext(bucket, { labelsUsd: 1 }),
+      submitDeps(labels, ai, { labelsBudgetUsd: 1 }),
+    );
+    expect(report).toMatchObject({ reserved: 0, batches: [], stopped: 'labels_exhausted' });
+    expect(ai.batches).toEqual([]);
+    expect(await bucket.head(bucketKeys.aiLabelsStopped(MONTH))).not.toBeNull();
+    expect(await readStopped(bucket, MONTH)).toBeNull();
+    expect(await readLabelQueue(bucket)).toEqual([entry]);
+    // The page queue keeps running (O-42, PC12B-55).
+    const page = await storedEntry(bucket, 'Council members are paid $52,941 per year.');
+    await writeQueue(bucket, [page]);
+    ai.script(customIdFor(page), { kind: 'findings', findings: [] });
+    const pages = await runSubmit(labelContext(bucket, { runId: 'pages-1' }), {
+      ai,
+      budgetUsd: 42,
+      purpose: 'extract',
+    });
+    expect(pages.batches).toHaveLength(1);
+    expect(pages.stopped).toBeNull();
+  });
+});
+
+describe('the tier order (5.2)', () => {
+  const D = 'd'.repeat(64);
+  const E = 'e'.repeat(64);
+  // A state body sorted ahead of Congress, so only the tier can put Congress first.
+  const bodySort = new Map([
+    ['nc-house', 1],
+    ['us-house', 10],
+    ['legistar:fixture-county', 2],
+    ['legistar:fixture-city', 3],
+  ]);
+  const bodyTiers = new Map<string, TierRank>([
+    ['nc-house', TIER_RANK.state_legislature],
+    ['us-house', TIER_RANK.federal],
+    ['legistar:fixture-county', TIER_RANK.county],
+    ['legistar:fixture-city', TIER_RANK.local],
+  ]);
+  const order = (entries: readonly LabelQueueEntry[]) =>
+    orderLabelsQueue(entries, bodySort, bodyTiers).map((e) => [e.kind, e.body ?? e.tier]);
+
+  it("a federal label_a precedes a state one whatever their bodies' sort", () => {
+    const entries = [
+      labelEntry('label_a', SHA_A, { body: 'nc-house', last_vote_on: '2026-11-01' }),
+      labelEntry('label_a', SHA_B, { body: 'us-house', last_vote_on: '2026-01-01' }),
+    ];
+    expect(order(entries)).toEqual([
+      ['label_a', 'us-house'],
+      ['label_a', 'nc-house'],
+    ]);
+    // The same with the registry's tiers, and in the comparator the queue is written with.
+    expect(orderLabelsQueue(entries, bodySort).map((e) => e.body)).toEqual([
+      'us-house',
+      'nc-house',
+    ]);
+    expect([...entries].sort(compareLabelQueue).map((e) => e.body)).toEqual([
+      'us-house',
+      'nc-house',
+    ]);
+  });
+
+  it('a county own-words entry follows a state one; a federal one leads; no tier goes last', () => {
+    const page = (sha: string, tier?: TierRank) =>
+      labelEntry('own_words', sha, tier === undefined ? {} : { tier });
+    const entries = [
+      page(SHA_A, TIER_RANK.county),
+      page(SHA_B),
+      page(SHA_C, TIER_RANK.statewide),
+      page(D, TIER_RANK.state_legislature),
+      page(E, TIER_RANK.federal),
+    ];
+    expect(order(entries)).toEqual([
+      ['own_words', TIER_RANK.federal],
+      ['own_words', TIER_RANK.statewide],
+      ['own_words', TIER_RANK.state_legislature],
+      ['own_words', TIER_RANK.county],
+      ['own_words', undefined],
+    ]);
+    expect(
+      [...entries]
+        .reverse()
+        .sort(compareLabelQueue)
+        .map((e) => e.tier),
+    ).toEqual([0, 1, 2, 3, undefined]);
+  });
+
+  it('label_b still first; then each kind by tier, a county body before a city', () => {
+    const entries = [
+      labelEntry('tag_only', SHA_A, { body: 'legistar:fixture-city' }),
+      labelEntry('tag_only', SHA_B, { body: 'legistar:fixture-county' }),
+      labelEntry('issue_screen', SHA_C, { body: 'nc-house' }),
+      labelEntry('label_a', SHA_A, { body: 'nc-house' }),
+      labelEntry('label_b', SHA_B, { body: 'nc-house' }),
+      labelEntry('label_a', SHA_C, { body: 'us-house' }),
+      labelEntry('own_words', D, { tier: TIER_RANK.statewide }),
+    ];
+    expect(order(entries)).toEqual([
+      ['label_b', 'nc-house'],
+      ['label_a', 'us-house'],
+      ['label_a', 'nc-house'],
+      ['issue_screen', 'nc-house'],
+      ['own_words', TIER_RANK.statewide],
+      ['tag_only', 'legistar:fixture-county'],
+      ['tag_only', 'legistar:fixture-city'],
+    ]);
+    expect(orderLabelsQueue([...entries].reverse(), bodySort, bodyTiers)).toEqual(
+      orderLabelsQueue(entries, bodySort, bodyTiers),
+    );
+  });
+
+  it('within a tier, the body sort, then the newest vote, then the hash', () => {
+    const entries = [
+      labelEntry('label_a', SHA_C, { body: 'tx-house', last_vote_on: '2026-10-01' }),
+      labelEntry('label_a', SHA_B, { body: 'nc-house', last_vote_on: '2026-09-01' }),
+      labelEntry('label_a', SHA_A, { body: 'nc-house', last_vote_on: '2026-10-01' }),
+    ];
+    expect(
+      orderLabelsQueue(entries, new Map([...bodySort, ['tx-house', 5]])).map((e) => [
+        e.body,
+        e.last_vote_on,
+      ]),
+    ).toEqual([
+      ['nc-house', '2026-10-01'],
+      ['nc-house', '2026-09-01'],
+      ['tx-house', '2026-10-01'],
+    ]);
+  });
+
+  it("a holder's and a body's tier", () => {
+    expect(holderTierRank('us-president', 'federal')).toBe(TIER_RANK.federal);
+    expect(holderTierRank('governor', 'state')).toBe(TIER_RANK.statewide);
+    expect(holderTierRank('state-senate', 'state')).toBe(TIER_RANK.state_legislature);
+    expect(holderTierRank('sheriff', 'county')).toBe(TIER_RANK.county);
+    expect(holderTierRank('mayor', 'local')).toBe(TIER_RANK.local);
+    expect(holderTierRank('school-board', 'local')).toBe(TIER_RANK.local);
+    expect(holderTierRank('water-district-board', 'special')).toBe(TIER_RANK.local);
+    const levels = new Map([
+      ['county-commission', 'county'],
+      ['city-council', 'local'],
+    ]);
+    const levelOf = (id: string) => levels.get(id) ?? null;
+    expect(bodyTierRank({ tier: 'congress', office_type_ids: ['us-house'] }, levelOf)).toBe(0);
+    expect(bodyTierRank({ tier: 'state', office_type_ids: ['state-house'] }, levelOf)).toBe(2);
+    expect(bodyTierRank({ tier: 'local', office_type_ids: ['county-commission'] }, levelOf)).toBe(
+      3,
+    );
+    expect(bodyTierRank({ tier: 'local', office_type_ids: ['city-council'] }, levelOf)).toBe(4);
+  });
+
+  it('an own-words page carries its tier into the queue, which keeps it', () => {
+    const [entry] = ownWordsEntries(
+      [
+        {
+          pageUrl: 'https://fixture.example.test/p',
+          textSha256: SHA_A,
+          textChars: 10,
+          tier: TIER_RANK.county,
+        },
+      ],
+      0,
+      new Date(FIXTURE_NOW),
+    );
+    expect(entry?.tier).toBe(TIER_RANK.county);
+    expect(LabelQueueEntrySchema.parse(entry).tier).toBe(TIER_RANK.county);
+    expect(() => LabelQueueEntrySchema.parse({ ...entry, tier: 5 })).toThrow();
   });
 });

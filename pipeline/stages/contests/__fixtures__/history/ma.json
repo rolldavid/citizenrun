@@ -1,0 +1,15 @@
+{
+  "state": "MA",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 1254,
+  "years": {"2022":{"groups":1214,"placed":194},"2024":{"groups":40,"placed":0}},
+  "unplaced": {"state":{"no_rule":355},"local":{"no_rule":451,"unit_not_found":254}},
+  "families": [
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY COMMISSIONER","district_text":"PLYMOUTH COUNTY","jurisdiction_text":"ABINGTON","county_fips":"25023","class":"local","groups":97,"key":"MA|census:166437|county-commission|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"SHERIFF","district_text":"PLYMOUTH COUNTY","jurisdiction_text":"ABINGTON","county_fips":"25023","class":"local","groups":97,"key":"MA|census:166437|sheriff|all"}
+  ],
+  "units": [
+    {"key":"census:166437","kind":"county","name":"Plymouth County","county_geoids":["25023"],"active":true}
+  ]
+}

@@ -1,0 +1,8 @@
+# DATA-funding-state-donors (fixture)
+state: ZX
+reviewed_on: null
+donors:
+  - key: state:ZX:fixture-zx-group
+    name: Fixture ZX Group
+    spellings: [FIXTURE ZX GROUP]
+    decided_on: 2026-05-01

@@ -1,0 +1,44 @@
+form_id: sc-statement-of-intention-nonpartisan
+sha256: f130becbcbb73d4fe3dad98d8f652b43e9121f5661bb6cfe3d17afd9acd1f961
+flatten: true
+rows_per_sheet: null
+# The receiving authority's block: the date and time received, the SEC box and the county board.
+never_fill:
+  - Date
+  - Time
+  - Check Box1
+  - County
+fields:
+  - { pdf_name: Name, type: text, source: name, option_value: null, max_length: null, note: null }
+  - {
+      pdf_name: Office,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The form has no district box; a district seat is named with the office.',
+    }
+  - {
+      pdf_name: Election Date,
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'City and ZIP have their own boxes, left for the candidate.',
+    }
+  - {
+      pdf_name: Name as you wish it to appear on ballot please print,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'A nickname may not exceed 15 letters.',
+    }

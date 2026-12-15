@@ -74,7 +74,52 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing bodies of cities and counties are authorized and empowered to regulate and restrict the improvement of land and to control the location and soundness of structures.'
+            citation: 'NRS 278.020(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'Subject to the limitation set forth in NRS 244.368 and 278.586, the governing body of any city or county may adopt a building code, specifying the design, soundness and materials of structures, and may adopt rules, ordinances and regulations for the enforcement of the building code.'
+            citation: 'NRS 278.580(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to levy, for the purposes prescribed by law, such amount of taxes on the assessed value of real and personal property in the county as may be authorized by law.'
+            citation: 'NRS 244.150'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-211.html'
+            quote: 'The board of county commissioners: 1. Is responsible for building, inspecting and repairing any county or branch county jail located in its county.'
+            citation: 'NRS 211.020(1)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to take care of and provide for the indigent sick of the county in such a manner only as is or may be provided by law.'
+            citation: 'NRS 244.160'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to lay out, control and manage public roads, turnpikes, ferries and bridges within the county, in all cases where the law does not prohibit such jurisdiction'
+            citation: 'NRS 244.155'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-288.html'
+            quote: 'every local government employer shall negotiate in good faith through one or more representatives of its own choosing concerning the mandatory subjects of bargaining set forth in subsection 2 with the designated representatives of the recognized employee organization, if any, for each appropriate bargaining unit among its employees.'
+            citation: 'NRS 288.150(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
+            quote: 'The governing body of any local government or agency, whether or not it is included in the provisions of chapter 354 of NRS, may: (a) Direct its treasurer or other appropriate officer to invest its money or any part thereof in any investment which is lawful for a local government pursuant to NRS 355.170'
+            citation: 'NRS 355.175(1)(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-361.html'
+            quote: 'The nominees must be appointed upon a majority vote of the board of county commissioners.'
+            citation: 'NRS 361.340(4)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -146,7 +191,52 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing bodies of cities and counties are authorized and empowered to regulate and restrict the improvement of land and to control the location and soundness of structures.'
+            citation: 'NRS 278.020(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'Subject to the limitation set forth in NRS 244.368 and 278.586, the governing body of any city or county may adopt a building code, specifying the design, soundness and materials of structures, and may adopt rules, ordinances and regulations for the enforcement of the building code.'
+            citation: 'NRS 278.580(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to levy, for the purposes prescribed by law, such amount of taxes on the assessed value of real and personal property in the county as may be authorized by law.'
+            citation: 'NRS 244.150'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-211.html'
+            quote: 'The board of county commissioners: 1. Is responsible for building, inspecting and repairing any county or branch county jail located in its county.'
+            citation: 'NRS 211.020(1)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to take care of and provide for the indigent sick of the county in such a manner only as is or may be provided by law.'
+            citation: 'NRS 244.160'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to lay out, control and manage public roads, turnpikes, ferries and bridges within the county, in all cases where the law does not prohibit such jurisdiction'
+            citation: 'NRS 244.155'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-288.html'
+            quote: 'every local government employer shall negotiate in good faith through one or more representatives of its own choosing concerning the mandatory subjects of bargaining set forth in subsection 2 with the designated representatives of the recognized employee organization, if any, for each appropriate bargaining unit among its employees.'
+            citation: 'NRS 288.150(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
+            quote: 'The governing body of any local government or agency, whether or not it is included in the provisions of chapter 354 of NRS, may: (a) Direct its treasurer or other appropriate officer to invest its money or any part thereof in any investment which is lawful for a local government pursuant to NRS 355.170'
+            citation: 'NRS 355.175(1)(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-361.html'
+            quote: 'The nominees must be appointed upon a majority vote of the board of county commissioners.'
+            citation: 'NRS 361.340(4)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -223,7 +313,52 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing bodies of cities and counties are authorized and empowered to regulate and restrict the improvement of land and to control the location and soundness of structures.'
+            citation: 'NRS 278.020(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'Subject to the limitation set forth in NRS 244.368 and 278.586, the governing body of any city or county may adopt a building code, specifying the design, soundness and materials of structures, and may adopt rules, ordinances and regulations for the enforcement of the building code.'
+            citation: 'NRS 278.580(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to levy, for the purposes prescribed by law, such amount of taxes on the assessed value of real and personal property in the county as may be authorized by law.'
+            citation: 'NRS 244.150'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-211.html'
+            quote: 'The board of county commissioners: 1. Is responsible for building, inspecting and repairing any county or branch county jail located in its county.'
+            citation: 'NRS 211.020(1)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to take care of and provide for the indigent sick of the county in such a manner only as is or may be provided by law.'
+            citation: 'NRS 244.160'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to lay out, control and manage public roads, turnpikes, ferries and bridges within the county, in all cases where the law does not prohibit such jurisdiction'
+            citation: 'NRS 244.155'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-288.html'
+            quote: 'every local government employer shall negotiate in good faith through one or more representatives of its own choosing concerning the mandatory subjects of bargaining set forth in subsection 2 with the designated representatives of the recognized employee organization, if any, for each appropriate bargaining unit among its employees.'
+            citation: 'NRS 288.150(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
+            quote: 'The governing body of any local government or agency, whether or not it is included in the provisions of chapter 354 of NRS, may: (a) Direct its treasurer or other appropriate officer to invest its money or any part thereof in any investment which is lawful for a local government pursuant to NRS 355.170'
+            citation: 'NRS 355.175(1)(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-361.html'
+            quote: 'The nominees must be appointed upon a majority vote of the board of county commissioners.'
+            citation: 'NRS 361.340(4)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -300,7 +435,57 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing bodies of cities and counties are authorized and empowered to regulate and restrict the improvement of land and to control the location and soundness of structures.'
+            citation: 'NRS 278.020(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'Subject to the limitation set forth in NRS 244.368 and 278.586, the governing body of any city or county may adopt a building code, specifying the design, soundness and materials of structures, and may adopt rules, ordinances and regulations for the enforcement of the building code.'
+            citation: 'NRS 278.580(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to levy, for the purposes prescribed by law, such amount of taxes on the assessed value of real and personal property in the county as may be authorized by law.'
+            citation: 'NRS 244.150'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-211.html'
+            quote: 'The board of county commissioners: 1. Is responsible for building, inspecting and repairing any county or branch county jail located in its county.'
+            citation: 'NRS 211.020(1)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to take care of and provide for the indigent sick of the county in such a manner only as is or may be provided by law.'
+            citation: 'NRS 244.160'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to lay out, control and manage public roads, turnpikes, ferries and bridges within the county, in all cases where the law does not prohibit such jurisdiction'
+            citation: 'NRS 244.155'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-288.html'
+            quote: 'every local government employer shall negotiate in good faith through one or more representatives of its own choosing concerning the mandatory subjects of bargaining set forth in subsection 2 with the designated representatives of the recognized employee organization, if any, for each appropriate bargaining unit among its employees.'
+            citation: 'NRS 288.150(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
+            quote: 'The governing body of any local government or agency, whether or not it is included in the provisions of chapter 354 of NRS, may: (a) Direct its treasurer or other appropriate officer to invest its money or any part thereof in any investment which is lawful for a local government pursuant to NRS 355.170'
+            citation: 'NRS 355.175(1)(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-361.html'
+            quote: 'The nominees must be appointed upon a majority vote of the board of county commissioners.'
+            citation: 'NRS 361.340(4)'
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'In each county having a population of 100,000 or more, the board of county commissioners may create the office of registrar of voters, prescribe the qualifications, duties and compensation of that office and make appointments to that office.'
+            citation: 'NRS 244.164(1)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -372,7 +557,62 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing bodies of cities and counties are authorized and empowered to regulate and restrict the improvement of land and to control the location and soundness of structures.'
+            citation: 'NRS 278.020(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-278.html'
+            quote: 'Subject to the limitation set forth in NRS 244.368 and 278.586, the governing body of any city or county may adopt a building code, specifying the design, soundness and materials of structures, and may adopt rules, ordinances and regulations for the enforcement of the building code.'
+            citation: 'NRS 278.580(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to levy, for the purposes prescribed by law, such amount of taxes on the assessed value of real and personal property in the county as may be authorized by law.'
+            citation: 'NRS 244.150'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-211.html'
+            quote: 'The board of county commissioners: 1. Is responsible for building, inspecting and repairing any county or branch county jail located in its county.'
+            citation: 'NRS 211.020(1)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to take care of and provide for the indigent sick of the county in such a manner only as is or may be provided by law.'
+            citation: 'NRS 244.160'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'The boards of county commissioners shall have power and jurisdiction in their respective counties to lay out, control and manage public roads, turnpikes, ferries and bridges within the county, in all cases where the law does not prohibit such jurisdiction'
+            citation: 'NRS 244.155'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-288.html'
+            quote: 'every local government employer shall negotiate in good faith through one or more representatives of its own choosing concerning the mandatory subjects of bargaining set forth in subsection 2 with the designated representatives of the recognized employee organization, if any, for each appropriate bargaining unit among its employees.'
+            citation: 'NRS 288.150(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
+            quote: 'The governing body of any local government or agency, whether or not it is included in the provisions of chapter 354 of NRS, may: (a) Direct its treasurer or other appropriate officer to invest its money or any part thereof in any investment which is lawful for a local government pursuant to NRS 355.170'
+            citation: 'NRS 355.175(1)(a)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-361.html'
+            quote: 'The nominees must be appointed upon a majority vote of the board of county commissioners.'
+            citation: 'NRS 361.340(4)'
+          - power: 'election-administration'
+            relevance: 1
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-244.html'
+            quote: 'In each county having a population of 100,000 or more, the board of county commissioners may create the office of registrar of voters, prescribe the qualifications, duties and compensation of that office and make appointments to that office.'
+            citation: 'NRS 244.164(1)'
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-450.html'
+            quote: 'In any county whose population is 700,000 or more, the board of county commissioners is, ex officio, the board of hospital trustees, and the county commissioners shall serve as hospital trustees during their terms of office as county commissioners.'
+            citation: 'NRS 450.090(1)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -449,7 +689,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+            quote: 'The county clerk of each county where a registrar of voters has not been appointed pursuant to NRS 244.164: (a) Is ex officio county registrar and registrar for all precincts within the county.'
+            citation: 'NRS 293.503(1)(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -510,7 +755,22 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+            quote: 'The county clerk of each county where a registrar of voters has not been appointed pursuant to NRS 244.164: (a) Is ex officio county registrar and registrar for all precincts within the county.'
+            citation: 'NRS 293.503(1)(a)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+            quote: 'The county clerk of each county shall appoint and notify registered voters to act as election board officers for the various polling places in the county'
+            citation: 'NRS 293.217(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
+            quote: 'the county treasurer of any county may pool, for purposes of investment, any money held by him or her for local governments, as defined in NRS 354.474, which the county treasurer is otherwise authorized by statute to invest.'
+            citation: 'NRS 355.168(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -571,7 +831,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
+            quote: 'the county treasurer of any county may pool, for purposes of investment, any money held by him or her for local governments, as defined in NRS 354.474, which the county treasurer is otherwise authorized by statute to invest.'
+            citation: 'NRS 355.168(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -629,7 +894,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-361.html'
+            quote: 'The county assessor shall then determine the taxable value of all such property, and shall then list and assess it to the person, firm, corporation, association or company owning it on July 1 of that fiscal year.'
+            citation: 'NRS 361.260(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -745,7 +1015,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '1. Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
           citation: 'NRS 293.195(1)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-248.html'
+            quote: 'The sheriff of each county shall have the custody of the jail of his or her county and the prisoners in the same'
+            citation: 'NRS 248.050'
         pay: null
         pay_range: null
         benefits: null
@@ -818,7 +1093,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
           quote: '5. County and township partisan offices.'
           citation: 'NRS 293.268(5)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-252.html'
+            quote: 'The district attorney in each county shall be public prosecutor therein.'
+            citation: 'NRS 252.080'
         pay: null
         pay_range: null
         benefits: null
@@ -957,7 +1237,17 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/CityCharters/CtyCCCC.html'
           quote: 'The offices of Carson City which are required to be filled by election are hereby designated nonpartisan offices.'
           citation: 'Carson City Charter, Sec. 5.005'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+            quote: 'The county clerk of each county where a registrar of voters has not been appointed pursuant to NRS 244.164: (a) Is ex officio county registrar and registrar for all precincts within the county.'
+            citation: 'NRS 293.503(1)(a); Carson City Charter, Sec. 3.080'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+            quote: 'The county clerk of each county shall appoint and notify registered voters to act as election board officers for the various polling places in the county'
+            citation: 'NRS 293.217(1); Carson City Charter, Sec. 3.080'
         pay: null
         pay_range: null
         benefits: null
@@ -1018,7 +1308,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/CityCharters/CtyCCCC.html'
           quote: 'The offices of Carson City which are required to be filled by election are hereby designated nonpartisan offices.'
           citation: 'Carson City Charter, Sec. 5.005'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/CityCharters/CtyCCCC.html'
+            quote: 'The Treasurer shall: (a) Invest all surplus money of Carson City.'
+            citation: 'Carson City Charter, Sec. 3.045(2)(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1079,7 +1374,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/CityCharters/CtyCCCC.html'
           quote: 'The offices of Carson City which are required to be filled by election are hereby designated nonpartisan offices.'
           citation: 'Carson City Charter, Sec. 5.005'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-361.html'
+            quote: 'The county assessor shall then determine the taxable value of all such property, and shall then list and assess it to the person, firm, corporation, association or company owning it on July 1 of that fiscal year.'
+            citation: 'NRS 361.260(1); Carson City Charter, Sec. 3.080'
         pay: null
         pay_range: null
         benefits: null
@@ -1140,7 +1440,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/CityCharters/CtyCCCC.html'
           quote: 'The offices of Carson City which are required to be filled by election are hereby designated nonpartisan offices.'
           citation: 'Carson City Charter, Sec. 5.005'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/CityCharters/CtyCCCC.html'
+            quote: 'The Sheriff shall: (a) Diligently enforce all ordinances of Carson City.'
+            citation: 'Carson City Charter, Sec. 3.060(2)(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -1216,7 +1521,12 @@ government_types:
           source_url: 'https://www.leg.state.nv.us/CityCharters/CtyCCCC.html'
           quote: 'The offices of Carson City which are required to be filled by election are hereby designated nonpartisan offices.'
           citation: 'Carson City Charter, Sec. 5.005'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-252.html'
+            quote: 'The district attorney in each county shall be public prosecutor therein.'
+            citation: 'NRS 252.080; Carson City Charter, Sec. 3.080'
         pay: null
         pay_range: null
         benefits: null

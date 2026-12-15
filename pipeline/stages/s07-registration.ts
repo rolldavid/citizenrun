@@ -1,13 +1,17 @@
 // Stage 7c, registered voters (PIPE-registration, D-942 O-G): one row per district, as-of date and
 // basis, from the EAC's survey (counties and county subdivisions) and from each state's own
 // published statistics; where the two count one district within 7 days of each other and differ by
-// more than 2%, both rows are kept and the disagreement is a conflict row (D-944). Counts only: no
-// voter file is ever read (D-084).
+// more than 2%, both rows are kept and the disagreement is a conflict row (D-944). Where a state's
+// file gives registration by party for a county, the county party committee offices take that
+// party's count as their `electorate` (R-037), as facts. Counts only: no voter file is ever read
+// (D-084).
 import { BDistrictRegistrationSchema } from '@citizenrun/shared';
 import type { BDistrictRegistration } from '@citizenrun/shared';
 import { z } from 'zod';
 import { writeConflicts } from '../lib/conflicts.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
+import { FactSchema } from '../lib/facts.ts';
+import type { Fact } from '../lib/facts.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { CT_CROSSWALK, loadCtCrosswalk } from '../sources/ct-cousub-crosswalk.ts';
 import type { CtCrosswalk } from '../sources/ct-cousub-crosswalk.ts';
@@ -17,6 +21,8 @@ import { STATE_STATISTICS_READERS } from '../sources/registration/index.ts';
 import type { StateStatisticsReader, StateStatisticsRow } from '../sources/registration/index.ts';
 import { REGISTRATION_LEVELS, loadStateStatistics } from '../sources/registration/schema.ts';
 import type { StateStatisticsFile } from '../sources/registration/schema.ts';
+import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
 
@@ -24,6 +30,7 @@ import { appendAll } from '../lib/arrays.ts';
 export const S07_REGISTRATION_FILES = Object.freeze({
   registrations: 'district_registrations',
   coverage: 'coverage',
+  facts: 'facts',
 });
 
 /** Blocking: the state has a complete stage 1 output with its state district. */
@@ -42,6 +49,11 @@ const QUOTE_MAX = 500;
 const DAY_MS = 86_400_000;
 const NATION = 'US';
 const STATE_DISTRICT = 'tiger:state:';
+const PLACE_DISTRICT = 'tiger:place:';
+const COUSUB_DISTRICT = 'tiger:cousub:';
+const COUNTY_DISTRICT = 'tiger:county:';
+/** The office types whose electorate a county's registration by party gives (R-037). */
+const PARTY_COMMITTEE_TYPE = 'party-committee';
 
 const CoverageRowSchema = z.strictObject({
   name: z.string().min(1).max(200),
@@ -119,6 +131,46 @@ export function registrationConflicts(rows: readonly BDistrictRegistration[]): {
   return { conflicts, compared };
 }
 
+/**
+ * The five-digit municipal codes of a state's EAVS rows to stage 1's districts. The survey numbers
+ * each Wisconsin municipality by its FIPS place or county subdivision code (the City of Abbotsford
+ * is `00100`, the place 5500100; the Town of Abrams is `00175`, a county subdivision of Oconto
+ * County), so no outside crosswalk is needed: a code that is a place stage 1 wrote
+ * (`tiger:place:<state><code>`, a city or village) maps to it; otherwise a code that is exactly one
+ * county subdivision stage 1 wrote (`tiger:cousub:<state><county><code>`, a town) maps to that. A
+ * code of two county subdivisions, or of none, maps to nothing.
+ */
+export function municipalIndex(
+  districts: ReadonlySet<string>,
+  stateFips: string,
+): ReadonlyMap<string, string | null> {
+  const places = new Map<string, string>();
+  const cousubs = new Map<string, string | null>();
+  for (const key of districts) {
+    if (key.startsWith(PLACE_DISTRICT)) {
+      const geoid = key.slice(PLACE_DISTRICT.length);
+      if (/^\d{7}$/.test(geoid) && geoid.startsWith(stateFips)) places.set(geoid.slice(2), key);
+    } else if (key.startsWith(COUSUB_DISTRICT)) {
+      const geoid = key.slice(COUSUB_DISTRICT.length);
+      if (/^\d{10}$/.test(geoid) && geoid.startsWith(stateFips)) {
+        const code = geoid.slice(5);
+        cousubs.set(code, cousubs.has(code) ? null : key);
+      }
+    }
+  }
+  const out = new Map<string, string | null>(cousubs);
+  for (const [code, key] of places) out.set(code, key);
+  return out;
+}
+
+/** The stage 1 district of a five-digit EAVS municipal code, or null (see `municipalIndex`). */
+export function municipalDistrictKey(
+  code: string,
+  index: ReadonlyMap<string, string | null>,
+): string | null {
+  return /^\d{5}$/.test(code) ? (index.get(code) ?? null) : null;
+}
+
 type Counts = Record<string, number>;
 
 function emptyCounts(): Counts {
@@ -150,13 +202,17 @@ export function eavsRegistrations(input: {
   counts: Counts;
   /** Connecticut's former-county codes to its planning-region codes (CT only). */
   crosswalk?: ReadonlyMap<string, string> | undefined;
+  /** Five-digit municipal codes to districts (`municipalIndex`); absent: none map. */
+  municipal?: ReadonlyMap<string, string | null> | undefined;
 }): BDistrictRegistration[] {
   const { edition, counts } = input;
   const asOf = eavsAsOf(edition.edition);
   const checkedAt = `${edition.dataset.confirmed_on ?? edition.dataset.downloaded_on}T00:00:00.000Z`;
   const out = new Map<string, BDistrictRegistration>();
   for (const row of edition.byState.get(input.state) ?? []) {
-    const key = eavsDistrictKey(row.code, input.stateFips, input.crosswalk);
+    const key =
+      eavsDistrictKey(row.code, input.stateFips, input.crosswalk) ??
+      (input.municipal === undefined ? null : municipalDistrictKey(row.code, input.municipal));
     if (key === null || !input.districts.has(key)) {
       counts['eavs_unmapped'] = (counts['eavs_unmapped'] ?? 0) + 1;
       continue;
@@ -222,6 +278,77 @@ export function stateRegistrations(
   return [...out.values()];
 }
 
+/** `'<label> <party>: <count> registered as of <date>'`, cut to the bundle's quote length. */
+export function partyQuote(label: string, party: string, count: number, asOf: string): string {
+  return `${label} ${party}: ${String(count)} registered as of ${asOf}`.slice(0, QUOTE_MAX);
+}
+
+/** The county a party committee office's area is, as `tiger:county:<geoid>`, or null. */
+function committeeCounty(ref: OfficeRefRow): string | null {
+  if (ref.county_geoid === null) return null;
+  const county = `${COUNTY_DISTRICT}${ref.county_geoid}`;
+  // The committee of a county's party: its own county-wide area, or the county itself.
+  const ownArea =
+    ref.party !== null &&
+    ref.district_key.startsWith('county_approx:party:') &&
+    ref.district_key.endsWith(`:${ref.county_geoid}:${ref.party}`);
+  return ownArea || ref.district_key === county ? county : null;
+}
+
+/**
+ * The `electorate` of each county party committee office (R-037: the party's registered voters in
+ * its area) from the state's registration by party: an office of type `party-committee` whose
+ * area is one county takes its party's count in that county's newest county row, with the file as
+ * its source. An office whose county or party the file does not count stays without one, never
+ * estimated. A precinct committee is elected in its precinct, which no county count describes, so
+ * it is never given one here.
+ */
+export function partyElectorateFacts(input: {
+  readonly rows: readonly StateStatisticsRow[];
+  readonly refs: readonly OfficeRefRow[];
+}): { facts: Fact[]; set: number; unknown: number } {
+  const newest = new Map<string, { row: StateStatisticsRow; count: number }>();
+  for (const row of input.rows) {
+    if (row.level !== 'county' || row.parties === undefined) continue;
+    for (const [party, count] of Object.entries(row.parties)) {
+      const key = `${row.districtKey}|${party}`;
+      const seen = newest.get(key);
+      if (seen === undefined || row.asOf > seen.row.asOf) newest.set(key, { row, count });
+    }
+  }
+  const facts: Fact[] = [];
+  let unknown = 0;
+  for (const ref of input.refs) {
+    if (ref.office_type_id !== PARTY_COMMITTEE_TYPE || ref.party === null) continue;
+    const county = committeeCounty(ref);
+    const found = county === null ? undefined : newest.get(`${county}|${ref.party}`);
+    if (found === undefined) {
+      unknown += 1;
+      continue;
+    }
+    const { row, count } = found;
+    facts.push(
+      FactSchema.parse({
+        table: 'offices',
+        key: ref.slug,
+        field: 'electorate',
+        value: count,
+        evidence: {
+          kind: 'dataset',
+          value: count,
+          source_url: row.sourceUrl,
+          quote: partyQuote(row.label, ref.party, count, row.asOf),
+          rule_citation: null,
+          checked_at: row.checkedAt,
+        },
+        origin: 's07-registration',
+      }),
+    );
+  }
+  facts.sort((a, b) => byteOrder(a.key, b.key));
+  return { facts, set: facts.length, unknown };
+}
+
 export type S07RegistrationDeps = {
   /** `--fetch`: conditional requests of every file the state's sources name (A2 step 1). */
   readonly fetch: boolean;
@@ -236,7 +363,16 @@ export type S07RegistrationDeps = {
   readonly loadStateStatistics?: () => Promise<StateStatisticsFile>;
   /** The registered readers; STATE_STATISTICS_READERS unless a test gives others. */
   readonly readers?: Readonly<Record<string, StateStatisticsReader>>;
+  /** The state's office refs of stage 4; absent: read from its `s04-expand` output. */
+  readonly loadOfficeRefs?: (ctx: RunContext, state: string) => Promise<readonly OfficeRefRow[]>;
 };
+
+/** The state's office refs of stage 4 (where party committee offices are made); none without. */
+async function expandOfficeRefs(ctx: RunContext, state: string): Promise<readonly OfficeRefRow[]> {
+  return (
+    (await loadStageRows(ctx, 's04-expand', state, OFFICE_REFS_FILE, OfficeRefRowSchema)) ?? []
+  );
+}
 
 /** Stage 7's registration step; `fetch` is the command's `--fetch`. */
 export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
@@ -271,6 +407,9 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
       ];
       const datasets: Record<string, StageResult['datasets'][string]> = {};
       const rows: BDistrictRegistration[] = [];
+      // Wisconsin's municipalities are coded by their FIPS place or county subdivision code.
+      const municipal = municipalIndex(districts, stateFips);
+      let municipalRows = 0;
 
       // EAVS (A2 step 2). Connecticut's towns are coded by the former counties: the Census
       // Bureau's crosswalk gives their planning-region codes; without it they stay unmapped.
@@ -290,10 +429,19 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
         }
         checks.push({ name, passed: true, detail: `edition ${edition.dataset.edition}` });
         datasets[edition.edition.dataset] = edition.dataset;
-        appendAll(
-          rows,
-          eavsRegistrations({ edition, state, stateFips, districts, counts, crosswalk }),
-        );
+        const read = eavsRegistrations({
+          edition,
+          state,
+          stateFips,
+          districts,
+          counts,
+          crosswalk,
+          municipal,
+        });
+        municipalRows += (edition.byState.get(state) ?? []).filter(
+          (row) => municipalDistrictKey(row.code, municipal) !== null,
+        ).length;
+        appendAll(rows, read);
       }
       if (checks.some((check) => !check.passed)) {
         // A blocking check failed: the state's last good output and conflicts stay as they are.
@@ -303,6 +451,7 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
       // The state's own statistics (A2 step 3), through each entry's registered reader.
       const register = await (deps.loadStateStatistics ?? loadStateStatistics)();
       const readers = deps.readers ?? STATE_STATISTICS_READERS;
+      const stateRows: StateStatisticsRow[] = [];
       for (const entry of register.states.filter((item) => item.state === state)) {
         const reader = readers[entry.id];
         if (reader === undefined) {
@@ -315,8 +464,17 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
           counts[counter] = (counts[counter] ?? 0) + value;
         }
         Object.assign(datasets, read.datasets);
+        appendAll(stateRows, read.rows);
         appendAll(rows, stateRegistrations(read.rows, counts));
       }
+
+      // Party committee offices' electorate from the registration by party (R-037).
+      const party = stateRows.some((row) => row.parties !== undefined)
+        ? partyElectorateFacts({
+            rows: stateRows,
+            refs: await (deps.loadOfficeRefs ?? expandOfficeRefs)(ctx, state),
+          })
+        : { facts: [], set: 0, unknown: 0 };
 
       // Agreement (A2 step 5): both rows are kept; each disagreement is a conflict row.
       const { conflicts, compared } = registrationConflicts(rows);
@@ -332,10 +490,19 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
         passed: true,
         detail: coverage.map((row) => `${row.name}=${String(row.value)}`).join(' '),
       });
-      ctx.log.info('registration.state', { state, rows: rows.length, compared, ...counts });
+      ctx.log.info('registration.state', {
+        state,
+        rows: rows.length,
+        compared,
+        eavs_municipal: municipalRows,
+        party_electorate: party.set,
+        party_electorate_unknown: party.unknown,
+        ...counts,
+      });
       const files = [
         await opts.out.writeRows(S07_REGISTRATION_FILES.registrations, rows),
         await opts.out.writeRows(S07_REGISTRATION_FILES.coverage, coverage),
+        await opts.out.writeRows(S07_REGISTRATION_FILES.facts, party.facts),
       ];
       return { files, checks, datasets };
     },

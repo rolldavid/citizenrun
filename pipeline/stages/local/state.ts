@@ -2,7 +2,8 @@
 // `pipeline-state/legistar/<client>.json`: the main body, the office records and events of that
 // body, the change-detection instants and the dates of the last reads. No contact field is kept,
 // and no person's name beyond each record's `personName`, which the people file holds anyway.
-import { IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared';
+// Also the roster sources' stored reads of each state, at `pipeline-state/local-rosters/<ST>/`.
+import { IsoDateSchema, IsoInstantSchema, SafeUrlSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketJsonError } from '../../lib/bucket.ts';
 import { LEGISTAR_CLIENT_NAME } from '../../lib/data-files-local.ts';
@@ -171,3 +172,201 @@ export function readingOrder<T extends { readonly client: string }>(
       (a.client < b.client ? -1 : a.client > b.client ? 1 : 0),
   );
 }
+
+// --- the roster sources' state (PIPE-known-bodies step 3) ---
+
+/**
+ * The roster sources stage 9b reads on their own cadence: what each last read is kept per state at
+ * `pipeline-state/local-rosters/<ST>/<source>.json`, so a daily run re-matches the stored reads to
+ * the day's offices and reads a source again only when it is due. Only the fields the holders and
+ * the facts are made from are kept; no contact field exists in any of the shapes (D-084).
+ */
+export const ROSTER_SOURCES = [
+  'judges',
+  'directories',
+  'special_districts',
+  'charters',
+  'elections',
+  'site_candidates',
+] as const;
+export type RosterSource = (typeof ROSTER_SOURCES)[number];
+
+const StateKeySchema = z.string().regex(/^[A-Z]{2}$/);
+
+/** A state code that is not two capital letters; refused before any bucket key is made. */
+export class RosterStateError extends Error {
+  override readonly name = 'RosterStateError';
+
+  constructor() {
+    super('a roster state is two capital letters');
+  }
+}
+
+/** `pipeline-state/local-rosters/<ST>/<source>.json`. */
+export function rosterStateKey(state: string, source: RosterSource): string {
+  if (!StateKeySchema.safeParse(state).success) {
+    throw new RosterStateError();
+  }
+  return `pipeline-state/local-rosters/${state}/${source}.json`;
+}
+
+/** A roster source's stored read of one state. */
+export type RosterRead<T> = {
+  readonly state: string;
+  readonly source: RosterSource;
+  /** The day the source was last read. */
+  readonly read_on: string;
+  /** The start of the run that read it: the proof's `checked_at`. */
+  readonly read_at: string;
+  readonly payload: T;
+};
+
+function rosterReadSchema<T>(payload: z.ZodType<T>): z.ZodType<RosterRead<T>> {
+  return z.strictObject({
+    state: StateKeySchema,
+    source: z.enum(ROSTER_SOURCES),
+    read_on: IsoDateSchema,
+    read_at: IsoInstantSchema,
+    payload,
+  });
+}
+
+/** The stored read of `source` for `state`; null when there is none or it does not parse. */
+export async function readRosterState<T>(
+  ctx: Pick<RunContext, 'bucket' | 'log'>,
+  state: string,
+  source: RosterSource,
+  payload: z.ZodType<T>,
+): Promise<RosterRead<T> | null> {
+  try {
+    return await ctx.bucket.getJson(rosterStateKey(state, source), rosterReadSchema(payload));
+  } catch (error) {
+    if (error instanceof BucketJsonError) {
+      ctx.log.warn('local.roster_state_unreadable', { state, source });
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function writeRosterState<T>(
+  ctx: Pick<RunContext, 'bucket'>,
+  read: RosterRead<T>,
+  payload: z.ZodType<T>,
+): Promise<void> {
+  await ctx.bucket.putJson(
+    rosterStateKey(read.state, read.source),
+    read,
+    rosterReadSchema(payload),
+  );
+}
+
+/** True when a source last read on `readOn` is due again on `today` (`days` or more later), or was never read. */
+export function rosterDue(readOn: string | null, today: string, days: number): boolean {
+  if (readOn === null) return true;
+  const age =
+    (Date.parse(`${today}T00:00:00.000Z`) - Date.parse(`${readOn}T00:00:00.000Z`)) / 86_400_000;
+  return !(age < days);
+}
+
+const Text = (max: number) => z.string().min(1).max(max);
+const WrittenDate = z.string().regex(/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/);
+
+/** A judge as CourtListener or a court directory records them (`JudgeRecord`). */
+export const StoredJudgeSchema = z.strictObject({
+  source: z.enum(['courtlistener', 'aoc']),
+  courtRef: Text(200),
+  personRef: Text(500),
+  state: StateKeySchema,
+  court: Text(300),
+  officeTypeId: z.enum(['state-appellate-judge', 'trial-judge']),
+  name: Text(300),
+  first: Text(100).nullable(),
+  middle: Text(100).nullable(),
+  last: Text(150).nullable(),
+  suffix: Text(20).nullable(),
+  role: Text(200).nullable(),
+  seatLabel: Text(100).nullable(),
+  since: IsoDateSchema.nullable(),
+  sinceYear: z.int().min(1700).max(2200).nullable(),
+  termEnd: IsoDateSchema.nullable(),
+  seatedBy: z.enum(['election', 'retention', 'appointment']).nullable(),
+  memberUrl: SafeUrlSchema.nullable(),
+  sourceUrl: SafeUrlSchema,
+  quote: Text(2000),
+});
+
+/** The judges of a state: each from its first source, with the same judge from a second. */
+export const StoredJudgesSchema = z.strictObject({
+  entries: z
+    .array(z.strictObject({ judge: StoredJudgeSchema, second: StoredJudgeSchema.nullable() }))
+    .max(STATE_MAX_ROWS),
+  counts: z.record(z.string(), z.int().min(0)),
+  /** CourtListener's edition read; null when its files could not be had. */
+  edition: z.string().max(40).nullable(),
+});
+export type StoredJudges = z.infer<typeof StoredJudgesSchema>;
+
+/** One holder, office or unit fact of a state directory, as matching reads it (`DirectoryRow`). */
+export const DirectoryHolderSchema = z.strictObject({
+  directory: Text(100),
+  unit_name: Text(300),
+  unit_kind: z
+    .enum([
+      'county',
+      'city',
+      'town',
+      'village',
+      'township',
+      'borough',
+      'municipality',
+      'school_district',
+      'special_district',
+    ])
+    .nullable(),
+  office_title: Text(300).nullable(),
+  body_name: Text(300).nullable(),
+  seat: Text(100).nullable(),
+  name: Text(300).nullable(),
+  first: Text(100).nullable(),
+  middle: Text(100).nullable(),
+  last: Text(150).nullable(),
+  suffix: z.enum(['jr', 'sr', 'ii', 'iii', 'iv', 'v', 'vi']).nullable(),
+  role: Text(200).nullable(),
+  term_start: WrittenDate.nullable(),
+  term_end: WrittenDate.nullable(),
+  term_years: z.number().positive().max(15).nullable(),
+  body_size: z.int().min(1).max(1000).nullable(),
+  meeting_schedule: Text(1000).nullable(),
+  unit_site: SafeUrlSchema.nullable(),
+  body_page: SafeUrlSchema.nullable(),
+  source_url: SafeUrlSchema,
+  quote: Text(4000),
+  read_on: IsoDateSchema,
+});
+export type DirectoryHolder = z.infer<typeof DirectoryHolderSchema>;
+
+/** Every directory of the state: its rows, and how each read came out. */
+export const StoredDirectoriesSchema = z.strictObject({
+  rows: z.array(DirectoryHolderSchema).max(200_000),
+  outcomes: z.record(z.string(), z.string().max(40)),
+});
+export type StoredDirectories = z.infer<typeof StoredDirectoriesSchema>;
+
+/** A unit's candidate sites from the rosters, for governing-body discovery, by unit key. */
+export const SiteCandidatesSchema = z.record(
+  z.string().regex(/^census:\d{6}$/),
+  z
+    .array(
+      z.strictObject({
+        url: SafeUrlSchema,
+        found_via: z.literal('state_directory'),
+        pages: z
+          .array(z.strictObject({ url: SafeUrlSchema, role: z.enum(['home', 'members']) }))
+          .max(4)
+          .optional(),
+      }),
+    )
+    .max(8),
+);
+export type SiteCandidates = z.infer<typeof SiteCandidatesSchema>;

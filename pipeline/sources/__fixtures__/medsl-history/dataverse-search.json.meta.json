@@ -1,0 +1,11 @@
+{
+  "url": "https://dataverse.harvard.edu/api/search?q=precinct&subtree=medsl&type=dataset&per_page=100",
+  "fetchedAt": "2026-12-14T15:00:54.000Z",
+  "sha256": "ed433667d24e16f6815198fbd08f1cddc2a8c7adb05d3597ee8130cdd686efec",
+  "contentType": "application/json",
+  "originalSha256": "f08e1ccc0806f206b15017ac77437bc294c651ea8cda6f10e374343c6b75aaac",
+  "transformations": [
+    "the Dataverse search for precinct datasets of the lab's collection",
+    "kept status and each item's name and global_id"
+  ]
+}

@@ -1,0 +1,34 @@
+form_id: or-sel-220
+sha256: 641e48531739744089c027f19fb5b0b22c7693a20c0d92d1b0d30c318bf0b7d0
+flatten: true
+rows_per_sheet: null
+# The two boxes on the signature line (the candidate's and the treasurer's). The candidate's name is
+# split into first, middle and last boxes.
+never_fill:
+  - Candidate Sig
+  - Treasurer Sig
+fields:
+  - {
+      pdf_name: Office Sought,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Election Information, office sought by the candidate.',
+    }
+  - {
+      pdf_name: District Position County or City,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Election Information, district, position, county or city.',
+    }
+  - {
+      pdf_name: Candidate_Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Candidate Information, candidate address (no PO box); city, state and zip have their own boxes.',
+    }

@@ -419,3 +419,174 @@ describe('Massachusetts, the merged template', () => {
     }
   });
 });
+
+// The statute pass (D-942, D-950) on the merged folder: one value each family wrote in its fragment,
+// read on the merged expansion over that family's saved units. Every expected value is written by
+// hand from the fragments and the cited sections.
+describe('Massachusetts statute pass, merged', () => {
+  const GL = 'https://malegislature.gov/Laws/GeneralLaws/PartI';
+  const CONSTITUTION = 'https://malegislature.gov/Laws/Constitution';
+  const BOSTON_CHARTER =
+    'https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf';
+  const C121B = `${GL}/TitleXVII/Chapter121B`;
+  const FIRST_WEDNESDAY_NEXT_YEAR = {
+    month: 1,
+    day: null,
+    nth_weekday: { n: 1, weekday: 'wed' },
+    year_offset: 1,
+  };
+
+  type PowerRow = [string, number, string | null];
+
+  /** The office's power rows as `[power, relevance, source]`, by power id. */
+  function powersOf(run: PilotRun, slug: string): PowerRow[] {
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url])
+      .sort(byFirst);
+  }
+
+  /** The entry's list as written, by power id. */
+  function listed(list: PowerRow[]): PowerRow[] {
+    return [...list].sort(byFirst);
+  }
+
+  function quoteOf(run: PilotRun, slug: string, power: string): string | null | undefined {
+    return run.expand.officePowers.find((p) => p.office_key === slug && p.power_id === power)
+      ?.quote;
+  }
+
+  it("statewide: the Governor's powers", () => {
+    // Const. pt. 2, c. 2, s. 1, art. IX; c. 54, s. 116; c. 26, s. 6; c. 32, s. 23(2A)(a);
+    // c. 15, s. 1E; Const. pt. 2, c. 1, s. 1, art. II.
+    const run = capture('statewide');
+    const governor = officeByTitle(run, STATE, 'Governor of Massachusetts');
+    expect(powersOf(run, governor.slug)).toEqual(
+      listed([
+        ['bail-and-sentencing', 1, CONSTITUTION],
+        ['election-administration', 2, `${GL}/TitleVIII/Chapter54/Section116`],
+        ['insurance-rate-review', 1, `${GL}/TitleII/Chapter26/Section6`],
+        ['pension-investment', 2, `${GL}/TitleIV/Chapter32/Section23`],
+        ['state-education-policy', 1, `${GL}/TitleII/Chapter15/Section1E`],
+        ['state-legislation', 2, CONSTITUTION],
+      ]),
+    );
+    expect(quoteOf(run, governor.slug, 'state-legislation')).toBe(
+      'No bill or resolve of the senate or house of representatives shall become a law, and have force as such, until it shall have been laid before the governor for his revisal; and if he, upon such revision, approve thereof, he shall signify his approbation by signing the same.',
+    );
+  });
+
+  it("counties: the Norfolk commissioners' powers and a register of probate's term start", () => {
+    // c. 82, s. 1; c. 35, s. 30; c. 35, s. 53. The register's term from c. 217, s. 4.
+    const run = capture('counties');
+    const commissioners = officeByTitle(run, NORFOLK_COUNTY, 'Norfolk County Commissioner');
+    expect(powersOf(run, commissioners.slug)).toEqual(
+      listed([
+        ['local-transport-funding', 2, `${GL}/TitleXIV/Chapter82/Section1`],
+        ['property-tax-levy', 2, `${GL}/TitleVI/Chapter35/Section30`],
+        ['public-employee-bargaining', 2, `${GL}/TitleVI/Chapter35/Section53`],
+      ]),
+    );
+    expect(quoteOf(run, commissioners.slug, 'property-tax-levy')).toBe(
+      'The amount which the county commissioners of each county, except Suffolk and Nantucket, shall levy as the county tax shall be as voted by the county commissioners and approved by the advisory board on county expenditures',
+    );
+    const register = run.template.template.statewide.find(
+      (e) => e.key === 'dukes-register-of-probate',
+    );
+    expect(register?.term_start?.value).toEqual(FIRST_WEDNESDAY_NEXT_YEAR);
+    expect(register?.term_start?.citation).toBe('M.G.L. c. 217, § 4');
+  });
+
+  it("municipal: Boston's mayor and Nantucket's town clerk", () => {
+    // c. 40, s. 56; Boston City Charter ss. 48 and 70; c. 150E, s. 1; the clerk a registrar
+    // (c. 51, s. 15). The mayor's term begins the first Monday in January (charter s. 9).
+    const run = capture('municipal');
+    const mayor = officeByTitle(run, BOSTON, 'Boston city Mayor');
+    expect(powersOf(run, mayor.slug)).toEqual(
+      listed([
+        ['property-tax-levy', 2, `${GL}/TitleVII/Chapter40/Section56`],
+        ['police-jail-budget', 2, BOSTON_CHARTER],
+        ['public-employee-bargaining', 2, `${GL}/TitleXXI/Chapter150E/Section1`],
+        ['school-governance', 1, BOSTON_CHARTER],
+      ]),
+    );
+    const clerk = officeByTitle(run, NANTUCKET, 'Nantucket town Town Clerk');
+    expect(powersOf(run, clerk.slug)).toEqual([
+      ['election-administration', 2, `${GL}/TitleVIII/Chapter51/Section15`],
+    ]);
+    const entry = run.template.template.government_types
+      .flatMap((g) => g.offices)
+      .find((o) => o.key === 'boston-mayor');
+    expect(entry?.term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    });
+  });
+
+  it("schools: a Worcester district member's powers, with pay left to the city", () => {
+    // c. 71, s. 37; c. 150E, s. 1; pay by vote of the city council (c. 71, s. 52): no amount.
+    const run = capture('schools');
+    const member = officeByTitle(run, WORCESTER_SCHOOLS, 'Worcester School Committee District A');
+    expect(powersOf(run, member.slug)).toEqual(
+      listed([
+        ['school-governance', 3, `${GL}/TitleXII/Chapter71/Section37`],
+        ['public-employee-bargaining', 2, `${GL}/TitleXXI/Chapter150E/Section1`],
+      ]),
+    );
+    expect(quoteOf(run, member.slug, 'public-employee-bargaining')).toBe(
+      'In the case of school employees, the municipal employer shall be represented by the school committee or its designated representative or representatives.',
+    );
+    expect([
+      member.pay_kind,
+      member.pay_amount_cents,
+      member.pay_max_cents,
+      member.pay_max_period,
+    ]).toEqual([null, null, null, null]);
+  });
+
+  it("special districts: a town housing authority's members' powers", () => {
+    // c. 121B, ss. 32, 7 and 11(i).
+    const run = capture('special-districts');
+    const members = officeByTitle(run, BEDFORD_HOUSING, 'Bedford Housing Authority Member');
+    expect(powersOf(run, members.slug)).toEqual(
+      listed([
+        ['rent-tenant-rules', 2, `${C121B}/Section32`],
+        ['public-employee-bargaining', 3, `${C121B}/Section7`],
+        ['public-fund-investment', 3, `${C121B}/Section11`],
+      ]),
+    );
+  });
+
+  it("party: a ward and town committee member's residence rule", () => {
+    // c. 52, s. 2: a member who moves out of the ward or town ceases to be a member.
+    const run = capture('party');
+    const member = officeByTitle(
+      run,
+      'party:MA:25017:democratic',
+      'Middlesex County Democratic Party Ward and Town Committee Member',
+    );
+    expect(
+      (member.eligibility ?? [])
+        .filter((e) => e.kind === 'residency')
+        .map((e) => [e.kind, e.source_url]),
+    ).toEqual([['residency', `${GL}/TitleVIII/Chapter52/Section2`]]);
+  });
+
+  it('courts: no judge and no retention contest on any capture', () => {
+    // The courts fragment writes no entry: every judge is appointed (Const. pt. 2, c. 2, s. 1,
+    // art. IX) and holds office during good behavior (amend. art. XCVIII).
+    const courtTypes = new Set(['state-appellate-judge', 'trial-judge', 'justice-of-the-peace']);
+    for (const [name, { run }] of runs) {
+      expect(
+        run.expand.offices.filter((o) => courtTypes.has(o.office_type_id)),
+        name,
+      ).toEqual([]);
+      expect(
+        run.expand.elections.filter((e) => e.kind === 'retention'),
+        name,
+      ).toEqual([]);
+    }
+  });
+});

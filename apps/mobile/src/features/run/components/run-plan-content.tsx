@@ -25,7 +25,7 @@ import { errorSentence, planDeadline } from './present-run-plan';
 import type { PlanData } from './present-run-plan';
 import { PublicBlock } from './public-block';
 import { useRunPresent } from './run-plan-parts';
-import { StepsBlock } from './steps-block';
+import { NextStep, StepsBlock, useChecklist } from './steps-block';
 import { TrainingBlock } from './training-block';
 import { WinBlock } from './win-block';
 
@@ -100,6 +100,7 @@ export function RunPlanContent({
   const { t, ctx } = useRunPresent();
   const [sources, setSources] = useState<{ kind: 'deadline' | 'fee'; open: boolean } | null>(null);
   const { plan, declaration } = data;
+  const checklist = useChecklist(plan);
   useFailureToast(
     data.errorCode === null || PLACED.has(data.errorCode) ? null : errorSentence(data.errorCode, t),
   );
@@ -139,6 +140,7 @@ export function RunPlanContent({
             openSources('deadline');
           }}
         />
+        <NextStep {...block} {...write} checklist={checklist} />
       </Section>
       {plan.ballotLineOptions.length > 1 ? (
         <Section>
@@ -154,7 +156,7 @@ export function RunPlanContent({
         <EligibilityBlock {...block} />
       </Section>
       <Section>
-        <StepsBlock {...block} {...write} />
+        <StepsBlock {...block} {...write} checklist={checklist} />
       </Section>
       <Section>
         <PaperworkBlock {...block} />

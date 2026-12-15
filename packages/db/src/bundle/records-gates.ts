@@ -8,6 +8,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { BundleChecksumError, BundlePathError } from './errors.ts';
 import { effectiveRows, evidenceCte, partsOf, stagedFile } from './load-records-effective.ts';
+import { executivePersonsCte, executiveScopesOf } from './load-records-executive.ts';
 import { firstRecordsFailures } from './load-records-resolve.ts';
 import { RECORDS_FAILURES_KEPT, recordsFailureDetail } from './load-records-stage.ts';
 import type { RecordsGateFailure } from './load-records-stage.ts';
@@ -51,6 +52,9 @@ export const RECORDS_GATE_ORDER: readonly string[] = [
   'records_gate_08',
   'records_gate_09',
   'records_gate_11',
+  'records_gate_12',
+  'records_gate_13',
+  'records_gate_14',
   'personal_data',
 ];
 
@@ -496,6 +500,174 @@ export async function recordsGate11(c: RecordsGateContext): Promise<RecordsGateR
   });
 }
 
+/**
+ * records_gate_12 `executive_actions`, staged with live: an action's office key resolves to no
+ * office (by slug); its person key resolves to no person by F9; its person is set while none of
+ * that person's officeholder rows for the office has a `since` on or before `action_date` and an
+ * `until` null or on or after it; or its fields break a check of T-executive_actions. Dates
+ * are compared as their ISO text. The officeholders are the live rows of the `full` kind.
+ */
+export async function recordsGate12(c: RecordsGateContext): Promise<RecordsGateResult> {
+  if (executiveScopesOf(c.stagedParts).length === 0) {
+    return result('records_gate_12', { failures: [], total: 0 });
+  }
+  const d = (name: string): SQL => sql`x.data ->> ${name}`;
+  const checks = sql`coalesce(
+      x.source_key ~ '^exec:(US|[A-Z]{2}):[a-z_0-9]+:.+$' and char_length(x.source_key) <= 300
+      and ${d('kind')} in ('bill_signed', 'bill_vetoed', 'bill_line_item_veto', 'bill_pocket_veto',
+        'bill_became_law_unsigned', 'veto_overridden', 'executive_order', 'tie_breaking_vote',
+        'agreement_287g', 'matter_vetoed')
+      and ${d('scope')} ~ '^(US|[A-Z]{2})$'
+      and (${d('person_key')} is null) = (${d('holder_basis')} is null)
+      and coalesce(${d('holder_basis')} in ('term_dates', 'term_dates_and_source'), true)
+      and (${d('kind')} in ('bill_signed', 'bill_vetoed', 'bill_line_item_veto', 'bill_pocket_veto',
+        'bill_became_law_unsigned', 'veto_overridden', 'matter_vetoed')) = (${d('measure_key')} is not null)
+      and (${d('kind')} = 'agreement_287g') = (${d('agreement_model')} is not null)
+      and coalesce(${d('agreement_model')} in ('jail_enforcement', 'task_force', 'warrant_service_officer'), true)
+      and ${d('source_url')} like 'https://%'
+      and coalesce(${d('document_url')} like 'https://%', true),
+      false)`;
+  // index: money_records_rows pkey (bundle_id prefix); offices_slug_key; people_source_key_key;
+  // officeholders by person
+  return sqlGate(
+    c,
+    'records_gate_12',
+    sql`with recursive ${executivePersonsCte(c.bundleId)},
+        x as (
+          select s.part, s.line, s.source_key, s.data, o.id as office_id, xp.id as person_id
+          from staging.money_records_rows s
+          left join offices o on o.slug = s.data ->> 'office_key'
+          left join xp on xp.key = s.data ->> 'person_key'
+          where s.bundle_id = ${c.bundleId}::uuid and s.file = 'executive_actions'
+        )
+        select 'executive_actions' as file, x.part, x.line from x
+        where x.office_id is null
+           or not ${checks}
+           or (${d('person_key')} is not null
+               and (x.person_id is null
+                    or not exists (
+                      select 1 from officeholders oh
+                      where oh.person_id = x.person_id and oh.office_id = x.office_id
+                        and oh.since is not null
+                        and oh.since::text <= ${d('action_date')}
+                        and (oh.until is null or oh.until::text >= ${d('action_date')}))))`,
+  );
+}
+
+/**
+ * records_gate_13 committees and attendance: a staged committee seat's committee is a committee of
+ * its scope part (staged, or live and not retired where the part is not staged) and its person key
+ * resolves, once per committee; a staged subcommittee's parent is in its own part; a staged
+ * attendance row's body is a staged body, its person key resolves to a person with a member row of
+ * that body, once per period, and its counts keep T-member_attendance's checks.
+ */
+export async function recordsGate13(c: RecordsGateContext): Promise<RecordsGateResult> {
+  const committees = partsOf(c.stagedParts, 'record_committees');
+  const n = (field: string): SQL => sql`(x.data ->> ${field})::int`;
+  return sqlGate(
+    c,
+    'records_gate_13',
+    sql`with ${eff(c)},
+        eff_committees as not materialized (
+          select s.source_key as key, s.part as scope from ${rows(c, 'record_committees')} s
+          union all
+          select rc.source_key, rc.scope from record_committees rc
+          where rc.retired_at is null
+            and not (rc.scope = any(${sql.param(committees)}::text[]))
+        )
+        select 'committee_seats' as file, x.part, x.line from ${rows(c, 'committee_seats')} x
+        where not exists (select 1 from eff_committees y
+                          where y.key = x.data ->> 'committee_key' and y.scope = x.part)
+           or not exists (select 1 from pm where pm.key = x.data ->> 'person_key')
+        union all
+        select 'committee_seats', d.part, d.line
+        from (select x.part, x.line,
+                     count(*) over (partition by x.data ->> 'committee_key', pm.id) as n
+              from ${rows(c, 'committee_seats')} x
+              join pm on pm.key = x.data ->> 'person_key') d
+        where d.n > 1
+        union all
+        select 'record_committees', x.part, x.line from ${rows(c, 'record_committees')} x
+        where x.data ->> 'parent_key' is not null
+          and not exists (select 1 from ${rows(c, 'record_committees')} y
+                          where y.part = x.part and y.source_key = x.data ->> 'parent_key')
+        union all
+        select 'member_attendance', x.part, x.line from ${rows(c, 'member_attendance')} x
+        left join pm on pm.key = x.data ->> 'person_key'
+        where not exists (select 1 from ${rows(c, 'record_bodies')} y
+                          where y.source_key = x.data ->> 'body_key')
+           or pm.id is null
+           or not exists (select 1 from eff_members m
+                          where m.body_key = x.data ->> 'body_key' and m.person_id = pm.id)
+           or not coalesce(
+                ${n('roll_calls_held')} >= 1
+                and ${n('recorded')} between 0 and ${n('roll_calls_held')}
+                and ${n('present')} >= 0 and ${n('missed')} >= 0
+                and coalesce(${n('excused')}, 0) >= 0
+                and ${n('present')} + ${n('missed')} + coalesce(${n('excused')}, 0) = ${n('recorded')}
+                and (x.data ->> 'complete')::boolean = (${n('recorded')} * 20 >= ${n('roll_calls_held')} * 19)
+                and (x.data ->> 'period_from')::date <= (x.data ->> 'period_to')::date,
+                false)
+        union all
+        select 'member_attendance', d.part, d.line
+        from (select x.part, x.line,
+                     count(*) over (partition by x.data ->> 'body_key', pm.id,
+                                                 x.data ->> 'period_key') as n
+              from ${rows(c, 'member_attendance')} x
+              join pm on pm.key = x.data ->> 'person_key') d
+        where d.n > 1`,
+  );
+}
+
+/**
+ * records_gate_14 `executive_action_labels`: a staged label's action is an action of its scope
+ * part (staged, or live where the scope's actions are not staged); its family is a staged family
+ * of its own issue; and its fields keep T-executive_action_labels' checks, with a rule label on a
+ * 287(g) agreement and a pass label on an executive order. Never a direction: the file has none.
+ */
+export async function recordsGate14(c: RecordsGateContext): Promise<RecordsGateResult> {
+  const labelScopes = executiveScopesOf(c.stagedParts, 'executive_action_labels');
+  if (labelScopes.length === 0) {
+    return result('records_gate_14', { failures: [], total: 0 });
+  }
+  const actionScopes = executiveScopesOf(c.stagedParts);
+  const d = (name: string): SQL => sql`x.data ->> ${name}`;
+  const shape = sql`coalesce(
+      (${d('method')} = 'two_pass' and ${d('family_id')} is not null and ${d('quote')} is not null
+        and ${d('quote_source')} = 'text' and ${d('rubric_version')} is not null
+        and ${d('model')} is not null and ${d('rule_basis')} is null)
+      or (${d('method')} = 'tag_only' and ${d('family_id')} is null and ${d('quote')} is not null
+        and ${d('quote_source')} = 'text' and ${d('model')} is not null and ${d('rule_basis')} is null)
+      or (${d('method')} = 'rule' and ${d('family_id')} is null and ${d('quote')} is null
+        and ${d('quote_source')} is null and ${d('model')} is null and ${d('rule_basis')} is not null),
+      false)
+    and coalesce(${d('rubric_version')} ~ '^[0-9]{4}\\.[0-9]+$', true)
+    and split_part(${d('action_key')}, ':', 3)
+        = case ${d('method')} when 'rule' then 'agreement_287g' else 'executive_order' end`;
+  // index: money_records_rows pkey (bundle_id prefix); executive_actions_source_key_key
+  return sqlGate(
+    c,
+    'records_gate_14',
+    sql`with eff_actions as not materialized (
+          select s.source_key as key, s.part as scope from staging.money_records_rows s
+          where s.bundle_id = ${c.bundleId}::uuid and s.file = 'executive_actions'
+          union all
+          select e.source_key, e.scope from executive_actions e
+          where not (e.scope = any(${sql.param(actionScopes)}::text[]))
+        )
+        select 'executive_action_labels' as file, x.part, x.line
+        from staging.money_records_rows x
+        where x.bundle_id = ${c.bundleId}::uuid and x.file = 'executive_action_labels'
+          and (not exists (select 1 from eff_actions a
+                           where a.key = ${d('action_key')} and a.scope = x.part)
+               or (${d('family_id')} is not null
+                   and not exists (select 1 from ${rows(c, 'issue_families')} f
+                                   where f.source_key = ${d('family_id')}
+                                     and f.data ->> 'issue_id' = ${d('issue_id')}))
+               or not (${shape}))`,
+  );
+}
+
 /** `personal_data`: no staged quote, body name or motion text matches the personal-data patterns. */
 export async function recordsPersonalDataGate(c: RecordsGateContext): Promise<RecordsGateResult> {
   const failures: RecordsGateFailure[] = [];
@@ -541,6 +713,9 @@ const GATES: Readonly<Record<string, (c: RecordsGateContext) => Promise<RecordsG
   records_gate_08: recordsGate08,
   records_gate_09: recordsGate09,
   records_gate_11: recordsGate11,
+  records_gate_12: recordsGate12,
+  records_gate_13: recordsGate13,
+  records_gate_14: recordsGate14,
   personal_data: recordsPersonalDataGate,
 };
 

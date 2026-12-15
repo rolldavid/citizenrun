@@ -1,0 +1,41 @@
+form_id: or-sel-141
+sha256: 8468307c18d44312d98b3cc87f385dc05dec5d76b66519e448b9406c2b216cd8
+flatten: true
+rows_per_sheet: null
+# The candidate's signature and the date beside it.
+never_fill:
+  - Candidate Signature
+  - Date
+fields:
+  - {
+      pdf_name: 'Accepting the Office of:',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office whose nomination or election is accepted.',
+    }
+  - {
+      pdf_name: 'District, Position, County or City',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'District, position, county or city of the office, if applicable.',
+    }
+  - {
+      pdf_name: Ballot Name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The name as it should appear on the ballot.',
+    }
+  - {
+      pdf_name: Residence Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Residence address, the street address box; city, state and zip have their own boxes.',
+    }
