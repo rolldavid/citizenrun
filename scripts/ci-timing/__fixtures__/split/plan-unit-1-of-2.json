@@ -1,0 +1,23 @@
+{
+  "kind": "plan",
+  "suite": "unit",
+  "shard": {
+    "index": 1,
+    "count": 2
+  },
+  "discovery": [
+    "dom:mobile|apps/mobile/src/home.test.tsx",
+    "unit:api|apps/api/src/index.test.ts",
+    "unit:scripts|scripts/plan.test.ts",
+    "unit:worker|apps/worker/src/index.test.ts"
+  ],
+  "assigned": [
+    "dom:mobile|apps/mobile/src/home.test.tsx",
+    "unit:worker|apps/worker/src/index.test.ts"
+  ],
+  "estimatesMs": [
+    2400,
+    2400
+  ],
+  "unseen": []
+}
