@@ -303,22 +303,28 @@ describe('keptFindings', () => {
     expect(FindingsFileSchema.safeParse(file).success).toBe(true);
   });
 
-  it('on a multi-seat office it is dropped and counted', () => {
+  // 7.2's vacancy rule places a two-pass vacancy on its office in the extract output; collect keeps
+  // any grounded vacancy within the office's seats.
+  it('on a multi-seat office it is kept for the extract output to place', () => {
     const text = 'Two seats on the council are vacant. The mayor seat is vacant (1).';
     const kept = keptFindings(
       passA([
         { field: 'o1.vacant_seats', value: '2', quote: 'Two seats on the council are vacant.' },
-        // An office the state's refs do not hold has no known seat count either.
+        // An office the state's refs do not hold has no known seat count: at least 1 is plausible.
         { field: 'o2.vacant_seats', value: '1', quote: 'The mayor seat is vacant (1).' },
       ]),
       'A',
       text,
       context([officeRef('fixture-council')]),
     );
-    expect(kept).toEqual({ findings: [], dropped: { vacancy_seat_unknown: 2 } });
+    expect(kept.findings.map((f) => [f.ref, f.field, f.value])).toEqual([
+      ['o1', 'vacant_seats', 2],
+      ['o2', 'vacant_seats', 1],
+    ]);
+    expect(kept.dropped).toEqual({});
   });
 
-  it('a value of 2 on a single seat is capped at 1', () => {
+  it("a value above the office's seats is implausible", () => {
     const text = 'There are 2 vacant seats on the fixture board.';
     const kept = keptFindings(
       passA([{ field: 'o2.vacant_seats', value: '2', quote: 'There are 2 vacant seats' }]),
@@ -326,8 +332,8 @@ describe('keptFindings', () => {
       text,
       context([officeRef('fixture-mayor', { seats: 1, body_size: 1 })]),
     );
-    expect(kept.findings.map((f) => [f.field, f.value])).toEqual([['vacant_seats', 1]]);
-    expect(kept.dropped).toEqual({});
+    expect(kept.findings).toEqual([]);
+    expect(kept.dropped).toEqual({ 'implausible:vacant_seats': 1 });
   });
 
   it('a resignation that does not say the seat is vacant states no vacancy', () => {
@@ -346,8 +352,9 @@ describe('keptFindings', () => {
       context(offices),
     );
     expect(kept.findings).toEqual([]);
+    // Grounding needs a vacancy word in the quote (PIPE-grounding step 3).
     expect(kept.dropped).toEqual({
-      vacancy_not_stated: 1,
+      value_not_in_quote: 1,
       not_grounded: 1,
       value_format: 1,
     });

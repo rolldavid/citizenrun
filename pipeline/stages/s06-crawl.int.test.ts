@@ -264,7 +264,7 @@ describe('stage 6 crawl', () => {
         label: 'State Treasurer, Fixture State, 1 seat',
       },
     ]);
-    expect(roster?.fields).toHaveLength(22);
+    expect(roster?.fields).toHaveLength(23);
     expect(roster?.fields).toContain('vacant_seats');
     expect(roster?.fields).toContain('holder_seat');
     expect(roster?.fields).toContain('holder_term_end');
