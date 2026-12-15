@@ -1,0 +1,906 @@
+# Kansas: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ks/).
+# Each unified school district is governed by an elected board of education of seven members and each
+# community college by an elected board of trustees of six (or, under a seven member plan, seven);
+# both are nonpartisan and elected in November of odd-numbered years. The ten members of the State
+# Board of Education are elected by member district at the partisan state elections of even-numbered
+# years. The commissioner of education, district superintendents, the State Board of Regents, the
+# municipal university's regents and the technical college boards are appointed or governed by
+# another body, so no such office is elected. The county superintendent of public instruction no
+# longer exists, and the state superintendent was abolished in 1969.
+schema_version: 1
+state: 'KS'
+government_types:
+  - key: 'unified-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0005.html'
+      quote: 'Local public schools under the general supervision of the state board of education shall be maintained, developed and operated by locally elected boards.'
+      citation: 'Kan. Const. art. 6, § 5'
+    offices:
+      # Every unified school district but Fort Leavenworth's, whose board of three is appointed by the
+      # commanding general (K.S.A. 72-1210(a)). Each district chooses its method of election and
+      # voting plan (K.S.A. 72-1072, 72-1081), so the seats are written at large.
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Fort Leavenworth Unified School District 207$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_010_0072.html'
+            quote: 'The governing body of a unified school district is and shall be a board of education composed of seven (7) members'
+            citation: 'K.S.A. 72-1072'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_010_0072.html'
+          quote: 'The governing body of a unified school district is and shall be a board of education composed of seven (7) members'
+          citation: 'K.S.A. 72-1072'
+        stagger: []
+        # Four members at one odd-year election and three at the next, in years that differ from
+        # district to district (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_007_0013.html'
+          quote: 'The four (4) candidates receiving the highest number of votes at the general school election shall serve as board members for four-year terms commencing on the July 1 following such election and the three (3) candidates receiving the next highest number of votes shall serve for two-year terms commencing on the July 1 following such election'
+          citation: 'K.S.A. 72-713'
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_020_0023.html'
+          quote: 'Each member elected to a board of education shall hold office until a successor is elected or appointed and qualified and shall serve for a term of four years.'
+          citation: 'K.S.A. 25-2023'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_020_0023.html'
+          quote: 'The term of office of each board member shall commence on the second Monday in January following the election.'
+          citation: 'K.S.A. 25-2023'
+        schedule: 'ks_school_board'
+        track_set: 'ks_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_020_0009.html'
+          quote: 'School elections shall be nonpartisan and laws applicable only to partisan elections shall not apply in such elections.'
+          citation: 'K.S.A. 25-2009(a)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_011_0034.html'
+            quote: 'The board of education of each school district shall appoint a superintendent of schools for a term of not more than three (3) years.'
+            citation: 'K.S.A. 72-1134(a)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector, at the time of election and throughout the term'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_020_0020.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of school board member, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the member or at-large district.'
+            citation: 'K.S.A. 25-2020(f)'
+          - kind: 'residency'
+            value: 'resides in the member district, or in the school district for an at-large position'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_020_0020.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of school board member, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the member or at-large district.'
+            citation: 'K.S.A. 25-2020(f)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: "may not be the district's superintendent, an assistant superintendent, a supervisor or a principal"
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_011_0034.html'
+            quote: 'No person employed under the authority of this section shall be a member of the board.'
+            citation: 'K.S.A. 72-1134(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0012.html'
+      quote: 'Each member of the board of trustees of a community college shall be elected for a four-year term commencing on the second Monday in January following election.'
+      citation: 'K.S.A. 71-1412'
+    offices:
+      # The listing's post-secondary units also hold Washburn University (a municipal university whose
+      # regents are appointed, K.S.A. 13-13a04) and two technical colleges (a governing board under a
+      # plan, or Fort Hays State University, K.S.A. 74-32,452); no entry applies to them.
+      - key: 'community-college-board-of-trustees-kansas-city'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^Kansas City Community College District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.kckcc.edu/files/docs/trustees/kckcc-board-of-trustees-handbook.pdf'
+            quote: 'The Board of Trustees shall consist of seven members to be nominated and elected in conformity with existing state laws and regulations which are applicable.'
+            citation: 'Kansas City Kansas Community College Board of Trustees Handbook, Section III; K.S.A. 71-1403(b)(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.kckcc.edu/files/docs/trustees/kckcc-board-of-trustees-handbook.pdf'
+          quote: 'The Board of Trustees shall consist of seven members to be nominated and elected in conformity with existing state laws and regulations which are applicable.'
+          citation: 'Kansas City Kansas Community College Board of Trustees Handbook, Section III; K.S.A. 71-1403(b)(2)'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_013_0006.html'
+          quote: 'The four candidates receiving the highest number of votes at the general community college election shall serve as trustees for four-year terms commencing on the July 1 following such election and the three candidates receiving the next highest number of votes shall serve for two-year terms commencing on the July 1 following such election'
+          citation: 'K.S.A. 71-1306(c)'
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0012.html'
+          quote: 'Each member of the board of trustees of a community college shall be elected for a four-year term commencing on the second Monday in January following election.'
+          citation: 'K.S.A. 71-1412'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0012.html'
+          quote: 'Each member of the board of trustees of a community college shall be elected for a four-year term commencing on the second Monday in January following election.'
+          citation: 'K.S.A. 71-1412'
+        schedule: 'ks_school_college'
+        track_set: 'ks_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0019.html'
+          quote: 'The election of trustees of community colleges shall be nonpartisan and laws applicable only to partisan elections shall not apply in such elections.'
+          citation: 'K.S.A. 71-1419'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
+            quote: 'To appoint and fix the compensation and term of office of a president or chief administrative officer of the college.'
+            citation: 'K.S.A. 71-201(b)(4)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector, at the time of election and throughout the term'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0014.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of community college trustee, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the member or at-large district.'
+            citation: 'K.S.A. 71-1414(d)'
+          - kind: 'residency'
+            value: 'resides in the member district, or in the college district for an at-large position'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0014.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of community college trustee, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the member or at-large district.'
+            citation: 'K.S.A. 71-1414(d)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the community college'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0003.html'
+            quote: 'No member of the board of trustees of a community college shall be an employee of the community college.'
+            citation: 'K.S.A. 71-1403(d)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Every other community college: the statute's six members (K.S.A. 71-1403(b)(1)); a college
+      # that has adopted a seven member plan and whose own publication has not been read stays on
+      # the default, a local exception left to its notices (D-330).
+      - key: 'community-college-board-of-trustees'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^(?!Kansas City Community College District$).*Community (Junior )?College( District)?$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0003.html'
+            quote: 'Subject to paragraphs (2) and (3), the board of trustees of a community college shall be composed of six members.'
+            citation: 'K.S.A. 71-1403(b)(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0003.html'
+          quote: 'Subject to paragraphs (2) and (3), the board of trustees of a community college shall be composed of six members.'
+          citation: 'K.S.A. 71-1403(b)(1)'
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_013_0006.html'
+          quote: 'The three candidates receiving the highest number of votes at the general community college election shall serve as trustees for four-year terms commencing on the July 1 following such election and the three candidates receiving the next highest number of votes shall serve for two-year terms commencing on the July 1 following such election'
+          citation: 'K.S.A. 71-1306(b)'
+        term_years:
+          value: 4
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0012.html'
+          quote: 'Each member of the board of trustees of a community college shall be elected for a four-year term commencing on the second Monday in January following election.'
+          citation: 'K.S.A. 71-1412'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0012.html'
+          quote: 'Each member of the board of trustees of a community college shall be elected for a four-year term commencing on the second Monday in January following election.'
+          citation: 'K.S.A. 71-1412'
+        schedule: 'ks_school_college'
+        track_set: 'ks_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0019.html'
+          quote: 'The election of trustees of community colleges shall be nonpartisan and laws applicable only to partisan elections shall not apply in such elections.'
+          citation: 'K.S.A. 71-1419'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_002_0001.html'
+            quote: 'To appoint and fix the compensation and term of office of a president or chief administrative officer of the college.'
+            citation: 'K.S.A. 71-201(b)(4)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector, at the time of election and throughout the term'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0014.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of community college trustee, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the member or at-large district.'
+            citation: 'K.S.A. 71-1414(d)'
+          - kind: 'residency'
+            value: 'resides in the member district, or in the college district for an at-large position'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0014.html'
+            quote: 'Any person who is a candidate for nomination or election to the office of community college trustee, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the member or at-large district.'
+            citation: 'K.S.A. 71-1414(d)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the community college'
+            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch71/071_014_0003.html'
+            quote: 'No member of the board of trustees of a community college shall be an employee of the community college.'
+            citation: 'K.S.A. 71-1403(d)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+statewide:
+  - key: 'state-board-of-education-district-1'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      label_pattern: 'District 1'
+    body_size:
+      value: 10
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_002_0045.html'
+      quote: 'The board shall be comprised of ten (10) members.'
+      citation: 'K.S.A. 72-245(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'The regular term of office of members of the state board shall be four (4) years.'
+      citation: 'K.S.A. 25-1906(a)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'Regular terms shall commence on the second Monday in January following election of the state board member.'
+      citation: 'K.S.A. 25-1906(a)'
+    schedule: 'ks_school_state_board'
+    track_set: 'ks_school_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
+      quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
+      citation: 'K.S.A. 25-205(g)(2)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
+        quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
+        citation: 'Kan. Const. art. 6, § 2(a)'
+    # Each member is paid what the board itself sets (K.S.A. 72-253(b)).
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the member district'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector residing in the district, at the time of election and throughout the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0003.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of state board of education, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the state board of education district.'
+        citation: 'K.S.A. 25-1903(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.ksde.gov/state-board/board-members'
+  - key: 'state-board-of-education-district-2'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      label_pattern: 'District 2'
+    body_size:
+      value: 10
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_002_0045.html'
+      quote: 'The board shall be comprised of ten (10) members.'
+      citation: 'K.S.A. 72-245(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'The regular term of office of members of the state board shall be four (4) years.'
+      citation: 'K.S.A. 25-1906(a)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'Regular terms shall commence on the second Monday in January following election of the state board member.'
+      citation: 'K.S.A. 25-1906(a)'
+    schedule: 'ks_school_state_board'
+    track_set: 'ks_school_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
+      quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
+      citation: 'K.S.A. 25-205(g)(2)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
+        quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
+        citation: 'Kan. Const. art. 6, § 2(a)'
+    # Each member is paid what the board itself sets (K.S.A. 72-253(b)).
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the member district'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector residing in the district, at the time of election and throughout the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0003.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of state board of education, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the state board of education district.'
+        citation: 'K.S.A. 25-1903(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.ksde.gov/state-board/board-members'
+  - key: 'state-board-of-education-district-3'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      label_pattern: 'District 3'
+    body_size:
+      value: 10
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_002_0045.html'
+      quote: 'The board shall be comprised of ten (10) members.'
+      citation: 'K.S.A. 72-245(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'The regular term of office of members of the state board shall be four (4) years.'
+      citation: 'K.S.A. 25-1906(a)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'Regular terms shall commence on the second Monday in January following election of the state board member.'
+      citation: 'K.S.A. 25-1906(a)'
+    schedule: 'ks_school_state_board'
+    track_set: 'ks_school_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
+      quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
+      citation: 'K.S.A. 25-205(g)(2)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
+        quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
+        citation: 'Kan. Const. art. 6, § 2(a)'
+    # Each member is paid what the board itself sets (K.S.A. 72-253(b)).
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the member district'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector residing in the district, at the time of election and throughout the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0003.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of state board of education, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the state board of education district.'
+        citation: 'K.S.A. 25-1903(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.ksde.gov/state-board/board-members'
+  - key: 'state-board-of-education-district-4'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      label_pattern: 'District 4'
+    body_size:
+      value: 10
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_002_0045.html'
+      quote: 'The board shall be comprised of ten (10) members.'
+      citation: 'K.S.A. 72-245(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'The regular term of office of members of the state board shall be four (4) years.'
+      citation: 'K.S.A. 25-1906(a)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'Regular terms shall commence on the second Monday in January following election of the state board member.'
+      citation: 'K.S.A. 25-1906(a)'
+    schedule: 'ks_school_state_board'
+    track_set: 'ks_school_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
+      quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
+      citation: 'K.S.A. 25-205(g)(2)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
+        quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
+        citation: 'Kan. Const. art. 6, § 2(a)'
+    # Each member is paid what the board itself sets (K.S.A. 72-253(b)).
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the member district'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector residing in the district, at the time of election and throughout the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0003.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of state board of education, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the state board of education district.'
+        citation: 'K.S.A. 25-1903(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.ksde.gov/state-board/board-members'
+  - key: 'state-board-of-education-district-5'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      label_pattern: 'District 5'
+    body_size:
+      value: 10
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_002_0045.html'
+      quote: 'The board shall be comprised of ten (10) members.'
+      citation: 'K.S.A. 72-245(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'The regular term of office of members of the state board shall be four (4) years.'
+      citation: 'K.S.A. 25-1906(a)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'Regular terms shall commence on the second Monday in January following election of the state board member.'
+      citation: 'K.S.A. 25-1906(a)'
+    schedule: 'ks_school_state_board'
+    track_set: 'ks_school_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
+      quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
+      citation: 'K.S.A. 25-205(g)(2)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
+        quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
+        citation: 'Kan. Const. art. 6, § 2(a)'
+    # Each member is paid what the board itself sets (K.S.A. 72-253(b)).
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the member district'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector residing in the district, at the time of election and throughout the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0003.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of state board of education, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the state board of education district.'
+        citation: 'K.S.A. 25-1903(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.ksde.gov/state-board/board-members'
+  - key: 'state-board-of-education-district-6'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      label_pattern: 'District 6'
+    body_size:
+      value: 10
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_002_0045.html'
+      quote: 'The board shall be comprised of ten (10) members.'
+      citation: 'K.S.A. 72-245(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'The regular term of office of members of the state board shall be four (4) years.'
+      citation: 'K.S.A. 25-1906(a)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'Regular terms shall commence on the second Monday in January following election of the state board member.'
+      citation: 'K.S.A. 25-1906(a)'
+    schedule: 'ks_school_state_board'
+    track_set: 'ks_school_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
+      quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
+      citation: 'K.S.A. 25-205(g)(2)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
+        quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
+        citation: 'Kan. Const. art. 6, § 2(a)'
+    # Each member is paid what the board itself sets (K.S.A. 72-253(b)).
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the member district'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector residing in the district, at the time of election and throughout the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0003.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of state board of education, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the state board of education district.'
+        citation: 'K.S.A. 25-1903(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.ksde.gov/state-board/board-members'
+  - key: 'state-board-of-education-district-7'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      label_pattern: 'District 7'
+    body_size:
+      value: 10
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_002_0045.html'
+      quote: 'The board shall be comprised of ten (10) members.'
+      citation: 'K.S.A. 72-245(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'The regular term of office of members of the state board shall be four (4) years.'
+      citation: 'K.S.A. 25-1906(a)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'Regular terms shall commence on the second Monday in January following election of the state board member.'
+      citation: 'K.S.A. 25-1906(a)'
+    schedule: 'ks_school_state_board'
+    track_set: 'ks_school_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
+      quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
+      citation: 'K.S.A. 25-205(g)(2)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
+        quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
+        citation: 'Kan. Const. art. 6, § 2(a)'
+    # Each member is paid what the board itself sets (K.S.A. 72-253(b)).
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the member district'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector residing in the district, at the time of election and throughout the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0003.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of state board of education, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the state board of education district.'
+        citation: 'K.S.A. 25-1903(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.ksde.gov/state-board/board-members'
+  - key: 'state-board-of-education-district-8'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      label_pattern: 'District 8'
+    body_size:
+      value: 10
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_002_0045.html'
+      quote: 'The board shall be comprised of ten (10) members.'
+      citation: 'K.S.A. 72-245(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'The regular term of office of members of the state board shall be four (4) years.'
+      citation: 'K.S.A. 25-1906(a)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'Regular terms shall commence on the second Monday in January following election of the state board member.'
+      citation: 'K.S.A. 25-1906(a)'
+    schedule: 'ks_school_state_board'
+    track_set: 'ks_school_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
+      quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
+      citation: 'K.S.A. 25-205(g)(2)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
+        quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
+        citation: 'Kan. Const. art. 6, § 2(a)'
+    # Each member is paid what the board itself sets (K.S.A. 72-253(b)).
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the member district'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector residing in the district, at the time of election and throughout the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0003.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of state board of education, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the state board of education district.'
+        citation: 'K.S.A. 25-1903(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.ksde.gov/state-board/board-members'
+  - key: 'state-board-of-education-district-9'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      label_pattern: 'District 9'
+    body_size:
+      value: 10
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_002_0045.html'
+      quote: 'The board shall be comprised of ten (10) members.'
+      citation: 'K.S.A. 72-245(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'The regular term of office of members of the state board shall be four (4) years.'
+      citation: 'K.S.A. 25-1906(a)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'Regular terms shall commence on the second Monday in January following election of the state board member.'
+      citation: 'K.S.A. 25-1906(a)'
+    schedule: 'ks_school_state_board'
+    track_set: 'ks_school_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
+      quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
+      citation: 'K.S.A. 25-205(g)(2)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
+        quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
+        citation: 'Kan. Const. art. 6, § 2(a)'
+    # Each member is paid what the board itself sets (K.S.A. 72-253(b)).
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the member district'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector residing in the district, at the time of election and throughout the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0003.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of state board of education, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the state board of education district.'
+        citation: 'K.S.A. 25-1903(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.ksde.gov/state-board/board-members'
+  - key: 'state-board-of-education-district-10'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      label_pattern: 'District 10'
+    body_size:
+      value: 10
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch72/072_002_0045.html'
+      quote: 'The board shall be comprised of ten (10) members.'
+      citation: 'K.S.A. 72-245(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'The regular term of office of members of the state board shall be four (4) years.'
+      citation: 'K.S.A. 25-1906(a)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0006.html'
+      quote: 'Regular terms shall commence on the second Monday in January following election of the state board member.'
+      citation: 'K.S.A. 25-1906(a)'
+    schedule: 'ks_school_state_board'
+    track_set: 'ks_school_state_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0005.html'
+      quote: 'nomination petitions for nomination to the following offices shall be signed by registered voters of the party designated in the district equal in number to not less than the following:'
+      citation: 'K.S.A. 25-205(g)(2)'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 3
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0002.html'
+        quote: 'The legislature shall provide for a state board of education which shall have general supervision of public schools, educational institutions and all the educational interests of the state, except educational functions delegated by law to the state board of regents.'
+        citation: 'Kan. Const. art. 6, § 2(a)'
+    # Each member is paid what the board itself sets (K.S.A. 72-253(b)).
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the member district'
+        source_url: 'https://www.ksrevisor.gov/kanconst/093_006_0003.html'
+        quote: 'The electors of each member district shall elect one person residing in the district as a member of the board.'
+        citation: 'Kan. Const. art. 6, § 3(a)'
+      - kind: 'registered_voter'
+        value: 'a qualified elector residing in the district, at the time of election and throughout the term'
+        source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_019_0003.html'
+        quote: 'Any person who is a candidate for nomination or election to the office of state board of education, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the state board of education district.'
+        citation: 'K.S.A. 25-1903(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.ksde.gov/state-board/board-members'
+calendar_pages:
+  - url: 'https://www.sedgwickcounty.org/elections/election-office-calendar-of-important-dates/'
+    scope: 'school_district'
+    notes: 'Sedgwick County Election Office calendar: the June 1 noon filing deadline and the August primary and November general of the odd-year city and school elections.'
+  - url: 'https://www.jocoelection.org/calendar'
+    scope: 'school_district'
+    notes: 'Johnson County Election Office calendar: the filing and withdrawal deadline and the primary and general election days of the school and community college elections.'
