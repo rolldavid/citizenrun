@@ -163,6 +163,13 @@ import { nyPartyPart } from './states/ny/party.ts';
 import { nySchoolsPart } from './states/ny/schools.ts';
 import { nySpecialDistrictsPart } from './states/ny/special-districts.ts';
 import { nyStatewidePart } from './states/ny/statewide.ts';
+import { okCountiesPart } from './states/ok/counties.ts';
+import { okCourtsPart } from './states/ok/courts.ts';
+import { okMunicipalPart } from './states/ok/municipal.ts';
+import { okPartyPart } from './states/ok/party.ts';
+import { okSchoolsPart } from './states/ok/schools.ts';
+import { okSpecialDistrictsPart } from './states/ok/special-districts.ts';
+import { okStatewidePart } from './states/ok/statewide.ts';
 import { orCountiesPart } from './states/or/counties.ts';
 import { orCourtsPart } from './states/or/courts.ts';
 import { orMunicipalPart } from './states/or/municipal.ts';
@@ -237,7 +244,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(39);
+      expect(STATE_MODULES.size).toBe(40);
     });
   });
 
@@ -280,6 +287,7 @@ describe('@citizenrun/rules', () => {
         'NV',
         'NY',
         'OH',
+        'OK',
         'OR',
         'PA',
         'SC',
@@ -1192,6 +1200,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ky_statewide');
       expect(rules?.trackSets).toContain('ky_partisan');
+      expect(entry.rulesFor('PR')).toBeNull();
+    });
+  });
+
+  it('rulesFor returns OK', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('OK');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('OK');
+      expect(STATE_MODULES.get('OK')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...okStatewidePart.schedules,
+        ...okCountiesPart.schedules,
+        ...okMunicipalPart.schedules,
+        ...okSchoolsPart.schedules,
+        ...okSpecialDistrictsPart.schedules,
+        ...okCourtsPart.schedules,
+        ...okPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...okStatewidePart.trackSets,
+        ...okCountiesPart.trackSets,
+        ...okMunicipalPart.trackSets,
+        ...okSchoolsPart.trackSets,
+        ...okSpecialDistrictsPart.trackSets,
+        ...okCourtsPart.trackSets,
+        ...okPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ok_corporation_commission');
+      expect(rules?.trackSets).toContain('ok_partisan');
       expect(entry.rulesFor('PR')).toBeNull();
     });
   });

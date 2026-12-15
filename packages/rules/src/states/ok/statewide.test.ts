@@ -355,7 +355,7 @@ describe('OK statewide part', () => {
     expect(okHolidays(2027).holidays.map((h) => h.date)).toEqual(
       expect.arrayContaining(['2027-12-23', '2027-12-24']),
     );
-    expect(() => okHolidays(2020)).toThrow(RangeError);
+    expect(() => okHolidays(2019)).toThrow(RangeError);
   });
 
   it('ids carry the family prefix', () => {

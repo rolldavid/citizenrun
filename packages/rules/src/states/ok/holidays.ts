@@ -8,7 +8,8 @@
 // and Tuesday after. When Christmas falls on a weekday the section adds "the day before or after
 // Christmas" without saying which: the Governor's executive order of each year (§ 82.1(B)) names
 // it, so that day is not given here. The section's text is unchanged since Laws 2012, c. 304; the
-// calendar is given from 2021, the year before the first contest the state's rules serve.
+// calendar is given from 2020, the year before the first contest the state's rules serve (the
+// April 2021 municipal election).
 import {
   MONDAY,
   SATURDAY,
@@ -25,13 +26,13 @@ import type { Citation, IsoDate } from '../../types.ts';
 const STATE = 'OK';
 
 /** The first and last years the calendar is given for. */
-export const OK_HOLIDAYS_FIRST_YEAR = 2021;
+export const OK_HOLIDAYS_FIRST_YEAR = 2020;
 export const OK_HOLIDAYS_LAST_YEAR = 2100;
 
 /** Title 25 of the Oklahoma Statutes as the Legislature publishes it. */
 export const OK_TITLE_25 = 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os25.pdf';
 const SECTION = '25 O.S. § 82.1(A)';
-const VALID_FROM: IsoDate = '2021-01-01';
+const VALID_FROM: IsoDate = '2020-01-01';
 
 /** § 82.1(A)'s weekend rule for every holiday but Christmas. */
 export const OK_WEEKEND_RULE: Citation = cite(
@@ -136,7 +137,7 @@ function citationOf(rule: HolidayRule, statutory: IsoDate, date: IsoDate): Citat
   return date === statutory ? cite(rule.quote) : OK_WEEKEND_RULE;
 }
 
-/** Oklahoma's holidays of § 82.1(A) observed in `year`, by date. RangeError outside 2021 to 2100. */
+/** Oklahoma's holidays of § 82.1(A) observed in `year`, by date. RangeError outside 2020 to 2100. */
 export function okHolidays(year: number): HolidayCalendar {
   if (!Number.isInteger(year) || year < OK_HOLIDAYS_FIRST_YEAR || year > OK_HOLIDAYS_LAST_YEAR) {
     throw new RangeError(`${STATE}: no holiday calendar for ${String(year)}`);
