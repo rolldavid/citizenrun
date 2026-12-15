@@ -29,12 +29,19 @@ import type { WaRead, WaReadOptions, WaStatementLink } from '../sources/states/w
 import { NY_READERS } from '../sources/states/ny-ethics.ts';
 import type {
   StateEthicsDocument,
-  StateReaders,
+  StateReaderRow,
   StateStatementLink,
   StateStatementsRead,
 } from '../sources/states/ny-ethics.ts';
 import { WV_READERS } from '../sources/states/wv-ethics.ts';
 import { KY_READERS, NV_READERS, OK_READERS, SC_READERS } from '../sources/ethics-batch2.ts';
+import {
+  AR_READERS,
+  DC_READERS,
+  ND_READERS,
+  NH_READERS,
+  VT_READERS,
+} from '../sources/ethics-batch3.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 import {
   buildMemberIndex,
@@ -68,7 +75,21 @@ export const DOCUMENTS_QUEUE_FILE = 'queue-documents.json';
 export const HOUSE_FD_UNKNOWN_CODE = 'house_fd_unknown_code';
 
 /** The scopes with readers: the federal sources, then each state's, in this order. */
-export const DOCUMENT_SCOPES = ['US', 'WA', 'NY', 'WV', 'SC', 'OK', 'KY', 'NV'] as const;
+export const DOCUMENT_SCOPES = [
+  'US',
+  'WA',
+  'NY',
+  'WV',
+  'SC',
+  'OK',
+  'KY',
+  'NV',
+  'NH',
+  'ND',
+  'AR',
+  'DC',
+  'VT',
+] as const;
 export type DocumentScope = (typeof DOCUMENT_SCOPES)[number];
 
 export function isDocumentScope(value: string): value is DocumentScope {
@@ -85,22 +106,29 @@ export const SCOPE_STATES: Readonly<Record<DocumentScope, readonly string[]>> = 
   OK: ['ok-ethics-settlements'],
   KY: ['ky-klec-fds'],
   NV: ['nv-ethics-opinions'],
+  NH: ['nh-ethics-complaints'],
+  ND: ['nd-ethics-resolutions'],
+  AR: ['ar-ethics-decisions'],
+  DC: ['dc-ethics-orders'],
+  VT: ['vt-ethics-fds'],
 };
 
 /** The states whose readers share one shape: an ethics reader, a statement reader, or both. */
 export type StateReaderScope = Exclude<DocumentScope, 'US' | 'WA'>;
 
-/** A state's row of the reader table: a state with only orders or only statements has one reader. */
-export type ScopeReaders = Partial<StateReaders>;
-
 /** The state reader table: one row per state, registered by its readers' module. */
-export const STATE_READERS: Readonly<Record<StateReaderScope, ScopeReaders>> = Object.freeze({
+export const STATE_READERS: Readonly<Record<StateReaderScope, StateReaderRow>> = Object.freeze({
   NY: NY_READERS,
   WV: WV_READERS,
   SC: SC_READERS,
   OK: OK_READERS,
   KY: KY_READERS,
   NV: NV_READERS,
+  NH: NH_READERS,
+  ND: ND_READERS,
+  AR: AR_READERS,
+  DC: DC_READERS,
+  VT: VT_READERS,
 });
 
 // ---- Kinds -------------------------------------------------------------------------------------
@@ -244,7 +272,7 @@ export type DocumentsDeps = {
   /** A stored text by its SHA-256 (PIPE-text-extract's cache); null when it is gone. */
   readonly text: (ctx: RunContext, sha: string) => Promise<string | null>;
   /** The state reader table's rows in place of STATE_READERS' (tests). */
-  readonly stateReaders?: Partial<Readonly<Record<StateReaderScope, ScopeReaders>>>;
+  readonly stateReaders?: Partial<Readonly<Record<StateReaderScope, StateReaderRow>>>;
   /** The filing type table in place of FD_KIND_BY_CODE (tests). */
   readonly fdKinds?: typeof FD_KIND_BY_CODE;
 };
@@ -668,12 +696,18 @@ export async function changeTest(
     case 'SC':
     case 'OK':
     case 'KY':
-    case 'NV': {
+    case 'NV':
+    case 'NH':
+    case 'ND':
+    case 'AR':
+    case 'DC':
+    case 'VT': {
       const readers = readersOf(deps, scope);
       if (readers.ethics !== undefined) {
         const ethics = await readers.ethics.read(ctx, {
           prior: prior(readers.ethics.id).listings,
           readText: () => false,
+          changeTest: true,
         });
         if (ethics.changed && !stopped(ethics.faults)) return changed;
         if (answered(ethics)) polled.push(readers.ethics.id);
@@ -704,7 +738,7 @@ export async function scopeChanged(
   return (await changeTest(ctx, scope, states, deps)).changed;
 }
 
-function readersOf(deps: DocumentsDeps, scope: StateReaderScope): ScopeReaders {
+function readersOf(deps: DocumentsDeps, scope: StateReaderScope): StateReaderRow {
   return deps.stateReaders?.[scope] ?? STATE_READERS[scope];
 }
 
@@ -925,7 +959,7 @@ function nextState(
 /**
  * A state of the reader table: its ethics documents (a document's text is read only when one of its
  * names links, since M4 links nothing else) and its statement links, both matched by M4; a state
- * with only one of the two readers reads that one.
+ * whose row has one reader reads that one.
  */
 async function buildRegisteredState(
   build: Build,
@@ -943,35 +977,33 @@ async function buildRegisteredState(
   const states: DocumentsState[] = [];
   const datasets: Datasets = {};
   if (readers.ethics !== undefined) {
-    const ethicsBefore = prior(readers.ethics.id);
+    const ethicsId = readers.ethics.id;
+    const ethicsBefore = prior(ethicsId);
     const ethics = await readers.ethics.read(ctx, {
       prior: ethicsBefore.listings,
       known: seenMap(ethicsBefore, 'documentUrl'),
       readText: (document) => document.namedPersons.some((name) => isLink(link(name))),
     });
-    outcomes.push(
-      await ethicsRows(build, ethics, { id: readers.ethics.id, scope: state, link, family }),
-    );
-    const ethicsNext = nextState(ctx, readers.ethics.id, ethicsBefore, ethics);
-    states.push(ethicsNext ?? { ...ethicsBefore, source: readers.ethics.id });
+    outcomes.push(await ethicsRows(build, ethics, { id: ethicsId, scope: state, link, family }));
+    const ethicsNext = nextState(ctx, ethicsId, ethicsBefore, ethics);
+    states.push(ethicsNext ?? { ...ethicsBefore, source: ethicsId });
     const ethicsFirst = ethics.listings[0];
     if (ethicsNext !== null && ethicsFirst !== undefined) {
-      datasets[readers.ethics.id] = crawlDataset(ctx, ethicsFirst.url);
+      datasets[ethicsId] = crawlDataset(ctx, ethicsFirst.url);
     }
   }
   if (readers.statements !== undefined) {
-    const statementsBefore = prior(readers.statements.id);
+    const statementsId = readers.statements.id;
+    const statementsBefore = prior(statementsId);
     const statements: StateStatementsRead = await readers.statements.read(ctx, {
       prior: statementsBefore.listings,
     });
-    outcomes.push(
-      statementRows(build, statements, link, { id: readers.statements.id, scope: state }),
-    );
-    const statementsNext = nextState(ctx, readers.statements.id, statementsBefore, statements);
-    states.push(statementsNext ?? { ...statementsBefore, source: readers.statements.id });
+    outcomes.push(statementRows(build, statements, link, { id: statementsId, scope: state }));
+    const statementsNext = nextState(ctx, statementsId, statementsBefore, statements);
+    states.push(statementsNext ?? { ...statementsBefore, source: statementsId });
     const statementsFirst = statements.listings[0];
     if (statementsNext !== null && statementsFirst !== undefined) {
-      datasets[readers.statements.id] = crawlDataset(ctx, statementsFirst.url);
+      datasets[statementsId] = crawlDataset(ctx, statementsFirst.url);
     }
   }
   return { outcomes, states, unknownCodes: [], datasets };

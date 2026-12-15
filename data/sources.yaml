@@ -16773,6 +16773,163 @@
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
 
+- id: nh-ethics-complaints
+  kind: dataset
+  name: New Hampshire Legislative Ethics Committee complaint dispositions
+  publisher: New Hampshire General Court, Legislative Ethics Committee
+  url: https://gc.nh.gov/ethics/complaints/
+  terms_url: https://www.nh.gov/policies/privacy-policy
+  terms_read_on: 2026-12-09
+  basis: 'Public documents in which the Legislative Ethics Committee disposes of complaints against legislators. gc.nh.gov links no terms of use; its privacy link goes to the State privacy policy on www.nh.gov, which refuses automated requests and was read from a Wayback capture for nh-sos on 2026-12-09: no limit on reading or reusing public pages. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: New Hampshire General Court, Legislative Ethics Committee
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: NH
+  hosts: [gc.nh.gov]
+  robots_decisions:
+    - {
+        url: 'https://gc.nh.gov/ethics/complaints/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-15 }
+  fields: ['Complaint <year>-<n> - <document>']
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). One page of links, newest first, each `Complaint <year>-<n> - <document>` to a PDF on gc.nh.gov/ethics/Complaints/ (1993 to 2026; 19 links): Special Report, Informal Resolution, Decision Following Initial Review, Letter of Admonishment, Letter of Caution, and one Report of Preliminary Investigation, which is not a disposition and is not shown. The listing names no one: the respondent is read from the document's opening (`In the Matter of`, `In re`, `Respondent`). The documents read on 2026-12-15 are scans with no text layer, so they are skipped and counted until a text layer exists. robots.txt disallows only AhrefsBot and sets Crawl-delay 11 for every agent; the page sends neither ETag nor Last-Modified, so the text hash decides whether it changed. The statements (gc.nh.gov/ethics/financial_disclosure/) are an ASP.NET search form and are not read."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: nd-ethics-resolutions
+  kind: dataset
+  name: North Dakota Ethics Commission public resolutions of complaints
+  publisher: North Dakota Ethics Commission
+  url: https://www.ethicscommission.nd.gov/complaint-resolution
+  terms_url: https://www.nd.gov/disclaimer
+  terms_read_on: 2026-12-15
+  basis: 'Matters the Commission resolves in public and publishes on its site. The nd.gov disclaimer the site links states no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: North Dakota Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: ND
+  hosts: [www.ethicscommission.nd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ethicscommission.nd.gov/complaint-resolution',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  fields: [In the Matter of]
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). The Complaint Resolution page holds a dashboard of counts by year (never read) and the section Public Resolution of Complaints: one link per matter, `In the Matter of: <respondent>`, to a page on the same host that gives the Commission's account of the resolution (an order adopting a report and recommendation, a settlement agreement) and links its papers. Three matters on 2026-12-15, one naming a body and no person. The matter page itself is the document read for the quote; its papers are linked, never fetched, and the investigation files it links are never read. The Commission withholds residential addresses from what it posts. robots.txt (the Drupal default) allows the pages; Last-Modified is the time of the request, so the text hash decides whether a page changed. Statements of interest are on soi.sos.nd.gov, a script-rendered search, and are not read."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ar-ethics-decisions
+  kind: dataset
+  name: Arkansas Ethics Commission decisions in contested matters
+  publisher: Arkansas Ethics Commission
+  url: https://www.arkansasethics.com/2413-2/
+  terms_url: https://portal.arkansas.gov/acceptable-use/
+  terms_read_on: 2026-12-15
+  basis: 'Decisions the Commission publishes under Ark. Code Ann. 25-19-108(a)(4). arkansasethics.com links no terms page; the state portal acceptable use policy places no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Arkansas Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: AR
+  hosts: [www.arkansasethics.com]
+  robots_decisions:
+    - {
+        url: 'https://www.arkansasethics.com/2413-2/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-15 }
+  fields: ['Contested Matter #', Date Ordered, Respondent]
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). One table of 61 decisions in contested matters, newest first (2003 to 2025): the matter number links the final order (a PDF under /wp-content/uploads/, some links written with http), the date ordered, and the respondent (candidates, officeholders, committees, lobbyists and firms, sometimes with a role after a comma). Every row is a decided matter. The orders read on 2026-12-15 are scans with no text layer, so they are skipped and counted until a text layer exists. robots.txt allows every path. The page sends neither ETag nor Last-Modified. Statements of financial interest are in the Secretary of State's script-rendered disclosure system and are not read."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: dc-ethics-orders
+  kind: dataset
+  name: District of Columbia Board of Ethics and Government Accountability orders and negotiated dispositions
+  publisher: District of Columbia Board of Ethics and Government Accountability
+  url: https://bega.dc.gov/publications?type=1421
+  terms_url: https://dc.gov/page/terms-and-conditions-use
+  terms_read_on: 2026-12-15
+  basis: 'Orders and negotiated dispositions the Board publishes. The dc.gov Terms and Conditions of Use license the site content under Creative Commons Attribution 3.0 and state no limit on automated reading. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: CC-BY-3.0
+  attribution: District of Columbia Board of Ethics and Government Accountability
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: DC
+  hosts: [bega.dc.gov]
+  robots_decisions:
+    - {
+        url: 'https://bega.dc.gov/publications?type=1421',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://bega.dc.gov/publications?type=1461',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  fields: [Date, Title, Body, Reference, Attachment]
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). Two publication listings, ten a page, newest first, paged by ?page=<n>: Orders (type=1421, 9 pages) and Dispositions (type=1461, 16 pages, every one a Negotiated Disposition). Each row prints the date, a title `<case number> [In re] <respondent> <document>`, a summary (never read), the case number and the attached PDFs under /sites/bega/files/publication/attachments/. An order is shown only when its title names a disposition (Final Decision & Order, Final Order, Dismissal Order, Ministerial Fine Order, Consent Order); notices, scheduling orders and orders on motions are open papers and are skipped. Respondents are mostly District employees, matched only through reviewed aliases; several PDFs are redacted by the Board. robots.txt sets Crawl-delay 10 and disallows only Drupal system folders. Last-Modified is the time of the request, so the text hash decides whether a page changed. Financial disclosure statements are filed through a sign-in and have no public listing.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: vt-ethics-fds
+  kind: dataset
+  name: Vermont State Ethics Commission financial disclosure statements, listing
+  publisher: Vermont State Ethics Commission
+  url: https://ethicscommission.vermont.gov/financial-disclosure
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-15
+  basis: 'Statements the Commission posts for public view. The vermont.gov policies the site links limit only the reuse of photographs and state no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md) that links each statement.'
+  licence_spdx: null
+  attribution: Vermont State Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: VT
+  hosts: [ethicscommission.vermont.gov]
+  robots_decisions:
+    - {
+        url: 'https://ethicscommission.vermont.gov/financial-disclosure',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://ethicscommission.vermont.gov/filings/all/2025-12-01/2026-12-14',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: false, checked_on: 2026-12-15 }
+  fields: [Name]
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). The Financial Disclosures page's menu links one page per filing year, newest first: the 2024 to 2027 pages (/filings/all/<from>/<to>, /disclosures-show/all/<from>/<to>) print each statement on the page under a heading with the filer's name (120 for 2026); the 2019 to 2023 pages link each statement's PDF as `<Last>, <First> <year> Disclosure`. Filers are executive officers, county officers (sheriffs, state's attorneys), and the Commission's members and director. Only the heading or the link text is read: the statements' contents (income, holdings, a spouse's name, addresses, signatures) are never read past the parser, the PDFs are never fetched, and a printed statement is linked by its year page, whose accordion ids change on every request. Legislators and candidates file with the Secretary of State and are not here; the Commission publishes no enforcement orders (its complaints are confidential). robots.txt disallows every path to a list of AI crawlers by name and only system folders to every other agent; the year pages send an ETag."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
 # --- browser collection: sources and pages registered with their collection mode (D-1005) ---
 - id: nh-cfs
   kind: crawl_host

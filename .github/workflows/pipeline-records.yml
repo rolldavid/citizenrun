@@ -347,7 +347,7 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           SCOPE: ${{ inputs.scope }}
-          DOCUMENT_SCOPES: US,WA,NY,WV,SC,OK,KY,NV
+          DOCUMENT_SCOPES: US,WA,NY,WV,SC,OK,KY,NV,NH,ND,AR,DC,VT
         run: |
           scope_pattern='^(US|[A-Z]{2})(,(US|[A-Z]{2}))*$'
           list="$DOCUMENT_SCOPES"
