@@ -642,7 +642,7 @@ describe('CreateScreenView', () => {
     );
   });
 
-  it('on a phone the crop box gives way, so the strip and its button stay above the footer', async () => {
+  it('on a phone the crop box gives way, so the strip and its button stay above the footer', () => {
     // Where the views stand in the window: the media under the app bar, the footer above the tab bar.
     const MEDIA_TOP = 109;
     const FOOT_TOP = 669;
@@ -658,14 +658,17 @@ describe('CreateScreenView', () => {
               : 0;
         return new DOMRect(0, top, 0, 0);
       });
+    // The page reads the window on timers of its own: the test's clock runs them, whatever the
+    // machine is doing.
+    vi.useFakeTimers();
     try {
       cleanup();
       cropper.props = [];
       setViewport(PHONE[0], PHONE[1]);
       renderWithProviders(screenOf(fixture('createCropMany')));
       // The window is read once the page has laid the views out.
-      await act(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+      act(() => {
+        vi.advanceTimersByTime(50);
       });
       const room = FOOT_TOP - MEDIA_TOP;
       const controls = screen
@@ -684,6 +687,7 @@ describe('CreateScreenView', () => {
       expect(cropBox().parentElement?.style.alignItems).toBe('center');
       expect(stripButtons().map(nameOf).at(-1)).toBe('Remove photo 1');
     } finally {
+      vi.useRealTimers();
       place.mockRestore();
     }
   });
