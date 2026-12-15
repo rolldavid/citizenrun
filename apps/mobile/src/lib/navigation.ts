@@ -1,10 +1,5 @@
 import { BRAND, brandVariant, routeClassOf, siteOrigin } from '@citizenrun/shared';
-import type {
-  BrandVariantName,
-  OfficeSummary,
-  OnboardingStep,
-  RouteClass,
-} from '@citizenrun/shared';
+import type { BrandVariantName, OnboardingStep, RouteClass } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState, useSyncExternalStore } from 'react';
@@ -65,6 +60,8 @@ export function nextPathOf(raw: string | null): string | null {
   if (raw === null || raw === '') {
     return null;
   }
+  // Preserve only the canonical public district link across sign-in.
+  if (/^\/explore\?view=map&office=[a-z0-9-]{1,200}$/.test(raw)) return raw;
   const cut = /[?#]/.exec(raw);
   const path = safeInternalPath(cut === null ? raw : raw.slice(0, cut.index));
   return NOT_FOLLOWED_BY_NEXT.has(routeClassOf(path)) ? null : path;
@@ -117,7 +114,7 @@ function redirect(to: Href): GuardResult {
 
 // SCR-root-layout guards, rows D and 1 to 13
 export function resolveGuard(input: GuardInput): GuardResult {
-  const cls = routeClassOf(input.path);
+  const cls = routeClassOf(input.path.split('?')[0] ?? input.path);
   const { session: current } = input;
 
   if (cls === 'dev') {
@@ -363,32 +360,23 @@ export function publicPageUrl(path: PublicPagePath): string {
   }
 }
 
-// SCR-explore: the office a mini map row hands to Explore. Memory only, never device storage.
-let pendingExploreOffice: OfficeSummary | null = null;
-const pendingExploreListeners = new Set<() => void>();
-
-/** SCR-office-slug's mini map row: keep the office in memory and open Explore's map. */
-export function openExploreOnOffice(office: OfficeSummary): void {
-  pendingExploreOffice = office;
-  for (const listener of [...pendingExploreListeners]) {
-    listener();
-  }
-  navigateTo('/explore?view=map');
+export function mapOfficeSlug(value: string | readonly string[] | undefined): string | null {
+  const slug = searchParamOf(value);
+  return slug !== null && /^[a-z0-9-]{1,200}$/.test(slug) ? slug : null;
 }
 
-/** The office a mini map row handed to Explore, once; null when none is waiting. */
-export function takePendingExploreOffice(): OfficeSummary | null {
-  const office = pendingExploreOffice;
-  pendingExploreOffice = null;
-  return office;
+export function exploreMapHref(slug: string): Href {
+  const href = `/explore?view=map&office=${encodeURIComponent(slug)}`;
+  assertRouterPath(href);
+  return href;
 }
 
-/** Called whenever openExploreOnOffice stores an office; returns the unsubscribe function. */
-export function subscribePendingExploreOffice(listener: () => void): () => void {
-  pendingExploreListeners.add(listener);
-  return () => {
-    pendingExploreListeners.delete(listener);
-  };
+export function openExploreOnOffice(slug: string): void {
+  navigateTo(exploreMapHref(slug));
+}
+
+export function clearExploreOfficeParam(): void {
+  router.setParams({ office: undefined });
 }
 
 // SCR-onboarding-reveal. Memory only.
@@ -450,10 +438,9 @@ export function useScreenFocused(): boolean {
 
 /**
  * Restores every module default: the remembered next and tab, the tracked path, readiness, the held
- * navigation, the office waiting for Explore, the reveal flag and the search-focus request.
+ * navigation, the reveal flag and the search-focus request.
  */
 export function resetNavigationState(): void {
-  pendingExploreOffice = null;
   revealShowing = false;
   searchFocusRequested = false;
   rememberedNext = null;

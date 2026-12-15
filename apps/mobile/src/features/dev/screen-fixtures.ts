@@ -27,7 +27,8 @@ import {
   correctionsFixtures,
   howWeCountFixtures,
 } from '@/features/method';
-import { OfficeScreenView, officeFixtures } from '@/features/office';
+import { officeFixtures } from '@/features/office';
+import { OfficeScreenView } from '@/features/office/preview';
 import { CreateScreenView, PostScreenView, createFixtures, postFixtures } from '@/features/post';
 import {
   OnboardingHandleScreenView,
@@ -112,7 +113,7 @@ import type { RootLayoutScreenViewProps, RootViewModel } from '@/features/system
 import { NowOverrideContext } from '@/lib/now';
 import type { NavItemId } from '@/ui/shells/app-shell';
 
-import { withLiveExploreMap, withLiveRevealMap } from './live-map';
+import { withDistrictStyle, withLiveExploreMap, withLiveRevealMap } from './live-map';
 import { RootLayoutFixtureView } from './screens/fixture-screen';
 import { SafetyPreviewScreenView } from './screens/safety-preview-screen';
 import type { SafetyPreviewViewModel } from './screens/safety-preview-screen';
@@ -273,7 +274,14 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   ),
   // A pushed page: a direct load of it keeps no navigation item lit (PC6B-11).
   'office-slug': defineScreen(
-    OfficeScreenView,
+    withDistrictStyle(
+      OfficeScreenView,
+      (vm) => (vm.status === 'ready' ? vm.data.where.style : null),
+      (vm, style) =>
+        vm.status === 'ready'
+          ? { ...vm, data: { ...vm.data, where: { ...vm.data.where, style } } }
+          : vm,
+    ),
     officeFixtures,
     { mode: 'app', active: null },
     { now: OFFICE_FIXTURE_TIME },
@@ -287,7 +295,21 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   // A pushed page too: the officeholder page keeps no navigation item lit on a direct load. Its
   // own states, then its Record and Funding blocks', which the funding feature holds.
   'c-slug': defineScreen(
-    PersonScreenView,
+    withDistrictStyle(
+      PersonScreenView,
+      (vm) =>
+        vm.status === 'ready' && vm.data.where?.status === 'ready' ? vm.data.where.map.style : null,
+      (vm, style) =>
+        vm.status === 'ready' && vm.data.where?.status === 'ready'
+          ? {
+              ...vm,
+              data: {
+                ...vm.data,
+                where: { ...vm.data.where, map: { ...vm.data.where.map, style } },
+              },
+            }
+          : vm,
+    ),
     { ...personFixtures, ...personSectionFixtures },
     { mode: 'app', active: null },
   ),

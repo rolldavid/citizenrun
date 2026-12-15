@@ -1,0 +1,421 @@
+schema_version: 1
+state: 'MI'
+calendar_pages: []
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Michigan'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+        quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+        citation: 'Mich. Const. 1963, art. V, § 21'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-30'
+      quote: 'No person shall be elected more than two times to each office of the executive branch of government: governor, lieutenant governor, secretary of state or attorney general.'
+      citation: 'Mich. Const. 1963, art. V, § 30'
+    schedule: 'mi_gubernatorial'
+    track_set: 'mi_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-534'
+      quote: 'at which time the qualified and registered voters of each political party may vote for party candidates for the office of governor, United States Senator, Representative in Congress, state senator, representative in the legislature'
+      citation: 'MCL 168.534'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-22'
+        quote: 'To be eligible for the office of governor or lieutenant governor a person must have attained the age of 30 years, and have been a registered elector in this state for four years next preceding his election.'
+        citation: 'Mich. Const. 1963, art. V, § 22'
+      - kind: 'registered_voter'
+        value: 'a registered elector in Michigan for the four years before the election'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-22'
+        quote: 'To be eligible for the office of governor or lieutenant governor a person must have attained the age of 30 years, and have been a registered elector in this state for four years next preceding his election.'
+        citation: 'Mich. Const. 1963, art. V, § 22'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Michigan'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+        quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+        citation: 'Mich. Const. 1963, art. V, § 21'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-30'
+      quote: 'No person shall be elected more than two times to each office of the executive branch of government: governor, lieutenant governor, secretary of state or attorney general.'
+      citation: 'Mich. Const. 1963, art. V, § 30'
+    schedule: 'mi_convention_executive'
+    track_set: 'mi_convention'
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The lieutenant governor, secretary of state and attorney general shall be nominated by party conventions in a manner prescribed by law.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-22'
+        quote: 'To be eligible for the office of governor or lieutenant governor a person must have attained the age of 30 years, and have been a registered elector in this state for four years next preceding his election.'
+        citation: 'Mich. Const. 1963, art. V, § 22'
+      - kind: 'registered_voter'
+        value: 'a registered elector in Michigan for the four years before the election'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-22'
+        quote: 'To be eligible for the office of governor or lieutenant governor a person must have attained the age of 30 years, and have been a registered elector in this state for four years next preceding his election.'
+        citation: 'Mich. Const. 1963, art. V, § 22'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Secretary of State of Michigan'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+        quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+        citation: 'Mich. Const. 1963, art. V, § 21'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-30'
+      quote: 'No person shall be elected more than two times to each office of the executive branch of government: governor, lieutenant governor, secretary of state or attorney general.'
+      citation: 'Mich. Const. 1963, art. V, § 30'
+    schedule: 'mi_convention_executive'
+    track_set: 'mi_convention'
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The lieutenant governor, secretary of state and attorney general shall be nominated by party conventions in a manner prescribed by law.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Michigan'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+        quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+        citation: 'Mich. Const. 1963, art. V, § 21'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The governor, lieutenant governor, secretary of state and attorney general shall be elected for four-year terms at the general election in each alternate even-numbered year.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-30'
+      quote: 'No person shall be elected more than two times to each office of the executive branch of government: governor, lieutenant governor, secretary of state or attorney general.'
+      citation: 'Mich. Const. 1963, art. V, § 30'
+    schedule: 'mi_convention_executive'
+    track_set: 'mi_convention'
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-V-21'
+      quote: 'The lieutenant governor, secretary of state and attorney general shall be nominated by party conventions in a manner prescribed by law.'
+      citation: 'Mich. Const. 1963, art. V, § 21'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'mers-retirement-board-officer-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Municipal Employees' Retirement System of Michigan Retirement Board, officer members elected by the delegates of the participating municipalities and courts"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1536'
+        quote: '(c) Three members of the retirement system who are officers of participating municipalities or courts, who must be designated as officer board members.'
+        citation: 'MCL 38.1536(4)(c)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1536'
+      quote: 'After August 14, 1996, the retirement board consists of the following 9 members, each of whom, excepting the retiree member and the retirement board appointees, must be from a different county at the time of appointment:'
+      citation: 'MCL 38.1536(4)'
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1536'
+      quote: 'The regular term of office of members of the retirement board is 3 years.'
+      citation: 'MCL 38.1536(6)'
+    term_limit_terms: null
+    schedule: 'mi_pension_board'
+    track_set: 'mi_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the system who is an officer of a participating municipality or court, nominated by such an officer and elected by referendum of the assembled delegates'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1545'
+        quote: 'A nomination for the position of officer board member shall be made by a member who is an officer of a participating municipality or of a participating court.'
+        citation: 'MCL 38.1545(4)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'mers-retirement-board-employee-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Municipal Employees' Retirement System of Michigan Retirement Board, employee members elected by the delegates of the participating municipalities and courts"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1536'
+        quote: '(d) Three employee members of the retirement system who are not officers of a participating municipality or court, who must be designated as employee board members.'
+        citation: 'MCL 38.1536(4)(d)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1536'
+      quote: 'After August 14, 1996, the retirement board consists of the following 9 members, each of whom, excepting the retiree member and the retirement board appointees, must be from a different county at the time of appointment:'
+      citation: 'MCL 38.1536(4)'
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1536'
+      quote: 'The regular term of office of members of the retirement board is 3 years.'
+      citation: 'MCL 38.1536(6)'
+    term_limit_terms: null
+    schedule: 'mi_pension_board'
+    track_set: 'mi_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the system who is not an officer of a participating municipality or court, nominated by such a member and elected by referendum of the assembled delegates'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-38-1545'
+        quote: 'A nomination for the position of employee board member shall be made by a member who is not an officer of a participating municipality or of a participating court.'
+        citation: 'MCL 38.1545(4)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-2'
+      quote: 'The senate shall consist of 38 members to be elected from single member districts at the same election as the governor for four-year terms concurrent with the term of office of the governor.'
+      citation: 'Mich. Const. 1963, art. IV, § 2'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-534'
+      quote: 'at which time the qualified and registered voters of each political party may vote for party candidates for the office of governor, United States Senator, Representative in Congress, state senator, representative in the legislature'
+      citation: 'MCL 168.534'
+    pay: null
+    schedule: 'mi_gubernatorial'
+    track_set: 'mi_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-7'
+        quote: 'Each senator and representative must be a citizen of the United States, at least 21 years of age, and an elector of the district he represents.'
+        citation: 'Mich. Const. 1963, art. IV, § 7'
+      - kind: 'residency'
+        value: 'a citizen of the United States and an elector of the district; moving out of the district vacates the seat'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-7'
+        quote: 'Each senator and representative must be a citizen of the United States, at least 21 years of age, and an elector of the district he represents. The removal of his domicile from the district shall be deemed a vacation of the office.'
+        citation: 'Mich. Const. 1963, art. IV, § 7'
+      - kind: 'other'
+        value: 'not convicted of subversion, nor within the preceding 20 years of a felony involving a breach of public trust'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-7'
+        quote: 'No person who has been convicted of subversion or who has within the preceding 20 years been convicted of a felony involving a breach of public trust shall be eligible for either house of the legislature.'
+        citation: 'Mich. Const. 1963, art. IV, § 7'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no office, employment or position under the United States, the state or a political subdivision, except notary public or armed forces reserve'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-8'
+        quote: 'No person holding any office, employment or position under the United States or this state or a political subdivision thereof, except notaries public and members of the armed forces reserve, may be a member of either house of the legislature.'
+        citation: 'Mich. Const. 1963, art. IV, § 8'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-3'
+      quote: 'The house of representatives shall consist of 110 members elected for two-year terms from single member districts apportioned on a basis of population as provided in this article.'
+      citation: 'Mich. Const. 1963, art. IV, § 3'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-534'
+      quote: 'at which time the qualified and registered voters of each political party may vote for party candidates for the office of governor, United States Senator, Representative in Congress, state senator, representative in the legislature'
+      citation: 'MCL 168.534'
+    pay: null
+    schedule: 'mi_august_primary'
+    track_set: 'mi_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-7'
+        quote: 'Each senator and representative must be a citizen of the United States, at least 21 years of age, and an elector of the district he represents.'
+        citation: 'Mich. Const. 1963, art. IV, § 7'
+      - kind: 'residency'
+        value: 'a citizen of the United States and an elector of the district; moving out of the district vacates the seat'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-7'
+        quote: 'Each senator and representative must be a citizen of the United States, at least 21 years of age, and an elector of the district he represents. The removal of his domicile from the district shall be deemed a vacation of the office.'
+        citation: 'Mich. Const. 1963, art. IV, § 7'
+      - kind: 'other'
+        value: 'not convicted of subversion, nor within the preceding 20 years of a felony involving a breach of public trust'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-7'
+        quote: 'No person who has been convicted of subversion or who has within the preceding 20 years been convicted of a felony involving a breach of public trust shall be eligible for either house of the legislature.'
+        citation: 'Mich. Const. 1963, art. IV, § 7'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may hold no office, employment or position under the United States, the state or a political subdivision, except notary public or armed forces reserve'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-IV-8'
+        quote: 'No person holding any office, employment or position under the United States or this state or a political subdivision thereof, except notaries public and members of the armed forces reserve, may be a member of either house of the legislature.'
+        citation: 'Mich. Const. 1963, art. IV, § 8'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-534'
+      quote: 'at which time the qualified and registered voters of each political party may vote for party candidates for the office of governor, United States Senator, Representative in Congress, state senator, representative in the legislature'
+      citation: 'MCL 168.534'
+    schedule: 'mi_august_primary'
+    track_set: 'mi_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-534'
+      quote: 'at which time the qualified and registered voters of each political party may vote for party candidates for the office of governor, United States Senator, Representative in Congress, state senator, representative in the legislature'
+      citation: 'MCL 168.534'
+    schedule: 'mi_august_primary'
+    track_set: 'mi_partisan'
+eligibility_common:
+  - kind: 'other'
+    value: 'not convicted, within the 20 years before, of a felony involving dishonesty, deceit, fraud or a breach of the public trust related to an elective office or government position the person held'
+    source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-XI-8'
+    quote: 'A person is ineligible for election or appointment to any state or local elective office of this state and ineligible to hold a position in public employment in this state that is policy-making or that has discretionary authority over public assets if, within the immediately preceding 20 years, the person was convicted of a felony involving dishonesty, deceit, fraud, or a breach of the public trust and the conviction was related to the person'
+    citation: 'Mich. Const. 1963, art. XI, § 8'

@@ -30,6 +30,12 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 type StateName = keyof typeof STATES;
 
 const STATE_NAMES = [
+  'mapReady',
+  'mapLoading',
+  'stillOnly',
+  'notPressable',
+  'special',
+  'textScale',
   'exact',
   'approximate',
   'noOutline',
@@ -44,7 +50,7 @@ const TEST_ID = /^[a-z0-9-]+\.[a-z0-9-]+$/;
 const CHEVRON_RIGHT = 'M9.500 5l7 7-7 7';
 const APPROXIMATE = 'Check which district you live in.';
 /** The side of the shape's box: the square less its room at each side. */
-const SHAPE = size.miniMap - 2 * space.x2;
+const SHAPE = size.miniMap - 2 * space.x4;
 
 /** A color as the page writes it back, so a token and a rendered color compare. */
 function written(value: string): string {
@@ -65,16 +71,8 @@ function draw(props: MiniMapStillProps, options: RenderWithProvidersOptions = {}
 }
 
 /** The square of a row. */
-function squareOf(row: HTMLElement): HTMLElement {
-  const square = [...row.querySelectorAll<HTMLElement>('*')].find(
-    (part) =>
-      part.style.width === `${String(size.miniMap)}px` &&
-      part.style.height === `${String(size.miniMap)}px`,
-  );
-  if (square === undefined) {
-    throw new Error('the row draws no square');
-  }
-  return square;
+function frameOf(row: HTMLElement): HTMLElement {
+  return within(row).getByTestId(`${row.dataset.testid ?? ''}-frame`);
 }
 
 /** True when the row draws the chevron of a row that opens something. */
@@ -92,16 +90,17 @@ describe('MiniMapStill', () => {
           const props = ALL[state];
           const row = draw(props, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          // The square on the surface, raised, with a tile's corners: it does not grow with the text.
-          const square = squareOf(row);
-          expect(square.style.backgroundColor, name).toBe(written(color[theme].surface));
-          expect(square.style.borderRadius, name).toBe(`${String(radius.tile)}px`);
-          expect(square.style.boxShadow, name).toBe(drawnShadow(theme, 'raised'));
-          expect(square.style.boxShadow, name).not.toBe('');
-          // Its shadow is its only edge: no line is drawn around it.
-          expect(square.style.borderWidth, name).toBe('');
-          expect(square.style.borderColor, name).toBe('');
-          expect(square.style.borderStyle, name).toBe('');
+          if (props.outline !== null) {
+            const frame = frameOf(row);
+            expect(frame.style.backgroundColor, name).toBe(written(color[theme].surface));
+            expect(frame.style.borderRadius, name).toBe(`${String(radius.card)}px`);
+            expect(frame.style.boxShadow, name).toBe(drawnShadow(theme, 'raised'));
+            expect(frame.style.boxShadow, name).not.toBe('');
+            expect(frame.style.borderWidth, name).toBe('');
+            expect(frame.style.borderStyle, name).toBe('');
+            expect(frame.style.borderColor, name).toBe('');
+            expect(frame.style.overflow, name).toBe('hidden');
+          } else expect(row.querySelector('[data-testid$="-frame"]')).toBeNull();
           // The place in `label`, the level in `caption`, both in the text color.
           const place = within(row).getByText(props.placeName);
           expect(parseFloat(place.style.fontSize), name).toBeCloseTo(
@@ -167,7 +166,8 @@ describe('MiniMapStill', () => {
       expect(row.getAttribute('role'), state).toBeNull();
       expect(row.getAttribute('aria-label'), state).toBeNull();
       expect(screen.queryByRole('button'), state).toBeNull();
-      expect(squareOf(row).getAttribute('aria-hidden'), state).toBe('true');
+      if (props.outline !== null)
+        expect(frameOf(row).getAttribute('aria-hidden'), state).toBe('true');
     }
   });
 
@@ -175,7 +175,9 @@ describe('MiniMapStill', () => {
     for (const state of STATE_NAMES) {
       const row = draw(ALL[state]);
       expect(row.getAttribute('data-testid'), state).toMatch(TEST_ID);
-      expect(document.querySelectorAll('[data-testid]'), state).toHaveLength(1);
+      expect(document.querySelectorAll('[data-testid]'), state).toHaveLength(
+        ALL[state].outline === null ? 1 : 2,
+      );
     }
   });
 
@@ -187,23 +189,20 @@ describe('MiniMapStill', () => {
         for (const part of [row, ...row.querySelectorAll<HTMLElement>('*')]) {
           expect(part.style.transition, state).toBe('');
           expect(part.style.animationName, state).toBe('');
-          expect(part.style.opacity, state).toBe('');
+          expect(['', '1', '0'], state).toContain(part.style.opacity);
         }
       }
     }
   });
 
-  it('the shape at 80 in ink', () => {
-    expect(SHAPE).toBe(80);
+  it('the inset shape in ink', () => {
+    expect(SHAPE).toBe(64);
     for (const theme of ['light', 'dark'] as const) {
       const row = draw(STATES.exact, { theme });
-      const square = squareOf(row);
-      expect(square.style.width).toBe(`${String(size.miniMap)}px`);
-      expect(square.style.height).toBe(`${String(size.miniMap)}px`);
+      const square = frameOf(row);
+      expect(square.style.width).toBe('100%');
+      expect(square.style.aspectRatio).toBe('2 / 1');
       expect(square.style.borderWidth).toBe('');
-      // The room inside the square, 8 at every side, leaves the shape its 80 points.
-      expect(square.style.padding).toBe(`${String(space.x2)}px`);
-      expect(size.miniMap - 2 * parseFloat(square.style.padding)).toBe(SHAPE);
       expect(square.getAttribute('aria-hidden')).toBe('true');
       const shapes = square.querySelectorAll('svg');
       expect(shapes).toHaveLength(1);
@@ -222,7 +221,7 @@ describe('MiniMapStill', () => {
 
   it('no outline, no chevron, no target', () => {
     const row = draw(STATES.noOutline);
-    expect(squareOf(row).querySelector('svg')).toBeNull();
+    expect(row.querySelector('[data-testid$="-frame"]')).toBeNull();
     expect(row.querySelector('svg')).toBeNull();
     expect(hasChevron(row)).toBe(false);
     expect(screen.queryByRole('button')).toBeNull();
@@ -293,7 +292,7 @@ describe('MiniMapStill', () => {
       const still = pressed({ theme, reducedMotion: true });
       expect(still.mover?.style.transform, theme).toBe('scale(1)');
       expect(still.filled, theme).toHaveLength(1);
-      expect(still.filled[0]?.style.borderRadius, theme).toBe(`${String(radius.control)}px`);
+      expect(still.filled[0]?.style.borderRadius, theme).toBe(`${String(radius.card)}px`);
       expect(still.filled[0]?.style.minHeight, theme).toBe(`${String(size.target)}px`);
     }
     // At rest neither form marks the row.
@@ -342,7 +341,7 @@ describe('MiniMapStill', () => {
 
   it('an invalid outline draws nothing', () => {
     const row = draw(STATES.invalidOutline);
-    const shapes = squareOf(row).querySelectorAll('svg');
+    const shapes = frameOf(row).querySelectorAll('svg');
     expect(shapes).toHaveLength(1);
     expect(shapes[0]?.querySelector('path')).toBeNull();
     expect(shapes[0]?.children).toHaveLength(0);
@@ -354,6 +353,7 @@ describe('MiniMapStill', () => {
     expect(
       miniMapText({ name: 'Fixture Alder', level: 'local', geometryQuality: 'exact' }, t),
     ).toEqual({
+      mapAlt: 'Map with Fixture Alder highlighted',
       levelLabel: 'Local',
       approximateText: null,
       openLabel: 'Show Fixture Alder on the map',
@@ -376,4 +376,18 @@ describe('MiniMapStill', () => {
       ).toBe(APPROXIMATE);
     }
   });
+});
+
+it('keeps the credit outside the target and only shows it with a live map', () => {
+  const props = {
+    ...STATES.pressable,
+    mapAlt: 'Map with Fixture Wren County highlighted',
+    map: <span>Preview</span>,
+    credit: <span>Source links</span>,
+  };
+  draw({ ...props, mapReady: false });
+  expect(screen.queryByText('Source links')).toBeNull();
+  const button = draw({ ...props, mapReady: true });
+  expect(button.getAttribute('aria-label')).toMatch(/^Map with Fixture Wren County highlighted/);
+  expect(screen.getByText('Source links').closest('[role=button]')).toBeNull();
 });

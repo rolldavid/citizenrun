@@ -14,10 +14,15 @@ let loading: Promise<ExploreMapParts> | null = null;
  * chunk, which a route that draws no map never asks for (D-448).
  */
 export function loadExploreMapParts(): Promise<ExploreMapParts> {
-  loading ??= import('./explore-map-parts').then((parts) => {
-    loaded = parts;
-    return parts;
-  });
+  loading ??= import('./explore-map-parts')
+    .then((parts) => {
+      loaded = parts;
+      return parts;
+    })
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
   return loading;
 }
 
@@ -27,9 +32,14 @@ export function useExploreMapParts(wanted: boolean): ExploreMapParts | null {
   useEffect(() => {
     if (!wanted || loaded !== null) return undefined;
     let live = true;
-    void loadExploreMapParts().then(() => {
-      if (live) setLoaded(true);
-    });
+    void loadExploreMapParts().then(
+      () => {
+        if (live) setLoaded(true);
+      },
+      () => {
+        // A later visit can retry the chunk. Keep the static fallback in the meantime.
+      },
+    );
     return () => {
       live = false;
     };

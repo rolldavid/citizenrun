@@ -1,0 +1,33 @@
+# Alaska: special districts (PIPE-template-schema; a fragment of the folder data/templates/ak/).
+# The Census listing holds 17 Alaska special districts: 15 regional housing authorities, one joint
+# action power agency and one regional solid waste management authority. No fire, water, hospital
+# or soil and water conservation district is a unit of the listing (D-321's first four kinds have
+# no unit, so no block). The regional housing authorities' commissioners are appointed by the
+# governing body of their Native association (AS 18.55.996(d)), so their block is `elected: false`.
+# Two kinds get no block and fall to the placeholder office (PIPE-expand step 3): a joint action
+# agency's board is set by the written agreement of the public utilities that form it
+# (AS 42.45.310(d)), and a regional solid waste management authority's board is chosen in the
+# manner its enabling ordinance specifies (AS 29.35.875(a)). No block of this fragment has an
+# office, so the fragment names no schedule and no track set.
+schema_version: 1
+state: 'AK'
+special_districts:
+  # Regional housing authorities: one created for each Native association AS 18.55.996(a) names
+  # (15 units, all of FUNCTION_NAME 50), each governed by five commissioners the association's
+  # governing body appoints.
+  - key: 'regional-housing-authority'
+    enabling_statute:
+      value: 'AS 18.55.996 (regional housing authorities of the Native associations)'
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=18.55.995&secEnd=18.55.998'
+      quote: 'There is created with respect to each of the associations named in (a) of this section a public body corporate and politic to function in the operating area of the individual associations to be known as the regional housing authority of the associations'
+      citation: 'AS 18.55.996(b)'
+    elected:
+      value: false
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=18.55.995&secEnd=18.55.998'
+      quote: 'The governing body of the association in question shall, after determining that it wishes to have a regional Native housing authority, appoint five persons to serve as the board of commissioners of the authority.'
+      citation: 'AS 18.55.996(d)'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns: []
+    offices: []

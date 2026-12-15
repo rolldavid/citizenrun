@@ -201,6 +201,14 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] The database passed 15 GB',
       body: 'The database is {{gb}} GB, {{pct}} of the volume.',
     },
+    dbLoggingPaused: {
+      subject: '[{{appName}} {{env}}] Feed logging paused: {{flag}}',
+      body: 'The database reached {{pct}} of the volume, so {{flag}} was turned off. Turn it back on in the admin app-flags screen once space is freed.',
+    },
+    partitionMissing: {
+      subject: "[{{appName}} {{env}}] Next month's partition is missing: {{table}}",
+      body: "partitions.ensure could not create next month's partition of {{table}}. Inserts fail at the turn of the month without it.",
+    },
     bundleStale: {
       subject: '[{{appName}} {{env}}] No new data bundle for {{hoursSince}} hours',
       body: 'No full data bundle has loaded for {{hoursSince}} hours. Check the pipeline workflows.',

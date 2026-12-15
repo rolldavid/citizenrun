@@ -125,6 +125,7 @@ export {
   type PowerScoreRow,
 } from './sql/search.ts';
 export { recomputeHeadlineDeadlines } from './sql/headline-deadline.ts';
+export { buildSuggestionsFor } from './sql/suggestions.ts';
 export {
   activeUser,
   establishedAuthor,

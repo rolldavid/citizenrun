@@ -60,6 +60,7 @@ export type MapViewerDistrict = {
 export type OfficeMapHandle = {
   /** Select the next or the previous place of the neighbour ring; false when there is none. */
   selectNeighbor(direction: 'next' | 'previous'): boolean;
+  focusCanvas?(): void;
   clearSelection(): void;
   flyToBounds(bounds: LngLatBounds, maxZoom: number): void;
   flyToPoint(point: LngLat, zoom: number): void;
