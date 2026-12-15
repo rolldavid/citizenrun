@@ -13,6 +13,18 @@ export function useCrowdedBeside(besideAction: boolean): boolean {
 }
 
 /**
+ * True where a row cannot hold its words and a button with a label on one line: on a narrow screen
+ * with larger text than the type roles are drawn at. The button goes under the words there, at the
+ * row's end, and the words have the row's whole measure. C-ListRow reads it. Internal to the design
+ * system.
+ */
+export function useActionUnder(labelled: boolean): boolean {
+  const layout = useBreakpoint();
+  const larger = useLargerText();
+  return labelled && layout.isNarrow && larger;
+}
+
+/**
  * True where text is drawn larger than the size the type roles are drawn at, on any screen. A line
  * a row cuts at its default size is drawn whole then: at 130% no text is cut. Internal to the
  * design system.

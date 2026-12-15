@@ -57,8 +57,10 @@ function withoutFullStop(sentence: string | null): string | null {
 /**
  * C-OfficeRow: an office as one row of a list of many. The office's tile, its title over two lines
  * at most, the row line, the last result where one is known, and under it the closing date after a
- * flag at seven days or fewer; at the right the action, else the tag, else a chevron. It never
- * carries a Run button, a meter, a canvas or a photo, and never a day count without its date.
+ * flag at seven days or fewer; at the right the action, else the tag, else a chevron. On a narrow
+ * screen with larger text the action stands under the words, so the title keeps its words whole.
+ * It never carries a Run button, a meter, a canvas or a photo, and never a day count without its
+ * date.
  */
 export function OfficeRow({
   illustration,

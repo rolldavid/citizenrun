@@ -11,8 +11,10 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
 import { Avatar, avatarInitials } from './avatar';
-import { useCrowdedBeside, useLargerText } from './crowded-beside';
+import { Button } from './button';
+import { useActionUnder, useCrowdedBeside, useLargerText } from './crowded-beside';
 import type { AvatarProps } from './avatar';
+import { FollowButton } from './follow-button';
 import { HoverGroundContext } from './hover-ground';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
@@ -33,7 +35,10 @@ export type ListRowProps = {
     | { kind: 'count'; value: number }
     /** A C-Tag: beside the words, or under them where the row cannot hold both on one line. */
     | { kind: 'tag'; node: ReactElement }
-    /** A small C-Button, C-FollowButton or C-Checkbox; never a C-Switch. */
+    /**
+     * A small C-Button, C-FollowButton or C-Checkbox; never a C-Switch. A button goes under the
+     * words where the row cannot hold both on one line.
+     */
     | { kind: 'action'; node: ReactElement };
   /** A round dot at the right. */
   unread?: boolean;
@@ -91,6 +96,16 @@ const DOT: ViewStyle = {
 // The part of a row that is a link while its action is a target of its own.
 const LINK_PART: ViewStyle = { flex: 1, minWidth: 0 };
 const LINK_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
+// Where a button beside the words would leave them a column too narrow to keep a word whole, the
+// row is its words, then the button under them.
+const STACKED: ViewStyle = { flexDirection: 'column', alignItems: 'stretch' };
+const STACKED_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
+// A row, so the button stands at the end whatever its own alignment.
+const ACTION_UNDER: ViewStyle = {
+  marginTop: space.x2,
+  flexDirection: 'row',
+  justifyContent: 'flex-end',
+};
 // Out of the row's layout, so a word space takes no room in it.
 const WORD_SPACE: ViewStyle = { position: 'absolute' };
 // Over a target, from its top to its bottom, with what it holds at the middle of that height.
@@ -147,6 +162,14 @@ function printsInitials(leading: ReactNode): leading is ReactElement<AvatarProps
   }
   const { image, name, handle, decorative } = leading.props;
   return decorative === true && image === null && avatarInitials(name, handle) !== '';
+}
+
+/**
+ * True for an action that prints a label: a C-Button or a C-FollowButton. A checkbox, or an icon
+ * alone, is no wider than a target and keeps its place beside the words.
+ */
+function printsLabel(action: ReactElement | null): boolean {
+  return action !== null && (action.type === Button || action.type === FollowButton);
 }
 
 /**
@@ -226,6 +249,9 @@ function ListRowParts({
   const action = trailing?.kind === 'action' ? trailing.node : null;
   const tag = trailing?.kind === 'tag' ? trailing.node : null;
   const crowded = useCrowdedBeside(action !== null);
+  // On a narrow screen with larger text a button goes under the words, at the row's end.
+  const under = useActionUnder(printsLabel(action));
+  const outer: ViewStyle = under ? { ...frame, ...STACKED } : frame;
   // With larger text what follows the title goes under it too where the line cannot hold both.
   const larger = useLargerText();
   const titleWraps = crowded || larger;
@@ -322,8 +348,8 @@ function ListRowParts({
     // The link holds the leading element, the words and the dot; the action is its sibling, so a
     // press on one never reaches the other.
     return (
-      <View style={[frame, groundOf(false, false)]}>
-        <View style={LINK_PART}>
+      <View style={[outer, groundOf(false, false)]}>
+        <View style={under ? null : LINK_PART}>
           <Pressable
             role="link"
             href={href}
@@ -343,7 +369,7 @@ function ListRowParts({
           </Pressable>
           {initialed === null ? null : <OverTarget left={0}>{initialed}</OverTarget>}
         </View>
-        <View style={TAIL}>{action}</View>
+        <View style={under ? ACTION_UNDER : TAIL}>{action}</View>
       </View>
     );
   }
@@ -356,6 +382,17 @@ function ListRowParts({
       </View>
     );
 
+  if (under) {
+    return (
+      <View style={[outer, groundOf(false, false)]} testID={testID}>
+        <View style={STACKED_LINE}>
+          {body(false)}
+          {dot === null ? null : <View style={TAIL}>{dot}</View>}
+        </View>
+        <View style={ACTION_UNDER}>{action}</View>
+      </View>
+    );
+  }
   if (action !== null || (href === undefined && onPress === undefined)) {
     return (
       <View style={[frame, groundOf(false, false)]} testID={testID}>
@@ -411,7 +448,8 @@ function ListRowParts({
 /**
  * C-ListRow: the row of every list. A leading element, a title over one caption line, and one
  * trailing element. A trailing tag goes under the words where the row is too narrow to hold both
- * on one line, and the row grows with it. Beside a trailing action the title is never cut. An
+ * on one line, and the row grows with it. Beside a trailing action the title is never cut, and on
+ * a narrow screen with larger text a button stands under the words, at the row's end. An
  * avatar's initials are drawn over the row's target and never in it, so the target's name holds
  * every word in it. Standing alone in a list it is a row card, a raised
  * surface with rounded corners; inside a card or a sheet it stands on that surface. No line is
