@@ -197,7 +197,7 @@ describe('the past FEC cycles fetch', () => {
         };
         return fn(db);
       },
-    } as FecHistoryDeps;
+    };
   }
 
   async function contextWith(withCache: boolean): Promise<AdapterContext> {

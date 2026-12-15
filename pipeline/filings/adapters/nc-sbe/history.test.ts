@@ -204,7 +204,7 @@ describe('the past candidate files fetch', () => {
           sha256: 'c'.repeat(64),
           bytes: text.length,
           cacheKey: 'unused',
-        } as FetchResult;
+        };
       },
     };
     return { fetcher, requests };
