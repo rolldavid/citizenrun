@@ -1,0 +1,11 @@
+{
+  "url": "https://vip.sos.nd.gov/candidatelist.aspx",
+  "fetchedAt": "2026-12-15T18:16:58.483Z",
+  "sha256": "1dd27452c2ab942d6486083673fdd49f3630ad848074d4c72ee025ab23b0807d",
+  "contentType": "text/csv",
+  "originalSha256": "0db554818f5716a14903eb455e01c86aeb79af760cd429b3494d64a43d40425a",
+  "transformations": [
+    "the original is nd-sos-2026-12-15.csv",
+    "header Contest Shown renamed to Race"
+  ]
+}
