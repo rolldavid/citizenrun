@@ -1,0 +1,33 @@
+# DATA-records-motion-rules fixtures: what the rules give on each saved record.
+openstates_ocd-vote_07f6d7dc-dd02-45a4-957d-3c82ab534036.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_0d1a037f-d7f0-4728-ab2a-25ad2afe60bc.json:
+  kind: nomination
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_10da5015-a899-4c72-9f74-e176257a9c12.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_35df5272-c4de-45d6-9dc6-095c159f2369.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_41dd8fb1-496a-4ffe-b719-816645ed1ba4.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+openstates_ocd-vote_66892438-e378-40da-8d9e-eb9d3b65df85.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_bc41b994-cc45-4497-b2ae-cc4ed738abb4.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_e245ca18-accd-4ad0-ad95-e641261825ec.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
