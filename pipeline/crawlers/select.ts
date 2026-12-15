@@ -3,11 +3,22 @@ import type { FetchedPage } from './discover.ts';
 import { HOST_PARSERS, parserFor } from './parsers/index.ts';
 import type { HostParser } from './parsers/index.ts';
 
-/** D-285 rule 3. Global: count matches with `String.prototype.match`, never with `test`. */
+/**
+ * D-285 rule 3 (PIPE-page-selection step 3): pay, meeting schedules, benefits, vacancies, rosters,
+ * filing and the notices of an election. Global: count matches with `String.prototype.match`,
+ * never with `test`.
+ */
 export const KEYWORD_RULE =
-  /salary|compensation|stipend|per meeting|regular meeting|filing|candidate|clerk/gi;
-/** A page about filing or candidates is a clerk-notice page (PIPE-deadline-notices step 2). */
-export const NOTICE_RULE = /filing|candidate/i;
+  /salary|compensation|stipend|per meeting|regular meeting|meeting schedule|meeting calendar|benefits|vacanc|roster|elected officials|council members|board members|commissioners|trustees|filing|candidate|clerk|sample ballot|notice of election|qualified candidates|certified candidates/gi;
+/**
+ * A page about filing, candidates, a sample ballot or a notice of election is a clerk-notice page
+ * (PIPE-deadline-notices step 2): contest refs and the candidate field apply.
+ */
+export const NOTICE_RULE =
+  /filing|candidate|sample ballot|notice of election|qualified candidates|certified candidates/i;
+/** A page that lists the members of a body is a roster page, when no notice word matches. */
+export const ROSTER_RULE =
+  /roster|elected officials|council members|board members|commissioners|trustees/i;
 /** P8-40. */
 export const MAX_SELECTED_PER_JURISDICTION = 6;
 
@@ -47,33 +58,82 @@ export function pageScore(page: {
   );
 }
 
-/** True when NOTICE_RULE matches the decoded URL path, the anchor or the title. */
-export function isNoticePage(page: {
-  readonly url: string;
-  readonly anchor: string;
-  readonly title: string | null;
-}): boolean {
+type PageWords = { readonly url: string; readonly anchor: string; readonly title: string | null };
+
+function matchesAny(rule: RegExp, page: PageWords): boolean {
   return (
-    NOTICE_RULE.test(decodedPathAndQuery(page.url)) ||
-    NOTICE_RULE.test(page.anchor) ||
-    NOTICE_RULE.test(page.title ?? '')
+    rule.test(decodedPathAndQuery(page.url)) ||
+    rule.test(page.anchor) ||
+    rule.test(page.title ?? '')
   );
+}
+
+/** True when NOTICE_RULE matches the decoded URL path, the anchor or the title. */
+export function isNoticePage(page: PageWords): boolean {
+  return matchesAny(NOTICE_RULE, page);
+}
+
+/** True when ROSTER_RULE matches the decoded URL path, the anchor or the title, and NOTICE_RULE does not. */
+export function isRosterPage(page: PageWords): boolean {
+  return !isNoticePage(page) && matchesAny(ROSTER_RULE, page);
+}
+
+/** The kind of page a site's selection keeps. */
+export type SelectedKind = 'site' | 'notice' | 'roster';
+
+/** The page-index reason prefix of each selected kind; the score follows the colon. */
+const REASON_PREFIX: Readonly<Record<SelectedKind, string>> = {
+  site: 'keyword',
+  notice: 'notice',
+  roster: 'roster',
+};
+
+/** The kinds of page stage 6 extracts (`UnitRowSchema.page_kind`). */
+export type ExtractPageKind = 'site' | 'notice' | 'calendar' | 'roster';
+
+/**
+ * The page kind of a page-index reason: `keyword:<score>` a site page, `notice:<score>` a notice
+ * page, `roster:<score>` a site's roster page, `calendar_page` a template calendar page and
+ * `roster_url` the template's statewide roster; null for any other reason.
+ */
+export function pageKindOf(reason: string): ExtractPageKind | null {
+  if (reason.startsWith('keyword:')) return 'site';
+  if (reason.startsWith('notice:')) return 'notice';
+  if (reason.startsWith('roster:')) return 'roster';
+  if (reason === 'calendar_page') return 'calendar';
+  if (reason === 'roster_url') return 'roster';
+  return null;
 }
 
 function byString(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+export type SelectedPage = {
+  readonly page: FetchedPage;
+  readonly score: number;
+  readonly notice: boolean;
+  readonly kind: SelectedKind;
+  /** The page-index reason: `keyword:<score>`, `notice:<score>` or `roster:<score>`. */
+  readonly reason: string;
+};
+
+function selected(page: FetchedPage): SelectedPage {
+  const score = pageScore(page);
+  const notice = isNoticePage(page);
+  const kind: SelectedKind = notice ? 'notice' : isRosterPage(page) ? 'roster' : 'site';
+  return { page, score, notice, kind, reason: `${REASON_PREFIX[kind]}:${String(score)}` };
+}
+
 /**
  * Pages answered `ok` or `not_modified` that score at least 1, by score descending, then shorter
- * URL, then URL; the first six. A page about filing or candidates is a notice page.
+ * URL, then URL; the first six. A page about filing, candidates or an election's notice is a
+ * notice page; one that lists a body's members, and is no notice page, a roster page.
  */
-export function selectPages(
-  pages: readonly FetchedPage[],
-): readonly { readonly page: FetchedPage; readonly score: number; readonly notice: boolean }[] {
+export function selectPages(pages: readonly FetchedPage[]): readonly SelectedPage[] {
   return pages
     .filter((page) => page.result.kind === 'ok' || page.result.kind === 'not_modified')
-    .map((page) => ({ page, score: pageScore(page), notice: isNoticePage(page) }))
+    .map(selected)
     .filter((entry) => entry.score >= 1)
     .sort(
       (a, b) =>
