@@ -2067,7 +2067,9 @@ describe('collection modes (D-1005)', () => {
     expect([...AUTHORIZATION_HOSTS].sort()).toEqual([
       'api.congress.gov',
       'api.data.gov',
+      'api.github.com',
       'corpuslaw.us',
+      'raw.githubusercontent.com',
     ]);
     const { fetcher, transport } = await makeFetcher({ handler: site(() => ok()) });
     expect(
@@ -2248,5 +2250,94 @@ describe('strikes come from challenge pages only (D-1005)', () => {
     expect(modeFromRegisterOnly('dataset', false)).toBe(true);
     expect(modeFromRegisterOnly('crawl', true)).toBe(true);
     expect(modeFromRegisterOnly('adapter', false)).toBe(false);
+  });
+});
+
+describe('the GitHub token (GITHUB_TOKEN) goes to GitHub only', () => {
+  const TOKEN = 'fixture-github-job-token-0123456789abcdef';
+  const COMMIT = 'https://api.github.com/repos/fixture-owner/fixture-repo/commits/main';
+  const TARBALL = 'https://api.github.com/repos/fixture-owner/fixture-repo/tarball/main';
+  const ARCHIVE = 'https://codeload.github.com/fixture-owner/fixture-repo/legacy.tar.gz/main';
+  const RAW = 'https://raw.githubusercontent.com/fixture-owner/fixture-repo/main/data.csv';
+  const OTHERS = [
+    'https://github.com/fixture-owner/fixture-repo',
+    ARCHIVE,
+    'https://objects.githubusercontent.com/fixture',
+    'https://sub.api.github.com/fixture',
+    'https://api.github.com.example.test/fixture',
+    PAGE,
+  ];
+  const carriesToken = (headers: Readonly<Record<string, string>>): boolean =>
+    Object.entries(headers).some(
+      ([name, value]) => value.includes(TOKEN) || name.toLowerCase() === 'authorization',
+    );
+  const github = (location: string | null) =>
+    site((url) =>
+      location !== null && url.href === TARBALL
+        ? { status: 302, headers: { location } }
+        : { status: 200, headers: { 'content-type': 'application/json' }, body: '{}' },
+    );
+
+  it('sends it as a bearer token to api.github.com and raw.githubusercontent.com, and to no other host or robots.txt', async () => {
+    const { log, lines } = captureLogger();
+    const { fetcher, transport } = await makeFetcher({
+      log,
+      handler: github(null),
+      apiKeys: { GITHUB_TOKEN: TOKEN },
+    });
+    for (const url of [COMMIT, RAW]) {
+      expect((await fetcher.fetch({ url, class: 'api' })).kind, url).toBe('ok');
+    }
+    for (const url of OTHERS) {
+      expect((await fetcher.fetch({ url, class: 'dataset' })).kind, url).toBe('ok');
+    }
+    for (const host of ['api.github.com', 'raw.githubusercontent.com']) {
+      const sent = transport.pages(host);
+      expect(sent, host).toHaveLength(1);
+      expect(sent[0]?.headers.Authorization, host).toBe(`Bearer ${TOKEN}`);
+    }
+    for (const request of transport.requests) {
+      const page = request.path !== '/robots.txt';
+      const github =
+        request.host === 'api.github.com' || request.host === 'raw.githubusercontent.com';
+      expect(carriesToken(request.headers), `${request.host}${request.path}`).toBe(page && github);
+    }
+    expect(transport.pages('codeload.github.com')).toHaveLength(1);
+    for (const line of lines) {
+      expect(line.raw).not.toContain(TOKEN);
+    }
+  });
+
+  it("is withheld when GitHub's archive endpoint redirects to codeload.github.com", async () => {
+    const { log, lines } = captureLogger();
+    const { fetcher, transport } = await makeFetcher({
+      log,
+      handler: github(ARCHIVE),
+      apiKeys: { GITHUB_TOKEN: TOKEN },
+    });
+    const result = await fetcher.fetch({ url: TARBALL, class: 'dataset' });
+    expect(result).toMatchObject({ kind: 'ok', finalUrl: ARCHIVE });
+    expect(transport.pages('api.github.com')[0]?.headers.Authorization).toBe(`Bearer ${TOKEN}`);
+    const archive = transport.pages('codeload.github.com');
+    expect(archive).toHaveLength(1);
+    expect(carriesToken(archive[0]?.headers ?? {})).toBe(false);
+    expect(lines.find((line) => line.parsed.event === 'fetch.key_withheld')?.parsed).toMatchObject({
+      from: 'api.github.com',
+      to: 'codeload.github.com',
+    });
+    for (const line of lines) {
+      expect(line.raw).not.toContain(TOKEN);
+    }
+  });
+
+  it('without the token no request carries one, and the token never travels in a URL', async () => {
+    const { fetcher, transport } = await makeFetcher({ handler: github(null) });
+    expect((await fetcher.fetch({ url: COMMIT, class: 'api' })).kind).toBe('ok');
+    expect(carriesToken(transport.pages('api.github.com')[0]?.headers ?? {})).toBe(false);
+    const keyed = await makeFetcher({ handler: github(null), apiKeys: { GITHUB_TOKEN: TOKEN } });
+    await expect(
+      keyed.fetcher.fetch({ url: `${RAW}?token=${TOKEN}`, class: 'dataset' }),
+    ).rejects.toThrow('never in a URL');
+    expect(keyed.transport.requests).toHaveLength(0);
   });
 });

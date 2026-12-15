@@ -425,6 +425,28 @@ describe('loadEnv', () => {
     expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-owner');
   });
 
+  it('the GitHub token is GITHUB_TOKEN, else GH_TOKEN, optional and never logged', () => {
+    const { log, lines } = captureLogger();
+    const token = 'fixture-github-job-token-0123';
+    const other = 'fixture-gh-cli-token-0123';
+    expect(loadEnv(BASE, log).GITHUB_TOKEN).toBeUndefined();
+    expect(loadEnv({ ...BASE, GITHUB_TOKEN: '' }, log).GITHUB_TOKEN).toBeUndefined();
+    expect(loadEnv({ ...BASE, GITHUB_TOKEN: token }, log).GITHUB_TOKEN).toBe(token);
+    expect(loadEnv({ ...BASE, GH_TOKEN: other }, log).GITHUB_TOKEN).toBe(other);
+    expect(loadEnv({ ...BASE, GITHUB_TOKEN: token, GH_TOKEN: other }, log).GITHUB_TOKEN).toBe(
+      token,
+    );
+    const message = envErrorMessage(() =>
+      loadEnv({ ...BASE, GITHUB_TOKEN: `${token}${'x'.repeat(512)}` }, log),
+    );
+    expect(message).toContain('GITHUB_TOKEN');
+    expect(message).not.toContain(token);
+    const raw = lines.map((line) => line.raw).join('\n');
+    expect(raw).not.toContain(token);
+    expect(raw).not.toContain(other);
+    expect(missingLines(lines, 'GITHUB_TOKEN')).toEqual([]);
+  });
+
   it('the owner-saves folder is optional, empty in the example, and kept when set', () => {
     const { log, lines } = captureLogger();
     expect(loadEnv(BASE, log).OWNER_SAVES_DIR).toBeUndefined();
