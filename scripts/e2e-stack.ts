@@ -173,6 +173,88 @@ export const SEED_FACTS: readonly { key: string; sql: string }[] = [
           where target_type = 'money_row' and status = 'active'
       ) k`,
   },
+  {
+    // The first person, by the body's sort then slug, who is a current complete member with votes
+    // cast of a shown `directed` body outside WA and has a `votes` claim, as
+    // `{ id, slug, scope, bodyKey }`; null when none (TC-33).
+    key: 'recordDirected',
+    sql: `
+      select json_build_object('id', p.id, 'slug', p.slug, 'scope', b.scope,
+                               'bodyKey', b.source_key)
+      from record_body_members m
+      join record_bodies b on b.id = m.body_id
+      join people p on p.id = m.person_id
+      where m.is_current and m.complete and m.votes_cast > 0
+        and b.stage = 'directed' and b.coverage = 'votes' and b.retired_at is null
+        and b.scope <> 'WA'
+        and p.retired_at is null and p.merged_into is null and p.roster_only = false
+        and exists (select 1 from position_claims c where c.person_id = p.id and c.kind = 'votes')
+      order by b.sort, p.slug limit 1`,
+  },
+  {
+    // The same for a WA body that is `listed` or `directed`, with no claim condition, as
+    // `{ id, slug }`; null when none (TC-33).
+    key: 'recordListed',
+    sql: `
+      select json_build_object('id', p.id, 'slug', p.slug)
+      from record_body_members m
+      join record_bodies b on b.id = m.body_id
+      join people p on p.id = m.person_id
+      where m.is_current and m.complete and m.votes_cast > 0
+        and b.stage in ('listed', 'directed') and b.coverage = 'votes' and b.retired_at is null
+        and b.scope = 'WA'
+        and p.retired_at is null and p.merged_into is null and p.roster_only = false
+      order by b.sort, p.slug limit 1`,
+  },
+  {
+    // Every current complete member with votes cast of a body that is not off and has votes, as
+    // `[{ id, slug, bodyKey }]` by the body's sort then slug, at most 200; [] when none (TC-33).
+    key: 'recordPeople',
+    sql: `
+      select coalesce(json_agg(json_build_object('id', q.id, 'slug', q.slug, 'bodyKey', q.body_key)
+                               order by q.sort, q.slug), '[]'::json)
+      from (
+        select p.id, p.slug, b.source_key as body_key, b.sort
+        from record_body_members m
+        join record_bodies b on b.id = m.body_id
+        join people p on p.id = m.person_id
+        where m.is_current and m.complete and m.votes_cast > 0
+          and b.stage <> 'off' and b.coverage = 'votes'
+        order by b.sort, p.slug limit 200
+      ) q`,
+  },
+  {
+    // Members of such a body and the filed candidates in an election of the office they hold today
+    // or later, who have no body membership, as
+    // `[{ memberId, memberSlug, candidateId, candidateSlug }]` by member slug then candidate slug,
+    // at most 50; [] when none (TC-33).
+    key: 'recordRacePairs',
+    sql: `
+      select coalesce(json_agg(json_build_object('memberId', q.member_id,
+                                                 'memberSlug', q.member_slug,
+                                                 'candidateId', q.candidate_id,
+                                                 'candidateSlug', q.candidate_slug)
+                               order by q.member_slug, q.candidate_slug), '[]'::json)
+      from (
+        select distinct mp.id as member_id, mp.slug as member_slug,
+                        cp.id as candidate_id, cp.slug as candidate_slug
+        from record_body_members m
+        join record_bodies b on b.id = m.body_id
+        join people mp on mp.id = m.person_id
+        join officeholders oh on oh.person_id = mp.id and oh.until is null
+        join offices o on o.id = oh.office_id and o.office_type_id = any(b.office_type_ids)
+        join elections e on e.office_id = o.id and e.retired_at is null
+          and e.election_date >= current_date
+        join candidacies c on c.election_id = e.id and c.status <> 'withdrawn'
+          and c.person_id <> mp.id
+        join people cp on cp.id = c.person_id
+        where m.is_current and m.complete and m.votes_cast > 0
+          and b.stage <> 'off' and b.coverage = 'votes'
+          and cp.retired_at is null and cp.merged_into is null and cp.roster_only = false
+          and not exists (select 1 from record_body_members x where x.person_id = cp.id)
+        order by member_slug, candidate_slug limit 50
+      ) q`,
+  },
 ];
 
 /**
