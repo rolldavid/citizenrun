@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
 import type { KindManifest } from '@citizenrun/shared/kinds';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fixtureRows, fundingFiles } from '../money/bundle-testing.ts';
+import { fixtureRows, fundingFiles, writeStageOutput } from '../money/bundle-testing.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import {
@@ -167,6 +167,113 @@ describe('housekeeping', () => {
     const counted = lines.find((line) => line.parsed.event === 'housekeeping.raw_fec_filings');
     expect(counted?.parsed).toMatchObject({ deleted: 1 });
     expect(lines.map((line) => line.raw).join('\n')).not.toContain('C00797670');
+  });
+
+  describe('raw/fec-filings the raw backfill has yet to consume stay past 7 days', () => {
+    const C1 = 'C99999911';
+    const C2 = 'C99999912';
+    const C3 = 'C99999913';
+    const raws = [
+      bucketKeys.rawFecFiling(C1, 101),
+      bucketKeys.rawFecFiling(C2, 102),
+      bucketKeys.rawFecFiling(C3, 103),
+    ];
+
+    /** Runs housekeeping 8 days after the raw objects were stored. */
+    async function eightDaysOn(bucket: DataBucket) {
+      const uploaded = (await bucket.head(raws[0] ?? ''))?.lastModified ?? new Date();
+      const { log, lines } = captureLogger();
+      const report = await housekeeping(bucket, new Date(uploaded.getTime() + 8 * DAY_MS), log);
+      const counted = lines.find((line) => line.parsed.event === 'housekeeping.raw_fec_filings');
+      return { report, counted: counted?.parsed, logged: lines.map((line) => line.raw).join('\n') };
+    }
+
+    it("a journal entry's committee and the committees pending in the recorded place stay; a done one goes", async () => {
+      const { bucket } = await getTestBucket('data');
+      await put(bucket, raws);
+      await put(bucket, [bucketKeys.rawBackfillEntry(C1)]);
+      await bucket.putBytes(
+        bucketKeys.fundingStateKey('raw-progress.json'),
+        Buffer.from(
+          JSON.stringify({
+            version: 1,
+            updated_at: '2026-12-15T12:00:00.000Z',
+            sessions: [],
+            cycles: {
+              '2018': { done: [C3], pending: [C2] },
+              '2026': { done: [C1, C3], pending: [] },
+            },
+          }),
+        ),
+        'application/json',
+      );
+      const { report, counted, logged } = await eightDaysOn(bucket);
+      expect(report.rawFecFilings).toBe(1);
+      expect(counted).toMatchObject({ deleted: 1, keptForBackfill: 2 });
+      const left = await keysOf(bucket);
+      expect(left).toContain(raws[0]);
+      expect(left).toContain(raws[1]);
+      expect(left).not.toContain(raws[2]);
+      expect(logged).not.toContain(C2);
+    });
+
+    it('before the backfill records a place, a committee the raw output has not read for every cycle stays', async () => {
+      const { bucket } = await getTestBucket('data');
+      await put(bucket, raws);
+      // C1 is read for both cycles; C2 only for 2026 (2024 unfetched); C3 for neither.
+      await writeStageOutput(bucket, 's07-money-raw', {
+        checks_2024: [
+          { committeeId: C1, outcome: 'no_filings' },
+          { committeeId: C2, outcome: 'unfetched' },
+        ],
+        checks_2026: [
+          { committeeId: C1, outcome: 'reconciled' },
+          { committeeId: C2, outcome: 'reconciled' },
+        ],
+        rows_2024: [],
+        rows_2026: [],
+      });
+      const { report, counted } = await eightDaysOn(bucket);
+      expect(report.rawFecFilings).toBe(1);
+      expect(counted).toMatchObject({ deleted: 1, keptForBackfill: 2 });
+      const left = await keysOf(bucket);
+      expect(left).not.toContain(raws[0]);
+      expect(left).toContain(raws[1]);
+      expect(left).toContain(raws[2]);
+    });
+
+    it('a recorded place that cannot be read keeps every raw object', async () => {
+      const { bucket } = await getTestBucket('data');
+      await put(bucket, raws);
+      await bucket.putBytes(
+        bucketKeys.fundingStateKey('raw-progress.json'),
+        Buffer.from('{"version":1,'),
+        'application/json',
+      );
+      const { report, counted } = await eightDaysOn(bucket);
+      expect(report.rawFecFilings).toBe(0);
+      expect(counted).toMatchObject({ deleted: 0, keptForBackfill: 3 });
+    });
+
+    it('a backfill that is done keeps nothing past 7 days', async () => {
+      const { bucket } = await getTestBucket('data');
+      await put(bucket, raws);
+      await bucket.putBytes(
+        bucketKeys.fundingStateKey('raw-progress.json'),
+        Buffer.from(
+          JSON.stringify({
+            version: 1,
+            updated_at: '2026-12-15T12:00:00.000Z',
+            sessions: [],
+            cycles: { '2026': { done: [C1, C2, C3], pending: [] } },
+          }),
+        ),
+        'application/json',
+      );
+      const { report } = await eightDaysOn(bucket);
+      expect(report.rawFecFilings).toBe(3);
+      expect((await keysOf(bucket)).filter((key) => key.startsWith('raw/'))).toEqual([]);
+    });
   });
 
   it('only the two newest editions stay', async () => {

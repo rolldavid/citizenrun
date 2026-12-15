@@ -20,6 +20,7 @@ import { loadFundingFiles } from './data-files-funding.ts';
 import type { FundingFiles } from './data-files-funding.ts';
 import { NdjsonLineError, readNdjsonGz } from './ndjson.ts';
 import { repoRoot } from './paths.ts';
+import { readStageMeta, readStageRows } from './runner.ts';
 import type { RunContext } from './runner.ts';
 import { appendAll } from './arrays.ts';
 import { PAY_REGISTERS } from '../sources/pay/index.ts';
@@ -54,6 +55,23 @@ const AI_BATCH_DAYS = 60;
 const AI_LEDGER_MONTHS = 24;
 /** Raw `.fec` filings are deleted by the run that parsed them; this is the backstop. */
 const RAW_FEC_FILING_DAYS = 7;
+/** The raw backfill's place (PIPE-money-raw rule 13): the one field housekeeping reads. */
+const RawProgressPendingSchema = z.looseObject({
+  cycles: z.record(z.string(), z.looseObject({ pending: z.array(z.string()) })),
+});
+/** A line of the raw stage's `checks_<cycle>` file: the two fields housekeeping reads. */
+const RawCheckReadSchema = z.looseObject({ committeeId: z.string(), outcome: z.string() });
+const RAW_STAGE = 's07-money-raw';
+const RAW_SCOPE = 'US';
+const RAW_CHECKS_FILE = /^checks_\d{4}$/;
+/** The outcomes with which the raw stage has read a committee's cycle, as its backfill counts them. */
+const RAW_READ_OUTCOMES: ReadonlySet<string> = new Set([
+  'reconciled',
+  'unreconciled',
+  'no_filings',
+]);
+const RAW_FEC_COMMITTEE = /^raw\/fec-filings\/(C\d{8})\//;
+const RAW_BACKFILL_ENTRY = /^pipeline-state\/funding\/raw-backfill\/(C\d{8})\.json$/;
 /** The daily crawl's prefixes (PIPE-bucket-layout): its plans 30 days, its events and reports 400. */
 const CRAWL_PLAN_DAYS = 30;
 const CHANGE_EVENT_DAYS = 400;
@@ -408,6 +426,78 @@ async function referencedHashes(bucket: DataBucket): Promise<ReadonlySet<string>
 }
 
 /**
+ * The committees whose `raw/fec-filings/` objects the raw backfill has yet to consume, which the
+ * 7-day backstop keeps (PIPE-money-raw rule 13): each committee with an entry in the backfill's
+ * journal (read, its rows not yet in the stage output); while the backfill's recorded place
+ * (`raw-progress.json`) lists committees pending, each of them; before the backfill has recorded
+ * a place, each committee the raw stage output has not read for one of its cycles. A place or a
+ * stage output that cannot be read keeps every object.
+ */
+async function rawBackfillKeeps(
+  bucket: DataBucket,
+  log: Logger,
+): Promise<(committeeId: string) => boolean> {
+  const all = () => true;
+  const keep = new Set<string>();
+  for (const info of await listAll(bucket, bucketKeys.rawBackfillPrefix())) {
+    const id = RAW_BACKFILL_ENTRY.exec(info.key)?.[1];
+    if (id !== undefined) {
+      keep.add(id);
+    }
+  }
+  let progress: z.infer<typeof RawProgressPendingSchema> | null;
+  try {
+    progress = await bucket.getJson(
+      bucketKeys.fundingStateKey('raw-progress.json'),
+      RawProgressPendingSchema,
+    );
+  } catch (error) {
+    if (!(error instanceof BucketJsonError)) {
+      throw error;
+    }
+    log.warn('housekeeping.raw_progress_unread', {});
+    return all;
+  }
+  if (progress !== null) {
+    for (const cycle of Object.values(progress.cycles)) {
+      for (const id of cycle.pending) {
+        keep.add(id);
+      }
+    }
+    return (id) => keep.has(id);
+  }
+  // No place recorded yet: a committee is still to read while one of the output's cycles lacks it.
+  try {
+    const meta = await readStageMeta(bucket, RAW_STAGE, RAW_SCOPE);
+    const cycles: Set<string>[] = [];
+    for (const file of meta?.files ?? []) {
+      if (!RAW_CHECKS_FILE.test(file.name)) {
+        continue;
+      }
+      const read = new Set<string>();
+      for await (const line of readStageRows(
+        bucket,
+        RAW_STAGE,
+        RAW_SCOPE,
+        file.name,
+        RawCheckReadSchema,
+      )) {
+        if (RAW_READ_OUTCOMES.has(line.outcome)) {
+          read.add(line.committeeId);
+        }
+      }
+      cycles.push(read);
+    }
+    return (id) => keep.has(id) || cycles.some((read) => !read.has(id));
+  } catch (error) {
+    log.warn('housekeeping.raw_output_unread', {
+      errorClass: error instanceof Error ? error.name : 'Error',
+    });
+    return all;
+  }
+}
+
+/**
  * The cycles of `money_scopes` in the last published `money` bundle, read through
  * `bundles/index/money.json`; null when there is no published bundle or it cannot be read, so
  * nothing is deleted.
@@ -510,7 +600,8 @@ function expiredPages(
  * editions are kept two by the same rule, and never one `datasets seed` stored (its edition record
  * says `seeded: true`); AI batches whose manifest is
  * more than 60 days old; AI ledger months before the month 24 months back, every file of the month
- * folder included; `raw/fec-filings/` objects whose LastModified is more than 7 days before `now`;
+ * folder included; `raw/fec-filings/` objects whose LastModified is more than 7 days before `now`,
+ * but never one of a committee the raw backfill has yet to consume (`rawBackfillKeeps`);
  * `funding-private/txn/` objects of a cycle not in `money_scopes.cycles` of the last published
  * `money` bundle (none without one); `funding-private/pages/` copies no decision names, 400 days
  * after their last naming, which `pipeline-state/funding/pages-named.json` records;
@@ -548,9 +639,21 @@ export async function housekeeping(
     })
     .map((info) => info.key);
 
-  const rawFecFilings = (await listAll(bucket, bucketKeys.rawFecFilingsPrefix()))
-    .filter((info) => now.getTime() - info.lastModified.getTime() > RAW_FEC_FILING_DAYS * DAY_MS)
-    .map((info) => info.key);
+  const oldRawFec = (await listAll(bucket, bucketKeys.rawFecFilingsPrefix())).filter(
+    (info) => now.getTime() - info.lastModified.getTime() > RAW_FEC_FILING_DAYS * DAY_MS,
+  );
+  // The backstop keeps what the raw backfill has yet to consume (PIPE-money-raw rule 13).
+  const backfillKeeps = oldRawFec.length > 0 ? await rawBackfillKeeps(bucket, log) : () => false;
+  const rawFecFilings: string[] = [];
+  let rawFecKept = 0;
+  for (const info of oldRawFec) {
+    const id = RAW_FEC_COMMITTEE.exec(info.key)?.[1];
+    if (id !== undefined && backfillKeeps(id)) {
+      rawFecKept += 1;
+    } else {
+      rawFecFilings.push(info.key);
+    }
+  }
 
   const cacheObjects = [
     ...(await listAll(bucket, bucketKeys.rawCachePrefix())),
@@ -748,7 +851,10 @@ export async function housekeeping(
     await bucket.putJson(namedKey, pages.next, PagesNamedSchema);
   }
   // The prefixes are private: each is logged as its prefix and a count, never a key (INV-86).
-  log.info('housekeeping.raw_fec_filings', { deleted: rawFecFilings.length });
+  log.info('housekeeping.raw_fec_filings', {
+    deleted: rawFecFilings.length,
+    keptForBackfill: rawFecKept,
+  });
   for (const [prefix, deleted] of [
     [MONEY_PREFIXES.txn, fundingTxn.length],
     [MONEY_PREFIXES.pages, fundingPages.length],
