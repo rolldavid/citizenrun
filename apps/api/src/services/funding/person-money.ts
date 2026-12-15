@@ -1,5 +1,7 @@
 import type { Db, Tx } from '@citizenrun/db';
 import {
+  categoryBreakdownsFor,
+  donorCategoryScheme,
   federalScope,
   personCycles,
   personLinks,
@@ -42,6 +44,8 @@ import { personLobbyingLines } from './lobbying.ts';
 import { applyRaceRule } from './race.ts';
 import { buildPeriodRows } from './rows.ts';
 import type { FundingReadContext, PeriodPerson, PeriodRow } from './rows.ts';
+import { schemeOf, toMoneySources } from './sources.ts';
+import type { SchemeEntry } from './sources.ts';
 
 // E-FND-01: the Funding section of one person, from the stored rows minus holds and overrides,
 // with the race rule applied again at read time. Writes nothing; the statements per request are a
@@ -220,6 +224,7 @@ function emptyPeriod(
     typeBreakdownRows: [],
     registrantTotal: null,
     individualsTotal: null,
+    sources: null,
     groups: [],
     ieNone: null,
     noneItemUrls: { ie: null, committeeMoney: null },
@@ -239,6 +244,7 @@ async function coveredPeriod(
     changes: MoneyChanges;
     scope: MoneyScopeRow | null;
     noneKeys: ReadonlyMap<string, string>;
+    scheme: ReadonlyMap<string, SchemeEntry>;
   },
 ): Promise<MoneyPeriod> {
   const { person, pc, changes } = input;
@@ -251,6 +257,12 @@ async function coveredPeriod(
     links,
     receipts: input.receipts,
     changes,
+  });
+  // D-946: the period's breakdowns by the givers' category, under the same visibility.
+  const sourceRows = await categoryBreakdownsFor(tx, {
+    personId: person.id,
+    scope: FEDERAL,
+    cycle,
   });
   const ieKey = input.noneKeys.get(`${String(cycle)}|ie_none`) ?? null;
   const moneyKey = input.noneKeys.get(`${String(cycle)}|no_committee_money`) ?? null;
@@ -303,6 +315,7 @@ async function coveredPeriod(
     typeBreakdownRows: lines.typeBreakdownRows,
     registrantTotal: lines.registrantTotal,
     individualsTotal: lines.individualsTotal,
+    sources: toMoneySources(sourceRows, input.scheme, ctx.log),
     groups: groupsOf(
       person.name,
       [...built.rows].sort((a, b) => compareRows(a.order, b.order)),
@@ -390,11 +403,13 @@ export async function buildPersonMoney(
     .map((c) => c.cycle);
   const links = await personLinks(tx, person.id, FEDERAL, keptCycles);
   const coveredLinks = links.filter((l) => coveredCycles.includes(l.cycle));
-  const [receipts, scope, unreconciled] = await Promise.all([
+  const [receipts, scope, unreconciled, schemeRows] = await Promise.all([
     receiptsThroughLinks(tx, reachOf(coveredLinks)),
     coveredCycles.length === 0 ? Promise.resolve(null) : federalScope(tx),
     unreconciledFilers(tx, keptCycles),
+    coveredCycles.length === 0 ? Promise.resolve([]) : donorCategoryScheme(tx),
   ]);
+  const scheme = schemeOf(schemeRows);
   const noneKeys = noneKeysOf(person.key, coveredCycles);
   const changes = await loadChangesFor(tx, links, receipts, [...noneKeys.values()]);
   const periods: MoneyPeriod[] = [];
@@ -412,6 +427,7 @@ export async function buildPersonMoney(
             changes,
             scope,
             noneKeys,
+            scheme,
           })
         : emptyPeriod(pc, coverage, soFar, person.name),
     );

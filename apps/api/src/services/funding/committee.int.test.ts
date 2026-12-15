@@ -1,5 +1,11 @@
 import type { Db } from '@citizenrun/db';
-import { insertMoneyScope, insertPerson, insertStateLobbyingRow } from '@citizenrun/db/testing';
+import {
+  insertDonorCategory,
+  insertMoneyCategoryBreakdown,
+  insertMoneyScope,
+  insertPerson,
+  insertStateLobbyingRow,
+} from '@citizenrun/db/testing';
 import { CommitteeDetailSchema } from '@citizenrun/shared';
 import type { CommitteeDetail } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -141,5 +147,36 @@ describe("a committee's state lobbying", () => {
       await testApp.request.get(`/v1/committees/${COMMITTEE.fecId}`),
       'not_found',
     );
+  });
+});
+
+describe("a committee's sources", () => {
+  it('sources newest cycle first', async () => {
+    const db = testApp.deps.db;
+    await turnFundingOn(testApp);
+    await insertDonorCategory(db, { code: 'naics-11', sort: 10 });
+    const entity = await insertGiver(db, COMMITTEE);
+    const other = await insertGiver(db, OTHER);
+    const ref = { id: entity.id, sourceKey: entity.sourceKey, fecCommitteeId: COMMITTEE.fecId };
+    await insertMoneyCategoryBreakdown(db, { entity: ref, cycle: 2024 });
+    await insertMoneyCategoryBreakdown(db, { entity: ref, givers: 'committees' });
+    await insertMoneyCategoryBreakdown(db, { entity: ref });
+    await insertMoneyCategoryBreakdown(db, {
+      entity: { id: other.id, sourceKey: other.sourceKey, fecCommitteeId: OTHER.fecId },
+    });
+
+    const page = await committeeOf(COMMITTEE.fecId);
+    expect(page.sources.map((s) => s.cycle)).toEqual([2026, 2024]);
+    expect(page.sources[0]?.individuals?.lines.map((l) => l.code)).toEqual(['naics-11']);
+    expect(page.sources[0]?.committees?.givers).toBe('committees');
+    expect(page.sources[1]?.committees).toBeNull();
+    expect((await committeeOf(OTHER.fecId)).sources).toHaveLength(1);
+  });
+
+  it('a committee with no breakdown sends []', async () => {
+    const db = testApp.deps.db;
+    await turnFundingOn(testApp);
+    await insertGiver(db, COMMITTEE);
+    expect((await committeeOf(COMMITTEE.fecId)).sources).toEqual([]);
   });
 });
