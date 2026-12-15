@@ -111,11 +111,12 @@ describe('s09-local', () => {
     const result = await runStage(module, ctx, [STATE], { dryRun: false });
     expect(result.exitCode).toBe(0);
 
-    // Bodies, every body's events (for the main body), the main body's records, five persons.
+    // Bodies, every body's events (for the main body), the main body's records, six persons (one a past holder since 2018).
     expect(legistarPaths(fetcher.requests)).toEqual([
       'seattle/Bodies',
       'seattle/Events',
       'seattle/Bodies/138/OfficeRecords',
+      'seattle/Persons/225',
       'seattle/Persons/764',
       'seattle/Persons/810',
       'seattle/Persons/523',
@@ -127,7 +128,7 @@ describe('s09-local', () => {
     expect(meta?.checks.find((check) => check.name === 'local')?.detail).toBe(
       'clients=1 clients_read=1 holders_legistar=4 holders_wikidata=0 holders_both=0 ' +
         'holder_conflict=1 seat_unknown=0 no_office=0 vacancy_statements=1 meeting_times=2 ' +
-        'photos=0 requests_legistar=8 past_holders=1 non_member=0 clients_failed=0 ' +
+        'photos=0 requests_legistar=9 past_holders=2 non_member=0 clients_failed=0 ' +
         `main_body_unknown=0 wikidata_no_office=${String(placedElsewhere)} wikidata_ambiguous=0 ` +
         'holder_conflict_refused=0 stopped=no',
     );
@@ -138,13 +139,15 @@ describe('s09-local', () => {
     expect(localRunCounts(ctx)).toMatchObject({
       clients_read: 1,
       holders_legistar: 4,
-      requests_legistar: 8,
+      requests_legistar: 9,
     });
 
     const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
     expect(
       holders.map((row) => [row.office_key, row.person_key, row.since, row.until, row.term_end]),
     ).toEqual([
+      // ended 2023-12-31, on or after the 2018 floor: a past holder
+      [COUNCIL, 'legistar:seattle:225', '2020-01-01', '2023-12-31', null],
       [COUNCIL, 'legistar:seattle:523', '2025-07-28', '2026-11-24', null],
       [COUNCIL, 'legistar:seattle:764', '2024-01-02', null, '2027-12-31'],
       [COUNCIL, 'legistar:seattle:810', '2024-11-26', null, null],
@@ -167,13 +170,14 @@ describe('s09-local', () => {
     expect(
       people.map((person) => [person.source_key, person.first_name, person.last_name]),
     ).toEqual([
+      ['legistar:seattle:225', 'Fixture', 'Member 5'],
       ['legistar:seattle:523', 'Fixture', 'Member 2'],
       ['legistar:seattle:764', 'Fixture', 'Member 1'],
       ['legistar:seattle:810', 'Fixture', 'Member 6'],
       ['legistar:seattle:844', 'Fixture', 'Member 4'],
       ['legistar:seattle:889', 'Fixture', 'Member 3'],
     ]);
-    expect(await rows(bucket, 'person_aliases', BPersonAliasSchema)).toHaveLength(5);
+    expect(await rows(bucket, 'person_aliases', BPersonAliasSchema)).toHaveLength(6);
     expect(await rows(bucket, 'vacancies', VacancyRowSchema)).toEqual([
       expect.objectContaining({
         office_key: COUNCIL,
@@ -253,10 +257,10 @@ describe('s09-local', () => {
     // Day 2: seattle, never read, goes first and is read whole; fixtureville stops at the budget.
     const second = await day('2026-11-27T03:17:00.000Z');
     expect(second.paths[0]).toBe('seattle/Bodies');
-    expect(second.paths.filter((path) => path.startsWith('seattle/'))).toHaveLength(8);
+    expect(second.paths.filter((path) => path.startsWith('seattle/'))).toHaveLength(9);
     expect((await readClientState(second.ctx, 'seattle')).processed_on).toBe('2026-11-27');
     expect((await readClientState(second.ctx, 'fixtureville')).processed_on).toBe('2026-11-26');
-    expect(await rows(bucket, 'officeholders', BOfficeholderSchema)).toHaveLength(5);
+    expect(await rows(bucket, 'officeholders', BOfficeholderSchema)).toHaveLength(6);
 
     // Day 3: fixtureville, read longest ago, goes first; both read only their changes.
     const third = await day('2026-11-28T03:17:00.000Z');
@@ -437,6 +441,7 @@ describe('s09-local when Legistar does not answer for events', () => {
   }
 
   const EXPECTED_HOLDERS = [
+    [COUNCIL, 'legistar:seattle:225'],
     [COUNCIL, 'legistar:seattle:523'],
     [COUNCIL, 'legistar:seattle:764'],
     [COUNCIL, 'legistar:seattle:810'],
@@ -462,6 +467,7 @@ describe('s09-local when Legistar does not answer for events', () => {
       'seattle/Bodies',
       'seattle/Events',
       'seattle/Bodies/138/OfficeRecords',
+      'seattle/Persons/225',
       'seattle/Persons/764',
       'seattle/Persons/810',
       'seattle/Persons/523',
@@ -470,7 +476,7 @@ describe('s09-local when Legistar does not answer for events', () => {
     ]);
     const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
     expect(holders.map((row) => [row.office_key, row.person_key])).toEqual(EXPECTED_HOLDERS);
-    expect(await rows(bucket, 'people', BPersonSchema)).toHaveLength(5);
+    expect(await rows(bucket, 'people', BPersonSchema)).toHaveLength(6);
     // Meeting times stay unknown.
     expect(await rows(bucket, 'facts', FactSchema)).toEqual([]);
     const detail = (await readStageMeta(bucket, 's09-local', STATE))?.checks.find(
