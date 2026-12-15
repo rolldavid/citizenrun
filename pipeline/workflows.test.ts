@@ -141,13 +141,14 @@ describe('pipeline-base.yml', () => {
         'budgets',
         'pay',
         'finance-links',
+        'websites',
       ],
       default: 'base',
     });
     expect(inputs.states).toMatchObject({ type: 'string', default: 'all' });
   });
 
-  it('has the thirteen jobs, each with its trigger and time limit', () => {
+  it('has the fourteen jobs, each with its trigger and time limit', () => {
     expect(Object.keys(base.jobs)).toEqual([
       'plan',
       'base',
@@ -159,6 +160,7 @@ describe('pipeline-base.yml', () => {
       'coops',
       'registration',
       'budgets',
+      'websites',
       'pay',
       'finance-links-plan',
       'finance-links',
@@ -174,6 +176,7 @@ describe('pipeline-base.yml', () => {
       coops: [MONTHLY, 'coops', 300],
       registration: [MONTHLY, 'registration', 120],
       budgets: [MONTHLY, 'budgets', 300],
+      websites: [MONTHLY, 'websites', 360],
       pay: [PAY_DAILY, 'pay', 180],
       'finance-links-plan': [FINANCE_DAILY, 'finance-links', 15],
       'finance-links': [FINANCE_DAILY, 'finance-links', 180],
@@ -245,6 +248,9 @@ describe('pipeline-base.yml', () => {
       'pnpm run pipeline base --state "$STATES" --refresh budgets',
     ]);
     expect(runs(base, 'pay')).toEqual(['pnpm run pipeline pay --state "$STATES" --fetch']);
+    expect(runs(base, 'websites')).toEqual([
+      'pnpm run pipeline base --state "${{ matrix.state }}" --part websites',
+    ]);
     expect(runs(base, 'finance-links')).toEqual([
       'pnpm run pipeline finance-reports --state "${{ matrix.state }}"',
       'pnpm run pipeline campaign-links --state "${{ matrix.state }}"',
@@ -332,7 +338,7 @@ describe('pipeline-base.yml', () => {
     const monthly = Object.entries(base.jobs)
       .filter(([, entry]) => holds(entry.if, { schedule: MONTHLY, name: 'schedule', command: '' }))
       .map(([id]) => id);
-    expect(monthly).toEqual(['coops', 'registration', 'budgets']);
+    expect(monthly).toEqual(['plan', 'coops', 'registration', 'budgets', 'websites']);
     for (const id of ['registration', 'budgets']) {
       const entry = job(base, id);
       expect(entry.if, id).toContain(READY);
@@ -352,6 +358,53 @@ describe('pipeline-base.yml', () => {
       expect(holds(entry.if, { schedule: DAILY, name: 'schedule', command: '' }), id).toBe(false);
       expect(holds(entry.if, { schedule: YEARLY, name: 'schedule', command: '' }), id).toBe(false);
     }
+  });
+
+  it('the monthly job runs website discovery', () => {
+    const websites = job(base, 'websites');
+    expect(websites.needs).toBe('plan');
+    expect(websites['runs-on']).toBe('ubuntu-24.04');
+    expect(websites.environment).toBe('staging');
+    expect(websites['timeout-minutes']).toBe(360);
+    expect(websites.if).toContain(READY);
+    expect(websites.if).toContain("needs.plan.outputs.states != '[]'");
+    expect(websites.strategy).toEqual({
+      matrix: { state: '${{ fromJSON(needs.plan.outputs.states) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+    expect(runs(base, 'websites')).toEqual([
+      'pnpm run pipeline base --state "${{ matrix.state }}" --part websites',
+    ]);
+    // The base job's settings without its PostGIS service: step 10 sums no blocks.
+    expect(websites.env).toEqual(job(base, 'base').env);
+    expect(websites.services).toBeUndefined();
+    // The monthly cron and a websites dispatch run the plan and then the matrix; the yearly base
+    // load, which discovers within step 10, and every other command do not run it.
+    for (const event of [
+      { schedule: MONTHLY, name: 'schedule', command: '' },
+      { schedule: '', name: 'workflow_dispatch', command: 'websites' },
+    ]) {
+      expect(holds(job(base, 'plan').if, event)).toBe(true);
+      expect(holds(websites.if, event)).toBe(true);
+      expect(holds(job(base, 'base').if, event)).toBe(false);
+      expect(holds(job(base, 'base-us').if, event)).toBe(false);
+      expect(holds(job(base, 'lean').if, event)).toBe(false);
+    }
+    const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'websites' };
+    expect(
+      Object.entries(base.jobs)
+        .filter(([, entry]) => holds(entry.if, dispatch))
+        .map(([id]) => id),
+    ).toEqual(['plan', 'websites']);
+    for (const cron of [YEARLY, DAILY, PAY_DAILY, FINANCE_DAILY]) {
+      expect(holds(websites.if, { schedule: cron, name: 'schedule', command: '' }), cron).toBe(
+        false,
+      );
+    }
+    expect(holds(websites.if, { schedule: '', name: 'workflow_dispatch', command: 'base' })).toBe(
+      false,
+    );
   });
 
   it('the pay cron runs the pay job and no other, and the pay job runs on nothing else', () => {

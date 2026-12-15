@@ -16,9 +16,16 @@ import { storedZip } from '../lib/zip.fixtures.ts';
 import { listZip, openZipEntry, toTempFile } from '../lib/zip.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { readB01001 } from '../sources/acs.ts';
-import { LISTING_FILE, LISTING_URL, readListing } from '../sources/census-gus.ts';
+import {
+  LISTING_FILE,
+  LISTING_URL,
+  readListing,
+  writeParsedListing,
+} from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
+import { DOTGOV_HEADER, DOTGOV_URL } from '../sources/dotgov.ts';
+import { WIKIDATA_SPARQL } from '../sources/wikidata.ts';
 import { s01Sample, scriptedRun } from '../sources/dataset.fixtures.ts';
 import {
   SCHOOL_FINANCE_2022,
@@ -66,6 +73,7 @@ import { acsIndex, acsPopulation } from './base/population.ts';
 import {
   BudgetRefreshError,
   STATE_GOVERNMENT_BUDGET_COUNTER,
+  WebsiteRefreshError,
   runState,
   s01Base,
   stateGovernmentBudget,
@@ -1077,5 +1085,282 @@ describe('stage 1: the state government budget', () => {
     // A net negative total (recoveries beyond spending) is no budget, and no older file stands in.
     const negative = await unitFileOf(2023, [unitLine(ZZ_STATE, 'E27', -10, 2023)]);
     expect(stateGovernmentBudget(financeOf([negative, one]), '99', STATE_BUDGET_NOW)).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Websites: step 10's listed addresses and discovery, and base --part websites
+
+const WEBSITES_NOW = new Date('2026-12-01T04:13:00.000Z');
+const ALPHA_ADDRESS = 'www.fixture-alpha.example.test';
+const HTML_TYPE = 'text/html; charset=utf-8';
+
+function listingRow(
+  pid6: string,
+  name: string,
+  webAddress: string | null,
+  fipsState = '10',
+): ParsedListingRow {
+  return {
+    tab: 'General Purpose',
+    pid6,
+    unit_name: name,
+    unit_type: '2 - MUNICIPAL',
+    title: null,
+    city: null,
+    state: fipsState === '10' ? 'DE' : 'DC',
+    zip: null,
+    web_address: webAddress,
+    political_code_description: null,
+    population: 10,
+    population_source_year: 2024,
+    fips_state: fipsState,
+    fips_county: '001',
+    fips_place: null,
+    county_area_name: null,
+    active: true,
+    function_name: null,
+    school_enrollment: null,
+    enrollment_year: null,
+    school_level_description: null,
+    parent_pid6: null,
+    parent_unit_name: null,
+  };
+}
+
+function siteUnit(pid6: string, kind: BJurisdiction['kind'], name: string): BJurisdiction {
+  return BJurisdictionSchema.parse({
+    source_key: `census:${pid6}`,
+    kind,
+    name,
+    state: 'DE',
+    census_id: pid6,
+    parent_key: null,
+    population: 10,
+    website: null,
+    timezone: 'America/New_York',
+    budget_cents: null,
+    budget_year: null,
+    census_active: true,
+    label_lng: null,
+    label_lat: null,
+    field_meta: {
+      population: POPULATION_META,
+      timezone: { ...POPULATION_META, quote: 'zone' },
+    },
+  });
+}
+
+function districtRow(key: string, jurisdictionKey: string, quality = 'exact') {
+  return {
+    source_key: key,
+    jurisdiction_key: jurisdictionKey,
+    name: key,
+    level: 'local',
+    geometry_quality: quality,
+    geom_hash: 'a'.repeat(64),
+    population: 10,
+    population_18: 8,
+    lean: null,
+    lean_basis: null,
+    field_meta: {},
+  };
+}
+
+/**
+ * A Delaware stage 1 output of three fixture units, the listing they come from, and a fetcher that
+ * answers the registry, Wikidata and the sites.
+ */
+async function websitesSetup() {
+  const registry = [
+    DOTGOV_HEADER.join(','),
+    'FIXTUREALPHAZZ.GOV,City,Town of Fixture Alpha,,Alpha,DE,fixture@example.test',
+    'FIXTUREBRAVOZZ.GOV,City,City of Fixture Bravo,,Bravo,DE,fixture@example.test',
+    '',
+  ].join('\n');
+  const sparql = JSON.stringify({
+    head: { vars: [] },
+    results: {
+      bindings: [
+        {
+          item: { type: 'uri', value: 'http://www.wikidata.org/entity/Q999200011' },
+          fips: { type: 'literal', value: '1000001' },
+          site: { type: 'uri', value: 'https://alpha-elsewhere.example.test/' },
+        },
+      ],
+    },
+  });
+  const pages: Record<string, string> = {
+    [`https://${ALPHA_ADDRESS}/`]: '<title>Fixture Alpha, Delaware</title>',
+    'https://fixturealphazz.gov/': '<title>Fixture Alpha</title>',
+    'https://alpha-elsewhere.example.test/': '<title>Fixture Alpha</title>',
+    'https://fixturebravozz.gov/': '<title>Welcome to Fixture Bravo, DE</title>',
+  };
+  const run = scriptedRun((url) => {
+    if (url === DOTGOV_URL) return { kind: 'body', contentType: 'text/csv', body: registry };
+    if (url.startsWith(WIKIDATA_SPARQL)) {
+      return { kind: 'body', contentType: 'application/sparql-results+json', body: sparql };
+    }
+    const page = pages[url];
+    return page === undefined ? undefined : { kind: 'body', contentType: HTML_TYPE, body: page };
+  }, WEBSITES_NOW);
+  await writeParsedListing(run.ctx, [
+    listingRow('990001', 'CITY OF FIXTURE ALPHA', ALPHA_ADDRESS),
+    listingRow('990002', 'CITY OF FIXTURE BRAVO', null),
+    listingRow('990003', 'FIXTURE DITCH', null),
+    listingRow('990009', 'CITY OF FIXTURE BRAVO', null, '11'),
+  ]);
+  const previous: StageModule = {
+    id: 's01-base',
+    milestone: 2,
+    blockingChecks: [],
+    states: () => Promise.resolve(['DE']),
+    async run(_ctx, _state, opts) {
+      const files = [
+        await opts.out.writeRows('jurisdictions', [
+          siteUnit('990001', 'city', 'Fixture Alpha city'),
+          siteUnit('990002', 'city', 'Fixture Bravo city'),
+          siteUnit('990003', 'special_district', 'Fixture Ditch'),
+          jurisdiction(null, 'state', null),
+        ]),
+        await opts.out.writeRows('districts', [
+          districtRow('county_approx:census:990003', 'census:990003', 'county_approx'),
+          districtRow('tiger:county:10001', 'state:DE'),
+          districtRow('tiger:place:1000001', 'census:990001'),
+          districtRow('tiger:place:1000002', 'census:990002'),
+        ]),
+        await opts.out.writeRows('district_fallbacks', [
+          {
+            source_key: 'county_approx:census:990003|tiger:county:10001',
+            district_key: 'county_approx:census:990003',
+            via_district_key: 'tiger:county:10001',
+          },
+        ]),
+        await opts.out.writeRows('coverage', [
+          { name: 'units:city', value: 2 },
+          { name: 'units_website_valid', value: 0 },
+          { name: 'units_with_website', value: 9 },
+          { name: 'website_invalid', value: 9 },
+        ]),
+      ];
+      return {
+        files,
+        checks: [{ name: 'listing_header', passed: true, detail: 'four tabs' }],
+        datasets: {
+          'census-gus': {
+            edition: '2026',
+            downloaded_on: '2026-11-26',
+            source_url: LISTING_URL,
+          },
+        },
+      };
+    },
+  };
+  expect((await runStage(previous, run.ctx, ['DE'], { dryRun: false })).exitCode).toBe(0);
+  return run;
+}
+
+describe('stage 1: websites', () => {
+  it('a listed address is never replaced by a discovered one', async () => {
+    const { bucket, ctx, fetcher } = await websitesSetup();
+    const result = await runStage(s01Base, ctx, ['DE'], { dryRun: false, part: 'websites' });
+    expect(result.exitCode).toBe(0);
+    const rows = new Map(
+      (await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema)).map((row) => [
+        row.source_key,
+        row,
+      ]),
+    );
+    const checkedAt = WEBSITES_NOW.toISOString();
+    // The registry and Wikidata both name a site for Fixture Alpha, which lists its own address.
+    expect(rows.get('census:990001')?.website).toBe(`https://${ALPHA_ADDRESS}/`);
+    expect(rows.get('census:990001')?.field_meta['website']).toEqual({
+      source_url: LISTING_URL,
+      quote: `PID6 990001: WEB_ADDRESS ${ALPHA_ADDRESS}`,
+      confidence: 'medium',
+      checked_at: checkedAt,
+    });
+    const asked = fetcher.requests.map((request) => request.url);
+    expect(asked).not.toContain('https://fixturealphazz.gov/');
+    expect(asked).not.toContain('https://alpha-elsewhere.example.test/');
+    // Fixture Bravo lists none: the registry names its site, kept after its home page named it.
+    expect(rows.get('census:990002')?.website).toBe('https://fixturebravozz.gov/');
+    expect(rows.get('census:990002')?.field_meta['website']).toEqual({
+      source_url: DOTGOV_URL,
+      quote: 'fixturebravozz.gov | City of Fixture Bravo | DE',
+      confidence: 'medium',
+      checked_at: checkedAt,
+    });
+    // The site's home page was requested once: the name check read the validation's body.
+    expect(asked.filter((url) => url === 'https://fixturebravozz.gov/')).toHaveLength(1);
+    expect(rows.get('census:990003')?.website).toBeNull();
+    const counters = new Map(
+      (await rowsOfStage(bucket, 'coverage', CoverageRowSchema)).map((row) => [
+        row.name,
+        row.value,
+      ]),
+    );
+    expect(Object.fromEntries(counters)).toEqual({
+      'units:city': 2,
+      units_with_website: 1,
+      units_website_valid: 1,
+      website_invalid: 0,
+      website_unchecked: 0,
+      'website_discovered:dotgov': 1,
+      'website_discovered:wikidata': 0,
+      website_discovery_unconfirmed: 0,
+    });
+  });
+
+  it('part websites keeps the other files', async () => {
+    const { bucket, ctx } = await websitesSetup();
+    const before = await readStageMeta(bucket, 's01-base', 'DE');
+    const beforeRows = await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema);
+    const run = await runStage(s01Base, ctx, ['DE'], { dryRun: false, part: 'websites' });
+    expect(run.exitCode).toBe(0);
+    const after = await readStageMeta(bucket, 's01-base', 'DE');
+    expect(after?.files.map((file) => file.name)).toEqual(before?.files.map((file) => file.name));
+    for (const name of ['districts', 'district_fallbacks']) {
+      const sha = (meta: typeof after) => meta?.files.find((file) => file.name === name)?.sha256;
+      expect(sha(after), name).toBe(sha(before));
+    }
+    // Only the website and its proof change; the proof takes its place after population.
+    const rows = await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema);
+    const strip = (row: BJurisdiction) => {
+      const fieldMeta = { ...row.field_meta };
+      delete fieldMeta['website'];
+      return { ...row, website: null, field_meta: fieldMeta };
+    };
+    expect(rows.map(strip)).toEqual(beforeRows.map(strip));
+    expect(Object.keys(rows.find((row) => row.census_id === '990002')?.field_meta ?? {})).toEqual([
+      'population',
+      'website',
+      'timezone',
+    ]);
+    expect(rows.find((row) => row.source_key === 'state:DE')).toEqual(
+      beforeRows.find((row) => row.source_key === 'state:DE'),
+    );
+    expect(after?.checks).toEqual(before?.checks);
+    expect(Object.keys(after?.datasets ?? {}).sort()).toEqual(['census-gus', 'dotgov-domains']);
+    expect(after?.datasets['dotgov-domains']).toMatchObject({
+      edition: '2026-12-01',
+      source_url: DOTGOV_URL,
+    });
+  });
+
+  it('a state with no stage 1 output, and the nation, fail without writing', async () => {
+    const { bucket, ctx } = scriptedRun(() => undefined, WEBSITES_NOW);
+    const out: StageOutput = {
+      writeRows() {
+        throw new Error('a refresh with nothing to refresh writes nothing');
+      },
+    };
+    await expect(
+      s01Base.run(ctx, 'DE', { dryRun: false, out, part: 'websites' }),
+    ).rejects.toBeInstanceOf(WebsiteRefreshError);
+    await expect(
+      s01Base.run(ctx, 'US', { dryRun: false, out, part: 'websites' }),
+    ).rejects.toBeInstanceOf(WebsiteRefreshError);
+    expect(await readStageMeta(bucket, 's01-base', 'DE')).toBeNull();
   });
 });

@@ -11,11 +11,17 @@ import type {
 } from '@citizenrun/shared';
 import { BDistrictSchema, BGeometrySchema, BJurisdictionSchema } from '@citizenrun/shared';
 import { z } from 'zod';
-import { validateWebsite, websiteOutcome } from '../crawlers/website-validate.ts';
+import { decodeHtml } from '../crawlers/text-decode.ts';
+import {
+  validateWebsite,
+  websiteOutcome,
+  websiteRequestUrl,
+} from '../crawlers/website-validate.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { resolve } from '../lib/confidence.ts';
 import { loadBoundarySources, loadUnitOverrides } from '../lib/data-files.ts';
 import type { BoundarySource, UnitOverride } from '../lib/data-files.ts';
+import type { Fetcher } from '../lib/fetch/types.ts';
 import { readStageMeta, readStageRows } from '../lib/runner.ts';
 import { scratchServerUrl } from '../lib/scratch-db.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
@@ -40,6 +46,7 @@ import {
   PARSED_LISTING_FILE,
   downloadListing,
   openListingWorkbook,
+  readParsedListing,
   writeParsedListing,
 } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
@@ -51,6 +58,8 @@ import {
   openDatasetFile,
   readEditionRecord,
 } from '../sources/dataset.ts';
+import { DOTGOV_DATASET, DotgovFormatError, loadDotgov } from '../sources/dotgov.ts';
+import type { DotgovEdition, DotgovRow } from '../sources/dotgov.ts';
 import { UNIT_FILE_LAYOUT, readGovFinance, totalThousands } from '../sources/gov-finance.ts';
 import type { GovFinanceInputs } from '../sources/gov-finance.ts';
 import {
@@ -79,6 +88,8 @@ import {
   readDbf,
 } from '../sources/tiger.ts';
 import type { TigerLayer } from '../sources/tiger.ts';
+import { WikidataQueryError, officialWebsites } from '../sources/wikidata-websites.ts';
+import type { OfficialWebsite } from '../sources/wikidata-websites.ts';
 import { runBlockSums } from './base/block-sums.ts';
 import type { BlockSum } from './base/block-sums.ts';
 import { BUDGET_COUNTER, stateBudgets, writeBudgetConflicts } from './base/budgets.ts';
@@ -142,6 +153,8 @@ import { acsIndex, acsPopulation, blockSumPopulation } from './base/population.t
 import type { AcsIndex, DistrictPopulation } from './base/population.ts';
 import { buildWardDistricts } from './base/wards.ts';
 import type { WardDistrict } from './base/wards.ts';
+import { DISCOVERY_COUNTERS, discoverWebsites, wikidataCode } from './base/websites.ts';
+import type { DiscoveredSite, DiscoveryUnit } from './base/websites.ts';
 import { assignZctas, stateGeometryRow, stateShape } from './base/zip-centroids.ts';
 import type { StateShape } from './base/zip-centroids.ts';
 import { NATION_KEY, NATION_NAME, NATION_STATE } from './national.ts';
@@ -847,33 +860,24 @@ export async function runState(
   coverage.set('districts:county_approx', approxCount);
   coverage.set('districts:parent_fallback', parentCount);
 
-  // Websites (crawl class: a refusal by the crawl policy leaves them unchecked).
+  // Websites (crawl class: a refusal by the crawl policy leaves them unchecked), and the sites
+  // discovered for units with no listed address (D-320).
   const previous = await previousWebsites(ctx, state);
-  const websites = new Map<string, { url: string; meta: FieldMetaRow } | null>();
-  const withWebsite = units.filter((unit) => unit.row.web_address !== null);
-  coverage.set('units_with_website', withWebsite.length);
-  for (const name of ['units_website_valid', 'website_invalid', 'website_unchecked'] as const) {
-    coverage.set(name, 0);
-  }
-  await pool(withWebsite, WEBSITE_CONCURRENCY, async (unit) => {
-    const address = unit.row.web_address ?? '';
-    const verdict = await validateWebsite(ctx.fetcher, address, state);
-    const before = previous.get(unitKey(unit.row.pid6)) ?? null;
-    const outcome = websiteOutcome(verdict, before?.url ?? null);
-    coverage.add(outcome.counter);
-    if (outcome.website === null) {
-      websites.set(unit.row.pid6, null);
-    } else if (outcome.kept && before !== null) {
-      websites.set(unit.row.pid6, {
-        url: outcome.website,
-        meta: before.meta ?? websiteMeta(unit.row.pid6, address, checkedAt),
-      });
-    } else {
-      websites.set(unit.row.pid6, {
-        url: outcome.website,
-        meta: websiteMeta(unit.row.pid6, address, checkedAt),
-      });
-    }
+  const { websites, dotgovEdition } = await websiteStep(ctx, state, {
+    units: units.map((unit) => {
+      const ref = joined.joins.get(unit.row.pid6);
+      const owned = ref !== undefined && joined.owners.get(featureId(ref)) === unit.row.pid6;
+      return {
+        pid6: unit.row.pid6,
+        name: unitNames.get(unit.row.pid6) ?? unit.row.unit_name,
+        feature: owned ? { layer: ref.layer, geoid: ref.geoid } : null,
+        listed: unit.row.web_address !== null,
+        webAddress: unit.row.web_address,
+      };
+    }),
+    previous,
+    coverage,
+    checkedAt,
   });
 
   // Jurisdictions.
@@ -966,6 +970,7 @@ export async function runState(
     [PL_DATASET, PL_EDITION],
   ];
   for (const [dataset, edition] of finance.used) used.push([dataset, edition]);
+  if (dotgovEdition !== null) used.push([DOTGOV_DATASET, dotgovEdition]);
   return { files, checks, datasets: datasetEntries(ctx, used) };
 }
 
@@ -1174,6 +1179,335 @@ export async function refreshBudgets(
   const datasets: Record<string, StageResult['datasets'][string]> = { ...meta.datasets };
   Object.assign(datasets, datasetEntries(ctx, finance.used));
   return { files, checks, datasets };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Websites (step 10) and `base --part websites`
+
+/** The coverage counters of step 10: `base --part websites` recomputes these and keeps the rest. */
+export const WEBSITE_COUNTERS: readonly string[] = [
+  'units_with_website',
+  'units_website_valid',
+  'website_invalid',
+  'website_unchecked',
+  ...DISCOVERY_COUNTERS,
+];
+
+type WebsiteUnit = DiscoveryUnit & { readonly webAddress: string | null };
+type Site = { url: string; meta: FieldMetaRow };
+
+/**
+ * A fetcher that passes every request on and remembers where each answered page's body is, so the
+ * home page a validation fetched is read from the cache, never requested a second time.
+ */
+function bodyRecorder(fetcher: Fetcher): {
+  fetcher: Fetcher;
+  body(url: string): { cacheKey: string; contentType: string | null } | undefined;
+} {
+  const bodies = new Map<string, { cacheKey: string; contentType: string | null }>();
+  return {
+    fetcher: {
+      async fetch(req) {
+        const result = await fetcher.fetch(req);
+        if (result.kind === 'ok') {
+          bodies.set(req.url, { cacheKey: result.cacheKey, contentType: result.contentType });
+        }
+        return result;
+      },
+      download: (req, key) => fetcher.download(req, key),
+      stream: (req, consume) => fetcher.stream(req, consume),
+    },
+    body: (url) => bodies.get(url),
+  };
+}
+
+const dotgovLoads = new WeakMap<
+  RunContext,
+  Promise<{ edition: DotgovEdition; rows: readonly DotgovRow[] } | null>
+>();
+
+/** The registry's local rows, read once per run; null when no edition can be read. */
+function dotgovOnce(
+  ctx: RunContext,
+): Promise<{ edition: DotgovEdition; rows: readonly DotgovRow[] } | null> {
+  let found = dotgovLoads.get(ctx);
+  if (found === undefined) {
+    found = loadDotgov(ctx).catch((error: unknown) => {
+      if (!(error instanceof DotgovFormatError)) throw error;
+      ctx.log.warn('websites.dotgov_unreadable', { reason: error.message });
+      return null;
+    });
+    dotgovLoads.set(ctx, found);
+  }
+  return found;
+}
+
+/** The state's Wikidata items with one official website; null when the query failed. */
+async function wikidataSites(
+  ctx: RunContext,
+  state: string,
+): Promise<readonly OfficialWebsite[] | null> {
+  try {
+    return await officialWebsites(ctx, stateByCode(state).fips);
+  } catch (error) {
+    if (!(error instanceof WikidataQueryError)) throw error;
+    ctx.log.warn('websites.wikidata_failed', { state, reason: error.reason });
+    return null;
+  }
+}
+
+/**
+ * Step 10 (D-310, D-320): each listed address is validated; for each unit with none, a site the
+ * .gov registry or the unit's Wikidata item names is kept when it validates and names the unit.
+ * Sets the step's coverage counters and returns each unit's website and the registry edition read.
+ */
+async function websiteStep(
+  ctx: RunContext,
+  state: string,
+  input: {
+    readonly units: readonly WebsiteUnit[];
+    readonly previous: ReadonlyMap<string, { url: string; meta: FieldMetaRow | null }>;
+    readonly coverage: Coverage;
+    readonly checkedAt: string;
+  },
+): Promise<{ websites: Map<string, Site | null>; dotgovEdition: string | null }> {
+  const { coverage, checkedAt, previous } = input;
+  const websites = new Map<string, Site | null>();
+  const withWebsite = input.units.filter((unit) => unit.webAddress !== null);
+  coverage.set('units_with_website', withWebsite.length);
+  for (const name of WEBSITE_COUNTERS) {
+    if (name !== 'units_with_website') coverage.set(name, 0);
+  }
+  await pool(withWebsite, WEBSITE_CONCURRENCY, async (unit) => {
+    const address = unit.webAddress ?? '';
+    const verdict = await validateWebsite(ctx.fetcher, address, state);
+    const before = previous.get(unitKey(unit.pid6)) ?? null;
+    const outcome = websiteOutcome(verdict, before?.url ?? null);
+    coverage.add(outcome.counter);
+    if (outcome.website === null) {
+      websites.set(unit.pid6, null);
+    } else if (outcome.kept && before !== null) {
+      websites.set(unit.pid6, {
+        url: outcome.website,
+        meta: before.meta ?? websiteMeta(unit.pid6, address, checkedAt),
+      });
+    } else {
+      websites.set(unit.pid6, {
+        url: outcome.website,
+        meta: websiteMeta(unit.pid6, address, checkedAt),
+      });
+    }
+  });
+
+  const unlisted = input.units.filter((unit) => unit.webAddress === null);
+  if (unlisted.length === 0) return { websites, dotgovEdition: null };
+  const dotgov = await dotgovOnce(ctx);
+  const wikidata = unlisted.some((unit) => wikidataCode(unit.feature) !== null)
+    ? await wikidataSites(ctx, state)
+    : [];
+  const recorder = bodyRecorder(ctx.fetcher);
+  const discovered = await discoverWebsites({
+    state,
+    units: input.units,
+    dotgov: dotgov === null ? null : { sourceUrl: dotgov.edition.sourceUrl, rows: dotgov.rows },
+    wikidata,
+    validate: (address) => validateWebsite(recorder.fetcher, address, state),
+    fetchHome: async (address) => {
+      const url = websiteRequestUrl(address);
+      const found = url === null ? undefined : recorder.body(url);
+      if (found === undefined) return null;
+      const bytes = await ctx.bucket.getBytes(found.cacheKey);
+      return bytes === null ? null : decodeHtml(bytes, found.contentType);
+    },
+    previous: (pid6): DiscoveredSite | null => {
+      const before = previous.get(unitKey(pid6));
+      return before?.meta == null ? null : { url: before.url, meta: before.meta };
+    },
+    checkedAt,
+    count: (counter) => {
+      coverage.add(counter);
+    },
+  });
+  for (const [pid6, site] of discovered) websites.set(pid6, site);
+  ctx.log.info('websites.discovery', {
+    state,
+    units: unlisted.length,
+    ...Object.fromEntries(DISCOVERY_COUNTERS.map((name) => [name, coverage.get(name)])),
+  });
+  return { websites, dotgovEdition: dotgov?.edition.edition ?? null };
+}
+
+/** `base --part websites` for a state with no complete stage 1 output, or for the nation. */
+export class WebsiteRefreshError extends Error {
+  override readonly name = 'WebsiteRefreshError';
+}
+
+/**
+ * A jurisdiction row with its website and the `website` entry of `field_meta` replaced. The entry
+ * keeps its place, or takes the place a base run gives it: after `population`, before the rest.
+ */
+export function withWebsite(row: BJurisdiction, site: Site | null): BJurisdiction {
+  const fieldMeta: FieldMetaMap = {};
+  const had = 'website' in row.field_meta;
+  let placed = false;
+  for (const [key, value] of Object.entries(row.field_meta)) {
+    if (key === 'website') {
+      if (site !== null) fieldMeta[key] = site.meta;
+      placed = true;
+      continue;
+    }
+    if (!had && !placed && site !== null && key !== 'population') {
+      fieldMeta['website'] = site.meta;
+      placed = true;
+    }
+    fieldMeta[key] = value;
+  }
+  if (!placed && site !== null) fieldMeta['website'] = site.meta;
+  return BJurisdictionSchema.parse({ ...row, website: site?.url ?? null, field_meta: fieldMeta });
+}
+
+const listingLoads = new WeakMap<RunContext, Promise<readonly ParsedListingRow[]>>();
+
+/** The parsed national listing of the edition stage 1 reads, read once per run. */
+function parsedListingOnce(ctx: RunContext): Promise<readonly ParsedListingRow[]> {
+  let found = listingLoads.get(ctx);
+  if (found === undefined) {
+    found = (async () => {
+      const rows: ParsedListingRow[] = [];
+      for await (const row of readParsedListing(ctx, LISTING_EDITION)) rows.push(row);
+      return rows;
+    })();
+    listingLoads.set(ctx, found);
+  }
+  return found;
+}
+
+const DistrictOwnerSchema = z.looseObject({
+  source_key: z.string(),
+  jurisdiction_key: z.string(),
+  geometry_quality: z.string(),
+});
+const TIGER_KEY = /^tiger:([a-z0-9]+):(\d+)$/;
+
+/**
+ * `base --part websites` (PIPE-base-load step 10, D-320): from the state's newest complete stage 1
+ * output, re-runs step 10 (the listed addresses of the parsed listing with its overrides, and the
+ * discovery for units with none) and writes the same files in the same order: `jurisdictions` with
+ * only `website` and its proof changed, `coverage` with only step 10's counters recomputed, and
+ * every other file copied row for row. The units' TIGER features come from the stored districts.
+ */
+export async function refreshWebsites(
+  ctx: RunContext,
+  state: string,
+  opts: StageOptions,
+): Promise<StageResult> {
+  if (state === NATION_STATE) {
+    throw new WebsiteRefreshError('the nation has no websites to refresh');
+  }
+  const { fips } = stateByCode(state);
+  const meta = await readStageMeta(ctx.bucket, 's01-base', state);
+  if (meta?.files.some((file) => file.name === 'jurisdictions') !== true) {
+    throw new WebsiteRefreshError(`${state} has no complete stage 1 output`);
+  }
+  const checkedAt = ctx.now.toISOString();
+  const rows: BJurisdiction[] = [];
+  for await (const row of readStageRows(
+    ctx.bucket,
+    's01-base',
+    state,
+    'jurisdictions',
+    BJurisdictionSchema,
+  )) {
+    rows.push(row);
+  }
+  const features = new Map<string, { layer: string; geoid: string }>();
+  if (meta.files.some((file) => file.name === 'districts')) {
+    for await (const row of readStageRows(
+      ctx.bucket,
+      's01-base',
+      state,
+      'districts',
+      DistrictOwnerSchema,
+    )) {
+      const match = TIGER_KEY.exec(row.source_key);
+      if (match === null || row.geometry_quality !== 'exact') continue;
+      const [, layer = '', geoid = ''] = match;
+      features.set(row.jurisdiction_key, { layer, geoid });
+    }
+  }
+  const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
+  const listed = applyUnitOverrides(
+    (await parsedListingOnce(ctx)).filter((row) => row.fips_state === fips),
+    overrides,
+  );
+  const listedByPid6 = new Map(listed.map((row) => [row.pid6, row]));
+  const unitKinds: ReadonlySet<string> = new Set(UNIT_KINDS);
+  const previous = new Map<string, { url: string; meta: FieldMetaRow | null }>();
+  const units: WebsiteUnit[] = [];
+  for (const row of rows) {
+    if (row.website !== null) {
+      previous.set(row.source_key, { url: row.website, meta: row.field_meta['website'] ?? null });
+    }
+    if (row.census_id === null || !unitKinds.has(row.kind)) continue;
+    const webAddress = listedByPid6.get(row.census_id)?.web_address ?? null;
+    units.push({
+      pid6: row.census_id,
+      name: row.name,
+      feature: features.get(row.source_key) ?? null,
+      listed: webAddress !== null,
+      webAddress,
+    });
+  }
+
+  const coverage = new Coverage();
+  const counters = new Set(WEBSITE_COUNTERS);
+  if (meta.files.some((file) => file.name === 'coverage')) {
+    for await (const row of readStageRows(
+      ctx.bucket,
+      's01-base',
+      state,
+      'coverage',
+      CoverageRowSchema,
+    )) {
+      if (!counters.has(row.name)) coverage.set(row.name, row.value);
+    }
+  }
+  const { websites, dotgovEdition } = await websiteStep(ctx, state, {
+    units,
+    previous,
+    coverage,
+    checkedAt,
+  });
+
+  const files: StageResult['files'][number][] = [];
+  for (const file of meta.files) {
+    if (file.name === 'jurisdictions') {
+      files.push(
+        await opts.out.writeRows(
+          file.name,
+          rows.map((row) =>
+            row.census_id === null || !unitKinds.has(row.kind)
+              ? row
+              : withWebsite(row, websites.get(row.census_id) ?? null),
+          ),
+        ),
+      );
+    } else if (file.name === 'coverage') {
+      files.push(await opts.out.writeRows(file.name, coverage.rows()));
+    } else {
+      files.push(
+        await opts.out.writeRows(
+          file.name,
+          readStageRows(ctx.bucket, 's01-base', state, file.name, StoredRowSchema),
+        ),
+      );
+    }
+  }
+  const datasets: Record<string, StageResult['datasets'][string]> = { ...meta.datasets };
+  if (dotgovEdition !== null) {
+    Object.assign(datasets, datasetEntries(ctx, [[DOTGOV_DATASET, dotgovEdition]]));
+  }
+  return { files, checks: meta.checks, datasets };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1428,6 +1762,7 @@ export const s01Base: StageModule = {
   blockingChecks: BLOCKING_CHECKS,
   states: () => Promise.resolve(PIPELINE_STATES.map((row) => row.code)),
   run: (ctx, state, opts) => {
+    if (opts.part === 'websites') return refreshWebsites(ctx, state, opts);
     if (opts.refresh === 'budgets') return refreshBudgets(ctx, state, opts);
     return state === 'US' ? runNational(ctx, opts) : runState(ctx, state, opts);
   },
