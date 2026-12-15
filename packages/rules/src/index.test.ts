@@ -79,6 +79,13 @@ import { inPartyPart } from './states/in/party.ts';
 import { inSchoolsPart } from './states/in/schools.ts';
 import { inSpecialDistrictsPart } from './states/in/special-districts.ts';
 import { inStatewidePart } from './states/in/statewide.ts';
+import { ksCountiesPart } from './states/ks/counties.ts';
+import { ksCourtsPart } from './states/ks/courts.ts';
+import { ksMunicipalPart } from './states/ks/municipal.ts';
+import { ksPartyPart } from './states/ks/party.ts';
+import { ksSchoolsPart } from './states/ks/schools.ts';
+import { ksSpecialDistrictsPart } from './states/ks/special-districts.ts';
+import { ksStatewidePart } from './states/ks/statewide.ts';
 import { kyCountiesPart } from './states/ky/counties.ts';
 import { kyCourtsPart } from './states/ky/courts.ts';
 import { kyMunicipalPart } from './states/ky/municipal.ts';
@@ -265,7 +272,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(43);
+      expect(STATE_MODULES.size).toBe(44);
     });
   });
 
@@ -293,6 +300,7 @@ describe('@citizenrun/rules', () => {
         'ID',
         'IL',
         'IN',
+        'KS',
         'KY',
         'LA',
         'MA',
@@ -1287,6 +1295,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ar_preferential_primary');
       expect(rules?.trackSets).toContain('ar_party');
+    });
+  });
+
+  it('rulesFor returns KS', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('KS');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('KS');
+      expect(STATE_MODULES.get('KS')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...ksStatewidePart.schedules,
+        ...ksCountiesPart.schedules,
+        ...ksMunicipalPart.schedules,
+        ...ksSchoolsPart.schedules,
+        ...ksSpecialDistrictsPart.schedules,
+        ...ksCourtsPart.schedules,
+        ...ksPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...ksStatewidePart.trackSets,
+        ...ksCountiesPart.trackSets,
+        ...ksMunicipalPart.trackSets,
+        ...ksSchoolsPart.trackSets,
+        ...ksSpecialDistrictsPart.trackSets,
+        ...ksCourtsPart.trackSets,
+        ...ksPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ks_legislature');
+      expect(rules?.trackSets).toContain('ks_partisan');
+      expect(entry.rulesFor('PR')).toBeNull();
     });
   });
 
