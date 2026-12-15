@@ -1,0 +1,6 @@
+# DATA-funding-committee-categories (D-946, R3): a committee whose filed FEC codes decide no
+# category is categorised only by an owner-reviewed decision whose basis is its own filed name or
+# the connected organisation named on its own Form 1. Agent proposals go to the review package;
+# decisions are written here after the owner's review (D-580).
+reviewed_on: null
+decisions: []
