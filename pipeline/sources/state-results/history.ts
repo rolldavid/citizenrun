@@ -10,6 +10,7 @@ import type { BResult, TurnoutClass } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { ContestOffice, ParseContext } from '../../filings/types.ts';
 import { BucketJsonError } from '../../lib/bucket.ts';
+import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import { NdjsonLineError } from '../../lib/ndjson.ts';
 import {
   StageOutputMismatchError,
@@ -28,7 +29,7 @@ import type { InventoryResolveContext, ResolvedResultContest } from './contest.t
 import { localDateTime } from './due.ts';
 import type { StateResultsOutcome } from './index.ts';
 import { decodeText, fetchPage, withZip } from './read.ts';
-import { listStoredExports, readTallies } from './store.ts';
+import { exportsByDate, listStoredExports, readDateTallies } from './store.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
@@ -132,6 +133,10 @@ async function labelSeen(
       const page = await fetchPage(ctx, source, url);
       return page !== null && carriesCertifiedLabel(page.bytes, label);
     } catch (error) {
+      if (error instanceof ForbiddenHostError) {
+        ctx.log.warn('results_history.refused', { source: source.id, host: error.host });
+        return false;
+      }
       if (!(error instanceof ResultsFetchError)) throw error;
       ctx.log.warn('results_history.label_unread', { source: source.id, reason: error.reason });
       return false;
@@ -218,46 +223,55 @@ function byteOrder(a: string, b: string): number {
 
 type Counts = { contests: number; mapped: number; unmapped: number; tooMany: number; tie: number };
 
-/** The rows of one stored export's tallies, certified as `certified` says per election key. */
+/**
+ * The rows of one date's stored exports (one per county site of a several-per-date source), each
+ * certified as `certified` says per election key and export.
+ */
 function historyRows(input: {
   readonly ctx: RunContext;
   readonly source: HistorySource;
-  readonly stored: StoredExport;
-  readonly tallies: readonly ContestTally[];
+  readonly date: string;
+  readonly exports: readonly {
+    readonly stored: StoredExport;
+    readonly tallies: readonly ContestTally[];
+  }[];
   readonly parse: ParseContext;
   readonly inventory: InventoryResolveContext | null;
   readonly seatsUpNext: ReadonlyMap<string, number | null>;
   readonly turnout: ReadonlyMap<string, TurnoutClass>;
-  readonly certified: (electionKey: string | null) => boolean;
+  readonly certified: (electionKey: string | null, stored: StoredExport) => boolean;
   readonly counts: Counts;
 }): BResult[] {
-  const { source, stored, parse, counts } = input;
+  const { source, date, parse, counts } = input;
   const state = source.state;
   const offices = new Map(parse.offices.map((office) => [office.slug, office]));
-  const resolved: { tally: ContestTally; contest: ResolvedResultContest }[] = [];
+  const resolved: { stored: StoredExport; tally: ContestTally; contest: ResolvedResultContest }[] =
+    [];
   const seen = emptyDateOffices();
-  seen.president = isPresidentialDate(stored.date);
-  for (const tally of input.tallies) {
-    counts.contests += 1;
-    const contest = resolveResultContest(
-      state,
-      tally,
-      stored.date,
-      stored.url,
-      parse,
-      source,
-      input.inventory,
-    );
-    if (contest === null) {
-      counts.unmapped += 1;
-      continue;
+  seen.president = isPresidentialDate(date);
+  for (const { stored, tallies } of input.exports) {
+    for (const tally of tallies) {
+      counts.contests += 1;
+      const contest = resolveResultContest(
+        state,
+        tally,
+        date,
+        stored.url,
+        parse,
+        source,
+        input.inventory,
+      );
+      if (contest === null) {
+        counts.unmapped += 1;
+        continue;
+      }
+      resolved.push({ stored, tally, contest });
+      noteOffice(seen, offices.get(contest.officeSlug), state);
     }
-    resolved.push({ tally, contest });
-    noteOffice(seen, offices.get(contest.officeSlug), state);
   }
   const top = concurrentTopOffice(seen);
   const rows: BResult[] = [];
-  for (const { tally, contest } of resolved) {
+  for (const { stored, tally, contest } of resolved) {
     const office = offices.get(contest.officeSlug);
     const magnitude =
       tally.magnitude ?? input.seatsUpNext.get(contest.officeSlug) ?? office?.seats ?? null;
@@ -266,7 +280,7 @@ function historyRows(input: {
     if (turnoutClass === null) {
       try {
         turnoutClass = classifyTurnout({
-          date: stored.date,
+          date,
           state,
           kind: contest.kind,
           party: contest.party,
@@ -283,13 +297,13 @@ function historyRows(input: {
     const built = tallyToResult({
       tally,
       officeSlug: contest.officeSlug,
-      electionDate: stored.date,
+      electionDate: date,
       kind: contest.kind,
       party: contest.party,
       magnitude,
       electionKey: contest.electionKey,
       turnoutClass,
-      certified: input.certified(contest.electionKey),
+      certified: input.certified(contest.electionKey, stored),
       sourceUrl: stored.url,
       checkedAt: input.ctx.now.toISOString(),
     });
@@ -301,8 +315,9 @@ function historyRows(input: {
     counts.mapped += 1;
     rows.push(built);
   }
-  // Rows that share a source key cannot be told apart (an unexpired term beside the regular
-  // seat): none of them is kept, as on the window path.
+  // Rows that share a source key cannot be told apart (an unexpired term beside the regular seat,
+  // or one office's contest in several county sites' exports): none of them is kept, as on the
+  // window path.
   const byKey = new Map<string, BResult[]>();
   for (const row of rows) {
     byKey.set(row.source_key, [...(byKey.get(row.source_key) ?? []), row]);
@@ -423,36 +438,64 @@ export async function runHistory(
   const previous =
     (await listStoredExports(ctx, source)).find((stored) => stored.date === date) ?? null;
   let stored = previous;
+  // A host the fetcher refuses (a forbidden or link-only host, D-331) is the source's refusal, as
+  // on the window path: no failure, and a stored export of the date is still read.
+  let refused = false;
   try {
     stored = (await source.fetchDate(ctx, date, previous)) ?? previous;
   } catch (error) {
-    if (!(error instanceof ResultsFetchError || error instanceof ResultsFormatError)) throw error;
-    failures += 1;
-    ctx.log.warn('results_history.fetch_failed', {
-      state: source.state,
-      source: source.id,
-      error: error.name,
-    });
+    if (error instanceof ForbiddenHostError) {
+      refused = true;
+      ctx.log.warn('results_history.refused', {
+        state: source.state,
+        source: source.id,
+        host: error.host,
+      });
+    } else {
+      if (!(error instanceof ResultsFetchError || error instanceof ResultsFormatError)) {
+        throw error;
+      }
+      failures += 1;
+      ctx.log.warn('results_history.fetch_failed', {
+        state: source.state,
+        source: source.id,
+        error: error.name,
+      });
+    }
   }
   if (stored === null) {
-    return done('none', [], null, failures, false);
+    return done(refused ? 'robots' : 'none', [], null, failures, false);
   }
 
-  let tallies: readonly ContestTally[];
-  try {
-    tallies = await readTallies(ctx, source, stored);
-  } catch (error) {
-    if (!(error instanceof ResultsFormatError)) throw error;
+  // The date's newest export, or, for a source that stores one export per site of a date, the
+  // newest download of each of its stored files, as the window path reads them.
+  const list = exportsByDate(await listStoredExports(ctx, source)).get(date) ?? [stored];
+  const { read, failed } = await readDateTallies(
+    ctx,
+    source,
+    date,
+    source.severalPerDate === true ? list : list.slice(-1),
+  );
+  for (const problem of failed) {
+    failures += 1;
     ctx.log.warn('results_history.parse_failed', {
       state: source.state,
       source: source.id,
-      error: error.name,
+      error: problem.error.name,
     });
-    return done('none', [], stored, failures + 1, false);
+  }
+  if (read.length === 0) {
+    return done('none', [], stored, failures, false);
   }
 
   const pastWindow = date < electionWindow(ctx.today).from;
-  const labelled = pastWindow && (await labelSeen(ctx, source, stored));
+  const labelledExports = new Set<string>();
+  if (pastWindow) {
+    for (const item of read) {
+      if (await labelSeen(ctx, source, item.stored)) labelledExports.add(item.stored.objectKey);
+    }
+  }
+  const labelled = labelledExports.size > 0;
   const seatsUpNext = new Map(
     (await expandRows(ctx, source.state, 'offices', OfficeSeatsFields)).map((row) => [
       row.slug,
@@ -468,16 +511,19 @@ export async function runHistory(
   const rows = historyRows({
     ctx,
     source,
-    stored,
-    tallies,
+    date,
+    exports: read,
     parse: parseContext,
     inventory: options.inventory ?? null,
     seatsUpNext,
     turnout,
-    certified: (electionKey) => {
+    certified: (electionKey, item) => {
       const certifiedOn =
         electionKey === null ? undefined : certificationByElectionKey.get(electionKey);
-      return (certifiedOn !== undefined && ctx.today > certifiedOn) || labelled;
+      return (
+        (certifiedOn !== undefined && ctx.today > certifiedOn) ||
+        labelledExports.has(item.objectKey)
+      );
     },
     counts,
   });

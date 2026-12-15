@@ -7,10 +7,13 @@ import type { ParseContext } from '../../filings/types.ts';
 import type { PipelineEnv } from '../../env.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
+import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import { createRunContext } from '../../lib/runner.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { scriptedRun } from '../dataset.fixtures.ts';
+import type { Answer } from '../dataset.fixtures.ts';
 import {
   HistoryDateRefusedError,
   carriesCertifiedLabel,
@@ -18,7 +21,12 @@ import {
   runHistory,
 } from './history.ts';
 import type { HistorySource } from './history.ts';
+import { SOURCE as arResults } from './ar.ts';
+import { SOURCE as coSosResults } from './co.ts';
+import { SOURCE as idResults } from './id.ts';
 import { laResults, laWorkbookUrl } from './la.ts';
+import { ndResults } from './nd.ts';
+import { scResults } from './sc.ts';
 import { waExportPageUrl, waResults } from './wa.ts';
 import { laResultsParseContext } from '../../__fixtures__/state-results/la/zz-parse-context.fixtures.ts';
 
@@ -324,5 +332,38 @@ describe('carriesCertifiedLabel', () => {
       false,
     );
     expect(carriesCertifiedLabel(text('<h1>Official Results</h1>'), null)).toBe(false);
+  });
+});
+
+describe('a refused host', () => {
+  /** A fetcher that refuses every host, as the fetch layer refuses a forbidden one (D-331). */
+  const refuseAll = (url: string): Answer => {
+    throw new ForbiddenHostError(new URL(url).hostname);
+  };
+
+  it("each new reader lets the fetcher's refusal through, so the window path counts it as the source's refusal", async () => {
+    const cases: readonly (readonly [HistorySource, string])[] = [
+      [arResults, '2024-11-05'],
+      [coSosResults, '2020-11-03'],
+      [idResults, DATE],
+      [ndResults, DATE],
+      [scResults, DATE],
+    ];
+    for (const [source, date] of cases) {
+      const { ctx } = scriptedRun(refuseAll);
+      await expect(source.fetchDate(ctx, date, null), source.id).rejects.toBeInstanceOf(
+        ForbiddenHostError,
+      );
+    }
+  });
+
+  it('a past election on a refused host is no failure and makes no row', async () => {
+    const { ctx } = scriptedRun(refuseAll, new Date('2026-12-15T15:00:00.000Z'));
+    const outcome = await runHistory(ctx, ndResults, DATE, context(), new Map(), {
+      zone: 'America/Chicago',
+    });
+    expect(outcome.check.passed).toBe(true);
+    expect(outcome.coverage.status).toBe('robots');
+    expect(outcome.rows).toEqual([]);
   });
 });
