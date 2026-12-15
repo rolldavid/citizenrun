@@ -6,7 +6,7 @@ import { space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
 import { WordSpace } from './fact-row';
-import { useCrowdedBeside } from './crowded-beside';
+import { useCrowdedBeside, useLargerText } from './crowded-beside';
 import { ListRow, RowNameContext } from './list-row';
 import type { ListRowProps } from './list-row';
 import { Tag } from './tag';
@@ -69,6 +69,9 @@ export function PersonRow({
   const written = handle === null ? null : AT + handle;
   const tagInLine = mark !== null && action !== null;
   const crowded = useCrowdedBeside(action !== null);
+  // With larger text the handle is kept whole too, beside an action or not.
+  const larger = useLargerText();
+  const whole = crowded || larger;
 
   // Word spaces keep the printed parts apart in the page's text, so it reads as the row's name does.
   const subtitle: ReactNode = tagInLine ? (
@@ -129,7 +132,7 @@ export function PersonRow({
           ? {}
           : {
               titleSuffix: (
-                <View style={crowded ? HANDLE_WHOLE : HANDLE}>
+                <View style={whole ? HANDLE_WHOLE : HANDLE}>
                   <WordSpace />
                   <Text role="meta" tone="secondary" numberOfLines={1}>
                     {written}

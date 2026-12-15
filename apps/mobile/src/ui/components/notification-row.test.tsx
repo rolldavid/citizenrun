@@ -429,6 +429,19 @@ describe('NotificationRow', () => {
     });
   });
 
+  it('with larger text the sentence is drawn whole', () => {
+    // A report's outcome or a comment's words cut at three lines would hide what the row says: at
+    // 130% no text is cut (06a section 9 rule 6).
+    for (const scale of [1.15, 1.3]) {
+      texts.props.length = 0;
+      drawState('longText', { textScale: scale });
+      const limits = texts.props
+        .map((props) => props['numberOfLines'])
+        .filter((lines) => lines !== undefined);
+      expect(limits, String(scale)).toEqual([]);
+    }
+  });
+
   it('a pinned row', () => {
     const pin = pathOf('pin');
     const row = drawState('pinned');

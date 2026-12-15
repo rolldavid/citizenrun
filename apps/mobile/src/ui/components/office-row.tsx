@@ -2,6 +2,7 @@ import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useLargerText } from './crowded-beside';
 import { DeadlineLine } from './deadline-line';
 import { ListRow, RowNameContext } from './list-row';
 import type { ListRowProps } from './list-row';
@@ -71,6 +72,9 @@ export function OfficeRow({
   href,
   testID,
 }: OfficeRowProps): JSX.Element {
+  // The row line is one line at the default text size; with larger text it wraps, so a place and
+  // its pay are never cut short.
+  const lineCut = useLargerText() ? {} : { numberOfLines: 1 };
   const trailing: ListRowProps['trailing'] =
     action !== null
       ? { kind: 'action', node: action }
@@ -95,7 +99,7 @@ export function OfficeRow({
         subtitle={
           <View>
             <WordSpace />
-            <Text role="caption" tone="secondary" numberOfLines={1}>
+            <Text role="caption" tone="secondary" {...lineCut}>
               {line}
             </Text>
             {result === null ? null : (

@@ -50,7 +50,9 @@ export function useRootNav(): RootNav {
   return nav;
 }
 
-const STACK: ViewStyle = { flex: 1 };
+// The stack's box takes the focus from code only, where the screen it shows has no level 1 heading:
+// it is no control and draws no ring.
+const STACK: ViewStyle = { flex: 1, outlineStyle: 'solid', outlineWidth: 0 };
 // Over the whole content slot, above anything a screen under it draws.
 const COVER: ViewStyle = {
   position: 'absolute',
@@ -94,11 +96,68 @@ function useInertWhile(ref: RefObject<HostInstance | null>, covered: boolean): v
   }, [ref, covered]);
 }
 
+/** What the web's element of a view has to find the heading inside it. */
+type QueryHost = {
+  querySelectorAll: (selectors: string) => ArrayLike<unknown>;
+};
+
+function isQueryHost(host: unknown): host is QueryHost {
+  return (
+    typeof host === 'object' &&
+    host !== null &&
+    'querySelectorAll' in host &&
+    typeof host.querySelectorAll === 'function'
+  );
+}
+
+/** An element of the page a person can see: neither it nor a box around it is hidden. */
+function isShown(element: Element): boolean {
+  const view = element.ownerDocument.defaultView;
+  for (let at: Element | null = element; at !== null; at = at.parentElement) {
+    if (at.getAttribute('aria-hidden') === 'true') return false;
+    const style = view === null ? null : view.getComputedStyle(at);
+    if (style !== null && (style.display === 'none' || style.visibility === 'hidden')) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Once a system screen that covered the stack leaves, the focus goes to the level 1 heading of the
+ * screen the stack shows (DS-focus, 06a section 8.2): the control that had it left with the system
+ * screen, and the screen under it mounted long before, so its own heading took no focus then. A
+ * screen whose bar holds no heading (Home with its feed) has the focus at its start instead, on the
+ * stack's box, so the next Tab reaches its first control and the focus is never on nothing. On the
+ * web the stack's element is searched for the heading; a phone's view has no elements, and its
+ * screen reader starts again at the top of the screen it is shown.
+ */
+function useHeadingWhenUncovered(ref: RefObject<HostInstance | null>, covered: boolean): void {
+  const wasCovered = useRef(covered);
+  useLayoutEffect(() => {
+    const uncovered = wasCovered.current && !covered;
+    wasCovered.current = covered;
+    const host: unknown = ref.current;
+    if (!uncovered || !isQueryHost(host) || !(host instanceof HTMLElement)) return;
+    const headings = Array.from(host.querySelectorAll('[aria-level="1"]'));
+    const heading = headings.find(
+      (element): element is HTMLElement => element instanceof HTMLElement && isShown(element),
+    );
+    if (heading !== undefined) {
+      heading.focus();
+      return;
+    }
+    host.setAttribute('tabindex', '-1');
+    host.focus();
+  }, [ref, covered]);
+}
+
 /**
  * SCR-root-layout: the shell around the root stack. The stack mounts once the app has started and
  * stays mounted from then on. A system screen that takes its place covers it, and the covered
- * stack is out of reach of touch, of the keyboard and of a screen reader; one that is a sheet lies
- * over a stack that stays in view, and is modal by itself.
+ * stack is out of reach of touch, of the keyboard and of a screen reader; when it leaves, the focus
+ * goes to the heading of the screen the stack shows. One that is a sheet lies over a stack that
+ * stays in view, and is modal by itself.
  */
 export function RootLayoutScreenView({
   vm,
@@ -111,6 +170,7 @@ export function RootLayoutScreenView({
   const covered = systemScreen !== null;
   const stackRef = useRef<HostInstance>(null);
   useInertWhile(stackRef, covered);
+  useHeadingWhenUncovered(stackRef, covered);
   const { active, unread } = vm.shell;
   const { onNavigate, onReselect } = vm;
   const nav = useMemo<RootNav>(

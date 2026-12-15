@@ -129,6 +129,18 @@ function tileOf(frame: HTMLElement): HTMLElement {
 }
 
 describe('OfficeRow', () => {
+  it('the row line is one line at the default text size and wraps with larger text', () => {
+    const fixture = ALL[STATE_NAMES[0]];
+    // A place and its pay: cut at one line at the size the type roles are drawn at.
+    const rest = within(frameOf(draw(fixture))).getByText(fixture.line);
+    expect(window.getComputedStyle(rest).textOverflow).toBe('ellipsis');
+    // At 130% no text is cut (06a section 9 rule 6): the line wraps and the row grows with it.
+    for (const scale of [1.15, 1.3]) {
+      const line = within(frameOf(draw(fixture, { textScale: scale }))).getByText(fixture.line);
+      expect(window.getComputedStyle(line).textOverflow, String(scale)).not.toBe('ellipsis');
+    }
+  });
+
   it('renders every state', () => {
     const errors = vi.spyOn(console, 'error');
     const warnings = vi.spyOn(console, 'warn');
@@ -332,8 +344,13 @@ describe('OfficeRow', () => {
           expect(parseFloat(result.style.fontSize), name).toBeCloseTo(
             (typography.caption.style.fontSize ?? 0) * scale,
           );
-          // The line is cut at one; the result wraps, so a figure is never cut with an ellipsis.
-          expect(window.getComputedStyle(line).whiteSpace, name).toBe('nowrap');
+          // The line is cut at one at the default size and wraps with larger text; the result
+          // always wraps, so a figure is never cut with an ellipsis.
+          if (scale === 1) {
+            expect(window.getComputedStyle(line).whiteSpace, name).toBe('nowrap');
+          } else {
+            expect(window.getComputedStyle(line).whiteSpace, name).not.toBe('nowrap');
+          }
           expect(window.getComputedStyle(result).whiteSpace, name).not.toBe('nowrap');
           expect(result.style.webkitLineClamp, name).toBe('');
         }

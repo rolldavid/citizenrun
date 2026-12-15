@@ -11,7 +11,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
 import { Avatar, avatarInitials } from './avatar';
-import { useCrowdedBeside } from './crowded-beside';
+import { useCrowdedBeside, useLargerText } from './crowded-beside';
 import type { AvatarProps } from './avatar';
 import { HoverGroundContext } from './hover-ground';
 import { Icon } from './icon';
@@ -226,6 +226,9 @@ function ListRowParts({
   const action = trailing?.kind === 'action' ? trailing.node : null;
   const tag = trailing?.kind === 'tag' ? trailing.node : null;
   const crowded = useCrowdedBeside(action !== null);
+  // With larger text what follows the title goes under it too where the line cannot hold both.
+  const larger = useLargerText();
+  const titleWraps = crowded || larger;
   // An avatar that prints initials stands over the row's target; the target keeps its room.
   const initialed = printsInitials(leading) ? leading : null;
   const side = initialed === null ? 0 : size.avatar[initialed.props.size];
@@ -247,7 +250,7 @@ function ListRowParts({
       {titleSuffix === undefined ? (
         titleText
       ) : (
-        <View style={crowded ? TITLE_LINE_WRAPS : TITLE_LINE}>
+        <View style={titleWraps ? TITLE_LINE_WRAPS : TITLE_LINE}>
           <View style={TITLE}>{titleText}</View>
           {titleSuffix}
         </View>
