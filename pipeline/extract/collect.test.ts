@@ -57,6 +57,14 @@ import {
 import { readTagFindings } from '../records/label-collect.ts';
 import { customIdForLabel, runLabelSubmit, writeLabelQueue } from '../records/label-queue.ts';
 import { runSubmit } from './submit.ts';
+import { DONOR_PROMPT_VERSION, donorCustomId, donorUserText } from '@citizenrun/ai';
+import { loadCategoryFiles } from '../lib/data-files-categories.ts';
+import { categoryInputHash, readCategoryCache } from '../money/categories/cache.ts';
+import {
+  readCategoryQueue,
+  runDonorSubmit,
+  writeCategoryQueue,
+} from '../money/categories/queue.ts';
 
 const MONTH = '2026-11';
 const COLLECT_NOW = new Date('2026-11-20T18:00:00.000Z');
@@ -826,3 +834,86 @@ async function writeBatch(
   });
   return batchId;
 }
+
+describe('donor category batches', () => {
+  it('donor items settle on the donors line', async () => {
+    const files = await loadCategoryFiles();
+    const bucket = createMemoryBucket();
+    const text = 'FIXTURE HOSPITAL GROUP 1';
+    const hash = categoryInputHash(
+      files.scheme.scheme_version,
+      DONOR_PROMPT_VERSION,
+      'employer',
+      text,
+    );
+    await writeCategoryQueue(bucket, [
+      {
+        hash,
+        field: 'employer',
+        text,
+        cents: 5000,
+        scheme_version: files.scheme.scheme_version,
+        prompt_version: DONOR_PROMPT_VERSION,
+        attempt: 1,
+        batch_id: null,
+        enqueued_on: '2026-11-20',
+      },
+    ]);
+    // A page entry rides in the same run, in its own batch.
+    const [page] = await seed(bucket, [PAGE]);
+    if (page === undefined) throw new Error('expected a page entry');
+    const ai = fakeAi();
+    const customId = donorCustomId(donorUserText([{ n: 1, field: 'employer', text }]));
+    ai.script(customId, {
+      kind: 'json',
+      value: { items: [{ n: 1, code: 'naics-622', quote: 'Hospital' }] },
+    });
+    const withDonors = (ctx: RunContext): RunContext => ({
+      ...ctx,
+      env: { ...ctx.env, AI_DONORS_BUDGET_USD: 10 },
+    });
+    const submitted = await runDonorSubmit(
+      withDonors(fixtureContext(bucket, { runId: 'submit-donors' })),
+      { ai, budgetUsd: 42, donorsBudgetUsd: 10, files, cache: false, workflow: 'ai-submit' },
+    );
+    const [donorBatch] = submitted.batches;
+    if (donorBatch === undefined) throw new Error('expected a donor batch');
+    await submit(bucket, ai, [[page, { kind: 'findings', findings: [PAY] }]], {
+      runId: 'submit-pages',
+    });
+    ai.endAllBatches();
+    const { log, lines } = captureLogger();
+    const report = await runCollect(withDonors(fixtureContext(bucket, { now: COLLECT_NOW, log })), {
+      ai,
+      budgetUsd: 42,
+      rebuildStates: () => Promise.resolve(),
+      categoryFiles: () => Promise.resolve(files),
+    });
+    expect(report).toMatchObject({ ended: 2, items: 2, exitCode: 0 });
+    const objects = await readLedgerObjects(bucket, MONTH);
+    const settles = objects.flatMap((o) => o.entries).filter((e) => e.kind === 'settle');
+    const reserves = objects.flatMap((o) => o.entries).filter((e) => e.kind === 'reserve');
+    const lineOf = (id: string) => {
+      const reserve = reserves.find((e) => e.custom_id === id);
+      return settles.find((e) => e.reservation_id === reserve?.reservation_id)?.line;
+    };
+    expect(lineOf(customId)).toBe('donors');
+    expect(lineOf(customIdFor(page))).toBe('pages');
+    expect(settles.find((e) => e.line === 'donors')?.micro_usd).toBeGreaterThan(0);
+    // Grounded into the cache with the quote's offsets; the text leaves the queue.
+    expect((await readCategoryCache(bucket)).get(hash)).toMatchObject({
+      code: 'naics-622',
+      quote_start: 8,
+      quote_end: 16,
+    });
+    expect(await readCategoryQueue(bucket)).toEqual([]);
+    // The answers quote a private text, so a donor batch's results are not stored.
+    expect(await bucket.head(bucketKeys.aiBatchResults(donorBatch))).toBeNull();
+    expect(await listOpenMarkers(bucket)).toEqual([]);
+    expect(await bucket.head('ai-ledger/2026-11/donors-total.json')).not.toBeNull();
+    expect(lines.find((line) => line.parsed.event === 'ai_collect.done')?.parsed).toMatchObject({
+      donorItems: 1,
+    });
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain(text);
+  });
+});
