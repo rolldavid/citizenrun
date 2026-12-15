@@ -70,6 +70,7 @@ import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import { EnvError, loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
+import { forecastReport, runForecast } from './extract/forecast.ts';
 import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-local.ts';
 import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
@@ -2785,6 +2786,31 @@ const opsSnapshotCommand: Command = {
   },
 };
 
+const AI_FORECAST_USAGE = 'ai-forecast';
+
+/**
+ * `ai-forecast` (D-283, D-942): prints the AI queue's worst-case and expected cost, this month's
+ * ledger and the months the backlog takes to drain at the budget, as one JSON object. It spends
+ * nothing and needs no key, so it is not an AI command for PIPE-env's skip rule. Exit 2 for a
+ * usage error.
+ */
+const aiForecastCommand: Command = {
+  name: 'ai-forecast',
+  usage: AI_FORECAST_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (args.states !== null || args.flags.size > 0) {
+      console.error(`usage: pnpm run pipeline ${AI_FORECAST_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx) {
+    console.log(JSON.stringify(forecastReport(await runForecast(ctx))));
+    return 0;
+  },
+};
+
 // --- the records ingest (PIPE-records-congress, PIPE-records-openstates) ---
 
 const RECORDS_CONGRESS_USAGE = 'records-congress [--today] [--dry-run]';
@@ -4744,6 +4770,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     ownerSavesLoadCommand,
     ownerSavesListCommand,
     opsSnapshotCommand,
+    aiForecastCommand,
   ];
 }
 
