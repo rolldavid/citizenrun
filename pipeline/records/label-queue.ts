@@ -42,12 +42,16 @@ import {
 import type { AiBatchItem, AiClient, AiRequest, IssueLine, LabelVocabulary } from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
 import { parseBodyKey } from '@citizenrun/shared/record';
+import { z } from 'zod';
 import { RECORDS_PREFIXES, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { loadIssues } from '../lib/data-files.ts';
-import { loadRecordsFiles, loadRubricFiles } from '../lib/data-files-records.ts';
+import type { RecordsBodyEntry } from '../lib/data-files.ts';
+import { loadRecordsBodies, loadRecordsFiles, loadRubricFiles } from '../lib/data-files-records.ts';
+import { readIfPresentSync } from '../lib/data-files-yaml.ts';
 import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
-import { repoRoot } from '../lib/paths.ts';
+import { dataDir, repoRoot } from '../lib/paths.ts';
+import { parseYamlWith } from '../lib/yaml.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { writeManifest, writeOpenMarker } from '../extract/batch-files.ts';
 import {
@@ -64,8 +68,8 @@ import type { LabelManifest } from '../extract/manifest.ts';
 import { groupBatches } from '../extract/submit.ts';
 import { readRecordsRows } from './io.ts';
 import type { RecordsIngestStage } from './io.ts';
-import { LabelQueueEntrySchema, Sha256 } from './label-queue-entry.ts';
-import type { LabelKind, LabelQueueEntry } from './label-queue-entry.ts';
+import { LabelQueueEntrySchema, Sha256, TIER_RANK } from './label-queue-entry.ts';
+import type { LabelKind, LabelQueueEntry, TierRank } from './label-queue-entry.ts';
 import { RecordsMeasureRowSchema, RecordsVersionRowSchema } from './rows.ts';
 import type { RecordsMeasureRow } from './rows.ts';
 import {
@@ -79,8 +83,13 @@ import type { RubricGateInputs } from './rubric.ts';
 import type { VersionRow } from './types.ts';
 import { appendAll } from '../lib/arrays.ts';
 
-export { LABEL_KINDS, LabelQueueEntrySchema } from './label-queue-entry.ts';
-export type { LabelKind, LabelQueueEntry } from './label-queue-entry.ts';
+export {
+  LABEL_KINDS,
+  LabelQueueEntrySchema,
+  TIER_RANK,
+  TierRankSchema,
+} from './label-queue-entry.ts';
+export type { LabelKind, LabelQueueEntry, TierRank } from './label-queue-entry.ts';
 
 /** The body order of the queue until `bodies.yaml` gives one: Congress first, then Washington. */
 export const LABEL_BODY_ORDER: readonly string[] = [
@@ -97,15 +106,99 @@ const KIND_ORDER: Readonly<Record<LabelKind, number>> = {
   own_words: 3,
   tag_only: 4,
 };
+/** The rank of an entry whose tier is not known: after every tier. */
+const NO_TIER = 5;
 const NDJSON_GZ_TYPE = 'application/gzip';
 
 function byString(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-function bodyRank(body: string | null): number {
-  const index = body === null ? -1 : LABEL_BODY_ORDER.indexOf(body);
-  return index === -1 ? LABEL_BODY_ORDER.length : index;
+/**
+ * A holder's tier from the office type and its `level` in `data/office-types.yaml`: federal 0; a
+ * state legislative seat 2 and any other state office 1; county 3; every other level 4.
+ */
+export function holderTierRank(officeTypeId: string, level: string | null): TierRank {
+  if (level === 'federal') return TIER_RANK.federal;
+  if (level === 'state') {
+    return officeTypeId === 'state-house' || officeTypeId === 'state-senate'
+      ? TIER_RANK.state_legislature
+      : TIER_RANK.statewide;
+  }
+  return level === 'county' ? TIER_RANK.county : TIER_RANK.local;
+}
+
+/**
+ * A body's tier: Congress 0, a state chamber 2, a local body 3 when one of its office types is a
+ * county office (`levelOf`), else 4.
+ */
+export function bodyTierRank(
+  body: Pick<RecordsBodyEntry, 'tier' | 'office_type_ids'>,
+  levelOf: (officeTypeId: string) => string | null,
+): TierRank {
+  if (body.tier === 'congress') return TIER_RANK.federal;
+  if (body.tier === 'state') return TIER_RANK.state_legislature;
+  return body.office_type_ids.some((id) => levelOf(id) === 'county')
+    ? TIER_RANK.county
+    : TIER_RANK.local;
+}
+
+/** A body's tier from its key alone, for a body `bodies.yaml` does not list. */
+function tierOfBodyKey(body: string): number {
+  const chamber = parseBodyKey(body);
+  if (chamber !== null) {
+    return chamber.scope === 'US' ? TIER_RANK.federal : TIER_RANK.state_legislature;
+  }
+  return body.startsWith('legistar:') ? TIER_RANK.local : NO_TIER;
+}
+
+/** What 5.2's order reads from the registry: each body's `sort` and tier. */
+export type LabelQueueBodies = {
+  readonly sort: ReadonlyMap<string, number>;
+  readonly tier: ReadonlyMap<string, TierRank>;
+};
+
+const OfficeLevelRowsSchema = z.array(
+  z.looseObject({ id: z.string().min(1), level: z.string().min(1) }),
+);
+
+/** Each body's `sort` and tier: the `bodies.yaml` entries and each office type's level. */
+export function labelQueueBodies(
+  bodies: readonly RecordsBodyEntry[],
+  levels: ReadonlyMap<string, string>,
+): LabelQueueBodies {
+  return {
+    sort: new Map(bodies.map((body) => [body.key, body.sort])),
+    tier: new Map(
+      bodies.map((body) => [body.key, bodyTierRank(body, (id) => levels.get(id) ?? null)]),
+    ),
+  };
+}
+
+let registry: LabelQueueBodies | null | undefined;
+
+/** The repository's registry, read once; null when `bodies.yaml` is absent (milestone 3). */
+function registryBodies(): LabelQueueBodies | null {
+  if (registry === undefined) {
+    const dir = dataDir();
+    const bodies = loadRecordsBodies(dir);
+    const path = join(dir, 'office-types.yaml');
+    const text = readIfPresentSync(path);
+    const levels = new Map(
+      (text === null ? [] : parseYamlWith(text, path, OfficeLevelRowsSchema)).map((row) => [
+        row.id,
+        row.level,
+      ]),
+    );
+    registry = bodies === null ? null : labelQueueBodies(bodies, levels);
+  }
+  return registry;
+}
+
+/** An entry's tier: its body's (the registry's, else from the key); a null body's, its own. */
+function entryTier(entry: LabelQueueEntry, tiers: ReadonlyMap<string, TierRank> | null): number {
+  if (entry.body === null) return entry.tier ?? NO_TIER;
+  return tiers?.get(entry.body) ?? tierOfBodyKey(entry.body);
 }
 
 /** Newest roll call first, none last; then the hash. */
@@ -119,22 +212,55 @@ function byVoteThenHash(a: LabelQueueEntry, b: LabelQueueEntry): number {
 }
 
 /**
- * PC12B-54: pass B, then pass A, the screen, own words, then tags; within a kind by the body's
- * place in LABEL_BODY_ORDER (any other body after them by key, a null body last); then the newest
- * roll call first, none last; then the hash.
+ * 5.2's order with the body places given: the kind (pass B, pass A, the screen, own words, tags);
+ * the tier rank; the body's place (a body with none after the placed ones of its tier by key, a
+ * null body after every body of its tier); the newest roll call first, none last; the hash.
+ */
+function queueComparator(
+  place: (body: string) => number | undefined,
+  tiers: ReadonlyMap<string, TierRank> | null,
+): (a: LabelQueueEntry, b: LabelQueueEntry) => number {
+  const rank = (body: string | null): readonly [number, number] => {
+    if (body === null) return [2, 0];
+    const at = place(body);
+    return at === undefined ? [1, 0] : [0, at];
+  };
+  return (a, b) => {
+    const kind = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
+    if (kind !== 0) return kind;
+    const tier = entryTier(a, tiers) - entryTier(b, tiers);
+    if (tier !== 0) return tier;
+    const [groupA, atA] = rank(a.body);
+    const [groupB, atB] = rank(b.body);
+    if (groupA !== groupB) return groupA - groupB;
+    if (atA !== atB) return atA - atB;
+    if (a.body !== null && b.body !== null && a.body !== b.body) return byString(a.body, b.body);
+    return byVoteThenHash(a, b);
+  };
+}
+
+/**
+ * PC12B-54 as amended (5.2): pass B, then pass A, the screen, own words, then tags; within a kind
+ * by tier rank (`TIER_RANK`); then by the body's `sort` in `bodies.yaml` (in milestone 3, with no
+ * `bodies.yaml`, its place in LABEL_BODY_ORDER), any other body after them by key, a null body
+ * last; then the newest roll call first, none last; then the hash. The queue is written and
+ * submitted in this order.
  */
 export function compareLabelQueue(a: LabelQueueEntry, b: LabelQueueEntry): number {
-  const kind = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
-  if (kind !== 0) return kind;
-  const rank = bodyRank(a.body) - bodyRank(b.body);
-  if (rank !== 0) return rank;
-  if (a.body !== b.body) {
-    if (a.body === null) return 1;
-    if (b.body === null) return -1;
-    return byString(a.body, b.body);
+  if (defaultCompare === undefined) {
+    const bodies = registryBodies();
+    defaultCompare =
+      bodies === null
+        ? queueComparator((body) => {
+            const index = LABEL_BODY_ORDER.indexOf(body);
+            return index === -1 ? undefined : index;
+          }, null)
+        : queueComparator((body) => bodies.sort.get(body), bodies.tier);
   }
-  return byVoteThenHash(a, b);
+  return defaultCompare(a, b);
 }
+
+let defaultCompare: ((a: LabelQueueEntry, b: LabelQueueEntry) => number) | undefined;
 
 /** `<kind>|<text_sha256>`: the queue holds one entry per key. */
 export function labelQueueKey(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'>): string {
@@ -598,6 +724,8 @@ export type OwnWordsPage = {
   readonly pageUrl: string;
   readonly textSha256: string;
   readonly textChars: number;
+  /** The page owner's tier (`holderTierRank`), which places the entry in 5.2's order. */
+  readonly tier?: TierRank;
 };
 /** One local matter to tag: body, version, the tag document's hash and length, last vote. */
 export type TagJob = {
@@ -665,7 +793,7 @@ export function screenEntries(
     .filter(underLimit);
 }
 
-/** One `own_words` entry per page, with no body and its page URL. */
+/** One `own_words` entry per page, with no body, its page URL and, when known, its owner's tier. */
 export function ownWordsEntries(
   pages: readonly OwnWordsPage[],
   fixedBlockChars: number,
@@ -683,6 +811,7 @@ export function ownWordsEntries(
       est_input_tokens: estimate(fixedBlockChars, page.textChars),
       attempt: 1,
       enqueued_at: now.toISOString(),
+      ...(page.tier === undefined ? {} : { tier: page.tier }),
     }))
     .filter(underLimit);
 }
@@ -739,30 +868,19 @@ export function mergeLabelsQueue(
 }
 
 /**
- * PC12B-54 with the body order of `bodies.yaml`: pass B, pass A, the screen, own words, tags;
- * within a kind by the body's `sort` (a body with none after them by key, a null body after every
- * body), then the newest roll call first (none last), then the hash. The same entries give the
- * same order.
+ * 5.2's order with the body order of `bodies.yaml`: pass B, pass A, the screen, own words, tags;
+ * within a kind by tier rank (each body's from `bodyTiers`, else the repository's registry, else
+ * its key; a null body's from the entry's `tier`, none after every tier), then by the body's
+ * `sort` (a body with none after them by key, a null body after every body of its tier), then the
+ * newest roll call first (none last), then the hash. The same entries give the same order.
  */
 export function orderLabelsQueue(
   entries: readonly LabelQueueEntry[],
   bodySort: ReadonlyMap<string, number>,
+  bodyTiers?: ReadonlyMap<string, TierRank>,
 ): LabelQueueEntry[] {
-  const rank = (body: string | null): readonly [number, number] => {
-    if (body === null) return [2, 0];
-    const sort = bodySort.get(body);
-    return sort === undefined ? [1, 0] : [0, sort];
-  };
-  return [...entries].sort((a, b) => {
-    const kind = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
-    if (kind !== 0) return kind;
-    const [groupA, sortA] = rank(a.body);
-    const [groupB, sortB] = rank(b.body);
-    if (groupA !== groupB) return groupA - groupB;
-    if (sortA !== sortB) return sortA - sortB;
-    if (a.body !== null && b.body !== null && a.body !== b.body) return byString(a.body, b.body);
-    return byVoteThenHash(a, b);
-  });
+  const tiers = bodyTiers ?? registryBodies()?.tier ?? null;
+  return [...entries].sort(queueComparator((body) => bodySort.get(body), tiers));
 }
 
 /** The issue of a family id: the part before its first dot. */
