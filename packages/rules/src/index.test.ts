@@ -2,6 +2,13 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import * as entry from './index.ts';
 import { STATE_MODULES } from './states/index.ts';
+import { akCountiesPart } from './states/ak/counties.ts';
+import { akCourtsPart } from './states/ak/courts.ts';
+import { akMunicipalPart } from './states/ak/municipal.ts';
+import { akPartyPart } from './states/ak/party.ts';
+import { akSchoolsPart } from './states/ak/schools.ts';
+import { akSpecialDistrictsPart } from './states/ak/special-districts.ts';
+import { akStatewidePart } from './states/ak/statewide.ts';
 import { alCountiesPart } from './states/al/counties.ts';
 import { alCourtsPart } from './states/al/courts.ts';
 import { alMunicipalPart } from './states/al/municipal.ts';
@@ -272,7 +279,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(44);
+      expect(STATE_MODULES.size).toBe(45);
     });
   });
 
@@ -287,6 +294,7 @@ describe('@citizenrun/rules', () => {
         expect(rules?.trackSets.length ?? 0).toBeGreaterThan(0);
       }
       expect([...STATE_MODULES.keys()]).toEqual([
+        'AK',
         'AL',
         'AR',
         'AZ',
@@ -1235,6 +1243,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('nj_senate');
       expect(rules?.trackSets).toContain('nj_partisan');
+    });
+  });
+
+  it('rulesFor returns AK', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('AK');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('AK');
+      expect(STATE_MODULES.get('AK')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...akStatewidePart.schedules,
+        ...akCountiesPart.schedules,
+        ...akMunicipalPart.schedules,
+        ...akSchoolsPart.schedules,
+        ...akSpecialDistrictsPart.schedules,
+        ...akCourtsPart.schedules,
+        ...akPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...akStatewidePart.trackSets,
+        ...akCountiesPart.trackSets,
+        ...akMunicipalPart.trackSets,
+        ...akSchoolsPart.trackSets,
+        ...akSpecialDistrictsPart.trackSets,
+        ...akCourtsPart.trackSets,
+        ...akPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ak_legislature');
+      expect(rules?.trackSets).toContain('ak_top_four');
+      expect(entry.rulesFor('PR')).toBeNull();
     });
   });
 

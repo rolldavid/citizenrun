@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'AK'
+name: 'Alaska'
+rules_module: 'ak'
+notes: null
