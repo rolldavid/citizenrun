@@ -1,12 +1,13 @@
 // The pipeline's command line: pnpm run pipeline <command> [--state <ST,ST|all>] [--dry-run]
 // [--plan-out <path>]. The only file of the package that writes to the console.
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createAiClient } from '@citizenrun/ai';
+import { stringify as stringifyYaml } from 'yaml';
 import { rulesFor, toDayNumber } from '@citizenrun/rules';
-import { SafeUrlSchema, createLogger } from '@citizenrun/shared';
+import { BJurisdictionSchema, SafeUrlSchema, createLogger } from '@citizenrun/shared';
 import type { LogLevel, Logger } from '@citizenrun/shared';
 import { z } from 'zod';
 import { CoverageReportError, runCoverageReport } from './bundle/coverage-report.ts';
@@ -88,8 +89,11 @@ import {
   loadWaveDates,
   sourceHostRules,
   validateDataFiles,
+  BoundarySourceSchema,
+  loadBoundarySources,
 } from './lib/data-files.ts';
 import type {
+  BoundarySource,
   LoadedRecordsFiles,
   RecordsBodyEntry,
   RecordsFiles,
@@ -240,7 +244,14 @@ import { labelQueueKey, recordsLabelSource } from './records/label-queue.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
 import { s07Money } from './stages/s07-money.ts';
 import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
-import { runResults, s07Results } from './stages/s07-results.ts';
+import { makeS07Results, runResults, s07Results } from './stages/s07-results.ts';
+import { discoverWards, wardCandidates, wardUnits } from './stages/base/ward-discover.ts';
+import type { DiscoverKind } from './stages/base/ward-discover.ts';
+import { LISTING_DATASET, LISTING_EDITION, readParsedListing } from './sources/census-gus.ts';
+import type { ParsedListingRow } from './sources/census-gus.ts';
+import { loadStageRows } from './stages/shared/stage-io.ts';
+import { readTemplateOutput } from './templates/output.ts';
+import { withScratchDb } from './lib/scratch-db.ts';
 import { planResults } from './stages/s07-results-plan.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
@@ -270,6 +281,26 @@ import {
   runOfficeCoverageReport,
 } from './ops/office-coverage/report/index.ts';
 import type { KindRequest } from './ops/office-coverage/report/index.ts';
+import {
+  ImmutableConflict,
+  MANUAL_DISPATCHER,
+  MAX_WINDOW_DAYS,
+  PARTITION_IDS,
+  ReplayPlanMissing,
+  ReplayScopeError,
+  ghDispatcher,
+  readLanes,
+  replayExecuteLines,
+  replayPlanLines,
+  replayShadowLines,
+  routeIds,
+  runReplayExecute,
+  runReplayPlan,
+  runReplayResume,
+  runReplayShadow,
+  runReplayStop,
+} from './ops/replay/index.ts';
+import type { PartitionId, Repair } from './ops/replay/index.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -351,6 +382,13 @@ export type CliDeps = {
   readonly tableAdapterConfigs?: () => Promise<readonly TableAdapterConfig[]>;
   /** `derive` (PIPE-derived): s10Derive unless a test gives another. */
   readonly derive?: StageModule;
+  /** `results --part state --date`: the results stage reading one past election; makeS07Results unless a test gives another. */
+  readonly resultsForDate?: (date: string) => StageModule;
+  /** `wards discover`: runWardsDiscover unless a test gives another. */
+  readonly wardsDiscover?: (
+    ctx: RunContext,
+    opts: WardsDiscoverOptions,
+  ) => Promise<WardsDiscoverResult>;
   /** `registration`: the stage with the command's `--fetch`; makeS07Registration unless a test gives another. */
   readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
   /** `records-congress`, `records-openstates`: both ingest stages over the composed records method. */
@@ -425,6 +463,11 @@ export type Command = {
    * usage error, or nothing to run), null goes on to `run`.
    */
   beforeEnv?: (args: ParsedArgs) => Promise<number | null>;
+  /**
+   * Runs with a dry-run bucket and leaves no run record, with or without `--dry-run`: a command
+   * that only reads.
+   */
+  dryOnly?: true;
 };
 
 function requireFetcher(fetcher: PipelineFetcher | null): PipelineFetcher {
@@ -529,6 +572,16 @@ function historyStage(module: StageModule, fromYear: number | null): StageModule
 }
 /** The commands that take `--part`: `results` (its parts) and `spike-labels` (its own). */
 const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
+const HISTORY_DATE = 'date';
+
+/** `--date`: a calendar date `YYYY-MM-DD`, or null. */
+function historyDate(value: string | undefined): string | null {
+  if (value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value
+    ? null
+    : value;
+}
 
 /**
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
@@ -536,9 +589,16 @@ const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
  * each one's mode for this hour's run of the results workflow (PIPE-wf-results, D-945).
  * `--from <year>` is history mode: every archived election from 1 January of the year on is also
  * asked for, and every MEDSL year and stored export is read, so the output only grows.
+ * `--part state --date <YYYY-MM-DD>` reads that one past election of each state's sources
+ * (PIPE-results-state rule 7) through `forDate`'s module; a date not before today is refused, and
+ * so is `--date` with `--from`.
  */
-function resultsCommand(module: StageModule): Command {
-  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>]`;
+function resultsCommand(
+  module: StageModule,
+  forDate: (date: string) => StageModule = (date) =>
+    makeS07Results({ withScratchDb, historyDate: date }),
+): Command {
+  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>] [--date <YYYY-MM-DD> with --part state]`;
   return {
     name: 'results',
     usage,
@@ -546,14 +606,22 @@ function resultsCommand(module: StageModule): Command {
     async run(ctx, args) {
       const part = args.flags.get(PART) ?? 'all';
       const known = RESULTS_PARTS.find((value) => value === part);
+      const dateFlag = args.flags.get(HISTORY_DATE);
+      const date = historyDate(dateFlag);
       const fromYear = fromYearOf(args);
       const stage = fromYear === undefined ? null : historyStage(module, fromYear);
       if (
         [...args.flags.keys()].some(
-          (flag) => flag !== PLAN_OUT && flag !== PART && flag !== FROM,
+          (flag) => flag !== PLAN_OUT && flag !== PART && flag !== FROM && flag !== HISTORY_DATE,
         ) ||
         known === undefined ||
-        stage === null
+        stage === null ||
+        (dateFlag !== undefined &&
+          (date === null ||
+            known !== 'state' ||
+            args.flags.has(PLAN_OUT) ||
+            args.flags.has(FROM) ||
+            date >= ctx.today))
       ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
@@ -568,10 +636,12 @@ function resultsCommand(module: StageModule): Command {
         writeFileSync(planOut, `${JSON.stringify({ states, modes })}\n`);
         return 0;
       }
-      const { exitCode, summaries } = await runResults(stage, ctx, args.states ?? 'all', {
-        dryRun: args.dryRun,
-        part: known,
-      });
+      const { exitCode, summaries } = await runResults(
+        date === null ? stage : forDate(date),
+        ctx,
+        args.states ?? 'all',
+        { dryRun: args.dryRun, part: known },
+      );
       if (args.dryRun) {
         for (const summary of summaries) {
           const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
@@ -579,6 +649,206 @@ function resultsCommand(module: StageModule): Command {
         }
       }
       return exitCode;
+    },
+  };
+}
+
+/** The unit kinds `wards discover` searches, in this order: municipalities first. */
+const WARD_KINDS: readonly DiscoverKind[] = ['city', 'county', 'school_district'];
+const WARDS_DISCOVER_USAGE =
+  'wards discover --state <ST,ST|all> [--kinds city,county,school_district] [--dry-run]';
+const WARD_KINDS_FLAG = 'kinds';
+/** How long a run waits for another run's write of data/boundary_sources.yaml. */
+const REGISTER_LOCK_WAIT_MS = 60_000;
+const BOUNDARY_SOURCES_HEADER =
+  '# Ward and council-district boundary layers from outside TIGER/Line, each with its licence.\n';
+
+export type WardsDiscoverOptions = {
+  readonly states: readonly string[];
+  readonly dryRun: boolean;
+  /** The unit kinds searched, in this order; all three by default. */
+  readonly kinds?: readonly DiscoverKind[];
+};
+
+export type WardsDiscoverLine =
+  | {
+      readonly state: string;
+      readonly candidates: number;
+      readonly accepted: number;
+      readonly rejected: number;
+    }
+  | { readonly state: string; readonly skipped: 'no_base' | 'no_template' };
+
+export type WardsDiscoverResult = {
+  readonly lines: readonly WardsDiscoverLine[];
+  /** Entries added to data/boundary_sources.yaml (none in a dry run). */
+  readonly added: number;
+};
+
+function keyOrder(a: BoundarySource, b: BoundarySource): number {
+  return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+}
+
+/**
+ * data/boundary_sources.yaml as `wards discover` writes it: the file's comment line, then every
+ * entry, sorted by `key`, each checked against BoundarySourceSchema; a key given twice is refused.
+ */
+export function renderBoundarySources(entries: readonly BoundarySource[]): string {
+  const rows = z.array(BoundarySourceSchema).parse(entries).sort(keyOrder);
+  for (let i = 1; i < rows.length; i += 1) {
+    if (rows[i]?.key === rows[i - 1]?.key) {
+      throw new Error(`boundary_sources.yaml would hold the key ${rows[i]?.key ?? ''} twice`);
+    }
+  }
+  return `${BOUNDARY_SOURCES_HEADER}${stringifyYaml(rows, { lineWidth: 0, singleQuote: true })}`;
+}
+
+/** `--kinds`: a comma list of the unit kinds, each once, or null. */
+function wardKinds(value: string | undefined): readonly DiscoverKind[] | null {
+  if (value === undefined) return WARD_KINDS;
+  const kinds = value.split(',');
+  return new Set(kinds).size === kinds.length &&
+    kinds.every((kind) => (WARD_KINDS as readonly string[]).includes(kind))
+    ? WARD_KINDS.filter((kind) => kinds.includes(kind))
+    : null;
+}
+
+/**
+ * Adds `entries` to data/boundary_sources.yaml as it is on disk now, under a lock folder beside it,
+ * so runs over other states at the same time keep each other's entries. A key or place already
+ * there keeps its entry.
+ */
+async function addBoundarySources(path: string, entries: readonly BoundarySource[]): Promise<void> {
+  const lock = `${path}.lock`;
+  const started = Date.now();
+  for (;;) {
+    try {
+      mkdirSync(lock);
+      break;
+    } catch (error) {
+      if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) throw error;
+      if (Date.now() - started > REGISTER_LOCK_WAIT_MS) {
+        throw new Error('data/boundary_sources.yaml stayed locked by another run');
+      }
+      await new Promise((done) => setTimeout(done, 200));
+    }
+  }
+  try {
+    const current = await loadBoundarySources(dirname(path));
+    const keys = new Set(current.map((entry) => entry.key));
+    const places = new Set(current.map((entry) => entry.place_geoid));
+    const added = entries.filter((entry) => !keys.has(entry.key) && !places.has(entry.place_geoid));
+    if (added.length > 0) writeFileSync(path, renderBoundarySources([...current, ...added]));
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+
+/**
+ * `wards discover` (PIPE-ward-boundaries; D-320): for each state, its municipalities,
+ * then counties and school units, of 10,000 people or more whose template seats are elected by
+ * district or ward (wardCandidates over stage 1's jurisdictions, the Census listing and the stage 3
+ * template), searched in both catalogs (discoverWards); each state's accepted layers are written
+ * to data/boundary_sources.yaml before the next state is searched, except in a dry run. A state
+ * with no stage 1 or stage 3 output is skipped.
+ */
+export async function runWardsDiscover(
+  ctx: RunContext,
+  opts: WardsDiscoverOptions,
+): Promise<WardsDiscoverResult> {
+  const path = join(dataDir(), 'boundary_sources.yaml');
+  let registered: BoundarySource[] = [...(await loadBoundarySources())];
+  const listings = new Map<string, Map<string, ParsedListingRow>>();
+  const lines: WardsDiscoverLine[] = [];
+  let added = 0;
+  for (const state of opts.states) {
+    const jurisdictions = await loadStageRows(
+      ctx,
+      's01-base',
+      state,
+      'jurisdictions',
+      BJurisdictionSchema,
+    );
+    if (jurisdictions === null) {
+      lines.push({ state, skipped: 'no_base' });
+      continue;
+    }
+    const template = await readTemplateOutput(ctx, state);
+    if (template === null) {
+      lines.push({ state, skipped: 'no_template' });
+      continue;
+    }
+    const meta = await readStageMeta(ctx.bucket, 's01-base', state);
+    const edition = meta?.datasets[LISTING_DATASET]?.edition ?? LISTING_EDITION;
+    let listing = listings.get(edition);
+    if (listing === undefined) {
+      listing = new Map();
+      for await (const row of readParsedListing(ctx, edition)) listing.set(row.pid6, row);
+      listings.set(edition, listing);
+    }
+    const units = wardUnits(state, jurisdictions, listing);
+    const candidates = (opts.kinds ?? WARD_KINDS).flatMap((kind) =>
+      wardCandidates(state, template.template, units, [kind]),
+    );
+    if (!opts.dryRun) registered = [...(await loadBoundarySources())];
+    const found = await discoverWards(ctx, { state, candidates, registered });
+    lines.push({
+      state,
+      candidates: candidates.length,
+      accepted: found.accepted.length,
+      rejected: found.report.length,
+    });
+    if (found.accepted.length > 0) {
+      registered = [...registered, ...found.accepted];
+      added += found.accepted.length;
+      if (!opts.dryRun) await addBoundarySources(path, found.accepted);
+    }
+  }
+  return { lines, added: opts.dryRun ? 0 : added };
+}
+
+/** `wards discover --state <ST,ST|all> [--dry-run]`: one line per state, then the entries added. */
+function wardsDiscoverCommand(deps: CliDeps): Command {
+  return {
+    name: 'wards discover',
+    usage: WARDS_DISCOVER_USAGE,
+    description:
+      'search the ArcGIS Online and Socrata catalogs for the ward layers of district-elected units of 10,000 people or more and register those that meet every rule in data/boundary_sources.yaml',
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      const states = args.states;
+      if (
+        states === null ||
+        [...args.flags.keys()].some((flag) => flag !== WARD_KINDS_FLAG) ||
+        wardKinds(args.flags.get(WARD_KINDS_FLAG)) === null ||
+        (states !== 'all' && states.includes('US'))
+      ) {
+        console.error(`usage: pnpm run pipeline ${WARDS_DISCOVER_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      const wanted = args.states ?? 'all';
+      const states = (
+        wanted === 'all'
+          ? PIPELINE_STATES.map((row) => row.code).filter((code) => code !== 'US')
+          : [...wanted]
+      ).sort();
+      const result = await (deps.wardsDiscover ?? runWardsDiscover)(ctx, {
+        states,
+        dryRun: args.dryRun,
+        kinds: wardKinds(args.flags.get(WARD_KINDS_FLAG)) ?? WARD_KINDS,
+      });
+      for (const line of result.lines) {
+        console.log(
+          'skipped' in line
+            ? `wards discover ${line.state}: skipped ${line.skipped}`
+            : `wards discover ${line.state}: candidates=${String(line.candidates)} accepted=${String(line.accepted)} rejected=${String(line.rejected)}`,
+        );
+      }
+      console.log(`wards discover: ${String(result.added)} entries added`);
+      return 0;
     },
   };
 }
@@ -4580,6 +4850,293 @@ const officeCoverageCommand: Command = {
   },
 };
 
+// --- recovery of due work (the replay ledger) ---
+
+const REPLAY_PLAN_USAGE =
+  'replay plan --state <ST,ST> [--partitions <id,id>] [--repair <route[@period],...>] [--as-of <instant>] [--days <n>]';
+const REPLAY_SHADOW_USAGE =
+  'replay shadow --state <ST,ST> [--partitions <id,id>] [--repair <route[@period],...>] [--days <n>] [--cycle normal|interruption]';
+const REPLAY_EXECUTE_USAGE =
+  'replay execute --plan <id> --target staging [--max <1-3>] [--dispatch manual|gh]';
+const REPLAY_STOP_USAGE =
+  'replay stop --state <ST,ST|all> [--lanes <lane,lane>] [--partitions <id,id>]';
+const REPLAY_RESUME_USAGE = 'replay resume --state <ST,ST|all>';
+const REPLAY_SCOPE_FLAGS: ReadonlySet<string> = new Set(['partitions', 'repair', 'as-of', 'days']);
+const REPLAY_DEFAULT_DAYS = 8;
+const REPAIR_ROUTE = /^([a-z]+\.[a-z]+)(?:@([a-z0-9-]{1,40}))?$/;
+
+function replayPartitions(value: string | undefined): PartitionId[] | null {
+  if (value === undefined) return [];
+  const known: readonly string[] = PARTITION_IDS;
+  const list = value.split(',');
+  return list.every((entry) => known.includes(entry)) ? (list as PartitionId[]) : null;
+}
+
+/** The scope flags of `replay plan` and `replay shadow`, or null for a usage error. Never all. */
+function replayScopeArgs(
+  args: ParsedArgs,
+  allowed: ReadonlySet<string>,
+): {
+  states: string[];
+  partitions: PartitionId[];
+  repairs: Repair[];
+  asOf: string | undefined;
+  days: number;
+} | null {
+  if ([...args.flags.keys()].some((flag) => !allowed.has(flag))) return null;
+  const { states } = args;
+  if (states === null || states === 'all' || states.includes('US') || states.length > 20)
+    return null;
+  const partitions = replayPartitions(args.flags.get('partitions'));
+  if (partitions === null) return null;
+  const repairs: Repair[] = [];
+  const listed = args.flags.get('repair');
+  for (const entry of listed === undefined ? [] : listed.split(',')) {
+    const match = REPAIR_ROUTE.exec(entry);
+    if (match === null || !routeIds().includes(match[1] ?? '')) return null;
+    repairs.push({ route: match[1] ?? '', period: match[2] ?? null });
+  }
+  const asOf = args.flags.get('as-of');
+  if (asOf !== undefined && !AS_OF.test(asOf)) return null;
+  const daysText = args.flags.get('days') ?? String(REPLAY_DEFAULT_DAYS);
+  if (!/^\d{1,2}$/.test(daysText)) return null;
+  const days = Number(daysText);
+  if (days < 1 || days > MAX_WINDOW_DAYS) return null;
+  return { states: [...states], partitions, repairs, asOf, days };
+}
+
+/** A replay failure the command reports by its message: exit 2 for a scope, 1 otherwise. */
+function replayFailure(error: unknown): number | null {
+  if (error instanceof ReplayScopeError) {
+    console.error(error.message);
+    return 2;
+  }
+  if (error instanceof ImmutableConflict || error instanceof ReplayPlanMissing) {
+    console.error(error.message);
+    return 1;
+  }
+  return null;
+}
+
+/**
+ * `replay plan`: the dry recovery plan of named states. Reads the replay ledger, the run records
+ * and the checkout; writes nothing and leaves no run record (always dry). Deterministic for a given
+ * `--as-of`. Exit 2 on a usage error or an empty, `all` or unknown scope.
+ */
+const replayPlanCommand: Command = {
+  name: 'replay plan',
+  usage: REPLAY_PLAN_USAGE,
+  needsFetcher: () => false,
+  dryOnly: true,
+  beforeEnv(args) {
+    if (replayScopeArgs(args, REPLAY_SCOPE_FLAGS) === null) {
+      console.error(`usage: pnpm run pipeline ${REPLAY_PLAN_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = replayScopeArgs(args, REPLAY_SCOPE_FLAGS);
+    if (parsed === null) return 2;
+    try {
+      const plan = await runReplayPlan(ctx, {
+        states: parsed.states,
+        partitions: parsed.partitions,
+        repairs: parsed.repairs,
+        ...(parsed.asOf === undefined ? {} : { asOf: parsed.asOf }),
+        windowDays: parsed.days,
+        repoRoot: repoRoot(),
+      });
+      for (const line of replayPlanLines(plan)) console.log(line);
+      return 0;
+    } catch (error) {
+      const code = replayFailure(error);
+      if (code !== null) return code;
+      throw error;
+    }
+  },
+};
+
+const REPLAY_SHADOW_FLAGS: ReadonlySet<string> = new Set(['partitions', 'repair', 'days', 'cycle']);
+
+/**
+ * `replay shadow`: persists the plan of named states and its expected work under reports/replay/,
+ * sends nothing, and checks the cycle (`interruption` stops halfway and resumes). Exit 1 when a
+ * check fails, 2 on a usage error.
+ */
+const replayShadowCommand: Command = {
+  name: 'replay shadow',
+  usage: REPLAY_SHADOW_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const cycle = args.flags.get('cycle') ?? 'normal';
+    if (
+      args.dryRun ||
+      replayScopeArgs(args, REPLAY_SHADOW_FLAGS) === null ||
+      (cycle !== 'normal' && cycle !== 'interruption')
+    ) {
+      console.error(`usage: pnpm run pipeline ${REPLAY_SHADOW_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = replayScopeArgs(args, REPLAY_SHADOW_FLAGS);
+    if (parsed === null) return 2;
+    const cycle = args.flags.get('cycle') === 'interruption' ? 'interruption' : 'normal';
+    try {
+      const result = await runReplayShadow(ctx, {
+        states: parsed.states,
+        partitions: parsed.partitions,
+        repairs: parsed.repairs,
+        windowDays: parsed.days,
+        repoRoot: repoRoot(),
+        cycle,
+      });
+      for (const line of replayShadowLines(result)) console.log(line);
+      return result.shadow.passed ? 0 : 1;
+    } catch (error) {
+      const code = replayFailure(error);
+      if (code !== null) return code;
+      throw error;
+    }
+  },
+};
+
+const REPLAY_EXECUTE_FLAGS: ReadonlySet<string> = new Set(['plan', 'target', 'max', 'dispatch']);
+const REPLAY_PLAN_ID = /^rp-\d{8}T\d{6}Z-[0-9a-f]{12}$/;
+
+function replayExecuteArgs(
+  args: ParsedArgs,
+): { plan: string; max: number; dispatch: 'manual' | 'gh' } | null {
+  if ([...args.flags.keys()].some((flag) => !REPLAY_EXECUTE_FLAGS.has(flag))) return null;
+  if (args.states !== null || args.dryRun) return null;
+  const plan = args.flags.get('plan');
+  if (plan === undefined || !REPLAY_PLAN_ID.test(plan)) return null;
+  // The executor sends to the staging Environment's workflows only.
+  if (args.flags.get('target') !== 'staging') return null;
+  const max = args.flags.get('max') ?? '1';
+  if (!/^[1-3]$/.test(max)) return null;
+  const dispatch = args.flags.get('dispatch') ?? 'manual';
+  if (dispatch !== 'manual' && dispatch !== 'gh') return null;
+  return { plan, max: Number(max), dispatch };
+}
+
+/**
+ * `replay execute`: sends at most `--max` dispatches of a shadowed plan, after shadow parity, when
+ * planning again decides the same. `--dispatch manual` (the default) prints them and sends and
+ * writes nothing; `gh` runs them on main through this machine's GitHub command line. Exit 1 when
+ * the plan is refused or a dispatch is refused, 2 on a usage error.
+ */
+const replayExecuteCommand: Command = {
+  name: 'replay execute',
+  usage: REPLAY_EXECUTE_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (replayExecuteArgs(args) === null) {
+      console.error(`usage: pnpm run pipeline ${REPLAY_EXECUTE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = replayExecuteArgs(args);
+    if (parsed === null) return 2;
+    try {
+      const result = await runReplayExecute(ctx, {
+        plan: parsed.plan,
+        max: parsed.max,
+        dispatcher: parsed.dispatch === 'gh' ? ghDispatcher() : MANUAL_DISPATCHER,
+        repoRoot: repoRoot(),
+      });
+      for (const line of replayExecuteLines(result)) console.log(line);
+      return result.refused.length > 0 ||
+        result.sent.some((entry) => entry.result.result !== 'sent')
+        ? 1
+        : 0;
+    } catch (error) {
+      const code = replayFailure(error);
+      if (code !== null) return code;
+      throw error;
+    }
+  },
+};
+
+const REPLAY_STOP_FLAGS: ReadonlySet<string> = new Set(['lanes', 'partitions']);
+
+function replayStopArgs(args: ParsedArgs): {
+  states: string[] | null;
+  lanes: ReturnType<typeof readLanes>;
+  partitions: PartitionId[] | null;
+} | null {
+  if ([...args.flags.keys()].some((flag) => !REPLAY_STOP_FLAGS.has(flag))) return null;
+  if (args.states === null || args.dryRun) return null;
+  if (args.states !== 'all' && args.states.includes('US')) return null;
+  const laneText = args.flags.get('lanes');
+  const lanes = laneText === undefined ? null : readLanes(laneText);
+  if (laneText !== undefined && lanes === null) return null;
+  const partitions = replayPartitions(args.flags.get('partitions'));
+  if (partitions === null) return null;
+  return {
+    states: args.states === 'all' ? null : [...args.states].sort(),
+    lanes,
+    partitions: partitions.length === 0 ? null : partitions,
+  };
+}
+
+/** `replay stop`: holds every planned operation of the scope until `replay resume` lifts it. */
+const replayStopCommand: Command = {
+  name: 'replay stop',
+  usage: REPLAY_STOP_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (replayStopArgs(args) === null) {
+      console.error(`usage: pnpm run pipeline ${REPLAY_STOP_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = replayStopArgs(args);
+    if (parsed === null) return 2;
+    const stop = await runReplayStop(ctx, {
+      states: parsed.states,
+      lanes: parsed.lanes,
+      partitions: parsed.partitions,
+    });
+    console.log(`stop ${stop.id} states ${stop.scope.states?.join(',') ?? 'all'}`);
+    return 0;
+  },
+};
+
+/** `replay resume`: lifts the stops whose states are exactly the ones named (`all`: every state's). */
+const replayResumeCommand: Command = {
+  name: 'replay resume',
+  usage: REPLAY_RESUME_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (
+      args.flags.size > 0 ||
+      args.dryRun ||
+      args.states === null ||
+      (args.states !== 'all' && args.states.includes('US'))
+    ) {
+      console.error(`usage: pnpm run pipeline ${REPLAY_RESUME_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const lifted = await runReplayResume(
+      ctx,
+      args.states === 'all' || args.states === null ? null : args.states,
+    );
+    for (const id of lifted) console.log(`lifted ${id}`);
+    console.log(`lifted ${String(lifted.length)}`);
+    return 0;
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -4633,7 +5190,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     }),
     localBodiesCommand(stages['local-bodies']),
     bodiesDiscoverCommand(),
-    resultsCommand(stages.results),
+    resultsCommand(stages.results, deps.resultsForDate),
+    wardsDiscoverCommand(deps),
     stageCommand({
       name: 'money',
       states: 'ST,ST|all',
@@ -4891,6 +5449,11 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     coverageCommand,
     coverageDiffCommand,
     officeCoverageCommand,
+    replayPlanCommand,
+    replayShadowCommand,
+    replayExecuteCommand,
+    replayStopCommand,
+    replayResumeCommand,
     crawlSizeCommand,
     crawlInventoryCommand,
     crawlRegistryCommand,
@@ -5837,6 +6400,9 @@ export async function main(
     }
   }
 
+  if (command.dryOnly === true) {
+    args = { ...args, dryRun: true };
+  }
   let made: CommandContext;
   try {
     made = await commandContext(deps, {

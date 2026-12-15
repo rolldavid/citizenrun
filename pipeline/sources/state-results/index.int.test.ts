@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BResultSchema } from '@citizenrun/shared';
+import { BResultSchema, STATE_CODES } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { certificationMap } from '../../__fixtures__/state-results/zz-certification.fixtures.ts';
 import type { PipelineEnv } from '../../env.ts';
@@ -19,9 +19,18 @@ import { CLARITY_ELECTIONS_FILE, isClaritySite, loadClarityElections } from './c
 import {
   CLARITY_COUNTY_STATES,
   ENHANCED_VOTING_STATES,
+  RESULTS_STATES,
   STATE_RESULTS_SOURCES,
+  dueUntilCertified,
   runStateResults,
+  withGeneralDate,
 } from './index.ts';
+import { SOURCE as arResults } from './ar.ts';
+import { SOURCE as coSosResults } from './co.ts';
+import { SOURCE as idResults } from './id.ts';
+import { MD_SOURCES } from './md.ts';
+import { ndResults } from './nd.ts';
+import { scResults } from './sc.ts';
 import {
   ExportSidecarSchema,
   ListingFileSchema,
@@ -30,6 +39,7 @@ import {
   writeListing,
 } from './store.ts';
 import { ncEnrs } from './nc.ts';
+import { keepCertifiedRows } from '../../stages/s07-results.ts';
 
 const FIXTURES = join(import.meta.dirname, '../../__fixtures__/state-results');
 const FIXTURE_ZIP = new Uint8Array(readFileSync(join(FIXTURES, 'nc/results_pct_20251104.zip')));
@@ -360,7 +370,7 @@ describe('runStateResults', () => {
     expect([...new Set(registered.map(({ source }) => source.id))].sort()).toEqual([
       'ak-doe-results',
       'al-sos-results',
-      'ar-sos-results',
+      'ar-results',
       'az-sos-results',
       'ca-county-results',
       'ca-sos-results',
@@ -373,6 +383,7 @@ describe('runStateResults', () => {
       'fl-dos-results',
       'hi-oe-results',
       'ia-sos-results',
+      'id-results',
       'ks-sos-results',
       'la-results',
       'md-sbe-results',
@@ -385,7 +396,7 @@ describe('runStateResults', () => {
       'mo-sos-results',
       'mt-results',
       'nc-enrs',
-      'nd-sos-results',
+      'nd-results',
       'ne-sos-results',
       'nh-sos-results',
       'nm-sos-results',
@@ -395,6 +406,7 @@ describe('runStateResults', () => {
       'ok-sos-results',
       'pa-dos-results',
       'ri-boe-results',
+      'sc-results',
       'tn-sos-results',
       'tx-sos-results',
       'va-results',
@@ -403,6 +415,117 @@ describe('runStateResults', () => {
       'wi-wec-results',
       'wy-sos-results',
     ]);
+  });
+
+  it('every new reader is registered once', () => {
+    // Maryland's general file is read by its general part (md-sbe-results), which places the
+    // statewide contests through the results repair's contest map.
+    const [mdGeneral] = MD_SOURCES;
+    if (mdGeneral === undefined) throw new Error('no Maryland general part');
+    const readers = [arResults, coSosResults, idResults, mdGeneral, ndResults, scResults];
+    const statewide = Object.entries(STATE_RESULTS_SOURCES).flatMap(([state, list]) =>
+      // County sources (Clarity, Enhanced Voting, county adapters) serve several states.
+      list.filter((source) => source.severalPerDate !== true).map((source) => ({ state, source })),
+    );
+    for (const reader of readers) {
+      const found = statewide.filter(({ source }) => source.id === reader.id);
+      expect(found, reader.id).toHaveLength(1);
+      expect(found[0]?.state, reader.id).toBe(reader.state);
+      // Its state's first source, so its rows come before a county source's on one key.
+      expect(STATE_RESULTS_SOURCES[reader.state as 'AR']?.[0]?.id, reader.id).toBe(reader.id);
+      // The reader as registered: its own fields, and for a state with no rules module the general
+      // added to its listing.
+      expect(found[0]?.source, reader.id).toMatchObject({
+        status: reader.status,
+        parserVersion: reader.parserVersion,
+        certifiedLabel: reader.certifiedLabel,
+      });
+      expect(RESULTS_STATES, reader.id).toContain(reader.state);
+    }
+    // A statewide source id is registered in one state only.
+    const ids = statewide.map(({ source }) => source.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    // The registry follows the order of the state codes.
+    const states = Object.keys(STATE_RESULTS_SOURCES);
+    expect(states).toEqual(STATE_CODES.filter((code) => states.includes(code)));
+  });
+
+  it('a state with no rules module lists the November general of an even year; one with a module lists only its own', async () => {
+    const bucket = await data();
+    const { ctx } = runOf(bucket, fakeFetcher(bucket), '2026-11-20T15:00:00.000Z');
+    // North Dakota has no rules module: its reader's recorded elections and the 2026 general.
+    const nd = STATE_RESULTS_SOURCES.ND?.[0];
+    expect(await nd?.listDates(ctx)).toEqual([
+      '2018-11-06',
+      '2020-11-03',
+      '2022-11-08',
+      '2024-11-05',
+      '2026-11-03',
+    ]);
+    // In an odd year there is no general to add.
+    const odd = runOf(bucket, fakeFetcher(bucket), '2027-11-20T15:00:00.000Z');
+    expect(await nd?.listDates(odd.ctx)).toEqual(await ndResults.listDates(odd.ctx));
+    // Maryland has one: its general part lists only its own dates.
+    const [mdGeneral] = MD_SOURCES;
+    if (mdGeneral === undefined) throw new Error('no Maryland general part');
+    expect(withGeneralDate(mdGeneral)).toBe(mdGeneral);
+    expect(await STATE_RESULTS_SOURCES.MD?.[0]?.listDates(ctx)).toEqual(
+      await mdGeneral.listDates(ctx),
+    );
+  });
+
+  it('a certified state row of a past election is not undone by a later uncertified read of its key', () => {
+    const row = (key: string, certified: boolean) =>
+      BResultSchema.parse({
+        source_key: key,
+        office_key: 'fixture-office',
+        election_key: null,
+        election_date: '2022-11-08',
+        kind: 'general',
+        party: null,
+        turnout_class: 'midterm_general',
+        total_votes: 100,
+        winner_votes: 60,
+        margin_votes: 20,
+        contested: true,
+        candidates: null,
+        certified,
+        source_url: 'https://results.example.gov/2022.csv',
+        checked_at: '2026-12-14T12:00:00.000Z',
+      });
+    const kept = { raw: { source_key: 'a', stored: true }, row: row('a', true) };
+    const notCertified = { raw: { source_key: 'b' }, row: row('b', false) };
+    const fresh = [row('a', false), row('b', false), row('c', true)];
+    const out = keepCertifiedRows([kept, notCertified], fresh);
+    // Key a keeps the stored certified row; b and c take the fresh rows.
+    expect(out[0]).toBe(kept);
+    expect(out[1]).toBe(fresh[1]);
+    expect(out[2]).toBe(fresh[2]);
+    // A fresh certified row always wins.
+    expect(keepCertifiedRows([kept], [row('a', true)])[0]).not.toBe(kept);
+  });
+
+  it('a date past 45 days stays due until its certification date and on it, then never again', () => {
+    const parse = {
+      elections: [
+        { key: 'fixture-office|2026-03-03|general|', date: '2026-03-03' },
+        { key: 'fixture-office|2026-01-06|general|', date: '2026-01-06' },
+      ],
+    } as unknown as Pick<ParseContext, 'elections'>;
+    const certification = new Map([
+      ['fixture-office|2026-03-03|general|', '2026-05-01'],
+      ['fixture-office|2026-01-06|general|', '2026-02-01'],
+    ]);
+    const electionDates = ['2026-01-06', '2026-03-03', '2026-04-20'];
+    const due = (localToday: string) =>
+      dueUntilCertified({ electionDates, localToday, parse, certification });
+    // 50 days after 2026-03-03, before its certification date: due; 2026-04-20 is inside the
+    // 45-day window (dueElectionDates gives it), and 2026-01-06 was certified long ago.
+    expect(due('2026-04-22')).toEqual(['2026-03-03']);
+    // On the certification date: due once more.
+    expect(due('2026-05-01')).toEqual(['2026-03-03']);
+    // After it: never again.
+    expect(due('2026-05-02')).toEqual([]);
   });
 
   it('the county Clarity source is registered for every state data/clarity-elections.yaml lists, after the statewide one', async () => {

@@ -1,6 +1,6 @@
 // Stage 1, the base load: every government unit of a state as a jurisdiction, its exact,
 // approximate or fallback district with geometry, populations, zones, validated websites, budgets
-// and registered ward layers; `US` writes the ZIP centroids.
+// registered ward layers and the special districts' registry layers; `US` writes the ZIP centroids.
 import type {
   BDistrict,
   BDistrictFallback,
@@ -19,8 +19,8 @@ import {
 } from '../crawlers/website-validate.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { resolve } from '../lib/confidence.ts';
-import { loadBoundarySources, loadUnitOverrides } from '../lib/data-files.ts';
-import type { BoundarySource, UnitOverride } from '../lib/data-files.ts';
+import { loadBoundarySources, loadRegistries, loadUnitOverrides } from '../lib/data-files.ts';
+import type { BoundarySource, RegistryEntry, UnitOverride } from '../lib/data-files.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
 import { readStageMeta, readStageRows } from '../lib/runner.ts';
 import { scratchServerUrl } from '../lib/scratch-db.ts';
@@ -120,7 +120,7 @@ import {
   undrawnCounties,
   readNameLayer,
 } from './base/districts.ts';
-import type { ApproxUnit, Level } from './base/districts.ts';
+import type { ApproxDistrict, ApproxUnit, Level } from './base/districts.ts';
 import {
   NATION_STATE_FIPS,
   buildGeometryRows,
@@ -161,6 +161,12 @@ import {
 import type { Check, UnitKind } from './base/listing.ts';
 import { acsIndex, acsPopulation, blockSumPopulation } from './base/population.ts';
 import type { AcsIndex, DistrictPopulation } from './base/population.ts';
+import {
+  registryDistrictRow,
+  registryDistricts,
+  registryUnits,
+} from './base/registry-boundaries.ts';
+import type { RegistryDistrict } from './base/registry-boundaries.ts';
 import { buildWardDistricts } from './base/wards.ts';
 import type { WardDistrict } from './base/wards.ts';
 import { DISCOVERY_COUNTERS, discoverWebsites, wikidataCode } from './base/websites.ts';
@@ -216,6 +222,7 @@ type RunInputs = {
   register?: Promise<TimezoneRegister>;
   overrides?: Promise<readonly UnitOverride[]>;
   boundaries?: Promise<readonly BoundarySource[]>;
+  registries?: Promise<readonly RegistryEntry[]>;
   finance?: Promise<GovFinanceInputs>;
 };
 
@@ -505,6 +512,24 @@ type Unit = {
 };
 
 /** One state's base load (PIPE-base-load), written through `opts.out`. */
+/**
+ * PIPE-registry-boundaries in stage 1: each special district a registry layer drew is exact under
+ * its own key, its population from block sums, and leaves the stand-in list, so it has no
+ * `county_approx` row and no `district_fallbacks` row. The other stand-ins are returned as given.
+ */
+export function withRegistryDistricts(
+  approx: readonly ApproxDistrict[],
+  drawn: readonly RegistryDistrict[],
+  populationOf: (key: string) => DistrictPopulation | null,
+): { approx: ApproxDistrict[]; districts: BDistrict[]; geometry: GeometryRow[] } {
+  const byKey = new Map(drawn.map((district) => [district.key, district]));
+  return {
+    approx: approx.filter((district) => !byKey.has(district.key)),
+    districts: drawn.map((district) => registryDistrictRow(district, populationOf(district.key))),
+    geometry: drawn.map((district) => district.geometry),
+  };
+}
+
 export async function runState(
   ctx: RunContext,
   state: string,
@@ -797,6 +822,17 @@ export async function runState(
   coverage.set('ward_layer_failed', wards.failures.length);
   const wardByKey = new Map<string, WardDistrict>(wards.districts.map((ward) => [ward.key, ward]));
 
+  // Special districts of the registry layers (PIPE-registry-boundaries), before the stand-ins.
+  const registries = await once(ctx, 'registries', () => loadRegistries());
+  const registry = await registryDistricts(ctx, state, registries, registryUnits(approx), {
+    stateFips: fips,
+    mask,
+    counties: new Map(
+      (layers.features.get('county') ?? []).map((feature) => [feature.geoid, feature.coords]),
+    ),
+  });
+  for (const [name, value] of Object.entries(registry.counters)) coverage.set(name, value);
+
   // Block sums and the PostGIS validity check over every lookup geometry.
   const sumInput: { key: string; lookupWkbHex: string }[] = [];
   for (const [key, row] of geometry.rows) {
@@ -804,6 +840,8 @@ export async function runState(
   }
   for (const ward of wards.districts)
     sumInput.push({ key: ward.key, lookupWkbHex: ward.lookupWkbHex });
+  for (const district of registry.districts)
+    sumInput.push({ key: district.key, lookupWkbHex: district.lookupWkbHex });
   sumInput.sort((a, b) => byteOrder(a.key, b.key));
   const blockSums = await runBlockSums({ runId: ctx.runId, blocksKey, districts: sumInput }, ctx);
   const [wp7] = geometry.checks;
@@ -868,10 +906,16 @@ export async function runState(
     );
     geometryRows.push(ward.geometry);
   }
+  // A registry district has no ACS row: its population is its block sum, as a ward's.
+  const drawn = withRegistryDistricts(approx, registry.districts, (key) =>
+    populationOf(key, 'ward', ''),
+  );
+  for (const row of drawn.districts) districts.push(row);
+  for (const row of drawn.geometry) geometryRows.push(row);
   const fallbacks: BDistrictFallback[] = [];
   let approxCount = 0;
   let parentCount = 0;
-  for (const district of approx) {
+  for (const district of drawn.approx) {
     const via = geometry.rows.get(district.via);
     const viaDisplay = geometry.display.get(district.via) ?? null;
     if (via === undefined || viaDisplay === null) continue; // the via feature failed geometry_valid

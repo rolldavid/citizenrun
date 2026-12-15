@@ -1,0 +1,15 @@
+{
+  "currentVersion": 11.1,
+  "layers": [
+    {
+      "id": 0,
+      "name": "Districts",
+      "geometryType": "esriGeometryPolygon"
+    },
+    {
+      "id": 1,
+      "name": "Offices",
+      "geometryType": "esriGeometryPoint"
+    }
+  ]
+}

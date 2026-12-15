@@ -1,0 +1,32 @@
+{
+  "total": 3,
+  "start": 1,
+  "num": 10,
+  "nextStart": -1,
+  "results": [
+    {
+      "id": "zz0000000000000000000000000000a1",
+      "title": "Fixture County Commission Districts",
+      "type": "Feature Service",
+      "url": "https://services9.arcgis.com/zzFixtureOrg1/arcgis/rest/services/Fixture_County_Districts/FeatureServer",
+      "orgId": "zzFixtureOrg1",
+      "licenseInfo": null
+    },
+    {
+      "id": "zz0000000000000000000000000000b2",
+      "title": "Fixturecity Council Districts",
+      "type": "Map Service",
+      "url": "https://gis.fixturecity.gov/arcgis/rest/services/Council_Districts/MapServer/2",
+      "orgId": null,
+      "licenseInfo": "<p>Published by the City of Fixturecity. Users of this data bear responsibility for its use.</p>"
+    },
+    {
+      "id": "zz0000000000000000000000000000c3",
+      "title": "Fixturecity parks",
+      "type": "Web Map",
+      "url": null,
+      "orgId": null,
+      "licenseInfo": null
+    }
+  ]
+}

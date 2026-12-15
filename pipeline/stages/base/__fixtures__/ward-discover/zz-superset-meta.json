@@ -1,0 +1,55 @@
+{
+  "fields": [
+    {
+      "name": "OBJECTID"
+    },
+    {
+      "name": "DIST"
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "OBJECTID": 1,
+        "DIST": 1
+      }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 2,
+        "DIST": 2
+      }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 3,
+        "DIST": 3
+      }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 4,
+        "DIST": 4
+      }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 5,
+        "DIST": 5
+      }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 6,
+        "DIST": 6
+      }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 7,
+        "DIST": 7
+      }
+    }
+  ],
+  "exceededTransferLimit": false
+}

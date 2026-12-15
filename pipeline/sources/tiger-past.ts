@@ -37,6 +37,8 @@ export type PastLayer = 'cd' | 'sldu' | 'sldl';
 export type PastFeature = {
   readonly geoid: string;
   readonly code: string;
+  /** The feature's NAMELSAD (or its year-suffixed field), as the layer writes it. */
+  readonly name: string;
   readonly wkbHex: string;
 };
 
@@ -445,6 +447,7 @@ export async function readPlanLayer(
   return features.map((feature) => ({
     geoid: feature.geoid,
     code: codes.get(feature.geoid) ?? '',
+    name: feature.namelsad,
     wkbHex: toHex(multiPolygonToWkb(feature.coords)),
   }));
 }
@@ -514,7 +517,7 @@ class PastLayerError extends Error {
 }
 
 /**
- * The state's features of one past layer: GEOID, district code and the lookup shape as hex WKB,
+ * The state's features of one past layer: GEOID, district code, name and the lookup shape as hex WKB,
  * unsimplified. A state with no file in the listing (Nebraska's SLDL; DC has no legislature) is
  * `missing`, which is not an error. A layer of `changes` with no official shape is `redrawn`
  * before any request; one with a shape is read from the plan's file once the year's TIGER file is
@@ -574,6 +577,7 @@ export async function loadPastLayer(
       features: features.map((feature) => ({
         geoid: feature.geoid,
         code: String(feature.properties[field] ?? ''),
+        name: feature.namelsad,
         wkbHex: toHex(multiPolygonToWkb(feature.coords)),
       })),
     };

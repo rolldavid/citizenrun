@@ -187,7 +187,14 @@ describe('the past FEC cycles fetch', () => {
         return Promise.resolve({
           status: 'ok',
           file: 'fixture.zip',
-          features: [{ geoid: '3710', code: '10', wkbHex: '0106000000' }],
+          features: [
+            {
+              geoid: '3710',
+              code: '10',
+              name: 'Congressional District 10',
+              wkbHex: '0106000000',
+            },
+          ],
         });
       },
       withScratchDb: (_purpose, _state, _runId, fn) => {

@@ -1900,7 +1900,7 @@
   attribution: 'MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab, louisiana_20240306.csv), so a file is picked by the state's code or its full name. Eight states (AR, AZ, ID, IN, MD, MI, ND, WA) publish their whole-state file as 2022-<st>-local-precinct-general, and a local-named file is read only when the state has no other. The AR and MI files are zips of one CSV each (AR_final.csv, mi22_cleaned.csv), and Louisiana's file has a leading unnamed index column. The codebook gives the dataverse values PRESIDENT, SENATE, HOUSE and STATE and leaves every other race blank; statewide executive offices of some states and Illinois's US House rows are written with a blank dataverse. Georgia's December runoff is the stage GEN RUNOFF, read as a general runoff. Some state files write count lines as candidate rows. Read as non-votes are New York's ballot types (PUBLIC COUNTER, ABSENTEE / MILITARY, AFFIDAVIT, FEDERAL, SPECIAL VOTES, MANUALLY COUNTED EMERGENCY) and BLANK/VOID, Utah's CONTEST TOTALS and NOT ASSIGNED and Illinois's BLANK BALLOTS; read as write-in totals are Virginia's WRITE IN VOTES and Maine's OTHERS.
+  notes: "DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab, louisiana_20240306.csv), so a file is picked by the state's code or its full name. Eight states (AR, AZ, ID, IN, MD, MI, ND, WA) publish their whole-state file as 2022-<st>-local-precinct-general, and a local-named file is read only when the state has no other. The AR and MI files are zips of one CSV each (AR_final.csv, mi22_cleaned.csv), and Louisiana's file has a leading unnamed index column. The codebook gives the dataverse values PRESIDENT, SENATE, HOUSE and STATE and leaves every other race blank; statewide executive offices of some states and Illinois's US House rows are written with a blank dataverse. Georgia's December runoff is the stage GEN RUNOFF, read as a general runoff. Some state files write count lines as candidate rows. Read as non-votes are New York's ballot types (PUBLIC COUNTER, ABSENTEE / MILITARY, AFFIDAVIT, FEDERAL, SPECIAL VOTES, MANUALLY COUNTED EMERGENCY) and BLANK/VOID, Utah's CONTEST TOTALS and NOT ASSIGNED and Illinois's BLANK BALLOTS; read as write-in totals are Virginia's WRITE IN VOTES and Maine's OTHERS. The file list read through the Dataverse API on 2026-12-14 holds a file for each state the 2022 run had reported not_found (no_file), by file id: AR 14240723, AZ 14249794, CO 10855131 (colorado_cleaned.tab), ID 13996909, IN 10855180, LA 10855157 (louisiana_20240306.csv), MD 14249804, MI 14248930, ND 13996910, SC 10855139 (south_carolina_cleaned.tab), WA 10855160; the pick rules choose each, and a recorded alias, a fallback, is read only when all its rows carry the state's state_po."
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
@@ -4465,7 +4465,7 @@
   validators: { etag: false, last_modified: true, checked_on: 2026-12-04 }
   fetch_class: adapter
   fields: [County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName]
-  notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName."
+  notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName. The November 8, 2022 general's export page, https://results.vote.wa.gov/results/20221108/export.html, answered 200 on 2026-12-14 and links export/20221108_AllCounties.csv and .xml, so the template serves that election; the page says totals can change until certification and prints no certified label."
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -4507,7 +4507,7 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
-  notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia"). Each sheet opens with the rows "Louisiana Secretary of State", "Election Results" and "Election Date: <date>" (the workbook of 2026-06-27, saved on 2026-12-04).'
+  notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia"). Each sheet opens with the rows "Louisiana Secretary of State", "Election Results" and "Election Date: <date>" (the workbook of 2026-06-27, saved on 2026-12-04). The November 8, 2022 workbook, HumanReadableElectionResults/20221108/Election+Results+(11-08-2022).xlsx, answered 200 on 2026-12-14 (634,119 bytes, Last-Modified 2022-11-24).'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -4680,7 +4680,7 @@
         checked_on: 2026-12-05,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
-  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed. The landing page /CO/ and the election pages state no terms, privacy or disclaimer link; the landing page prints only "Copyright <year> - SOE Software". The Secretary of State''s own site, www.coloradosos.gov, whose terms forbid robots and data mining of the information presented there (co-sos), answered its results page with a challenge (403) on 2026-12-05 and was not requested again; the Clarity host is a separate site. /CO/elections.json (200, ETag and Last-Modified) lists 25 statewide elections as { State, StateId, County, CountyId, EID, ElectionName, Date }, from "2026 General" (EID 127407, 11/3/2026) back through the 2020 General and earlier; /CO/<EID>/current_ver.txt gives the published version (387525 for 127407); /CO/<EID>/<version>/json/en/electionsettings.json lists the participating counties as "<County>|<county EID>|<version>|<updated>|<status>"; /CO/<EID>/<version>/reports/detailxml.zip (62,089 bytes for 127407, saved on 2026-12-05) holds detail.xml: an ElectionResult with Timestamp, ElectionName, ElectionDate, Region, ElectionVoterTurnout by county and 302 Contest elements (text, voteFor, isQuestion, counties and precincts reporting) with their choices by county. The contests are federal, statewide and legislative offices, Regional Transportation District directors, University of Colorado regents, State Board of Education members, judicial retention, and ballot issues of cities, school, fire and water districts; county offices are on the county pages (clarity-enr). No text marking the certified canvass was found in the settings or the detail XML, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after.'
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed. The landing page /CO/ and the election pages state no terms, privacy or disclaimer link; the landing page prints only "Copyright <year> - SOE Software". The Secretary of State''s own site, www.coloradosos.gov, whose terms forbid robots and data mining of the information presented there (co-sos), answered its results page with a challenge (403) on 2026-12-05 and was not requested again; the Clarity host is a separate site. /CO/elections.json (200, ETag and Last-Modified) lists 25 statewide elections as { State, StateId, County, CountyId, EID, ElectionName, Date }, from "2026 General" (EID 127407, 11/3/2026) back through the 2020 General and earlier; /CO/<EID>/current_ver.txt gives the published version (387525 for 127407); /CO/<EID>/<version>/json/en/electionsettings.json lists the participating counties as "<County>|<county EID>|<version>|<updated>|<status>"; /CO/<EID>/<version>/reports/detailxml.zip (62,089 bytes for 127407, saved on 2026-12-05) holds detail.xml: an ElectionResult with Timestamp, ElectionName, ElectionDate, Region, ElectionVoterTurnout by county and 302 Contest elements (text, voteFor, isQuestion, counties and precincts reporting) with their choices by county. The contests are federal, statewide and legislative offices, Regional Transportation District directors, University of Colorado regents, State Board of Education members, judicial retention, and ballot issues of cities, school, fire and water districts; county offices are on the county pages (clarity-enr). No text marking the certified canvass was found in the settings or the detail XML, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after. 2022 General: EID 115903, version 316199; its detailxml.zip answered 200 (57,951 bytes, Last-Modified 2022-12-12) on 2026-12-14.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -4824,6 +4824,238 @@
   mode: browser
   mode_reason: refused_plain_client
   mode_checked_on: 2026-12-09
+
+- id: ar-results
+  kind: dataset
+  name: Arkansas election results (election night reporting site)
+  publisher: Arkansas Secretary of State
+  url: https://arkansas.tally-enr.com/
+  terms_url: https://portal.arkansas.gov/acceptable-use/
+  terms_read_on: 2026-12-14
+  basis: "Official results published by the Secretary of State. The state portal's acceptable use policy (the ar-sos row's terms, moved to this address) governs content users post and copyright claims, and states no restriction on automated access to or reuse of public government information."
+  licence_spdx: null
+  attribution: Arkansas Secretary of State
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [arkansas.tally-enr.com, www.sos.arkansas.gov]
+  results_host: true
+  state: AR
+  certified_label: Download Official Results of Full Election
+  list_format: csv_export
+  export_control: Download Official Results of Full Election
+  robots_decisions:
+    - {
+        url: 'https://arkansas.tally-enr.com/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://www.sos.arkansas.gov/elections/research/election-results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  notes: 'The Secretary of State''s Election Results page (https://www.sos.arkansas.gov/elections/research/election-results) links "New Election Night Reporting Site - 2012-2026 Election Results", https://arkansas.tally-enr.com/, one election per #election=<id>: 1844 is "2022 General Election and Nonpartisan Judicial Runoff Election", 1846 the 2024 and 1841 the 2020 general; the page notes some results are temporarily unavailable for download during the change of vendor. The site is a script-rendered application (index-1.11.3); its visible control "Download Official Results of Full Election" (or "Unofficial" before certification) exports the whole election as CSV or JSON, so the word Official on that control is the certified label. The application''s data calls are not read directly (crawl policy rule 2), so the export is pressed in a browser session. The same page links a 2024 precinct workbook on www.sos.arkansas.gov (/uploads/elections/2024_General_Election_and_Nonpartisan_Judicial_Runoff_Election_Precinct_Level_Results.xlsx) and older certified PDF reports. Robots: arkansas.tally-enr.com/robots.txt answered 403 AccessDenied (a storage error, not a challenge); www.sos.arkansas.gov allows every path for * but /wp-login.php. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  cadence: on_publication
+  fetch_class: adapter
+  mode: browser
+  mode_reason: json_app
+  mode_checked_on: 2026-12-14
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: az-results
+  kind: adapter
+  name: Arizona official canvass and election results
+  publisher: Arizona Secretary of State
+  url: https://azsos.gov/elections/results-data
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: both hosts answered the fetcher with a challenge page.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [azsos.gov, results.arizona.vote]
+  state: AZ
+  adapter: none
+  reason: blocked
+  notes: 'On 2026-12-14 results.arizona.vote, the Secretary of State''s results site, answered robots.txt and its home page with a Cloudflare challenge ("Just a moment...", 403), so nothing more was requested; azsos.gov, where the official canvass of each general election is published, answered the fetcher with a challenge on 2026-12-06 (az-registration-stats). The 2022 general official canvass waits for a hand download from https://azsos.gov/elections/results-data (OI-local-fetches); until then Arizona''s 2022 results come from MEDSL alone. Not read, so not marked a results host: azsos.gov also serves the az-sos candidate list.'
+
+- id: id-results
+  kind: dataset
+  name: Idaho official election results and canvass files
+  publisher: Idaho Secretary of State
+  url: https://voteidaho.gov/election-results/
+  terms_url: https://sos.idaho.gov/privacy-policy/
+  terms_read_on: 2026-12-14
+  basis: "Official results published by the Secretary of State; its privacy policy says official business with the office is governed by Idaho's Public Records Law and is subject to disclosure, and states no restriction on automated access, copying or reuse."
+  licence_spdx: null
+  attribution: Idaho Secretary of State
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [voteidaho.gov, archive.sos.idaho.gov]
+  results_host: true
+  state: ID
+  certified_label: Official Results
+  list_format: xlsx_file
+  robots_decisions:
+    - {
+        url: 'https://voteidaho.gov/election-results/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://archive.sos.idaho.gov/elections/data/results/2022/2022_General_Canvass.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://archive.sos.idaho.gov/elections/data/results/2024/raw_races_general.xlsx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  fields: [County, Precinct, RaceType, Race, Party, Candidate, Votes]
+  notes: 'The Election Results page lists each election under the heading "Official Results", with its canvass files. 2024 general: "Raw data in XLSX format", archive.sos.idaho.gov/elections/data/results/2024/raw_races_general.xlsx (one sheet raw_races, 79,624 rows, the header in fields) beside the canvass PDF. 2022 and 2020 general: "Canvass Files", /elections/data/results/<yyyy>/<yyyy>_General_Canvass.zip; the 2022 zip (622,117 bytes) holds 22 General Statewide, Legislative and Dist Judge workbooks, each by County and by Precinct (.xls and .xlsx), every sheet one contest with rows "Issued by <Secretary of State>", "State of Idaho ... November 8, 2022 General Election", the office, district, party and candidate rows, then one row per county or precinct. 2018: HTML totals pages under /ELECT/results/2018/General/. Robots: both hosts answered 404 to robots.txt, so every path is allowed. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: in-results
+  kind: adapter
+  name: Indiana election results
+  publisher: Indiana Election Division
+  url: https://enr.indianavoters.in.gov/site/index.html
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-12-14
+  basis: 'Terms forbid automated collection or reuse, as recorded for the in-sos and in-election-division rows; the results site is on the same in.gov domain and links no terms of its own.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [enr.indianavoters.in.gov]
+  state: IN
+  adapter: none
+  reason: terms
+  notes: "enr.indianavoters.in.gov redirects to /site/index.html, a script-rendered results application (robots.txt answered 400, so every path is allowed). The in.gov terms of use, read for the in-sos rows, forbid automated collection or reuse, so Indiana's official 2022 results are not read by the pipeline and wait for permission or a hand download (OI-local-fetches); until then Indiana's 2022 results come from MEDSL alone. Not read, so not marked a results host."
+
+- id: mi-results
+  kind: adapter
+  name: Michigan official election results and precinct files
+  publisher: Michigan Bureau of Elections
+  url: https://www.michigan.gov/sos/elections/election-results-and-data
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: www.michigan.gov refused the fetcher and mielections.us did not answer.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.michigan.gov, mielections.us]
+  state: MI
+  adapter: none
+  reason: blocked
+  notes: "www.michigan.gov answered the fetcher's robots.txt with 403 on 2026-12-06 (mi-registration-stats), and the Bureau of Elections results site mielections.us (/election/results/2022GEN_CENR.html) did not accept a connection within 15 seconds three times on 2026-12-14; the old precinct-results host miboecfr.nictusa.com now redirects to nictusa.com. Michigan's 2022 official results and precinct files wait for a hand download from the election results and data page (OI-local-fetches); until then Michigan's 2022 results come from MEDSL alone. Not read, so not marked a results host."
+
+- id: nd-results
+  kind: dataset
+  name: North Dakota election results exports
+  publisher: North Dakota Secretary of State
+  url: https://results.sos.nd.gov/ResultsExport.aspx?eid=vxUYQ0lrpP4.
+  terms_url: https://www.sos.nd.gov/disclaimer
+  terms_read_on: 2026-12-14
+  basis: "Public records; the Secretary of State's disclaimer page states that the official copy of any information on the site is kept in the office's files, and no restriction on automated access or reuse."
+  licence_spdx: null
+  attribution: North Dakota Secretary of State
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [results.sos.nd.gov, www.sos.nd.gov]
+  results_host: true
+  state: ND
+  certified_label: Official 2022 General Election Results
+  list_format: csv_export
+  export_control: All Contests
+  robots_decisions:
+    - {
+        url: 'https://results.sos.nd.gov/ResultsExport.aspx?eid=vxUYQ0lrpP4.',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://www.sos.nd.gov/elections/election-results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-14 }
+  notes: 'The Secretary of State''s Election Results page links each election on results.sos.nd.gov by eid: 2022 general vxUYQ0lrpP4., 2020 StuhWbgeuSk., 2018 bdXDzl1YpEQ., and 2024 the site''s default election. Each election''s Export Results page (ResultsExport.aspx?eid=...) is an ASP.NET form: a format choice (CSV, Excel, RSS, XML) and buttons All Contests, All Statewide, All Legislative, All Senate, All House, All Judicial, All County, All City, All School and per-region and per-county lists; the file comes back from the form''s postback, so the export is pressed in a browser session. The 2022 FAQ page is headed "Official 2022 General Election Results" and says results are unofficial until the county canvassing boards (six days after the election) and the state canvassing board (no more than 17 days after) meet. Robots: results.sos.nd.gov answered 404; www.sos.nd.gov disallows only admin, search and user paths. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  cadence: on_publication
+  fetch_class: adapter
+  mode: browser
+  mode_reason: postback_export
+  mode_checked_on: 2026-12-14
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: sc-results
+  kind: dataset
+  name: South Carolina election results (election night reporting)
+  publisher: South Carolina State Election Commission
+  url: https://www.enr-scvotes.org/SC/115412/313728/reports/detailxml.zip
+  terms_url: https://scvotes.gov/about-the-sec/sec-website-privacy-statement/
+  terms_read_on: 2026-12-14
+  basis: 'Official results of the State Election Commission; the SEC Website Privacy Statement says the Commission is a public agency subject to the South Carolina Freedom of Information Act and states no restriction on automated access, copying or reuse. The results site states no terms of its own.'
+  licence_spdx: null
+  attribution: South Carolina State Election Commission
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.enr-scvotes.org, scvotes.gov]
+  results_host: true
+  state: SC
+  certified_label: Official Results
+  robots_decisions:
+    - {
+        url: 'https://www.enr-scvotes.org/SC/115412/313728/reports/detailxml.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://scvotes.gov/elections-statistics/election-results/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  notes: 'The Commission''s Election Results page (scvotes.gov/elections-statistics/election-results/) links each election on www.enr-scvotes.org, an election night reporting site of the Clarity layout: "2022 Statewide General Election" is /SC/115412/, 2024 122436, 2020 106502 and 2018 92124. /SC/<id>/current_ver.txt gives the published version (313728 for 115412); /SC/<id>/<version>/reports/detailxml.zip holds detail.xml (1,241,628 bytes for 2022, timestamp 11/17/2022, ElectionName "2022 Statewide General Elections"): ElectionVoterTurnout by county and Contest elements with their choices by county. The election''s json/en/electionsettings.json sets the page header "Official Results"; its legend reads "County results have been validated and are official". Robots: www.enr-scvotes.org answered 404, so every path is allowed. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
 
 - id: clarity-enr
   kind: adapter
@@ -5389,70 +5621,6 @@
   notes: 'Robots: /robots.txt of alamedacountyca.gov disallows feedback forms, calendar servlets and error pages only; acvote.alamedacountyca.gov answered 404; www.sdvote.com disallows only /voters/. One configured adapter per county and election under data/results/table-adapters/ca/<fips>-<date>.yaml names the export, its format and how its contests are read: Alameda County (06001) from its HTML results pages (/rovresults/<id>/, 11 elections from 2018 to 2024) and San Diego County (06073) from its official PDF bulletins (/content/dam/rov/en/archive/<yyyymm>bull.pdf, 6 elections from 2018 to 2024). Contests that reach beyond the county (federal, state, legislative, multi-county districts, measures) and ranked-choice contests are left out. The county exports of Santa Clara (vote.santaclaracounty.gov, a challenge), Riverside (www.voteinfo.net, 403) and San Francisco (sfelections.org, 403) wait for hand saves (OI-local-fetches). Election-night reading: none is allowed.'
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
-  publication:
-    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
-
-- id: nd-sos-results
-  kind: adapter
-  name: North Dakota election results exports
-  publisher: North Dakota Secretary of State
-  url: https://www.sos.nd.gov/elections/election-results
-  terms_url: https://www.sos.nd.gov/disclaimer
-  terms_read_on: 2026-11-29
-  basis: Public records of the Secretary of State; the disclaimer does not restrict automated access or reuse (the reading of nd-sos).
-  licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-14
-  ci_status: unknown
-  hosts: [results.sos.nd.gov]
-  results_host: true
-  state: ND
-  robots_decisions:
-    - {
-        url: 'https://results.sos.nd.gov/ResultsExport.aspx',
-        decision: absent,
-        rule: null,
-        checked_on: 2026-12-14,
-      }
-  fetch_class: adapter
-  notes: "Robots, results.sos.nd.gov: /robots.txt answered 404, so every path is allowed. The election results page reaches each archived election on results.sos.nd.gov by an encrypted election id, and the export (ResultsExport.aspx?eid=...) is a script-driven form postback that answered the fetcher's postback with an error page, so no request is made and the exports wait for a hand download (OI-local-fetches); no layout is known yet. Election-night reading: none is allowed."
-  cadence: on_publication
-  schedule:
-    {
-      none: 'Not fetched: the exports come only from a form postback; they wait for a hand download.',
-    }
-  publication:
-    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
-
-- id: ar-sos-results
-  kind: adapter
-  name: Arkansas election results
-  publisher: Arkansas Secretary of State
-  url: https://www.sos.arkansas.gov/elections/research/election-results
-  terms_url: https://portal.arkansas.gov/acceptable-use/
-  terms_read_on: 2026-12-14
-  basis: Public records of the Secretary of State; the Arkansas.gov acceptable use page, which the Secretary of State's footer links for privacy and accessibility, sets privacy, linking and copyright policies and places no limit on automated reading or reuse.
-  licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-14
-  ci_status: unknown
-  hosts: [arkansas.tally-enr.com]
-  results_host: true
-  state: AR
-  robots_decisions:
-    - {
-        url: 'https://arkansas.tally-enr.com/',
-        decision: absent,
-        rule: null,
-        checked_on: 2026-12-14,
-      }
-  fetch_class: adapter
-  notes: 'Robots, arkansas.tally-enr.com: /robots.txt answered 403 with an AccessDenied answer, no robots file. The election results page links each election from 2018 to its results site (a script application whose data needs a session token), to PDF canvasses, and for the 2024 general alone to a precinct workbook. No export can be read by a request and one workbook is no archive, so no request is made and the exports wait for a hand download (OI-local-fetches); no layout is known yet. Election-night reading: none is allowed.'
-  cadence: on_publication
-  schedule:
-    {
-      none: 'Not fetched: the results site serves its data only to its own script; the exports wait for a hand download.',
-    }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -6477,10 +6645,9 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of www.arcgis.com has an empty group for every user agent. Esri's terms page renders its text with scripts and was not read.
+  notes: "robots.txt of www.arcgis.com has an empty group for every user agent. Esri's terms page renders its text with scripts and was not read. Searched on 2026-12-14 for each state's special, fire and water districts (feature and map services); ward layers are searched by wards discover in the yearly base job."
   cadence: yearly
-  schedule:
-    by_hand: 'Searched by hand for the ward boundary layers of data/boundary_sources.yaml; no command reads it.'
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: socrata-catalog
   kind: crawl_host
@@ -6494,10 +6661,9 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: api.us.socrata.com has no robots.txt (404). No terms page was found (www.tylertech.com/terms-of-use answered 404).
+  notes: "api.us.socrata.com has no robots.txt (404). No terms page was found (www.tylertech.com/terms-of-use answered 404). Searched on 2026-12-14 for each state's special, fire and water districts (datasets and maps); ward layers are searched by wards discover in the yearly base job."
   cadence: yearly
-  schedule:
-    by_hand: 'Searched by hand for the ward boundary layers of data/boundary_sources.yaml; no command reads it.'
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: national-archives
   kind: crawl_host
@@ -11266,11 +11432,422 @@
   attribution: 'Colorado Department of Local Affairs'
   robots_checked_on: '2026-12-08'
   ci_status: unknown
-  notes: 'The Department of Local Affairs boundary layers of special districts, one ZIP per district kind (metropolitan, park and recreation, fire protection, hospital and ambulance, water and sanitation, library, school, soil conservation, cemetery) and dlall.zip for all, at https://storage.googleapis.com/co-publicdata/dl<kind>.zip. dlall.zip (16,108,410 bytes, read 2026-12-08) holds a shapefile of 3,825 districts with columns gid, lgid, source, lgname, lgtypeid, lgstatusid, abbrev_nam, mail_addre, alt_addres, mail_city, mail_state, mail_zip, url, prev_name; the mailing-address columns are the districts'' own and are not read. Disclaimer: "This data should not be considered an authoritative source of information." Recorded as a second source only: no pipeline element turns its layer into districts, so special districts stay county_approx (D-321). robots.txt (200): User-agent: * with an empty Disallow.'
+  notes: 'The Department of Local Affairs boundary layers of special districts, one ZIP per district kind (metropolitan, park and recreation, fire protection, hospital and ambulance, water and sanitation, library, school, soil conservation, cemetery) and dlall.zip for all, at https://storage.googleapis.com/co-publicdata/dl<kind>.zip. dlall.zip (16,108,410 bytes, read 2026-12-08) holds a shapefile of 3,825 districts with columns gid, lgid, source, lgname, lgtypeid, lgstatusid, abbrev_nam, mail_addre, alt_addres, mail_city, mail_state, mail_zip, url, prev_name; the mailing-address columns are the districts'' own and are not read. Disclaimer: "This data should not be considered an authoritative source of information." The all-districts zip is read through the co-dola-special-district-boundaries row, which the registry boundaries step loads (D-321). robots.txt (200): User-agent: * with an empty Disallow.'
   hosts: [gis.dola.colorado.gov]
   cadence: yearly
   schedule:
     none: 'Recorded as a second source; no pipeline element reads the registry yet.'
+
+- id: co-dola-special-district-boundaries
+  kind: dataset
+  name: Colorado special district boundaries (all districts)
+  publisher: Colorado Department of Local Affairs
+  url: https://storage.googleapis.com/co-publicdata/dlall.zip
+  terms_url: https://gis.dola.colorado.gov/CO_SpecialDistrict/
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself. The mapping page states a disclaimer ("these boundaries should not be seen as an authoritative source of information") and no licence or condition on use; the MIT licences on the page belong to its map libraries.'
+  licence_spdx: null
+  attribution: Colorado Department of Local Affairs
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [storage.googleapis.com]
+  state: CO
+  robots_decisions:
+    - {
+        url: 'https://storage.googleapis.com/co-publicdata/dlall.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  fields:
+    [
+      gid,
+      lgid,
+      source,
+      lgname,
+      lgtypeid,
+      lgstatusid,
+      abbrev_nam,
+      mail_addre,
+      alt_addres,
+      mail_city,
+      mail_state,
+      mail_zip,
+      url,
+      prev_name,
+    ]
+  notes: 'dlall.zip (16,108,410 bytes, Last-Modified 2026-12-07, read 2026-12-14) holds the shapefile dlall (.shp, .shx, .dbf, .prj, .cpg) of 3,825 districts, the attribute columns in fields. lgid is the Department''s local government id, lgname the name, lgtypeid the kind of district (6 metropolitan, 2,542 features; 8 fire protection, 245; 12 water and sanitation, 120; 99 school districts, 178; 0 blank, 41; and 32 other kinds), lgstatusid 1 for 3,773. The mailing-address columns are the districts'' own and are never read. The same districts are published per kind as dl<kind>.zip on the mapping page (co-dola-special-districts) and as datasets on data.colorado.gov ("All Special Districts in Colorado", 7rar-v5z8). Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ar-gis-fire-districts
+  kind: dataset
+  name: Arkansas fire districts (FIRE_DISTRICTS)
+  publisher: Arkansas GIS Office
+  url: https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/59
+  terms_url: https://www.arcgis.com/home/item.html?id=2dc77b1678cb432eaaf412e03306b0ad
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself (the Arkansas GIS Office, which keeps the certified fire district maps under A.C.A. 12-10-329); the item states no licence and no condition on use.'
+  licence_spdx: null
+  attribution: Arkansas GIS Office
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [gis.arkansas.gov]
+  state: AR
+  robots_decisions:
+    - {
+        url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/59',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: false, checked_on: 2026-12-14 }
+  fields:
+    [
+      objectid,
+      name,
+      service_area,
+      fdid_nfirsid,
+      fire_district_type,
+      revision_date,
+      record_link,
+      square_miles,
+      estimated_households,
+      estimated_addresses,
+      globalid,
+      Shape__Area,
+      Shape__Length,
+    ]
+  notes: 'A polygon feature layer of 973 features (count query, 2026-12-14); maxRecordCount 200, query formats JSON, geoJSON and PBF. fire_district_type values: FPD, VFD, MFD, RFD and null. Its description says each fire district must keep a map certified by the mayor, county judge or county fire coordinator and sent to the Arkansas GIS Office. The registry row of data/registries.yaml names this layer. robots.txt of gis.arkansas.gov answered a redirect to https://geodata.gis.arkansas.gov/, a home page and not a robots file, so it was read as absent. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ca-oes-local-fire-districts
+  kind: dataset
+  name: California local fire districts
+  publisher: California Governor's Office of Emergency Services and CAL FIRE
+  url: https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Local_Fire_Districts/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=0e70765e4441410eb1547bf63bb09be5
+  terms_read_on: 2026-12-14
+  basis: 'Published by state agencies; the item''s licence reads "Public" with a note that the March 2025 data has not been fully reviewed and is for informational purposes only, and asks nothing beyond that.'
+  licence_spdx: null
+  attribution: California Department of Forestry and Fire Protection; California Governor's Office of Emergency Services
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [services1.arcgis.com]
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Local_Fire_Districts/FeatureServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      County,
+      NERISID,
+      FDID,
+      MACSID,
+      Name,
+      Address,
+      City,
+      Zip,
+      Phone,
+      FireChief,
+      Notes,
+      Website,
+      CALFIREUnit,
+      LastUpdated,
+      Shape__Area,
+      Shape__Length,
+    ]
+  notes: 'Layer FireDistricts26_1, 671 polygon features (count query, 2026-12-14), owned by the Office of Emergency Services GIS account; access information names CAL FIRE, contract counties, fire departments, city and county governments and LAFCos. Districts and city fire departments are mixed, so a feature counts only when its Name matches a special-district unit of the listing. The Address, City, Zip, Phone and FireChief columns are never read. robots.txt of services1.arcgis.com answered 403 "Invalid URL" (not a challenge), so every path is allowed. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: mt-msl-district-boundaries
+  kind: dataset
+  name: Montana administrative boundaries, special district layers
+  publisher: Montana State Library
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer
+  terms_url: https://www.arcgis.com/home/item.html?id=5a1e16febde8449f87392b24edb9a031
+  terms_read_on: 2026-12-14
+  basis: "Published by the state government itself; the State Library's disclaimer says the product is provided for informational purposes only and is not suitable for legal, engineering or surveying purposes, and asks nothing beyond that."
+  licence_spdx: null
+  attribution: Montana State Library
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [gisservice.mt.gov]
+  state: MT
+  robots_decisions:
+    - {
+        url: 'https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/45',
+        decision: disallowed,
+        rule: 'Disallow: /arcgis/*',
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      CountyName,
+      CountyCode,
+      DistrictNumber,
+      DistrictName,
+      DistrictCode,
+      Notes,
+      Source,
+      Metadata,
+      LastUpdate,
+      ID_UK,
+      SHAPE,
+      Fire,
+      Pkey,
+      Acres,
+      AreaSqMi,
+      SHAPE_Length,
+      SHAPE_Area,
+    ]
+  notes: 'The Montana Spatial Data Infrastructure administrative boundaries service (copyright "Montana State Library, Local County Governments, Montana Secretary of State") has one polygon layer per district kind, each with CountyName, DistrictNumber, DistrictName, DistrictCode and ID_UK (fields: the Fire Districts layer). Counts on 2026-12-14: 41 Ambulance 5, 42 Cemetery 13, 44 Drainage 3, 45 Fire 257, 46 Hospital 19, 47 Irrigation 1, 48 Library 10, 49 Mosquito 7, 50 Park 19, 56 Soil Conservation 66, 57 Special Districts 1, 58 Rural Improvement 1, 59 Sewer 28, 60 Water 162. robots.txt disallows /arcgis/*; the layers were read anyway, as the crawl policy now records and does not refuse such a path (D-982). Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: or-osfm-structural-fire-districts
+  kind: dataset
+  name: Oregon structural fire districts
+  publisher: Oregon State Fire Marshal
+  url: https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Structural_Fire_Districts_Public/FeatureServer/68
+  terms_url: https://www.arcgis.com/home/item.html?id=ee1bf06a436c4a58b0065e99f358b593
+  terms_read_on: 2026-12-14
+  basis: "Published by the state government itself; the item's licence text recommends verifying critical information independently and states no condition on use."
+  licence_spdx: null
+  attribution: Oregon State Fire Marshal
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [services.arcgis.com]
+  state: OR
+  robots_decisions:
+    - {
+        url: 'https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Structural_Fire_Districts_Public/FeatureServer/68',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      FDID_DCIN,
+      Agency_Name,
+      County,
+      Category,
+      Polygon_Source,
+      Agency_Status,
+      Coverage_Status,
+      Responding_Agency_FDID,
+      Responding_Agency_Name,
+      Population_2000,
+      Population_2010,
+      Population_2020,
+      Population_Most_Recent,
+      SVI_OSU_Average,
+      Polygon_Last_Updated,
+      Area_Square_Miles,
+      GlobalID,
+    ]
+  notes: 'Layer 68 StructuralFireDistricts of the service, 355 polygon features (count query, 2026-12-14). Category values: County Special District, Fire Department, Private, Rural Fire Protection District, Subscription, Tribal, Water District. robots.txt of services.arcgis.com answered 403 "Invalid URL" (not a challenge), so every path is allowed. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: or-oda-swcd-boundaries
+  kind: dataset
+  name: Oregon soil and water conservation district boundaries
+  publisher: Oregon Department of Agriculture
+  url: https://maps.oda.oregon.gov/arcgis/rest/services/Framework/ODA_AdminBnds_SoilWaterConservationDistrictBoundary/MapServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=d198d4e425c046eaa948841c395c2d76
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself; the item''s licence reads "Public".'
+  licence_spdx: null
+  attribution: Oregon Department of Agriculture
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [maps.oda.oregon.gov]
+  state: OR
+  robots_decisions:
+    - {
+        url: 'https://maps.oda.oregon.gov/arcgis/rest/services/Framework/ODA_AdminBnds_SoilWaterConservationDistrictBoundary/MapServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  notes: 'Layer "Soil Water Conservation District Boundary_WM", 47 polygon features (count query, 2026-12-14), copyright "Oregon Department of Agriculture and each Soil and Water Conservation District"; query formats JSON, geoJSON and PBF. Read are OBJECTID, JoinField and SWCD_Name only: the layer also holds each district''s address, phone, contact email and its directors'' names and terms, which are never read. robots.txt answered 404. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: nm-swcd-boundaries
+  kind: dataset
+  name: New Mexico soil and water conservation districts
+  publisher: New Mexico Department of Agriculture
+  url: https://services2.arcgis.com/qXZbWTdPDbTjl7Dy/arcgis/rest/services/NMSWCD/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=539e3e4646894a19be9d0863695533ca
+  terms_read_on: 2026-12-14
+  basis: 'Published by state agencies (RGIS and the New Mexico Department of Agriculture); the item''s licence reads "Open Use".'
+  licence_spdx: null
+  attribution: RGIS; New Mexico Department of Agriculture
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [services2.arcgis.com]
+  state: NM
+  robots_decisions:
+    - {
+        url: 'https://services2.arcgis.com/qXZbWTdPDbTjl7Dy/arcgis/rest/services/NMSWCD/FeatureServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      NAME,
+      SQMI,
+      Abbr,
+      Region,
+      Shape_Leng,
+      calc_acres,
+      Shape__Area,
+      Shape__Length,
+      GlobalID,
+      URL,
+    ]
+  notes: 'Layer "NM Soil Water Conservation Districts", 47 polygon features (count query, 2026-12-14), owned by the State Engineer''s GIS account (osegis). robots.txt of services2.arcgis.com answered 403 "Invalid URL" (not a challenge), so every path is allowed. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: mo-dnr-drinking-water-districts
+  kind: dataset
+  name: Missouri public drinking water districts
+  publisher: Missouri Department of Natural Resources
+  url: https://gis.dnr.mo.gov/host/rest/services/water/PubDrinkingWaterDistricts/MapServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=664de600f91348a7ab0c1be59b3debde
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself; the item''s licence field reads only "MoDNR, OGI" and states no condition on use.'
+  licence_spdx: null
+  attribution: Missouri Department of Natural Resources
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [gis.dnr.mo.gov]
+  state: MO
+  robots_decisions:
+    - {
+        url: 'https://gis.dnr.mo.gov/host/rest/services/water/PubDrinkingWaterDistricts/MapServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      PWSSNAME,
+      PWSSID,
+      IPWS,
+      STATUS,
+      COUNTY,
+      MDNRREG,
+      SQMI,
+      ACRES,
+      POP_SERVED,
+      SCALE,
+      COLOR,
+      YEAR_,
+      LASTUPDATE,
+      SHAPE,
+      MDNRNUM,
+      SHAPE_Area,
+      SHAPE_Length,
+    ]
+  notes: 'Layer "PDW DISTRICTS", 257 polygon features (count query, 2026-12-14), copyright "Missouri Office of Administration, Information Technology Services Division, Office of Geospatial Information". robots.txt answered 404. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: nd-swc-rural-water-districts
+  kind: dataset
+  name: North Dakota rural water districts
+  publisher: North Dakota State Water Commission
+  url: https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Rural_Water_Districts/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=a4f83983d536407eb1adee8740f1ccde
+  terms_read_on: 2026-12-14
+  basis: "Published by the state government itself; the item's licence text is a disclaimer that the data is not final or formal publication, and states no condition on use."
+  licence_spdx: null
+  attribution: North Dakota State Water Commission
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [services1.arcgis.com]
+  state: ND
+  robots_decisions:
+    - {
+        url: 'https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Rural_Water_Districts/FeatureServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields: [OBJECTID, NAME, MRI_ID, Shape__Area, Shape__Length]
+  notes: 'Layer "Rural Water Districts", 24 polygon features (count query, 2026-12-14). robots.txt of services1.arcgis.com answered 403 "Invalid URL" (not a challenge), so every path is allowed. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ne-psc-fire-district-response-areas
+  kind: dataset
+  name: Nebraska fire district response areas
+  publisher: Nebraska Public Service Commission
+  url: https://gis.ne.gov/Enterprise/rest/services/Fire_District_Response_Areas/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=5863dc4b2de644f9aaf33780d10f6599
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself; its access note says "Acknowledgement of the Nebraska Public Service Commission would be appreciated in products derived from this data", and its licence text is a disclaimer of accuracy.'
+  licence_spdx: null
+  attribution: Nebraska Public Service Commission
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [gis.ne.gov]
+  state: NE
+  robots_decisions:
+    - {
+        url: 'https://gis.ne.gov/Enterprise/rest/services/Fire_District_Response_Areas/FeatureServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      DiscrpAgID,
+      DateUpdate,
+      Effective,
+      Expire,
+      NGUID,
+      Agency_ID,
+      ServiceURI,
+      ServiceURN,
+      ServiceNum,
+      AVcard_URI,
+      DsplayName,
+      intrado_agency_id,
+      Shape__Area,
+      Shape__Length,
+    ]
+  notes: 'Layer Fire911, 1,083 polygon features (count query, 2026-12-14): the next-generation 911 fire response areas of fire districts and departments, named by DsplayName. A feature counts only when its name matches a special-district unit of the listing. robots.txt redirects to /portal/home/robots.txt, which answered 404. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: pa-dos-forms
   kind: crawl_host
