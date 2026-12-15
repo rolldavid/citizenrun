@@ -4184,6 +4184,222 @@
           "sort"
         ]
       },
+      "IssueLensLine": {
+        "type": "object",
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "topicName": {
+            "type": "string"
+          },
+          "officeRelevance": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "officeId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "relevance": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "enum": [
+                        1
+                      ]
+                    },
+                    {
+                      "type": "number",
+                      "enum": [
+                        2
+                      ]
+                    },
+                    {
+                      "type": "number",
+                      "enum": [
+                        3
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "officeId",
+                "relevance"
+              ]
+            }
+          },
+          "votes": {
+            "type": "object",
+            "properties": {
+              "listed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "larger": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "counted": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "familyLines": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FamilyClaim"
+                }
+              },
+              "votesHref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "listed",
+              "larger",
+              "counted",
+              "familyLines",
+              "votesHref"
+            ]
+          },
+          "sponsored": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latest": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "measureKey": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "identifier": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "introducedOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date"
+                    },
+                    "quote": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "two_pass",
+                        "tag_only"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "tagged",
+                        "audited"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "measureKey",
+                    "slug",
+                    "identifier",
+                    "title",
+                    "introducedOn",
+                    "quote",
+                    "method",
+                    "status"
+                  ]
+                },
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "count",
+              "latest"
+            ]
+          },
+          "statement": {
+            "$ref": "#/components/schemas/PersonQuote"
+          },
+          "executive": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latest": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "$ref": "#/components/schemas/ExecutiveActionRow"
+                    },
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "measure_label",
+                        "document_label",
+                        "rule"
+                      ]
+                    },
+                    "quote": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "via",
+                    "quote"
+                  ]
+                },
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "count",
+              "latest"
+            ]
+          },
+          "moneyLine": {
+            "$ref": "#/components/schemas/TopicMoneyLine"
+          }
+        },
+        "required": [
+          "issueId",
+          "topicName",
+          "officeRelevance",
+          "votes",
+          "sponsored",
+          "statement",
+          "executive",
+          "moneyLine"
+        ]
+      },
       "IssuePage": {
         "type": "object",
         "properties": {
@@ -10156,6 +10372,25 @@
           "financialDisclosures",
           "ethics",
           "asOf"
+        ]
+      },
+      "PersonIssueLens": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueLensLine"
+            }
+          }
+        },
+        "required": [
+          "personId",
+          "issues"
         ]
       },
       "PersonMoney": {
@@ -21904,6 +22139,107 @@
           },
           "404": {
             "description": "No such person, or records do not show.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/issues": {
+      "get": {
+        "operationId": "getPersonIssueLens",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,18}$"
+            },
+            "required": false,
+            "name": "issueIds",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's record on each chosen issue: relevance, votes, sponsored measures, statement, executive actions and money line.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonIssueLens"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or an issue id is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, or the Record section does not show for the person.",
             "content": {
               "application/json": {
                 "schema": {
