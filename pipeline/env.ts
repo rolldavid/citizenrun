@@ -6,7 +6,7 @@ import { z } from 'zod';
 export { EnvError };
 
 /** The highest monthly `labels` sub-cap in dollars the schema accepts. */
-export const LABELS_BUDGET_MAX_USD = 15; // D-414; O-42
+export const LABELS_BUDGET_MAX_USD = 30; // D-414; O-42; D-1028
 
 /** Corpus Law's monthly quota of calls per key; the cap leaves the rest to the owner (D-1005). */
 export const CORPUS_LAW_MONTHLY_QUOTA = 1000;
