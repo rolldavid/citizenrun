@@ -35,7 +35,11 @@ government_types:
             citation: Overland Park governing body
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 1
+          source_url: https://opkansas.civicweb.net/portal/members.aspx?id=10
+          quote: The mayor is elected at-large and serves a four-year term.
+          citation: Overland Park governing body
         stagger:
           - group: A
             seats: 1
