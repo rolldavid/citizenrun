@@ -25,6 +25,7 @@ import { legalDestroyJob } from './jobs/legal/destroy.ts';
 import { legalHoldJob } from './jobs/legal/hold.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
+import { mlExportJob } from './jobs/ml/export.ts';
 import { moderatePhoto } from './jobs/moderate/photo.ts';
 import { moderateRelease } from './jobs/moderate/release.ts';
 import { moderateSweep } from './jobs/moderate/sweep.ts';
@@ -105,6 +106,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   replayLogJob,
   suggestionsBuildJob,
   affinityDecayJob,
+  mlExportJob,
   partitionsEnsureJob,
   moneyPoll,
   moneyLoad,
@@ -291,6 +293,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     id: 'S-partitions.ensure',
     queue: 'partitions.ensure',
     cron: '35 6 * * *',
+    data: {},
+    key: '',
+    missed: 'once',
+  },
+  // Weekly, Sunday; the training workflow runs after it.
+  {
+    id: 'S-ml.export',
+    queue: 'ml.export',
+    cron: '30 10 * * 0',
     data: {},
     key: '',
     missed: 'once',

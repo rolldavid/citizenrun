@@ -622,6 +622,23 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-affinity.decay
     },
   },
+  'ml.export': {
+    queue: {
+      policy: JOB_POLICIES['ml.export'], // J-ml.export
+      retryLimit: 2, // D-238
+      retryDelay: 900, // J-ml.export
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-ml.export
+      expireInSeconds: 10800, // J-ml.export
+      heartbeatSeconds: 60, // J-ml.export
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-ml.export
+      pollingIntervalSeconds: 10, // J-ml.export
+    },
+  },
   'partitions.ensure': {
     queue: {
       policy: JOB_POLICIES['partitions.ensure'], // J-partitions.ensure

@@ -27,6 +27,8 @@ import {
   insertAiSpend,
   insertDeclaration,
   insertElection,
+  insertFeedEvent,
+  insertFeedFeature,
   insertFieldReport,
   insertFilingTrack,
   insertFollow,
@@ -52,7 +54,7 @@ import {
   zzBundle,
   zzGeometry,
 } from '@citizenrun/db/testing';
-import { JOB_NAMES, newId } from '@citizenrun/shared';
+import { JOB_NAMES, newId, postItemKey } from '@citizenrun/shared';
 import { createS3Client, postMediaKeys } from '@citizenrun/shared/storage';
 import type * as Shared from '@citizenrun/shared';
 import type { JobName } from '@citizenrun/shared';
@@ -86,6 +88,7 @@ import { legalHoldJob } from './jobs/legal/hold.ts';
 import { avatarUpload, setAvatarColumns } from './lib/media/testing/avatar-upload.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
+import { mlExportJob } from './jobs/ml/export.ts';
 import { moderatePhoto } from './jobs/moderate/photo.ts';
 import { moderateRelease } from './jobs/moderate/release.ts';
 import { moderateSweep } from './jobs/moderate/sweep.ts';
@@ -1917,6 +1920,51 @@ async function suggestionsBuildPaths(): Promise<void> {
   }
 }
 
+// A personalised user whose email, handle, name and post caption carry the marker, with one logged
+// feature row and its impression. The handle holds the marker's hex digits: handles are lower case
+// and at most 20 characters.
+async function mlExportPaths(): Promise<void> {
+  const db = getTestDb();
+  const user = await insertUser(db, {
+    handle: `m.${marker().slice('PRIVMARK'.length)}`,
+    name: `Fixture ${marker()}`,
+  });
+  expect(user.email).toContain(marker());
+  const post = await insertPost(db, { authorId: user.id });
+  expect(post.caption).toContain(marker());
+  const snapshotAt = new Date(Date.now() - 2 * 24 * HOUR_MS);
+  const snapshotId = newId();
+  await insertFeedFeature(db, {
+    snapshotId,
+    itemKey: postItemKey(post.id),
+    userId: user.id,
+    createdAt: snapshotAt,
+  });
+  await insertFeedEvent(db, {
+    userId: user.id,
+    snapshotId,
+    itemKey: postItemKey(post.id),
+    cardType: 'post',
+    createdAt: new Date(snapshotAt.getTime() + 60_000),
+  });
+
+  // Retry: the data bucket does not exist, so the first upload throws.
+  const retried = await runJob(mlExportJob, {}, { storage: { data: await missingDataBucket() } });
+  expect(retried.outcome).toBe('failed');
+
+  // Success: one feed line; the logs carry counts only.
+  const done = await runJob(mlExportJob, {});
+  expect(done.outcome).toBe('completed');
+  const line = captureLogs().lines.find((entry) => entry.parsed.event === 'ml.export.done');
+  expect(line?.parsed.feedRows).toBe(1);
+
+  await expectNoMarkerOutsideRows();
+  for (const value of [user.id, user.handle ?? marker(), user.email ?? marker(), snapshotId]) {
+    expect(anyLineHolds(value), value).toBe(false);
+  }
+  expect(anyLineHolds(postItemKey(post.id))).toBe(false);
+}
+
 const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'ops.dead': { covered: true, run: deadLetterPaths },
   'ops.alert': { covered: true, run: opsAlertPaths },
@@ -2023,6 +2071,11 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'affinity.decay': {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it reads weights and ids only`,
+  },
+  'ml.export': {
+    covered: true,
+    run: mlExportPaths,
+    noPermanentPath: 'the payload is empty; every failure is retried (J-ml.export)',
   },
   'partitions.ensure': {
     covered: false,
@@ -2221,6 +2274,10 @@ describe('worker privacy', () => {
 
   it('the suggestions build never logs a caption, a handle or a user', async () => {
     await runCovered('suggestions.build');
+  });
+
+  it('the training export never logs a user, a caption or an item', async () => {
+    await runCovered('ml.export');
   });
 
   it('the size alert carries only its size', async () => {

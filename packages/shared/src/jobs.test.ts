@@ -169,6 +169,7 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   },
   'suggestions.build': {},
   'affinity.decay': {},
+  'ml.export': {},
   'partitions.ensure': {},
   'money.poll': {},
   'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
@@ -293,6 +294,16 @@ describe('the job list', () => {
       expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
       expect(JOB_PAYLOADS[name].safeParse({ x: 1 }).success, name).toBe(false);
     }
+  });
+
+  it('ml.export takes an empty payload', () => {
+    expect(
+      JOB_NAMES.slice(JOB_NAMES.indexOf('affinity.decay'), JOB_NAMES.indexOf('affinity.decay') + 3),
+    ).toEqual(['affinity.decay', 'ml.export', 'partitions.ensure']);
+    expect(JOB_POLICIES['ml.export']).toBe('stately');
+    expect(JOB_PAYLOADS['ml.export'].safeParse({}).success).toBe(true);
+    // The permanent-failure path of the job: any key is refused.
+    expect(JOB_PAYLOADS['ml.export'].safeParse({ x: 1 }).success).toBe(false);
   });
 
   it('the push credentials alert kind', () => {
@@ -681,6 +692,7 @@ describe('the job list', () => {
       'replay.log',
       'suggestions.build',
       'affinity.decay',
+      'ml.export',
       'partitions.ensure',
       'money.poll',
       'money.load',

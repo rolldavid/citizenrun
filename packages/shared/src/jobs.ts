@@ -47,6 +47,7 @@ export const JOB_NAMES = [
   // m6
   'suggestions.build',
   'affinity.decay',
+  'ml.export',
   'partitions.ensure',
   // m14
   'money.poll',
@@ -112,6 +113,7 @@ export const JOB_POLICIES = {
   'replay.log': 'standard',
   'suggestions.build': 'stately',
   'affinity.decay': 'stately',
+  'ml.export': 'stately',
   'partitions.ensure': 'stately',
   'money.poll': 'singleton',
   'money.load': 'singleton',
@@ -458,6 +460,7 @@ export const JOB_PAYLOADS = {
   'replay.log': ReplayLogPayloadSchema,
   'suggestions.build': Empty,
   'affinity.decay': Empty,
+  'ml.export': Empty,
   'partitions.ensure': Empty,
   'money.poll': Empty,
   'money.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
