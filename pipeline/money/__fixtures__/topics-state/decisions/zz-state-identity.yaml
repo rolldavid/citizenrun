@@ -1,0 +1,13 @@
+# Made-up DATA-funding-topics entry: a listing by name on an identity term, which never lists.
+issue: defund-israel
+decisions:
+  - entity: state:WA:fixture-jewish-community-council
+    status: listed
+    basis: name
+    term: JEWISH
+    quote: null
+    quote_url: null
+    read_on: null
+    saved_copy_sha256: null
+    connected_org: null
+    decided_on: '2026-12-01'
