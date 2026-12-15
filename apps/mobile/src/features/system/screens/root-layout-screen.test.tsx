@@ -439,6 +439,69 @@ describe('RootLayoutScreenView', () => {
     expect(stackBox(stack).hasAttribute('inert')).toBe(false);
   });
 
+  it('when a system screen leaves, the focus goes to the heading of the screen under it', () => {
+    sized(EXPANDED);
+    /** A screen with a title under a system screen that holds one control, while there is one. */
+    function titled(vm: RootViewModel, covered: boolean): JSX.Element {
+      return (
+        <RootLayoutScreenView
+          vm={vm}
+          systemScreen={covered ? <View testID="probe.continue" tabIndex={0} /> : null}
+          overlay={null}
+        >
+          <Screen
+            testID="probe.screen"
+            appBar={{ variant: 'screen', title: HOME_REASON, onBack: null }}
+          >
+            <View testID="probe.held" />
+          </Screen>
+        </RootLayoutScreenView>
+      );
+    }
+    const bare: RootViewModel = {
+      ...fixtures.rootSignedIn,
+      shell: { ...fixtures.rootSignedIn.shell, mode: 'bare', active: null },
+    };
+    cleanup();
+    const view = renderWithProviders(titled(bare, true));
+    const pressed = screen.getByTestId('probe.continue');
+    pressed.focus();
+    expect(document.activeElement).toBe(pressed);
+    // The control that was pressed leaves with its screen: the heading under it takes the focus.
+    view.rerender(titled(fixtures.rootSignedIn, false));
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.closest('[inert]')).toBeNull();
+    expect(document.activeElement).toBe(heading);
+
+    // A cover that comes back and leaves while another control has the focus moves nothing.
+    view.rerender(titled(bare, true));
+    view.rerender(titled(fixtures.rootSignedIn, false));
+    expect(document.activeElement).toBe(heading);
+    const home = screen.getByTestId('shell.rail-home');
+    home.focus();
+    view.rerender(titled(fixtures.rootSignedIn, false));
+    expect(document.activeElement).toBe(home);
+  });
+
+  it('Continue on the suspended screen leaves the focus at the start of what it uncovers', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      sized(viewport);
+      cleanup();
+      const view = renderWithProviders(fixtureElement('rootSuspended'));
+      const pressed = screen.getByTestId('system.suspended-continue');
+      pressed.focus();
+      expect(document.activeElement).toBe(pressed);
+      view.rerender(fixtureElement('rootSuspendedBanner'));
+      expect(screen.queryByTestId('system.suspended-continue')).toBeNull();
+      // Home draws no level 1 heading while it lists its offices: the page's main content takes
+      // the focus, so the next Tab goes into Home and not back to the top of the page.
+      const active = document.activeElement;
+      expect(active).not.toBe(document.body);
+      expect(active?.getAttribute('role')).toBe('main');
+      expect(active?.contains(screen.getByTestId('feed.home'))).toBe(true);
+    }
+  });
+
   it('the suspended screen keeps the keyboard on its own buttons', () => {
     sized(COMPACT);
     draw('rootSuspended');
