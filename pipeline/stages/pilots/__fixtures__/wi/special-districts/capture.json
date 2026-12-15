@@ -1,0 +1,25 @@
+{
+  "state": "WI",
+  "counties": [
+    "55009",
+    "55025",
+    "55079"
+  ],
+  "captured_at": "2026-12-14T10:51:22.521Z",
+  "stage1_finished_at": "2026-12-14T05:07:08.589Z",
+  "stage2_finished_at": "2026-12-04T11:39:30.046Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 17,
+    "districts": 20,
+    "district_fallbacks": 16,
+    "geometry": 20,
+    "listing": 16,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 16 special districts of the counties 55009, 55025, 55079 and the state's rows.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

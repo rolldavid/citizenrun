@@ -9,10 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { njRules } from '@citizenrun/rules/states/nj';
 import { njMunicipalPart } from '@citizenrun/rules/states/nj/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { patternMatches } from '../expand/match.ts';
@@ -413,5 +415,295 @@ describe('New Jersey municipal family', () => {
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on, t.closes_time]),
     ).toEqual([['independent', '2026-06-02', '16:00']]);
+  });
+});
+
+// The statute pass (D-942): the merged template, the folder data/templates/nj/, expanded with the
+// registered module over the same saved units. Each power and term start below is written by hand
+// from the section the fragment cites; the quote of each row is the fragment entry's own. The
+// general statutes grant to "the governing body"; each form's council or committee is its
+// legislative body (40A:60-6, 40A:61-5, 40A:62-6, 40A:63-6), a town's mayor sits on its council
+// (40A:62-3(a), 40A:62-5(d)), and a mayor-council plan's council takes the legislative functions
+// (40:69A-32(b)).
+const MERGED = join(repoRoot(), 'data', 'templates', 'nj');
+const LIS = 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/';
+const lis = (path: string): string => `${LIS}${path}?f=templates$fn=document-frameset.htm$3.0`;
+const ZONING = lis('34431/36499'); // 40:55D-62
+const ABATEMENTS = lis('37993/39462'); // 40A:21-4
+const RENT = lis('112/1246'); // 2A:42-84.2
+const POLICE = lis('37993/39270'); // 40A:14-118
+const SALARIES = lis('37993/38720'); // 40A:9-165
+const STREETS = lis('34431/37416'); // 40:67-1
+const BOROUGH_COUNCIL = lis('37993/39582'); // 40A:60-6
+const CITY_COUNCIL = lis('37993/39590'); // 40A:61-5
+const CITY_MAYOR = lis('37993/39589'); // 40A:61-4
+const TOWN_COUNCIL = lis('37993/39601'); // 40A:62-6
+const TOWNSHIP_COMMITTEE = lis('37993/39609'); // 40A:63-6
+const MUNICIPAL_TERMS = lis('37993/38712'); // 40A:9-156
+const TOWNSHIP_OFFICERS = lis('37993/39605'); // 40A:63-2
+const MAYOR_COUNCIL_PLAN = lis('34431/37639'); // 40:69A-34.1
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string | null];
+
+const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+/** The powers the general statutes give every municipal governing body. */
+const GOVERNING_BODY: readonly PowerRow[] = [
+  ['zoning-land-use', 3, ZONING],
+  ['tax-abatements', 3, ABATEMENTS],
+  ['rent-tenant-rules', 2, RENT],
+  ['police-jail-budget', 2, POLICE],
+  ['public-employee-bargaining', 2, SALARIES],
+  ['local-transport-funding', 2, STREETS],
+];
+
+/** A general-law council or committee: the governing body's, and taxation from its form's section. */
+const withLevy = (formSection: string): readonly PowerRow[] => [
+  ...GOVERNING_BODY,
+  ['property-tax-levy', 3, formSection],
+];
+
+describe('New Jersey statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: njRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function municipalEntries(): OfficeEntry[] {
+    return merged.template.template.government_types
+      .filter((t) => t.key === 'city' || t.key === 'township')
+      .flatMap((t) => t.offices);
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = municipalEntries().find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  /** The office's rows as [power, relevance, source] in power order, each quote its entry's. */
+  function expectPowers(
+    jurisdictionKey: string,
+    title: string,
+    entryKey: string,
+    expected: readonly PowerRow[],
+  ): void {
+    const rows = powersOf(jurisdictionKey, title);
+    expect(
+      rows.map((p): PowerRow => [p.power_id, p.relevance, p.source_url]).sort(byPower),
+      title,
+    ).toEqual([...expected].sort(byPower));
+    const quotes = new Map(mergedEntry(entryKey).powers.map((p) => [p.power, p.quote]));
+    for (const row of rows) {
+      expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+      expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+    }
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Borough, city and town councils and a township committee: the general statutes' powers and
+    // their form's taxation; Kearny's mayor holds every power of a council member.
+    expectPowers(
+      EAST_NEWARK,
+      'East Newark borough Council',
+      'borough-council',
+      withLevy(BOROUGH_COUNCIL),
+    );
+    expectPowers(
+      BAYONNE,
+      'Bayonne city Council Member at Large',
+      'city-council-at-large',
+      withLevy(CITY_COUNCIL),
+    );
+    for (const ward of [1, 2]) {
+      expectPowers(
+        BAYONNE,
+        `Bayonne city Council Member, Ward ${String(ward)}`,
+        'city-council-ward',
+        withLevy(CITY_COUNCIL),
+      );
+    }
+    expectPowers(KEARNY, 'Kearny town Mayor', 'town-mayor', withLevy(TOWN_COUNCIL));
+    expectPowers(
+      KEARNY,
+      'Kearny town Council Member, Ward 3',
+      'town-council-ward',
+      withLevy(TOWN_COUNCIL),
+    );
+    // A city's mayor heads and directs its police (40A:61-4(f)).
+    expectPowers(BAYONNE, 'Bayonne city Mayor', 'city-mayor', [
+      ['police-jail-budget', 2, CITY_MAYOR],
+    ]);
+    // Paterson's council under the mayor-council plan: the general statutes' powers only (no plan
+    // section read for its taxation).
+    expectPowers(
+      PATERSON,
+      'Paterson city Council Member at Large',
+      'paterson-council-at-large',
+      GOVERNING_BODY,
+    );
+    expectPowers(
+      PATERSON,
+      'Paterson city Council Member, Ward 4',
+      'paterson-council-ward',
+      GOVERNING_BODY,
+    );
+    // The township committee and the governing body placeholder carry their statute powers on the
+    // entry; their offices are placeholders, which PIPE-expand step 2 gives no powers.
+    const entryPowers = (key: string): PowerRow[] =>
+      mergedEntry(key)
+        .powers.map((p): PowerRow => [p.power, p.relevance, p.source_url])
+        .sort(byPower);
+    expect(entryPowers('township-committee')).toEqual(
+      [...withLevy(TOWNSHIP_COMMITTEE)].sort(byPower),
+    );
+    expect(entryPowers('municipal-governing-body')).toEqual([...GOVERNING_BODY].sort(byPower));
+    expect(powersOf(WEEHAWKEN, 'Weehawken township Township Committee')).toEqual([]);
+    expect(powersOf(PRINCETON, 'Princeton Governing Body')).toEqual([]);
+    expect(
+      mergedEntry('township-committee').powers.find((p) => p.power === 'zoning-land-use')?.quote,
+    ).toBe(
+      'The governing body may adopt or amend a zoning ordinance relating to the nature and extent of the uses of land and of buildings and structures thereon.',
+    );
+    expect(
+      powersOf(EAST_NEWARK, 'East Newark borough Council').find(
+        (p) => p.power_id === 'property-tax-levy',
+      )?.quote,
+    ).toContain(
+      '(2) control and regulate the finances of the municipality and raise money by borrowing or taxation;',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // A borough's mayor votes only to break a tie and holds a veto that names no matter
+    // (40A:60-5(c), (d)); Jersey City's plan and Paterson's mayor's powers were not read. Their
+    // offices keep the national defaults with no quote.
+    const MAYOR_DEFAULTS: readonly PowerRow[] = [
+      ['zoning-land-use', 3, null],
+      ['rent-tenant-rules', 3, null],
+      ['public-employee-bargaining', 2, null],
+    ];
+    for (const [key, title] of [
+      [EAST_NEWARK, 'East Newark borough Mayor'],
+      [JERSEY_CITY, 'Jersey City city Mayor'],
+      [PATERSON, 'Paterson city Mayor'],
+    ] as const) {
+      const rows = powersOf(key, title);
+      expect(
+        rows.map((p): PowerRow => [p.power_id, p.relevance, p.source_url]).sort(byPower),
+        title,
+      ).toEqual([...MAYOR_DEFAULTS].sort(byPower));
+      expect(
+        rows.map((p) => p.quote),
+        title,
+      ).toEqual([null, null, null]);
+    }
+    const council = powersOf(JERSEY_CITY, 'Jersey City city Council Member at Large');
+    expect(council.map((p) => p.power_id).sort()).toEqual([
+      'building-energy-codes',
+      'local-campaign-finance',
+      'local-transport-funding',
+      'local-wage-labor-standards',
+      'police-jail-budget',
+      'property-tax-levy',
+      'public-employee-bargaining',
+      'public-health-programs',
+      'rent-tenant-rules',
+      'tax-abatements',
+      'utility-rates',
+      'zoning-land-use',
+    ]);
+    expect(council.every((p) => p.quote === null)).toBe(true);
+    // Where the statute speaks, the defaults it does not grant are not carried: no building code
+    // (the State Uniform Construction Code, 52:27D-123), no regulated utility's rates, no local
+    // wage rule (34:11D-8 preempts sick leave ordinances), no health funding (26:3-1's board of
+    // health) and no campaign finance rule on any entry with powers.
+    for (const office of municipalEntries().filter((o) => o.powers.length > 0)) {
+      const ids = office.powers.map((p) => p.power);
+      for (const id of [
+        'building-energy-codes',
+        'utility-rates',
+        'local-wage-labor-standards',
+        'public-health-programs',
+        'local-campaign-finance',
+      ]) {
+        expect(ids, office.key).not.toContain(id);
+      }
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 40A:9-156: every elective municipal officer's term begins at noon on 1 January after the
+    // election; 40A:63-2(a)(2) says the same of the township committee; 40:69A-34.1(a): a
+    // mayor-council plan electing in May begins its terms on 1 July.
+    const january = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const july = { month: 7, day: 1, nth_weekday: null, year_offset: 0 };
+    const rules: [key: string, value: object, url: string, citation: string][] = [
+      ['borough-mayor', january, MUNICIPAL_TERMS, 'N.J.S.A. 40A:9-156'],
+      ['borough-council', january, MUNICIPAL_TERMS, 'N.J.S.A. 40A:9-156'],
+      ['city-mayor', january, MUNICIPAL_TERMS, 'N.J.S.A. 40A:9-156'],
+      ['city-council-at-large', january, MUNICIPAL_TERMS, 'N.J.S.A. 40A:9-156'],
+      ['city-council-ward', january, MUNICIPAL_TERMS, 'N.J.S.A. 40A:9-156'],
+      ['town-mayor', january, MUNICIPAL_TERMS, 'N.J.S.A. 40A:9-156'],
+      ['town-council-ward', january, MUNICIPAL_TERMS, 'N.J.S.A. 40A:9-156'],
+      ['township-committee', january, TOWNSHIP_OFFICERS, 'N.J.S.A. 40A:63-2(a)(2)'],
+      ['paterson-mayor', july, MAYOR_COUNCIL_PLAN, 'N.J.S.A. 40:69A-34.1(a)'],
+      ['paterson-council-at-large', july, MAYOR_COUNCIL_PLAN, 'N.J.S.A. 40:69A-34.1(a)'],
+      ['paterson-council-ward', july, MAYOR_COUNCIL_PLAN, 'N.J.S.A. 40:69A-34.1(a)'],
+    ];
+    for (const [key, value, url, citation] of rules) {
+      const start = mergedEntry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        value,
+        url,
+        citation,
+      ]);
+    }
+    const day = (key: string, year: number): string => {
+      const start = mergedEntry(key).term_start;
+      if (start === null) {
+        throw new Error(`no term start on ${key}`);
+      }
+      return termStartDate(start.value, year);
+    };
+    // A borough council member elected on 3 November 2026 takes office on 1 January 2027; a
+    // township committee member elected on 2 November 2027 on 1 January 2028; Paterson's mayor
+    // elected on 12 May 2026 on 1 July 2026.
+    expect(day('borough-council', 2026)).toBe('2027-01-01');
+    expect(day('township-committee', 2027)).toBe('2028-01-01');
+    expect(day('paterson-mayor', 2026)).toBe('2026-07-01');
+    // Jersey City's election day and the forms behind the governing body placeholder were not
+    // read, so no rule is chosen for them.
+    for (const key of [
+      'jersey-city-mayor',
+      'jersey-city-council-at-large',
+      'jersey-city-council-ward',
+      'municipal-governing-body',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });

@@ -1,0 +1,100 @@
+# Every dataset, adapter, photo source and host the pipeline reads, with its terms and robots check.
+# Fixture copy: the state money datasets' entries only.
+
+- id: wa-pdc-contributions
+  kind: dataset
+  name: Washington PDC contributions (kv7h-kjye)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/kv7h-kjye.json
+  terms_url: https://data.wa.gov/d/kv7h-kjye
+  terms_read_on: 2026-12-10
+  basis: "Public Domain (dataset metadata). The dataset's description carries a condition of release: the publication is a list of individuals and may not be used for commercial purposes (RCW 42.56.070(9), AGO 1975 No. 15)."
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: WA
+  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/kv7h-kjye.json gives the licence Public Domain and the attribution "Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov'
+  hosts: [data.wa.gov]
+  fetch_class: api
+  fields:
+    - id
+    - report_number
+    - origin
+    - committee_id
+    - fund_id
+    - filer_id
+    - type
+    - filer_name
+    - office
+    - jurisdiction
+    - jurisdiction_county
+    - jurisdiction_type
+    - election_year
+    - amount
+    - cash_or_in_kind
+    - receipt_date
+    - primary_general
+    - code
+    - contributor_category
+    - contributor_name
+    - contributor_address
+    - contributor_city
+    - contributor_state
+    - contributor_zip
+    - url
+    - url.url
+    - contributor_location
+    - contributor_location.type
+    - 'contributor_location.coordinates[]'
+  cadence: weekly
+  schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
+
+- id: wa-pdc-ie
+  kind: dataset
+  name: Washington PDC independent expenditures (67cp-h962)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/67cp-h962.json
+  terms_url: https://data.wa.gov/d/67cp-h962
+  terms_read_on: 2026-12-10
+  basis: "Public Domain (dataset metadata). The dataset's description carries a condition of release: the publication is a list of individuals and may not be used for commercial purposes (RCW 42.56.070(9), AGO 1975 No. 15)."
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: WA
+  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/67cp-h962.json gives the licence Public Domain and the attribution "Washington State Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov'
+  hosts: [data.wa.gov]
+  fetch_class: api
+  fields:
+    - id
+    - report_number
+    - origin
+    - sponsor_entity_id
+    - sponsor_id
+    - sponsor_name
+    - sponsor_description
+    - report_type
+    - report_date
+    - election_year
+    - sponsor_address
+    - sponsor_city
+    - sponsor_state
+    - sponsor_zip
+    - sponsor_email
+    - total_cycle
+    - total_this_report
+    - expenditure_amount
+    - expenditure_description
+    - date_expense_obligated
+    - date_advertising_presented
+    - vendor_name
+    - vendor_address
+    - vendor_city
+    - vendor_state
+    - vendor_zipcode
+    - url
+    - url.url
+  cadence: weekly
+  schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
+

@@ -1123,6 +1123,123 @@ describe('blocked hosts are marked, not evaded', () => {
     });
   });
 
+  it("a plain 403 on shared object storage is that object's answer: no block, no stop", async () => {
+    const storage = 's3-us-west-2.amazonaws.com';
+    const missing = `https://${storage}/fixture-bucket/20261103/missing.xlsx`;
+    // S3's answer for a key that does not exist in a bucket nobody may list.
+    const accessDenied = {
+      status: 403,
+      body: '<?xml version="1.0" encoding="UTF-8"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>',
+    };
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: site((url) => (url.pathname.endsWith('missing.xlsx') ? accessDenied : ok())),
+    });
+    expect(await fetcher.fetch({ url: missing, class: 'adapter', state: 'LA' })).toEqual({
+      kind: 'error',
+      status: 403,
+      reason: 'http_status',
+    });
+    // The host stays open: the next object is read, and nothing is marked or queued.
+    const present = `https://${storage}/fixture-bucket/20261103/present.xlsx`;
+    expect((await fetcher.fetch({ url: present, class: 'adapter', state: 'LA' })).kind).toBe('ok');
+    expect(await bucket.head(bucketKeys.hosts())).toBeNull();
+    expect(await bucket.head(bucketKeys.fetchQueue(storage))).toBeNull();
+    expect(fetcher.stoppedHosts()).toEqual([]);
+
+    // The other storage hosts, and outside CI as well.
+    for (const url of [
+      'https://fixture-bucket.s3.amazonaws.com/missing.csv',
+      'https://s3.us-gov-west-1.amazonaws.com/fixture-bucket/missing.csv',
+      'https://storage.googleapis.com/fixture-bucket/missing.csv',
+      'https://fixturestore.blob.core.windows.net/fixture/missing.csv',
+    ]) {
+      const local = await makeFetcher({ handler: site(() => accessDenied) });
+      expect(await local.fetcher.fetch({ url, class: 'dataset' }), url).toEqual({
+        kind: 'error',
+        status: 403,
+        reason: 'http_status',
+      });
+      expect(local.fetcher.stoppedHosts(), url).toEqual([]);
+    }
+  });
+
+  it('a challenge page on shared object storage still blocks it, and other hosts keep the 403 rule', async () => {
+    const missing = 'https://s3-us-west-2.amazonaws.com/fixture-bucket/missing.xlsx';
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: site(() => ({ status: 403, body: CHALLENGE_BODY })),
+    });
+    expect(await fetcher.fetch({ url: missing, class: 'adapter' })).toEqual({
+      kind: 'challenge',
+      status: 403,
+    });
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(registry?.['s3-us-west-2.amazonaws.com']?.reason).toBe('challenge');
+    // A host that only looks like storage keeps the first-request rule.
+    for (const host of [
+      's3.example.test',
+      'xs3.amazonaws.com',
+      'storage.googleapis.com.example.test',
+    ]) {
+      const other = await makeFetcher({
+        handler: site(() => ({ status: 403, body: 'Forbidden' })),
+      });
+      expect(
+        await other.fetcher.fetch({ url: `https://${host}/x`, class: 'dataset' }),
+        host,
+      ).toEqual({ kind: 'challenge', status: 403 });
+    }
+  });
+
+  it('in CI a first-request 403 mark on shared object storage is lifted; every other mark stays', async () => {
+    const bucket = createMemoryBucket();
+    const clock = new TestClock('2026-12-15T12:00:00.000Z');
+    const since = '2026-12-10T00:00:00.000Z';
+    const mark = (reason: 'first_request_403' | 'challenge') => ({
+      status: 'blocked_from_ci' as const,
+      since,
+      last_status: 403,
+      last_checked_at: since,
+      reason,
+    });
+    await bucket.putJson(
+      bucketKeys.hosts(),
+      {
+        's3-us-west-2.amazonaws.com': mark('first_request_403'),
+        'fixture-bucket.s3.amazonaws.com': mark('challenge'),
+        [HOST]: mark('first_request_403'),
+      },
+      HostRegistrySchema,
+    );
+    const { log, lines } = captureLogger();
+    const { fetcher } = await makeFetcher({
+      isCi: true,
+      bucket,
+      clock,
+      log,
+      handler: site(() => ok()),
+    });
+    const workbook = 'https://s3-us-west-2.amazonaws.com/fixture-bucket/20261103/results.xlsx';
+    expect((await fetcher.fetch({ url: workbook, class: 'adapter', state: 'LA' })).kind).toBe('ok');
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(Object.keys(registry ?? {}).sort()).toEqual([HOST, 'fixture-bucket.s3.amazonaws.com']);
+    expect(lines.map((line) => line.parsed)).toContainEqual(
+      expect.objectContaining({
+        event: 'fetch.hosts_lifted',
+        reason: 'shared_storage_403',
+        hosts: 's3-us-west-2.amazonaws.com',
+      }),
+    );
+    // A challenge mark on storage, and a first-request mark elsewhere, still refuse.
+    for (const url of [PAGE, 'https://fixture-bucket.s3.amazonaws.com/x.csv']) {
+      expect(await fetcher.fetch({ url, class: 'adapter' }), url).toEqual({
+        kind: 'disallowed',
+        reason: 'blocked_host',
+      });
+    }
+  });
+
   it('an api error keeps the first 4 KB of its body, other classes keep none (D-984)', async () => {
     const message = 'Agency not found';
     const long = `${message}${'x'.repeat(10_000)}`;
@@ -1950,7 +2067,9 @@ describe('collection modes (D-1005)', () => {
     expect([...AUTHORIZATION_HOSTS].sort()).toEqual([
       'api.congress.gov',
       'api.data.gov',
+      'api.github.com',
       'corpuslaw.us',
+      'raw.githubusercontent.com',
     ]);
     const { fetcher, transport } = await makeFetcher({ handler: site(() => ok()) });
     expect(
@@ -2131,5 +2250,94 @@ describe('strikes come from challenge pages only (D-1005)', () => {
     expect(modeFromRegisterOnly('dataset', false)).toBe(true);
     expect(modeFromRegisterOnly('crawl', true)).toBe(true);
     expect(modeFromRegisterOnly('adapter', false)).toBe(false);
+  });
+});
+
+describe('the GitHub token (GITHUB_TOKEN) goes to GitHub only', () => {
+  const TOKEN = 'fixture-github-job-token-0123456789abcdef';
+  const COMMIT = 'https://api.github.com/repos/fixture-owner/fixture-repo/commits/main';
+  const TARBALL = 'https://api.github.com/repos/fixture-owner/fixture-repo/tarball/main';
+  const ARCHIVE = 'https://codeload.github.com/fixture-owner/fixture-repo/legacy.tar.gz/main';
+  const RAW = 'https://raw.githubusercontent.com/fixture-owner/fixture-repo/main/data.csv';
+  const OTHERS = [
+    'https://github.com/fixture-owner/fixture-repo',
+    ARCHIVE,
+    'https://objects.githubusercontent.com/fixture',
+    'https://sub.api.github.com/fixture',
+    'https://api.github.com.example.test/fixture',
+    PAGE,
+  ];
+  const carriesToken = (headers: Readonly<Record<string, string>>): boolean =>
+    Object.entries(headers).some(
+      ([name, value]) => value.includes(TOKEN) || name.toLowerCase() === 'authorization',
+    );
+  const github = (location: string | null) =>
+    site((url) =>
+      location !== null && url.href === TARBALL
+        ? { status: 302, headers: { location } }
+        : { status: 200, headers: { 'content-type': 'application/json' }, body: '{}' },
+    );
+
+  it('sends it as a bearer token to api.github.com and raw.githubusercontent.com, and to no other host or robots.txt', async () => {
+    const { log, lines } = captureLogger();
+    const { fetcher, transport } = await makeFetcher({
+      log,
+      handler: github(null),
+      apiKeys: { GITHUB_TOKEN: TOKEN },
+    });
+    for (const url of [COMMIT, RAW]) {
+      expect((await fetcher.fetch({ url, class: 'api' })).kind, url).toBe('ok');
+    }
+    for (const url of OTHERS) {
+      expect((await fetcher.fetch({ url, class: 'dataset' })).kind, url).toBe('ok');
+    }
+    for (const host of ['api.github.com', 'raw.githubusercontent.com']) {
+      const sent = transport.pages(host);
+      expect(sent, host).toHaveLength(1);
+      expect(sent[0]?.headers.Authorization, host).toBe(`Bearer ${TOKEN}`);
+    }
+    for (const request of transport.requests) {
+      const page = request.path !== '/robots.txt';
+      const github =
+        request.host === 'api.github.com' || request.host === 'raw.githubusercontent.com';
+      expect(carriesToken(request.headers), `${request.host}${request.path}`).toBe(page && github);
+    }
+    expect(transport.pages('codeload.github.com')).toHaveLength(1);
+    for (const line of lines) {
+      expect(line.raw).not.toContain(TOKEN);
+    }
+  });
+
+  it("is withheld when GitHub's archive endpoint redirects to codeload.github.com", async () => {
+    const { log, lines } = captureLogger();
+    const { fetcher, transport } = await makeFetcher({
+      log,
+      handler: github(ARCHIVE),
+      apiKeys: { GITHUB_TOKEN: TOKEN },
+    });
+    const result = await fetcher.fetch({ url: TARBALL, class: 'dataset' });
+    expect(result).toMatchObject({ kind: 'ok', finalUrl: ARCHIVE });
+    expect(transport.pages('api.github.com')[0]?.headers.Authorization).toBe(`Bearer ${TOKEN}`);
+    const archive = transport.pages('codeload.github.com');
+    expect(archive).toHaveLength(1);
+    expect(carriesToken(archive[0]?.headers ?? {})).toBe(false);
+    expect(lines.find((line) => line.parsed.event === 'fetch.key_withheld')?.parsed).toMatchObject({
+      from: 'api.github.com',
+      to: 'codeload.github.com',
+    });
+    for (const line of lines) {
+      expect(line.raw).not.toContain(TOKEN);
+    }
+  });
+
+  it('without the token no request carries one, and the token never travels in a URL', async () => {
+    const { fetcher, transport } = await makeFetcher({ handler: github(null) });
+    expect((await fetcher.fetch({ url: COMMIT, class: 'api' })).kind).toBe('ok');
+    expect(carriesToken(transport.pages('api.github.com')[0]?.headers ?? {})).toBe(false);
+    const keyed = await makeFetcher({ handler: github(null), apiKeys: { GITHUB_TOKEN: TOKEN } });
+    await expect(
+      keyed.fetcher.fetch({ url: `${RAW}?token=${TOKEN}`, class: 'dataset' }),
+    ).rejects.toThrow('never in a URL');
+    expect(keyed.transport.requests).toHaveLength(0);
   });
 });

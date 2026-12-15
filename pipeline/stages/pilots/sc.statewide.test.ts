@@ -9,13 +9,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { scRules } from '@citizenrun/rules/states/sc';
 import { scHolidays } from '@citizenrun/rules/states/sc/holidays';
 import { scStatewidePart } from '@citizenrun/rules/states/sc/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -273,6 +276,202 @@ describe('SC statewide family', () => {
     const lieutenant = stateOffice('Lieutenant Governor of South Carolina');
     for (const election of electionsOf(run, lieutenant.slug)) {
       expect(tracksOf(run, election.source_key)).toEqual([]);
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/sc, expanded with the
+// registered module over this family's saved state unit. Every expected value is written by hand
+// from the fragment's entries and the sections they quote. The expansion writes an office's power
+// rows in power id order.
+describe('South Carolina statute pass, statewide', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'sc');
+  const CODE = (chapter: string) => `https://www.scstatehouse.gov/code/${chapter}.php`;
+  const CONST = (article: string) => `https://www.scstatehouse.gov/scconstitution/${article}.pdf`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: scRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  function summary(title: string) {
+    return powersOf(title).map((p) => [p.power_id, p.relevance, p.source_url]);
+  }
+
+  function quoteOf(title: string, power: string) {
+    return powersOf(title).find((p) => p.power_id === power)?.quote;
+  }
+
+  const RSIC =
+    '(A) There is established the "Retirement System Investment Commission" (RSIC) consisting of eight members, seven of which have voting privileges, as follows: (1) two members appointed by the Governor, one of which is an active member of the South Carolina Retirement System, Police Officers Retirement System, the Judges and Solicitors Retirement System, or the National Guard Retirement System;';
+
+  it('statute powers carry their quotes', () => {
+    // Art. IV, sec. 21 (the veto), and the appointment of the State Election Commission
+    // (7-3-10(A)), the insurance director who approves rates (38-3-10), two members of the
+    // Retirement System Investment Commission (9-16-315(A)(1)) and the Public Service Authority's
+    // board (58-31-20(A)(1)).
+    expect(summary('Governor of South Carolina')).toEqual([
+      ['election-administration', 1, CODE('t07c003')],
+      ['insurance-rate-review', 1, CODE('t38c003')],
+      ['pension-investment', 1, CODE('t09c016')],
+      ['public-power-governance', 1, CODE('t58c031')],
+      ['state-legislation', 2, CONST('A04')],
+    ]);
+    expect(quoteOf('Governor of South Carolina', 'state-legislation')).toBe(
+      'Every bill or joint resolution which shall have passed the General Assembly, except on a question of adjournment, shall, before it becomes a law, be presented to the Governor, and if he approves he shall sign it; if not, he shall return it, with his objections, to the house in which it originated',
+    );
+    expect(quoteOf('Governor of South Carolina', 'pension-investment')).toBe(RSIC);
+    // Art. V, sec. 24: the chief prosecuting officer supervises; the circuit solicitors charge.
+    expect(
+      powersOf('Attorney General of South Carolina').map((p) => [p.power_id, p.relevance, p.quote]),
+    ).toEqual([
+      [
+        'charging-decisions',
+        2,
+        'The Attorney General shall be the chief prosecuting officer of the State with authority to supervise the prosecution of all criminal cases in courts of record.',
+      ],
+    ]);
+    // 11-9-660(A): the Treasurer invests the State's funds; the Commission, not the Treasurer,
+    // invests the retirement systems' assets, and the Treasurer names one of its members.
+    expect(summary('South Carolina State Treasurer')).toEqual([
+      ['pension-investment', 1, CODE('t09c016')],
+      ['public-fund-investment', 3, CODE('t11c009')],
+    ]);
+    expect(quoteOf('South Carolina State Treasurer', 'public-fund-investment')).toBe(
+      'The State Treasurer has full power to invest and reinvest all funds of the State in any of the following:',
+    );
+    expect(quoteOf('South Carolina State Treasurer', 'pension-investment')).toBe(
+      `${RSIC} (2) one member appointed by the State Treasurer;`,
+    );
+    // The Comptroller General names one member of the Commission (9-16-315(A)(3)); its type's
+    // public-fund default is not carried.
+    expect(summary('South Carolina Comptroller General')).toEqual([
+      ['pension-investment', 1, CODE('t09c016')],
+    ]);
+    expect(quoteOf('South Carolina Comptroller General', 'pension-investment')).toBe(
+      `${RSIC} (2) one member appointed by the State Treasurer; (3) one member appointed by the Comptroller General;`,
+    );
+    // Every row of an entry with powers is the entry's own: power, relevance, quote and page.
+    for (const entry of merged.template.template.statewide) {
+      if (entry.powers.length === 0) {
+        continue;
+      }
+      const rows = powersOf(entry.title)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort();
+      const own = entry.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort();
+      expect(rows, entry.key).toEqual(own);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Chapter 5 of title 1 and title 7 give the Secretary of State no power an id names (the State
+    // Election Commission runs elections, 7-3-10 and 7-3-20): the list stays empty, so the type's
+    // two defaults stay, unquoted.
+    expect(
+      powersOf('Secretary of State of South Carolina').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.quote,
+      ]),
+    ).toEqual([
+      ['election-administration', 3, null],
+      ['election-rules-enforcement', 3, null],
+    ]);
+    // The Lieutenant Governor (1-3-620, a part-time office) and the Commissioner of Agriculture
+    // (chapter 3 of title 46) hold no power an id names, and their type has no default.
+    expect(powersOf('Lieutenant Governor of South Carolina')).toEqual([]);
+    expect(powersOf('South Carolina Commissioner of Agriculture')).toEqual([]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. III, sec. 7 (a qualified elector of the district, the age, residence in the district at
+    // filing, the felony and election-offence bar), art. II, sec. 4 (the elector's citizenship) and
+    // art. III, sec. 24 (no other office of profit or trust).
+    for (const [type, age] of [
+      ['state-senate', '25'],
+      ['state-house', '21'],
+    ] as const) {
+      expect(
+        chamberEligibility(merged.template, type, `state:SC|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+          e.source_url,
+        ]),
+        type,
+      ).toEqual([
+        ['min_age', age, CONST('A03')],
+        ['residency', 'legal resident of the district when filing for the office', CONST('A03')],
+        [
+          'registered_voter',
+          'qualified elector in the district at the time of the election',
+          CONST('A03'),
+        ],
+        [
+          'outside_employment_ban',
+          'may not hold an office or position of profit or trust under South Carolina, the United States or any other power, other than in the militia, a fire department, as a constable or as a notary public',
+          CONST('A03'),
+        ],
+        [
+          'other',
+          'citizen of the United States and of South Carolina (a qualified elector)',
+          CONST('A02'),
+        ],
+        [
+          'other',
+          'not convicted of, and no plea of guilty or nolo contendere to, a felony or an election offense the section lists, unless pardoned or filing fifteen years or more after the sentence, probation and parole end',
+          CONST('A03'),
+        ],
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Art. III, sec. 10: the Monday after the general election, which falls on the first Tuesday
+    // after the first Monday in November (art. III, sec. 8; 7-13-10), so always the second Monday
+    // of November of the election year.
+    const { template } = merged.template;
+    for (const chamber of template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        month: 11,
+        day: null,
+        nth_weekday: { n: 2, weekday: 'mon' },
+        year_offset: 0,
+      });
+      expect(chamber.term_start?.citation).toBe('S.C. Const. art. III, § 10');
+      const rule = chamber.term_start?.value;
+      expect(
+        rule === undefined ? null : [termStartDate(rule, 2026), termStartDate(rule, 2028)],
+      ).toEqual(['2026-11-09', '2028-11-13']);
+    }
+    // Art. IV, sec. 4 starts the Governor's term on the first Wednesday following the second
+    // Tuesday in January (in 2027 the 13th, a second Wednesday; in 2031 the 15th, a third), and the
+    // other officers serve terms coterminous with it (art. IV, sec. 8(A); art. VI, sec. 7): the
+    // schema's fixed day or nth weekday cannot state it, so no statewide entry carries one.
+    for (const entry of template.statewide) {
+      expect(entry.term_start, entry.key).toBeNull();
     }
   });
 });

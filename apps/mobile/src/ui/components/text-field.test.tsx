@@ -503,6 +503,17 @@ describe('TextField', () => {
     expect(document.activeElement).toBe(pressed);
   });
 
+  it('a field whose leading icon waits is busy and still takes what is typed', () => {
+    const busy = draw(probe({ leadingIcon: 'search', leadingIconBusy: true }));
+    expect(busy.getAttribute('aria-busy')).toBe('true');
+    expect(busy.getAttribute('aria-disabled')).toBeNull();
+    expect(busy.hasAttribute('readonly')).toBe(false);
+    for (const given of [{ leadingIconBusy: false }, {}]) {
+      const idle = draw(probe({ leadingIcon: 'search', ...given }));
+      expect(idle.getAttribute('aria-busy')).toBeNull();
+    }
+  });
+
   it('a leading icon that waits pulses, and one that is not asked to stands as before', () => {
     vi.useFakeTimers();
     try {

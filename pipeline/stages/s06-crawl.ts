@@ -1,7 +1,8 @@
 // Stage 6, the crawl (PIPE-crawl-extract, PIPE-page-selection, PIPE-text-extract; D-320): each
 // validated website of a state in order of filing-window urgency and population, the template's
-// calendar and statewide roster pages, the page index, the state's current text units and the
-// incoming queue entries the AI commands merge. It needs no AI key and never writes the queue.
+// calendar and statewide roster pages, the registered pages of the state's governing bodies
+// (D-1017 B1), the page index, the state's current text units and the incoming queue entries the
+// AI commands merge. It needs no AI key and never writes the queue.
 import { gunzipSync } from 'node:zlib';
 import { CONTEST_FIELDS, EXTRACTION_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
@@ -12,8 +13,10 @@ import type { FetchedPage, StopReason } from '../crawlers/discover.ts';
 import { readCrawlInputs } from '../crawlers/inputs.ts';
 import type { CrawlInputs } from '../crawlers/inputs.ts';
 import { indexRow, writePageIndex } from '../crawlers/page-index.ts';
+import { readBodyPage, readByCode } from '../crawlers/parsers/bodies/index.ts';
 import { HOST_PARSERS } from '../crawlers/parsers/index.ts';
 import type { HostParser } from '../crawlers/parsers/index.ts';
+import type { GoverningBodyRole, GoverningBodyRow } from '../crawl/registry-schema.ts';
 import {
   contestRefsFor,
   officeRefsBySlug,
@@ -22,7 +25,7 @@ import {
   urgencyDays,
 } from '../crawlers/refs.ts';
 import type { ContestScope } from '../crawlers/refs.ts';
-import { selectPages, splitByParser } from '../crawlers/select.ts';
+import { pageKindOf, selectPages, splitByParser } from '../crawlers/select.ts';
 import { pageText, unitsForPage } from '../crawlers/units.ts';
 import type { KeptPage, PageText } from '../crawlers/units.ts';
 import { QueueEntrySchema, queueKey, unionEntries, writeIncoming } from '../extract/queue.ts';
@@ -32,6 +35,7 @@ import type { PageIndexRow, UnitRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
+import { loadStateBodies } from './local/bodies.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 
 /** Inside the job's 360-minute limit, leaving time to write the outputs. */
@@ -44,6 +48,8 @@ export type S06CrawlDeps = {
   readonly dryRun: boolean;
   /** The code parsers by host; the registered (empty) map unless a test gives one. */
   readonly parsers?: ReadonlyMap<string, HostParser>;
+  /** The state's governing bodies; `loadStateBodies` unless a test gives them. */
+  readonly bodies?: (ctx: RunContext, state: string) => Promise<readonly GoverningBodyRow[]>;
 };
 
 function byString(a: string, b: string): number {
@@ -113,6 +119,12 @@ type Counts = {
   unreachable: number;
   scanned_too_long: number;
   window_empty: number;
+  body_pages: number;
+  body_code: number;
+  body_ai: number;
+  body_refused: number;
+  body_no_offices: number;
+  over_budget_bodies: number;
 };
 
 const ALL_FIELDS: readonly ExtractionField[] = EXTRACTION_FIELDS;
@@ -120,14 +132,17 @@ const DATE_FIELDS: readonly ExtractionField[] = EXTRACTION_FIELDS.filter((field)
   CONTEST_FIELDS.has(field),
 );
 const STATE_LIST_REASONS: ReadonlySet<string> = new Set(['calendar_page', 'roster_url']);
+/** `body:<role>`: a registered body page no code parser read, extracted by the AI passes. */
+const BODY_AI_REASON = 'body:';
+/** `body_code:<role>`: a registered body page a code parser read; it goes to no model. */
+const BODY_CODE_REASON = 'body_code:';
 
-function pageKindOfReason(reason: string): KeptPage['pageKind'] | null {
-  if (reason.startsWith('keyword:')) return 'site';
-  if (reason.startsWith('notice:')) return 'notice';
-  if (reason === 'calendar_page') return 'calendar';
-  if (reason === 'roster_url') return 'roster';
-  return null;
+function isBodyReason(reason: string): boolean {
+  return reason.startsWith(BODY_AI_REASON) || reason.startsWith(BODY_CODE_REASON);
 }
+
+/** A registered page and the body it belongs to. */
+type BodyPageEntry = { readonly body: GoverningBodyRow; readonly role: GoverningBodyRole };
 
 /** The state's crawl run: every step of PIPE-crawl-extract after the inputs are read. */
 class CrawlRun {
@@ -141,6 +156,8 @@ class CrawlRun {
   readonly state: string;
   readonly inputs: CrawlInputs;
   readonly parsers: ReadonlyMap<string, HostParser>;
+  /** Every registered body page of the state, by URL; the first body to list a URL keeps it. */
+  readonly bodyPages = new Map<string, BodyPageEntry>();
 
   constructor(
     ctx: RunContext,
@@ -171,6 +188,12 @@ class CrawlRun {
       unreachable: 0,
       scanned_too_long: 0,
       window_empty: 0,
+      body_pages: 0,
+      body_code: 0,
+      body_ai: 0,
+      body_refused: 0,
+      body_no_offices: 0,
+      over_budget_bodies: 0,
     };
   }
 
@@ -262,11 +285,15 @@ class CrawlRun {
     return this.inputs.jurisdictions.get(key)?.population ?? null;
   }
 
-  siteKept(key: string, notice: boolean): Omit<KeptPage, 'rawSha256' | 'kind' | 'url'> {
+  siteKept(
+    key: string,
+    kind: 'site' | 'notice' | 'roster',
+  ): Omit<KeptPage, 'rawSha256' | 'kind' | 'url'> {
+    const notice = kind === 'notice';
     return {
       state: this.state,
       jurisdictionKey: key,
-      pageKind: notice ? 'notice' : 'site',
+      pageKind: kind,
       refs: toQueueRefs(
         officeRefsFor([key], this.inputs),
         notice ? contestRefsFor({ kind: 'jurisdiction', key }, this.inputs, this.ctx.now) : [],
@@ -341,7 +368,11 @@ class CrawlRun {
   async site(jurisdiction: BJurisdiction, pages: readonly FetchedPage[]) {
     const key = jurisdiction.source_key;
     for (const row of this.rows.values()) {
-      if (row.jurisdiction_key === key && !STATE_LIST_REASONS.has(row.reason)) {
+      if (
+        row.jurisdiction_key === key &&
+        !STATE_LIST_REASONS.has(row.reason) &&
+        !isBodyReason(row.reason)
+      ) {
         this.rows.set(row.url, { ...row, selected: false, reason: 'not_selected' });
       }
     }
@@ -349,11 +380,7 @@ class CrawlRun {
     for (const page of pages) {
       const chosen = selected.get(page.url);
       if (chosen !== undefined) {
-        await this.keep(
-          page,
-          { url: page.url, ...this.siteKept(key, chosen.notice) },
-          `${chosen.notice ? 'notice' : 'keyword'}:${String(chosen.score)}`,
-        );
+        await this.keep(page, { url: page.url, ...this.siteKept(key, chosen.kind) }, chosen.reason);
       } else if (refusalOf(page.result) === null) {
         this.setRow(page, key, false, 'not_selected', this.previousText(page));
       } else {
@@ -394,10 +421,100 @@ class CrawlRun {
     await this.keep(page, { url, ...kept }, reason);
   }
 
+  /** The kept-page values of a body's page: the body's offices of its unit as refs. */
+  bodyKept(entry: BodyPageEntry): Omit<KeptPage, 'rawSha256' | 'kind' | 'url'> {
+    const unit = entry.body.unit_key;
+    const types = new Set(entry.body.office_type_ids);
+    const slugs = this.inputs.offices
+      .filter((office) => office.jurisdiction_key === unit && types.has(office.office_type_id))
+      .map((office) => office.slug);
+    return {
+      state: this.state,
+      jurisdictionKey: unit,
+      pageKind: entry.role === 'members' ? 'roster' : 'site',
+      refs: toQueueRefs(officeRefsBySlug(slugs, this.inputs), []),
+      fields: ALL_FIELDS,
+      urgencyDays: urgencyDays([unit], this.inputs, this.ctx.now),
+      population: this.jurisdictionPopulation(unit),
+    };
+  }
+
+  /**
+   * A registered body page (D-1017 B1), fetched each run: a page a code parser reads is marked
+   * `body_code:<role>` and goes to no model (T:1031); any other is kept for extraction as
+   * `body:<role>`, a members page as a roster page. A refusal keeps the page's previous body row.
+   */
+  async bodyPage(url: string, entry: BodyPageEntry) {
+    const unit = entry.body.unit_key;
+    const prior = this.inputs.previousIndex.get(url);
+    const previous = this.rows.get(url) ?? prior;
+    const fetched = await fetchPage(
+      this.ctx,
+      { url, state: this.state, depth: 0, anchor: '' },
+      previous,
+    );
+    this.counts.pages_fetched += 1;
+    this.counts.body_pages += 1;
+    const page = fetched.page;
+    if (page === null) {
+      return;
+    }
+    if (refusalOf(page.result) !== null) {
+      this.counts.body_refused += 1;
+      if (prior !== undefined && isBodyReason(prior.reason)) {
+        this.rows.set(url, prior);
+      } else if (!this.rows.has(url)) {
+        this.setRow(page, unit, false, refusalReason(page.result), null);
+      }
+      return;
+    }
+    if (page.kind === 'html' && fetched.html !== null) {
+      const read = readBodyPage({
+        url,
+        html: fetched.html,
+        role: entry.role,
+        today: this.ctx.today,
+      });
+      if (readByCode(read)) {
+        this.counts.body_code += 1;
+        this.setRow(page, unit, true, `${BODY_CODE_REASON}${entry.role}`, this.previousText(page));
+        this.built.add(url);
+        return;
+      }
+    }
+    const kept = this.bodyKept(entry);
+    if (kept.refs.length === 0) {
+      this.counts.body_no_offices += 1;
+      this.setRow(page, unit, false, 'not_selected', this.previousText(page));
+      return;
+    }
+    const selectedBefore = this.counts.selected;
+    await this.keep(page, { url, ...kept }, `${BODY_AI_REASON}${entry.role}`);
+    this.counts.body_ai += this.counts.selected - selectedBefore;
+  }
+
   /** Units of pages still selected but not fetched in this run, from their stored text. */
   async rebuild() {
     for (const row of [...this.rows.values()]) {
-      const pageKind = pageKindOfReason(row.reason);
+      if (row.reason.startsWith(BODY_AI_REASON)) {
+        const entry = this.bodyPages.get(row.url);
+        if (
+          !row.selected ||
+          entry === undefined ||
+          this.built.has(row.url) ||
+          row.raw_sha256 === null
+        ) {
+          continue;
+        }
+        const kept = this.bodyKept(entry);
+        if (kept.refs.length === 0) {
+          continue;
+        }
+        const page: KeptPage = { ...kept, url: row.url, rawSha256: row.raw_sha256, kind: row.kind };
+        await this.addUnits(page, await this.storedText(row, page));
+        continue;
+      }
+      const pageKind = pageKindOf(row.reason);
       if (
         !row.selected ||
         pageKind === null ||
@@ -408,7 +525,10 @@ class CrawlRun {
       }
       let kept: Omit<KeptPage, 'rawSha256' | 'kind' | 'url'>;
       if (pageKind === 'site' || pageKind === 'notice') {
-        kept = this.siteKept(row.jurisdiction_key, pageKind === 'notice');
+        kept = this.siteKept(row.jurisdiction_key, pageKind);
+      } else if (pageKind === 'roster' && row.reason !== 'roster_url') {
+        // A site's own roster page (`roster:<score>`); `roster_url` is the template's statewide one.
+        kept = this.siteKept(row.jurisdiction_key, 'roster');
       } else if (pageKind === 'calendar') {
         const scope = this.calendarScope(row.url);
         if (scope === null) continue;
@@ -464,6 +584,14 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       const run = new CrawlRun(ctx, state, inputs, parsers);
       run.counts.no_offices = withSite.length - crawlable.length;
       const rosterUrls = run.rosterUrls();
+      const bodies = await (deps.bodies ?? loadStateBodies)(ctx, state);
+      for (const body of bodies) {
+        for (const page of body.pages) {
+          if (!run.bodyPages.has(page.url)) {
+            run.bodyPages.set(page.url, { body, role: page.role });
+          }
+        }
+      }
 
       if (deps.dryRun) {
         const calendarPages = template?.calendar_pages.length ?? 0;
@@ -474,6 +602,7 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           noOffices: run.counts.no_offices,
           calendarPages,
           rosterPages: rosterUrls.length,
+          bodyPages: run.bodyPages.size,
         });
         return {
           files: [],
@@ -481,7 +610,7 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
             {
               name: CRAWL_CHECK,
               passed: true,
-              detail: `dry_run=1 jurisdictions=${String(inputs.jurisdictions.size)} crawlable=${String(crawlable.length)} no_offices=${String(run.counts.no_offices)} calendar=${String(calendarPages)} roster=${String(rosterUrls.length)}`,
+              detail: `dry_run=1 jurisdictions=${String(inputs.jurisdictions.size)} crawlable=${String(crawlable.length)} no_offices=${String(run.counts.no_offices)} calendar=${String(calendarPages)} roster=${String(rosterUrls.length)} body_pages=${String(run.bodyPages.size)}`,
             },
           ],
           datasets: {},
@@ -557,6 +686,36 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
       const listedUrls = new Set([...calendarUrls, ...rosterUrls]);
       for (const row of [...run.rows.values()]) {
         if (STATE_LIST_REASONS.has(row.reason) && !listedUrls.has(row.url)) {
+          run.rows.set(row.url, { ...row, selected: false, reason: 'not_selected' });
+        }
+      }
+
+      // D-1017 B1: every registered body page, the largest units first, within the time budget.
+      const bodyOrder = [...bodies].sort((a, b) => {
+        const pa = run.jurisdictionPopulation(a.unit_key);
+        const pb = run.jurisdictionPopulation(b.unit_key);
+        if (pa !== pb) {
+          if (pa === null) return 1;
+          if (pb === null) return -1;
+          return pb - pa;
+        }
+        return byString(a.unit_key, b.unit_key);
+      });
+      for (const body of bodyOrder) {
+        if (deps.clock.now() >= started + deps.budgetMs) {
+          run.counts.over_budget_bodies += 1;
+          continue;
+        }
+        for (const page of body.pages) {
+          const entry = run.bodyPages.get(page.url);
+          if (entry?.body !== body || listedUrls.has(page.url) || run.built.has(page.url)) {
+            continue;
+          }
+          await run.bodyPage(page.url, entry);
+        }
+      }
+      for (const row of [...run.rows.values()]) {
+        if (isBodyReason(row.reason) && !run.bodyPages.has(row.url)) {
           run.rows.set(row.url, { ...row, selected: false, reason: 'not_selected' });
         }
       }

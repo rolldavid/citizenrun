@@ -7,6 +7,7 @@ import { BundleManifestTooLargeError } from './errors.ts';
 import type { LoadOptions } from './load.ts';
 import { resolvePersonKeys } from './load-money-resolve.ts';
 import { applyRecordResolutions, countOrphanedRecordHolds } from './load-records-after.ts';
+import { loadRecordsExecutive, loadRecordsExecutiveLabels } from './load-records-executive.ts';
 import {
   checkRecordReferences,
   skipPendingRecordRows,
@@ -21,6 +22,7 @@ import {
   stageRecordsFiles,
   stagedRowCounts,
 } from './load-records-stage.ts';
+import { loadRecordsService, recordsServiceParts } from './load-records-service.ts';
 import { applyRecordsUpsert } from './load-records-upsert.ts';
 import { recordsGate10, runRecordsGates } from './records-gates.ts';
 import { runRecordsAssertions } from './records-asserts.ts';
@@ -249,6 +251,25 @@ export async function loadRecordsBundle(
           stagedParts: choice.stagedParts,
           rows,
         });
+        counts.executive_actions = await loadRecordsExecutive(
+          tx,
+          { bundleId, rows: rows.executive_actions ?? 0 },
+          choice.stagedParts,
+        );
+        counts.executive_action_labels = await loadRecordsExecutiveLabels(
+          tx,
+          { bundleId, rows: rows.executive_action_labels ?? 0 },
+          choice.stagedParts,
+        );
+        // After record_body_members, which the attendance rows stand on.
+        Object.assign(
+          counts,
+          await loadRecordsService(
+            tx,
+            { bundleId, persons: persons.resolved, now: opts.now },
+            recordsServiceParts(choice.stagedParts),
+          ),
+        );
       } catch (error) {
         const constraint = foreignKeyViolation(error);
         if (constraint === null) {

@@ -122,11 +122,12 @@ function linesOf(
  * the closing date when there is one, else the first; null when there is none, a value is missing,
  * or a value is not a calendar date.
  */
-function conflictText(
+export function deadlineConflictText(
   conflict: ElectionView['deadlineConflict'],
   zone: string | null,
   t: TFunction,
   ctx: CardContext,
+  surface: 'summary' | 'step' = 'summary',
 ): string | null {
   const entry = conflict?.find((each) => each.field === 'closes_on') ?? conflict?.[0];
   if (entry === undefined) {
@@ -144,6 +145,13 @@ function conflictText(
     scraped: deadlineDate(scraped.value, zone, ctx),
   };
   const domain = sourceDomain(scraped.sourceUrl);
+  // A step shows both sources without selecting either date.
+  if (surface === 'step') {
+    if (domain === null) return t('common:deadline.stepConflictPlain', dates);
+    return computed.ruleCitation === null
+      ? t('common:deadline.stepConflictNoCitation', { ...dates, domain })
+      : t('common:deadline.stepConflict', { ...dates, citation: computed.ruleCitation, domain });
+  }
   if (domain === null) {
     return t('common:deadline.conflictPlain', dates);
   }
@@ -183,7 +191,7 @@ export function presentDeadlineBlock(
             testID: input.sourceTestID,
           },
     caution: t('common:confirmBeforeFiling'),
-    conflict: conflictText(input.conflict, window.zone, t, ctx),
+    conflict: deadlineConflictText(input.conflict, window.zone, t, ctx),
     itemKey: input.itemKey,
     testID: input.testID,
   };

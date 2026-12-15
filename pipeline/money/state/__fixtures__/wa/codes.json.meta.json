@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/kv7h-kjye.json?%24select=code%2Ccontributor_category%2Ccount%28id%29+AS+row_count&%24where=election_year%3D2024&%24group=code%2Ccontributor_category&%24order=code%2Ccontributor_category",
+  "fetchedAt": "2026-12-14T06:14:24.455Z",
+  "sha256": "3e72ae060881cd0700811872bf6473df416a9578304c80880dc62b8c94f2756c",
+  "contentType": "application/json;charset=utf-8"
+}

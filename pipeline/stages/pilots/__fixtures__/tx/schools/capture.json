@@ -1,0 +1,24 @@
+{
+  "state": "TX",
+  "counties": [
+    "48453",
+    "48209"
+  ],
+  "captured_at": "2026-11-27T23:29:35.516Z",
+  "stage1_finished_at": "2026-11-26T20:17:40.078Z",
+  "stage2_finished_at": "2026-11-27T18:08:16.504Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 4,
+    "district_fallbacks": 1,
+    "geometry": 4,
+    "listing": 2,
+    "known_refs": 221
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 2 units chosen by PID6 (213227, 191710) from the Texas pilot capture of the counties 48453, 48209.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

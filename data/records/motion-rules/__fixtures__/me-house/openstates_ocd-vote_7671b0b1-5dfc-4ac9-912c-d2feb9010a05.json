@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-04 15:41:36.221377+00",
+      "2024-10-03 08:57:27.918861+00",
+      "{}",
+      "ocd-vote/7671b0b1-5dfc-4ac9-912c-d2feb9010a05",
+      "",
+      "RECONSIDER IPP H-A",
+      "{passage}",
+      "2023-06-16",
+      "fail",
+      "ocd-bill/bf85f7b2-1cfd-4a0f-a998-fc9cbacd28eb",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280087069&chamber=House&serialnumber=249"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9c7b9d18-7646-4870-94e2-cf08e5e6260f",
+        "yes",
+        "68",
+        "ocd-vote/7671b0b1-5dfc-4ac9-912c-d2feb9010a05"
+      ],
+      [
+        "445c8cf4-7202-4487-8c36-73d5e8660756",
+        "no",
+        "75",
+        "ocd-vote/7671b0b1-5dfc-4ac9-912c-d2feb9010a05"
+      ],
+      [
+        "d490e72f-35f7-465c-a0ae-1a4471ea414d",
+        "other",
+        "8",
+        "ocd-vote/7671b0b1-5dfc-4ac9-912c-d2feb9010a05"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-06 20:13:59.760388+00",
+      "2024-02-23 03:24:02.843913+00",
+      "{\"ld_number\": \"LD 1040\"}",
+      "ocd-bill/bf85f7b2-1cfd-4a0f-a998-fc9cbacd28eb",
+      "LD 1040",
+      "An Act To Require Reimbursement For Gender-Affirming Care For Mainecare Members",
+      "{bill}",
+      "{\"GENDER-AFFIRMING CARE\",MAINECARE,MEDICAID}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-03-07",
+      "2023-06-23",
+      "Signed by Governor",
+      "2023-06-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ad881377-385a-4cab-96ce-c700a54072f5",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/bf85f7b2-1cfd-4a0f-a998-fc9cbacd28eb",
+        "{}",
+        ""
+      ],
+      [
+        "0cff97ee-fca8-409c-8a69-e2efd173a874",
+        "Final Disposition",
+        "",
+        "ocd-bill/bf85f7b2-1cfd-4a0f-a998-fc9cbacd28eb",
+        "{}",
+        ""
+      ],
+      [
+        "e6095dd5-dbd5-46cd-a561-bd1bd02a5e34",
+        "Chaptered Law",
+        "",
+        "ocd-bill/bf85f7b2-1cfd-4a0f-a998-fc9cbacd28eb",
+        "{}",
+        ""
+      ],
+      [
+        "4920e284-068a-4692-b5da-8dfc1f672a1b",
+        "Status In Committee",
+        "",
+        "ocd-bill/bf85f7b2-1cfd-4a0f-a998-fc9cbacd28eb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

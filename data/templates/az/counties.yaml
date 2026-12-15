@@ -65,7 +65,62 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/11/00811.htm'
+            quote: 'Pursuant to this article, the board of supervisors may adopt a zoning ordinance in order to conserve and promote the public health, safety, convenience and general welfare.'
+            citation: 'A.R.S. § 11-811(A)'
+          - power: 'building-energy-codes'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/11/00861.htm'
+            quote: 'In any county that has adopted zoning pursuant to this chapter, the board of supervisors may adopt and enforce, for the unincorporated areas of the county so zoned, a building code and other related codes to regulate the quality, type of material and workmanship of all aspects of construction of buildings or structures, except that the board may authorize that areas zoned rural or unclassified may be exempt from the provisions of the code adopted.'
+            citation: 'A.R.S. § 11-861(A)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/11/00251.htm'
+            quote: 'Levy such tax annually on the taxable property of the county as may be necessary to defray the general current expenses thereof, including salaries otherwise unprovided for, and levy such other taxes as are required to be levied by law.'
+            citation: 'A.R.S. § 11-251(12)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/11/00251.htm'
+            quote: 'Cause to be erected and furnished a courthouse, jail and hospital and other buildings as necessary, and construct and establish a branch jail, when necessary, at a point distant from the county seat.'
+            citation: 'A.R.S. § 11-251(8)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/36/00182.htm'
+            quote: 'For the purpose of providing local full-time public health service, the board of supervisors of a county shall establish a county department of health or a public health services district.'
+            citation: 'A.R.S. § 36-182(A)'
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/11/00251.htm'
+            quote: 'Provide for the care and maintenance of the sick of the county, erect and maintain hospitals for that purpose and, in its discretion, provide a farm in connection with the county hospital and adopt ordinances for working the farm.'
+            citation: 'A.R.S. § 11-251(5)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/11/00251.htm'
+            quote: 'Lay out, maintain, control and manage public roads, ferries and bridges within the county and levy such tax for that purpose as may be authorized by law.'
+            citation: 'A.R.S. § 11-251(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/11/00409.htm'
+            quote: 'The county officers enumerated in section 11-401, by and with the consent of, and at salaries fixed by the board, may appoint deputies, stenographers, clerks and assistants necessary to conduct the affairs of their respective offices.'
+            citation: 'A.R.S. § 11-409'
+          - power: 'local-wage-labor-standards'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/23/00364.htm'
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/11/00251.htm'
+            quote: 'Establish, abolish and change election precincts, appoint inspectors and judges of elections, canvass election returns, declare the result and issue certificates thereof.'
+            citation: 'A.R.S. § 11-251(3)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/16/00531.htm'
+            quote: 'When an election is ordered, and not less than twenty days before a general or primary election, the board of supervisors shall appoint for each election precinct, voting center or other voting location one inspector, one marshal, two judges and as many clerks of election as deemed necessary.'
+            citation: 'A.R.S. § 16-531(A)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -150,7 +205,67 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/11/00811.htm'
+            quote: 'Pursuant to this article, the board of supervisors may adopt a zoning ordinance in order to conserve and promote the public health, safety, convenience and general welfare.'
+            citation: 'A.R.S. § 11-811(A)'
+          - power: 'building-energy-codes'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/11/00861.htm'
+            quote: 'In any county that has adopted zoning pursuant to this chapter, the board of supervisors may adopt and enforce, for the unincorporated areas of the county so zoned, a building code and other related codes to regulate the quality, type of material and workmanship of all aspects of construction of buildings or structures, except that the board may authorize that areas zoned rural or unclassified may be exempt from the provisions of the code adopted.'
+            citation: 'A.R.S. § 11-861(A)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/11/00251.htm'
+            quote: 'Levy such tax annually on the taxable property of the county as may be necessary to defray the general current expenses thereof, including salaries otherwise unprovided for, and levy such other taxes as are required to be levied by law.'
+            citation: 'A.R.S. § 11-251(12)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/11/00251.htm'
+            quote: 'Cause to be erected and furnished a courthouse, jail and hospital and other buildings as necessary, and construct and establish a branch jail, when necessary, at a point distant from the county seat.'
+            citation: 'A.R.S. § 11-251(8)'
+          - power: 'public-health-programs'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/36/00182.htm'
+            quote: 'For the purpose of providing local full-time public health service, the board of supervisors of a county shall establish a county department of health or a public health services district.'
+            citation: 'A.R.S. § 36-182(A)'
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/11/00251.htm'
+            quote: 'Provide for the care and maintenance of the sick of the county, erect and maintain hospitals for that purpose and, in its discretion, provide a farm in connection with the county hospital and adopt ordinances for working the farm.'
+            citation: 'A.R.S. § 11-251(5)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/11/00251.htm'
+            quote: 'Lay out, maintain, control and manage public roads, ferries and bridges within the county and levy such tax for that purpose as may be authorized by law.'
+            citation: 'A.R.S. § 11-251(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/11/00409.htm'
+            quote: 'The county officers enumerated in section 11-401, by and with the consent of, and at salaries fixed by the board, may appoint deputies, stenographers, clerks and assistants necessary to conduct the affairs of their respective offices.'
+            citation: 'A.R.S. § 11-409'
+          - power: 'local-wage-labor-standards'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/23/00364.htm'
+            quote: 'A county, city, or town may by ordinance regulate minimum wages and benefits within its geographic boundaries but may not provide for a minimum wage lower than that prescribed in this article.'
+            citation: 'A.R.S. § 23-364(I)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/11/00251.htm'
+            quote: 'Establish, abolish and change election precincts, appoint inspectors and judges of elections, canvass election returns, declare the result and issue certificates thereof.'
+            citation: 'A.R.S. § 11-251(3)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/16/00531.htm'
+            quote: 'When an election is ordered, and not less than twenty days before a general or primary election, the board of supervisors shall appoint for each election precinct, voting center or other voting location one inspector, one marshal, two judges and as many clerks of election as deemed necessary.'
+            citation: 'A.R.S. § 16-531(A)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/42/16102.htm'
+            quote: 'In each county with a population of less than five hundred thousand persons according to the most recent United States decennial census, the board of supervisors constitutes a county board of equalization.'
+            citation: 'A.R.S. § 42-16102(A)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -203,7 +318,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+          quote: 'They shall enter on their duties on January 1 subsequent to their election, and shall hold office for four years.'
+          citation: 'A.R.S. § 11-211(A)'
         retention: null
         schedule: 'az_county_quadrennial'
         track_set: 'az_county_partisan'
@@ -264,7 +387,12 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/11/00441.htm'
+            quote: 'Take charge of and keep the county jail, including a county jail under the jurisdiction of a county jail district, and the prisoners in the county jail.'
+            citation: 'A.R.S. § 11-441(A)(5)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -336,7 +464,12 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/11/00532.htm'
+            quote: 'Attend the superior and other courts within the county and on behalf of the state, conduct all prosecutions for public offenses.'
+            citation: 'A.R.S. § 11-532(A)(1)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -408,7 +541,12 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/16/00168.htm'
+            quote: 'By the tenth day preceding the primary and general elections the county recorder shall prepare from the original registration forms or from electronic media at least four lists that are printed or typed on paper, or at least two electronic media poll lists, or any combination of both, of all qualified electors in each precinct in the county, and the lists shall be the official precinct registers.'
+            citation: 'A.R.S. § 16-168(A)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -480,7 +618,12 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/35/00323.htm'
+            quote: 'The treasurer shall invest and reinvest public monies in securities and deposits with a maximum maturity of five years.'
+            citation: 'A.R.S. § 35-323(A)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -552,7 +695,12 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/42/13051.htm'
+            quote: 'Determine the full cash value of all such property as of January 1 of the next year by using the manuals furnished and procedures prescribed by the department.'
+            citation: 'A.R.S. § 42-13051(B)(2)'
         pay:
           rule: 'county_pay'
         pay_range: null

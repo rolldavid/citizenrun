@@ -57,7 +57,32 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
       citation: 'NMSA 1978, § 1-8-1(A)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'Every bill passed by the legislature shall, before it becomes a law, be presented to the governor for approval. If the governor approves, the governor shall sign it and deposit it with the secretary of state; if the governor disapproves, the governor shall veto it and return it to the house in which it originated to be entered at large upon the journal; and such bill shall not become a law unless thereafter approved by two-thirds of the members present and voting in each house by yea and nay vote entered upon its journal.'
+        citation: 'N.M. Const. art. IV, sec. 22(A)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'The governor shall nominate members from a list of qualified nominees submitted to the governor by the public regulation commission nominating committee, as provided by law, and by and with the consent of the senate shall appoint members to fill positions and vacancies on the commission;'
+        citation: 'N.M. Const. art. XI, sec. 1(B)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+        quote: 'The chair of the council shall be the governor, and the vice chair shall be selected by the council. All actions of the council shall be by majority vote, and a majority of the members shall constitute a quorum.'
+        citation: 'NMSA 1978, § 6-8-2(B)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: '(6) two members to be appointed by the governor for terms of four years each. Each member appointed pursuant to this paragraph shall have a background in investments, finance or pension fund administration;'
+        citation: 'NMSA 1978, § 22-11-3(B)(6)'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+        quote: 'The chief executive and administrative officer of the department is the "secretary of workforce solutions". The secretary shall be appointed by the governor with the consent of the senate.'
+        citation: 'NMSA 1978, § 9-26-5(A)'
     pay:
       kind: 'salary'
       amount_cents: 16971400
@@ -136,7 +161,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
       citation: 'NMSA 1978, § 1-8-1(A)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'The lieutenant governor shall be president of the senate, but shall vote only when the senate is equally divided.'
+        citation: 'N.M. Const. art. V, sec. 8'
     pay:
       kind: 'salary'
       amount_cents: 14471400
@@ -220,7 +250,22 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
       citation: 'NMSA 1978, § 1-8-1(A)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+        quote: 'The secretary of state shall: A. generally supervise all elections by administering the Election Code [Chapter 1 NMSA 1978] in its statewide application;'
+        citation: 'NMSA 1978, § 1-2-2(A)'
+      - power: 'election-rules-enforcement'
+        relevance: 3
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+        quote: 'subject to the State Rules Act [Chapter 14, Article 4 NMSA 1978], make rules pursuant to the provisions of, and necessary to carry out the purposes of, the Election Code and shall furnish to the county clerks copies of such rules;'
+        citation: 'NMSA 1978, § 1-2-1(B)(2)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: 'B. The retirement board consists of: (1) the secretary of state; (2) the state treasurer;'
+        citation: 'NMSA 1978, § 10-11-130(B)(1)'
     pay:
       kind: 'salary'
       amount_cents: 14471400
@@ -299,7 +344,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
       citation: 'NMSA 1978, § 1-8-1(A)'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18553/1/document.do'
+        quote: 'The division, the office of the attorney general or a person or entity that has a member who has been affected by a violation of the Healthy Workplaces Act may bring a civil action for a violation of the Healthy Workplaces Act.'
+        citation: 'NMSA 1978, § 50-17-10(B)'
     pay:
       kind: 'salary'
       amount_cents: 15471400
@@ -462,7 +512,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
       citation: 'NMSA 1978, § 1-8-1(A)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+        quote: 'The state treasurer, with the advice and consent of the state board of finance, may invest money held in demand deposits and not immediately needed for the operation of state government and money held in the local government investment pool, except as provided in Section 6-10-10.1 NMSA 1978.'
+        citation: 'NMSA 1978, § 6-10-10(I)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: 'B. The retirement board consists of: (1) the secretary of state; (2) the state treasurer;'
+        citation: 'NMSA 1978, § 10-11-130(B)(2)'
     pay:
       kind: 'salary'
       amount_cents: 14471400
@@ -541,7 +601,22 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
       citation: 'NMSA 1978, § 1-8-1(A)'
-    powers: []
+    powers:
+      - power: 'state-land-leasing'
+        relevance: 3
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18519/1/document.do'
+        quote: 'The commissioner of public lands hereinafter referred to as the "commissioner" is hereby authorized to execute and issue in the name of the state of New Mexico, as lessor, leases for the exploration, development and production of oil and natural gas, from any lands belonging to the state of New Mexico, or held in trust by the state under grants from the United States of America,'
+        citation: 'NMSA 1978, § 19-10-1'
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18573/1/document.do'
+        quote: 'There is created an "oil conservation commission", hereinafter in the Oil and Gas Act [this article] called the "commission", to be composed of a designee of the commissioner of public lands, a designee of the secretary of energy, minerals and natural resources and the director of the oil conservation division.'
+        citation: 'NMSA 1978, § 70-2-4'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+        quote: 'There is created a "state investment council". The council shall be composed of: (1) the governor; (2) the state treasurer; (3) the commissioner of public lands;'
+        citation: 'NMSA 1978, § 6-8-2(A)'
     pay:
       kind: 'salary'
       amount_cents: 14971400
@@ -595,7 +670,12 @@ statewide:
     schedule: 'nm_pension_board'
     track_set: 'nm_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: 'The retirement board shall invest and reinvest the funds in accordance with the Uniform Prudent Investor Act'
+        citation: 'NMSA 1978, § 10-11-132'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -639,7 +719,12 @@ statewide:
     schedule: 'nm_pension_board'
     track_set: 'nm_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: 'The retirement board shall invest and reinvest the funds in accordance with the Uniform Prudent Investor Act'
+        citation: 'NMSA 1978, § 10-11-132'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -683,7 +768,12 @@ statewide:
     schedule: 'nm_pension_board'
     track_set: 'nm_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: 'The retirement board shall invest and reinvest the funds in accordance with the Uniform Prudent Investor Act'
+        citation: 'NMSA 1978, § 10-11-132'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -738,6 +828,21 @@ legislature:
         source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
         quote: 'If any senator or representative permanently removes his residence from or maintains no residence in the district from which he was elected, then he shall be deemed to have resigned'
         citation: 'N.M. Const. art. IV, sec. 3(A)'
+      - kind: 'residency'
+        value: 'legal resident of New Mexico'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'Every citizen of the United States who is a legal resident of the state and is a qualified elector therein, shall be qualified to hold any elective public office except as otherwise provided in this constitution.'
+        citation: 'N.M. Const. art. VII, sec. 2(A)'
+      - kind: 'registered_voter'
+        value: 'qualified elector of New Mexico'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'Every citizen of the United States who is a legal resident of the state and is a qualified elector therein, shall be qualified to hold any elective public office except as otherwise provided in this constitution.'
+        citation: 'N.M. Const. art. VII, sec. 2(A)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'Every citizen of the United States who is a legal resident of the state and is a qualified elector therein, shall be qualified to hold any elective public office except as otherwise provided in this constitution.'
+        citation: 'N.M. Const. art. VII, sec. 2(A)'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold an office of trust or profit with the state, a county or the national government, except notary public and unsalaried militia officer'
@@ -778,6 +883,21 @@ legislature:
         source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
         quote: 'If any senator or representative permanently removes his residence from or maintains no residence in the district from which he was elected, then he shall be deemed to have resigned'
         citation: 'N.M. Const. art. IV, sec. 3(A)'
+      - kind: 'residency'
+        value: 'legal resident of New Mexico'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'Every citizen of the United States who is a legal resident of the state and is a qualified elector therein, shall be qualified to hold any elective public office except as otherwise provided in this constitution.'
+        citation: 'N.M. Const. art. VII, sec. 2(A)'
+      - kind: 'registered_voter'
+        value: 'qualified elector of New Mexico'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'Every citizen of the United States who is a legal resident of the state and is a qualified elector therein, shall be qualified to hold any elective public office except as otherwise provided in this constitution.'
+        citation: 'N.M. Const. art. VII, sec. 2(A)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'Every citizen of the United States who is a legal resident of the state and is a qualified elector therein, shall be qualified to hold any elective public office except as otherwise provided in this constitution.'
+        citation: 'N.M. Const. art. VII, sec. 2(A)'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold an office of trust or profit with the state, a county or the national government, except notary public and unsalaried militia officer'

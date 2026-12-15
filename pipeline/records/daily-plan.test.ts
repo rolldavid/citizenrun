@@ -92,11 +92,13 @@ describe('records-daily-plan', () => {
 
   it('a state with a daily file and no Open States body is never planned', () => {
     const al = fileOf('AL');
-    expect(bodies.some((body) => body.state === 'AL')).toBe(false);
+    // Every committed daily file now has its bodies, so Alabama's are left out of the list here.
+    const withoutAl = bodies.filter((body) => body.state !== 'AL');
+    expect(withoutAl.some((body) => body.state === 'AL')).toBe(false);
     expect(
       planDailyStates({
         files: only({ ...al, openstates: ncWith('2026-12-01', null).openstates }),
-        bodies,
+        bodies: withoutAl,
         today: '2026-12-09',
         changed: new Set(['AL']),
       }),

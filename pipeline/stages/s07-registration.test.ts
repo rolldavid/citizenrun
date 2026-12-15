@@ -1,9 +1,11 @@
 import type { BDistrictRegistration } from '@citizenrun/shared';
 import { BDistrictRegistrationSchema } from '@citizenrun/shared';
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema } from '../lib/conflicts.ts';
+import { FactSchema } from '../lib/facts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import {
   NO_FETCHER,
@@ -12,11 +14,19 @@ import {
   readStageRows,
   runStage,
 } from '../lib/runner.ts';
+import { writeXlsx } from '../lib/xlsx.ts';
 import { CT_CROSSWALK } from '../sources/ct-cousub-crosswalk.ts';
 import { EAVS_EDITIONS } from '../sources/eavs.ts';
 import type { EavsEditionRows, EavsRow } from '../sources/eavs.ts';
-import type { StateStatisticsReader } from '../sources/registration/index.ts';
-import type { StateStatisticsFile } from '../sources/registration/schema.ts';
+import type { StateStatisticsReader, StateStatisticsRow } from '../sources/registration/index.ts';
+import { StateStatisticsFileSchema, loadStateStatistics } from '../sources/registration/schema.ts';
+import type { StateStatisticsEntry, StateStatisticsFile } from '../sources/registration/schema.ts';
+import {
+  StateStatisticsFormatError,
+  readLevel,
+  readTables,
+} from '../sources/registration/state-statistics.ts';
+import type { DistrictLookup } from '../sources/registration/state-statistics.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { writeStageOutput } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -24,9 +34,14 @@ import {
   S07_REGISTRATION_FILES,
   eavsRegistrations,
   makeS07Registration,
+  municipalDistrictKey,
+  municipalIndex,
+  partyElectorateFacts,
   registrationConflicts,
   stateRegistrations,
 } from './s07-registration.ts';
+import { OfficeRefRowSchema } from './shared/office-ref.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
 
 const NOW = new Date('2026-12-06T12:00:00.000Z');
 const COUNTY = 'tiger:county:99001';
@@ -434,5 +449,597 @@ describe('the registration stage', () => {
     const module = makeS07Registration({ fetch: false });
     const ctx = fixtureContext({ bucket, fetcher: NO_FETCHER, now: NOW });
     expect(await module.states(ctx)).toEqual(['ZZ']);
+  });
+});
+
+// Five-digit EAVS codes: the FIPS place or county subdivision code of a municipality.
+
+describe('the municipal codes of the survey', () => {
+  const districts = new Set([
+    'tiger:state:99',
+    'tiger:place:9900100',
+    'tiger:cousub:9908300175',
+    'tiger:cousub:9901100225',
+    'tiger:cousub:9903300225',
+    'tiger:cousub:9903300100',
+    'tiger:place:9800500',
+  ]);
+
+  it('maps a code to its place, else to its one county subdivision, else to nothing', () => {
+    const index = municipalIndex(districts, '99');
+    // A place and a county subdivision share 00100: the place (the city) is the district.
+    expect(municipalDistrictKey('00100', index)).toBe('tiger:place:9900100');
+    expect(municipalDistrictKey('00175', index)).toBe('tiger:cousub:9908300175');
+    // Two county subdivisions of one code: which one the count is for is not known.
+    expect(municipalDistrictKey('00225', index)).toBeNull();
+    // Another state's place, a code of no district and a code that is not five digits.
+    expect(municipalDistrictKey('00500', index)).toBeNull();
+    expect(municipalDistrictKey('44850', index)).toBeNull();
+    expect(municipalDistrictKey('9900100', index)).toBeNull();
+  });
+
+  it('a state reported by municipality writes each mapped municipality and counts the rest', async () => {
+    const bucket = createMemoryBucket();
+    await writeStageOutput(bucket, 's01-base', 'ZZ', {
+      districts: [...districts].map((key) => ({ source_key: key })),
+    });
+    const module = makeS07Registration({
+      fetch: false,
+      loadEavs: () =>
+        Promise.resolve([
+          edition([
+            eavsRow('00100', 886),
+            eavsRow('00175', 1_555),
+            eavsRow('00225', 349),
+            eavsRow('44850', 10),
+          ]),
+        ]),
+      loadStateStatistics: () => Promise.resolve(NO_REGISTER),
+    });
+    const ctx = fixtureContext({ bucket, fetcher: NO_FETCHER, now: NOW });
+    expect((await runStage(module, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    expect(await written(bucket)).toEqual([
+      'tiger:cousub:9908300175|2024-11-05|eavs 1555',
+      'tiger:place:9900100|2024-11-05|eavs 886',
+    ]);
+    const coverage: Record<string, number> = {};
+    for await (const c of readStageRows(
+      bucket,
+      's07-registration',
+      'ZZ',
+      S07_REGISTRATION_FILES.coverage,
+      z.object({ name: z.string(), value: z.number() }),
+    )) {
+      coverage[c.name] = c.value;
+    }
+    expect(coverage).toMatchObject({ eavs_rows: 2, eavs_unmapped: 2 });
+  });
+
+  it('without the municipal index a five-digit code maps to nothing, as before', () => {
+    const counts: Record<string, number> = {};
+    expect(
+      eavsRegistrations({
+        edition: edition([eavsRow('00100', 886)]),
+        state: 'ZZ',
+        stateFips: '99',
+        districts,
+        counts,
+      }),
+    ).toEqual([]);
+    expect(counts['eavs_unmapped']).toBe(1);
+  });
+});
+
+// The states' files: several sheets, county-part subtotals and PDF tables.
+
+const LOOKUP: DistrictLookup = {
+  state: 'ZZ',
+  stateFips: '99',
+  districts: new Set([
+    'tiger:state:99',
+    'tiger:county:99001',
+    'tiger:county:99003',
+    'tiger:cd:9901',
+    'tiger:cd:9902',
+  ]),
+  countyNames: new Map([
+    ['fixture', 'tiger:county:99001'],
+    ['sample', 'tiger:county:99003'],
+  ]),
+};
+
+function registerEntry(entry: unknown): StateStatisticsEntry {
+  const parsed = StateStatisticsFileSchema.parse({ states: [entry] }).states[0];
+  if (parsed === undefined) throw new Error('no entry');
+  return parsed;
+}
+
+function levelOf(entry: StateStatisticsEntry): StateStatisticsEntry['levels'][number] {
+  const level = entry.levels[0];
+  if (level === undefined) throw new Error('no level');
+  return level;
+}
+
+function summary(rows: readonly StateStatisticsRow[]): unknown[] {
+  return rows.map((r) => [r.districtKey, r.registered, r.asOf, r.parties ?? null]);
+}
+
+function escapePdf(text: string): string {
+  return text.replaceAll('\\', '\\\\').replaceAll('(', '\\(').replaceAll(')', '\\)');
+}
+
+type PdfLine = { readonly y: number; readonly cells: readonly (readonly [number, string])[] };
+
+/**
+ * A hand-built fixture PDF: each page a list of lines, each line its baseline (points from the
+ * bottom of a letter page) and its cells, each cell its left edge and text, in Helvetica 10.
+ */
+function tablePdf(pages: readonly (readonly PdfLine[])[]): Uint8Array {
+  const objects: string[] = [];
+  const pageIds: number[] = [];
+  objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
+  pages.forEach((lines, i) => {
+    const pageId = 4 + i * 2;
+    const contentId = pageId + 1;
+    pageIds.push(pageId);
+    const ops = lines
+      .flatMap((line) =>
+        line.cells.map(
+          ([x, text]) =>
+            `BT /F1 10 Tf 1 0 0 1 ${String(x)} ${String(line.y)} Tm (${escapePdf(text)}) Tj ET`,
+        ),
+      )
+      .join('\n');
+    objects[pageId] =
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${String(contentId)} 0 R >>`;
+    objects[contentId] = `<< /Length ${String(ops.length)} >>\nstream\n${ops}\nendstream`;
+  });
+  objects[2] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${String(id)} 0 R`).join(' ')}] /Count ${String(pages.length)} >>`;
+  let out = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  for (let id = 1; id < objects.length; id += 1) {
+    offsets[id] = out.length;
+    out += `${String(id)} 0 obj\n${objects[id] ?? ''}\nendobj\n`;
+  }
+  const xref = out.length;
+  out += `xref\n0 ${String(objects.length)}\n0000000000 65535 f \n`;
+  for (let id = 1; id < objects.length; id += 1) {
+    out += `${String(offsets[id] ?? 0).padStart(10, '0')} 00000 n \n`;
+  }
+  out += `trailer\n<< /Size ${String(objects.length)} /Root 1 0 R >>\nstartxref\n${String(xref)}\n%%EOF\n`;
+  return new TextEncoder().encode(out);
+}
+
+describe('a workbook with one sheet per month', () => {
+  const month = (name: string, fixture: number, sample: number) => ({
+    name,
+    rows: [
+      ['Date', 'County', 'Dem', 'Rep', 'Total'],
+      [46_296, 'Fixture', fixture / 2, fixture / 4, fixture],
+      [46_296, 'Sample', null, 3, sample],
+      [46_296, 'Total', null, null, fixture + sample],
+    ],
+  });
+  const config = (pick: 'first' | 'last' | undefined) =>
+    registerEntry({
+      id: 'zz-registration-stats',
+      state: 'ZZ',
+      list_format: 'xlsx_file',
+      sheet: null,
+      ...(pick === undefined ? {} : { sheet_pick: pick }),
+      levels: [
+        {
+          level: 'county',
+          label_column: 'County',
+          count_column: 'Total',
+          active_column: null,
+          filter: null,
+          party_columns: { democratic: 'Dem', republican: 'Rep', libertarian: 'Lib' },
+        },
+      ],
+      as_of: { kind: 'column', column: 'Date' },
+    });
+
+  it('sheet_pick last reads the newest sheet, the first by default; parties are kept by column', async () => {
+    const workbook = await writeXlsx([month('JANUARY', 1_000, 10), month('FEBRUARY', 2_000, 20)]);
+    const tables = await readTables(Readable.from([Buffer.from(workbook)]), 'xlsx_file');
+    const read = (entry: StateStatisticsEntry) =>
+      readLevel({
+        entry,
+        level: levelOf(entry),
+        tables,
+        fileUrl: STATE_URL,
+        checkedAt: CHECKED,
+        lookup: LOOKUP,
+      });
+    const last = read(config('last'));
+    expect(last.mismatch).toBeNull();
+    // Lib is in no header: that party is unread and the totals still are. Sample's blank Dem
+    // cell leaves its Democratic count unknown.
+    expect(summary(last.rows)).toEqual([
+      ['tiger:county:99001', 2_000, '2026-10-01', { democratic: 1_000, republican: 500 }],
+      ['tiger:county:99003', 20, '2026-10-01', { republican: 3 }],
+    ]);
+    expect(summary(read(config(undefined)).rows)).toEqual([
+      ['tiger:county:99001', 1_000, '2026-10-01', { democratic: 500, republican: 250 }],
+      ['tiger:county:99003', 10, '2026-10-01', { republican: 3 }],
+    ]);
+  });
+});
+
+describe('a district file of county parts and subtotals', () => {
+  it("reads each district's subtotal row under the label above it and passes over the parts", async () => {
+    const csv = [
+      'District,County,Dem,Rep,Total',
+      '1,Fixture,100,50,200',
+      ',Sample,10,5,20',
+      ',Sub Total,110,55,220',
+      '2,Sample,300,100,500',
+      ',Sub Total,300,100,500',
+      ',Sub Total,1,1,1',
+      '9,Fixture,7,7,7',
+      ',Sub Total,7,7,7',
+      ',Grand Total,417,162,727',
+      '',
+    ].join('\n');
+    const entry = registerEntry({
+      id: 'zz-registration-stats',
+      state: 'ZZ',
+      list_format: 'csv_file',
+      sheet: null,
+      levels: [
+        {
+          level: 'cd',
+          label_column: 'District',
+          count_column: 'Total',
+          active_column: null,
+          filter: null,
+          subtotal: { column: 'County', value: 'Sub Total' },
+          party_columns: { democratic: 'Dem', republican: 'Rep' },
+        },
+      ],
+      as_of: { kind: 'url_date', pattern: '_(\\d{4}_\\d{2}_\\d{2})\\.csv$' },
+    });
+    const tables = await readTables(Readable.from([Buffer.from(csv)]), 'csv_file');
+    const read = readLevel({
+      entry,
+      level: levelOf(entry),
+      tables,
+      fileUrl: 'https://example.test/zz/districts_2026_11_30.csv',
+      checkedAt: CHECKED,
+      lookup: LOOKUP,
+    });
+    expect(read.mismatch).toBeNull();
+    expect(summary(read.rows)).toEqual([
+      ['tiger:cd:9901', 220, '2026-11-30', { democratic: 110, republican: 55 }],
+      ['tiger:cd:9902', 500, '2026-11-30', { democratic: 300, republican: 100 }],
+    ]);
+    // The second subtotal of district 2 has no label above it; district 9 is no district.
+    expect(read.skipped).toBe(1);
+    expect(read.unmapped).toBe(1);
+  });
+
+  it('a level may not read both subtotal rows and an aggregate', () => {
+    expect(() =>
+      registerEntry({
+        id: 'zz-registration-stats',
+        state: 'ZZ',
+        list_format: 'csv_file',
+        sheet: null,
+        levels: [
+          {
+            level: 'cd',
+            label_column: 'District',
+            count_column: 'Total',
+            active_column: null,
+            filter: null,
+            aggregate: 'sum',
+            subtotal: { column: 'County', value: 'Sub Total' },
+          },
+        ],
+        as_of: { kind: 'column', column: 'Date' },
+      }),
+    ).toThrow();
+  });
+});
+
+describe('a PDF registration table', () => {
+  const header = (y: number): PdfLine => ({
+    y,
+    cells: [
+      [40, 'County'],
+      [200, 'Democratic'],
+      [300, 'Republican'],
+      [420, 'Total'],
+    ],
+  });
+  const pdf = tablePdf([
+    [
+      { y: 760, cells: [[40, 'Registered voters by county as of November 1, 2024']] },
+      header(730),
+      {
+        y: 715,
+        cells: [
+          [40, 'Fixture'],
+          [210, '1,200'],
+          [310, '800'],
+          [425, '2,500'],
+        ],
+      },
+      // No Democratic cell: the Republican count must not slide into its column.
+      {
+        y: 700,
+        cells: [
+          [40, 'Sample'],
+          [310, '300'],
+          [425, '900'],
+        ],
+      },
+      {
+        y: 685,
+        cells: [
+          [40, 'Nowhere'],
+          [210, '5'],
+          [310, '5'],
+          [425, '10'],
+        ],
+      },
+    ],
+    [
+      header(760),
+      {
+        y: 745,
+        cells: [
+          [40, 'Grand Total'],
+          [210, '1,205'],
+          [310, '1,105'],
+          [425, '3,410'],
+        ],
+      },
+    ],
+  ]);
+  const entry = registerEntry({
+    id: 'zz-registration-stats',
+    state: 'ZZ',
+    list_format: 'pdf_file',
+    sheet: null,
+    levels: [
+      {
+        level: 'county',
+        label_column: 'County',
+        count_column: 'Total',
+        active_column: null,
+        filter: null,
+        party_columns: { democratic: 'Democratic', republican: 'Republican' },
+      },
+    ],
+    as_of: { kind: 'page_text', pattern: 'as of ([A-Z][a-z]+ \\d{1,2}, \\d{4})' },
+  });
+
+  it('places each cell under its header column, page after page, and dates it by the title', async () => {
+    const tables = await readTables(Readable.from([Buffer.from(pdf)]), 'pdf_file');
+    const read = readLevel({
+      entry,
+      level: levelOf(entry),
+      tables,
+      fileUrl: 'https://example.test/zz/registration.pdf',
+      checkedAt: CHECKED,
+      lookup: LOOKUP,
+    });
+    expect(read.mismatch).toBeNull();
+    expect(summary(read.rows)).toEqual([
+      ['tiger:county:99001', 2_500, '2024-11-01', { democratic: 1_200, republican: 800 }],
+      ['tiger:county:99003', 900, '2024-11-01', { republican: 300 }],
+    ]);
+    expect(read.unmapped).toBe(1);
+    // Page 2's repeated header is no count; its grand total is no district.
+    expect(read.skipped).toBe(1);
+  });
+
+  it('a file that is not a PDF, or a PDF with no text, is a format error', async () => {
+    await expect(
+      readTables(Readable.from([Buffer.from('not a pdf')]), 'pdf_file'),
+    ).rejects.toBeInstanceOf(StateStatisticsFormatError);
+    await expect(
+      readTables(Readable.from([Buffer.from(tablePdf([[]]))]), 'pdf_file'),
+    ).rejects.toThrow('no text layer');
+  });
+
+  it('a PDF has no sheets', () => {
+    expect(() =>
+      registerEntry({
+        id: 'zz-registration-stats',
+        state: 'ZZ',
+        list_format: 'pdf_file',
+        sheet: 'Page 1',
+        levels: [levelOf(entry)],
+        as_of: { kind: 'column', column: 'Date' },
+      }),
+    ).toThrow();
+  });
+});
+
+// Party committees' electorate from the registration by party.
+
+function partyRef(input: {
+  county: string;
+  party: string;
+  type?: 'party-committee' | 'party-precinct-committee';
+  district?: string;
+}): OfficeRefRow {
+  const type = input.type ?? 'party-committee';
+  const jurisdiction = `party:ZZ:${input.county}:${input.party}`;
+  return OfficeRefRowSchema.parse({
+    slug: `zz-${input.county}-${input.party}-${type}${input.district === undefined ? '' : '-statewide'}`,
+    identity: `${jurisdiction}|${type}|county_approx:${jurisdiction}`,
+    origin: 's04-expand',
+    template_key: type,
+    office_type_id: type,
+    jurisdiction_key: jurisdiction,
+    jurisdiction_kind: 'party',
+    district_key: input.district ?? `county_approx:${jurisdiction}`,
+    county_geoid: input.county,
+    party: input.party,
+    party_selection: 'primary_ballot',
+    partisan: true,
+    schedule: null,
+    track_set: null,
+    stagger: [],
+    stagger_group: null,
+    seats: 1,
+    body_size: null,
+    term_years: null,
+    pay_annual_cents: null,
+    pay_range: null,
+    template_seats: null,
+    population: null,
+  });
+}
+
+function countyRow(
+  county: string,
+  asOf: string,
+  registered: number,
+  parties?: Record<string, number>,
+): StateStatisticsRow {
+  return {
+    level: 'county',
+    label: 'Fixture',
+    districtKey: `tiger:county:${county}`,
+    registered,
+    active: null,
+    ...(parties === undefined ? {} : { parties }),
+    asOf,
+    sourceUrl: STATE_URL,
+    checkedAt: CHECKED,
+  };
+}
+
+async function writtenFacts(bucket: ReturnType<typeof createMemoryBucket>): Promise<unknown[]> {
+  const facts: unknown[] = [];
+  for await (const fact of readStageRows(
+    bucket,
+    's07-registration',
+    'ZZ',
+    S07_REGISTRATION_FILES.facts,
+    FactSchema,
+  )) {
+    facts.push([fact.key, fact.field, fact.value]);
+  }
+  return facts;
+}
+
+describe('party committee electorates', () => {
+  it("a county party committee takes its party's newest county count, with the file as its source", () => {
+    const { facts, set, unknown } = partyElectorateFacts({
+      rows: [
+        countyRow('99001', '2024-10-01', 2_000, { democratic: 1_000, republican: 700 }),
+        countyRow('99001', '2024-11-01', 2_100, { democratic: 1_100, republican: 900 }),
+        countyRow('99003', '2024-11-01', 500),
+      ],
+      refs: [
+        partyRef({ county: '99001', party: 'democratic' }),
+        partyRef({ county: '99001', party: 'republican' }),
+        partyRef({ county: '99001', party: 'green' }),
+        partyRef({ county: '99003', party: 'democratic' }),
+        partyRef({ county: '99001', party: 'democratic', type: 'party-precinct-committee' }),
+        partyRef({ county: '99001', party: 'republican', district: 'tiger:state:99' }),
+      ],
+    });
+    expect(facts).toEqual([
+      {
+        table: 'offices',
+        key: 'zz-99001-democratic-party-committee',
+        field: 'electorate',
+        value: 1_100,
+        evidence: {
+          kind: 'dataset',
+          value: 1_100,
+          source_url: STATE_URL,
+          quote: 'Fixture democratic: 1100 registered as of 2024-11-01',
+          rule_citation: null,
+          checked_at: CHECKED,
+        },
+        origin: 's07-registration',
+      },
+      expect.objectContaining({ key: 'zz-99001-republican-party-committee', value: 900 }),
+    ]);
+    expect(set).toBe(2);
+    // The Green Party's count, a county with no party counts and a statewide area are unknown;
+    // the precinct committee is never given a county's count.
+    expect(unknown).toBe(3);
+  });
+
+  it('the stage writes the facts beside the rows', async () => {
+    const bucket = createMemoryBucket();
+    await stageOne(bucket);
+    const states: string[] = [];
+    const module = makeS07Registration({
+      fetch: false,
+      loadEavs: () => Promise.resolve([]),
+      loadStateStatistics: () => Promise.resolve(ZZ_REGISTER),
+      readers: {
+        'zz-registration-stats': () =>
+          Promise.resolve({
+            rows: [countyRow('99001', '2024-11-01', 2_100, { democratic: 1_100 })],
+            unmapped: {},
+            datasets: {},
+          }),
+      },
+      loadOfficeRefs: (_ctx, state) => {
+        states.push(state);
+        return Promise.resolve([
+          partyRef({ county: '99001', party: 'democratic' }),
+          partyRef({ county: '99001', party: 'democratic', type: 'party-precinct-committee' }),
+        ]);
+      },
+    });
+    const ctx = fixtureContext({ bucket, fetcher: NO_FETCHER, now: NOW });
+    expect((await runStage(module, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    expect(states).toEqual(['ZZ']);
+    expect(await writtenFacts(bucket)).toEqual([
+      ['zz-99001-democratic-party-committee', 'electorate', 1_100],
+    ]);
+    expect(await written(bucket)).toEqual([`${COUNTY}|2024-11-01|state_statistics 2100`]);
+  });
+
+  it('a state whose file gives no party counts writes no facts and reads no offices', async () => {
+    const bucket = createMemoryBucket();
+    await stageOne(bucket);
+    const module = makeS07Registration({
+      fetch: false,
+      loadEavs: () => Promise.resolve([]),
+      loadStateStatistics: () => Promise.resolve(ZZ_REGISTER),
+      readers: {
+        'zz-registration-stats': () =>
+          Promise.resolve({
+            rows: [countyRow('99001', '2024-11-01', 2_100)],
+            unmapped: {},
+            datasets: {},
+          }),
+      },
+      loadOfficeRefs: () => Promise.reject(new Error('read without party counts')),
+    });
+    const ctx = fixtureContext({ bucket, fetcher: NO_FETCHER, now: NOW });
+    expect((await runStage(module, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    expect(await writtenFacts(bucket)).toEqual([]);
+  });
+});
+
+describe('the register', () => {
+  it('keeps the party columns of the states that publish registration by party', async () => {
+    const register = await loadStateStatistics();
+    const parties = Object.fromEntries(
+      register.states.map((entry) => [
+        entry.state,
+        entry.levels.flatMap((level) => Object.keys(level.party_columns ?? {})),
+      ]),
+    );
+    expect(parties).toMatchObject({
+      KS: ['democratic', 'republican', 'libertarian'],
+      PA: ['democratic', 'republican'],
+      VA: [],
+    });
   });
 });

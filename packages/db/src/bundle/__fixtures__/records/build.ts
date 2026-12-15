@@ -3,14 +3,26 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
-import { RECORDS_FILES_R16, RECORDS_FILE_PART } from '@citizenrun/shared/kinds';
-import type { KindManifest, RecordsBundleFileName } from '@citizenrun/shared/kinds';
+import {
+  EXECUTIVE_LABELS_REVISION,
+  RECORDS_FILES_R18,
+  RECORDS_FILES_R19,
+  RECORDS_FILES_R25,
+  RECORDS_FILE_PART,
+  RECORDS_SERVICE_REVISION,
+} from '@citizenrun/shared/kinds';
+import type { KindManifest, RecordsLoadFileName } from '@citizenrun/shared/kinds';
 import { labelChangeKey } from '@citizenrun/shared/funding';
 import {
   CLAIM_RULE_VERSION,
+  attendanceKey,
   bodyMemberKey,
   claimKey,
+  committeeKey,
+  committeeSeatKey,
   countClaim,
+  executiveActionKey,
+  executiveActionLabelKey,
   familyKey,
   measureLabelKey,
   measureSlug,
@@ -31,7 +43,7 @@ import { putTestObject } from '../../../testing/storage.ts';
 // person, body or measure.
 
 export type RecordsFixtureRows = {
-  [F in RecordsBundleFileName]?: Array<{ part: string; row: Record<string, unknown> }>;
+  [F in RecordsLoadFileName]?: Array<{ part: string; row: Record<string, unknown> }>;
 };
 /** Live keys the test inserted; `receiptKey` is a live money receipt, for the gate that mixes money with votes. */
 export type RecordsFixtureWorld = {
@@ -58,9 +70,15 @@ export type RecordsFixtureOptions = {
   documentTexts?: readonly string[];
 };
 
-/** Every file of revision 7 is present; person_documents only when a test adds it. */
-type Rows = Required<Omit<RecordsFixtureRows, 'person_documents'>> &
-  Pick<RecordsFixtureRows, 'person_documents'>;
+/** The files a test adds: the person documents, the executive actions and their labels, and a scope's committees and seats. */
+type OptionalFile =
+  | 'person_documents'
+  | 'executive_actions'
+  | 'executive_action_labels'
+  | 'record_committees'
+  | 'committee_seats';
+/** Every file of revision 7 and member_attendance is present; the optional files only when a test adds them. */
+type Rows = Required<Omit<RecordsFixtureRows, OptionalFile>> & Pick<RecordsFixtureRows, OptionalFile>;
 type Entry = { part: string; row: Record<string, unknown> };
 
 export const FIXTURE_RECORDS_VERSION = '20260601T110000Z-records';
@@ -525,6 +543,84 @@ function baseClaim(
   });
 }
 
+// Committees and attendance --------------------------------------------------------------------
+
+/** The scope of the fixture state's committees. */
+export const FIXTURE_COMMITTEE_SCOPE = 'ZZ';
+
+/** The key of fixture state committee `n`, an Open States organization id of the fixture form. */
+export function committeeKeyOf(n: number): string {
+  return committeeKey({ openstatesOrgId: `ocd-organization/00000000-0000-4000-8000-2${pad(n, 11)}` });
+}
+
+/** Fixture state committee `n` of the lower chamber; with `parentKey`, a subcommittee of it. */
+export function committeeRow(
+  n: number,
+  parentKey: string | null = null,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: committeeKeyOf(n),
+    scope: FIXTURE_COMMITTEE_SCOPE,
+    chamber: 'lower',
+    parent_key: parentKey,
+    classification: parentKey === null ? 'committee' : 'subcommittee',
+    name: `Fixture Committee ${String(n)}`,
+    url: `https://${HOST}/committees/${String(n)}`,
+    source_url: `https://${HOST}/data/people`,
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+    ...overrides,
+  };
+}
+
+/** A member's seat on a committee, listed by one source. */
+export function seatRow(
+  committee: string,
+  personKey: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: committeeSeatKey(committee, personKey),
+    committee_key: committee,
+    person_key: personKey,
+    role: 'member',
+    role_as_written: null,
+    side: null,
+    rank: null,
+    sources: ['openstates-people'],
+    conflict: false,
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+    ...overrides,
+  };
+}
+
+/** A member's attendance in one period: five roll calls held, all recorded and present. */
+export function attendanceRow(
+  bodyKey: string,
+  personKey: string,
+  periodKey: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: attendanceKey(bodyKey, personKey, periodKey),
+    body_key: bodyKey,
+    person_key: personKey,
+    period_key: periodKey,
+    period_kind: periodKey === 'term' ? 'term' : periodKey.startsWith('c') ? 'congress' : 'session',
+    period_from: '2025-01-06',
+    period_to: '2025-03-05',
+    roll_calls_held: BASE_ROLL_CALLS,
+    recorded: BASE_ROLL_CALLS,
+    present: BASE_ROLL_CALLS,
+    missed: 0,
+    excused: 0,
+    complete: true,
+    source_url: `https://${HOST}/data/openstates`,
+    as_of: '2025-03-05',
+    ...overrides,
+  };
+}
+
 const none = (row: Record<string, unknown>): Entry => ({ part: '', row });
 const measurePart = (row: Record<string, unknown>): Entry => ({ part: FIXTURE_MEASURE_PART, row });
 const house = (row: Record<string, unknown>): Entry => ({ part: FIXTURE_HOUSE, row });
@@ -578,6 +674,7 @@ export function baseRecordsRows(w: RecordsFixtureWorld): Rows {
     ],
     override_resolutions: [],
     record_report_resolutions: [],
+    member_attendance: [],
   };
   for (let n = 1; n <= BASE_MEASURES; n += 1) {
     rows.measures.push(measurePart(measureRow(n)));
@@ -621,8 +718,10 @@ export function fixtureChecks(bodies: readonly string[]): KindManifest['checks']
 
 /**
  * The bundle of `rows`: every unparted file given, each measure file for every measure part its
- * rows name, and each body file for every body (the record_bodies rows' keys, or `bodies`), an
- * empty file where a part has no row; and its manifest.
+ * rows name, each scope file for every scope its rows name, and each body file for every body
+ * (the record_bodies rows' keys, or `bodies`), an empty file where a part has no row; and its
+ * manifest. A revision below RECORDS_SERVICE_REVISION or EXECUTIVE_LABELS_REVISION carries none of
+ * the files it added.
  */
 export function buildRecordsFixture(
   rows: RecordsFixtureRows,
@@ -633,20 +732,41 @@ export function buildRecordsFixture(
     opts.bodies ?? (rows.record_bodies ?? []).map((entry) => String(entry.row.source_key));
   const measureParts = [
     ...new Set(
-      RECORDS_FILES_R16.filter((file) => RECORDS_FILE_PART[file] === 'measure').flatMap((file) =>
+      RECORDS_FILES_R25.filter((file) => RECORDS_FILE_PART[file] === 'measure').flatMap((file) =>
         (rows[file] ?? []).map((entry) => entry.part),
       ),
     ),
   ].sort();
+  const scopeParts = [
+    ...new Set(
+      RECORDS_FILES_R25.filter((file) => RECORDS_FILE_PART[file] === 'scope').flatMap((file) =>
+        (rows[file] ?? []).map((entry) => entry.part),
+      ),
+    ),
+  ].sort();
+  const revision = opts.schemaRevision ?? BUNDLE_SCHEMA_REVISION;
   const files = new Map<string, Uint8Array>();
   const entries: KindManifest['files'] = [];
-  for (const name of RECORDS_FILES_R16) {
+  const revisionFiles =
+    revision >= EXECUTIVE_LABELS_REVISION
+      ? RECORDS_FILES_R25
+      : revision >= RECORDS_SERVICE_REVISION
+        ? RECORDS_FILES_R19
+        : RECORDS_FILES_R18;
+  for (const name of revisionFiles) {
     const fileRows = rows[name];
     if (fileRows === undefined) {
       continue;
     }
     const kind = RECORDS_FILE_PART[name];
-    const parts = kind === 'none' ? [''] : kind === 'measure' ? measureParts : bodies;
+    const parts =
+      kind === 'none'
+        ? ['']
+        : kind === 'measure'
+          ? measureParts
+          : kind === 'scope'
+            ? scopeParts
+            : bodies;
     for (const part of parts) {
       const partRows = fileRows.filter((entry) => entry.part === part).map((entry) => entry.row);
       const path = recordsFilePath(name, part);
@@ -680,10 +800,10 @@ export function buildRecordsFixture(
     kind: opts.kind ?? 'records',
     version,
     schema_version: BUNDLE_SCHEMA_VERSION,
-    schema_revision: opts.schemaRevision ?? BUNDLE_SCHEMA_REVISION,
+    schema_revision: revision,
     created_at: opts.createdAt ?? FIXTURE_RECORDS_CREATED_AT,
     git_sha: GIT_SHA,
-    scopes: ['ZZ'],
+    scopes: [...new Set(['ZZ', ...scopeParts])].sort(),
     bodies,
     rule_version: CLAIM_RULE_VERSION,
     rubric_version: FIXTURE_RUBRIC_VERSION,
@@ -704,7 +824,7 @@ export function buildRecordsFixture(
 }
 
 /** The bundle with one byte of a file part flipped; the manifest keeps the old SHA-256. */
-export function corruptFile(fx: RecordsFixture, file: RecordsBundleFileName, part: string): RecordsFixture {
+export function corruptFile(fx: RecordsFixture, file: RecordsLoadFileName, part: string): RecordsFixture {
   const path = recordsFilePath(file, part);
   const bytes = fx.files.get(path);
   if (bytes === undefined) {
@@ -719,7 +839,7 @@ export function corruptFile(fx: RecordsFixture, file: RecordsBundleFileName, par
 }
 
 /** The bundle with one file part left out of its manifest. */
-export function dropFile(fx: RecordsFixture, file: RecordsBundleFileName, part: string): RecordsFixture {
+export function dropFile(fx: RecordsFixture, file: RecordsLoadFileName, part: string): RecordsFixture {
   return {
     ...fx,
     manifest: {
@@ -770,7 +890,7 @@ export function withRecordsChange(w: RecordsFixtureWorld, change: (rows: Rows) =
 /** Replaces the row of `file` whose source_key is `key` with `next(row)`, keeping its part. */
 export function replaceRecordsRow(
   rows: RecordsFixtureRows,
-  file: RecordsBundleFileName,
+  file: RecordsLoadFileName,
   key: string,
   next: (row: Record<string, unknown>) => Record<string, unknown>,
 ): void {
@@ -786,7 +906,7 @@ export function replaceRecordsRow(
 /** Removes the rows of `file` whose source_key `drop` accepts. */
 export function removeRecordsRows(
   rows: RecordsFixtureRows,
-  file: RecordsBundleFileName,
+  file: RecordsLoadFileName,
   drop: (key: string, row: Record<string, unknown>) => boolean,
 ): void {
   rows[file] = (rows[file] ?? []).filter((entry) => !drop(String(entry.row.source_key), entry.row));
@@ -869,7 +989,7 @@ export type RecordsGateCase = {
   readonly build: (w: RecordsFixtureWorld) => {
     rows: RecordsFixtureRows;
     options?: RecordsFixtureOptions;
-    corrupt?: [RecordsBundleFileName, string];
+    corrupt?: [RecordsLoadFileName, string];
   };
 };
 
@@ -1071,10 +1191,60 @@ export const RECORDS_GATE_CASES: readonly RecordsGateCase[] = [
     }),
   },
   {
+    gate: 'records_gate_13',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        rows.member_attendance.push({
+          part: FIXTURE_SENATE,
+          row: attendanceRow(FIXTURE_SENATE, w.personA, 'term'),
+        });
+      }),
+    }),
+  },
+  {
     gate: 'records_gate_10',
     outcome: 'held',
     preload: (w) => rollCallVolumeRows(w, 95),
     build: (w) => ({ rows: rollCallVolumeRows(w, 89) }),
+  },
+  {
+    gate: 'records_gate_12',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        rows.executive_actions = [
+          {
+            part: FIXTURE_MEASURE_PART,
+            row: executiveOrderRow({ officeKey: 'fixture-office-with-no-row' }),
+          },
+        ];
+      }),
+    }),
+  },
+  {
+    gate: 'records_gate_14',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        // A label of an order that is not in the bundle's actions, nor live.
+        rows.executive_actions = [];
+        rows.executive_action_labels = [
+          {
+            part: FIXTURE_MEASURE_PART,
+            row: executiveLabelRow({
+              actionKey: executiveActionKey({
+                scope: FIXTURE_MEASURE_PART,
+                kind: 'executive_order',
+                ref: '9001',
+              }),
+              issueId: w.issueId,
+              familyId: familyOf(w.issueId),
+            }),
+          },
+        ];
+      }),
+    }),
   },
   {
     gate: 'personal_data',
@@ -1088,3 +1258,126 @@ export const RECORDS_GATE_CASES: readonly RecordsGateCase[] = [
     }),
   },
 ];
+
+// Executive actions -----------------------------------------------------------------------------
+
+/** The fields every fixture executive action may set; the rest are fixed. */
+export type ExecutiveRowInput = {
+  officeKey: string;
+  scope?: string;
+  personKey?: string | null;
+  date?: string;
+  holderConflict?: boolean;
+};
+
+function executiveBase(p: ExecutiveRowInput): Record<string, unknown> {
+  const personKey = p.personKey ?? null;
+  return {
+    scope: p.scope ?? FIXTURE_MEASURE_PART,
+    office_key: p.officeKey,
+    person_key: personKey,
+    holder_basis: personKey === null ? null : 'term_dates',
+    holder_conflict: p.holderConflict ?? false,
+    action_date: p.date ?? '2025-03-14',
+    agreement_model: null,
+    source_url: `https://${HOST}/executive/source`,
+    document_url: null,
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+  };
+}
+
+/** A fixture executive order numbered `number` (default 1), in the order of B-executive_actions' fields. */
+export function executiveOrderRow(p: ExecutiveRowInput & { number?: string }): Record<string, unknown> {
+  const base = executiveBase(p);
+  const number = p.number ?? '1';
+  return {
+    key: executiveActionKey({ scope: String(base.scope), kind: 'executive_order', ref: number }),
+    kind: 'executive_order',
+    ...base,
+    measure_key: null,
+    identifier: `E.O. ${number}`,
+    title: `Fixture order ${number}`,
+    action_text: `Executive Order ${number}`,
+    number,
+    document_url: `https://${HOST}/executive/order-${number}.txt`,
+  };
+}
+
+/** A fixture bill signature (or another bill kind) on `measureKey`. */
+export function executiveBillRow(
+  p: ExecutiveRowInput & {
+    measureKey: string;
+    kind?: 'bill_signed' | 'bill_vetoed' | 'bill_line_item_veto' | 'bill_pocket_veto';
+  },
+): Record<string, unknown> {
+  const base = executiveBase(p);
+  const kind = p.kind ?? 'bill_signed';
+  return {
+    key: executiveActionKey({ scope: String(base.scope), kind, ref: p.measureKey }),
+    kind,
+    ...base,
+    measure_key: p.measureKey,
+    identifier: 'FIXTURE 1',
+    title: 'Fixture bill',
+    action_text: kind === 'bill_signed' ? 'Signed by the fixture executive.' : 'Vetoed by the fixture executive.',
+    number: null,
+  };
+}
+
+/** A fixture 287(g) agreement of `officeKey`, signed on `date` (default 2025-02-20). */
+export function executiveAgreementRow(p: ExecutiveRowInput): Record<string, unknown> {
+  const base = executiveBase({ date: '2025-02-20', ...p });
+  return {
+    key: executiveActionKey({
+      scope: String(base.scope),
+      kind: 'agreement_287g',
+      ref: `${p.officeKey}@${String(base.action_date)}`,
+    }),
+    kind: 'agreement_287g',
+    ...base,
+    measure_key: null,
+    identifier: null,
+    title: 'Fixture agreement',
+    action_text: 'Task Force Model',
+    number: null,
+    agreement_model: 'task_force',
+    document_url: `https://${HOST}/executive/agreement.pdf`,
+  };
+}
+
+// Executive action labels ------------------------------------------------------------------------
+
+/** The fixture rule entry id a rule label names. */
+export const FIXTURE_EXECUTIVE_RULE = 'fixture-287g-rule';
+
+/**
+ * A fixture label of `actionKey` on `issueId`: `two_pass` with `familyId`, `tag_only` with no
+ * family, or `rule` (no quote, no model), in the order of B-executive_action_labels' fields.
+ */
+export function executiveLabelRow(
+  p: {
+    actionKey: string;
+    issueId: string;
+    familyId?: string | null;
+    method?: 'two_pass' | 'tag_only' | 'rule';
+  },
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  const method = p.method ?? (p.familyId === undefined || p.familyId === null ? 'tag_only' : 'two_pass');
+  const familyId = method === 'two_pass' ? (p.familyId ?? null) : null;
+  const rule = method === 'rule';
+  return {
+    source_key: executiveActionLabelKey(p.actionKey, p.issueId, familyId),
+    action_key: p.actionKey,
+    issue_id: p.issueId,
+    family_id: familyId,
+    quote: rule ? null : 'Fixture order text quoted as the label.',
+    quote_source: rule ? null : 'text',
+    method,
+    rule_basis: rule ? FIXTURE_EXECUTIVE_RULE : null,
+    rubric_version: method === 'two_pass' ? FIXTURE_RUBRIC_VERSION : null,
+    model: rule ? null : 'fixture-model',
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+    ...overrides,
+  };
+}

@@ -1,0 +1,25 @@
+{
+  "state": "KY",
+  "counties": [
+    "21067",
+    "21111"
+  ],
+  "captured_at": "2026-12-14T08:57:42.751Z",
+  "stage1_finished_at": "2026-12-14T05:01:32.007Z",
+  "stage2_finished_at": "2026-12-04T11:38:18.505Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 3,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 2,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 21067, 21111 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state and the two consolidated governments' city units: their county officers are extension entries of the city type.",
+    "Kept no stage 2 office ref: the county officers read none."
+  ]
+}

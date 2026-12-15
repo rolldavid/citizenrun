@@ -1,0 +1,10 @@
+{
+  "url": "https://www.elections.alaska.gov/election-results/",
+  "fetchedAt": "2026-12-14T17:51:00.000Z",
+  "sha256": "55a2cd30593741fc8abc3a5f2bbe308768b20bb5f5a4f0bf4f239bfbf281b1a4",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "ed128ddad73e1bc7aa3f8e3e6135908aa8ee007b3756f27cc1bfd3b693719c24",
+  "transformations": [
+    "kept the title and, unchanged and in page order, 4 table of the elections (its rows unchanged); every other element of the page was dropped"
+  ]
+}

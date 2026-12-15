@@ -1,5 +1,5 @@
 import { ISSUE_IDS, mapThemeTokens } from '@citizenrun/shared';
-import { fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
@@ -162,6 +162,21 @@ describe('Legend', () => {
     draw({ mode: ALL, metric });
     expect(screen.getByTestId('explore.map-legend').getAttribute('aria-label')).toBe(sentence);
     expect(screen.getByTestId('explore.map-legend').textContent).not.toMatch(/\d/);
+  });
+
+  it('keeps the scale and missing-data key in the menu when map space is limited', async () => {
+    draw({ mode: ALL, metric: 'pay' }, { compact: true });
+    expect(screen.queryByTestId('explore.map-legend-step-0')).toBeNull();
+    expect(screen.getByTestId('explore.map-legend').getAttribute('aria-label')).toContain(
+      'Five steps',
+    );
+    fireEvent.click(screen.getByTestId('explore.map-legend-title'));
+    expect(steps()).toHaveLength(5);
+    expect(screen.getByTestId('explore.map-legend-no-data')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('explore.map-metric-ease'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('explore.map-legend-step-0')).toBeNull();
+    });
   });
 
   it('opens the four metrics and reports the one chosen', () => {

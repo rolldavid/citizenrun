@@ -221,8 +221,12 @@ describe('houseFdDocumentUrl', () => {
 });
 
 describe('years and the source entry', () => {
-  it('reads the current year and the five before it', () => {
-    expect(houseFdYears('2026-12-09')).toEqual([2021, 2022, 2023, 2024, 2025, 2026]);
+  it('reads every year from 2018 to the current one', () => {
+    expect(houseFdYears('2026-12-09')).toEqual([
+      2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026,
+    ]);
+    expect(houseFdYears('2030-01-02')).toHaveLength(13);
+    expect(houseFdYears('2030-01-02')[0]).toBe(2018);
   });
 
   it('the zip URL is the url_template of the source entry', async () => {

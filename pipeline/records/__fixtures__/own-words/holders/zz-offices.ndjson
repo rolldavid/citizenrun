@@ -1,0 +1,9 @@
+{"source_key": "us-president-zz", "office_type_id": "us-president", "jurisdiction_key": "nation:US"}
+{"source_key": "us-house-zz-03", "office_type_id": "us-house", "jurisdiction_key": "nation:US"}
+{"source_key": "nc-attorney-general", "office_type_id": "attorney-general", "jurisdiction_key": "state:NC"}
+{"source_key": "nc-house-district-11", "office_type_id": "state-house", "jurisdiction_key": "state:NC"}
+{"source_key": "nc-zz-county-sheriff", "office_type_id": "sheriff", "jurisdiction_key": "census:990001"}
+{"source_key": "nc-zz-county-commission", "office_type_id": "county-commission", "jurisdiction_key": "census:990001"}
+{"source_key": "nc-zz-county-clerk", "office_type_id": "county-clerk", "jurisdiction_key": "census:990001"}
+{"source_key": "va-zz-county-commission", "office_type_id": "county-commission", "jurisdiction_key": "census:990002"}
+{"source_key": "nc-zz-school-board", "office_type_id": "school-board", "jurisdiction_key": "census:990003"}

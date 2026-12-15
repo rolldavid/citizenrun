@@ -1,0 +1,25 @@
+{
+  "state": "WI",
+  "counties": [
+    "55079",
+    "55127",
+    "55133"
+  ],
+  "captured_at": "2026-12-14T10:54:11.280Z",
+  "stage1_finished_at": "2026-12-14T05:07:08.589Z",
+  "stage2_finished_at": "2026-12-04T11:39:30.046Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 8,
+    "districts": 10,
+    "district_fallbacks": 2,
+    "geometry": 10,
+    "listing": 7,
+    "known_refs": 142
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 7 school district units chosen by PID6 in the counties 55079, 55127, 55133.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "filerId": "ZX-F-1",
+    "reportId": "ZX-R-1",
+    "date": "2026-01-05",
+    "amountCents": 400000,
+    "contributorClass": "ORG",
+    "organisationName": "FIXTURE BUILDERS ASSN"
+  },
+  {
+    "filerId": "ZX-F-1",
+    "reportId": "ZX-R-1",
+    "date": "2026-01-06",
+    "amountCents": 100000,
+    "contributorClass": "ORG",
+    "organisationName": "Fixture Builders Association, Inc."
+  },
+  {
+    "filerId": "ZX-F-1",
+    "reportId": "ZX-R-2",
+    "date": "2026-02-01",
+    "amountCents": 300000,
+    "contributorClass": "ORG",
+    "organisationName": "FIXTURE NURSES UNION"
+  },
+  {
+    "filerId": "ZX-F-1",
+    "reportId": "ZX-R-2",
+    "date": "2026-02-02",
+    "amountCents": 50000,
+    "contributorClass": "ORG",
+    "organisationName": "Fixture Nurses Union PAC"
+  },
+  {
+    "filerId": "ZX-F-1",
+    "reportId": "ZX-R-2",
+    "date": "2026-02-03",
+    "amountCents": 200000,
+    "contributorClass": "ORG",
+    "organisationName": "FIXTURE ENERGY CORP"
+  },
+  {
+    "filerId": "ZX-F-1",
+    "reportId": "ZX-R-3",
+    "date": "2025-11-01",
+    "amountCents": 150000,
+    "contributorClass": "ORG",
+    "organisationName": "FIXTURE TRIBE"
+  },
+  {
+    "filerId": "ZX-F-1",
+    "reportId": "ZX-R-3",
+    "date": "2025-11-02",
+    "amountCents": 70000,
+    "contributorClass": "PTY",
+    "organisationName": "FIXTURE COUNTY PARTY"
+  },
+  {
+    "filerId": "ZX-F-1",
+    "reportId": "ZX-R-3",
+    "date": "2025-11-03",
+    "amountCents": 90000,
+    "contributorClass": "IND",
+    "organisationName": null
+  }
+]

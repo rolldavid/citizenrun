@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-31 09:24:31.284199+00",
+      "2024-10-03 00:56:18.080786+00",
+      "{}",
+      "ocd-vote/75ecb2e9-8f0a-451b-abec-e70d05f68f34",
+      "",
+      "Final Passage - Emer",
+      "{passage}",
+      "2023-03-30",
+      "fail",
+      "ocd-bill/1343b405-9c92-43c9-9107-c3e2b0a0a562",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085678&chamber=House&serialnumber=23"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d02d8243-0939-4d63-9d4b-92e3dab2a239",
+        "yes",
+        "78",
+        "ocd-vote/75ecb2e9-8f0a-451b-abec-e70d05f68f34"
+      ],
+      [
+        "9c3ba9c9-0beb-4a65-b4af-090a2b0a20fc",
+        "no",
+        "46",
+        "ocd-vote/75ecb2e9-8f0a-451b-abec-e70d05f68f34"
+      ],
+      [
+        "0750e34c-cefd-4aba-9caa-7abff315c454",
+        "other",
+        "26",
+        "ocd-vote/75ecb2e9-8f0a-451b-abec-e70d05f68f34"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-31 19:04:11.557171+00",
+      "2023-04-24 18:10:30.13825+00",
+      "{\"ld_number\": \"LD 392\"}",
+      "ocd-bill/1343b405-9c92-43c9-9107-c3e2b0a0a562",
+      "LD 392",
+      "Resolve, Regarding Legislative Review Of Portions Of Chapter 305:  Natural Resources Protection Act - Permit By Rule, A Major Substantive Rule Of The Department Of Environmental Protection",
+      "{bill}",
+      "{\"ENVIRONMENTAL PROTECTION DEPT\",\"PERMIT BY RULE\",RULES}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-02-02",
+      "2023-04-21",
+      "Signed by Governor",
+      "2023-04-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "68827101-7b30-418b-8682-f508b17dd641",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/1343b405-9c92-43c9-9107-c3e2b0a0a562",
+        "{}",
+        ""
+      ],
+      [
+        "f133721d-d86c-4a2f-90e3-6596d0d3ba0c",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/1343b405-9c92-43c9-9107-c3e2b0a0a562",
+        "{}",
+        ""
+      ],
+      [
+        "c5552a1a-2a25-4d67-886c-3d4f06afd2ab",
+        "Final Disposition",
+        "",
+        "ocd-bill/1343b405-9c92-43c9-9107-c3e2b0a0a562",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

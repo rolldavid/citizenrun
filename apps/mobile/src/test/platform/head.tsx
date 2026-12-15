@@ -38,7 +38,12 @@ function Title({ children }: TitleProps): null {
   return null;
 }
 
-export const head: HeadModule = { ThemeColor, Title, ModalLayer: () => null };
+export const head: HeadModule = {
+  ThemeColor,
+  Title,
+  CoveredView: () => null,
+  ModalLayer: () => null,
+};
 
 export const headFake = {
   calls: calls as readonly HeadFakeCall[],

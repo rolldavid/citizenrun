@@ -14,8 +14,11 @@ import {
   mediaHashBlocklist,
   postMedia,
 } from './index.ts';
+import { revertBundle } from './bundle/load.ts';
+import { clearStaging } from './bundle/stage.ts';
 import { runMigrations } from './migrator.ts';
 import {
+  fixtureVersion,
   getTestDb,
   insertClientError,
   insertDataBundle,
@@ -29,6 +32,7 @@ import {
   insertFieldReport,
   insertFilingTrack,
   insertForm,
+  insertIssueFamily,
   insertJurisdiction,
   insertNotification,
   insertOffice,
@@ -38,15 +42,20 @@ import {
   insertPerson,
   insertPushTicket,
   insertPushToken,
+  insertRecordBody,
   insertResult,
   insertModelVersion,
   insertSuggestion,
   insertTileVersion,
   insertUser,
   insertUserAffinity,
+  loadFixture,
   makeFeedEvent,
   monthPartitionName,
   resetDb,
+  resetStorage,
+  zzBundle,
+  zzGeometry,
 } from './testing/index.ts';
 import { parseStamp } from './testing/names.ts';
 import {
@@ -1698,7 +1707,7 @@ describe('the migrations', () => {
       firstName: 'José',
       lastName: "O'Brien-García",
     });
-    expect(person.nameKey).toBe('jose obriengarcia');
+    expect(person.nameKey).toBe('jose obrien garcia');
     const error = await getTestDb()
       .execute(sql`update people set name_key = 'fixture' where id = ${person.id}`)
       .then(
@@ -1709,7 +1718,7 @@ describe('the migrations', () => {
     const [stored] = await rows<{ key: string | null }>(
       sql`select name_key as key from people where id = ${person.id}`,
     );
-    expect(stored?.key).toBe('jose obriengarcia');
+    expect(stored?.key).toBe('jose obrien garcia');
   });
 
   it('app events are partitioned by month', async () => {
@@ -1895,9 +1904,9 @@ describe('the migrations', () => {
                  os_name_key('', '') as empty`,
     );
     expect(found).toEqual({
-      accented: 'jose obriengarcia',
+      accented: 'jose obrien garcia',
       lastOnly: 'cher',
-      spaced: 'marykate olsen',
+      spaced: 'mary kate olsen',
       nulls: null,
       empty: null,
     });
@@ -3230,5 +3239,1101 @@ describe('the person documents migration', () => {
         constraint,
       });
     }
+  });
+});
+
+describe('the executive actions migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('creates the table with its indexes, keys and checks', async () => {
+    expect(
+      await namesOf(sql`select indexname as name from pg_indexes
+        where schemaname = 'public' and tablename = 'executive_actions'`),
+    ).toEqual([
+      'executive_actions_measure',
+      'executive_actions_office',
+      'executive_actions_person',
+      'executive_actions_pkey',
+      'executive_actions_source_key_key',
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.executive_actions'::regclass and contype in ('c', 'f')`),
+    ).toEqual([
+      'executive_actions_document_url_check',
+      'executive_actions_holder_check',
+      'executive_actions_kind_check',
+      'executive_actions_measure_check',
+      'executive_actions_measure_id_fkey',
+      'executive_actions_model_check',
+      'executive_actions_office_id_fkey',
+      'executive_actions_person_id_fkey',
+      'executive_actions_scope_check',
+      'executive_actions_source_key_check',
+      'executive_actions_source_url_check',
+    ]);
+  });
+
+  it('each check rejects a bad row', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const person = await insertPerson(db);
+    const measureId = newId();
+    await db.execute(
+      sql`insert into measures (id, source_key, slug, scope, session, identifier, measure_type, title, source_url)
+          values (${measureId}::uuid, 'congress:119:hr:9001', 'us-119-h-r-9001-fixture', 'US', '119',
+                  'H.R. 9001', 'bill', 'Fixture bill', 'https://fixture.example.test/hr9001')`,
+    );
+    type ActionValues = {
+      source_key: string;
+      kind: string;
+      scope: string;
+      person_id: string | null;
+      holder_basis: string | null;
+      measure_key: string | null;
+      measure_id: string | null;
+      agreement_model: string | null;
+      source_url: string;
+      document_url: string | null;
+    };
+    let n = 0;
+    const insert = (values: Partial<ActionValues>): Promise<unknown> => {
+      n += 1;
+      const row: ActionValues = {
+        source_key: `exec:US:executive_order:${String(n)}`,
+        kind: 'executive_order',
+        scope: 'US',
+        person_id: person.id,
+        holder_basis: 'term_dates',
+        measure_key: null,
+        measure_id: null,
+        agreement_model: null,
+        source_url: 'https://fixture.example.test/orders/',
+        document_url: null,
+        ...values,
+      };
+      return db.execute(
+        sql`insert into executive_actions (id, source_key, kind, scope, office_id, person_id, holder_basis,
+                                           holder_conflict, measure_key, measure_id, title, action_date,
+                                           action_text, agreement_model, source_url, document_url, checked_at)
+            values (${newId()}::uuid, ${row.source_key}, ${row.kind}, ${row.scope}, ${office.id}::uuid,
+                    ${row.person_id}::uuid, ${row.holder_basis}, false, ${row.measure_key},
+                    ${row.measure_id}::uuid, 'Fixture act', '2025-03-14', 'Fixture words',
+                    ${row.agreement_model}, ${row.source_url}, ${row.document_url}, now())`,
+      );
+    };
+    await insert({ source_key: 'exec:US:executive_order:9000' });
+    await insert({
+      source_key: 'exec:US:bill_signed:congress:119:hr:9001',
+      kind: 'bill_signed',
+      measure_key: 'congress:119:hr:9001',
+      measure_id: measureId,
+    });
+    await insert({
+      source_key: 'exec:ZZ:agreement_287g:fixture-office@2025-03-14',
+      kind: 'agreement_287g',
+      scope: 'ZZ',
+      person_id: null,
+      holder_basis: null,
+      agreement_model: 'task_force',
+      document_url: 'https://fixture.example.test/agreements/1.pdf',
+    });
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_actions`),
+    ).toEqual([{ n: 3 }]);
+    const cases: [Partial<ActionValues>, string][] = [
+      [{ source_key: 'exec:US:executive_order:9000' }, 'executive_actions_source_key_key'],
+      [{ source_key: 'exec:us:executive_order:1' }, 'executive_actions_source_key_check'],
+      [
+        { source_key: `exec:US:executive_order:${'9'.repeat(280)}` },
+        'executive_actions_source_key_check',
+      ],
+      [
+        { source_key: 'exec:US:proclamation:1', kind: 'proclamation' },
+        'executive_actions_kind_check',
+      ],
+      [{ scope: 'USA' }, 'executive_actions_scope_check'],
+      [{ holder_basis: null }, 'executive_actions_holder_check'],
+      [{ person_id: null }, 'executive_actions_holder_check'],
+      [{ holder_basis: 'name' }, 'executive_actions_holder_check'],
+      [{ kind: 'bill_signed' }, 'executive_actions_measure_check'],
+      [{ measure_key: 'congress:119:hr:9001' }, 'executive_actions_measure_check'],
+      [{ measure_id: measureId }, 'executive_actions_measure_check'],
+      [{ kind: 'agreement_287g' }, 'executive_actions_model_check'],
+      [{ agreement_model: 'task_force' }, 'executive_actions_model_check'],
+      [{ kind: 'agreement_287g', agreement_model: 'patrol' }, 'executive_actions_model_check'],
+      [{ source_url: 'http://fixture.example.test/orders/' }, 'executive_actions_source_url_check'],
+      [
+        { document_url: 'http://fixture.example.test/1.txt' },
+        'executive_actions_document_url_check',
+      ],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    expect(await violation(insert({ person_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_actions_person_id_fkey',
+    });
+  });
+});
+
+// T-executive_action_labels: the table the executive action labels migration adds, its names,
+// its checks and the cascade from its action.
+describe('the executive action labels migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('creates the table with its indexes, keys and checks', async () => {
+    expect(
+      await namesOf(sql`select indexname as name from pg_indexes
+        where schemaname = 'public' and tablename = 'executive_action_labels'`),
+    ).toEqual([
+      'executive_action_labels_action',
+      'executive_action_labels_issue',
+      'executive_action_labels_pkey',
+      'executive_action_labels_source_key_key',
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.executive_action_labels'::regclass and contype in ('c', 'f')`),
+    ).toEqual([
+      'executive_action_labels_executive_action_id_fkey',
+      'executive_action_labels_family_id_fkey',
+      'executive_action_labels_issue_id_fkey',
+      'executive_action_labels_method_check',
+      'executive_action_labels_quote_source_check',
+      'executive_action_labels_rubric_version_check',
+      'executive_action_labels_shape_check',
+    ]);
+    expect(
+      await namesOf(sql`select column_name as name from information_schema.columns
+        where table_schema = 'public' and table_name = 'executive_action_labels'
+          and column_name in ('yes_means', 'direction')`),
+    ).toEqual([]);
+  });
+
+  it('each check rejects a bad row, and deleting the action deletes its labels', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const family = await insertIssueFamily(db);
+    const actionId = newId();
+    await db.execute(
+      sql`insert into executive_actions (id, source_key, kind, scope, office_id, holder_conflict, title,
+                                         action_date, action_text, source_url, checked_at)
+          values (${actionId}::uuid, 'exec:US:executive_order:9100', 'executive_order', 'US',
+                  ${office.id}::uuid, false, 'Fixture order', '2025-03-14', 'Fixture words',
+                  'https://fixture.example.test/orders/', now())`,
+    );
+    type LabelValues = {
+      source_key: string;
+      executive_action_id: string;
+      issue_id: string;
+      family_id: string | null;
+      quote: string | null;
+      quote_source: string | null;
+      method: string;
+      rule_basis: string | null;
+      rubric_version: string | null;
+      model: string | null;
+    };
+    let n = 0;
+    const insert = (values: Partial<LabelValues>): Promise<unknown> => {
+      n += 1;
+      const row: LabelValues = {
+        source_key: `exec:US:executive_order:9100|${family.issueId}|${String(n)}`,
+        executive_action_id: actionId,
+        issue_id: family.issueId,
+        family_id: family.id,
+        quote: 'Fixture quote.',
+        quote_source: 'text',
+        method: 'two_pass',
+        rule_basis: null,
+        rubric_version: '2026.1',
+        model: 'fixture-model',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into executive_action_labels (id, source_key, executive_action_id, issue_id, family_id,
+                                                 quote, quote_source, method, rule_basis, rubric_version,
+                                                 model, checked_at)
+            values (${newId()}::uuid, ${row.source_key}, ${row.executive_action_id}::uuid, ${row.issue_id},
+                    ${row.family_id}::uuid, ${row.quote}, ${row.quote_source}, ${row.method},
+                    ${row.rule_basis}, ${row.rubric_version}, ${row.model}, now())`,
+      );
+    };
+    const TAG_ONLY: Partial<LabelValues> = {
+      method: 'tag_only',
+      family_id: null,
+      rubric_version: null,
+    };
+    const RULE: Partial<LabelValues> = {
+      method: 'rule',
+      family_id: null,
+      quote: null,
+      quote_source: null,
+      model: null,
+      rubric_version: null,
+      rule_basis: 'fixture-rule',
+    };
+    await insert({ source_key: 'fixture-label-1' });
+    await insert(TAG_ONLY);
+    await insert(RULE);
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_action_labels`),
+    ).toEqual([{ n: 3 }]);
+    const cases: [Partial<LabelValues>, string][] = [
+      [{ source_key: 'fixture-label-1' }, 'executive_action_labels_source_key_key'],
+      [{ method: 'title_only' }, 'executive_action_labels_method_check'],
+      [{ quote_source: 'summary' }, 'executive_action_labels_quote_source_check'],
+      [{ family_id: null }, 'executive_action_labels_shape_check'],
+      [{ quote: null }, 'executive_action_labels_shape_check'],
+      [{ quote_source: 'title' }, 'executive_action_labels_shape_check'],
+      [{ rubric_version: null }, 'executive_action_labels_shape_check'],
+      [{ model: null }, 'executive_action_labels_shape_check'],
+      [{ rule_basis: 'fixture-rule' }, 'executive_action_labels_shape_check'],
+      [{ ...TAG_ONLY, family_id: family.id }, 'executive_action_labels_shape_check'],
+      [{ ...TAG_ONLY, model: null }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, quote: 'Fixture quote.' }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, model: 'fixture-model' }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, rule_basis: null }, 'executive_action_labels_shape_check'],
+      [{ rubric_version: '2026' }, 'executive_action_labels_rubric_version_check'],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    expect(await violation(insert({ executive_action_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_executive_action_id_fkey',
+    });
+    expect(await violation(insert({ issue_id: 'not-an-issue' }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_issue_id_fkey',
+    });
+    expect(await violation(insert({ family_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_family_id_fkey',
+    });
+    await db.execute(sql`delete from executive_actions where id = ${actionId}::uuid`);
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_action_labels`),
+    ).toEqual([{ n: 0 }]);
+  });
+});
+
+// T-record_committees, T-committee_seats, T-member_attendance: the tables the committees and
+// attendance migration adds, their names and their checks.
+describe('the committees and attendance migration', () => {
+  const MIGRATION = '_add_committees_attendance';
+  const COMMITTEE_CONSTRAINTS = [
+    'record_committees_pkey',
+    'record_committees_source_key_key',
+    'record_committees_source_key_check',
+    'record_committees_scope_check',
+    'record_committees_chamber_check',
+    'record_committees_classification_check',
+    'record_committees_parent_check',
+    'record_committees_url_check',
+    'record_committees_source_url_check',
+    'record_committees_parent_id_fkey',
+  ];
+  const SEAT_CONSTRAINTS = [
+    'committee_seats_pkey',
+    'committee_seats_committee_id_fkey',
+    'committee_seats_person_id_fkey',
+    'committee_seats_role_check',
+    'committee_seats_side_check',
+    'committee_seats_rank_check',
+    'committee_seats_sources_check',
+  ];
+  const CONSTRAINTS = [
+    'member_attendance_kind_check',
+    'member_attendance_key_check',
+    'member_attendance_dates_check',
+    'member_attendance_counts_check',
+    'member_attendance_complete_check',
+    'member_attendance_source_url_check',
+  ];
+
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const tables = `select table_name from information_schema.tables
+                      where table_name in ('record_committees', 'committee_seats', 'member_attendance')
+                      order by 1`;
+      const before = await client.query(tables);
+      expect(before.rowCount).toBe(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      const after = await client.query<{ name: string }>(
+        `select conname as name from pg_constraint
+         where conrelid = 'member_attendance'::regclass order by conname`,
+      );
+      expect(after.rows.map((row) => row.name)).toEqual(
+        [
+          ...CONSTRAINTS,
+          'member_attendance_pkey',
+          'member_attendance_body_id_fkey',
+          'member_attendance_person_id_fkey',
+        ].sort(),
+      );
+      const created = await client.query<{ table_name: string }>(tables);
+      expect(created.rows.map((row) => row.table_name)).toEqual([
+        'committee_seats',
+        'member_attendance',
+        'record_committees',
+      ]);
+      for (const [table, names] of [
+        ['record_committees', COMMITTEE_CONSTRAINTS],
+        ['committee_seats', SEAT_CONSTRAINTS],
+      ] as const) {
+        const found = await client.query<{ name: string }>(
+          `select conname as name from pg_constraint where conrelid = $1::regclass order by conname`,
+          [table],
+        );
+        expect(found.rows.map((row) => row.name)).toEqual([...names].sort());
+      }
+      const indexes = await client.query<{ indexname: string; indexdef: string }>(
+        `select indexname, indexdef from pg_indexes
+         where indexname in ('member_attendance_person', 'committee_seats_person',
+                             'record_committees_scope')
+         order by indexname`,
+      );
+      expect(indexes.rows.map((row) => row.indexname)).toEqual([
+        'committee_seats_person',
+        'member_attendance_person',
+        'record_committees_scope',
+      ]);
+      expect(indexes.rows[2]?.indexdef).toContain('WHERE (retired_at IS NULL)');
+      const cascade = await client.query<{ confdeltype: string }>(
+        `select confdeltype from pg_constraint where conname = 'committee_seats_committee_id_fkey'`,
+      );
+      expect(cascade.rows[0]?.confdeltype).toBe('c');
+    } finally {
+      await client.end();
+    }
+  });
+
+  it('record_committees stores a committee and a subcommittee and every check rejects a bad one', async () => {
+    const db = getTestDb();
+    type CommitteeValues = {
+      id: string;
+      source_key: string;
+      scope: string;
+      chamber: string;
+      parent_id: string | null;
+      classification: string;
+      url: string | null;
+      source_url: string;
+    };
+    const insert = (values: Partial<CommitteeValues>): Promise<unknown> => {
+      const row: CommitteeValues = {
+        id: newId(),
+        source_key: 'congress-committee:HSZZ',
+        scope: 'US',
+        chamber: 'house',
+        parent_id: null,
+        classification: 'committee',
+        url: 'https://fixture.example.test/committee',
+        source_url: 'https://fixture.example.test/committees.yaml',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into record_committees (id, source_key, scope, chamber, parent_id,
+                                           classification, name, url, source_url, checked_at)
+            values (${row.id}::uuid, ${row.source_key}, ${row.scope}, ${row.chamber},
+                    ${row.parent_id}::uuid, ${row.classification}, 'Fixture Committee', ${row.url},
+                    ${row.source_url}, '2026-12-13T06:43:00Z'::timestamptz)`,
+      );
+    };
+    const parent = newId();
+    await insert({ id: parent });
+    await insert({
+      source_key: 'congress-committee:HSZZ01',
+      parent_id: parent,
+      classification: 'subcommittee',
+      url: null,
+    });
+    await insert({
+      source_key: 'openstates:ocd-organization/00000000-0000-4000-8000-200000000001',
+      scope: 'ZZ',
+      chamber: 'lower',
+    });
+    const cases: [Partial<CommitteeValues>, string][] = [
+      [{}, 'record_committees_source_key_key'],
+      [{ source_key: 'congress-committee:HSZZZ' }, 'record_committees_source_key_check'],
+      [
+        { source_key: 'openstates:ocd-person/00000000-0000-4000-8000-200000000001' },
+        'record_committees_source_key_check',
+      ],
+      [{ source_key: 'congress-committee:SSZZ', scope: 'us' }, 'record_committees_scope_check'],
+      [
+        { source_key: 'congress-committee:SSZZ', chamber: 'assembly' },
+        'record_committees_chamber_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', classification: 'caucus' },
+        'record_committees_classification_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', classification: 'subcommittee' },
+        'record_committees_parent_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ01', parent_id: parent },
+        'record_committees_parent_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', url: 'http://fixture.example.test/c' },
+        'record_committees_url_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', source_url: 'http://fixture.example.test/c' },
+        'record_committees_source_url_check',
+      ],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    const orphan = await violation(
+      insert({
+        source_key: 'congress-committee:SSZZ02',
+        parent_id: newId(),
+        classification: 'subcommittee',
+      }),
+    );
+    expect(orphan).toEqual({ code: '23503', constraint: 'record_committees_parent_id_fkey' });
+  });
+
+  it('committee_seats stores a seat, every check rejects a bad one, and a deleted committee takes its seats', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const other = await insertPerson(db);
+    const committee = newId();
+    await db.execute(
+      sql`insert into record_committees (id, source_key, scope, chamber, classification, name,
+                                         url, source_url, checked_at)
+          values (${committee}::uuid, 'congress-committee:JSZZ', 'US', 'joint', 'committee',
+                  'Fixture Joint Committee', null, 'https://fixture.example.test/committees.yaml',
+                  '2026-12-13T06:43:00Z'::timestamptz)`,
+    );
+    type SeatValues = {
+      person_id: string;
+      role: string;
+      side: string | null;
+      rank: number | null;
+      sources: string[];
+    };
+    const insert = (values: Partial<SeatValues>): Promise<unknown> => {
+      const row: SeatValues = {
+        person_id: person.id,
+        role: 'ranking_member',
+        side: 'minority',
+        rank: 1,
+        sources: ['congress-committee-membership', 'house-clerk-members'],
+        ...values,
+      };
+      return db.execute(
+        sql`insert into committee_seats (committee_id, person_id, role, role_as_written, side,
+                                         rank, sources, conflict, checked_at)
+            values (${committee}::uuid, ${row.person_id}::uuid, ${row.role}, 'Ranking Member',
+                    ${row.side}, ${row.rank}, ${sql.param(row.sources)}::text[], false,
+                    '2026-12-13T06:43:00Z'::timestamptz)`,
+      );
+    };
+    await insert({});
+    const cases: [Partial<SeatValues>, string][] = [
+      [{}, 'committee_seats_pkey'],
+      [{ person_id: other.id, role: 'speaker' }, 'committee_seats_role_check'],
+      [{ person_id: other.id, side: 'neither' }, 'committee_seats_side_check'],
+      [{ person_id: other.id, rank: 0 }, 'committee_seats_rank_check'],
+      [{ person_id: other.id, sources: [] }, 'committee_seats_sources_check'],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_pkey') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    const missingPerson = await violation(insert({ person_id: newId() }));
+    expect(missingPerson).toEqual({ code: '23503', constraint: 'committee_seats_person_id_fkey' });
+    await insert({ person_id: other.id, role: 'member', side: null, rank: null });
+    await db.execute(sql`delete from record_committees where id = ${committee}::uuid`);
+    expect(
+      await rows<{ n: number }>(
+        sql`select count(*)::int as n from committee_seats where committee_id = ${committee}::uuid`,
+      ),
+    ).toEqual([{ n: 0 }]);
+  });
+
+  it('member_attendance stores a row and every check rejects a bad one', async () => {
+    const db = getTestDb();
+    const body = await insertRecordBody(db);
+    const person = await insertPerson(db);
+    type AttendanceValues = {
+      period_key: string;
+      period_kind: string;
+      period_from: string;
+      period_to: string;
+      roll_calls_held: number;
+      recorded: number;
+      present: number;
+      missed: number;
+      excused: number | null;
+      complete: boolean;
+      source_url: string;
+    };
+    const insert = (values: Partial<AttendanceValues>): Promise<unknown> => {
+      const row: AttendanceValues = {
+        period_key: 'c119',
+        period_kind: 'congress',
+        period_from: '2025-01-03',
+        period_to: '2026-12-12',
+        roll_calls_held: 20,
+        recorded: 19,
+        present: 17,
+        missed: 1,
+        excused: 1,
+        complete: true,
+        source_url: 'https://fixture.example.test/votes',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into member_attendance (body_id, person_id, period_key, period_kind, period_from,
+                                           period_to, roll_calls_held, recorded, present, missed,
+                                           excused, complete, source_url, as_of)
+            values (${body.id}::uuid, ${person.id}::uuid, ${row.period_key}, ${row.period_kind},
+                    ${row.period_from}::date, ${row.period_to}::date, ${row.roll_calls_held},
+                    ${row.recorded}, ${row.present}, ${row.missed}, ${row.excused}, ${row.complete},
+                    ${row.source_url}, '2026-12-12'::date)`,
+      );
+    };
+    await insert({});
+    await insert({ period_key: 'term', period_kind: 'term', excused: null, present: 18 });
+    await insert({
+      period_key: 's2025-R',
+      period_kind: 'session',
+      recorded: 18,
+      present: 16,
+      complete: false,
+    });
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from member_attendance`),
+    ).toEqual([{ n: 3 }]);
+    const cases: [Partial<AttendanceValues>, string][] = [
+      [{}, 'member_attendance_pkey'],
+      [{ period_key: 's1', period_kind: 'unknown' }, 'member_attendance_kind_check'],
+      [{ period_key: 'c1191' }, 'member_attendance_key_check'],
+      [{ period_key: 's a', period_kind: 'session' }, 'member_attendance_key_check'],
+      [{ period_key: 's2026', period_kind: 'congress' }, 'member_attendance_key_check'],
+      [{ period_key: 'c118', period_kind: 'session' }, 'member_attendance_key_check'],
+      [{ period_key: 'sterm', period_kind: 'term' }, 'member_attendance_key_check'],
+      [{ period_key: 'c117', period_to: '2025-01-02' }, 'member_attendance_dates_check'],
+      [
+        {
+          period_key: 'c116',
+          roll_calls_held: 0,
+          recorded: 0,
+          present: 0,
+          missed: 0,
+          excused: null,
+        },
+        'member_attendance_counts_check',
+      ],
+      [{ period_key: 'c115', recorded: 21, present: 19 }, 'member_attendance_counts_check'],
+      [{ period_key: 'c114', present: 18 }, 'member_attendance_counts_check'],
+      [{ period_key: 'c113', excused: -1, present: 19 }, 'member_attendance_counts_check'],
+      [{ period_key: 'c112', complete: false }, 'member_attendance_complete_check'],
+      [
+        { period_key: 'c111', recorded: 18, present: 16, complete: true },
+        'member_attendance_complete_check',
+      ],
+      [
+        { period_key: 'c110', source_url: 'http://fixture.example.test/votes' },
+        'member_attendance_source_url_check',
+      ],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_pkey') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    const missingBody = await violation(
+      db.execute(
+        sql`insert into member_attendance (body_id, person_id, period_key, period_kind, period_from,
+                                           period_to, roll_calls_held, recorded, present, missed,
+                                           excused, complete, source_url, as_of)
+            values (${newId()}::uuid, ${person.id}::uuid, 'term', 'term', '2025-01-03', '2025-01-04',
+                    1, 1, 1, 0, null, true, 'https://fixture.example.test/votes', '2025-01-04')`,
+      ),
+    );
+    expect(missingBody).toEqual({ code: '23503', constraint: 'member_attendance_body_id_fkey' });
+  });
+});
+
+describe('the office body pages migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  type Links = { page: string | null; contact: string | null };
+
+  it('adds the two nullable text columns and their validated https checks', async () => {
+    expect(
+      await rows<{ name: string; type: string; nullable: string }>(
+        sql`select column_name as name, data_type as type, is_nullable as nullable
+            from information_schema.columns
+            where table_schema = 'public' and table_name = 'offices'
+              and column_name in ('body_page_url', 'contact_url')
+            order by column_name`,
+      ),
+    ).toEqual([
+      { name: 'body_page_url', type: 'text', nullable: 'YES' },
+      { name: 'contact_url', type: 'text', nullable: 'YES' },
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.offices'::regclass and contype = 'c' and convalidated
+          and conname in ('offices_body_page_url_check', 'offices_contact_url_check')`),
+    ).toEqual(['offices_body_page_url_check', 'offices_contact_url_check']);
+  });
+
+  it('an office keeps https links and null, and refuses any other scheme', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const linksOf = (): Promise<Links[]> =>
+      rows<Links>(
+        sql`select body_page_url as page, contact_url as contact from offices where id = ${office.id}::uuid`,
+      );
+    expect(await linksOf()).toEqual([{ page: null, contact: null }]);
+    await db.execute(
+      sql`update offices set body_page_url = 'https://fixture-county.example.test/board',
+                             contact_url = 'https://fixture-county.example.test/board/contact'
+          where id = ${office.id}::uuid`,
+    );
+    expect(await linksOf()).toEqual([
+      {
+        page: 'https://fixture-county.example.test/board',
+        contact: 'https://fixture-county.example.test/board/contact',
+      },
+    ]);
+    const cases: [string, string][] = [
+      ['body_page_url', 'http://fixture-county.example.test/board'],
+      ['body_page_url', 'fixture-county.example.test/board'],
+      ['contact_url', 'mailto:clerk@fixture-county.example.test'],
+      ['contact_url', 'tel:+15555550100'],
+    ];
+    for (const [column, value] of cases) {
+      expect(
+        await violation(
+          db.execute(
+            sql`update offices set ${sql.identifier(column)} = ${value} where id = ${office.id}::uuid`,
+          ),
+        ),
+        `${column} ${value}`,
+      ).toEqual({ code: CHECK_VIOLATION, constraint: `offices_${column}_check` });
+    }
+  });
+});
+
+describe('the elections elects_outright migration', () => {
+  it('adds a nullable boolean the loader writes from a bundle row and leaves null for a row without it', async () => {
+    const db = getTestDb();
+    expect(
+      await rows(sql`select data_type, is_nullable, column_default from information_schema.columns
+        where table_schema = 'public' and table_name = 'elections' and column_name = 'elects_outright'`),
+    ).toEqual([{ data_type: 'boolean', is_nullable: 'YES', column_default: null }]);
+
+    await resetStorage();
+    await clearStaging(db);
+    const files = zzBundle({ today: '2027-01-15' });
+    const elections = files.elections ?? [];
+    const firstOffice = elections[0]?.office_key;
+    expect(firstOffice).toBeDefined();
+    // The first office's primary elects outright and its general does not; every other row is
+    // written as a bundle of an earlier revision writes it, with no elects_outright.
+    for (const election of elections) {
+      if (election.office_key === firstOffice) {
+        election.elects_outright = election.kind === 'primary';
+      }
+    }
+    const { result } = await loadFixture(
+      db,
+      {
+        version: fixtureVersion('2027-01-15T06:00:00Z', 'full'),
+        files,
+        geometry: zzGeometry(),
+      },
+      { now: new Date('2027-01-15T06:00:00Z') },
+    );
+    expect(result.status).toBe('loaded');
+    expect(
+      await rows<{ first: boolean; kind: string; elects_outright: boolean | null; n: number }>(
+        sql`select o.slug = ${String(firstOffice)} as first, e.kind, e.elects_outright, count(*)::int as n
+            from elections e join offices o on o.id = e.office_id
+            group by 1, 2, 3 order by 1 desc, 2, 3`,
+      ),
+    ).toEqual([
+      { first: true, kind: 'general', elects_outright: false, n: 1 },
+      { first: true, kind: 'primary', elects_outright: true, n: 1 },
+      { first: false, kind: 'general', elects_outright: null, n: elections.length / 2 - 1 },
+      { first: false, kind: 'primary', elects_outright: null, n: elections.length / 2 - 1 },
+    ]);
+  });
+});
+
+describe('the jurisdiction employment migration', () => {
+  it('adds the two nullable integer columns, null on an existing row', async () => {
+    expect(
+      await rows<{ name: string; type: string; nullable: string }>(
+        sql`select column_name as name, data_type as type, is_nullable as nullable
+            from information_schema.columns
+            where table_schema = 'public' and table_name = 'jurisdictions'
+              and column_name in ('government_employees_fte', 'government_employees_year')
+            order by column_name`,
+      ),
+    ).toEqual([
+      { name: 'government_employees_fte', type: 'integer', nullable: 'YES' },
+      { name: 'government_employees_year', type: 'integer', nullable: 'YES' },
+    ]);
+    const db = getTestDb();
+    const jurisdiction = await insertJurisdiction(db);
+    expect(
+      await rows<{ fte: number | null; year: number | null }>(
+        sql`select government_employees_fte as fte, government_employees_year as year
+            from jurisdictions where id = ${jurisdiction.id}::uuid`,
+      ),
+    ).toEqual([{ fte: null, year: null }]);
+  });
+});
+
+// T-office_pay_years and B-office_pay_years (D-1024): the table the pay years migration adds, its
+// checks, and the loader's upsert and delete of the rows a full bundle carries.
+describe('the office pay years migration', () => {
+  const MIGRATION = '_add_office_pay_years';
+  const CONSTRAINTS = [
+    'office_pay_years_pkey',
+    'office_pay_years_office_id_fkey',
+    'office_pay_years_year_check',
+    'office_pay_years_period_check',
+    'office_pay_years_amount_check',
+    'office_pay_years_basis_check',
+    'office_pay_years_source_url_check',
+  ];
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const table = `select table_name from information_schema.tables
+                     where table_schema = 'public' and table_name = 'office_pay_years'`;
+      expect((await client.query(table)).rowCount).toBe(0);
+      // The previous code's office pay columns are there and stay as they are.
+      const payColumns = `select column_name from information_schema.columns
+                          where table_schema = 'public' and table_name = 'offices'
+                            and column_name like 'pay%' order by 1`;
+      const before = (await client.query<{ column_name: string }>(payColumns)).rows;
+      expect(before.length).toBeGreaterThan(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      expect((await client.query(table)).rowCount).toBe(1);
+      expect((await client.query<{ column_name: string }>(payColumns)).rows).toEqual(before);
+      const found = await client.query<{ name: string }>(
+        `select conname as name from pg_constraint
+         where conrelid = 'office_pay_years'::regclass order by conname`,
+      );
+      expect(found.rows.map((row) => row.name)).toEqual([...CONSTRAINTS].sort());
+      const key = await client.query<{ column_name: string }>(
+        `select a.attname as column_name
+         from pg_constraint c
+         cross join lateral unnest(c.conkey) with ordinality as k(attnum, n)
+         join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
+         where c.conname = 'office_pay_years_pkey' order by k.n`,
+      );
+      expect(key.rows.map((row) => row.column_name)).toEqual(['office_id', 'year', 'period']);
+      const cascade = await client.query<{ confdeltype: string }>(
+        `select confdeltype from pg_constraint where conname = 'office_pay_years_office_id_fkey'`,
+      );
+      expect(cascade.rows[0]?.confdeltype).toBe('c');
+    } finally {
+      await client.end();
+    }
+  });
+
+  it('every check refuses a bad row', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    type PayYearValues = {
+      year: number;
+      period: string;
+      amount_cents: number;
+      basis: string;
+      source_url: string;
+    };
+    const insert = (values: Partial<PayYearValues>): Promise<unknown> => {
+      const row: PayYearValues = {
+        year: 2018,
+        period: 'year',
+        amount_cents: 1_250_000,
+        basis: 'register',
+        source_url: 'https://example.test/fixture-pay-register',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into office_pay_years
+              (office_id, year, period, amount_cents, basis, source_url, quote, checked_at)
+            values (${office.id}::uuid, ${row.year}, ${row.period}, ${row.amount_cents},
+                    ${row.basis}, ${row.source_url}, 'Fixture Office 12,500.00', now())`,
+      );
+    };
+    const violation = async (attempt: Promise<unknown>): Promise<unknown> => {
+      const caught = await attempt.then(
+        () => null,
+        (error: unknown) => error,
+      );
+      const found = databaseError(caught);
+      return found === null ? null : { code: found.code, constraint: found.constraint };
+    };
+    await insert({});
+    await insert({ year: 2019, amount_cents: 0, basis: 'statute' });
+    await insert({ year: 2019, period: 'meeting', amount_cents: 10_000 });
+    const refused: readonly [Partial<PayYearValues>, string][] = [
+      [{ year: 2020, amount_cents: -1 }, 'office_pay_years_amount_check'],
+      [{ year: 1999 }, 'office_pay_years_year_check'],
+      [{ year: 2101 }, 'office_pay_years_year_check'],
+      [{ year: 2020, period: 'week' }, 'office_pay_years_period_check'],
+      [{ year: 2020, basis: 'estimate' }, 'office_pay_years_basis_check'],
+      [
+        { year: 2020, source_url: 'http://example.test/fixture-pay-register' },
+        'office_pay_years_source_url_check',
+      ],
+    ];
+    for (const [values, constraint] of refused) {
+      expect(await violation(insert(values)), constraint).toEqual({
+        code: CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    expect(await violation(insert({}))).toEqual({
+      code: UNIQUE_VIOLATION,
+      constraint: 'office_pay_years_pkey',
+    });
+    expect(
+      await rows<{ year: number; period: string; amount_cents: number }>(
+        sql`select year, period, amount_cents::int as amount_cents from office_pay_years
+            where office_id = ${office.id}::uuid order by year, period`,
+      ),
+    ).toEqual([
+      { year: 2018, period: 'year', amount_cents: 1_250_000 },
+      { year: 2019, period: 'meeting', amount_cents: 10_000 },
+      { year: 2019, period: 'year', amount_cents: 0 },
+    ]);
+  });
+
+  it('a bundle with 2018 and 2019 loads both, and the next bundle without 2018 deletes it', async () => {
+    const db = getTestDb();
+    await resetDb();
+    await resetStorage();
+    await clearStaging(db);
+    const files = zzBundle({ today: '2027-02-01' });
+    const officeKey = String(files.offices?.[0]?.source_key);
+    const otherKey = String(files.offices?.[1]?.source_key);
+    const payYear = (key: string, year: number, amount: number): Record<string, unknown> => ({
+      source_key: `${key}|${String(year)}|year`,
+      office_key: key,
+      year,
+      period: 'year',
+      amount_cents: amount,
+      basis: 'register',
+      source_url: 'https://example.test/fixture-pay-register',
+      quote: `Fixture Office ${String(year)} ${String(amount / 100)}`,
+      checked_at: '2027-02-01T05:00:00.000Z',
+    });
+    type Stored = { key: string; year: number; amount_cents: number; quote: string };
+    const stored = (): Promise<Stored[]> =>
+      rows<Stored>(
+        sql`select o.source_key as key, p.year, p.amount_cents::int as amount_cents, p.quote
+            from office_pay_years p join offices o on o.id = p.office_id
+            order by o.source_key, p.year`,
+      );
+    type Change = { op: string; year: string | null; before: number | null };
+    const changes = (bundleId: string): Promise<Change[]> =>
+      rows<Change>(
+        sql`select op, row_key ->> 'year' as year, (before ->> 'amount_cents')::int as before
+            from bundle_changes
+            where bundle_id = ${bundleId}::uuid and table_name = 'office_pay_years'
+            order by row_key ->> 'year', op`,
+      );
+    const payColumns = (): Promise<Record<string, unknown>[]> =>
+      rows(
+        sql`select pay_annual_cents, pay_amount_cents, pay_period from offices
+            where source_key = ${officeKey}`,
+      );
+
+    files.office_pay_years = [
+      payYear(officeKey, 2018, 1_200_000),
+      payYear(officeKey, 2019, 1_250_000),
+      payYear(otherKey, 2018, 900_000),
+    ];
+    const first = await loadFixture(db, {
+      version: fixtureVersion('2027-02-01T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(first.result.status).toBe('loaded');
+    const loaded = [
+      { key: officeKey, year: 2018, amount_cents: 1_200_000, quote: 'Fixture Office 2018 12000' },
+      { key: officeKey, year: 2019, amount_cents: 1_250_000, quote: 'Fixture Office 2019 12500' },
+      { key: otherKey, year: 2018, amount_cents: 900_000, quote: 'Fixture Office 2018 9000' },
+    ];
+    expect(await stored()).toEqual(loaded);
+    expect(await changes(first.bundleId)).toEqual([
+      { op: 'insert', year: '2018', before: null },
+      { op: 'insert', year: '2018', before: null },
+      { op: 'insert', year: '2019', before: null },
+    ]);
+    const currentPay = await payColumns();
+
+    // The next bundle drops the first office's 2018 and corrects its 2019; the other office keeps its year.
+    files.office_pay_years = [
+      payYear(officeKey, 2019, 1_300_000),
+      payYear(otherKey, 2018, 900_000),
+    ];
+    const second = await loadFixture(db, {
+      version: fixtureVersion('2027-02-02T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(second.result.status).toBe('loaded');
+    expect(await stored()).toEqual([
+      { key: officeKey, year: 2019, amount_cents: 1_300_000, quote: 'Fixture Office 2019 13000' },
+      { key: otherKey, year: 2018, amount_cents: 900_000, quote: 'Fixture Office 2018 9000' },
+    ]);
+    expect(await changes(second.bundleId)).toEqual([
+      { op: 'delete', year: '2018', before: 1_200_000 },
+      { op: 'update', year: '2019', before: 1_250_000 },
+    ]);
+    // The office's current pay columns are the offices file's alone.
+    expect(await payColumns()).toEqual(currentPay);
+
+    // A bundle without the file leaves the years as they are.
+    delete files.office_pay_years;
+    const third = await loadFixture(db, {
+      version: fixtureVersion('2027-02-03T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(third.result.status).toBe('loaded');
+    expect(await changes(third.bundleId)).toEqual([]);
+    expect((await stored()).map((row) => [row.key, row.year])).toEqual([
+      [officeKey, 2019],
+      [otherKey, 2018],
+    ]);
+
+    // A revert of the third, then the second load puts the deleted year and the earlier amount back.
+    await revertBundle(db, third.bundleId, new Date('2027-02-04T06:00:00Z'));
+    await revertBundle(db, second.bundleId, new Date('2027-02-04T07:00:00Z'));
+    expect(await stored()).toEqual(loaded);
+  });
+
+  it('a pay year whose office the bundle lacks is refused by the references gate', async () => {
+    const db = getTestDb();
+    await resetDb();
+    await resetStorage();
+    await clearStaging(db);
+    const files = zzBundle({ today: '2027-02-01' });
+    files.office_pay_years = [
+      {
+        source_key: 'zz-fixture-no-such-office|2018|year',
+        office_key: 'zz-fixture-no-such-office',
+        year: 2018,
+        period: 'year',
+        amount_cents: 1_200_000,
+        basis: 'statute',
+        source_url: 'https://example.test/fixture-pay-statute',
+        quote: 'Fixture salary 12,000',
+        checked_at: '2027-02-01T05:00:00.000Z',
+      },
+    ];
+    const { result } = await loadFixture(db, {
+      version: fixtureVersion('2027-02-05T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(result.status).toBe('rejected');
+    expect(await rows(sql`select 1 from office_pay_years`)).toEqual([]);
   });
 });

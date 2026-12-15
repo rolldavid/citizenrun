@@ -8,6 +8,7 @@ import {
   financeReportDeadlines,
   filingTracks,
   forms,
+  officePayYears,
   officePowers,
   offices,
   results,
@@ -32,6 +33,7 @@ const TABLES: { readonly [T in LoaderTable]: Table } = {
   district_registrations: districtRegistrations,
   offices,
   office_powers: officePowers,
+  office_pay_years: officePayYears,
   elections,
   filing_tracks: filingTracks,
   people,
@@ -153,6 +155,19 @@ describe('the loader columns', () => {
     expect(columnType('district_registrations', 'checked_at')).toBe('timestamptz');
   });
 
+  it('records every pay year column but created_at, keyed by office, year and period, and deletes the rows', () => {
+    expect(KEY_COLUMNS.office_pay_years).toEqual(['office_id', 'year', 'period']);
+    expect(RETIRING_TABLES).not.toContain('office_pay_years');
+    const recorded = LOADER_COLUMNS.office_pay_years.map((column) => column.name);
+    expect(recorded).toHaveLength(8);
+    expect([...recorded, 'created_at'].sort()).toEqual(columnNames(officePayYears).sort());
+    expect(columnType('office_pay_years', 'office_id')).toBe('uuid');
+    expect(columnType('office_pay_years', 'year')).toBe('int');
+    expect(columnType('office_pay_years', 'period')).toBe('text');
+    expect(columnType('office_pay_years', 'amount_cents')).toBe('bigint');
+    expect(columnType('office_pay_years', 'checked_at')).toBe('timestamptz');
+  });
+
   it('records the term end, its proof and the retention columns', () => {
     const holder = LOADER_COLUMNS.officeholders.map((column) => [column.name, column.type]);
     expect(holder).toEqual(
@@ -184,6 +199,19 @@ describe('the loader columns', () => {
     expect(columnType('offices', 'pay_max_cents')).toBe('bigint');
     expect(columnType('offices', 'pay_max_period')).toBe('text');
     expect(columnType('offices', 'pay_max_annual_cents')).toBe('bigint');
+  });
+
+  it("records the government's full-time equivalent employment beside the budget", () => {
+    const jurisdiction = LOADER_COLUMNS.jurisdictions.map((column) => [column.name, column.type]);
+    expect(jurisdiction).toEqual(
+      expect.arrayContaining([
+        ['budget_year', 'int'],
+        ['government_employees_fte', 'int'],
+        ['government_employees_year', 'int'],
+      ]),
+    );
+    expect(columnType('jurisdictions', 'government_employees_fte')).toBe('int');
+    expect(columnType('jurisdictions', 'government_employees_year')).toBe('int');
   });
 
   it("records the proof of a person's party", () => {

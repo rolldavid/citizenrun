@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-07 07:26:59.468042+00",
+      "2026-11-19 09:58:39.581402+00",
+      "{}",
+      "ocd-vote/d3cf8ca9-9998-43e2-a3e9-194ff5178fa6",
+      "Senate Vote #158 - 2025-2026 Regular Session",
+      "MOTION FOR RECONSIDERATION",
+      "{}",
+      "2025-03-06",
+      "fail",
+      "ocd-bill/ac256d0e-0283-4333-87b4-7c21a3dd2eb0",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SB 4 in 2025_26#2025-03-06#Senate Vote #158 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3f6e2f7f-3345-4475-8864-73b11b437f92",
+        "yes",
+        "20",
+        "ocd-vote/d3cf8ca9-9998-43e2-a3e9-194ff5178fa6"
+      ],
+      [
+        "24cc97e4-3a83-493b-87ba-3cf98b810df1",
+        "no",
+        "32",
+        "ocd-vote/d3cf8ca9-9998-43e2-a3e9-194ff5178fa6"
+      ],
+      [
+        "346fa930-9fe5-4305-bcd9-7857ea2c320d",
+        "other",
+        "4",
+        "ocd-vote/d3cf8ca9-9998-43e2-a3e9-194ff5178fa6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 17:21:06.71732+00",
+      "2026-11-19 09:23:19.494262+00",
+      "{\"guid\": 69277}",
+      "ocd-bill/ac256d0e-0283-4333-87b4-7c21a3dd2eb0",
+      "SB 4",
+      "Education; fundamental roles of local boards of education and local school superintendents; revise provisions",
+      "{bill}",
+      "{EDUCATION,\"STATE GOVERNMENT\"}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-01-13",
+      "2025-03-11",
+      "House Second Readers",
+      "2025-03-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9444825e-0e7a-4528-afaa-ce26dbbb75c3",
+        "As Passed Senate",
+        "",
+        "ocd-bill/ac256d0e-0283-4333-87b4-7c21a3dd2eb0",
+        "{\"_version_id\": 7, \"_internal_document_id\": 235149}",
+        ""
+      ],
+      [
+        "19ecc128-c6f6-4e7a-963e-dbcbc2f8329b",
+        "Committee Sub LC 61 0162S",
+        "",
+        "ocd-bill/ac256d0e-0283-4333-87b4-7c21a3dd2eb0",
+        "{\"_version_id\": 6, \"_internal_document_id\": 233363}",
+        ""
+      ],
+      [
+        "6d213d06-0fbb-40b6-bfdb-592823fec7dc",
+        "Floor Amend 1 AM 49 0229",
+        "",
+        "ocd-bill/ac256d0e-0283-4333-87b4-7c21a3dd2eb0",
+        "{\"_version_id\": 4, \"_internal_document_id\": 235039}",
+        ""
+      ],
+      [
+        "cf961d48-20aa-4845-823c-d9536cf35894",
+        "As introduced LC 49 2067",
+        "",
+        "ocd-bill/ac256d0e-0283-4333-87b4-7c21a3dd2eb0",
+        "{\"_version_id\": 2, \"_internal_document_id\": 229726}",
+        ""
+      ]
+    ]
+  }
+}

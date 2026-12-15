@@ -1,6 +1,8 @@
 // Saved samples for parser tests: a real file under a `__fixtures__/` folder and its sidecar
 // `<name>.meta.json` (TEST-pipeline-parsers; D-449). A file cut from a bulk original, or a
-// redacted copy (TC-17), adds the original's SHA-256 and the list of transformations.
+// redacted copy (TC-17), adds the original's SHA-256 and the list of transformations. A derived
+// file, a summary the pipeline measured rather than a fetched document, has a sidecar of the
+// derived kind instead (D-1023).
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { Hex64Schema, IsoInstantSchema } from '@citizenrun/shared';
@@ -54,6 +56,56 @@ export async function readSavedSample(path: string): Promise<{ bytes: Uint8Array
   const actual = sha256Hex(bytes);
   if (actual !== meta.sha256) {
     throw new SavedSampleMismatchError(`the saved sample ${path} does not match its sidecar`);
+  }
+  return { bytes: new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength), meta };
+}
+
+/** A repository-relative path, as a derived sidecar names its inputs and its tool. */
+const RepoPathSchema = z
+  .string()
+  .min(1)
+  .max(200)
+  .regex(/^(?:pipeline|data)\/[A-Za-z0-9._/-]+$/)
+  .refine((path) => !path.split('/').includes('..'), 'a path does not leave the repository');
+
+/** One input of a derived file: a registered dataset's edition, or a committed fixture. */
+const DerivedInputSchema = z.union([
+  z.strictObject({
+    dataset: z.string().regex(/^[a-z0-9][a-z0-9-]{1,80}$/),
+    edition: z.string().min(1).max(40),
+  }),
+  z.strictObject({ fixture: RepoPathSchema, sha256: Hex64Schema }),
+]);
+
+/**
+ * The sidecar of a derived file (D-1023): a summary the pipeline measured from datasets and
+ * committed fixtures, not a fetched document, so it has no URL or fetch time. It names what it
+ * was built from and the commit of the code that measured it.
+ */
+export const DerivedSidecarSchema = z.strictObject({
+  kind: z.literal('derived'),
+  sha256: Hex64Schema,
+  contentType: z.string().min(1).max(200),
+  description: z.string().min(1).max(300),
+  inputs: z.array(DerivedInputSchema).min(1).max(20),
+  tool: z.strictObject({
+    commit: z.string().regex(/^[0-9a-f]{40}$/),
+    paths: z.array(RepoPathSchema).min(1).max(10),
+  }),
+});
+export type DerivedSidecar = z.infer<typeof DerivedSidecarSchema>;
+
+/** Reads a derived file and its sidecar; throws when the sidecar is invalid or the hash differs. */
+export async function readDerivedSample(
+  path: string,
+): Promise<{ bytes: Uint8Array; meta: DerivedSidecar }> {
+  const [bytes, metaText] = await Promise.all([
+    readFile(path),
+    readFile(sidecarPath(path), 'utf8'),
+  ]);
+  const meta = DerivedSidecarSchema.parse(JSON.parse(metaText));
+  if (sha256Hex(bytes) !== meta.sha256) {
+    throw new SavedSampleMismatchError(`the derived file ${path} does not match its sidecar`);
   }
   return { bytes: new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength), meta };
 }

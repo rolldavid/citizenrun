@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-06 11:07:34.634556+00",
+      "2026-10-17 07:29:12.258376+00",
+      "{}",
+      "ocd-vote/bcd5f736-6b78-45af-8784-aa00fb153f78",
+      "S-RC 389",
+      "COMMITTEE OF THE WHOLE",
+      "{passage}",
+      "2025-06-05",
+      "fail",
+      "ocd-bill/d582f84d-437a-46a7-9982-08b95630af5b",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280099894&chamber=Senate&serialnumber=389"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2ce0f408-1baf-4ffe-9798-1f83cec68b41",
+        "yes",
+        "13",
+        "ocd-vote/bcd5f736-6b78-45af-8784-aa00fb153f78"
+      ],
+      [
+        "054afbd0-e8cb-4103-bb54-5095f69b1406",
+        "no",
+        "19",
+        "ocd-vote/bcd5f736-6b78-45af-8784-aa00fb153f78"
+      ],
+      [
+        "7e3776a1-acfa-44e8-a8bb-d9ba966a8a66",
+        "other",
+        "3",
+        "ocd-vote/bcd5f736-6b78-45af-8784-aa00fb153f78"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-06 10:59:47.039465+00",
+      "2026-05-09 07:04:19.325328+00",
+      "{}",
+      "ocd-bill/d582f84d-437a-46a7-9982-08b95630af5b",
+      "SP 790",
+      "Joint Order, To Require The Legislative Council To Hold A Public Hearing On L.D. 1378, I.B. 2, An Act To Protect Maine Communities By Enacting The Extreme Risk Protection Order Act",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-06-05",
+      "2025-06-05",
+      "Placed in Legislative Files (DEAD)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bb6869d0-ade7-4dfd-a7e3-b67258c8863a",
+        "LD 0 SP 790",
+        "",
+        "ocd-bill/d582f84d-437a-46a7-9982-08b95630af5b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -5,6 +5,7 @@ import type { MoneyCoverage } from './moneyCoverage.ts';
 import type { MoneyPeriod } from './moneyPeriod.ts';
 import type { PersonMoneySeat } from './personMoneySeat.ts';
 import type { RenderedLine } from './renderedLine.ts';
+import type { StateLobbyingLine } from './stateLobbyingLine.ts';
 
 export interface PersonMoney {
   personId: string;
@@ -29,6 +30,7 @@ export interface PersonMoney {
   asFiled: boolean;
   /** @nullable */
   stateSiteUrl: string | null;
+  lobbying: StateLobbyingLine[];
   footer: RenderedLine | null;
   itemUrl: string;
 }

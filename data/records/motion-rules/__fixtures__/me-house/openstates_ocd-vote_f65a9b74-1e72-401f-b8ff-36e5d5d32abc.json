@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 14:18:02.469759+00",
+      "2024-10-03 19:36:28.072447+00",
+      "{}",
+      "ocd-vote/f65a9b74-1e72-401f-b8ff-36e5d5d32abc",
+      "",
+      "INDEFINITELY POSTPONE",
+      "{passage}",
+      "2023-03-07",
+      "fail",
+      "ocd-bill/34fcde9c-f9d2-4f80-986c-5a5277bcd0c1",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280087001&chamber=House&serialnumber=6"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "636f4c56-1d84-4117-9ee7-64e7f0866453",
+        "yes",
+        "62",
+        "ocd-vote/f65a9b74-1e72-401f-b8ff-36e5d5d32abc"
+      ],
+      [
+        "ddef6633-4da9-4ffb-84c5-e1832d9b5ce6",
+        "no",
+        "78",
+        "ocd-vote/f65a9b74-1e72-401f-b8ff-36e5d5d32abc"
+      ],
+      [
+        "58db62fb-1726-4020-b475-e53676963ebe",
+        "other",
+        "10",
+        "ocd-vote/f65a9b74-1e72-401f-b8ff-36e5d5d32abc"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-03 17:15:59.705835+00",
+      "2024-10-02 23:54:47.959092+00",
+      "{}",
+      "ocd-bill/34fcde9c-f9d2-4f80-986c-5a5277bcd0c1",
+      "HP 632",
+      "Joint Resolution Expressing Support For The People Of Ukraine On The One-Year Anniversary Of Russia'S Invasion Of Ukraine",
+      "{\"joint resolution\"}",
+      "{EVENTS,\"UKRAINE INVASION\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-03-07",
+      "2023-03-09",
+      "Roll Call Ordered Roll Call Number 37 Yeas 27 - Nays 4 - Excused 4 - Absent 0",
+      "2023-03-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f41d2486-5c65-4148-8335-8505fd2f0ea4",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/34fcde9c-f9d2-4f80-986c-5a5277bcd0c1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

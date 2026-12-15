@@ -510,6 +510,79 @@ describe('the funding tables', () => {
     );
   });
 
+  it('the database accepts a state_direct row with source_files null and refuses one with an empty array', async () => {
+    const db = getTestDb();
+    const donor = await insertDonorEntity(db, {
+      kind: 'organisation',
+      entityType: 'state_donor',
+      scope: 'ZZ',
+      sourceKey: 'state:ZZ:fixture-donor-association',
+      nameAsFiled: 'FIXTURE DONOR ASSN',
+    });
+    const entity: EntityRef = { id: donor.id, sourceKey: donor.sourceKey, fecCommitteeId: null };
+    const stateRow = (channel: 'state_direct' | 'state_ie', sourceFiles: number[] | null) =>
+      insertMoneyReceipt(db, {
+        entity,
+        scope: 'ZZ',
+        cycle: 2025,
+        channel,
+        committeeId: null,
+        recipientCommitteeId: null,
+        stateFilerId: 'FIXTURE-0001',
+        recipientKind: channel === 'state_direct' ? 'campaign' : null,
+        electionYear: channel === 'state_ie' ? 2025 : null,
+        position: channel === 'state_ie' ? 'support' : null,
+        count: channel === 'state_direct' ? 2 : null,
+        countKind: channel === 'state_direct' ? 'contributions' : 'none',
+        builtFrom: 'state_file',
+        sourceFiles,
+        sourceUrl: 'https://fixture.example/report/1',
+        sourceKey: `ZZ:2025:FIXTURE-0001:${donor.sourceKey}:${channel}${channel === 'state_ie' ? ':support' : ''}`,
+      });
+    await expectCheck(stateRow('state_direct', []), 'money_receipts_small_group_check');
+    await expectCheck(stateRow('state_direct', [90000001]), 'money_receipts_small_group_check');
+    await expectCheck(stateRow('state_ie', [90000001]), 'money_receipts_small_group_check');
+    const direct = await stateRow('state_direct', null);
+    expect(direct.sourceFiles).toBeNull();
+    const ie = await stateRow('state_ie', null);
+    expect(ie.sourceFiles).toBeNull();
+    expect(
+      await countOf(sql`select count(*)::int as n from money_receipts where source_files is null`),
+    ).toBe(2);
+  });
+
+  it('the database refuses a direct row with source_files null', async () => {
+    const entity = await committee();
+    await expectCheck(
+      insertMoneyReceipt(getTestDb(), { entity, sourceFiles: null }),
+      'money_receipts_small_group_check',
+    );
+    await expectCheck(
+      insertMoneyReceipt(getTestDb(), { entity, sourceFiles: [] }),
+      'money_receipts_small_group_check',
+    );
+    await insertMoneyReceipt(getTestDb(), { entity, sourceFiles: [90000001] });
+  });
+
+  it('a small-group earmarked row with an amount is still refused', async () => {
+    const entity = await committee();
+    await expectCheck(
+      insertMoneyReceipt(getTestDb(), {
+        entity,
+        ...EARMARKED,
+        smallGroup: true,
+        count: null,
+        countKind: 'none',
+        sourceFiles: null,
+        amountNetCents: 100_000,
+        grossCents: 100_000,
+        voidsCents: 0,
+        refundsCents: 0,
+      }),
+      'money_receipts_small_group_check',
+    );
+  });
+
   it('a money scope needs its periods', async () => {
     expect(
       await refusal(

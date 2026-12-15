@@ -215,6 +215,139 @@
           "payload"
         ]
       },
+      "AttendancePeriod": {
+        "type": "object",
+        "properties": {
+          "bodyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "bodyName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "period": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "congress"
+                    ]
+                  },
+                  "congress": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999
+                  }
+                },
+                "required": [
+                  "kind",
+                  "congress"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "session"
+                    ]
+                  },
+                  "session": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "required": [
+                  "kind",
+                  "session"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "term"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "rollCallsHeld": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recorded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "present": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "excused": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "bodyKey",
+          "bodyName",
+          "period",
+          "from",
+          "to",
+          "rollCallsHeld",
+          "recorded",
+          "present",
+          "missed",
+          "excused",
+          "complete",
+          "sourceUrl",
+          "asOf"
+        ],
+        "additionalProperties": false
+      },
       "BallotLine": {
         "type": [
           "string",
@@ -1116,6 +1249,71 @@
               "issueCodes"
             ]
           },
+          "stateLobbying": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 2000,
+                  "maximum": 2100
+                },
+                "employerName": {
+                  "type": "string"
+                },
+                "compensationCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "expensesCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "crossCheck": {
+                  "type": "string",
+                  "enum": [
+                    "agrees",
+                    "conflict",
+                    "single_source"
+                  ]
+                },
+                "crossCheckCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": "string"
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "scope",
+                "year",
+                "employerName",
+                "compensationCents",
+                "expensesCents",
+                "crossCheck",
+                "crossCheckCents",
+                "sourceUrl",
+                "checkedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
           "links": {
             "type": "array",
             "items": {
@@ -1148,10 +1346,151 @@
           "transfers",
           "filers",
           "registrant",
+          "stateLobbying",
           "links",
           "changes",
           "itemUrl"
         ]
+      },
+      "CommitteeSeatView": {
+        "type": "object",
+        "properties": {
+          "committeeKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(US|[A-Z]{2})$"
+          },
+          "chamber": {
+            "type": "string",
+            "enum": [
+              "house",
+              "senate",
+              "joint",
+              "lower",
+              "upper",
+              "legislature"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "parent": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "committeeKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "committeeKey",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "chair",
+              "vice_chair",
+              "ranking_member",
+              "member",
+              "ex_officio",
+              "other"
+            ]
+          },
+          "roleAsWritten": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "side": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "majority",
+              "minority",
+              null
+            ]
+          },
+          "rank": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sourceId",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "conflict": {
+            "type": "boolean"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "committeeKey",
+          "scope",
+          "chamber",
+          "name",
+          "parent",
+          "role",
+          "roleAsWritten",
+          "side",
+          "rank",
+          "url",
+          "sources",
+          "conflict",
+          "checkedAt"
+        ],
+        "additionalProperties": false
       },
       "Confidence": {
         "type": "string",
@@ -2463,6 +2802,203 @@
         },
         "required": [
           "error"
+        ]
+      },
+      "ExecutiveActionRow": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "bill_signed",
+              "bill_vetoed",
+              "bill_line_item_veto",
+              "bill_pocket_veto",
+              "bill_became_law_unsigned",
+              "veto_overridden",
+              "executive_order",
+              "tie_breaking_vote",
+              "agreement_287g",
+              "matter_vetoed"
+            ]
+          },
+          "scope": {
+            "type": "string"
+          },
+          "office": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title"
+            ]
+          },
+          "person": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "holderBasis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "term_dates",
+              "term_dates_and_source",
+              null
+            ]
+          },
+          "holderConflict": {
+            "type": "boolean"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "actionText": {
+            "type": "string"
+          },
+          "identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "agreementModel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "jail_enforcement",
+              "task_force",
+              "warrant_service_officer",
+              null
+            ]
+          },
+          "measure": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "slug"
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "source",
+                    "document"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                },
+                "host": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "url",
+                "host"
+              ]
+            }
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "scope",
+          "office",
+          "person",
+          "holderBasis",
+          "holderConflict",
+          "date",
+          "actionText",
+          "identifier",
+          "title",
+          "number",
+          "agreementModel",
+          "measure",
+          "links",
+          "checkedAt"
+        ]
+      },
+      "ExecutiveActionRowPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExecutiveActionRow"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "ExploreItem": {
@@ -4631,6 +5167,222 @@
           "name",
           "icon",
           "sort"
+        ]
+      },
+      "IssueLensLine": {
+        "type": "object",
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "topicName": {
+            "type": "string"
+          },
+          "officeRelevance": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "officeId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "relevance": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "enum": [
+                        1
+                      ]
+                    },
+                    {
+                      "type": "number",
+                      "enum": [
+                        2
+                      ]
+                    },
+                    {
+                      "type": "number",
+                      "enum": [
+                        3
+                      ]
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "officeId",
+                "relevance"
+              ]
+            }
+          },
+          "votes": {
+            "type": "object",
+            "properties": {
+              "listed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "larger": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "counted": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "familyLines": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FamilyClaim"
+                }
+              },
+              "votesHref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "listed",
+              "larger",
+              "counted",
+              "familyLines",
+              "votesHref"
+            ]
+          },
+          "sponsored": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latest": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "measureKey": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "identifier": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "introducedOn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date"
+                    },
+                    "quote": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "two_pass",
+                        "tag_only"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "tagged",
+                        "audited"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "measureKey",
+                    "slug",
+                    "identifier",
+                    "title",
+                    "introducedOn",
+                    "quote",
+                    "method",
+                    "status"
+                  ]
+                },
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "count",
+              "latest"
+            ]
+          },
+          "statement": {
+            "$ref": "#/components/schemas/PersonQuote"
+          },
+          "executive": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latest": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "action": {
+                      "$ref": "#/components/schemas/ExecutiveActionRow"
+                    },
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "measure_label",
+                        "document_label",
+                        "rule"
+                      ]
+                    },
+                    "quote": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "action",
+                    "via",
+                    "quote"
+                  ]
+                },
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "count",
+              "latest"
+            ]
+          },
+          "moneyLine": {
+            "$ref": "#/components/schemas/TopicMoneyLine"
+          }
+        },
+        "required": [
+          "issueId",
+          "topicName",
+          "officeRelevance",
+          "votes",
+          "sponsored",
+          "statement",
+          "executive",
+          "moneyLine"
         ]
       },
       "IssuePage": {
@@ -10611,6 +11363,25 @@
           "asOf"
         ]
       },
+      "PersonIssueLens": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IssueLensLine"
+            }
+          }
+        },
+        "required": [
+          "personId",
+          "issues"
+        ]
+      },
       "PersonMoney": {
         "type": "object",
         "properties": {
@@ -10712,6 +11483,12 @@
               "null"
             ]
           },
+          "lobbying": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StateLobbyingLine"
+            }
+          },
           "footer": {
             "$ref": "#/components/schemas/RenderedLine"
           },
@@ -10733,6 +11510,7 @@
           "stateSummary",
           "asFiled",
           "stateSiteUrl",
+          "lobbying",
           "footer",
           "itemUrl"
         ]
@@ -10915,6 +11693,33 @@
           "text",
           "updatedAt"
         ]
+      },
+      "PersonService": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "committees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommitteeSeatView"
+            }
+          },
+          "attendance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendancePeriod"
+            }
+          }
+        },
+        "required": [
+          "personId",
+          "committees",
+          "attendance"
+        ],
+        "additionalProperties": false
       },
       "PersonSummary": {
         "type": [
@@ -14270,6 +15075,77 @@
         "required": [
           "email"
         ]
+      },
+      "StateLobbyingLine": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "official_employment",
+              "official_benefit"
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2100
+          },
+          "employerName": {
+            "type": "string"
+          },
+          "roleText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "benefitKind": {
+            "type": "string",
+            "enum": [
+              "employment",
+              "entertainment",
+              "gift",
+              "travel",
+              "other"
+            ]
+          },
+          "amountCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "amountText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "year",
+          "employerName",
+          "roleText",
+          "benefitKind",
+          "amountCents",
+          "amountText",
+          "sourceUrl",
+          "checkedAt"
+        ],
+        "additionalProperties": false
       },
       "SuggestPlacesBody": {
         "type": "object",
@@ -21707,6 +22583,139 @@
         }
       }
     },
+    "/v1/offices/{id}/executive-actions": {
+      "get": {
+        "operationId": "listOfficeExecutiveActions",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bill_signed",
+                "bill_vetoed",
+                "bill_line_item_veto",
+                "bill_pocket_veto",
+                "bill_became_law_unsigned",
+                "veto_overridden",
+                "executive_order",
+                "tie_breaking_vote",
+                "agreement_287g",
+                "matter_vetoed"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the office's executive actions, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutiveActionRowPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such office, the office is retired, or its scope's record does not show.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/offices/{id}/field-reports": {
       "post": {
         "operationId": "createFieldReport",
@@ -22479,6 +23488,240 @@
           },
           "404": {
             "description": "No such person, or disclosures and ethics documents are not shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/executive-actions": {
+      "get": {
+        "operationId": "listPersonExecutiveActions",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "bill_signed",
+                "bill_vetoed",
+                "bill_line_item_veto",
+                "bill_pocket_veto",
+                "bill_became_law_unsigned",
+                "veto_overridden",
+                "executive_order",
+                "tie_breaking_vote",
+                "agreement_287g",
+                "matter_vetoed"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the person's executive actions in every office they acted in, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutiveActionRowPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, or records do not show.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/issues": {
+      "get": {
+        "operationId": "getPersonIssueLens",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,18}$"
+            },
+            "required": false,
+            "name": "issueIds",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's record on each chosen issue: relevance, votes, sponsored measures, statement, executive actions and money line.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonIssueLens"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or an issue id is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, or the Record section does not show for the person.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23562,6 +24805,98 @@
           },
           "404": {
             "description": "The person does not resolve.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/service": {
+      "get": {
+        "operationId": "getPersonService",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's committee seats in the current bodies' scopes and attendance per body and period.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonService"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, or the Record section does not show for the person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
             "content": {
               "application/json": {
                 "schema": {

@@ -15,6 +15,7 @@ function election(officeKey: string, date: string): BElection {
     party: null,
     turnout_class: 'presidential_general',
     deadline_conflict: null,
+    elects_outright: null,
     field_meta: {},
   };
 }

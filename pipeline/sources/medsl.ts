@@ -1,8 +1,12 @@
 // MEDSL precinct-level returns by individual state for the general elections of 2018 to 2024
 // (PIPE-results-money; D-322, D-331, D-332, D-922): every year from its by-state release on the
 // Harvard Dataverse. Every request goes through the fetcher, every file through ensureDatasetFile;
-// a file behind a guestbook is never fetched past the guestbook (needs_seed). Local returns are
-// read only for the contests the contest inventory places (D-942 O-B).
+// a file behind a guestbook is never fetched past the guestbook (needs_seed). A guestbook year with
+// a GitHub copy (2018, 2020) reads the state's file from it when its MD5 is the Dataverse file's
+// (medsl-mirror.ts, D-1016). Local returns are read only for the contests the contest inventory
+// places (D-942 O-B). A state's file is found by its postal code or its spelled-out name (2022
+// names files `ak22_cleaned.tab`, `colorado_cleaned.tab` and `2022-wa-local-precinct-general.tab`
+// alike).
 import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
@@ -11,12 +15,14 @@ import type { CsvError } from 'csv-parse';
 import { parse as parseSync } from 'csv-parse/sync';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
+import { readInMemory } from '../lib/fetch/recipes/json-export.ts';
 import type { FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
 import { datasetTempFile, ensureDatasetFile, readEditionRecord } from './dataset.ts';
 import type { EnsureDatasetFileOptions } from './dataset.ts';
+import { MEDSL_MIRRORS, loadMirrorFile } from './medsl-mirror.ts';
 
 export const SOURCE_IDS = [
   'medsl-precinct-2018',
@@ -96,9 +102,24 @@ const ZIP_SIGNATURE = [0x50, 0x4b, 0x03, 0x04] as const;
 const MEDSL_MAX_BYTES = 1_000_000_000;
 const HEAD_BYTES = 65_536;
 const DETAIL_ITEMS = 5;
-const TOKEN_SPLIT = /[-_.]/;
+const TOKEN_SPLIT = /[-_.\s]/;
 /** The 51 codes a Dataverse file name may name. */
 const STATE_CODES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((row) => row.code));
+/**
+ * The 51 names a Dataverse file name may spell out (`colorado_cleaned.tab`,
+ * `south_carolina_cleaned.tab`, `louisiana_20240306.csv`), as lower-case words, the names of most
+ * words first so that `west_virginia` is never read as Virginia.
+ */
+const STATE_NAMES: readonly { readonly code: string; readonly words: readonly string[] }[] = [
+  ...PIPELINE_STATES.map((row) => ({ code: row.code, words: row.name.toLowerCase().split(' ') })),
+].sort((a, b) => b.words.length - a.words.length);
+/**
+ * Stage values a file writes for a stage MedslRow names otherwise: Georgia's 2022 file writes its
+ * December general runoff `GEN RUNOFF`. Any other value is kept as written.
+ */
+export const MEDSL_STAGE_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  'GEN RUNOFF': 'RUNOFF',
+});
 
 /** A header line without every column of MEDSL_COLUMNS; `missing` names them. */
 export class MedslHeaderError extends Error {
@@ -113,13 +134,61 @@ export class MedslHeaderError extends Error {
 
 /** A line the CSV parser cannot read; names the line number and never its text. */
 export class MedslFormatError extends Error {
-  override readonly name = 'MedslFormatError';
+  override readonly name: string = 'MedslFormatError';
   readonly line: number | null;
 
   constructor(line: number | null) {
     super(`malformed MEDSL file${line === null ? '' : ` at line ${String(line)}`}`);
     this.line = line;
   }
+}
+
+/**
+ * The lines a spreadsheet sheet holds. A state file of exactly this many lines was cut there when
+ * it was saved from a spreadsheet (California's 2022 file is), so its totals are not the count.
+ */
+export const SPREADSHEET_SHEET_LINES = 1_048_576;
+
+/** A file cut at SPREADSHEET_SHEET_LINES: its year fails as a malformed file does. */
+export class MedslTruncatedError extends MedslFormatError {
+  override readonly name: string = 'MedslTruncatedError';
+}
+
+/**
+ * A row's date as YYYY-MM-DD: written so, or written M/D/YY or M/D/YYYY (California's 2022 file
+ * writes `11/8/22`) when that year is the row's `year`; null for anything else.
+ */
+export function medslDate(date: string, year: string): string | null {
+  const text = date.trim();
+  const yearText = year.trim();
+  if (!/^\d{4}$/.test(yearText)) {
+    return null;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return text;
+  }
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(text);
+  if (match === null) {
+    return null;
+  }
+  const [, monthText = '', dayText = '', writtenYear = ''] = match;
+  const rowYear = Number(yearText);
+  const fullYear =
+    writtenYear.length === 4
+      ? Number(writtenYear)
+      : rowYear % 100 === Number(writtenYear)
+        ? rowYear
+        : null;
+  if (fullYear !== rowYear) {
+    return null;
+  }
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const when = new Date(Date.UTC(fullYear, month - 1, day));
+  if (when.getUTCMonth() !== month - 1 || when.getUTCDate() !== day) {
+    return null;
+  }
+  return when.toISOString().slice(0, 10);
 }
 
 /**
@@ -152,6 +221,12 @@ function parseHeader(line: string): { delimiter: string; header: string[] } {
 
 function collapse(value: string): string {
   return value.trim().replace(/\s+/g, ' ');
+}
+
+/** A `stage` value trimmed, upper-cased and spaces collapsed, through MEDSL_STAGE_ALIASES. */
+export function medslStage(value: string): string {
+  const stage = collapse(value).toUpperCase();
+  return MEDSL_STAGE_ALIASES[stage] ?? stage;
 }
 
 /**
@@ -194,16 +269,16 @@ function toRow(
   if (votes === null) {
     return { skip: 'bad_votes' };
   }
-  const date = field('date').trim();
   const yearText = field('year').trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{4}$/.test(yearText)) {
+  const date = medslDate(field('date'), yearText);
+  if (date === null) {
     return { skip: 'bad_date' };
   }
   const seats = wholeNumber(field('magnitude'));
   const magnitude = seats !== null && seats > 0 ? seats : null;
   return {
     year: Number(yearText),
-    stage: collapse(field('stage')).toUpperCase(),
+    stage: medslStage(field('stage')),
     special,
     statePo,
     office: collapse(field('office')).toUpperCase(),
@@ -307,7 +382,11 @@ function tokens(name: string): readonly string[] {
   return name.split(TOKEN_SPLIT);
 }
 
-/** True when a file name holds the token `local` (D-322). */
+/**
+ * True when a file name holds the token `local` (D-322). Such a file is a state's file only when the
+ * release holds no other file of the state: 2022 names eight states' whole files
+ * `2022-<st>-local-precinct-general`.
+ */
 function isLocal(name: string): boolean {
   return tokens(name).includes('local');
 }
@@ -343,31 +422,45 @@ export type DataverseDataset = {
 };
 
 /**
- * The state codes a file name holds as tokens (D-922): on the name without its extension, the
- * lower- or upper-case code bounded by `-`, `_`, `.` or either end, directly followed or not by a
- * two-digit year (`nc24`).
+ * The states a file name holds as tokens (D-922): on the name without its extension, split at `-`,
+ * `_`, `.` and spaces, the lower- or upper-case code directly followed or not by a two-digit year
+ * (`nc24`), or the state's name spelled out in words of any case (`colorado`, `south_carolina`;
+ * a name's words are taken once, so `west_virginia` is not Virginia).
  */
 function stateTokens(name: string, codes: ReadonlySet<string>): readonly string[] {
   const found = new Set<string>();
-  for (const part of tokens(stem(name))) {
-    const match = /^([a-z]{2}|[A-Z]{2})(\d{2})?$/.exec(part);
+  const parts = tokens(stem(name));
+  const lower = parts.map((part) => part.toLowerCase());
+  for (let i = 0; i < parts.length;) {
+    const named = STATE_NAMES.find(({ words }) =>
+      words.every((word, offset) => lower[i + offset] === word),
+    );
+    if (named !== undefined) {
+      if (codes.has(named.code)) {
+        found.add(named.code);
+      }
+      i += named.words.length;
+      continue;
+    }
+    const match = /^([a-z]{2}|[A-Z]{2})(\d{2})?$/.exec(parts[i] ?? '');
     const code = match?.[1]?.toUpperCase();
     if (code !== undefined && codes.has(code)) {
       found.add(code);
     }
+    i += 1;
   }
   return [...found];
 }
 
-/** The files a pick reads: local returns and documents dropped. */
+/** The files a pick reads: documents dropped. */
 function candidateFiles(dataset: DataverseDataset): readonly DataverseFile[] {
-  return dataset.files.filter((file) => !isLocal(file.name) && !isDocument(file.name));
+  return dataset.files.filter((file) => !isDocument(file.name));
 }
 
 /**
- * The states of a by-individual-state release (D-922): after dropping local returns and documents,
- * at least one file name holds a state token and every file name holding a state token holds
- * exactly one. Null when the dataset does not qualify.
+ * The states of a by-individual-state release (D-922): after dropping documents, at least one file
+ * name holds a state token and every file name holding a state token holds exactly one. Null when
+ * the dataset does not qualify.
  */
 export function byStateCoverage(
   dataset: DataverseDataset,
@@ -392,18 +485,49 @@ export function isByStateRelease(dataset: DataverseDataset, codes: ReadonlySet<s
   return byStateCoverage(dataset, codes) !== null;
 }
 
+/** A year's recorded file names by state (PIPE-results-money step 1, D-922 as changed by D-940). */
+export type MedslFileAliases = Readonly<Partial<Record<number, Readonly<Record<string, string>>>>>;
+
+/**
+ * File aliases: the file of a state in a year's release whose name holds no state token, named
+ * where the pick rules of D-922 find none, each recorded with the release's file list and the date
+ * read in `data/sources.yaml`. An alias is used only when every row of the file carries the state's
+ * `state_po`. The 2022 release's file list read on 2026-12-14 names a file the pick rules find for
+ * every state (a state token, the state's whole name or a `local` file of the state), and each of
+ * the eleven files the 2022 run had missed holds rows of its state only, so no year needs one.
+ */
+export const MEDSL_FILE_ALIASES: MedslFileAliases = Object.freeze({});
+
+/** The release file a recorded alias names, by its published or its original name. */
+function aliasFile(
+  release: DataverseDataset,
+  year: number,
+  state: string,
+  aliases: MedslFileAliases,
+): DataverseFile | null {
+  const name = aliases[year]?.[state];
+  if (name === undefined) {
+    return null;
+  }
+  return release.files.find((entry) => entry.name === name || entry.originalName === name) ?? null;
+}
+
 /**
  * The state's file of the year's by-state release, or why there is none (D-922). Of several
  * qualifying datasets the one covering the most states is used; a tie is `not_found` with their
- * DOIs. Of several files of the state the one with the shortest name without its extension is
- * taken when exactly one is shortest; otherwise the state is `not_found` with the file names.
+ * DOIs. A file of local returns is read only when the state has no other file. Of several files of
+ * the state the one with the shortest name without its extension is taken when exactly one is
+ * shortest; otherwise the state is `not_found` with the file names. When the release has no file
+ * of the state, a file `aliases` names for the year and state is taken and marked `alias`; its rows
+ * are checked when it is read.
  */
 export function pickDataverseFile(
   datasets: readonly DataverseDataset[],
   year: number,
   state: string,
   codes: ReadonlySet<string>,
-): { dataset: DataverseDataset; file: DataverseFile } | { notFound: string } {
+  aliases: MedslFileAliases = MEDSL_FILE_ALIASES,
+): { dataset: DataverseDataset; file: DataverseFile; alias?: true } | { notFound: string } {
   const releases = datasets.flatMap((dataset) => {
     if (!dataset.title.includes(String(year)) || !dataset.title.includes('Precinct')) {
       return [];
@@ -426,14 +550,19 @@ export function pickDataverseFile(
     };
   }
   const release = first.dataset;
-  const files = candidateFiles(release).filter((entry) =>
+  const own = candidateFiles(release).filter((entry) =>
     stateTokens(entry.name, codes).includes(state),
   );
+  const whole = own.filter((entry) => !isLocal(entry.name));
+  const files = whole.length > 0 ? whole : own;
   const shortest = Math.min(...files.map((entry) => stem(entry.name).length));
   const picked = files.filter((entry) => stem(entry.name).length === shortest);
   const [file] = picked;
   if (file === undefined) {
-    return { notFound: `no_file:${release.doi}` };
+    const alias = aliasFile(release, year, state, aliases);
+    return alias === null
+      ? { notFound: `no_file:${release.doi}` }
+      : { dataset: release, file: alias, alias: true };
   }
   if (picked.length > 1) {
     return {
@@ -507,7 +636,18 @@ function failureReason(result: Exclude<FetchResult, { kind: 'ok' }>): string {
   }
 }
 
-async function fetchJson<T>(ctx: RunContext, url: string, schema: z.ZodType<T>): Promise<T> {
+/** The largest catalog answer read (the search and a dataset's metadata are tens of kilobytes). */
+const JSON_MAX_BYTES = 20_000_000;
+
+/** A catalog answer's bytes: from the cache, or in a dry run (which writes no cache) read in memory. */
+async function answerBytes(ctx: RunContext, url: string): Promise<Uint8Array> {
+  if (ctx.bucket.dryRun) {
+    const read = await readInMemory(ctx.fetcher, { url, class: 'api' }, JSON_MAX_BYTES);
+    if (read.kind !== 'read') {
+      throw new MedslRequestError(failureReason(read));
+    }
+    return read.bytes;
+  }
   const result = await ctx.fetcher.fetch({ url, class: 'api' });
   if (result.kind !== 'ok') {
     throw new MedslRequestError(failureReason(result));
@@ -516,6 +656,11 @@ async function fetchJson<T>(ctx: RunContext, url: string, schema: z.ZodType<T>):
   if (bytes === null) {
     throw new MedslRequestError('not_cached');
   }
+  return bytes;
+}
+
+async function fetchJson<T>(ctx: RunContext, url: string, schema: z.ZodType<T>): Promise<T> {
+  const bytes = await answerBytes(ctx, url);
   let raw: unknown;
   try {
     raw = JSON.parse(Buffer.from(bytes).toString('utf8'));
@@ -590,22 +735,27 @@ function storedLines(ctx: RunContext, key: string, name: string): () => AsyncIte
 /**
  * A year's lines whose header is checked against that year's columns first (MedslHeaderError), so
  * a file from MEDSL_PARTY_DETAILED_FROM on without `party_detailed` fails its year for the state.
+ * A file of exactly SPREADSHEET_SHEET_LINES lines fails at its end (MedslTruncatedError), so no
+ * row of a cut file is counted.
  */
-function yearChecked(
+export function yearChecked(
   lines: () => AsyncIterable<string>,
   year: MedslYear,
 ): () => AsyncIterable<string> {
   return async function* checked(): AsyncIterable<string> {
-    let first = true;
+    let count = 0;
     for await (const line of lines()) {
-      if (first) {
-        first = false;
+      count += 1;
+      if (count === 1) {
         const missing = missingMedslColumns(parseHeader(line).header, year);
         if (missing.length > 0) {
           throw new MedslHeaderError(missing);
         }
       }
       yield line;
+    }
+    if (count === SPREADSHEET_SHEET_LINES) {
+      throw new MedslTruncatedError(count);
     }
   };
 }
@@ -717,18 +867,64 @@ function dataverseCatalog(ctx: RunContext): Promise<readonly DataverseDataset[]>
   return found;
 }
 
+/** True when a row of the file carries another state's `state_po` (an alias is then refused). */
+async function holdsOtherState(
+  lines: () => AsyncIterable<string>,
+  state: string,
+  year: MedslYear,
+): Promise<boolean> {
+  for await (const row of readMedslRows(lines(), state, year)) {
+    if ('skip' in row && row.skip === 'other_state') {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** An alias file is used only when every row carries the state's `state_po`; else `not_found`. */
+async function checkedAlias(
+  source: MedslYearSource,
+  state: string,
+  year: MedslYear,
+  alias: boolean,
+): Promise<MedslYearSource> {
+  if (!alias || source.status !== 'ok') {
+    return source;
+  }
+  return (await holdsOtherState(source.lines, state, year))
+    ? { status: 'not_found', datasetId: source.datasetId, detail: 'alias_other_state' }
+    : source;
+}
+
 async function loadDataverse(
   ctx: RunContext,
   year: MedslYear,
   state: string,
+  aliases: MedslFileAliases,
 ): Promise<MedslYearSource> {
   const datasetId = `medsl-precinct-${String(year)}`;
   // The state asked for is always a code, so a fixture state reads like the others.
   const codes = new Set([...STATE_CODES, state]);
-  const picked = pickDataverseFile(await dataverseCatalog(ctx), year, state, codes);
+  const picked = pickDataverseFile(await dataverseCatalog(ctx), year, state, codes, aliases);
   if ('notFound' in picked) {
     return { status: 'not_found', datasetId, detail: picked.notFound };
   }
+  return checkedAlias(
+    await loadPicked(ctx, year, state, datasetId, picked),
+    state,
+    year,
+    picked.alias === true,
+  );
+}
+
+/** Reads the picked file of the release: a seeded copy, the year's mirror, or a download. */
+async function loadPicked(
+  ctx: RunContext,
+  year: MedslYear,
+  state: string,
+  datasetId: string,
+  picked: { dataset: DataverseDataset; file: DataverseFile },
+): Promise<MedslYearSource> {
   const { dataset, file } = picked;
   const edition = dataset.releaseDate;
   const sourceUrl = `https://doi.org/${dataset.doi.slice('doi:'.length)}`;
@@ -746,6 +942,34 @@ async function loadDataverse(
     record?.seeded === true &&
     record.files.some((entry) => entry.name === fileName) &&
     (await ctx.bucket.head(seededKey)) !== null;
+  const mirror = MEDSL_MIRRORS[year];
+  if (!seeded && dataset.guestbook && mirror !== undefined) {
+    // The Dataverse would answer 400 behind its guestbook: the year's GitHub copy is read instead,
+    // and only a copy whose CSV has the Dataverse MD5 is used.
+    const copy = await loadMirrorFile(ctx, mirror, {
+      datasetId,
+      edition,
+      sourceUrl,
+      year,
+      state,
+      md5: file.md5,
+    });
+    if (copy.status !== 'ok') {
+      const reason = copy.status === 'needs_seed' ? `guestbook;${copy.detail}` : copy.detail;
+      return {
+        status: copy.status,
+        datasetId,
+        detail: `${reason};${where};mirror=${copy.url}`,
+      };
+    }
+    return {
+      status: 'ok',
+      datasetId,
+      edition,
+      sourceUrl,
+      lines: yearChecked(copy.lines, year),
+    };
+  }
   let key: string;
   if (seeded) {
     key = seededKey;
@@ -777,16 +1001,18 @@ async function loadDataverse(
 /**
  * Finds, downloads (ensureDatasetFile) and opens the state's file of one year. A request that
  * fails is `failed` with its reason; a body that is not the file, or a file behind a guestbook,
- * is `needs_seed`; a year or state with no file is `not_found`.
+ * is `needs_seed`; a year or state with no file, or an alias file holding another state's rows, is
+ * `not_found`.
  */
 export async function loadMedslYear(
   ctx: RunContext,
   year: MedslYear,
   state: string,
+  aliases: MedslFileAliases = MEDSL_FILE_ALIASES,
 ): Promise<MedslYearSource> {
   const datasetId = `medsl-precinct-${String(year)}`;
   try {
-    return await loadDataverse(ctx, year, state);
+    return await loadDataverse(ctx, year, state, aliases);
   } catch (error) {
     if (error instanceof MedslRequestError) {
       return { status: 'failed', datasetId, detail: error.reason };

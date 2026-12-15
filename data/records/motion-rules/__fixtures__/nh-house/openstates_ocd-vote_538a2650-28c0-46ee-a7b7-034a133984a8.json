@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-19 02:07:21.192642+00",
+      "2023-12-07 08:11:16.594641+00",
+      "{}",
+      "ocd-vote/538a2650-28c0-46ee-a7b7-034a133984a8",
+      "",
+      "Previous Question",
+      "{passage}",
+      "2023-05-18T16:11:01-04:00",
+      "pass",
+      "ocd-bill/3136cb41-ab95-40e9-b015-aa405bf96eda",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H164"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7da4c426-3be0-4654-96a4-9fcd5186aeae",
+        "yes",
+        "196",
+        "ocd-vote/538a2650-28c0-46ee-a7b7-034a133984a8"
+      ],
+      [
+        "86042e84-148d-470f-941c-bbf615a45fe5",
+        "no",
+        "169",
+        "ocd-vote/538a2650-28c0-46ee-a7b7-034a133984a8"
+      ],
+      [
+        "18b82fba-2333-4dcf-95e5-879caf66670b",
+        "other",
+        "29",
+        "ocd-vote/538a2650-28c0-46ee-a7b7-034a133984a8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-26 02:03:01.363157+00",
+      "2023-11-27 06:07:11.445963+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/3136cb41-ab95-40e9-b015-aa405bf96eda",
+      "SB 263",
+      "extending the New Hampshire granite advantage health care program and reestablishing the commission to evaluate the effectiveness and future of the New Hampshire granite advantage health care program.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-25",
+      "2023-11-16",
+      "Minority Committee Report: Ought to Pass",
+      "2023-11-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6947c974-f5e6-43dc-a09d-7cf77f1a804a",
+        "Amendment #2023-0657s",
+        "",
+        "ocd-bill/3136cb41-ab95-40e9-b015-aa405bf96eda",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

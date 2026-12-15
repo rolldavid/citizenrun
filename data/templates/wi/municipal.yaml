@@ -1,0 +1,484 @@
+# Wisconsin: cities, villages and towns (the municipal fragment, D-950).
+schema_version: 1
+state: WI
+calendar_pages:
+  - url: https://elections.wi.gov/sites/default/files/documents/2025%20Wisconsin%20Elections%20Calendar%20Portrait_0.pdf
+    scope: city
+    notes: The Elections Commission's calendar of election events from November 2024 to January 2026, with the spring election's nomination-paper and caucus dates for cities and villages.
+  - url: https://tn.siren.wi.gov/wp-content/uploads/2025/2026ElectionInfo.pdf
+    scope: township
+    notes: The Elections Commission's calendar of election events from November 2025 to January 2027 as a town publishes it, with the caucus and nomination-paper dates of the 2026 and 2027 spring elections.
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+      quote: The mayor and alderpersons shall be elected by the voters.
+      citation: Wis. Stat. 62.09(3)(a)
+    offices:
+      - key: wi-muni-city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+            quote: The mayor and alderpersons shall be elected by the voters.
+            citation: Wis. Stat. 62.09(3)(a)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+          quote: Except as otherwise specially provided the regular term of elective officers shall be 2 years.
+          citation: Wis. Stat. 62.09(5)(b)
+        term_limit_terms: null
+        schedule: wi_muni_city
+        track_set: wi_muni_papers
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/5/ii/60
+          quote: No party designation shall appear on the official ballot for city offices.
+          citation: Wis. Stat. 5.60(3)(am)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: an elector of the city
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+            quote: No person shall be elected by the people to a city office who is not at the time of election a citizen of the United States and of this state, and an elector of the city, and in case of an aldermanic district office, of the aldermanic district, and actually residing therein.
+            citation: Wis. Stat. 62.09(2)(a)
+          - kind: residency
+            value: actually residing in the city
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+            quote: No person shall be elected by the people to a city office who is not at the time of election a citizen of the United States and of this state, and an elector of the city, and in case of an aldermanic district office, of the aldermanic district, and actually residing therein.
+            citation: Wis. Stat. 62.09(2)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wi-muni-city-alderpersons
+        office_type: city-council
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+          quote: Except as otherwise specially provided the regular term of elective officers shall be 2 years.
+          citation: Wis. Stat. 62.09(5)(b)
+        term_limit_terms: null
+        schedule: wi_muni_city
+        track_set: wi_muni_papers
+        partisan:
+          value: false
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/5/ii/60
+          quote: No party designation shall appear on the official ballot for city offices.
+          citation: Wis. Stat. 5.60(3)(am)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: an elector of the city and of the aldermanic district
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+            quote: No person shall be elected by the people to a city office who is not at the time of election a citizen of the United States and of this state, and an elector of the city, and in case of an aldermanic district office, of the aldermanic district, and actually residing therein.
+            citation: Wis. Stat. 62.09(2)(a)
+          - kind: residency
+            value: actually residing in the aldermanic district
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/62/i/09
+            quote: No person shall be elected by the people to a city office who is not at the time of election a citizen of the United States and of this state, and an elector of the city, and in case of an aldermanic district office, of the aldermanic district, and actually residing therein.
+            citation: Wis. Stat. 62.09(2)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: wi-muni-village-president
+        office_type: mayor
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} President'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
+            quote: 'At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable.'
+            citation: Wis. Stat. 61.19
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
+          quote: Except as otherwise provided by law, the term of office of all village officers is 2 years.
+          citation: Wis. Stat. 61.23(1)
+        term_limit_terms: null
+        schedule: wi_muni_village_officers
+        track_set: wi_muni_caucus
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wi-muni-village-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
+            quote: 'At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable.'
+            citation: Wis. Stat. 61.19
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
+          quote: Except as otherwise provided by law, the term of office of all village officers is 2 years.
+          citation: Wis. Stat. 61.23(1)
+        term_limit_terms: null
+        schedule: wi_muni_village_officers
+        track_set: wi_muni_caucus
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wi-muni-village-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
+            quote: 'At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable.'
+            citation: Wis. Stat. 61.19
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
+          quote: Except as otherwise provided by law, the term of office of all village officers is 2 years.
+          citation: Wis. Stat. 61.23(1)
+        term_limit_terms: null
+        schedule: wi_muni_village_officers
+        track_set: wi_muni_caucus
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wi-muni-village-constable
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/19
+            quote: 'At the annual spring election in each village in odd-numbered years, except as otherwise provided herein, there shall be chosen: A president, a clerk, a treasurer, an assessor if election of the assessor is provided and a constable.'
+            citation: Wis. Stat. 61.19
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/23
+          quote: Except as otherwise provided by law, the term of office of all village officers is 2 years.
+          citation: Wis. Stat. 61.23(1)
+        term_limit_terms: null
+        schedule: wi_muni_village_officers
+        track_set: wi_muni_caucus
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wi-muni-village-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: ' village$'
+          population_min: 351
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/20
+            quote: Villages shall have 6 trustees, except as provided otherwise in sub. (3), whose term of office shall be 2 years, 3 of whom shall be elected each year.
+            citation: Wis. Stat. 61.20(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/20
+          quote: Villages shall have 6 trustees, except as provided otherwise in sub. (3), whose term of office shall be 2 years, 3 of whom shall be elected each year.
+          citation: Wis. Stat. 61.20(1)
+        stagger:
+          - group: A
+            seats: 3
+            every: 2
+            first: 2025
+          - group: B
+            seats: 3
+            every: 2
+            first: 2026
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/20
+          quote: Villages shall have 6 trustees, except as provided otherwise in sub. (3), whose term of office shall be 2 years, 3 of whom shall be elected each year.
+          citation: Wis. Stat. 61.20(1)
+        term_limit_terms: null
+        schedule: wi_muni_village_trustees
+        track_set: wi_muni_caucus
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wi-muni-village-trustees-small
+        office_type: city-council
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: 350
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/20
+            quote: Villages having a population of 350 or less shall have 2 trustees, who together with the president shall constitute the village board, a majority of whom shall constitute a quorum.
+            citation: Wis. Stat. 61.20(3)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/20
+          quote: Villages having a population of 350 or less shall have 2 trustees, who together with the president shall constitute the village board, a majority of whom shall constitute a quorum.
+          citation: Wis. Stat. 61.20(3)
+        stagger:
+          - group: A
+            seats: 1
+            every: 2
+            first: 2025
+          - group: B
+            seats: 1
+            every: 2
+            first: 2026
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/61/20
+          quote: One trustee shall be elected each year for a term of 2 years.
+          citation: Wis. Stat. 61.20(3)
+        term_limit_terms: null
+        schedule: wi_muni_village_trustees
+        track_set: wi_muni_caucus
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: township
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+      quote: 'At the annual spring election in odd-numbered years, each town shall elect:'
+      citation: Wis. Stat. 60.30(1)(a)
+    offices:
+      - key: wi-muni-town-board
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Board Supervisor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+            quote: 3 town board supervisors. One of the supervisors shall be designated on the ballot as town board chairperson.
+            citation: Wis. Stat. 60.30(1)(a)1.
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+          quote: 3 town board supervisors. One of the supervisors shall be designated on the ballot as town board chairperson.
+          citation: Wis. Stat. 60.30(1)(a)1.
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+          quote: Every elected town officer shall hold the office for 2 years.
+          citation: Wis. Stat. 60.30(4)(a)
+        term_limit_terms: null
+        schedule: wi_muni_town
+        track_set: wi_muni_caucus
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wi-muni-town-clerk
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+            quote: a town clerk and a town treasurer or a person to serve in the combined office of town clerk and town treasurer
+            citation: Wis. Stat. 60.30(1)(a)2.
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+          quote: Every elected town officer shall hold the office for 2 years.
+          citation: Wis. Stat. 60.30(4)(a)
+        term_limit_terms: null
+        schedule: wi_muni_town
+        track_set: wi_muni_caucus
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wi-muni-town-treasurer
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+            quote: a town clerk and a town treasurer or a person to serve in the combined office of town clerk and town treasurer
+            citation: Wis. Stat. 60.30(1)(a)2.
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/60/v/30
+          quote: Every elected town officer shall hold the office for 2 years.
+          citation: Wis. Stat. 60.30(4)(a)
+        term_limit_terms: null
+        schedule: wi_muni_town
+        track_set: wi_muni_caucus
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

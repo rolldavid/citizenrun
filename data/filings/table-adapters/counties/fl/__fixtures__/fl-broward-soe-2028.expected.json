@@ -1,0 +1,107 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-broward-soe-2028|2028-11-07|sheriff|Charles Whatley",
+      "election_kind": "general",
+      "row": {
+        "name": "Charles Whatley",
+        "first_name": "Charles",
+        "middle_name": null,
+        "last_name": "Whatley",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=broward&election=151"
+      }
+    },
+    {
+      "filing_key": "FL|fl-broward-soe-2028|2028-11-07|property appraiser|Martin &#34;Marty&#34; Kiar",
+      "election_kind": "general",
+      "row": {
+        "name": "Martin &#34;Marty&#34; Kiar",
+        "first_name": "Martin",
+        "middle_name": "&#34;Marty&#34;",
+        "last_name": "Kiar",
+        "suffix": null,
+        "office_text": "Property Appraiser",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=broward&election=151"
+      }
+    },
+    {
+      "filing_key": "FL|fl-broward-soe-2028|2028-11-07|county commission, dist. 3|Christine Hunschofsky",
+      "election_kind": "general",
+      "row": {
+        "name": "Christine Hunschofsky",
+        "first_name": "Christine",
+        "middle_name": null,
+        "last_name": "Hunschofsky",
+        "suffix": null,
+        "office_text": "County Commission, Dist. 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=broward&election=151"
+      }
+    },
+    {
+      "filing_key": "FL|fl-broward-soe-2028|2028-11-07|county commission, dist. 5|Greg Ross",
+      "election_kind": "general",
+      "row": {
+        "name": "Greg Ross",
+        "first_name": "Greg",
+        "middle_name": null,
+        "last_name": "Ross",
+        "suffix": null,
+        "office_text": "County Commission, Dist. 5",
+        "district_text": "5",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=broward&election=151"
+      }
+    },
+    {
+      "filing_key": "FL|fl-broward-soe-2028|2028-11-07|county commission, dist. 9|Marlon D. Bolton",
+      "election_kind": "general",
+      "row": {
+        "name": "Marlon D. Bolton",
+        "first_name": "Marlon",
+        "middle_name": "D.",
+        "last_name": "Bolton",
+        "suffix": null,
+        "office_text": "County Commission, Dist. 9",
+        "district_text": "9",
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=broward&election=151"
+      }
+    }
+  ],
+  "errors": 1,
+  "partyLabels": [
+    "DEM",
+    "REP"
+  ],
+  "statusLabels": [
+    "Filed"
+  ]
+}

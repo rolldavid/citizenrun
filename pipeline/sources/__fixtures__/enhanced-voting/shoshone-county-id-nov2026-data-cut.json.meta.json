@@ -1,0 +1,14 @@
+{
+  "url": "https://results.voteidaho.gov/results/public/api/elections/shoshone-county-id/nov2026/data",
+  "fetchedAt": "2026-12-14T22:05:15.000Z",
+  "sha256": "800e000ba267fee7b760756c8474b78d49baf0cd87a1f25b1f1436ca11dd6a29",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "afa283b7993fa34ab3cf8344beb808a4380a2879c3def707d688e3fc23001fac",
+  "transformations": [
+    "kept 3 of the 24 ballotItems, each unchanged but for its reportingStatus, which is dropped",
+    "emptied precincts, pollingPlaces, voterTurnout",
+    "kept the jurisdiction's id, name, shortName and dropped its other fields",
+    "kept the election's id, name, dateText, isOfficialResults, electionDate, isPrimary, asOf, publishDate and dropped its other fields",
+    "checked against this fetch of the original: every kept value equals the original's"
+  ]
+}

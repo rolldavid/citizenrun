@@ -1,0 +1,720 @@
+# Kentucky: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ky/).
+schema_version: 1
+state: 'KY'
+calendar_pages:
+  - url: 'https://elect.ky.gov/Resources/Pages/Election-Calendar.aspx'
+    scope: 'school_district'
+    notes: 'State Board of Elections calendars and schedule: the board of education petition deadline (the first Tuesday after the first Monday in June), the write-in declaration deadline and the November regular election of each even year.'
+government_types:
+  # Every county and independent school district: one board of education of five members
+  # (160.160). County districts elect from five divisions, independent districts at large (160.210).
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+      quote: 'In each even numbered year, there shall be held an election in every county and independent district to fill the membership of the boards of education for the terms that will expire on the first Monday in January following'
+      citation: 'KRS 160.200(2)'
+    offices:
+      # A county district outside the large school district: five divisions, each electing one
+      # member for four years; which divisions are elected in which even year is set district by
+      # district, so the division seats take their years from results (D-923, D-942).
+      - key: 'county-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Jefferson County School District$).+ County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+            quote: 'The board of education of each county school district shall divide its district into five (5) divisions containing integral voting precincts and as equal in population insofar as is practicable.'
+            citation: 'KRS 160.210(2)'
+          label_pattern: 'Division {n}'
+        body_size:
+          value: 5
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58171'
+          quote: 'Each school district shall be under the management and control of a board of education consisting of five (5) members'
+          citation: 'KRS 160.160(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+          quote: 'All elections for members of boards of education shall be in even numbered years, for a term of four (4) years.'
+          citation: 'KRS 160.200(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+          quote: 'to fill the membership of the boards of education for the terms that will expire on the first Monday in January following'
+          citation: 'KRS 160.200(2)'
+        schedule: 'ky_school_division'
+        track_set: 'ky_school_board'
+        partisan:
+          value: false
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
+          quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
+          citation: 'KRS 160.250(1)'
+        powers: []
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 15000
+          period: 'meeting'
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
+          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
+          citation: 'KRS 160.280(1)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has attained the age of twenty-four (24) years;'
+            citation: 'KRS 160.180(2)(a)'
+          - kind: 'registered_voter'
+            value: 'a voter of the district for which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'a citizen of Kentucky for at least three years before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'has completed at least the twelfth grade or holds a High School Equivalency Diploma'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has completed at least the twelfth grade or has been issued a High School Equivalency Diploma'
+            citation: 'KRS 160.180(2)(c)'
+          - kind: 'other'
+            value: 'holds no elective federal, state, county or city office'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not hold any elective federal, state, county, or city office;'
+            citation: 'KRS 160.180(2)(d)'
+          - kind: 'other'
+            value: 'has no relative employed by the school district'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not have a relative employed by the school district, in the case of a person elected after July 13, 1990.'
+            citation: 'KRS 160.180(2)(g)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # An independent district: five members elected at large for staggered four-year terms, part
+      # of the board at each even-year November election, in a split each district keeps (D-993 item 1).
+      - key: 'independent-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: ' Independent School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58171'
+            quote: 'Each school district shall be under the management and control of a board of education consisting of five (5) members'
+            citation: 'KRS 160.160(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58171'
+          quote: 'Each school district shall be under the management and control of a board of education consisting of five (5) members'
+          citation: 'KRS 160.160(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+          quote: 'All elections for members of boards of education shall be in even numbered years, for a term of four (4) years.'
+          citation: 'KRS 160.200(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+          quote: 'to fill the membership of the boards of education for the terms that will expire on the first Monday in January following'
+          citation: 'KRS 160.200(2)'
+        schedule: 'ky_school_independent'
+        track_set: 'ky_school_board'
+        partisan:
+          value: false
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
+          quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
+          citation: 'KRS 160.250(1)'
+        powers: []
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 15000
+          period: 'meeting'
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
+          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
+          citation: 'KRS 160.280(1)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has attained the age of twenty-four (24) years;'
+            citation: 'KRS 160.180(2)(a)'
+          - kind: 'registered_voter'
+            value: 'a voter of the district for which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'a citizen of Kentucky for at least three years before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'has completed at least the twelfth grade or holds a High School Equivalency Diploma'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has completed at least the twelfth grade or has been issued a High School Equivalency Diploma'
+            citation: 'KRS 160.180(2)(c)'
+          - kind: 'other'
+            value: 'holds no elective federal, state, county or city office'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not hold any elective federal, state, county, or city office;'
+            citation: 'KRS 160.180(2)(d)'
+          - kind: 'other'
+            value: 'has no relative employed by the school district'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not have a relative employed by the school district, in the case of a person elected after July 13, 1990.'
+            citation: 'KRS 160.180(2)(g)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+          quote: 'In each even numbered year, there shall be held an election in every county and independent district to fill the membership of the boards of education for the terms that will expire on the first Monday in January following'
+          citation: 'KRS 160.200(2)'
+      # The large school district (more than 300,000 inhabitants, 160.160(1)): the five divisions of
+      # 160.211, all elected in November 2026 (2026 Ky. Acts ch. 154, sec. 17); Divisions Four and
+      # Five first for two years, so they are elected again in 2028.
+      - key: 'jefferson-county-board-of-education-division-1'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Jefferson County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3697'
+            quote: 'The voting in county districts shall be by divisions. Each voter shall vote for only one (1) candidate.'
+            citation: 'KRS 160.260(1)'
+          label_pattern: 'Division 1'
+        body_size:
+          value: 5
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+          quote: 'In large school districts, there shall be five (5) divisions as equal in population as is practicable, with members elected from divisions.'
+          citation: 'KRS 160.210(5)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+          quote: 'The terms of the members, KRS 160.044 notwithstanding, shall be four (4) years.'
+          citation: 'KRS 160.210(5)(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+          quote: 'to fill the membership of the boards of education for the terms that will expire on the first Monday in January following'
+          citation: 'KRS 160.200(2)'
+        schedule: 'ky_school_jefferson'
+        track_set: 'ky_school_board'
+        partisan:
+          value: false
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
+          quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
+          citation: 'KRS 160.250(1)'
+        powers: []
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 15000
+          period: 'meeting'
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
+          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
+          citation: 'KRS 160.280(1)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has attained the age of twenty-four (24) years;'
+            citation: 'KRS 160.180(2)(a)'
+          - kind: 'registered_voter'
+            value: 'a voter of the district for which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'a citizen of Kentucky for at least three years before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'has completed at least the twelfth grade or holds a High School Equivalency Diploma'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has completed at least the twelfth grade or has been issued a High School Equivalency Diploma'
+            citation: 'KRS 160.180(2)(c)'
+          - kind: 'other'
+            value: 'holds no elective federal, state, county or city office'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not hold any elective federal, state, county, or city office;'
+            citation: 'KRS 160.180(2)(d)'
+          - kind: 'other'
+            value: 'has no relative employed by the school district'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not have a relative employed by the school district, in the case of a person elected after July 13, 1990.'
+            citation: 'KRS 160.180(2)(g)'
+          - kind: 'residency'
+            value: 'resides in the division from which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+            quote: 'To be eligible to be elected from a division, a candidate shall reside in that division.'
+            citation: 'KRS 160.210(5)(a)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not an employee of a board of education in Kentucky whose position requires work on more than 100 days a year'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'For boards of education of large school districts, is not an employee of a board of education in the Commonwealth whose position requires work on more than one hundred (100) days per year.'
+            citation: 'KRS 160.180(2)(h)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-board-of-education-division-2'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Jefferson County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3697'
+            quote: 'The voting in county districts shall be by divisions. Each voter shall vote for only one (1) candidate.'
+            citation: 'KRS 160.260(1)'
+          label_pattern: 'Division 2'
+        body_size:
+          value: 5
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+          quote: 'In large school districts, there shall be five (5) divisions as equal in population as is practicable, with members elected from divisions.'
+          citation: 'KRS 160.210(5)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+          quote: 'The terms of the members, KRS 160.044 notwithstanding, shall be four (4) years.'
+          citation: 'KRS 160.210(5)(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+          quote: 'to fill the membership of the boards of education for the terms that will expire on the first Monday in January following'
+          citation: 'KRS 160.200(2)'
+        schedule: 'ky_school_jefferson'
+        track_set: 'ky_school_board'
+        partisan:
+          value: false
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
+          quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
+          citation: 'KRS 160.250(1)'
+        powers: []
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 15000
+          period: 'meeting'
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
+          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
+          citation: 'KRS 160.280(1)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has attained the age of twenty-four (24) years;'
+            citation: 'KRS 160.180(2)(a)'
+          - kind: 'registered_voter'
+            value: 'a voter of the district for which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'a citizen of Kentucky for at least three years before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'has completed at least the twelfth grade or holds a High School Equivalency Diploma'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has completed at least the twelfth grade or has been issued a High School Equivalency Diploma'
+            citation: 'KRS 160.180(2)(c)'
+          - kind: 'other'
+            value: 'holds no elective federal, state, county or city office'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not hold any elective federal, state, county, or city office;'
+            citation: 'KRS 160.180(2)(d)'
+          - kind: 'other'
+            value: 'has no relative employed by the school district'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not have a relative employed by the school district, in the case of a person elected after July 13, 1990.'
+            citation: 'KRS 160.180(2)(g)'
+          - kind: 'residency'
+            value: 'resides in the division from which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+            quote: 'To be eligible to be elected from a division, a candidate shall reside in that division.'
+            citation: 'KRS 160.210(5)(a)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not an employee of a board of education in Kentucky whose position requires work on more than 100 days a year'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'For boards of education of large school districts, is not an employee of a board of education in the Commonwealth whose position requires work on more than one hundred (100) days per year.'
+            citation: 'KRS 160.180(2)(h)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-board-of-education-division-3'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Jefferson County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3697'
+            quote: 'The voting in county districts shall be by divisions. Each voter shall vote for only one (1) candidate.'
+            citation: 'KRS 160.260(1)'
+          label_pattern: 'Division 3'
+        body_size:
+          value: 5
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+          quote: 'In large school districts, there shall be five (5) divisions as equal in population as is practicable, with members elected from divisions.'
+          citation: 'KRS 160.210(5)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+          quote: 'The terms of the members, KRS 160.044 notwithstanding, shall be four (4) years.'
+          citation: 'KRS 160.210(5)(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+          quote: 'to fill the membership of the boards of education for the terms that will expire on the first Monday in January following'
+          citation: 'KRS 160.200(2)'
+        schedule: 'ky_school_jefferson'
+        track_set: 'ky_school_board'
+        partisan:
+          value: false
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
+          quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
+          citation: 'KRS 160.250(1)'
+        powers: []
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 15000
+          period: 'meeting'
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
+          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
+          citation: 'KRS 160.280(1)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has attained the age of twenty-four (24) years;'
+            citation: 'KRS 160.180(2)(a)'
+          - kind: 'registered_voter'
+            value: 'a voter of the district for which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'a citizen of Kentucky for at least three years before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'has completed at least the twelfth grade or holds a High School Equivalency Diploma'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has completed at least the twelfth grade or has been issued a High School Equivalency Diploma'
+            citation: 'KRS 160.180(2)(c)'
+          - kind: 'other'
+            value: 'holds no elective federal, state, county or city office'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not hold any elective federal, state, county, or city office;'
+            citation: 'KRS 160.180(2)(d)'
+          - kind: 'other'
+            value: 'has no relative employed by the school district'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not have a relative employed by the school district, in the case of a person elected after July 13, 1990.'
+            citation: 'KRS 160.180(2)(g)'
+          - kind: 'residency'
+            value: 'resides in the division from which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+            quote: 'To be eligible to be elected from a division, a candidate shall reside in that division.'
+            citation: 'KRS 160.210(5)(a)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not an employee of a board of education in Kentucky whose position requires work on more than 100 days a year'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'For boards of education of large school districts, is not an employee of a board of education in the Commonwealth whose position requires work on more than one hundred (100) days per year.'
+            citation: 'KRS 160.180(2)(h)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-board-of-education-division-4'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Jefferson County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3697'
+            quote: 'The voting in county districts shall be by divisions. Each voter shall vote for only one (1) candidate.'
+            citation: 'KRS 160.260(1)'
+          label_pattern: 'Division 4'
+        body_size:
+          value: 5
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+          quote: 'In large school districts, there shall be five (5) divisions as equal in population as is practicable, with members elected from divisions.'
+          citation: 'KRS 160.210(5)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+          quote: 'The terms of the members, KRS 160.044 notwithstanding, shall be four (4) years.'
+          citation: 'KRS 160.210(5)(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+          quote: 'to fill the membership of the boards of education for the terms that will expire on the first Monday in January following'
+          citation: 'KRS 160.200(2)'
+        schedule: 'ky_school_jefferson'
+        track_set: 'ky_school_board'
+        partisan:
+          value: false
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
+          quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
+          citation: 'KRS 160.250(1)'
+        powers: []
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 15000
+          period: 'meeting'
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
+          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
+          citation: 'KRS 160.280(1)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has attained the age of twenty-four (24) years;'
+            citation: 'KRS 160.180(2)(a)'
+          - kind: 'registered_voter'
+            value: 'a voter of the district for which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'a citizen of Kentucky for at least three years before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'has completed at least the twelfth grade or holds a High School Equivalency Diploma'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has completed at least the twelfth grade or has been issued a High School Equivalency Diploma'
+            citation: 'KRS 160.180(2)(c)'
+          - kind: 'other'
+            value: 'holds no elective federal, state, county or city office'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not hold any elective federal, state, county, or city office;'
+            citation: 'KRS 160.180(2)(d)'
+          - kind: 'other'
+            value: 'has no relative employed by the school district'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not have a relative employed by the school district, in the case of a person elected after July 13, 1990.'
+            citation: 'KRS 160.180(2)(g)'
+          - kind: 'residency'
+            value: 'resides in the division from which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+            quote: 'To be eligible to be elected from a division, a candidate shall reside in that division.'
+            citation: 'KRS 160.210(5)(a)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not an employee of a board of education in Kentucky whose position requires work on more than 100 days a year'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'For boards of education of large school districts, is not an employee of a board of education in the Commonwealth whose position requires work on more than one hundred (100) days per year.'
+            citation: 'KRS 160.180(2)(h)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-board-of-education-division-5'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Jefferson County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3697'
+            quote: 'The voting in county districts shall be by divisions. Each voter shall vote for only one (1) candidate.'
+            citation: 'KRS 160.260(1)'
+          label_pattern: 'Division 5'
+        body_size:
+          value: 5
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+          quote: 'In large school districts, there shall be five (5) divisions as equal in population as is practicable, with members elected from divisions.'
+          citation: 'KRS 160.210(5)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+          quote: 'The terms of the members, KRS 160.044 notwithstanding, shall be four (4) years.'
+          citation: 'KRS 160.210(5)(b)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56916'
+          quote: 'to fill the membership of the boards of education for the terms that will expire on the first Monday in January following'
+          citation: 'KRS 160.200(2)'
+        schedule: 'ky_school_jefferson'
+        track_set: 'ky_school_board'
+        partisan:
+          value: false
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=3696'
+          quote: 'No election officer or other person within an election booth shall tell or indicate to a voter the political affiliation of any candidate.'
+          citation: 'KRS 160.250(1)'
+        powers: []
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 15000
+          period: 'meeting'
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=49406'
+          quote: 'members of boards of education may receive, for each day a regular or special meeting is attended, a per diem of one hundred fifty dollars ($150) and their actual expenses'
+          citation: 'KRS 160.280(1)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has attained the age of twenty-four (24) years;'
+            citation: 'KRS 160.180(2)(a)'
+          - kind: 'registered_voter'
+            value: 'a voter of the district for which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'a citizen of Kentucky for at least three years before the election'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has been a citizen of Kentucky for at least three (3) years preceding the election and is a voter of the district for which he or she is elected;'
+            citation: 'KRS 160.180(2)(b)'
+          - kind: 'other'
+            value: 'has completed at least the twelfth grade or holds a High School Equivalency Diploma'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Has completed at least the twelfth grade or has been issued a High School Equivalency Diploma'
+            citation: 'KRS 160.180(2)(c)'
+          - kind: 'other'
+            value: 'holds no elective federal, state, county or city office'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not hold any elective federal, state, county, or city office;'
+            citation: 'KRS 160.180(2)(d)'
+          - kind: 'other'
+            value: 'has no relative employed by the school district'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'Does not have a relative employed by the school district, in the case of a person elected after July 13, 1990.'
+            citation: 'KRS 160.180(2)(g)'
+          - kind: 'residency'
+            value: 'resides in the division from which he or she is elected'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56918'
+            quote: 'To be eligible to be elected from a division, a candidate shall reside in that division.'
+            citation: 'KRS 160.210(5)(a)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not an employee of a board of education in Kentucky whose position requires work on more than 100 days a year'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58170'
+            quote: 'For boards of education of large school districts, is not an employee of a board of education in the Commonwealth whose position requires work on more than one hundred (100) days per year.'
+            citation: 'KRS 160.180(2)(h)'
+        district: null
+        wikidata_position: null
+        roster_url: null

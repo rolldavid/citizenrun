@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mdRules } from '@citizenrun/rules/states/md';
 import {
   MD_COUNTY_CECIL_PRESIDENTIAL,
   MD_COUNTY_GUBERNATORIAL,
@@ -18,11 +19,15 @@ import {
   mdCountiesPart,
 } from '@citizenrun/rules/states/md/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -319,6 +324,208 @@ describe('Maryland counties fragment', () => {
       for (const office of officesOf(run, key)) {
         expect(office.pay_annual_cents, office.title).toBeNull();
       }
+    }
+  });
+});
+
+const STATUTE = 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=';
+const section = (article: string, n: string) =>
+  `${STATUTE}${article}&section=${n}&enactments=false`;
+type PowerRow = [string, number, string];
+
+/** The county governing body's rows, with the zoning row its form of government takes. */
+function commissionPowers(zoning: string): PowerRow[] {
+  return [
+    ['zoning-land-use', 3, zoning],
+    ['building-energy-codes', 2, section('gps', '12-504')],
+    ['police-jail-budget', 2, section('gcs', '11-102')],
+    ['public-health-programs', 2, section('ghg', '3-201')],
+    ['property-tax-levy', 3, section('gtp', '6-302')],
+    ['school-governance', 1, section('ged', '5-102')],
+    ['public-fund-investment', 2, section('glg', '17-101')],
+  ];
+}
+
+// Montgomery's council is the regional district's district council (Land Use § 22-104); Harford is
+// a charter county (Local Government § 10-324); Calvert's commissioners zone under Land Use Title 4.
+const REGIONAL_POWERS = commissionPowers(section('glu', '22-104'));
+const CHARTER_POWERS = commissionPowers(section('glg', '10-324'));
+const COMMISSION_POWERS = commissionPowers(section('glu', '4-201'));
+const EXECUTIVE_POWERS: readonly PowerRow[] = [['school-governance', 1, section('ged', '5-102')]];
+const ATTORNEY_POWERS: readonly PowerRow[] = [['charging-decisions', 3, section('gcp', '15-102')]];
+
+describe('Maryland statute pass, county', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'md');
+  let mergedTemplate: StateTemplate;
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    mergedTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(MERGED), 'data/templates/md'),
+    );
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: mdRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = mergedTemplate.government_types
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's entry behind one office of the run. */
+  function entryOf(unit: string, title: string): OfficeEntry {
+    const slug = mergedOffice(unit, title).slug;
+    const ref = merged.expand.officeRefs.find((r) => r.slug === slug);
+    return mergedEntry(ref?.template_key ?? '');
+  }
+
+  function powerRows(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The expansion orders an office's rows by power id, not by the entry's order.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const expected: [string, string, readonly PowerRow[]][] = [
+      [MONTGOMERY, 'Montgomery County Council, At Large', REGIONAL_POWERS],
+      [MONTGOMERY, 'Montgomery County Council, District 1', REGIONAL_POWERS],
+      [HARFORD, 'President of the Harford County Council', CHARTER_POWERS],
+      [HARFORD, 'Harford County Council, District A', CHARTER_POWERS],
+      [CALVERT, 'Calvert County Board of County Commissioners, At Large', COMMISSION_POWERS],
+      [CALVERT, 'Calvert County Board of County Commissioners, District 2', COMMISSION_POWERS],
+      [MONTGOMERY, 'Montgomery County Executive', EXECUTIVE_POWERS],
+      [HARFORD, 'Harford County Executive', EXECUTIVE_POWERS],
+      [CALVERT, "State's Attorney for Calvert County", ATTORNEY_POWERS],
+      [BALTIMORE_CITY, "State's Attorney for Baltimore City", ATTORNEY_POWERS],
+    ];
+    for (const [unit, title, powers] of expected) {
+      const entry = entryOf(unit, title);
+      expect(
+        entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+        title,
+      ).toEqual(powers);
+      const rows = powerRows(unit, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance, r.source_url ?? '']),
+        title,
+      ).toEqual([...powers].sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((r) => [r.power_id, r.quote, r.source_url]),
+        title,
+      ).toEqual(entry.powers.map((p) => [p.power, p.quote, p.source_url]).sort(byPower));
+    }
+    expect(powerRows(CALVERT, "State's Attorney for Calvert County").map((r) => r.quote)).toEqual([
+      'Subject to Title 14 of this article, a State’s Attorney shall, in the county served by the State’s Attorney, prosecute and defend on the part of the State all cases in which the State may be interested.',
+    ]);
+    expect(
+      powerRows(CALVERT, 'Calvert County Board of County Commissioners, At Large').find(
+        (r) => r.power_id === 'property-tax-levy',
+      )?.quote,
+    ).toBe(
+      'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.',
+    );
+    // Every county governing body and executive of the fragment carries the statute rows.
+    const county = mergedTemplate.government_types.find((t) => t.key === 'county');
+    const bodies = (county?.offices ?? []).filter((o) => o.office_type === 'county-commission');
+    expect(bodies).toHaveLength(35);
+    expect(bodies.every((o) => o.powers.length === 7)).toBe(true);
+    const executives = (county?.offices ?? []).filter((o) => o.office_type === 'county-executive');
+    expect(executives).toHaveLength(9);
+    expect(executives.map((o) => o.powers.map((p) => p.citation))).toEqual(
+      executives.map(() => ['Md. Code, Education § 5-102(c)(2)(i)']),
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // A governing body's default that no section read grants it is not carried, and the board of
+    // health's programs sit below their default because the State funds them.
+    const council = powerRows(MONTGOMERY, 'Montgomery County Council, At Large');
+    for (const dropped of [
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'local-transport-funding',
+      'public-employee-bargaining',
+    ]) {
+      expect(defaults.get('county-commission')?.has(dropped), dropped).toBe(true);
+      expect(
+        council.map((r) => r.power_id),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    expect(defaults.get('county-commission')?.get('public-health-programs')).toBe(3);
+    expect(council.find((r) => r.power_id === 'public-health-programs')?.relevance).toBe(2);
+    expect(council.every((r) => r.quote !== null)).toBe(true);
+    // The treasurer and the sheriff have no statute rows: their type's defaults stay, unquoted.
+    for (const [title, type] of [
+      ['Calvert County Treasurer', 'county-treasurer'],
+      ['Sheriff of Calvert County', 'sheriff'],
+    ] as const) {
+      expect(entryOf(CALVERT, title).powers, title).toEqual([]);
+      const own = [...(defaults.get(type) ?? new Map<string, number>())].sort(byPower);
+      expect(own.length, title).toBeGreaterThan(0);
+      expect(
+        powerRows(CALVERT, title).map((r) => [r.power_id, r.relevance, r.quote]),
+        title,
+      ).toEqual(own.map(([id, relevance]) => [id, relevance, null]));
+    }
+    // The clerk is a county row office: no national default and no statute power, so no rows.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(powerRows(CALVERT, 'Clerk of the Circuit Court for Calvert County')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Md. Const. art. V, § 7: four years from the first Monday in January after the election.
+    for (const key of ['county-states-attorney', 'baltimore-city-states-attorney']) {
+      const start = mergedEntry(key).term_start;
+      if (start === null) {
+        throw new Error(`${key} has no term start`);
+      }
+      expect(start.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect(start.citation, key).toBe('Md. Const. art. V, § 7');
+      expect(start.source_url, key).toBe(section('c5', '7'));
+      expect(termStartDate(start.value, 2026), key).toBe('2027-01-04');
+    }
+    // The other county offices' terms begin on dates the charters, the public local laws or "the
+    // time of his election" set, none of which the rule expresses.
+    for (const key of [
+      'montgomery-council-at-large',
+      'harford-council',
+      'calvert-commissioners-at-large',
+      'montgomery-county-executive',
+      'calvert-county-treasurer',
+      'county-sheriff',
+      'county-clerk-of-circuit-court',
+      'county-register-of-wills',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
     }
   });
 });

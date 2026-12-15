@@ -6,7 +6,13 @@ import type { VoteviewRollCall } from '../sources/voteview.ts';
 import { classifyRollCalls, compileMotionRules } from './motion-rules.ts';
 import { classifiedRow, ingestRow } from './motion-rules.rows.fixtures.ts';
 import type { CompiledMotionRules } from './motion-rules.ts';
+import { localFiles } from './__fixtures__/local/zz-local.ts';
 import {
+  labelVersionOf,
+  selectByRules,
+  selectionReasonOf,
+  selectionRoute,
+  selectLocalMeasures,
   selectMeasures,
   congressRollCallFacts,
   contestOf,
@@ -14,6 +20,7 @@ import {
   stateRollCallFacts,
   toCountabilityRollCall,
 } from './select.ts';
+import type { SelectionRow } from './types.ts';
 
 let files: Awaited<ReturnType<typeof loadMotionRules>> | null = null;
 beforeAll(async () => {
@@ -385,5 +392,220 @@ describe('selectMeasures (PIPE-records-select rules 2 and 3)', () => {
       ['congress:119:hr:1', true],
       ['congress:119:hr:5', false],
     ]);
+  });
+});
+
+describe('selection rule 4 (local bodies)', () => {
+  const salience = localFiles().localSalience ?? [];
+  const local = (item: string, matter: string, yes: number, no: number) =>
+    classifiedRow({
+      source_key: `legistar:fixture-city:${item}`,
+      body_key: 'legistar:fixture-city',
+      measure_key: `legistar:fixture-city:${matter}`,
+      measure_type: 'local_matter',
+      yes_count: yes,
+      no_count: no,
+      kind: 'unknown',
+    });
+  const titles = new Map([
+    ['legistar:fixture-city:1', 'Approve a tax abatement agreement with Fixture Corp'],
+    ['legistar:fixture-city:2', 'Fixture ordinance'],
+    ['legistar:fixture-city:3', 'Appointment of Fixture Member 4 to the Fixture Board'],
+  ]);
+
+  it('a Seattle-style unanimous tax abatement matched by the salience list is selected', () => {
+    const rows = selectLocalMeasures(
+      'legistar:fixture-city',
+      [local('11', '1', 9, 0)],
+      titles,
+      salience,
+    );
+    expect(rows).toEqual([
+      {
+        body_key: 'legistar:fixture-city',
+        measure_key: 'legistar:fixture-city:1',
+        selected: true,
+        basis: 'local_salience',
+        lopsided_only: false,
+        screen: null,
+      },
+    ]);
+  });
+
+  it('a 7-2 vote is selected for its dissent, whatever its kind', () => {
+    const rows = selectLocalMeasures(
+      'legistar:fixture-city',
+      [local('21', '2', 9, 0), local('22', '2', 7, 2), local('11', '1', 8, 1)],
+      titles,
+      salience,
+    );
+    expect(rows.map((row) => [row.measure_key, row.selected, row.basis])).toEqual([
+      ['legistar:fixture-city:1', true, 'local_dissent'],
+      ['legistar:fixture-city:2', true, 'local_dissent'],
+    ]);
+  });
+
+  it('a 9-0 appointment is not selected', () => {
+    const rows = selectLocalMeasures(
+      'legistar:fixture-city',
+      [local('31', '3', 9, 0)],
+      titles,
+      salience,
+    );
+    expect(rows[0]).toMatchObject({ selected: false, basis: null, lopsided_only: false });
+  });
+
+  it('roll calls of another body are left out, and a local body is never selected by rules 2 and 3', () => {
+    expect(
+      selectLocalMeasures('legistar:other-city', [local('11', '1', 7, 2)], titles, salience),
+    ).toEqual([]);
+    expect(() => selectMeasures('local', 'legistar:fixture-city', [])).toThrow(RangeError);
+  });
+});
+
+describe('rules 6 and 7 after rules 1 to 5', () => {
+  const BODIES = [
+    { key: 'us-house', tier: 'congress', screen: null },
+    { key: 'nc-house', tier: 'state', screen: 'on' },
+    { key: 'tx-house', tier: 'state', screen: 'off' },
+    { key: 'legistar:fixture-city', tier: 'local', screen: null },
+  ] as const;
+  const NC_BILL = 'openstates:ocd-bill/00000000-0000-4000-8000-0000000000a1';
+  const NC_LOPSIDED = 'openstates:ocd-bill/00000000-0000-4000-8000-0000000000a2';
+  const TX_BILL = 'openstates:ocd-bill/00000000-0000-4000-8000-0000000000a3';
+  const HR = (n: number) => `congress:119:hr:${String(n)}`;
+  const row = (
+    body: string,
+    measure: string,
+    selected: boolean,
+    lopsided = false,
+  ): SelectionRow => ({
+    body_key: body,
+    measure_key: measure,
+    selected,
+    basis: selected ? 'contested_floor' : null,
+    lopsided_only: lopsided,
+    screen: null,
+  });
+  const bodyOf = new Map<string, string>([
+    [HR(1), 'us-house'],
+    [HR(2), 'us-house'],
+    [NC_LOPSIDED, 'nc-house'],
+    ['legistar:fixture-city:44', 'legistar:fixture-city'],
+  ]);
+  const ruled = () =>
+    selectByRules({
+      bodies: BODIES,
+      voted: [
+        { ...row('us-house', HR(1), true), basis: 'non_unanimous_deciding' },
+        row('nc-house', NC_LOPSIDED, false, true),
+      ],
+      sponsored: [
+        { measureKey: HR(3), bodyKey: 'us-house', reason: 'sponsorship' },
+        { measureKey: NC_BILL, bodyKey: 'nc-house', reason: 'sponsorship' },
+        { measureKey: TX_BILL, bodyKey: 'tx-house', reason: 'sponsorship' },
+      ],
+      executive: [
+        // Already selected by its roll call: it keeps `vote`.
+        { measureKey: HR(1), reason: 'executive', versionHint: 'enrolled' },
+        { measureKey: HR(2), reason: 'executive', versionHint: 'enrolled' },
+        // Already selected as sponsored: it keeps `sponsorship`.
+        { measureKey: HR(3), reason: 'executive', versionHint: 'enrolled' },
+        { measureKey: NC_LOPSIDED, reason: 'executive', versionHint: 'newest' },
+        { measureKey: 'legistar:fixture-city:44', reason: 'executive', versionHint: 'newest' },
+        // A measure whose body is not known is counted and never placed.
+        { measureKey: HR(9), reason: 'executive', versionHint: 'newest' },
+      ],
+      bodyOfMeasure: (key) => bodyOf.get(key) ?? null,
+    });
+
+  it('a state sponsored-only bill reaches the screen; with the screen off, the label call', () => {
+    const out = ruled().selected;
+    expect(out.find((s) => s.measureKey === NC_BILL)).toEqual({
+      bodyKey: 'nc-house',
+      measureKey: NC_BILL,
+      reason: 'sponsorship',
+      route: 'issue_screen',
+      versionHint: 'newest',
+    });
+    expect(out.find((s) => s.measureKey === TX_BILL)?.route).toBe('label_a');
+  });
+
+  it('a Congress one goes straight to label_a', () => {
+    expect(ruled().selected.find((s) => s.measureKey === HR(3))).toEqual({
+      bodyKey: 'us-house',
+      measureKey: HR(3),
+      reason: 'sponsorship',
+      route: 'label_a',
+      versionHint: 'newest',
+    });
+    expect(selectionRoute({ tier: 'congress', screen: null })).toBe('label_a');
+  });
+
+  it('a local matter of rule 7 is queued tag_only', () => {
+    expect(ruled().selected.find((s) => s.measureKey === 'legistar:fixture-city:44')).toEqual({
+      bodyKey: 'legistar:fixture-city',
+      measureKey: 'legistar:fixture-city:44',
+      reason: 'executive',
+      route: 'tag_only',
+      versionHint: 'newest',
+    });
+  });
+
+  it('a measure selected by several rules keeps the first reason and is listed once', () => {
+    const out = ruled();
+    const reasons = out.selected.map((s) => [s.measureKey, s.reason, s.versionHint]);
+    expect(reasons).toContainEqual([HR(1), 'vote', 'voted']);
+    expect(reasons).toContainEqual([HR(2), 'executive', 'enrolled']);
+    expect(reasons).toContainEqual([HR(3), 'sponsorship', 'newest']);
+    expect(new Set(out.selected.map((s) => s.measureKey)).size).toBe(out.selected.length);
+    expect(out.unplaced).toBe(1);
+  });
+
+  it('an unselected lopsided state bill an executive acted on is selected, its mark kept', () => {
+    expect(ruled().rows.find((r) => r.measure_key === NC_LOPSIDED)).toEqual({
+      body_key: 'nc-house',
+      measure_key: NC_LOPSIDED,
+      selected: true,
+      basis: 'executive',
+      reason: 'executive',
+      lopsided_only: true,
+      screen: null,
+    });
+  });
+
+  it('every selected row carries its reason; an older row with none reads vote', () => {
+    const rows = ruled().rows;
+    expect(rows.filter((r) => r.selected).every((r) => r.reason !== undefined)).toBe(true);
+    expect(rows.find((r) => r.measure_key === HR(1))?.reason).toBe('vote');
+    expect(selectionReasonOf({})).toBe('vote');
+    const keys = rows.map((r) => `${r.body_key}|${r.measure_key}`);
+    expect(keys).toEqual([...keys].sort());
+  });
+});
+
+describe('labelVersionOf (the text rules 6 and 7 label)', () => {
+  const M = 'congress:119:hr:5';
+  const v = (code: string, date: string | null) => ({
+    source_key: `${M}@${code}`,
+    measure_key: M,
+    version_code: code,
+    version_date: date,
+  });
+  const versions = [v('ih', '2025-01-10'), v('rh', '2025-03-01'), v('eh', '2025-04-01')];
+
+  it('the newest dated version; an undated one only when none is dated', () => {
+    expect(labelVersionOf(versions, M, 'newest')).toBe(`${M}@eh`);
+    expect(labelVersionOf([v('ih', '2025-01-10'), v('xx', null)], M, 'newest')).toBe(`${M}@ih`);
+    expect(labelVersionOf([v('xx', null)], M, 'newest')).toBe(`${M}@xx`);
+  });
+
+  it('the enrolled version when the source lists one, undated as GovInfo leaves it', () => {
+    expect(labelVersionOf([...versions, v('enr', null)], M, 'enrolled')).toBe(`${M}@enr`);
+    expect(labelVersionOf(versions, M, 'enrolled')).toBe(`${M}@eh`);
+  });
+
+  it('none for a measure with no version', () => {
+    expect(labelVersionOf(versions, 'congress:119:hr:6', 'newest')).toBeNull();
   });
 });

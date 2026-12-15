@@ -185,6 +185,14 @@ describe('the data inventory', () => {
     expect(rows).toHaveLength(tables.length);
   });
 
+  it("the offices row names the body's page and contact page and no personal contact", () => {
+    const office = tableUnder(inventory, 'Tables').find((row) => row.name === 'offices');
+    const holds = office?.cells['What it holds'] ?? '';
+    expect(holds).toMatch(/official page and contact page/);
+    expect(holds).toMatch(/never a person's contact details/);
+    expect(office?.cells.Class).toBe('public-civic');
+  });
+
   it('every storage location has a row', () => {
     const rows = tableUnder(inventory, 'Storage locations');
     const byName = new Map(rows.map((row) => [row.name, row]));

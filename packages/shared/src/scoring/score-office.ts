@@ -38,6 +38,8 @@ export type OfficeScoringInput = {
   notarizationCents: number | null;
   requiredAdsCents: number | null;
   elections: readonly ScoringElection[];
+  /** True when the office's next electing contest set holds a primary that elects outright (D-1016 A3); absent means false. */
+  primaryElects?: boolean;
   results: readonly ScoringResult[];
   holders: readonly ScoringHolder[];
   zone: string | null;
@@ -112,8 +114,9 @@ export function scoreOffice(
   if (isElectoralOfficeType(input.officeTypeId)) {
     return scoreElectoralOffice(input, s, p, t, now);
   }
-  const decided = decidedIn(input.partisan, input.leanPoints);
-  const party = dominantParty(input.partisan, input.leanPoints);
+  const primaryElects = input.primaryElects ?? false;
+  const decided = decidedIn(input.partisan, input.leanPoints, primaryElects);
+  const party = dominantParty(input.partisan, input.leanPoints, primaryElects);
   const { nextFileable, target, filingClosed } = targetElection(
     input.elections,
     decided,

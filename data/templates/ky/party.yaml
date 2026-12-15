@@ -1,0 +1,64 @@
+# Kentucky: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Chapters 117 and 118 of the Kentucky Revised Statutes put no party office on a public ballot. A
+# political party is an organization of electors "having a constituted authority for its government
+# and regulation" (KRS 118.015(1)), and the code names its county executive committees only as bodies
+# that already exist: each submits names for the county board of elections (KRS 117.035) and for the
+# precinct election officers (KRS 117.045(2)), and where two committees of one party contend, the
+# state central committee's chair recognizes one. No section says how a committee's members are
+# chosen, how many there are or how long they serve, and no section names a precinct committee. The
+# selection is the party's own (D-318): the county executive committee member is the office, with no
+# election and no filing.
+schema_version: 1
+state: KY
+party_committee:
+  selection:
+    value: party_meeting
+    source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56999
+    quote: '"Political party" means an affiliation or organization of electors representing a political policy and having a constituted authority for its government and regulation'
+    citation: KRS 118.015(1)
+  unit: county
+  seats_rule:
+    value: a county executive committee of each political party in each county, whose members the party chooses under its own governing authority; the code sets no number
+    source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54634
+    quote: One (1) member shall be appointed from a list of five (5) names submitted by the county executive committee of each political party as defined in KRS 118.015.
+    citation: KRS 117.035(2)(a)3.
+  term_years: null
+  # The two parties whose county executive committees the State Board of Elections' 2026 calendar
+  # names ("Last day for Republican and Democratic County executive committees to submit names for
+  # appointment of precinct officers to county boards of elections", KRS 117.045(2)); the Secretary of
+  # State's 2026 Primary Election Ballot Positions lists only these two parties' candidates.
+  parties:
+    - democratic
+    - republican
+  offices:
+    # The number of members is the party's to set: no count is written.
+    - key: county-executive-committee-member
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} Executive Committee Member'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: ky_party_county_executive
+      track_set: ky_party_no_filing
+      partisan:
+        value: true
+        source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56441
+        quote: If there are two (2) or more contending executive committees of the same party in any county, the one recognized by the written certificate of the chair of the state central committee of the party shall be the one authorized to submit the lists.
+        citation: KRS 117.045(2)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

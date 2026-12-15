@@ -5,15 +5,19 @@ import { describe, expect, it } from 'vitest';
 import type { PipelineEnv } from '../env.ts';
 import { makeFetcher, quietLogger } from '../lib/fetch/test-fakes.ts';
 import { createRunContext } from '../lib/runner.ts';
+import { storedZip } from '../lib/zip.fixtures.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import {
+  HOUSE_LDA_FIRST_YEAR,
   HOUSE_LDA_FORMAT,
   HOUSE_LDA_LISTS,
   HouseLdaListChangedError,
   addLd2Report,
   latestLd203,
   latestLd2Quarter,
+  ld203Halves,
   ld2JoinKey,
+  ld2Quarters,
   parseLd203Xml,
   parseLd2Xml,
   parseLdList,
@@ -275,6 +279,7 @@ describe('house-lda reports', () => {
     for (const value of [
       'Fixture Lobbyist',
       'Lobbyist',
+      'Fixture Prefix',
       '123 Fixture St',
       'Testville',
       'Fixture Lobbying Firm',
@@ -362,5 +367,199 @@ describe('house-lda reports', () => {
     // The made-up inputs do hold those patterns, so the case would see one that leaked.
     expect(looksPersonal(fullLd2({ houseID: '1', senateID: '1' }, '', []))).toBe(true);
     expect(looksPersonal(await madeUp('zz-ld203-lobbyist.xml'))).toBe(true);
+  });
+});
+
+describe('house-lda from 2018', () => {
+  it('the LD-2 list fixture from 2017 to 2026 selects the 2018 to 2026 entries', async () => {
+    const fromFixture = async (list: 'LD' | 'LC', file: string) =>
+      parseLdList(JSON.parse(await saved(file)), list, FORMAT).filter((e) => e.year >= 2017);
+    const ld = await fromFixture('LD', 'LdSearchPastFilings.json');
+    const lc = await fromFixture('LC', 'LcSearchPastFilings.json');
+    // The cut lists hold 2017's quarters and halves and the registrations zips.
+    expect(ld.some((e) => e.fileName === '2017_4thQuarter_XML.zip')).toBe(true);
+    expect(ld.some((e) => e.fileName === '2018_Registrations_XML.zip')).toBe(true);
+    expect(lc.some((e) => e.fileName === '2017_YearEnd_XML.zip')).toBe(true);
+    expect(HOUSE_LDA_FIRST_YEAR).toBe(2018);
+
+    const quarters = ld2Quarters(ld);
+    expect(quarters).toHaveLength(36);
+    expect(quarters.map((e) => e.fileName)).toEqual(
+      Array.from({ length: 9 }, (_, i) => 2018 + i).flatMap((year) =>
+        ['1st', '2nd', '3rd', '4th'].map((q) => `${String(year)}_${q}Quarter_XML.zip`),
+      ),
+    );
+    const halves = ld203Halves(lc, FORMAT);
+    expect(halves).toHaveLength(18);
+    expect(halves[0]?.fileName).toBe('2018_MidYear_XML.zip');
+    expect(halves.at(-1)?.fileName).toBe('2026_YearEnd_XML.zip');
+    expect(halves.every((e) => e.year >= 2018 && e.list === 'LC')).toBe(true);
+    // The newest of each is the zip latestLd203 and latestLd2Quarter choose.
+    expect(quarters.at(-1)).toEqual(latestLd2Quarter(ld));
+    expect(halves.at(-1)).toEqual(latestLd203(lc, FORMAT));
+    // A file listed twice counts once; another floor can be given.
+    expect(ld2Quarters([...ld, ...ld], 2026)).toHaveLength(4);
+    expect(ld203Halves([...lc, ...lc], FORMAT, 2026)).toHaveLength(2);
+  });
+
+  /** A House Clerk serving the given lists and zips by path; anything else is a 404. */
+  async function clerkRead(files: Readonly<Record<string, Uint8Array | string>>) {
+    const made = await makeFetcher({
+      handler: (_req, url) => {
+        const body = files[url.pathname];
+        if (body === undefined) return { status: 404, body: 'not found' };
+        return {
+          status: 200,
+          headers: {
+            'content-type': url.pathname.endsWith('.json') ? 'application/json' : 'application/zip',
+            'last-modified': 'Mon, 07 Dec 2026 06:05:54 GMT',
+          },
+          body,
+        };
+      },
+    });
+    const env = { LOG_LEVEL: 'error', PIPELINE_RUN_ID: 'lda-2018', isCi: false } as PipelineEnv;
+    const ctx = createRunContext({
+      env,
+      now: new Date('2026-12-14T12:00:00.000Z'),
+      bucket: made.bucket,
+      fetcher: made.fetcher,
+      log: quietLogger(),
+    });
+    const read = await refreshHouseLda(ctx, FORMAT);
+    const asked = made.transport.requests
+      .filter((r) => r.path !== '/robots.txt')
+      .map((r) => r.path)
+      .sort();
+    return { read, asked };
+  }
+
+  const list = (files: string[]): string =>
+    JSON.stringify(files.map((file) => ({ name: file.replace(/_/g, ' '), file })));
+
+  async function ld203Zip(): Promise<Buffer> {
+    return storedZip([
+      { name: '701291235.xml', data: Buffer.from(await saved('ld203-org-701291235.xml')) },
+      { name: '799999999.xml', data: Buffer.from(await madeUp('zz-ld203-lobbyist.xml')) },
+    ]);
+  }
+
+  async function ld2Zip(): Promise<Buffer> {
+    return storedZip([
+      { name: '301917261.xml', data: Buffer.from(await saved('ld2-301917261.xml')) },
+    ]);
+  }
+
+  it('every half-year and quarter from 2018 is read, the newest quarter gives the registrants and no 2017 zip is asked for', async () => {
+    const lc = await ld203Zip();
+    const older = storedZip([
+      {
+        name: '300000001.xml',
+        data: Buffer.from(
+          fullLd2({ houseID: '318660001', senateID: '12391-1' }, '4/20/2018 9:00:00 AM', ['HCR']),
+        ),
+      },
+    ]);
+    const { read, asked } = await clerkRead({
+      '/data/LC/LcSearchPastFilings.json': list([
+        '2017_YearEnd_XML.zip',
+        '2018_MidYear_XML.zip',
+        '2026_MidYear_XML.zip',
+      ]),
+      '/data/LD/LdSearchPastFilings.json': list([
+        '2017_4thQuarter_XML.zip',
+        '2018_1stQuarter_XML.zip',
+        '2026_4thQuarter_XML.zip',
+        '2027_Registrations_XML.zip',
+      ]),
+      '/data/LC/2017_YearEnd_XML.zip': lc,
+      '/data/LC/2018_MidYear_XML.zip': lc,
+      '/data/LC/2026_MidYear_XML.zip': lc,
+      '/data/LD/2017_4thQuarter_XML.zip': older,
+      '/data/LD/2018_1stQuarter_XML.zip': older,
+      '/data/LD/2026_4thQuarter_XML.zip': await ld2Zip(),
+    });
+    expect(read.faults).toEqual([]);
+    expect(asked).toEqual([
+      '/data/LC/2018_MidYear_XML.zip',
+      '/data/LC/2026_MidYear_XML.zip',
+      '/data/LC/LcSearchPastFilings.json',
+      '/data/LD/2018_1stQuarter_XML.zip',
+      '/data/LD/2026_4thQuarter_XML.zip',
+      '/data/LD/LdSearchPastFilings.json',
+    ]);
+    // Each half's organisation reports, with that half's year and period, oldest first.
+    expect(read.ld203?.entry.fileName).toBe('2026_MidYear_XML.zip');
+    expect(read.ld203?.halves.map((h) => h.entry.fileName)).toEqual([
+      '2018_MidYear_XML.zip',
+      '2026_MidYear_XML.zip',
+    ]);
+    expect(read.ld203?.reports.map((r) => [r.filingId, r.year, r.period])).toEqual([
+      ['701291235', 2018, 'MidYear'],
+      ['701291235', 2026, 'MidYear'],
+    ]);
+    expect(read.ld203?.lobbyistReportsSkipped).toBe(2);
+    // The registrants are the newest quarter's; every quarter is kept beside them.
+    expect(read.ld2?.entry.fileName).toBe('2026_4thQuarter_XML.zip');
+    expect(read.ld2?.registrants.get('house:31866')?.issueCodes).toEqual([
+      'ADV',
+      'ALC',
+      'BUD',
+      'CSP',
+      'GOV',
+      'TAX',
+      'TRD',
+    ]);
+    expect(read.ld2?.quarters.map((q) => q.entry.fileName)).toEqual([
+      '2018_1stQuarter_XML.zip',
+      '2026_4thQuarter_XML.zip',
+    ]);
+    expect(read.ld2?.quarters[0]?.registrants.get('house:31866')).toEqual({
+      houseRegId: '31866',
+      senateRegId: '12391',
+      registrantName: 'Fixture Registrant Group',
+      filingDate: '2018-04-20T09:00:00',
+      issueCodes: ['HCR'],
+    });
+    expect(read.ld2?.quarters[1]?.registrants).toBe(read.ld2?.registrants);
+  });
+
+  it('an older zip that fails is a fault naming its file and the rest is read; a newest zip that fails leaves its half null and nothing older is asked for', async () => {
+    const lc = await ld203Zip();
+    const ld2 = await ld2Zip();
+    const lists = {
+      '/data/LC/LcSearchPastFilings.json': list(['2018_MidYear_XML.zip', '2026_MidYear_XML.zip']),
+      '/data/LD/LdSearchPastFilings.json': list([
+        '2018_1stQuarter_XML.zip',
+        '2026_4thQuarter_XML.zip',
+      ]),
+    };
+    const olderMissing = await clerkRead({
+      ...lists,
+      '/data/LC/2026_MidYear_XML.zip': lc,
+      '/data/LD/2026_4thQuarter_XML.zip': ld2,
+    });
+    expect(olderMissing.read.faults).toEqual([
+      'house_lda_zip_failed:ld203:2018_MidYear_XML.zip:http_status',
+      'house_lda_zip_failed:ld2:2018_1stQuarter_XML.zip:http_status',
+    ]);
+    expect(olderMissing.read.ld203?.halves.map((h) => h.entry.fileName)).toEqual([
+      '2026_MidYear_XML.zip',
+    ]);
+    expect(olderMissing.read.ld2?.quarters).toHaveLength(1);
+
+    const newestMissing = await clerkRead({
+      ...lists,
+      '/data/LC/2018_MidYear_XML.zip': lc,
+      '/data/LD/2018_1stQuarter_XML.zip': ld2,
+    });
+    expect(newestMissing.read.ld203).toBeNull();
+    expect(newestMissing.read.ld2).toBeNull();
+    expect(newestMissing.read.dataset).toBeNull();
+    expect(newestMissing.read.faults).toEqual([
+      'house_lda_zip_failed:ld203:2026_MidYear_XML.zip:http_status',
+      'house_lda_zip_failed:ld2:2026_4thQuarter_XML.zip:http_status',
+    ]);
+    expect(newestMissing.asked.filter((path) => path.includes('2018_'))).toEqual([]);
   });
 });

@@ -1,0 +1,5 @@
+{
+  "url": "https://example.test/zz/medsl-primary-precinct",
+  "fixture": true,
+  "synthetic": "Hand-written rows in the column layout of MEDSL's 2018 national primary precinct file, for states its README lists as complete, one it does not list and one held; every name is a fixture name."
+}

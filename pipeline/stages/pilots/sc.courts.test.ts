@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { scRules } from '@citizenrun/rules/states/sc';
 import { scCourtsPart } from '@citizenrun/rules/states/sc/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
@@ -24,6 +25,7 @@ const TODAY = '2026-02-02';
 const NOW = new Date('2026-02-02T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'sc', 'courts.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'sc', 'courts');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'sc');
 
 const GREENVILLE = 'census:134413';
 const MCCORMICK = 'census:174863';
@@ -250,5 +252,117 @@ describe('South Carolina courts family', () => {
     for (const runoff of electionsOf(run, slug).filter((e) => e.kind === 'primary_runoff')) {
       expect(tracksOf(run, runoff.source_key)).toEqual([]);
     }
+  });
+});
+
+// The statute pass (D-942, D-950): the merged template expanded with the registered module over the
+// family's saved county rows. The voters elect no judge but the judge of probate (S.C. Const.
+// art. V, §§ 3, 8, 13 and 26; S.C. Code § 63-3-30), so no court sits on a union of counties and no
+// judge stands for retention: those cases, and the rules cases, have no subject here.
+describe('South Carolina statute pass, court', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: scRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's court entries of the county type, as stage 3 normalised them. */
+  function mergedCourts(): readonly OfficeEntry[] {
+    return only(
+      merged.template.template.government_types.filter((t) => t.key === 'county'),
+    ).offices.filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
+  }
+
+  function mergedJudgeOf(jurisdiction: string) {
+    return only(officesOf(merged, jurisdiction).filter((o) => o.office_type_id === 'trial-judge'));
+  }
+
+  it('courts of one county are county offices', () => {
+    // S.C. Code § 14-23-30: the judges of probate are elected by the qualified electors of their
+    // counties; § 14-23-1020: one judge for each probate court.
+    const greenville = mergedJudgeOf(GREENVILLE);
+    expect([
+      greenville.title,
+      greenville.jurisdiction_key,
+      greenville.district_key,
+      greenville.seats,
+      greenville.term_years,
+      greenville.partisan,
+      greenville.placeholder,
+    ]).toEqual([
+      'Greenville County Probate Judge',
+      GREENVILLE,
+      'tiger:county:45045',
+      1,
+      4,
+      true,
+      false,
+    ]);
+    const mccormick = mergedJudgeOf(MCCORMICK);
+    expect([mccormick.jurisdiction_key, mccormick.district_key]).toEqual([
+      MCCORMICK,
+      'tiger:county:45065',
+    ]);
+    // No judge sits on the state or on a county union, and the merged template holds no court
+    // entry but the judge of probate.
+    const judges = merged.expand.offices.filter(
+      (o) => o.office_type_id === 'trial-judge' || o.office_type_id === 'state-appellate-judge',
+    );
+    expect(judges).toHaveLength(2);
+    expect(judges.filter((o) => !o.district_key.startsWith('tiger:county:'))).toEqual([]);
+    expect(mergedCourts().map((e) => [e.key, e.office_type, e.applies_to, e.district])).toEqual([
+      ['judge-of-probate', 'trial-judge', null, null],
+    ]);
+    expect(
+      merged.template.template.statewide.filter((e) =>
+        FAMILY_OFFICE_TYPES.courts.includes(e.office_type),
+      ),
+    ).toEqual([]);
+    expect(merged.template.template.county_sets.filter((s) => s.id.includes('court'))).toEqual([]);
+  });
+
+  it('judicial contests follow the statute cycle', () => {
+    // S.C. Code § 7-13-30: every alternate general election reckoning from 1958; § 14-23-30: each
+    // alternate general election reckoning from 1890. Both give 2026 and 2030, never 2028, inside
+    // the window that runs to 1 February 2029; no contest is a retention.
+    expect((2026 - 1958) % 4).toBe(0);
+    expect((2026 - 1890) % 4).toBe(0);
+    for (const county of [GREENVILLE, MCCORMICK]) {
+      const slug = mergedJudgeOf(county).slug;
+      expect(electionsOf(merged, slug).map((e) => [e.election_date, e.kind, e.party])).toEqual([
+        ['2026-06-09', 'primary', 'democratic'],
+        ['2026-06-09', 'primary', 'republican'],
+        ['2026-06-23', 'primary_runoff', 'democratic'],
+        ['2026-06-23', 'primary_runoff', 'republican'],
+        ['2026-11-03', 'general', null],
+      ]);
+    }
+  });
+
+  it('a judge of probate has no term start the law does not state', () => {
+    // S.C. Code § 14-23-40 says only that the judges "shall qualify within thirty days after the
+    // election is declared"; no section read names the day a term begins.
+    expect(mergedCourts().map((e) => e.term_start)).toEqual([null]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No power id names probate jurisdiction (S.C. Code §§ 14-23-1150, 62-1-302), so the entry
+    // keeps an empty list and the national defaults of the type apply, at low with no quote.
+    expect(mergedCourts().map((e) => e.powers)).toEqual([[]]);
+    const slug = mergedJudgeOf(GREENVILLE).slug;
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+    ).toEqual([
+      ['bail-and-sentencing', 3, null, null, 'low'],
+      ['housing-court', 2, null, null, 'low'],
+    ]);
   });
 });

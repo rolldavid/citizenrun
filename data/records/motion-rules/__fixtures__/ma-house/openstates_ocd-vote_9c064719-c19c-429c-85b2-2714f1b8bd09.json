@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-30 20:09:44.266188+00",
+      "2026-10-27 00:13:42.230138+00",
+      "{}",
+      "ocd-vote/9c064719-c19c-429c-85b2-2714f1b8bd09",
+      "",
+      "S. 2563 On adoption of a still further amendment",
+      "{passage}",
+      "2026-06-04T18:11:00+00:00",
+      "pass",
+      "ocd-bill/90267909-0cbb-4c7c-b7fb-d96942583921",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a4e08425-dfa7-4ead-8c45-98b154b4dd08",
+        "yes",
+        "150",
+        "ocd-vote/9c064719-c19c-429c-85b2-2714f1b8bd09"
+      ],
+      [
+        "2b7e88c2-324c-4ea0-9168-dee014e4ecaf",
+        "no",
+        "0",
+        "ocd-vote/9c064719-c19c-429c-85b2-2714f1b8bd09"
+      ],
+      [
+        "479e172b-8c45-4afa-8b0a-7b3070d799b8",
+        "not voting",
+        "8",
+        "ocd-vote/9c064719-c19c-429c-85b2-2714f1b8bd09"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-07-26 08:28:32.180015+00",
+      "2026-07-13 20:55:47.386641+00",
+      "{}",
+      "ocd-bill/90267909-0cbb-4c7c-b7fb-d96942583921",
+      "S 2563",
+      "An Act amending certain laws relative to individuals with disabilities",
+      "{bill}",
+      "{}",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-07-24",
+      "2026-06-12",
+      "Signed by the Governor, Chapter 102 of the Acts of 2026",
+      "2026-06-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0cb17ca3-ffe0-424f-a1b1-ca1df0220477",
+        "Bill Text",
+        "",
+        "ocd-bill/90267909-0cbb-4c7c-b7fb-d96942583921",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

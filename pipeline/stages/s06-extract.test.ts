@@ -22,6 +22,11 @@ import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { buildExtractOutputs, makeS06Extract, s06Extract } from './s06-extract.ts';
 import type { ExtractInput } from './s06-extract.ts';
+import { BOfficeSchema } from '@citizenrun/shared';
+import type { BOffice } from '@citizenrun/shared';
+import { office, proof } from '../bundle/testing/rows.ts';
+import type { OfficeSeats } from '../extract/conflicts.ts';
+import { readConflicts } from '../lib/conflicts.ts';
 
 const URL = 'https://fixture.example.gov/zz/council';
 const COLLECTED = '2026-11-20T16:00:00.000Z';
@@ -113,6 +118,7 @@ function input(
   b: FindingsFile[] = [],
   pageIndex: PageIndexRow[] = [],
   l: LocalFindingsFile[] = [],
+  offices: ReadonlyMap<string, OfficeSeats> = new Map(),
 ): ExtractInput {
   return {
     state: 'ZZ',
@@ -121,6 +127,7 @@ function input(
     findingsA: new Map(a.map((file) => [file.text_sha256, file])),
     findingsB: new Map(b.map((file) => [file.text_sha256, file])),
     findingsL: new Map(l.map((file) => [file.text_sha256, file])),
+    offices,
   };
 }
 
@@ -465,6 +472,127 @@ describe('buildExtractOutputs', () => {
   });
 });
 
+describe('vacancies and candidates', () => {
+  const ONE_SEAT = new Map<string, OfficeSeats>([
+    ['fixture-council', { seats: 1, seats_up_next: 1 }],
+  ]);
+  const VACANT = finding('vacant_seats', 1, 'One seat is vacant.');
+
+  it('a two-pass vacancy on a one-seat office', () => {
+    const u = unit('vacancy', { page_kind: 'notice' });
+    const out = buildExtractOutputs(
+      input([u], [passA(u, [VACANT])], [passB(u, [VACANT])], [], [], ONE_SEAT),
+    );
+    expect(out.facts).toEqual([
+      {
+        table: 'offices',
+        key: 'fixture-council',
+        field: 'vacant_seats_up_next',
+        value: 1,
+        evidence: {
+          kind: 'page_two_pass',
+          value: 1,
+          source_url: URL,
+          quote: 'One seat is vacant.',
+          rule_citation: null,
+          checked_at: COLLECTED,
+        },
+        origin: 's06-extract',
+      },
+    ]);
+    // Every seat elected next: the vacancy is capped at the seats up next.
+    const allUp = new Map<string, OfficeSeats>([
+      ['fixture-council', { seats: 5, seats_up_next: 5 }],
+    ]);
+    const three = finding('vacant_seats', 7, 'Seven seats are vacant.');
+    expect(
+      buildExtractOutputs(
+        input([u], [passA(u, [three])], [passB(u, [three])], [], [], allUp),
+      ).facts.map((fact) => [fact.field, fact.value]),
+    ).toEqual([['vacant_seats_up_next', 5]]);
+  });
+
+  it('a vacancy on a staggered board is unplaced', () => {
+    const u = unit('staggered', { page_kind: 'roster' });
+    const staggered = new Map<string, OfficeSeats>([
+      ['fixture-council', { seats: 7, seats_up_next: 4 }],
+    ]);
+    const out = buildExtractOutputs(
+      input([u], [passA(u, [VACANT])], [passB(u, [VACANT])], [], [], staggered),
+    );
+    expect(out.facts).toEqual([]);
+    expect(out.counts).toEqual({ vacancy_unplaced: 1 });
+    // An office whose seats up next are not known is unplaced too.
+    const unknown = new Map<string, OfficeSeats>([
+      ['fixture-council', { seats: 1, seats_up_next: null }],
+    ]);
+    expect(
+      buildExtractOutputs(input([u], [passA(u, [VACANT])], [passB(u, [VACANT])], [], [], unknown))
+        .counts,
+    ).toEqual({ vacancy_unplaced: 1 });
+  });
+
+  it('a vacancy from one pass writes nothing', () => {
+    const u = unit('one-pass-vacancy', { page_kind: 'notice' });
+    const out = buildExtractOutputs(input([u], [passA(u, [VACANT])], [], [], [], ONE_SEAT));
+    expect(out.facts).toEqual([]);
+    expect(out.counts).toEqual({ single_pass_dropped: 1 });
+  });
+
+  it('candidates need two passes', () => {
+    const u = unit('candidates', { page_kind: 'notice' });
+    const one = finding('candidate_name', 'Fixture Person One', 'Council: Fixture Person One');
+    const two = finding('candidate_name', 'Fixture Person Two', 'Council: Fixture Person Two');
+    const out = buildExtractOutputs(input([u], [passA(u, [one, two])], [passB(u, [two, one])]));
+    expect(out.candidates).toEqual([
+      {
+        office_slug: 'fixture-council',
+        name: 'Fixture Person One',
+        page_url: URL,
+        page_kind: 'notice',
+        page_title: null,
+        quote: 'Council: Fixture Person One',
+        evidence: 'page_two_pass',
+        checked_at: COLLECTED,
+      },
+      {
+        office_slug: 'fixture-council',
+        name: 'Fixture Person Two',
+        page_url: URL,
+        page_kind: 'notice',
+        page_title: null,
+        quote: 'Council: Fixture Person Two',
+        evidence: 'page_two_pass',
+        checked_at: COLLECTED,
+      },
+    ]);
+    expect(out.facts).toEqual([]);
+    expect(out.counts).toEqual({});
+    // A name pass A alone gives: no row.
+    const three = finding(
+      'candidate_name',
+      'Fixture Person Three',
+      'Council: Fixture Person Three',
+    );
+    const single = buildExtractOutputs(input([u], [passA(u, [one, three])], [passB(u, [one])]));
+    expect(single.candidates.map((row) => row.name)).toEqual(['Fixture Person One']);
+    expect(single.counts).toEqual({ single_pass_dropped: 1 });
+    // No pass B at all: none.
+    const none = buildExtractOutputs(input([u], [passA(u, [one])]));
+    expect(none.candidates).toEqual([]);
+    expect(none.counts).toEqual({ single_pass_dropped: 1 });
+  });
+
+  it("a candidate's quote that names an address keeps only the name", () => {
+    const u = unit('address', { page_kind: 'notice' });
+    const named = finding('candidate_name', 'Jane Q. Doe', 'Jane Q. Doe, 12 Fixture Lane');
+    const out = buildExtractOutputs(input([u], [passA(u, [named])], [passB(u, [named])]));
+    expect(out.candidates.map((row) => [row.name, row.quote])).toEqual([
+      ['Jane Q. Doe', 'Jane Q. Doe'],
+    ]);
+  });
+});
+
 /** Writes the state's crawl output with the runner, as the crawl does. */
 function unitsStage(units: readonly UnitRow[]): StageModule {
   return {
@@ -477,6 +605,29 @@ function unitsStage(units: readonly UnitRow[]): StageModule {
         S06_CRAWL_FILES.units,
         units.map((u) => UnitRowSchema.parse(u)),
       );
+      return { files: [file], checks: [], datasets: {} };
+    },
+  };
+}
+
+/** Writes a stage 2 office of the fixture with the values given, as stage 2 does. */
+function knownStage(values: Partial<BOffice>): StageModule {
+  return {
+    id: 's02-known',
+    milestone: 1,
+    blockingChecks: [],
+    states: () => Promise.resolve(['ZZ']),
+    async run(_ctx, _state, opts) {
+      const row = office('fixture-council', {
+        ...values,
+        field_meta: {
+          pay_amount_cents: proof({
+            source_url: 'https://fixture.example.gov/zz/pay-table',
+            quote: 'Council member: $40,000',
+          }),
+        },
+      });
+      const file = await opts.out.writeRows('offices', [BOfficeSchema.parse(row)]);
       return { files: [file], checks: [], datasets: {} };
     },
   };
@@ -499,15 +650,39 @@ describe('s06-extract', () => {
       ['facts', 2],
       ['notices', 0],
       ['holders', 1],
+      ['candidates', 0],
     ]);
     expect(meta?.checks.find((check) => check.name === 'extraction')?.detail).toBe(
-      'units_extracted=1 units_queued=0 facts=2 notices=0 holders=1',
+      'units_extracted=1 units_queued=0 facts=2 notices=0 holders=1 candidates=0 conflicts=0',
     );
+    // No disagreement and no earlier file: no conflicts file is written.
+    expect(await bucket.head(bucketKeys.conflictsReport('s06-extract', 'ZZ'))).toBeNull();
     const facts = [];
     for await (const row of readStageRows(bucket, 's06-extract', 'ZZ', 'facts', FactSchema)) {
       facts.push(row);
     }
     expect(facts.map((fact) => fact.field)).toEqual(['pay_amount_cents', 'pay_kind']);
+  });
+
+  it('writes the candidates file and lists a page value that disagrees with a dataset value', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { runId: 'extract-1' });
+    const u = unit('conflict', { page_kind: 'notice' });
+    await runStage(unitsStage([u]), ctx, ['ZZ'], { dryRun: false });
+    await runStage(knownStage({ pay_amount_cents: 4_000_000 }), ctx, ['ZZ'], { dryRun: false });
+    const name = finding('candidate_name', 'Fixture Person One', 'Council: Fixture Person One');
+    await writeFindings(bucket, passA(u, [PAY_A, name]));
+    await writeFindings(bucket, passB(u, [PAY_A, name]));
+    expect((await runStage(s06Extract, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's06-extract', 'ZZ');
+    expect(meta?.files.find((file) => file.name === 'candidates')?.rows).toBe(1);
+    expect(meta?.checks.find((check) => check.name === 'extraction')?.detail).toContain(
+      'candidates=1 conflicts=1',
+    );
+    const conflicts = await readConflicts(ctx, 'ZZ');
+    expect(conflicts.map((row) => [row.stage, row.row_key, row.field])).toEqual([
+      ['s06-extract', 'fixture-council', 'pay_amount_cents'],
+    ]);
   });
 
   it('reads the local model file beside pass B', async () => {

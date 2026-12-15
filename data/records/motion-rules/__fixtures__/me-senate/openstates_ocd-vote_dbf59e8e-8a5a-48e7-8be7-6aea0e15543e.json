@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 14:18:41.8339+00",
+      "2024-03-08 00:25:46.743608+00",
+      "{}",
+      "ocd-vote/dbf59e8e-8a5a-48e7-8be7-6aea0e15543e",
+      "",
+      "ACCEPT MINORITY OUGHT TO PASS AS AMENDED REPORT",
+      "{passage}",
+      "2023-05-16",
+      "pass",
+      "ocd-bill/09990317-36f2-41fd-9c36-1b08b5aaa551",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280088434&chamber=Senate&serialnumber=144"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "562d9d09-df1c-40a5-a462-6e406ec2fb8c",
+        "yes",
+        "23",
+        "ocd-vote/dbf59e8e-8a5a-48e7-8be7-6aea0e15543e"
+      ],
+      [
+        "8a4c4ec0-975b-4fa5-8399-3fc29c40d659",
+        "no",
+        "9",
+        "ocd-vote/dbf59e8e-8a5a-48e7-8be7-6aea0e15543e"
+      ],
+      [
+        "3a097b7e-764b-4d37-b738-09ca55752073",
+        "other",
+        "3",
+        "ocd-vote/dbf59e8e-8a5a-48e7-8be7-6aea0e15543e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-05 19:15:53.975625+00",
+      "2023-06-21 01:23:08.191471+00",
+      "{\"ld_number\": \"LD 1551\"}",
+      "ocd-bill/09990317-36f2-41fd-9c36-1b08b5aaa551",
+      "LD 1551",
+      "An Act To Increase Bicycle Safety By Allowing Cyclists To Treat Stop Signs As Yield Signs And Red Lights As Stop Signs",
+      "{bill}",
+      "{BICYCLES,\"STOP SIGNS\",\"TRAFFIC REGULATIONS\"}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-04-06",
+      "2023-06-20",
+      "Placed in the Legislative Files. (DEAD)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "80dc2f33-c878-42e7-b032-7f7293f1ec96",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/09990317-36f2-41fd-9c36-1b08b5aaa551",
+        "{}",
+        ""
+      ],
+      [
+        "9333500b-232b-40bb-a7c1-a5d91e801fce",
+        "Final Disposition",
+        "",
+        "ocd-bill/09990317-36f2-41fd-9c36-1b08b5aaa551",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-12 06:39:10.103864+00",
+      "2026-11-19 10:02:32.586691+00",
+      "{}",
+      "ocd-vote/fdabfbec-5168-4597-9889-10c3d8833d41",
+      "Senate Vote #42 - 2025-2026 Regular Session",
+      "MOTION TO IMMEDIATELY TRANSMIT",
+      "{}",
+      "2025-02-11",
+      "pass",
+      "ocd-bill/666021f4-267f-4256-afcd-d0e06daaf6bf",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SB 39 in 2025_26#2025-02-11#Senate Vote #42 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a0a3c483-cce9-4d73-a077-dc483016f891",
+        "yes",
+        "32",
+        "ocd-vote/fdabfbec-5168-4597-9889-10c3d8833d41"
+      ],
+      [
+        "e9c708b1-6ba3-4b4e-ab97-e1ac092886b5",
+        "no",
+        "18",
+        "ocd-vote/fdabfbec-5168-4597-9889-10c3d8833d41"
+      ],
+      [
+        "b8233afd-211d-40f4-8b50-2d6a35a11e14",
+        "other",
+        "6",
+        "ocd-vote/fdabfbec-5168-4597-9889-10c3d8833d41"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-29 06:17:42.572125+00",
+      "2026-11-19 09:37:28.903424+00",
+      "{\"guid\": 69560}",
+      "ocd-bill/666021f4-267f-4256-afcd-d0e06daaf6bf",
+      "SB 39",
+      "Employees' Insurance and Benefits Plans; expenses for gender-affirming care under the state health benefit plan or with any state funds; prohibit coverage",
+      "{bill}",
+      "{\"PUBLIC OFFICERS AND EMPLOYEES\"}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-01-28",
+      "2026-04-02",
+      "House Committee Favorably Reported By Substitute",
+      "2025-02-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "dad8f366-9404-4a36-b8cc-1396ce22b14a",
+        "LC 46 1566S/hss",
+        "",
+        "ocd-bill/666021f4-267f-4256-afcd-d0e06daaf6bf",
+        "{\"_version_id\": 13, \"_internal_document_id\": 248687}",
+        ""
+      ],
+      [
+        "51d3e16e-0c8e-46fd-8268-82edb834185f",
+        "LC 46 1248S/hss",
+        "",
+        "ocd-bill/666021f4-267f-4256-afcd-d0e06daaf6bf",
+        "{\"_version_id\": 11, \"_internal_document_id\": 238630}",
+        ""
+      ],
+      [
+        "cc1b0750-9e0f-4e3c-9977-a5b60036db5c",
+        "As passed Senate",
+        "",
+        "ocd-bill/666021f4-267f-4256-afcd-d0e06daaf6bf",
+        "{\"_version_id\": 9, \"_internal_document_id\": 232109}",
+        ""
+      ],
+      [
+        "2cbdf025-0a08-494f-84da-4d5aeca45fba",
+        "Committee Sub LC 46 1061S",
+        "",
+        "ocd-bill/666021f4-267f-4256-afcd-d0e06daaf6bf",
+        "{\"_version_id\": 8, \"_internal_document_id\": 231357}",
+        ""
+      ],
+      [
+        "f471e667-494c-4439-8a47-665f2674cba9",
+        "Floor Amend 2 AM 46 0092",
+        "",
+        "ocd-bill/666021f4-267f-4256-afcd-d0e06daaf6bf",
+        "{\"_version_id\": 6, \"_internal_document_id\": 232003}",
+        ""
+      ],
+      [
+        "3fa1e503-4c02-4a35-897f-7052eded1212",
+        "Floor Amend 1 AM 49 0220",
+        "",
+        "ocd-bill/666021f4-267f-4256-afcd-d0e06daaf6bf",
+        "{\"_version_id\": 4, \"_internal_document_id\": 231987}",
+        ""
+      ],
+      [
+        "7cdd3ef0-b2f3-4215-959a-edb208111def",
+        "As Introduced LC 52 0647",
+        "",
+        "ocd-bill/666021f4-267f-4256-afcd-d0e06daaf6bf",
+        "{\"_version_id\": 2, \"_internal_document_id\": 230415}",
+        ""
+      ]
+    ]
+  }
+}

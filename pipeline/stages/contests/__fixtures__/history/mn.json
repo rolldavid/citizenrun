@@ -1,0 +1,23 @@
+{
+  "state": "MN",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 4082,
+  "years": {"2022":{"groups":2228,"placed":685},"2024":{"groups":1854,"placed":451}},
+  "unplaced": {"local":{"no_rule":49,"unit_not_found":43},"state":{"no_rule":1479},"court_district":{"no_rule":1277},"ballot":{"no_rule":98}},
+  "families": [
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY COMMISSIONER","district_text":"001","jurisdiction_text":"AITKIN","county_fips":"27001","class":"local","groups":512,"key":"MN|census:106721|county-commission|001"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"SOIL AND WATER SUPERVISOR","district_text":"001","jurisdiction_text":"AITKIN","county_fips":"27001","class":"local","groups":408,"key":"MN|census:149821|soil-water-conservation-board|001"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY ATTORNEY","district_text":null,"jurisdiction_text":"AITKIN","county_fips":"27001","class":"local","groups":86,"key":"MN|census:106721|district-attorney|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY SHERIFF","district_text":null,"jurisdiction_text":"AITKIN","county_fips":"27001","class":"local","groups":86,"key":"MN|census:106721|sheriff|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY RECORDER","district_text":null,"jurisdiction_text":"AITKIN","county_fips":"27001","class":"local","groups":32,"key":"MN|census:106721|county-row-other|all"},
+    {"source":"medsl","year":2022,"kind":"special","office_text":"SPECIAL ELECTION FOR SOIL AND WATER SUPERVISOR","district_text":"002","jurisdiction_text":"BROWN","county_fips":"27015","class":"local","groups":8,"key":"MN|census:149839|soil-water-conservation-board|002"},
+    {"source":"medsl","year":2022,"kind":"special","office_text":"SPECIAL ELECTION FOR COUNTY COMMISSIONER","district_text":"005","jurisdiction_text":"CHISAGO","county_fips":"27025","class":"local","groups":4,"key":"MN|census:204731|county-commission|005"}
+  ],
+  "units": [
+    {"key":"census:106721","kind":"county","name":"Aitkin County","county_geoids":["27001"],"active":true},
+    {"key":"census:149821","kind":"special_district","name":"Aitkin Soil and Water Conservation District","county_geoids":["27001"],"active":true},
+    {"key":"census:149839","kind":"special_district","name":"Brown County Soil and Water Conservation District","county_geoids":["27015"],"active":true},
+    {"key":"census:204731","kind":"county","name":"Chisago County","county_geoids":["27025"],"active":true}
+  ]
+}

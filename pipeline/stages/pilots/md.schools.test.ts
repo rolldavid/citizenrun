@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { mdRules } from '@citizenrun/rules/states/md';
 import { mdSchoolsPart } from '@citizenrun/rules/states/md/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fillLabel } from '../../templates/title.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -291,7 +296,7 @@ describe('MD school and education boards', () => {
       // [title, body_size, term_years, pay_kind, pay_amount_cents]
       [ALLEGANY_TITLE, 5, 4, null, null], // § 3-201(b), (e)(1); pay left to the county
       [MONTGOMERY_TITLE, 7, 4, null, null], // § 3-901(f)(1)
-      [`${BALTIMORE_COUNTY_TITLE}, District 1`, 11, 4, null, null], // § 3-2B-01(b)(1), § 3-2B-04(a)
+      [`${BALTIMORE_COUNTY_TITLE}, District 1`, 11, 4, 'salary', 1_650_000], // § 3-2B-01(b)(1), § 3-2B-04(a); § 3-2B-06(a)(1)(i)
       [`${HOWARD_TITLE}, At Large`, 7, 4, 'salary', 1_600_000], // § 3-701(a)(1), (d)(2)(i)2; § 3-703(a)
       [`${HOWARD_TITLE}, District 3`, 7, 4, 'salary', 1_600_000], // § 3-701(d)(2)(i)1; § 3-703(a)
     ] as const;
@@ -347,6 +352,188 @@ describe('MD school and education boards', () => {
       const title = `${HOWARD_TITLE}, District ${n}`;
       expect(scheduleOf(title), title).toEqual(YEAR_2028);
       expect(officeTitled(title).seats_up_next, title).toBe(1);
+    }
+  });
+});
+
+describe('Maryland statute pass, school', () => {
+  // The merged template (every family's fragment of data/templates/md/) with the state's registered
+  // module, expanded over the same saved units of counties 24001, 24005, 24027 and 24031.
+  const MERGED = join(repoRoot(), 'data', 'templates', 'md');
+  const section = (s: string) =>
+    `https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=${s}&enactments=false`;
+  const COUNTY_POLICY =
+    'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;';
+  const CITY_POLICY =
+    'Notwithstanding any provision of local law governing the Baltimore City Public School System, the board may adopt rules and regulations and prescribe policies and procedures for the management, maintenance, operation, and control of the Baltimore City Public School System.';
+  const BARGAINING =
+    'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;';
+  const CITY_KEY = 'baltimore-city-board-of-school-commissioners';
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: mdRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'md'));
+    entries = new Map(
+      [
+        ...template.government_types.flatMap((g) => g.offices),
+        ...template.statewide,
+        ...template.special_districts.flatMap((b) => b.offices),
+      ].map((o) => [o.key, o]),
+    );
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = entries.get(key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`${String(found.length)} offices titled ${title}`);
+    }
+    return office;
+  }
+
+  /** [power, relevance, quote, source_url] of an office's rows, by power id. */
+  function rowsOf(title: string) {
+    const office = mergedOffice(title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Every county board determines its school system's educational policies (Educ. § 4-108(3));
+    // Baltimore City's board prescribes the policies for the control of its school system
+    // (§ 4-303(d)(2)). As the "public school employer" (§ 6-401(f)) each board negotiates salaries
+    // and working conditions with its employees' agent (§ 6-406(c)(1)(i)), but the county's fiscal
+    // authority funds the agreement (§ 6-407): relevance 2.
+    expect(ownKeys.size).toBe(26);
+    for (const key of ownKeys) {
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual([
+        key === CITY_KEY
+          ? ['school-governance', 3, section('4-303'), 'Md. Code, Educ. § 4-303(d)(2)']
+          : ['school-governance', 3, section('4-108'), 'Md. Code, Educ. § 4-108(3)'],
+        ['public-employee-bargaining', 2, section('6-406'), 'Md. Code, Educ. § 6-406(c)(1)(i)'],
+      ]);
+      expect(entry(key).powers[1]?.quote, key).toBe(BARGAINING);
+    }
+    expect(entry(CITY_KEY).powers[0]?.quote).toBe(CITY_POLICY);
+    expect(entry('montgomery-board-of-education').powers[0]?.quote).toBe(COUNTY_POLICY);
+    // Each board office takes the list with its quotes, and the type's defaults that no section
+    // grants a Maryland board (property-tax-levy, school-tax-abatements) are not carried (A3).
+    for (const title of [
+      ALLEGANY_TITLE,
+      MONTGOMERY_TITLE,
+      `${BALTIMORE_COUNTY_TITLE}, District 4`,
+      `${HOWARD_TITLE}, At Large`,
+      `${HOWARD_TITLE}, District 2`,
+    ]) {
+      expect(rowsOf(title), title).toEqual([
+        ['public-employee-bargaining', 2, BARGAINING, section('6-406')],
+        ['school-governance', 3, COUNTY_POLICY, section('4-108')],
+      ]);
+    }
+    // The template stage keeps each list with its quotes.
+    const normalised = merged.template.template.government_types
+      .flatMap((g) => g.offices)
+      .find((o) => o.key === 'howard-board-of-education-districts');
+    expect(normalised?.powers).toEqual(entry('howard-board-of-education-districts').powers);
+  });
+
+  it('terms start as the law says', () => {
+    // Montgomery: "beginning on December 1 after the member's election" (§ 3-901(f)(1)); Baltimore
+    // County: "beginning on the first Monday in December after the member's election" (§ 3-2B-04(a));
+    // Allegany: "beginning on January 2 after the member's election" (§ 3-201(e)(1)).
+    const cases = [
+      ['montgomery-board-of-education', 'Md. Code, Educ. § 3-901(f)(1)', 2026, '2026-12-01'],
+      ['baltimore-county-board-of-education', 'Md. Code, Educ. § 3-2B-04(a)', 2026, '2026-12-07'],
+      ['allegany-board-of-education', 'Md. Code, Educ. § 3-201(e)(1)', 2026, '2027-01-02'],
+    ] as const;
+    const normalised = merged.template.template.government_types.flatMap((g) => g.offices);
+    for (const [key, citation, year, date] of cases) {
+      const rule = entry(key).term_start;
+      expect(rule?.citation, key).toBe(citation);
+      expect(rule === null ? null : termStartDate(rule.value, year), key).toBe(date);
+      expect(normalised.find((o) => o.key === key)?.term_start, key).toEqual(rule);
+    }
+    // § 3-108.1(i) gives Baltimore City's elected commissioners a 4-year term and their election
+    // years, but no day the term begins.
+    expect(entry(CITY_KEY).term_start).toBeNull();
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Baltimore County: $16,500 a year for each nonstudent member who is not the chair, the text
+    // in effect from July 1, 2026 (§ 3-2B-06(a)(1)(i), Chapters 357 and 358 of 2024). Howard:
+    // $16,000 (§ 3-703(a)). No Maryland statute caps a board member's pay, so no office has a
+    // maximum.
+    const rows = [
+      ...BALTIMORE_COUNTY_DISTRICTS.map(
+        (n) => [`${BALTIMORE_COUNTY_TITLE}, District ${n}`, 'salary', 1_650_000, 'year'] as const,
+      ),
+      [`${HOWARD_TITLE}, At Large`, 'salary', 1_600_000, 'year'],
+      [`${HOWARD_TITLE}, District 5`, 'salary', 1_600_000, 'year'],
+      // Allegany's salary is set by the county commissioners (§ 3-203(1)); Montgomery's is either
+      // $25,000 or a salary set by county legislation (§ 3-902(b)(1)), so neither is written.
+      [ALLEGANY_TITLE, null, null, null],
+      [MONTGOMERY_TITLE, null, null, null],
+    ] as const;
+    for (const [title, kind, cents, period] of rows) {
+      const office = mergedOffice(title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual([kind, cents, period, null, null]);
+    }
+    // Entries with no saved unit: Calvert's members $7,500 a year from 2027 on (§ 3-303(b)(2)(ii);
+    // the 2026 figure is a one-year rate), and Charles's vice chair and other nonstudent members
+    // $6,000 a year (§ 3-503(b)(1)(ii)), on both of Charles's entries.
+    const pays = [
+      ['calvert-board-of-education', 750_000, 'Md. Code, Educ. § 3-303(b)(2)(ii)', '3-303'],
+      [
+        'charles-board-of-education-districts',
+        600_000,
+        'Md. Code, Educ. § 3-503(b)(1)(ii)',
+        '3-503',
+      ],
+      [
+        'charles-board-of-education-at-large',
+        600_000,
+        'Md. Code, Educ. § 3-503(b)(1)(ii)',
+        '3-503',
+      ],
+    ] as const;
+    for (const [key, cents, citation, s] of pays) {
+      const pay = entry(key).pay;
+      expect(
+        pay !== null && 'kind' in pay
+          ? [pay.kind, pay.amount_cents, pay.period, pay.citation, pay.source_url]
+          : pay,
+        key,
+      ).toEqual(['salary', cents, 'year', citation, section(s)]);
     }
   });
 });

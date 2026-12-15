@@ -1,0 +1,808 @@
+// The state funding run (PIPE-money-state): stage `s07-money-state`, one state's scope per run.
+// It refuses a state without a registered adapter, a scopes.yaml entry or a reviewed donor table
+// before it reads the bucket or makes a request (PC12B-32), then joins, windows, reads the
+// adapter, builds the six state tables, the link queue and a run report, and writes them through
+// the runner. Logs carry counts, state codes, stage ids, filer ids and person keys only.
+import { looksPersonal } from '@citizenrun/shared';
+import {
+  BDonorEntityNameSchema,
+  BDonorEntitySchema,
+  BEntityTopicLinkSchema,
+  BFinanceFilerLinkSchema,
+  BLabelChangeSchema,
+  BMoneyPersonCycleSchema,
+  BMoneyReceiptSchema,
+  BMoneyScopeSchema,
+} from '@citizenrun/shared/kinds';
+import { hostAllowed } from '@citizenrun/shared/record';
+import { z } from 'zod';
+import { bucketKeys } from '../../lib/bucket.ts';
+import { loadFundingFiles } from '../../lib/data-files.ts';
+import { repoRoot as defaultRepoRoot } from '../../lib/paths.ts';
+import {
+  StageOutputMismatchError,
+  StageOutputMissingError,
+  readStageMeta,
+  readStageRows,
+  runStage,
+} from '../../lib/runner.ts';
+import type { RunContext, StageModule, StageOptions, StageResult } from '../../lib/runner.ts';
+import { writeStageRows } from '../inputs.ts';
+import type { BEntityTopicLink } from '../topics.ts';
+import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
+import { loadNicknamePairs, loadStateDonorTable, loadStatePersons } from './inputs.ts';
+import type { StateDonorTable, StatePerson } from './inputs.ts';
+import { USED_LINK_COUNTS, proposeLinks, usedLinks } from './join.ts';
+import type { StateLinkQueueItem, UsedLink } from './join.ts';
+import {
+  DonorTableConflict,
+  buildStateReceipts,
+  classify,
+  donorIndex,
+  inStateWindow,
+  personTotals,
+  stateDonorEntities,
+} from './rows.ts';
+import type { PersonTotals } from './rows.ts';
+import {
+  ProfileInvalidError,
+  buildStatePersonCycles,
+  stateFinanceLinks,
+  stateScopeRow,
+  windowsFor,
+} from './scope.ts';
+import { StateTopicMatchReportSchema, matchReport } from './topics-match.ts';
+import {
+  StateTopicQueuesSchema,
+  loadStateTopicFiles,
+  stateTopicStep,
+  topicPages,
+} from './topics.ts';
+import type { StateTopicFiles, StateTopicQueueFile } from './topics.ts';
+import type {
+  LinksFileEntry,
+  StateAdapterEntry,
+  StateContributionRow,
+  StateFiler,
+  StateScopeEntry,
+  StateSpendingRow,
+  StateWindow,
+} from './types.ts';
+
+export type MoneyStateDeps = {
+  readonly repoRoot: string;
+  readonly adapters: readonly StateAdapterEntry[];
+  /** Rule P's topic files (PIPE-money-topics step 2b); the repository's by default. */
+  readonly topicFiles?: (repoRoot: string) => StateTopicFiles;
+};
+
+export type MoneyStateResult = {
+  readonly outcome: 'written' | 'refused' | 'failed';
+  readonly reason: 'no_adapter' | 'no_scope_entry' | 'no_reviewed_table' | null;
+  readonly result: StageResult | null;
+};
+
+const STAGE_ID = 's07-money-state';
+
+/** The checks whose failure keeps the state's last good output (PIPE-runner rule 2). */
+const BLOCKING_CHECKS = [
+  'input:s02-known',
+  'adapter_error',
+  'profile_invalid',
+  'donor_table_conflict',
+  'unknown_contributor_class',
+  'adapter_contract',
+  'source_url_host',
+  'row_schema',
+  'personal_data',
+] as const;
+
+/** How many failing keys or codes a check's detail names at most. */
+const DETAIL_KEYS = 20;
+
+const FILES = {
+  entities: 'donor_entities',
+  names: 'donor_entity_names',
+  links: 'finance_filer_links',
+  receipts: 'money_receipts',
+  personCycles: 'money_person_cycles',
+  scopes: 'money_scopes',
+  topicLinks: 'entity_topic_links',
+  labelChanges: 'label_changes',
+} as const;
+
+const QUEUE_FILE = 'queue-state-links.json';
+const REPORT_FILE = 'report-state.json';
+/** Every issue's topic queue for the state (PIPE-money-topics step 2b). */
+export const STATE_TOPIC_QUEUE_FILE = 'queue-state-topics.json';
+/** The state's topic match report (PIPE-money-topics step 8b). */
+export const STATE_TOPIC_MATCH_FILE = 'report-topic-match.json';
+
+function resolveDeps(deps: Partial<MoneyStateDeps> | undefined): MoneyStateDeps {
+  return {
+    repoRoot: deps?.repoRoot ?? defaultRepoRoot(),
+    adapters: deps?.adapters ?? STATE_ADAPTERS,
+    topicFiles: deps?.topicFiles ?? loadStateTopicFiles,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The precondition
+
+type Ready = {
+  readonly entry: StateAdapterEntry;
+  readonly scopeEntry: StateScopeEntry;
+  readonly table: StateDonorTable & { readonly reviewedOn: string };
+  readonly links: readonly LinksFileEntry[];
+  readonly topicFiles: () => StateTopicFiles;
+};
+type Refusal = { readonly reason: NonNullable<MoneyStateResult['reason']> };
+
+function stateScopeEntry(repoRoot: string, state: string): StateScopeEntry | null {
+  const entry = loadFundingFiles(repoRoot).scopes.find((scope) => scope.scope === state);
+  return entry === undefined || entry.scope === 'federal' ? null : entry;
+}
+
+/** PC12B-32: an adapter, a scopes.yaml entry and a reviewed donor table; reads local files only. */
+function precondition(state: string, deps: MoneyStateDeps): Ready | Refusal {
+  const entry = stateAdapterFor(state, deps.adapters);
+  if (entry === null) {
+    return { reason: 'no_adapter' };
+  }
+  const funding = loadFundingFiles(deps.repoRoot);
+  const scopeEntry = funding.scopes.find((scope) => scope.scope === state);
+  if (scopeEntry === undefined || scopeEntry.scope === 'federal') {
+    return { reason: 'no_scope_entry' };
+  }
+  const table = loadStateDonorTable(deps.repoRoot, state);
+  if (table === null || table.reviewedOn === null) {
+    return { reason: 'no_reviewed_table' };
+  }
+  return {
+    entry,
+    scopeEntry,
+    table: { ...table, reviewedOn: table.reviewedOn },
+    links: funding.links.filter((link) => link.scope === state),
+    topicFiles: () => (deps.topicFiles ?? loadStateTopicFiles)(deps.repoRoot),
+  };
+}
+
+/** The registered states with a scopes.yaml entry and a reviewed donor table, ascending. */
+export function reviewedStates(deps: MoneyStateDeps): string[] {
+  return deps.adapters
+    .map((entry) => entry.state)
+    .filter(
+      (state) =>
+        stateScopeEntry(deps.repoRoot, state) !== null &&
+        (loadStateDonorTable(deps.repoRoot, state)?.reviewedOn ?? null) !== null,
+    )
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/** A state the stage was asked to run although its precondition refuses it. */
+export class MoneyStateRefusedError extends Error {
+  override readonly name = 'MoneyStateRefusedError';
+
+  readonly reason: Refusal['reason'];
+
+  constructor(reason: Refusal['reason']) {
+    super(`money_state refused: ${reason}`);
+    this.reason = reason;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The JSON files
+
+const QueueItemSchema = z.strictObject({
+  kind: z.enum([
+    'state_link_proposed',
+    'state_given_name_disagrees',
+    'state_ambiguous',
+    'state_no_filer',
+    'state_reviewed_filer_absent',
+  ]),
+  personKey: z.string().min(1).max(600),
+  cycle: z.int().min(1976).max(2100).nullable(),
+  filerId: z.string().min(1).max(64).nullable(),
+  evidence: z.strictObject({
+    officeText: z.string().max(300).nullable(),
+    district: z.string().max(100).nullable(),
+    tier: z
+      .enum([
+        'chamber_district_family',
+        'chamber_full_name',
+        'full_name',
+        'name_office_district_unique',
+      ])
+      .nullable(),
+    givenNameRule: z.enum(['exact', 'nickname', 'none', 'not_required']).nullable(),
+    agreeingTokenCount: z.int().min(0),
+  }),
+});
+
+/** `queue-state-links.json`: the state's link queue, sorted by person key, filer id and cycle. */
+export const StateLinkQueueFileSchema = z.array(QueueItemSchema).max(100_000);
+export type StateLinkQueueFile = z.infer<typeof StateLinkQueueFileSchema>;
+
+const Count = z.int().min(0);
+const Counts = z.record(z.string(), Count);
+
+/** `report-state.json`: counts only; no name, spelling or individual amount. */
+export const StateRunReportSchema = z.strictObject({
+  state: z.string().regex(/^[A-Z]{2}$/),
+  adapter: z.string().min(1).max(40),
+  run_id: z.string().min(1).max(64),
+  table_sha256: z.string().regex(/^[0-9a-f]{64}$/),
+  persons: Counts,
+  proposals: Counts,
+  queue: Counts,
+  links_used: Counts,
+  link_cycle_invalid: Count,
+  link_cycle_missing: Count,
+  link_person_absent: Count,
+  rows_read: Count,
+  rows_by_category: Counts,
+  rows_dropped: Counts,
+  duplicates_removed: Count,
+  unnamed_org: z.strictObject({ rows: Count, cents: z.int() }),
+  below_floor: Count,
+  negative_total: Count,
+  receipts: Counts,
+  person_cycles: Counts,
+  races_pending: Count,
+  requests: Count,
+});
+export type StateRunReport = z.infer<typeof StateRunReportSchema>;
+
+// ---------------------------------------------------------------------------------------------
+// Checks
+
+type Check = StageResult['checks'][number];
+
+function failed(name: string, detail: string): Check {
+  return { name, passed: false, detail };
+}
+
+function passed(name: string, detail = ''): Check {
+  return { name, passed: true, detail };
+}
+
+function errorClass(error: unknown): string {
+  return error instanceof Error ? error.name.slice(0, 100) : 'UnknownError';
+}
+
+type RowFile = { readonly file: string; readonly rows: readonly Record<string, unknown>[] };
+
+/** Every string inside a row value, with the top-level field it sits under. */
+function* stringsOf(value: unknown): Iterable<string> {
+  if (typeof value === 'string') {
+    yield value;
+  } else if (Array.isArray(value)) {
+    for (const item of value) yield* stringsOf(item);
+  } else if (typeof value === 'object' && value !== null) {
+    for (const inner of Object.values(value)) yield* stringsOf(inner);
+  }
+}
+
+/** `looksPersonal` over every string of every row: the file, the row's key and the field; never the value. */
+function personalDataHits(files: readonly RowFile[]): string[] {
+  const hits: string[] = [];
+  for (const { file, rows } of files) {
+    for (const row of rows) {
+      for (const [field, value] of Object.entries(row)) {
+        for (const text of stringsOf(value)) {
+          if (looksPersonal(text)) {
+            hits.push(`${file}:${String(row['source_key'])}:${field}`);
+            break;
+          }
+        }
+      }
+    }
+  }
+  return hits;
+}
+
+function rowSchemaFailures(files: readonly (RowFile & { readonly schema: z.ZodType })[]): string[] {
+  const keys: string[] = [];
+  for (const { file, rows, schema } of files) {
+    for (const row of rows) {
+      if (!schema.safeParse(row).success) {
+        keys.push(`${file}:${String(row['source_key'])}`);
+      }
+    }
+  }
+  return keys;
+}
+
+function countBy<T>(items: readonly T[], key: (item: T) => string, keys: readonly string[] = []) {
+  const out: Record<string, number> = Object.fromEntries(keys.map((k) => [k, 0]));
+  for (const item of items) {
+    const k = key(item);
+    out[k] = (out[k] ?? 0) + 1;
+  }
+  return out;
+}
+
+async function collect<T>(iterable: AsyncIterable<T>): Promise<T[]> {
+  const out: T[] = [];
+  for await (const item of iterable) {
+    out.push(item);
+  }
+  return out;
+}
+
+/** The state's last complete topic rows and queues, read before this run writes; none when absent. */
+async function previousTopicOutput(
+  ctx: RunContext,
+  state: string,
+): Promise<{ links: BEntityTopicLink[]; queues: StateTopicQueueFile[] }> {
+  const listed = new Set(
+    (await readStageMeta(ctx.bucket, STAGE_ID, state))?.files.map((file) => file.name) ?? [],
+  );
+  const links: BEntityTopicLink[] = [];
+  let queues: StateTopicQueueFile[] = [];
+  try {
+    if (listed.has(FILES.topicLinks)) {
+      for await (const row of readStageRows(
+        ctx.bucket,
+        STAGE_ID,
+        state,
+        FILES.topicLinks,
+        BEntityTopicLinkSchema,
+      )) {
+        links.push(row);
+      }
+    }
+    if (listed.has(STATE_TOPIC_QUEUE_FILE)) {
+      queues =
+        (await ctx.bucket.getJson(
+          bucketKeys.stageOut(STAGE_ID, state, STATE_TOPIC_QUEUE_FILE),
+          StateTopicQueuesSchema,
+        )) ?? [];
+    }
+  } catch (error) {
+    if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
+      return { links: [], queues: [] };
+    }
+    throw error;
+  }
+  return { links, queues };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The stage
+
+const NO_TOTALS: PersonTotals = {
+  totalCents: null,
+  organisationCents: null,
+  partyCaucusCents: null,
+  individualCents: null,
+  firstDate: null,
+  lastDate: null,
+  rows: 0,
+};
+
+function stopped(checks: readonly Check[]): StageResult {
+  return { files: [], checks: [...checks], datasets: {} };
+}
+
+/** Builds and writes one state's scope; a failed blocking check writes nothing. */
+async function buildState(
+  ctx: RunContext,
+  state: string,
+  opts: StageOptions,
+  ready: Ready,
+): Promise<StageResult> {
+  const { entry, scopeEntry, table } = ready;
+  const { profile } = entry;
+  const now = ctx.now.toISOString();
+  const rule = scopeEntry.window_rule;
+  const checks: Check[] = [
+    passed('donor_table', `sha256=${table.sha256}; reviewed_on=${table.reviewedOn}`),
+  ];
+
+  // Step 2: inputs.
+  const { persons, missing } = await loadStatePersons(ctx, state);
+  if (missing.includes('s02-known')) {
+    return stopped([...checks, failed('input:s02-known', 'no complete output')]);
+  }
+  for (const stage of ['s04-expand', 's08-filings'] as const) {
+    checks.push(
+      missing.includes(stage)
+        ? failed(`input:${stage}`, 'no complete output; officeholders only')
+        : passed(`input:${stage}`),
+    );
+  }
+  const nicknames = await loadNicknamePairs(ctx);
+  checks.push(
+    nicknames.found
+      ? passed('nickname_pairs')
+      : failed('nickname_pairs', 'no published full bundle; fewer given names agree'),
+  );
+  let donors: ReadonlyMap<string, string>;
+  try {
+    donors = donorIndex(table);
+  } catch (error) {
+    if (error instanceof DonorTableConflict) {
+      return stopped([...checks, failed('donor_table_conflict', error.message)]);
+    }
+    throw error;
+  }
+
+  // Step 3: the adapter, the join, the used links and the windows.
+  const adapter = entry.create();
+  const adapterFailed = (error: unknown): StageResult =>
+    stopped([
+      ...checks,
+      failed('adapter_error', `${errorClass(error)}; datasets ${profile.datasets.join(',')}`),
+    ]);
+  let filers: StateFiler[];
+  try {
+    filers = await collect(adapter.filers(ctx));
+  } catch (error) {
+    return adapterFailed(error);
+  }
+  const { proposals, noFiler } = proposeLinks({
+    persons,
+    filers,
+    profile,
+    rule,
+    pairs: nicknames.pairs,
+    today: ctx.today,
+  });
+  const used = usedLinks({
+    state,
+    rule,
+    proposals,
+    noFiler,
+    entries: ready.links,
+    filers: new Map(filers.map((filer) => [filer.filerId, filer])),
+  });
+  const personByKey = new Map<string, StatePerson>(persons.map((p) => [p.personKey, p]));
+  // A reviewed link names a person key; one that is not a covered person has no office or role.
+  const links: UsedLink[] = used.links.filter((link) => personByKey.has(link.personKey));
+  const linkPersonAbsent = used.links.length - links.length;
+  let windows: StateWindow[];
+  try {
+    windows = windowsFor({
+      rule,
+      links,
+      chamberOf: (personKey) => personByKey.get(personKey)?.chamber ?? 'house',
+      termYears: profile.termYears,
+    });
+  } catch (error) {
+    if (error instanceof ProfileInvalidError) {
+      return stopped([...checks, failed('profile_invalid', error.message)]);
+    }
+    throw error;
+  }
+  const contributions: StateContributionRow[] = [];
+  const spendingRows: StateSpendingRow[] = [];
+  try {
+    for (const window of windows) {
+      contributions.push(...(await collect(adapter.contributions(ctx, window))));
+      if (adapter.spending !== undefined) {
+        spendingRows.push(...(await collect(adapter.spending(ctx, window))));
+      }
+    }
+  } catch (error) {
+    return adapterFailed(error);
+  }
+  const adapterReport = adapter.report();
+
+  // Step 4: build.
+  const classified = classify(contributions, profile);
+  if (classified.unknownClasses.length > 0) {
+    return stopped([
+      ...checks,
+      failed(
+        'unknown_contributor_class',
+        classified.unknownClasses.slice(0, DETAIL_KEYS).join(','),
+      ),
+    ]);
+  }
+  if (classified.contractBreaches > 0) {
+    return stopped([
+      ...checks,
+      failed('adapter_contract', `rows=${String(classified.contractBreaches)}`),
+    ]);
+  }
+  const built = buildStateReceipts({
+    state,
+    scopeEntry,
+    profile,
+    links,
+    windows,
+    rows: classified.rows,
+    spending: spendingRows,
+    donors,
+    today: ctx.today,
+    now,
+  });
+  const byChamber = rule === 'election_cycle_by_chamber';
+  const totalsMemo = new Map<string, PersonTotals>();
+  let negativeTotal = 0;
+  const totalsOf = (personKey: string, cycle: number): PersonTotals => {
+    const memoKey = JSON.stringify([personKey, cycle]);
+    const known = totalsMemo.get(memoKey);
+    if (known !== undefined) {
+      return known;
+    }
+    const filerIds = links
+      .filter((link) => link.personKey === personKey && link.cycle === cycle)
+      .map((link) => link.filerId);
+    const chamber = byChamber ? (personByKey.get(personKey)?.chamber ?? null) : null;
+    const window = windows.find(
+      (w) =>
+        w.cycle === cycle && w.chamber === chamber && filerIds.some((f) => w.filerIds.includes(f)),
+    );
+    const totals =
+      window === undefined ? NO_TOTALS : personTotals(filerIds, window, classified.rows);
+    if (totals.totalCents === null && totals.rows > 0) {
+      negativeTotal += 1;
+    }
+    totalsMemo.set(memoKey, totals);
+    return totals;
+  };
+  const partyClassFiled = Object.values(profile.classes).includes('party_caucus');
+  const { personCycles, racesPending } = buildStatePersonCycles({
+    state,
+    rule,
+    persons,
+    links,
+    termYears: profile.termYears,
+    totalsOf,
+    partyClassFiled,
+    now,
+  });
+  const financeLinks = stateFinanceLinks(state, links, now);
+  const { entities, names } = stateDonorEntities(table, state);
+  // PIPE-money-topics steps 2b and 8b: rule P over the reviewed donors, and the match report.
+  const topicFiles = ready.topicFiles();
+  const previousTopics = await previousTopicOutput(ctx, state);
+  const rubric = { blocks: topicFiles.blocks, issueIds: topicFiles.issueIds };
+  const topics = await stateTopicStep(
+    state,
+    table.donors,
+    rubric,
+    topicFiles.decisions,
+    topicFiles.identityTerms,
+    topicPages(ctx),
+    { now, previousLinks: previousTopics.links, previousQueues: previousTopics.queues },
+  );
+  const topicMatch = matchReport(state, topics.donors, rubric, topics.queues, topics.links, now);
+  const periods = new Map<
+    number,
+    { summaryThrough: string | null; spendingThrough: string | null }
+  >();
+  for (const window of windows) {
+    const period = periods.get(window.cycle) ?? { summaryThrough: null, spendingThrough: null };
+    for (const row of classified.rows) {
+      if (
+        inStateWindow(window, row.filerId, row.date) &&
+        (period.summaryThrough === null || row.date > period.summaryThrough)
+      ) {
+        period.summaryThrough = row.date;
+      }
+    }
+    for (const row of spendingRows) {
+      if (
+        row.date !== null &&
+        inStateWindow(window, row.filerId, row.date) &&
+        (period.spendingThrough === null || row.date > period.spendingThrough)
+      ) {
+        period.spendingThrough = row.date;
+      }
+    }
+    periods.set(window.cycle, period);
+  }
+  const scopeRow = stateScopeRow({ state, entry: scopeEntry, personCycles, periods, now });
+  const scopes = scopeRow === null ? [] : [scopeRow];
+
+  // Step 5: checks.
+  const offHost = built.receipts
+    .filter((row) => !hostAllowed(row.source_url, scopeEntry.official_hosts))
+    .map((row) => row.source_key);
+  checks.push(
+    offHost.length === 0
+      ? passed('source_url_host')
+      : failed('source_url_host', offHost.slice(0, DETAIL_KEYS).join(' ')),
+  );
+  const rowFiles = [
+    { file: FILES.entities, rows: entities, schema: BDonorEntitySchema },
+    { file: FILES.names, rows: names, schema: BDonorEntityNameSchema },
+    { file: FILES.links, rows: financeLinks, schema: BFinanceFilerLinkSchema },
+    { file: FILES.receipts, rows: built.receipts, schema: BMoneyReceiptSchema },
+    { file: FILES.personCycles, rows: personCycles, schema: BMoneyPersonCycleSchema },
+    { file: FILES.scopes, rows: scopes, schema: BMoneyScopeSchema },
+    { file: FILES.topicLinks, rows: topics.links, schema: BEntityTopicLinkSchema },
+    { file: FILES.labelChanges, rows: topics.changes, schema: BLabelChangeSchema },
+  ] as const;
+  const schemaFailures = rowSchemaFailures(rowFiles);
+  checks.push(
+    schemaFailures.length === 0
+      ? passed('row_schema')
+      : failed('row_schema', schemaFailures.slice(0, DETAIL_KEYS).join(' ')),
+  );
+  const personal = personalDataHits(rowFiles);
+  checks.push(
+    personal.length === 0
+      ? passed('personal_data')
+      : failed('personal_data', personal.slice(0, DETAIL_KEYS).join(' ')),
+  );
+  checks.push(
+    personCycles.length === 0
+      ? failed('state_scope_empty', 'no person cycle')
+      : passed('state_scope_empty'),
+  );
+  if (
+    checks.some((check) => !check.passed && BLOCKING_CHECKS.some((name) => name === check.name))
+  ) {
+    return stopped(checks);
+  }
+
+  // Step 7: the report and the queue.
+  const queue: StateLinkQueueItem[] = used.queue;
+  const report: StateRunReport = {
+    state,
+    adapter: entry.id,
+    run_id: ctx.runId,
+    table_sha256: table.sha256,
+    persons: countBy(persons, (p) => p.role, ['officeholder', 'candidate', 'both']),
+    proposals: countBy(proposals, (p) => p.outcome, [
+      'proposed',
+      'given_name_disagrees',
+      'ambiguous',
+      'unique_name_match',
+    ]),
+    queue: countBy(
+      queue,
+      (item) => item.kind,
+      USED_LINK_COUNTS.filter((k) => k.startsWith('state_')),
+    ),
+    links_used: countBy(links, (link) => link.method, ['state_rule', 'name_match']),
+    link_cycle_invalid: used.counts['link_cycle_invalid'] ?? 0,
+    link_cycle_missing: used.counts['link_cycle_missing'] ?? 0,
+    link_person_absent: linkPersonAbsent,
+    rows_read: adapterReport.rowsRead,
+    rows_by_category: countBy(classified.rows, (row) => row.category, [
+      'organisation',
+      'party_caucus',
+      'individual',
+      'self',
+    ]),
+    rows_dropped: Object.fromEntries(
+      [...adapterReport.rowsDropped]
+        .sort((a, b) => (a.reason < b.reason ? -1 : a.reason > b.reason ? 1 : 0))
+        .map((row) => [row.reason, row.count]),
+    ),
+    duplicates_removed: adapterReport.duplicatesRemoved,
+    unnamed_org: { rows: built.unnamedOrgRows, cents: built.unnamedOrgCents },
+    below_floor: built.belowFloor,
+    negative_total: negativeTotal,
+    receipts: countBy(built.receipts, (row) => row.channel, ['state_direct', 'state_ie']),
+    person_cycles: countBy(personCycles, (row) => row.coverage, ['covered', 'race_pending']),
+    races_pending: racesPending.length,
+    requests: adapterReport.requests,
+  };
+
+  // Step 6: write, rows sorted by source_key, keys in schema order (the schema's parse).
+  const files: { name: string; rows: number; sha256: string }[] = [
+    await writeStageRows(opts.out, FILES.entities, BDonorEntitySchema, entities),
+    await writeStageRows(opts.out, FILES.names, BDonorEntityNameSchema, names),
+    await writeStageRows(opts.out, FILES.links, BFinanceFilerLinkSchema, financeLinks),
+    await writeStageRows(opts.out, FILES.receipts, BMoneyReceiptSchema, built.receipts),
+    await writeStageRows(opts.out, FILES.personCycles, BMoneyPersonCycleSchema, personCycles),
+    await writeStageRows(opts.out, FILES.scopes, BMoneyScopeSchema, scopes),
+    await writeStageRows(opts.out, FILES.topicLinks, BEntityTopicLinkSchema, topics.links),
+    await writeStageRows(opts.out, FILES.labelChanges, BLabelChangeSchema, topics.changes),
+  ];
+  const { out } = opts;
+  if (out.writeJson === undefined) {
+    throw new Error('the stage writer has no JSON writer');
+  }
+  files.push(
+    await out.writeJson(QUEUE_FILE, queue, StateLinkQueueFileSchema),
+    await out.writeJson(REPORT_FILE, report, StateRunReportSchema),
+    await out.writeJson(STATE_TOPIC_QUEUE_FILE, topics.queues, StateTopicQueuesSchema),
+    await out.writeJson(STATE_TOPIC_MATCH_FILE, topicMatch, StateTopicMatchReportSchema),
+  );
+  ctx.log.info('money_state.topics', {
+    state,
+    hits: topics.report.hits,
+    droppedByExclusion: topics.report.droppedByExclusion,
+    skippedPersonal: topics.report.skippedPersonal,
+    withdrawnWithoutBasis: topics.report.withdrawnWithoutBasis,
+    grounded: topics.report.groundings.grounded,
+    ungrounded: topics.report.groundings.ungrounded,
+    copyMissing: topics.report.groundings.copy_missing + topics.report.groundings.copy_hash_differs,
+    links: topics.links.length,
+    matched: topicMatch.matched,
+  });
+  return { files, checks, datasets: { ...adapterReport.datasets } };
+}
+
+function makeStage(
+  depsOf: () => MoneyStateDeps,
+  onResult: (result: StageResult) => void = () => undefined,
+): StageModule {
+  return {
+    id: STAGE_ID,
+    milestone: 16,
+    blockingChecks: BLOCKING_CHECKS,
+    states: () => Promise.resolve(reviewedStates(depsOf())),
+    async run(ctx, state, opts) {
+      const ready = precondition(state, depsOf());
+      if ('reason' in ready) {
+        throw new MoneyStateRefusedError(ready.reason);
+      }
+      const result = await buildState(ctx, state, opts, ready);
+      onResult(result);
+      return result;
+    },
+  };
+}
+
+/** Stage `s07-money-state` over the registered adapters and the repository's data files. */
+export const moneyStateStage: StageModule = makeStage(() => resolveDeps(undefined));
+
+/**
+ * One state's run: refused (one `money_state.refused` line, nothing read, fetched or written), or
+ * run through the runner's semantics, `written` when its output was committed.
+ */
+export async function runMoneyState(
+  ctx: RunContext,
+  state: string,
+  deps?: Partial<MoneyStateDeps>,
+): Promise<MoneyStateResult> {
+  const resolved = resolveDeps(deps);
+  const ready = precondition(state, resolved);
+  if ('reason' in ready) {
+    ctx.log.warn('money_state.refused', { state, reason: ready.reason });
+    return { outcome: 'refused', reason: ready.reason, result: null };
+  }
+  let result: StageResult | null = null;
+  const stage = makeStage(
+    () => resolved,
+    (value) => {
+      result = value;
+    },
+  );
+  const run = await runStage(stage, ctx, [state], { dryRun: ctx.bucket.dryRun });
+  const status = run.summaries[0]?.status;
+  return { outcome: status === 'done' ? 'written' : 'failed', reason: null, result };
+}
+
+/**
+ * `money-state --state <ST|all>`: one state exits 0 when written and 1 when refused or failed;
+ * `all` runs every reviewed state in ascending order, one state's failure never stopping another,
+ * exits 0 with `money_state.none_reviewed` when none is reviewed and 1 when any state failed.
+ */
+export async function moneyStateCommand(
+  ctx: RunContext,
+  args: { state: string },
+  deps?: Partial<MoneyStateDeps>,
+): Promise<number> {
+  const resolved = resolveDeps(deps);
+  if (args.state !== 'all') {
+    const outcome = await runMoneyState(ctx, args.state, resolved);
+    return outcome.outcome === 'written' ? 0 : 1;
+  }
+  const states = reviewedStates(resolved);
+  if (states.length === 0) {
+    ctx.log.info('money_state.none_reviewed', {});
+    return 0;
+  }
+  let anyFailed = false;
+  for (const state of states) {
+    try {
+      const outcome = await runMoneyState(ctx, state, resolved);
+      anyFailed ||= outcome.outcome !== 'written';
+    } catch (error) {
+      anyFailed = true;
+      ctx.log.error('money_state.failed', { state, errorClass: errorClass(error) });
+    }
+  }
+  return anyFailed ? 1 : 0;
+}

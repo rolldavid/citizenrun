@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-05 09:05:57.846765+00",
+      "2026-11-19 09:55:25.971718+00",
+      "{}",
+      "ocd-vote/f57f56fc-9ad7-491b-b765-90fb0a0d689f",
+      "Senate Vote #456 - 2025-2026 Regular Session",
+      "ADOPT CONFERENCE COMMITTEE REPORT",
+      "{passage}",
+      "2025-04-04",
+      "pass",
+      "ocd-bill/8d76dd64-473e-44e7-b6a9-028247451e35",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "HB 68 in 2025_26#2025-04-04#Senate Vote #456 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2a1b0625-8ccd-4737-bdd8-3869dae6e86c",
+        "yes",
+        "54",
+        "ocd-vote/f57f56fc-9ad7-491b-b765-90fb0a0d689f"
+      ],
+      [
+        "b8622e06-0b17-4044-9a7b-a8c275cd059e",
+        "no",
+        "1",
+        "ocd-vote/f57f56fc-9ad7-491b-b765-90fb0a0d689f"
+      ],
+      [
+        "6804767e-a0e5-48f7-883d-f28e624cf51c",
+        "other",
+        "1",
+        "ocd-vote/f57f56fc-9ad7-491b-b765-90fb0a0d689f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-17 06:10:15.252219+00",
+      "2026-11-19 08:41:37.027638+00",
+      "{\"guid\": 69395}",
+      "ocd-bill/8d76dd64-473e-44e7-b6a9-028247451e35",
+      "HB 68",
+      "General appropriations; State Fiscal Year July 1, 2025 - June 30, 2026",
+      "{bill}",
+      "{\"GENERAL ASSEMBLY\"}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-01-16",
+      "2025-05-09",
+      "Effective Date",
+      "2025-03-28",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 73\", \"effective\": null, \"publication\": \"Acts of Georgia, 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c5aa751c-4081-46df-8fff-853a5f95bba6",
+        "LC 33 9757/db",
+        "",
+        "ocd-bill/8d76dd64-473e-44e7-b6a9-028247451e35",
+        "{\"_version_id\": 2, \"_internal_document_id\": 230017}",
+        ""
+      ]
+    ]
+  }
+}

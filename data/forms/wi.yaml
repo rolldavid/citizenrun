@@ -1,0 +1,132 @@
+# Wisconsin's official candidate forms (PIPE-forms, D-334): the Elections Commission's declaration of candidacy,
+# nomination papers and notification of noncandidacy, and the Ethics Commission's local candidate committee
+# registration, whose form has a field map. The Elections Commission's host challenges automated requests, so its
+# forms' URLs are the Commission's own addresses as the Dane County Clerk's Run for Office page links them, and each
+# is link only until the owner seeds a copy saved in a browser. Candidates for state office register their committees
+# online with the Ethics Commission, which publishes no registration form for them.
+- id: wi-el-162-declaration-of-candidacy
+  kind: declaration
+  title: EL-162 Declaration of Candidacy
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - state-education-board
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - district-attorney
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - county-executive
+    - county-commission
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.wi.gov/sites/default/files/legacy/2019-08/EL-162%2520Declaration%2520of%2520Candidacy%2520%2528Rev.%25202019-08%2529_Fillable.pdf
+  field_map: null
+- id: wi-el-168-nomination-paper-partisan
+  kind: petition
+  title: EL-168 Nomination Paper for Partisan Office
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - state-senate
+    - state-house
+    - district-attorney
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.wi.gov/sites/default/files/documents/EL-168%20Nomination%20Paper%20for%20Partisan%20Office%20%28Rev.%202026-04%29%20Fillable.pdf
+  field_map: null
+- id: wi-el-169-nomination-paper-nonpartisan
+  kind: petition
+  title: EL-169 Nomination Paper for Nonpartisan Office
+  office_types:
+    - state-education-board
+    - state-appellate-judge
+    - trial-judge
+    - county-executive
+    - county-commission
+    - county-row-other
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.wi.gov/sites/default/files/documents/EL-169%20Nomination%20Paper%20for%20Nonpartisan%20Office%20%28Rev.%202026-04%29%20Fillable.pdf
+  field_map: null
+- id: wi-el-163-notification-of-noncandidacy
+  kind: other
+  title: EL-163 Notification of Noncandidacy
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - state-education-board
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - district-attorney
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - county-executive
+    - county-commission
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.wi.gov/sites/default/files/legacy/gab_forms/3/el_163_notif_of_noncand_rev_4_09_fillable_pdf_13943.pdf
+  field_map: null
+- id: wi-cf-1l-local-candidate-registration
+  kind: finance_registration
+  title: CF-1L Local Candidate Committee Registration Form
+  office_types:
+    - county-executive
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - county-commission
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ethics.wi.gov/Resources/CF-1L%20Local%20Candidate%20Registration%20Statement%20fillable.pdf
+  field_map: data/forms/wi/wi-cf-1l-local-candidate-registration.fieldmap.yaml

@@ -229,5 +229,18 @@ async function refusedWithFallback(
 
 /** Deletes the raw object once the caller has written its parse result (INV-86). */
 export async function deletePostedFiling(ctx: RunContext, req: PostedFilingRequest): Promise<void> {
-  await ctx.bucket.delete([bucketKeys.rawFecFiling(req.committeeId, req.fileNumber)]);
+  await deletePostedFilings(ctx, [req]);
+}
+
+/** Deletes many raw objects in the store's batches, each key once. */
+export async function deletePostedFilings(
+  ctx: RunContext,
+  reqs: readonly Pick<PostedFilingRequest, 'committeeId' | 'fileNumber'>[],
+): Promise<void> {
+  const keys = [
+    ...new Set(reqs.map((req) => bucketKeys.rawFecFiling(req.committeeId, req.fileNumber))),
+  ];
+  if (keys.length > 0) {
+    await ctx.bucket.delete(keys);
+  }
 }

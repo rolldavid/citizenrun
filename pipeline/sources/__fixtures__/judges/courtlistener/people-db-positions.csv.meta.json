@@ -1,0 +1,13 @@
+{
+  "url": "https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/bulk-data/people-db-positions-2026-09-30.csv.bz2",
+  "fetchedAt": "2026-12-14T15:02:00.000Z",
+  "sha256": "f859981e3abebd88aef1d65c6a0f2dcbfa6dd1d3a8b38f0934870e18f49af438",
+  "contentType": "text/csv",
+  "originalSha256": "b67855ef17125a1bd2b9b88b47e8fa543e603e8bbcca7658c63b1906e4e5f92f",
+  "transformations": [
+    "decompressed",
+    "kept twenty-four rows of the original",
+    "added two rows for the Fixture people",
+    "re-quoted every non-empty value"
+  ]
+}

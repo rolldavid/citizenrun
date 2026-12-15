@@ -1,0 +1,74 @@
+[
+ {
+  "form_submission_id": "900100",
+  "reporting_year": "2025",
+  "reporting_period": "Jan/June",
+  "filing_type": "Original",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client": "Fixture Employer 11 Inc;",
+  "type_of_lobbying_relationship": "Retained",
+  "current_period_compensation": "1000",
+  "current_period_reimbursement": "10",
+  "level_of_government": "State"
+ },
+ {
+  "form_submission_id": "900200",
+  "reporting_year": "2025",
+  "reporting_period": "Jan/June",
+  "filing_type": "Amendment",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client": "Fixture Employer 11 Inc;",
+  "type_of_lobbying_relationship": "Retained",
+  "current_period_compensation": "1500",
+  "current_period_reimbursement": "0",
+  "level_of_government": "State"
+ },
+ {
+  "form_submission_id": "900300",
+  "reporting_year": "2025",
+  "reporting_period": "July/Dec",
+  "filing_type": "Original",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client": "Fixture Employer 11 Inc;",
+  "type_of_lobbying_relationship": "Retained",
+  "current_period_compensation": "2000",
+  "current_period_reimbursement": "5.50",
+  "level_of_government": "Both (State and Municipal)"
+ },
+ {
+  "form_submission_id": "900400",
+  "reporting_year": "2026",
+  "reporting_period": "Jan/June",
+  "filing_type": "Original",
+  "contractual_client_name": "Fixture Employer 12",
+  "beneficial_client": "Fixture Employer 12;",
+  "type_of_lobbying_relationship": "Retained",
+  "current_period_compensation": "700",
+  "current_period_reimbursement": "0",
+  "level_of_government": "Municipal Lobbying"
+ },
+ {
+  "form_submission_id": "900400",
+  "reporting_year": "2026",
+  "reporting_period": "Jan/June",
+  "filing_type": "Original",
+  "contractual_client_name": "Fixture Employer 12",
+  "beneficial_client": "Fixture Employer 12;",
+  "type_of_lobbying_relationship": "Employed",
+  "current_period_compensation": "300",
+  "current_period_reimbursement": "0",
+  "level_of_government": "State"
+ },
+ {
+  "form_submission_id": "900500",
+  "reporting_year": "2023",
+  "reporting_period": "July/Dec",
+  "filing_type": "Original",
+  "contractual_client_name": "Fixture Employer 13",
+  "beneficial_client": "Fixture Employer 13;",
+  "type_of_lobbying_relationship": "Retained",
+  "current_period_compensation": "800",
+  "current_period_reimbursement": "0",
+  "level_of_government": "State"
+ }
+]

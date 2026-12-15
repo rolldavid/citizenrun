@@ -10,11 +10,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { azRules } from '@citizenrun/rules/states/az';
 import { azSpecialDistrictsPart } from '@citizenrun/rules/states/az/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { SidecarSchema } from '../../testing/saved-sample.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
@@ -328,6 +330,188 @@ describe('Arizona special districts', () => {
       for (const office of officesOf(run, `census:${pid6}`)) {
         expect(office.seats_up_next, pid6).toBeNull();
       }
+    }
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/az), expanded with the
+// registered Arizona module over this family's saved units. Every expected value is written by
+// hand from the fragment's cited sections of the Arizona Revised Statutes.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'az');
+const ARS = 'https://www.azleg.gov/ars/';
+const ISLAND_FIRE = 'census:224345'; // Chandler (Maricopa) County Island Fire District
+const DAISY_MOUNTAIN = 'census:100273'; // Daisy Mountain Fire District (placeholder)
+const HOSPITAL = 'census:205803'; // Central Yavapai Hospital District
+const MARICOPA_HEALTH = 'census:216109'; // Maricopa County Special Health Care District
+const APACHE_HEALTH = 'census:122757'; // Northern Apache County Special Health Care District
+
+type PowerRow = [string, number, string | null, string | null];
+
+function byPowerId(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+/** 48-5541(5) and 48-5565(A): both special health care boards. */
+const HEALTH_CARE_POWERS: readonly PowerRow[] = [
+  [
+    'public-hospital-governance',
+    3,
+    'Operate and maintain, or provide for the operation and maintenance of, at one or more locations in the district, a hospital, freestanding urgent care centers, medical clinics, nursing care institutions, a combined hospital and nursing care institution',
+    `${ARS}48/05541.htm`,
+  ],
+  [
+    'property-tax-levy',
+    2,
+    "A special health care district shall certify to the county board of supervisors an amount to levy as a secondary property tax on all taxable property in the district for expenses of the district, for maintaining and operating the district's facilities and for payments for professional and other services to the district.",
+    `${ARS}48/05565.htm`,
+  ],
+];
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  // 48-853(A)(12) and 48-805(A)(2).
+  [ISLAND_FIRE]: [
+    [
+      'property-tax-levy',
+      2,
+      'Assess and levy a secondary property tax to pay for the costs of the fire protection service or emergency medical service except for those services regulated by title 36, chapter 21.1.',
+      `${ARS}48/00853.htm`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'Determine the compensation payable to district personnel.',
+      `${ARS}48/00805.htm`,
+    ],
+  ],
+  // 48-1907(A)(5) and 48-1914(A).
+  [HOSPITAL]: [
+    [
+      'public-hospital-governance',
+      3,
+      'Provide for the operation and maintenance at a single location within the district of a hospital, urgent care center, combined hospital and ambulance service when authorized to do so pursuant to title 36, chapter 21.1, article 2, or combined urgent care center and ambulance service, when authorized to do so pursuant to title 36, chapter 21.1, article 2, owned or operated by the district.',
+      `${ARS}48/01907.htm`,
+    ],
+    [
+      'property-tax-levy',
+      2,
+      'Annually, not later than July 15, the board of directors shall furnish to the board of supervisors of the county in which the district or any part thereof is located a report of the operation of the district for the past year together with an estimate in writing of the amount of money needed to be raised by taxation for all purposes required or authorized by this article during the next fiscal year.',
+      `${ARS}48/01914.htm`,
+    ],
+  ],
+  [MARICOPA_HEALTH]: HEALTH_CARE_POWERS,
+  [APACHE_HEALTH]: HEALTH_CARE_POWERS,
+};
+
+describe('Arizona statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: azRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    expect(found, jurisdictionKey).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office for ${jurisdictionKey}`);
+    }
+    return office;
+  }
+
+  function powersOf(jurisdictionKey: string): PowerRow[] {
+    const office = onlyOffice(jurisdictionKey);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPowerId);
+  }
+
+  function entry(key: string) {
+    const found = merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no office entry ${key}`);
+    }
+    return found;
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, expected] of Object.entries(STATUTE_POWERS)) {
+      expect(powersOf(key), key).toEqual([...expected].sort(byPowerId));
+    }
+    // The fire district with no statutory board size keeps its placeholder, which takes no
+    // template powers, and special-district-other has no national default.
+    expect(onlyOffice(DAISY_MOUNTAIN).placeholder).toBe(true);
+    expect(powersOf(DAISY_MOUNTAIN)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 48-852(E): four years from the first day of the month after the election, which 48-802(D)(3)
+    // holds in November: the first of December.
+    const fire = entry('county-island-fire-district-board');
+    expect(fire.term_start).toEqual({
+      value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 },
+      source_url: `${ARS}48/00852.htm`,
+      quote:
+        "Thereafter, the term of office of each district board member shall be four years from the first day of the month next following such member's election.",
+      citation: 'A.R.S. § 48-852(E)',
+    });
+    if (fire.term_start !== null) {
+      expect(termStartDate(fire.term_start.value, 2026)).toBe('2026-12-01');
+      expect(termStartDate(fire.term_start.value, 2028)).toBe('2028-12-01');
+    }
+    // Hospital and special health care directors' terms begin after the declaration of election
+    // (48-1908(B), 48-5503(A) and (B)), whose day the canvass sets: no fixed day.
+    for (const key of [
+      'hospital-district-directors',
+      'maricopa-special-health-care-district-directors',
+      'special-health-care-district-directors',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 48-852(C) and 48-1909: the county island fire board and hospital directors serve without
+    // compensation.
+    for (const key of [ISLAND_FIRE, HOSPITAL]) {
+      const office = onlyOffice(key);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual(['none', 0, 'year', 0, null, null]);
+    }
+    // 48-5505: special health care directors serve without compensation but may draw a meeting per
+    // diem up to the cap of 32-1604; the amount each board pays is not in the statute, and the
+    // template holds no maximum, so no pay column is set.
+    for (const key of [MARICOPA_HEALTH, APACHE_HEALTH]) {
+      const office = onlyOffice(key);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual([null, null, null, null, null, null]);
     }
   });
 });

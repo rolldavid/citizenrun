@@ -362,8 +362,9 @@ export async function insertMoneySurfaceFixture(db: Db): Promise<MoneySurfaceFix
 }
 
 // Children before parents: holds, overrides, label changes and notices name reports and
-// committees; receipts, filers, comparisons and links name committees.
+// committees; receipts, filers, comparisons, links and state lobbying rows name committees.
 const CLEAR_ORDER = [
+  'state_lobbying_rows',
   'record_holds',
   'record_overrides',
   'label_changes',

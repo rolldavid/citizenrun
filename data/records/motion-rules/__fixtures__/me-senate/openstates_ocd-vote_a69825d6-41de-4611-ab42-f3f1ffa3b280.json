@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-10 08:53:02.539785+00",
+      "2024-03-08 00:22:10.799343+00",
+      "{}",
+      "ocd-vote/a69825d6-41de-4611-ab42-f3f1ffa3b280",
+      "",
+      "ACCEPT MAJ OTP RPT",
+      "{passage}",
+      "2023-03-09",
+      "pass",
+      "ocd-bill/50b669e9-4120-45d9-aeae-1ceb3d2ddf96",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085385&chamber=Senate&serialnumber=41"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f19d056a-6519-4aaa-877c-80c9a07aa7c5",
+        "yes",
+        "19",
+        "ocd-vote/a69825d6-41de-4611-ab42-f3f1ffa3b280"
+      ],
+      [
+        "d08a4149-7935-400b-80bf-b6ebb8405261",
+        "no",
+        "11",
+        "ocd-vote/a69825d6-41de-4611-ab42-f3f1ffa3b280"
+      ],
+      [
+        "c3cb0266-6f12-4047-a876-74bbb6c8c285",
+        "other",
+        "5",
+        "ocd-vote/a69825d6-41de-4611-ab42-f3f1ffa3b280"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 04:23:40.844413+00",
+      "2023-03-30 17:57:45.870089+00",
+      "{\"ld_number\": \"LD 166\"}",
+      "ocd-bill/50b669e9-4120-45d9-aeae-1ceb3d2ddf96",
+      "LD 166",
+      "An Act To Provide Revenue For Property Tax Relief And Capital Infrastructure Projects",
+      "{bill}",
+      "{FUNDING,\"PROPERTY TAX\",RELIEF}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-01-17",
+      "2023-03-29",
+      "Signed by Governor",
+      "2023-03-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b95c30b8-a27b-47e1-9cbd-14736ba60eae",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/50b669e9-4120-45d9-aeae-1ceb3d2ddf96",
+        "{}",
+        ""
+      ],
+      [
+        "20372643-c2e6-4829-ab7d-4727c6aea77e",
+        "Final Disposition",
+        "",
+        "ocd-bill/50b669e9-4120-45d9-aeae-1ceb3d2ddf96",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

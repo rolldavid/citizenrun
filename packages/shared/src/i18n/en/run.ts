@@ -68,6 +68,10 @@ export const run = {
     },
   },
   steps: {
+    conflicting: 'Sources disagree on the date',
+    hideDone: 'Hide completed',
+    showDone: 'Show completed',
+    next: 'Next step · {{done}} of {{total}} done',
     progress: '{{done}} of {{total}} done',
     due: 'due {{date}}',
     dueAt: 'due {{date}} at {{time}}',
@@ -152,6 +156,8 @@ export const run = {
   win: {
     label: 'votes to win',
     range: 'Likely between {{low}} and {{high}}',
+    context:
+      'The number of votes needed depends on turnout and how the vote splits among candidates.',
     accessible: '{{value}} votes to win.',
     accessibleAbout: 'About {{value}} votes to win.',
     accessibleUnknown: 'Votes to win not known yet.',
@@ -170,6 +176,8 @@ export const run = {
     },
   },
   training: {
+    more: 'More training options',
+    less: 'Fewer training options',
     line: '{{scope}} · {{cost}}',
   },
   public: {

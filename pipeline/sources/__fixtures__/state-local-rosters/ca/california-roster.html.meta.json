@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sos.ca.gov/administration/california-roster",
+  "fetchedAt": "2026-12-14T14:59:00.000Z",
+  "sha256": "870044864b16daa821a5ece28cf02891671663a3aefbcb22dbb382174b35bc4f",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "55704b34f13b811abd2a4e9ff26188ec8adec95d533262bc8e7c5a42d3985896",
+  "transformations": [
+    "cut to the 2026 and 2022 section lists",
+    "the two lines asking for updates by email removed"
+  ]
+}

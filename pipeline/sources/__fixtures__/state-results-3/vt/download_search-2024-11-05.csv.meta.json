@@ -1,0 +1,11 @@
+{
+  "url": "https://vt2.elstats.civera.com/api/download_search.csv?search=%7B%22global%22%3A%7B%22events%22%3A%5B324%5D%7D%2C%22ballotQuestions%22%3A%7B%22text%22%3A%22%22%2C%22types%22%3A%5B%5D%2C%22number%22%3A%22%22%2C%22divisions%22%3A%5B%5D%7D%2C%22contests%22%3A%7B%22candidates%22%3A%5B%5D%2C%22divisions%22%3A%5B%5D%2C%22offices%22%3A%5B%5D%7D%2C%22specialElectionsOnly%22%3Afalse%2C%22voterStats%22%3Afalse%2C%22stages%22%3A%5B%5D%7D",
+  "fetchedAt": "2026-12-14T16:52:00.000Z",
+  "sha256": "4ee83b45cf329c5ba2627de1df19bcbb16032d42dd28a30aceef3a40ed7f1dcc",
+  "contentType": "text/csv",
+  "originalSha256": "412ed18ffecc21810a6adacad263958b4821287d996e2630c3efd4b354d865d4",
+  "transformations": [
+    "kept the header line and every line of contests 160996 (State Representative, Addison 1)",
+    "and 160999 (State Representative, Bennington 2), unchanged and in file order"
+  ]
+}

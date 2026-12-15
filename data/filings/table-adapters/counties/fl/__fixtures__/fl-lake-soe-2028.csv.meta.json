@@ -1,0 +1,13 @@
+{
+  "url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=lake&election=18",
+  "fetchedAt": "2026-12-14T20:03:48.000Z",
+  "sha256": "0d3a6ee94ffcb75a3815b61583e7af51bd4520b649bec052f4ab462e4d562873",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "b78e1f1f34750b51ba4aa3df14e6a2a11321e00e3f02b3d26167ab53c938f079",
+  "transformations": [
+    "columns Address1, City, State and Zip overwritten with 123 Fixture St, Testville, ZZ and 00000 in every kept row; Address2 emptied",
+    "column email overwritten with fixture@example.test in every kept row",
+    "columns phone1 and phone2 overwritten with 555-0100 where the list gave a value, left empty where it gave none",
+    "fields quoted only where needed, and CRLF line ends converted to LF"
+  ]
+}

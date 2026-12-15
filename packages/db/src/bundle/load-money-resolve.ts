@@ -1,4 +1,4 @@
-import type { MoneyFileNameR7 } from '@citizenrun/shared/kinds';
+import type { MoneyKindFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
@@ -83,17 +83,18 @@ export async function resolvePersonKeys(
 }
 
 /** The staged rows of one file of this bundle, as `alias(line, source_key, data)`. */
-export function staged(bundleId: string, file: MoneyFileNameR7): SQL {
+export function staged(bundleId: string, file: MoneyKindFileName): SQL {
   return sql`(select s.line, s.source_key, s.data from staging.money_records_rows s
               where s.bundle_id = ${bundleId}::uuid and s.file = ${file} and s.part = '')`;
 }
 
-/** The distinct person keys of the staged finance links and person cycles. */
+/** The distinct person keys of the staged finance links, person cycles and state lobbying rows. */
 export async function stagedPersonKeys(db: Db, bundleId: string): Promise<string[]> {
   const rows = await db.execute<{ key: string }>(
     sql`select distinct s.data ->> 'person_key' as key from staging.money_records_rows s
         where s.bundle_id = ${bundleId}::uuid
-          and s.file in ('finance_filer_links', 'money_person_cycles')
+          and s.file in ('finance_filer_links', 'money_person_cycles', 'state_lobbying_rows')
+          and s.data ->> 'person_key' is not null
         order by 1`,
     'objects',
   );
@@ -116,9 +117,9 @@ export const RECEIPT_LINK_MATCH = sql`
       and l.data ->> 'state_filer_id' = r.data ->> 'state_filer_id'))`;
 
 /**
- * Deletes from staging the links and person cycles whose person key is pending, and every staged
- * receipt that has a matching staged link and whose matching links are all pending (found before
- * the links are deleted). Returns how many rows were skipped.
+ * Deletes from staging the links, person cycles and state lobbying rows whose person key is
+ * pending, and every staged receipt that has a matching staged link and whose matching links are
+ * all pending (found before the links are deleted). Returns how many rows were skipped.
  */
 export async function skipPendingRows(
   db: Db,
@@ -146,7 +147,7 @@ export async function skipPendingRows(
     sql`with gone as (
           delete from staging.money_records_rows s
           where s.bundle_id = ${bundleId}::uuid
-            and s.file in ('finance_filer_links', 'money_person_cycles')
+            and s.file in ('finance_filer_links', 'money_person_cycles', 'state_lobbying_rows')
             and (s.data ->> 'person_key') = any(${keys}::text[])
           returning 1
         )
@@ -170,7 +171,7 @@ export async function firstFailures(
   db: Db,
   query: SQL,
 ): Promise<{ failures: GateFailure[]; total: number }> {
-  const rows = await db.execute<{ file: MoneyFileNameR7; line: number; total: number }>(
+  const rows = await db.execute<{ file: MoneyKindFileName; line: number; total: number }>(
     sql`select f.file, f.line, count(*) over ()::int as total
         from (select distinct q.file, q.line from (${query}) q) f
         order by f.file, f.line

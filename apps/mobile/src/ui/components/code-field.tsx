@@ -1,9 +1,9 @@
 import { EMAIL_CODE_DIGITS } from '@citizenrun/shared';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput, View } from 'react-native';
-import type { TextStyle, ViewStyle } from 'react-native';
+import type { TextInputInstance, TextStyle, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { focusRingStyle } from '@/ui/focus';
@@ -59,6 +59,21 @@ const OVER: TextStyle = {
 // Read out as the input's description, never drawn.
 const UNSEEN: ViewStyle = { display: 'none' };
 
+/** True for an input whose attributes can be set from code: the web's element is one, a phone's view is not. */
+function takesAttributes(target: unknown): target is {
+  setAttribute: (name: string, value: string) => void;
+  removeAttribute: (name: string) => void;
+} {
+  return (
+    typeof target === 'object' &&
+    target !== null &&
+    'setAttribute' in target &&
+    typeof target.setAttribute === 'function' &&
+    'removeAttribute' in target &&
+    typeof target.removeAttribute === 'function'
+  );
+}
+
 /** The digits of what was typed or pasted, as many as a code has. */
 function digitsOf(text: string): string {
   return text.replace(/\D/g, '').slice(0, EMAIL_CODE_DIGITS);
@@ -79,9 +94,28 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
   const pulsing = usePulse(status === 'checking', 'held');
   const text = useFieldTextStyle(false);
 
+  const input = useRef<TextInputInstance>(null);
+
   const locked = status === 'locked';
   const wrong = status === 'wrong';
+  const checking = status === 'checking';
   const takesInput = status === 'idle' || wrong;
+
+  // The web's input turns `aria-disabled` into its own `disabled`, which takes the field out of
+  // the Tab order and drops its focus. A field that waits keeps both (D-971), so while the code is
+  // checked the attribute alone is written on its element here. A locked field's attribute is the
+  // input's own; a phone has no attributes and reads the state it is given.
+  useLayoutEffect(() => {
+    const target: unknown = input.current;
+    if (locked || !takesAttributes(target)) {
+      return;
+    }
+    if (checking) {
+      target.setAttribute('aria-disabled', 'true');
+    } else {
+      target.removeAttribute('aria-disabled');
+    }
+  }, [checking, locked]);
   const focused = takesInput && (isFocused || preview.focused === true);
   // The box the next digit goes to; the last one once the code is whole.
   const next = Math.min(value.length, EMAIL_CODE_DIGITS - 1);
@@ -138,6 +172,7 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
         <Text role="caption">{hint}</Text>
       </View>
       <TextInput
+        ref={input}
         {...named}
         {...describedByProps(hintId, describedBy)}
         accessibilityHint={hint}
@@ -154,6 +189,12 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
         caretHidden={true}
         selectionColor={CLEAR}
         editable={takesInput}
+        // A field that takes no digit is inactive, and while the code is checked it waits (D-971).
+        // A phone hears both from the state. The web is given the attribute as a prop only for a
+        // locked field, which is switched off outright; the waiting field's is written above.
+        accessibilityState={{ disabled: !takesInput, busy: checking }}
+        aria-disabled={locked ? true : undefined}
+        aria-busy={checking ? true : undefined}
         onFocus={() => {
           setFocused(true);
         }}

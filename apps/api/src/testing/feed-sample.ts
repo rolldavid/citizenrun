@@ -4,6 +4,7 @@ import {
   TurnoutClassSchema,
   decidedIn,
   dominantParty,
+  localDateTimeIn,
   targetElection,
 } from '@citizenrun/shared';
 import type { ScoringElection } from '@citizenrun/shared';
@@ -37,7 +38,37 @@ const ElectionRowSchema = z.object({
   filing_deadline: IsoDate.nullable(),
   filing_deadline_time: z.string().nullable(),
   turnout_class: TurnoutClassSchema,
+  elects_outright: z.boolean().nullable(),
 });
+
+type ElectingRow = Pick<
+  z.infer<typeof ElectionRowSchema>,
+  'election_date' | 'kind' | 'elects_outright'
+>;
+
+/**
+ * Whether the office's next electing contest set holds a primary that elects outright, as the
+ * scoring job reads it (D-1016 A3): of the elections dated `today` or later, the first that elects
+ * (a general, or a primary whose elects_outright is true) is such a primary.
+ */
+function primaryElectsNext(rows: readonly ElectingRow[], today: string): boolean {
+  let first: ElectingRow | null = null;
+  for (const row of rows) {
+    const elects =
+      row.kind === 'general' || (row.kind === 'primary' && row.elects_outright === true);
+    if (!elects || row.election_date < today) {
+      continue;
+    }
+    if (
+      first === null ||
+      row.election_date < first.election_date ||
+      (row.election_date === first.election_date && row.kind === 'primary')
+    ) {
+      first = row;
+    }
+  }
+  return first !== null && first.kind === 'primary';
+}
 
 type Derived = {
   id: string;
@@ -78,7 +109,7 @@ export async function loadSampleForFeed(db: Db, now: Date): Promise<void> {
                to_char(e.filing_opens, 'YYYY-MM-DD') as filing_opens,
                to_char(e.filing_deadline, 'YYYY-MM-DD') as filing_deadline,
                to_char(e.filing_deadline_time, 'HH24:MI') as filing_deadline_time,
-               e.turnout_class
+               e.turnout_class, e.elects_outright
         from elections e
         join offices o on o.id = e.office_id
         where o.retired_at is null and e.retired_at is null
@@ -86,8 +117,12 @@ export async function loadSampleForFeed(db: Db, now: Date): Promise<void> {
     'objects',
   );
   const byOffice = new Map<string, ScoringElection[]>();
+  const electingByOffice = new Map<string, ElectingRow[]>();
   for (const raw of electionRows) {
     const row = ElectionRowSchema.parse(raw);
+    const electing = electingByOffice.get(row.office_id) ?? [];
+    electing.push(row);
+    electingByOffice.set(row.office_id, electing);
     const list = byOffice.get(row.office_id) ?? [];
     list.push({
       id: row.id,
@@ -103,11 +138,15 @@ export async function loadSampleForFeed(db: Db, now: Date): Promise<void> {
   }
   const derived: Derived[] = officeRows.map((raw) => {
     const office = OfficeRowSchema.parse(raw);
-    const decided = decidedIn(office.partisan, office.lean);
+    const primaryElects = primaryElectsNext(
+      electingByOffice.get(office.id) ?? [],
+      localDateTimeIn(office.timezone, now).date,
+    );
+    const decided = decidedIn(office.partisan, office.lean, primaryElects);
     const { nextFileable } = targetElection(
       byOffice.get(office.id) ?? [],
       decided,
-      dominantParty(office.partisan, office.lean),
+      dominantParty(office.partisan, office.lean, primaryElects),
       office.timezone,
       now,
     );

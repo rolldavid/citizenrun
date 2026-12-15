@@ -1,0 +1,12 @@
+{
+  "url": "https://sos.wyo.gov/Elections/Docs/2018/Results/Primary/2018_Wyoming_Primary_Results.zip",
+  "fetchedAt": "2026-12-14T17:47:00.000Z",
+  "sha256": "179497ec3664b27179ad80e5236edbb561345eee026a2553e510a75bdfd1569e",
+  "contentType": "application/zip",
+  "originalSha256": "de70f1f24876fd7520627ad0b9738f50c8d7bbdd0128ecce48cb5947b94664b5",
+  "transformations": [
+    "rewrote the zip with two of its 50 workbooks, 2018_Niobrara_County_Primary_PbP.xlsx and 2018_Niobrara_Primary_PbP_TBC.xlsx;",
+    "each workbook rewritten with its author and last editor names blanked in docProps/core.xml and the local folder path dropped from xl/workbook.xml;",
+    "its printer settings and calculation chain parts dropped; every cell unchanged"
+  ]
+}

@@ -27,6 +27,11 @@ export const COMMITTEES_PATH = /^[^/]+\/data\/([a-z]{2})\/committees\/[^/]+\.yml
 export const MUNICIPALITIES_PATH = /^[^/]+\/data\/([a-z]{2})\/municipalities\/[^/]+\.yml$/;
 /** The municipality jurisdiction index of the same tarball (`data/<st>/municipalities.yml`). */
 export const MUNICIPALITIES_INDEX_PATH = /^[^/]+\/data\/([a-z]{2})\/municipalities\.yml$/;
+/** The files of people who no longer hold an office, of the same tarball (`data/<st>/retired/*.yml`). */
+export const RETIRED_PATH = /^[^/]+\/data\/([a-z]{2})\/retired\/[^/]+\.yml$/;
+
+/** The floor of the past legislative roles kept (D-1024): a role ended before it is not read. */
+export const PAST_ROLES_FROM = '2017-01-01';
 const COMMIT = /^[0-9a-f]{40}$/;
 
 /** A tar stream that does not follow the ustar layout. The message never holds file content. */
@@ -229,7 +234,13 @@ export type ExecutivePerson = {
   givenName: string | null;
   familyName: string | null;
   party: string | null;
-  roles: readonly { type: string; startDate: string | null; endDate: string | null }[];
+  roles: readonly {
+    type: string;
+    startDate: string | null;
+    endDate: string | null;
+    /** A legislative role's district label, as the file states it; absent when it states none. */
+    district?: string;
+  }[];
   links: readonly string[];
   sources: readonly string[];
   otherNames?: readonly string[];
@@ -257,6 +268,10 @@ const ExecutiveFileSchema = z.object({
         type: z.string().max(100),
         start_date: DateValue.optional(),
         end_date: DateValue.optional(),
+        district: z
+          .union([z.string().max(100), z.int()])
+          .transform((value) => String(value).trim())
+          .optional(),
       }),
     )
     .max(100)
@@ -302,6 +317,7 @@ export function parseExecutive(text: string, state: string): ExecutivePerson | n
       type: role.type,
       startDate: role.start_date ?? null,
       endDate: role.end_date ?? null,
+      ...(role.district === undefined || role.district === '' ? {} : { district: role.district }),
     })),
     links: (file.links ?? []).map((link) => link.url),
     sources: (file.sources ?? []).map((source) => source.url),
@@ -484,6 +500,148 @@ export function loadExecutives(ctx: RunContext): Promise<Executives> {
     const started = load(ctx);
     runs.set(ctx.runId, started);
     started.catch(() => runs.delete(ctx.runId));
+    pending = started;
+  }
+  return pending;
+}
+
+const LEGISLATIVE_ROLE: ReadonlySet<string> = new Set(['upper', 'lower', 'legislature']);
+/** A gap longer than this between one role's end and the next role's start breaks a run (A9). */
+const PAST_ROLE_GAP_DAYS = 31;
+
+/** Whether an Open States role type is a seat in a legislature (`upper`, `lower`, `legislature`). */
+export function isLegislativeRole(type: string): boolean {
+  return LEGISLATIVE_ROLE.has(type.trim().toLowerCase());
+}
+
+type Role = ExecutivePerson['roles'][number];
+
+function roleDay(date: string): number {
+  return Date.parse(`${date}T00:00:00.000Z`) / 86_400_000;
+}
+
+function sameSeat(a: Role, b: Role): boolean {
+  return (
+    a.type.trim().toLowerCase() === b.type.trim().toLowerCase() &&
+    a.district !== undefined &&
+    a.district === b.district
+  );
+}
+
+/**
+ * A person's past legislative roles (D-1024): the roles in a legislature that ended on or after
+ * PAST_ROLES_FROM and before `today`, less the roles of the unbroken run of one seat that ends with
+ * a current role, which the current holding covers (a gap of more than 31 days breaks a run).
+ */
+export function pastLegislativeRoles(person: ExecutivePerson, today: string): readonly Role[] {
+  const ordered = person.roles
+    .filter((role) => isLegislativeRole(role.type))
+    .sort((a, b) => {
+      const left = a.startDate ?? '';
+      const right = b.startDate ?? '';
+      return left < right ? -1 : left > right ? 1 : 0;
+    });
+  const inCurrentRun = new Set<Role>();
+  ordered.forEach((role, at) => {
+    if (!isCurrentRole(role, today)) {
+      return;
+    }
+    let first = role;
+    for (let i = at - 1; i >= 0; i -= 1) {
+      const previous = ordered[i];
+      if (
+        previous === undefined ||
+        !sameSeat(previous, first) ||
+        previous.endDate === null ||
+        first.startDate === null ||
+        roleDay(first.startDate) - roleDay(previous.endDate) > PAST_ROLE_GAP_DAYS
+      ) {
+        break;
+      }
+      inCurrentRun.add(previous);
+      first = previous;
+    }
+  });
+  return ordered.filter(
+    (role) =>
+      role.endDate !== null &&
+      role.endDate >= PAST_ROLES_FROM &&
+      role.endDate < today &&
+      (role.startDate === null || role.startDate <= role.endDate) &&
+      !inCurrentRun.has(role),
+  );
+}
+
+/** A person of the `retired/` or `legislature/` files, with the folder the file was read from. */
+export type PastLegislator = ExecutivePerson & { readonly folder: 'retired' | 'legislature' };
+
+export type PastLegislators = {
+  /** The tarball's dataset key and the commit it holds, as `loadExecutives` read them. */
+  readonly key: string;
+  readonly edition: string;
+  readonly commit: string;
+  /**
+   * The people of the `retired/` and `legislature/` files with a past legislative role
+   * (`pastLegislativeRoles`), each read as `parseExecutive` reads a file, by id.
+   */
+  readonly people: readonly PastLegislator[];
+  /** Files of the two folders that did not parse or match. */
+  readonly invalid: number;
+};
+
+const pastMemo = new WeakMap<object, Map<string, Promise<PastLegislators>>>();
+
+async function loadPast(ctx: RunContext): Promise<PastLegislators> {
+  const executives = await loadExecutives(ctx);
+  const byId = new Map<string, PastLegislator>();
+  let invalid = 0;
+  const entries = readTarGz(
+    await openDatasetFile(ctx, executives.key),
+    (path) => RETIRED_PATH.test(path) || LEGISLATURE_PATH.test(path),
+  );
+  for await (const entry of entries) {
+    const retired = RETIRED_PATH.exec(entry.path);
+    const state = (retired ?? LEGISLATURE_PATH.exec(entry.path))?.[1] ?? '';
+    if (state === 'us') {
+      // Congress's past members come from congress-legislators, keyed by their bioguide ids.
+      continue;
+    }
+    const person = parseExecutive(Buffer.from(entry.bytes).toString('utf8'), state);
+    if (person === null) {
+      invalid += 1;
+      continue;
+    }
+    if (pastLegislativeRoles(person, ctx.today).length > 0 && !byId.has(person.id)) {
+      byId.set(person.id, { ...person, folder: retired === null ? 'legislature' : 'retired' });
+    }
+  }
+  const people = [...byId.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return {
+    key: executives.key,
+    edition: executives.edition,
+    commit: executives.commit,
+    people,
+    invalid,
+  };
+}
+
+/**
+ * The people of the Open States people tarball (`retired/` and `legislature/`) who left a seat in
+ * a legislature on or after PAST_ROLES_FROM, read from the copy `loadExecutives` stored, once per
+ * run id. Throws DatasetUnavailableError as `loadExecutives` does.
+ */
+export function loadPastLegislators(ctx: RunContext): Promise<PastLegislators> {
+  let runs = pastMemo.get(ctx.bucket);
+  if (runs === undefined) {
+    runs = new Map();
+    pastMemo.set(ctx.bucket, runs);
+  }
+  let pending = runs.get(ctx.runId);
+  if (pending === undefined) {
+    const started = loadPast(ctx);
+    const memo = runs;
+    started.catch(() => memo.delete(ctx.runId));
+    runs.set(ctx.runId, started);
     pending = started;
   }
   return pending;

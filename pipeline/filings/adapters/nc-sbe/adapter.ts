@@ -45,6 +45,14 @@ export const NC_COLUMNS: readonly string[] = [
   'term',
 ];
 
+/**
+ * The header of the files before the layout of 01/01/2022 (the 2018 and 2020 lists): the same
+ * columns without `email`.
+ */
+export const NC_COLUMNS_BEFORE_2022: readonly string[] = NC_COLUMNS.filter(
+  (column) => column !== 'email',
+);
+
 /** The candidate's contact columns; `parse` never reads them. */
 export const NC_CONTACT_COLUMNS: readonly string[] = [
   'street_address',
@@ -60,19 +68,22 @@ export const NC_CONTACT_COLUMNS: readonly string[] = [
 /** `name_on_ballot` is written first name first (`Valerie P. Foushee`, `Charles R. Noblin, Jr.`). */
 export const NC_NAME_FORMAT: 'last_first' | 'first_last' = 'first_last';
 
-/** The indexes of the columns `parse` reads; nothing else of a row is read. */
-const COLUMN = {
-  electionDate: NC_COLUMNS.indexOf('election_dt'),
-  county: NC_COLUMNS.indexOf('county_name'),
-  contest: NC_COLUMNS.indexOf('contest_name'),
-  name: NC_COLUMNS.indexOf('name_on_ballot'),
-  filedOn: NC_COLUMNS.indexOf('candidacy_dt'),
-  contestParty: NC_COLUMNS.indexOf('party_contest'),
-  party: NC_COLUMNS.indexOf('party_candidate'),
-  partisan: NC_COLUMNS.indexOf('is_partisan'),
-  voteFor: NC_COLUMNS.indexOf('vote_for'),
-  term: NC_COLUMNS.indexOf('term'),
-} as const;
+/** The indexes of the columns `parse` reads in a layout; nothing else of a row is read. */
+function columnsOf(layout: readonly string[]) {
+  return {
+    electionDate: layout.indexOf('election_dt'),
+    county: layout.indexOf('county_name'),
+    contest: layout.indexOf('contest_name'),
+    name: layout.indexOf('name_on_ballot'),
+    filedOn: layout.indexOf('candidacy_dt'),
+    contestParty: layout.indexOf('party_contest'),
+    party: layout.indexOf('party_candidate'),
+    partisan: layout.indexOf('is_partisan'),
+    voteFor: layout.indexOf('vote_for'),
+    term: layout.indexOf('term'),
+  } as const;
+}
+type Columns = ReturnType<typeof columnsOf>;
 
 /** The forms of `is_partisan` the layout file and the file use. */
 const PARTISAN_FORMS: Readonly<Record<string, boolean>> = { TRUE: true, FALSE: false };
@@ -122,7 +133,7 @@ function cell(record: readonly string[], index: number): string {
 }
 
 /** One data record to its allow-listed fields, or null when a required field is empty or malformed. */
-function readRecord(record: readonly string[]): Read | null {
+function readRecord(record: readonly string[], COLUMN: Columns, sourceUrl: string): Read | null {
   const name = cell(record, COLUMN.name);
   const contest = cell(record, COLUMN.contest);
   const electionDate = isoDate(cell(record, COLUMN.electionDate));
@@ -143,7 +154,7 @@ function readRecord(record: readonly string[]): Read | null {
       filed_on: filedOn === '' ? null : isoDate(filedOn),
       status: PRESENCE_STATUS.NC,
       election_date: electionDate,
-      source_url: NC_LIST_PAGE,
+      source_url: sourceUrl,
     },
     county: county === '' ? null : county,
     contestParty: contestParty === '' ? null : contestParty,
@@ -166,7 +177,12 @@ function sameFiling(a: Read, b: Read): boolean {
 }
 
 /** The office facts of a placed row (PIPE-filings template cross-checks): seats, term and partisan, quoted from the contest. */
-function officeFacts(read: Read, officeHint: string | null, parse: ParseContext): Fact[] {
+function officeFacts(
+  read: Read,
+  officeHint: string | null,
+  parse: ParseContext,
+  sourceUrl: string,
+): Fact[] {
   if (officeHint === null) {
     return [];
   }
@@ -187,7 +203,7 @@ function officeFacts(read: Read, officeHint: string | null, parse: ParseContext)
       key: officeHint,
       field,
       value,
-      sourceUrl: NC_LIST_PAGE,
+      sourceUrl,
       quote: `${contest}; ${column}=${written}`,
       checkedAt: parse.checkedAt,
     });
@@ -211,9 +227,32 @@ function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }
 
+/** How one candidate file is read: the source id of its keys, its proof URL and the layouts it may have. */
+export type NcListOptions = {
+  readonly source: string;
+  readonly sourceUrl: string;
+  readonly layouts: readonly (readonly string[])[];
+};
+
 /** Pure: the bytes of a Candidate_Listing_<year>.csv to allow-listed rows. */
 function parseNcList(raw: Uint8Array, parse: ParseContext): ParseResult {
-  let text = new TextDecoder('utf-8').decode(raw);
+  return parseNcListText(new TextDecoder('utf-8').decode(raw), parse, {
+    source: 'nc-sbe',
+    sourceUrl: NC_LIST_PAGE,
+    layouts: [NC_COLUMNS],
+  });
+}
+
+/**
+ * Pure: the text of one candidate file to allow-listed rows. Its header must be one of
+ * `opts.layouts`, column for column; each row is read by that layout's indexes.
+ */
+export function parseNcListText(
+  input: string,
+  parse: ParseContext,
+  opts: NcListOptions,
+): ParseResult {
+  let text = input;
   if (text.startsWith('﻿')) {
     text = text.slice(1);
   }
@@ -228,29 +267,32 @@ function parseNcList(raw: Uint8Array, parse: ParseContext): ParseResult {
     throw new FilingFormatError('the body is not a CSV file');
   }
   const [header, ...data] = records;
-  if (
-    header === undefined ||
-    header.length !== NC_COLUMNS.length ||
-    header.some((column, index) => column.trim() !== NC_COLUMNS[index])
-  ) {
+  const layout = opts.layouts.find(
+    (columns) =>
+      header !== undefined &&
+      header.length === columns.length &&
+      header.every((column, index) => column.trim() === columns[index]),
+  );
+  if (layout === undefined) {
     throw new FilingFormatError('the header is not the layout of the candidate file');
   }
+  const COLUMN = columnsOf(layout);
   let errors = 0;
   // A contest that spans counties is listed once per county; its copies are one filing.
   const filings = new Map<string, { read: Read; counties: Set<string | null> }>();
   for (const record of data) {
-    if (record.length !== NC_COLUMNS.length) {
+    if (record.length !== layout.length) {
       errors += 1;
       continue;
     }
-    const read = readRecord(record);
+    const read = readRecord(record, COLUMN, opts.sourceUrl);
     if (read === null) {
       errors += 1;
       continue;
     }
     const key = filingKey({
       state: 'NC',
-      source: 'nc-sbe',
+      source: opts.source,
       electionDate: read.row.election_date,
       officeText: read.row.office_text,
       rawName: read.row.name,
@@ -283,7 +325,7 @@ function parseNcList(raw: Uint8Array, parse: ParseContext): ParseResult {
         parse,
       ),
       officeHint,
-      facts: officeFacts(read, officeHint, parse),
+      facts: officeFacts(read, officeHint, parse, opts.sourceUrl),
     });
   }
   const partyLabels = new Set<string>();

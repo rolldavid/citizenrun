@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { iaRules } from '@citizenrun/rules/states/ia';
 import { iaSpecialDistrictsPart } from '@citizenrun/rules/states/ia/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -338,5 +339,190 @@ describe('Iowa special districts', () => {
     for (const key of [FOX_CREEK_WATER, LAKE_PANORAMA_RIZ, LINN_FIRE_1, METRO_WASTE]) {
       expect(elections(key), key).toEqual([]);
     }
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/ia), expanded with the
+// registered Iowa module over this family's saved units. Every expected value is written by hand
+// from the fragment's cited sections of the Iowa Code.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ia');
+const CODE = 'https://www.legis.iowa.gov/docs/code/';
+
+// An office's power rows, compared sorted by power id.
+type PowerRow = [string, number, string | null, string | null];
+
+const SWCD_POWERS: readonly PowerRow[] = [
+  [
+    'soil-water-conservation',
+    3,
+    'To carry out preventive and control measures within the district, including but not limited to crop rotations, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land, and the measures listed in section 161A.2',
+    `${CODE}161A.pdf`,
+  ],
+];
+
+const EXTENSION_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    3,
+    'The extension council of each extension district shall, at a meeting held before April 30, estimate the amount of money required to be raised by taxation for financing the county agricultural extension education program authorized in this chapter.',
+    `${CODE}176A.pdf`,
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    'to employ such other personnel as it shall determine necessary for the conduct of the business of the extension district, and to fix the compensation for all such personnel in cooperation with the extension service and in accordance with the memorandum of understanding entered into with such extension service.',
+    `${CODE}176A.pdf`,
+  ],
+  [
+    'public-fund-investment',
+    3,
+    'The treasurer of the extension council with the approval of the council may invest agricultural extension education funds retained by the council and not needed for current expenses in the manner authorized for treasurers of political subdivisions under section 12C.1.',
+    `${CODE}176A.pdf`,
+  ],
+];
+
+const WATER_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    3,
+    'The trustees of a benefited water district located in a county with a population of two hundred fifty thousand or less shall have power to levy an annual tax not to exceed thirteen and one-half cents per thousand dollars of assessed value of all taxable property in the district, for the maintenance of the system.',
+    `${CODE}357.pdf`,
+  ],
+  [
+    'water-supply-rates',
+    3,
+    'It is intended that the trustees may so operate the utility as will best serve the users, and they are expressly authorized to buy and sell water, to fix the rates to consumers and make all contracts reasonable or necessary to accomplish the purpose of this chapter',
+    `${CODE}357.pdf`,
+  ],
+];
+
+const ZONE_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    3,
+    'The board of trustees shall adjust the annual standby tax levy for each year to reflect the amount of revenues in the special fund and the amount of principal and interest which is due in that year.',
+    `${CODE}357H.pdf`,
+  ],
+];
+
+const HOSPITAL_PAY = {
+  kind: 'none',
+  amount_cents: 0,
+  period: 'year',
+  source_url: `${CODE}347.pdf`,
+  quote:
+    'A trustee shall not receive any compensation for services performed under this chapter, but a trustee shall be reimbursed for actual and necessary expenses incurred in the performance of the trustee’s duties.',
+  citation: 'Iowa Code § 347.19',
+};
+
+describe('Iowa statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: iaRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged run's one office of a unit with this title. */
+  function office(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function powersOf(jurisdictionKey: string, title: string): PowerRow[] {
+    const slug = office(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0));
+  }
+
+  function payOf(jurisdictionKey: string, title: string) {
+    const o = office(jurisdictionKey, title);
+    return [o.pay_kind, o.pay_amount_cents, o.pay_period, o.pay_max_cents, o.pay_max_period];
+  }
+
+  /** This family's entries in the merged template. */
+  function familyEntries() {
+    const template = merged.template.template;
+    return [
+      ...template.government_types.flatMap((t) => t.offices).filter((o) => FAMILY_KEYS.has(o.key)),
+      ...template.special_districts.flatMap((b) => b.offices),
+    ];
+  }
+
+  function hospitalEntry() {
+    const [entry] = familyEntries().filter((o) => o.key === 'county-public-hospital-trustees');
+    return entry;
+  }
+
+  it('statute powers carry their quotes', () => {
+    // 161A.7(1)(c): the commissioners' list replaces the type's one default, which it carries
+    // (soil-water-conservation, 3) now with its quote.
+    expect(powersOf(POLK_SWCD, 'Polk County Soil Conservation District Commissioners')).toEqual(
+      SWCD_POWERS,
+    );
+    // 176A.8 and 176A.10: special-district-other has no default, so these rows are the council's
+    // only powers, in every county that has a council.
+    expect(powersOf(POLK, 'Polk County Agricultural Extension Council')).toEqual(EXTENSION_POWERS);
+    expect(powersOf(WAYNE, 'Wayne County Agricultural Extension Council')).toEqual(
+      EXTENSION_POWERS,
+    );
+    // 357.25 and 357.26: the trustees' list carries the type's default (water-supply-rates, 3).
+    expect(
+      powersOf(FOX_CREEK_WATER, 'Fox Creek Benefited Water District Board of Trustees'),
+    ).toEqual(WATER_POWERS);
+    // 357H.8(4): the zone's standby levy.
+    expect(
+      powersOf(LAKE_PANORAMA_RIZ, 'Lake Panorama Rural Improvement Zone Board of Trustees'),
+    ).toEqual(ZONE_POWERS);
+    // 347.13: the hospital trustees' entry carries its three powers, but the entry is a
+    // placeholder, whose office takes no power row (PIPE-expand step 2).
+    expect(hospitalEntry()?.powers.map((p) => [p.power, p.relevance, p.citation])).toEqual([
+      ['public-hospital-governance', 3, 'Iowa Code § 347.13(1)'],
+      ['property-tax-levy', 3, 'Iowa Code § 347.13(12)'],
+      ['public-fund-investment', 3, 'Iowa Code § 347.13(7)'],
+    ]);
+    expect(powersOf(WAYNE, 'Wayne County Hospital Trustees')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 161A.5(2)(a) and 176A.7(1) start the commissioners' and council members' terms on the first
+    // day of January that is not a Sunday or (legal) holiday, and 39.8 does the same for the
+    // hospital trustees: a day moved past Sundays and holidays, which no term-start form states.
+    // 357.13 fixes no day, and 357H.6 starts a zone trustee's term at the election's
+    // certification. So no entry of this family has a term start.
+    const entries = familyEntries();
+    expect(entries.map((o) => o.key).sort()).toEqual([...FAMILY_KEYS].sort());
+    for (const entry of entries) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 161A.6(3), 176A.9(6), 357.25 and 357H.7: each board serves without pay, as its statute
+    // states; none sets a maximum.
+    for (const [key, title] of [
+      [POLK_SWCD, 'Polk County Soil Conservation District Commissioners'],
+      [POLK, 'Polk County Agricultural Extension Council'],
+      [FOX_CREEK_WATER, 'Fox Creek Benefited Water District Board of Trustees'],
+      [LAKE_PANORAMA_RIZ, 'Lake Panorama Rural Improvement Zone Board of Trustees'],
+    ] as const) {
+      expect(payOf(key, title), title).toEqual(['none', 0, 'year', null, null]);
+    }
+    // 347.19: the trustees serve without pay, cited on the entry; the placeholder office takes no
+    // pay column.
+    expect(hospitalEntry()?.pay).toEqual(HOSPITAL_PAY);
+    expect(payOf(WAYNE, 'Wayne County Hospital Trustees')).toEqual([null, null, null, null, null]);
   });
 });

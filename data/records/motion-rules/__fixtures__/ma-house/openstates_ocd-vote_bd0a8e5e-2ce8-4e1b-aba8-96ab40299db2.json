@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-07-16 20:09:47.069153+00",
+      "2026-10-27 00:12:11.883842+00",
+      "{}",
+      "ocd-vote/bd0a8e5e-2ce8-4e1b-aba8-96ab40299db2",
+      "",
+      "H. 58 On acceptance of conference report",
+      "{passage}",
+      "2025-02-26T19:25:00+00:00",
+      "pass",
+      "ocd-bill/6dcf88c9-cb0a-4226-9193-661ebf4ec495",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1382e2fd-6b3e-45c1-a9a1-c11f3f2a07e0",
+        "yes",
+        "127",
+        "ocd-vote/bd0a8e5e-2ce8-4e1b-aba8-96ab40299db2"
+      ],
+      [
+        "06337b3c-f129-4c81-8dd3-5733bef61f8d",
+        "no",
+        "23",
+        "ocd-vote/bd0a8e5e-2ce8-4e1b-aba8-96ab40299db2"
+      ],
+      [
+        "d4c201f5-7a05-4013-a56c-d78e35c02a08",
+        "not voting",
+        "8",
+        "ocd-vote/bd0a8e5e-2ce8-4e1b-aba8-96ab40299db2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-08 03:20:43.102459+00",
+      "2026-07-10 20:02:08.849167+00",
+      "{}",
+      "ocd-bill/6dcf88c9-cb0a-4226-9193-661ebf4ec495",
+      "H 58",
+      "An Act making appropriations for fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-02-06",
+      "2025-02-28",
+      "Signed by the Governor, Chapter 1 of the Acts of 2025",
+      "2025-02-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f1eec588-5fed-437e-af0e-d3fed926f80f",
+        "Bill Text",
+        "",
+        "ocd-bill/6dcf88c9-cb0a-4226-9193-661ebf4ec495",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
