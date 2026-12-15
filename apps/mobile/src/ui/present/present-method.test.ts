@@ -271,7 +271,7 @@ describe('presentCountingTables', () => {
       `A category from ${String(CATEGORY_MIN)} counted votes`,
       // A share is worded by the catalog's percent format, to one decimal place.
       `Contested from ${(CONTESTED_MIN_SHARE_BP / 100).toFixed(1)}% on the losing side`,
-      `Vote data is complete from ${(COMPLETENESS_MIN_BP / 100).toFixed(1)}% of roll calls linked`,
+      `Complete vote data from ${(COMPLETENESS_MIN_BP / 100).toFixed(1)}% of roll calls linked`,
     ]);
 
     // Every threshold doubled in a copy: every sentence changes, so none holds a typed figure.

@@ -995,7 +995,7 @@ describe('HowWeCountScreenView', () => {
       `Direction lines from ${count(thresholds.directionLineMin)} counted votes`,
       `A category from ${count(thresholds.categoryMin)} counted votes`,
       `Contested from ${(thresholds.contestedShareBp / 100).toFixed(1)}% on the losing side`,
-      `Vote data is complete from ${(thresholds.completenessBp / 100).toFixed(1)}% of roll calls linked`,
+      `Complete vote data from ${(thresholds.completenessBp / 100).toFixed(1)}% of roll calls linked`,
     ]);
     const smallest = screen.getAllByTestId(/^method\.section-counting-smallest-\d+$/u);
     expect(smallest.map((row) => row.textContent)).toEqual(

@@ -199,7 +199,7 @@ export const method = {
     directionMin: 'Direction lines from {{count, number}} counted votes',
     categoryMin: 'A category from {{count, number}} counted votes',
     contested: 'Contested from {{shareBp, percent}} on the losing side',
-    complete: 'Vote data is complete from {{shareBp, percent}} of roll calls linked',
+    complete: 'Complete vote data from {{shareBp, percent}} of roll calls linked',
     passingCounted: 'Counted votes',
     passingSmallest: 'Smallest count that passes',
     ruleVersion: 'Rule version {{version}}',
