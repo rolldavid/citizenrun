@@ -567,8 +567,8 @@ type StateInput = {
   readonly inventory?: InventoryResolveContext;
   /**
    * History mode (`--from <year>`): every archived election from 1 January of the year on is asked
-   * for, and only stored exports from then on are read. Absent: the due window is asked for and
-   * every stored export is read.
+   * for, besides the due window. Absent: the due window is asked for. Either way every stored
+   * export is read, so a history run's rows are never fewer than a scheduled run's.
    */
   readonly history?: { readonly fromYear: number };
   /**
@@ -781,14 +781,14 @@ async function runSource(
     }
   }
 
-  // Every stored export (from the history year on in history mode) to rows, date by date.
+  // Every stored export to rows, date by date. History mode reads the older ones too: its year
+  // bounds what is asked for, never what the output holds, so it adds to the output and never
+  // narrows it.
   const exports = await listStoredExports(ctx, source);
   stored = newestByDate(exports);
-  const floor = input.history === undefined ? null : `${String(input.history.fromYear)}-01-01`;
   const all: BResult[] = [];
   let read = 0;
   for (const [date, list] of exportsByDate(exports)) {
-    if (floor !== null && date < floor) continue;
     const outcome = await readDateTallies(
       ctx,
       source,

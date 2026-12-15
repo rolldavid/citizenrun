@@ -1,8 +1,9 @@
 // Stage 3b (PIPE-contest-inventory, D-942 O-B): the state's local contest inventory, built from the
 // LOCAL rows of every MEDSL year the pipeline reads and the contests of every stored state results
 // export, placed by the published rules of data/local-contests.yaml. A contest the rules do not
-// place is listed with its reason, never guessed. History mode (`--from <year>`) reads the MEDSL
-// years and stored exports from that year on, and every run counts its groups per year.
+// place is listed with its reason, never guessed. Every run counts its groups per year. History mode
+// (`--from <year>`) reads what any run reads: the inventory asks no source for anything, and a run
+// that read from a year on would drop the older contests a scheduled run had placed.
 import { BJurisdictionSchema, text } from '@citizenrun/shared';
 import type { StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -73,7 +74,10 @@ export type ContestsCount = (typeof CONTESTS_COUNTS)[number];
 
 /** A stage module that also runs in history mode (`--from <year>`). */
 export type HistoryStageModule = StageModule & {
-  /** The same stage over the history from 1 January of `fromYear` on. */
+  /**
+   * The same stage, also asking its sources for every archived election from 1 January of
+   * `fromYear` on. Its output never holds less than the stage's own run would write.
+   */
   readonly withFrom: (fromYear: number) => StageModule;
 };
 
@@ -117,8 +121,6 @@ export type S03ContestsDeps = {
   readonly loadUnits: (ctx: RunContext, state: string) => Promise<readonly UnitIndexEntry[]>;
   /** True when the state has a complete stage 3 template output. */
   readonly hasTemplate: (ctx: RunContext, state: string) => Promise<boolean>;
-  /** History mode: only MEDSL years and stored exports from 1 January of this year on are read. */
-  readonly fromYear?: number;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -406,7 +408,6 @@ function inventoryValid(rows: readonly unknown[]): {
 /** Stage 3b with `deps` in place of the default rules, MEDSL loader, sources and stage 1 reads. */
 export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): HistoryStageModule {
   const deps: S03ContestsDeps = { ...DEFAULT_S03_CONTESTS_DEPS, ...overrides };
-  const floor = deps.fromYear === undefined ? null : `${String(deps.fromYear)}-01-01`;
   return {
     id: 's03-contests',
     milestone: 2,
@@ -424,7 +425,6 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
       const groups: ContestGroup[] = [];
 
       for (const year of MEDSL_YEARS) {
-        if (deps.fromYear !== undefined && year < deps.fromYear) continue;
         const source = await deps.loadMedslYear(ctx, year, state);
         if (source.status !== 'ok') {
           // A guestbook year is `needs_seed` until the owner seeds it (OI-medsl-guestbook).
@@ -464,7 +464,6 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
       for (const source of deps.resultsSources(state)) {
         if (source.status !== 'export') continue;
         for (const stored of await listStoredExports(ctx, source)) {
-          if (floor !== null && stored.date < floor) continue;
           let tallies: readonly ContestTally[];
           try {
             tallies = await readTallies(ctx, source, stored);
@@ -504,8 +503,10 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
       }
       return { files, checks: [inventoryValid(rows), check, ...yearChecks], datasets: {} };
     },
-    withFrom(fromYear: number): StageModule {
-      return makeS03Contests({ ...overrides, fromYear });
+    // The results stage asks for the archived elections from the year on; the inventory then
+    // reads them with everything else stored.
+    withFrom(): StageModule {
+      return makeS03Contests(overrides);
     },
   };
 }
