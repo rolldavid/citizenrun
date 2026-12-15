@@ -22,7 +22,11 @@ concurrency:
 # day's 700 Legistar requests evenly across them, so the matrix together stays inside D-770's
 # budget. Each state is its own process (D-1016 ruling 1), four at a time so the hosts every state
 # shares (CourtListener, Wikidata, Corpus Law and Legistar) are read gently; a failed state does
-# not stop the others. Logs print counts only, and no job uploads an artifact (D-116).
+# not stop the others. The month's Corpus Law ledger has one writer (D-1025 item 3), and nothing
+# else coordinates it across runners: while the key is set the states run one at a time, and the
+# Sunday schedule, the day of pipeline-crawl's weekly collect run (whose Corpus Law shard writes
+# the same ledger), runs without the key, four at a time, leaving the charters due to Monday.
+# Logs print counts only, and no job uploads an artifact (D-116).
 jobs:
   plan:
     if: vars.RAILWAY_STAGING_READY == 'true'
@@ -40,18 +44,28 @@ jobs:
     outputs:
       states: ${{ steps.plan.outputs.states }}
       budget: ${{ steps.plan.outputs.budget }}
+      parallel: ${{ steps.plan.outputs.parallel }}
+      corpus: ${{ steps.plan.outputs.corpus }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       # The schedule plans every state; a dispatch plans the states it names. The input reaches the
-      # command only through env.
+      # command only through env. The plan sees only whether the Corpus Law key is set, never the key.
       - id: plan
         env:
           STATES: ${{ inputs.states || 'all' }}
+          EVENT: ${{ github.event_name }}
+          CORPUS_KEY_SET: ${{ secrets.CORPUS_KEY != '' }}
         run: |
           pnpm run pipeline local-bodies --state "$STATES" --plan-out "$RUNNER_TEMP/local-plan.json"
           echo "states=$(jq -c .states "$RUNNER_TEMP/local-plan.json")" >> "$GITHUB_OUTPUT"
           echo "budget=$(jq '[700 / ([(.states | length), 1] | max) | floor, 1] | max' "$RUNNER_TEMP/local-plan.json")" >> "$GITHUB_OUTPUT"
+          corpus=false
+          if [ "$CORPUS_KEY_SET" = "true" ]; then corpus=true; fi
+          if [ "$EVENT" = "schedule" ] && [ "$(date -u +%u)" = "7" ]; then corpus=false; fi
+          if [ "$corpus" = "true" ]; then parallel=1; else parallel=4; fi
+          echo "corpus=$corpus" >> "$GITHUB_OUTPUT"
+          echo "parallel=$parallel" >> "$GITHUB_OUTPUT"
 
   local-bodies:
     needs: plan
@@ -66,7 +80,8 @@ jobs:
     strategy:
       matrix:
         state: ${{ fromJSON(needs.plan.outputs.states) }}
-      max-parallel: 4
+      # One at a time while the Corpus Law key is set (the ledger's single writer), else four.
+      max-parallel: ${{ fromJSON(needs.plan.outputs.parallel) }}
       fail-fast: false
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
@@ -77,8 +92,9 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       PIPELINE_BROWSER: '1'
-      # The charter pass's key travels in its header only (D-1005); unset, the pass reads nothing.
-      CORPUS_LAW_KEY: ${{ secrets.CORPUS_KEY }}
+      # The charter pass's key travels in its header only (D-1005); unset, the pass reads nothing
+      # and keeps the charters it has. The plan withholds it from a run that is not serial.
+      CORPUS_LAW_KEY: ${{ needs.plan.outputs.corpus == 'true' && secrets.CORPUS_KEY || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
