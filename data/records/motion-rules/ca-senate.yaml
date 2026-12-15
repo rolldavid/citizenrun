@@ -1,0 +1,53 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. A committee's vote carries the committee's recommendation as its
+# text; a floor roll call opens with the file the measure was on (second or third reading, unfinished
+# business, consent calendar, without reference to file), then the measure, its author and any motion.
+body: ca-senate
+version: '2026.1'
+rules:
+  - id: ca-senate-committee-do-pass
+    match: { question_pattern: '^Do pass\b.*$' }
+    kind: committee
+  - id: ca-senate-committee-be-adopted
+    match: { question_pattern: '^Be adopted\b.*$' }
+    kind: committee
+  - id: ca-senate-committee-re-referred
+    match: { question_pattern: '^Be re-referred to the Committee on\b.*$' }
+    kind: committee
+  - id: ca-senate-committee-amendments
+    match: { question_pattern: '^Amend(ments)?\b.*$' }
+    kind: committee
+  - id: ca-senate-committee-suspense-file
+    match: { question_pattern: '^Placed on suspense file$' }
+    kind: committee
+  - id: ca-senate-committee-recommend-concurrence
+    match: { question_pattern: '^That the Assembly amendments be concurred in$' }
+    kind: committee
+  - id: ca-senate-committee-return-to-floor
+    match: { question_pattern: '^That the measure be returned to Senate Floor for consideration\b.*$' }
+    kind: committee
+  - id: ca-senate-committee-hearing-reconsideration
+    match: { question_pattern: '^\[[^\]]*\] (hearing|set for)\b.*$' }
+    kind: committee
+  - id: ca-senate-committee-rule-re-referral
+    match: { question_pattern: '^Pursuant to Senate Rule 29\.10, that the measure be re-referred\b.*$' }
+    kind: committee
+  - id: ca-senate-reconsider
+    match: { question_pattern: '^(\d(st|nd|rd|th) Reading|Unfinished Business|Consent Calendar|Special Consent)\b.*\bReconsider\b.*$' }
+    kind: procedure
+  - id: ca-senate-third-reading
+    match: { question_pattern: '^3rd Reading\b.*$' }
+    kind: passage
+  - id: ca-senate-second-reading-passed
+    match: { question_pattern: '^2nd Reading\b.*$' }
+    kind: passage
+  - id: ca-senate-unfinished-business-concurrence
+    match: { question_pattern: '^Unfinished Business\b.*\bConcurrence\b.*$' }
+    kind: passage
+  - id: ca-senate-consent-calendar
+    match: { question_pattern: '^(Consent Calendar|Special Consent)\b.*$' }
+    kind: passage
+  - id: ca-senate-without-reference-to-file
+    match: { question_pattern: '^W/O REF\. TO FILE\b.*$' }
+    kind: passage
+default: unknown
