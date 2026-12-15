@@ -4,7 +4,7 @@ import type { ReactElement } from 'react';
 import type * as ReactNative from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import type { IconName } from '@/ui/icons';
@@ -220,6 +220,18 @@ function action(onPress: () => void): ReactElement {
 afterEach(() => {
   resetRouterMock();
 });
+
+/** The window's size as the page reads it now, and a way back to it. */
+function viewportNow(): () => void {
+  const root = document.documentElement;
+  const [width, height] = [root.clientWidth, root.clientHeight];
+  const [innerWidth, innerHeight] = [window.innerWidth, window.innerHeight];
+  return () => {
+    setViewport(width, height);
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: innerWidth });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: innerHeight });
+  };
+}
 
 describe('NotificationRow', () => {
   it('renders every state', () => {
@@ -487,6 +499,59 @@ describe('NotificationRow', () => {
     expect(holder instanceof HTMLElement ? holder.style.marginTop : '').toBe(
       `${String(space.x2)}px`,
     );
+  });
+
+  it('with larger text on a phone the action goes under the sentence, at the end', () => {
+    const restore = viewportNow();
+    const follow = 'gallery.notification-row-with-action-action';
+    try {
+      // A phone at the text size the type roles are drawn at: the action stands beside the words.
+      setViewport(390, 844);
+      const beside = cardOf(drawState('withAction'));
+      expect(['', 'row']).toContain(beside.style.flexDirection);
+      const sentence = within(beside).getByText(/followed you/);
+      const button = screen.getByTestId(follow);
+      const tailOf = (inside: HTMLElement): Element | undefined =>
+        [...beside.children].find((child) => child.contains(inside));
+      expect(tailOf(button)).not.toBe(tailOf(sentence));
+      // The same phone with larger text. Beside the button the sentence would be a column a few
+      // letters wide, cut at three lines: the action goes under the row's line, at its end.
+      for (const scale of [1.15, 1.3]) {
+        for (const state of ['withAction'] as const) {
+          const row = drawState(state, { textScale: scale });
+          const card = cardOf(row);
+          const name = `${state} ${String(scale)}`;
+          expect(card.style.flexDirection, name).toBe('column');
+          const action = screen.getByTestId(follow);
+          const words = within(card).getByText(/followed you/);
+          const lines = [...card.children];
+          const first = lines.find((child) => child.contains(words));
+          const under = lines.find((child) => child.contains(action));
+          expect(first, name).toBeDefined();
+          expect(under, name).toBeDefined();
+          expect(first === under, name).toBe(false);
+          expect(lines.indexOf(under as Element), name).toBeGreaterThan(
+            lines.indexOf(first as Element),
+          );
+          expect(under instanceof HTMLElement ? under.style.alignItems : '', name).toBe('flex-end');
+          // Still its own target: the row's link does not hold it.
+          expect(row.contains(action), name).toBe(false);
+          // The unread dot stays at the end of the row's line.
+          const dot = first instanceof HTMLElement ? first.lastElementChild : null;
+          expect(dot instanceof HTMLElement ? dot.contains(action) : true, name).toBe(false);
+        }
+      }
+      // A row with no action, and a wider window, keep one line at any text size.
+      expect(['', 'row']).toContain(
+        cardOf(drawState('unread', { textScale: 1.3 })).style.flexDirection,
+      );
+      setViewport(820, 1180);
+      expect(['', 'row']).toContain(
+        cardOf(drawState('withAction', { textScale: 1.3 })).style.flexDirection,
+      );
+    } finally {
+      restore();
+    }
   });
 
   it('leading by kind', () => {

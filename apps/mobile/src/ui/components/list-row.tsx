@@ -11,6 +11,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
 import { Avatar, avatarInitials } from './avatar';
+import { useCrowdedBeside } from './crowded-beside';
 import type { AvatarProps } from './avatar';
 import { HoverGroundContext } from './hover-ground';
 import { Icon } from './icon';
@@ -71,6 +72,9 @@ const TAGGED: ViewStyle = {
 };
 const TAGGED_WORDS: ViewStyle = { flexGrow: 1, flexShrink: 1, minWidth: 0 };
 const TITLE_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'baseline', gap: space.x1 };
+// Beside an action on a phone with larger text, what follows the title goes under it when the
+// title's line cannot hold it whole.
+const TITLE_LINE_WRAPS: ViewStyle = { ...TITLE_LINE, flexWrap: 'wrap' };
 const TITLE: ViewStyle = { flexShrink: 1 };
 // The dot and the trailing element: 8 between them, 12 from the words.
 const TAIL: ViewStyle = {
@@ -221,6 +225,7 @@ function ListRowParts({
   const name = unread ? t('ui.row.unread', { label: said }) : said;
   const action = trailing?.kind === 'action' ? trailing.node : null;
   const tag = trailing?.kind === 'tag' ? trailing.node : null;
+  const crowded = useCrowdedBeside(action !== null);
   // An avatar that prints initials stands over the row's target; the target keeps its room.
   const initialed = printsInitials(leading) ? leading : null;
   const side = initialed === null ? 0 : size.avatar[initialed.props.size];
@@ -242,7 +247,7 @@ function ListRowParts({
       {titleSuffix === undefined ? (
         titleText
       ) : (
-        <View style={TITLE_LINE}>
+        <View style={crowded ? TITLE_LINE_WRAPS : TITLE_LINE}>
           <View style={TITLE}>{titleText}</View>
           {titleSuffix}
         </View>

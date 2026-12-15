@@ -6,6 +6,7 @@ import { space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
 import { WordSpace } from './fact-row';
+import { useCrowdedBeside } from './crowded-beside';
 import { ListRow, RowNameContext } from './list-row';
 import type { ListRowProps } from './list-row';
 import { Tag } from './tag';
@@ -39,6 +40,9 @@ const TAGGED_LINE: ViewStyle = {
 const LINE: ViewStyle = { flexShrink: 1 };
 // The handle takes the room the name leaves, and is cut short before the name is.
 const HANDLE: ViewStyle = { flex: 1, minWidth: 0 };
+// Where an action crowds the words, the handle keeps its own width: it stays beside the name when
+// the line holds it whole and goes under the name when it does not, and is cut only at a full line.
+const HANDLE_WHOLE: ViewStyle = { flexShrink: 1, minWidth: 0 };
 
 /** A handle as it is written. */
 const AT = '@';
@@ -64,6 +68,7 @@ export function PersonRow({
   const mark = tag === null ? null : <Tag label={tag.label} variant={tag.variant} />;
   const written = handle === null ? null : AT + handle;
   const tagInLine = mark !== null && action !== null;
+  const crowded = useCrowdedBeside(action !== null);
 
   // Word spaces keep the printed parts apart in the page's text, so it reads as the row's name does.
   const subtitle: ReactNode = tagInLine ? (
@@ -124,7 +129,7 @@ export function PersonRow({
           ? {}
           : {
               titleSuffix: (
-                <View style={HANDLE}>
+                <View style={crowded ? HANDLE_WHOLE : HANDLE}>
                   <WordSpace />
                   <Text role="meta" tone="secondary" numberOfLines={1}>
                     {written}

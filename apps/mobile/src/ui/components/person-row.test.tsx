@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { size } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
@@ -98,6 +98,18 @@ function chevrons(frame: HTMLElement): Element[] {
   return [...frame.querySelectorAll('path')].filter(
     (path) => path.getAttribute('d') === CHEVRON_RIGHT,
   );
+}
+
+/** The window's size as the page reads it now, and a way back to it. */
+function viewportNow(): () => void {
+  const root = document.documentElement;
+  const [width, height] = [root.clientWidth, root.clientHeight];
+  const [innerWidth, innerHeight] = [window.innerWidth, window.innerHeight];
+  return () => {
+    setViewport(width, height);
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: innerWidth });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: innerHeight });
+  };
 }
 
 describe('PersonRow', () => {
@@ -234,6 +246,9 @@ describe('PersonRow', () => {
   });
 
   it('name and handle', () => {
+    // A phone at the text size the type roles are drawn at.
+    const restore = viewportNow();
+    setViewport(390, 844);
     const named = frameOf(draw(STATES.withAction));
     const title = within(named).getByText('Dana Okafor');
     const handle = within(named).getByText('@dana_okafor');
@@ -257,6 +272,67 @@ describe('PersonRow', () => {
     // A person from public records has a name and no handle.
     const holder = frameOf(draw(STATES.holder));
     expect(holder.querySelector('[style*="flex-basis: 0%"]')).toBeNull();
+    restore();
+  });
+
+  it('beside an action on a phone with larger text, the handle goes under the name whole', () => {
+    const restore = viewportNow();
+    const titleLine = (row: HTMLElement, handleText: string): [HTMLElement, HTMLElement] => {
+      const frame = frameOf(row);
+      const handle = within(frame).getByText(handleText);
+      const holder = handle.parentElement;
+      const line = holder?.parentElement;
+      if (!(holder instanceof HTMLElement) || !(line instanceof HTMLElement)) {
+        throw new Error('the handle has no line');
+      }
+      return [holder, line];
+    };
+    try {
+      // A phone at the text size the type roles are drawn at: the handle takes the room the name
+      // leaves on its line and is cut there.
+      setViewport(390, 844);
+      const [atRest, restLine] = titleLine(draw(STATES.account), '@renee.castillo');
+      expect(atRest.style.flexBasis).toBe('0%');
+      expect(['', 'nowrap']).toContain(restLine.style.flexWrap);
+      // The same phone with larger text. Beside the button the handle would be cut to its first
+      // letter, or to nothing: it keeps its own width and the line wraps it under the name.
+      for (const scale of [1.15, 1.3]) {
+        for (const state of ['account', 'withAction', 'accountFollowing'] as const) {
+          const fixture = ALL[state];
+          const written = `@${fixture.handle ?? ''}`;
+          const [holder, line] = titleLine(draw(fixture, { textScale: scale }), written);
+          const name = `${state} ${String(scale)}`;
+          expect(holder.style.flexBasis, name).not.toBe('0%');
+          expect(holder.style.flexGrow, name).not.toBe('1');
+          expect(holder.style.flexShrink, name).toBe('1');
+          expect(line.style.flexWrap, name).toBe('wrap');
+          // Still after the name, on the name's line or under it, and still cut at a full line.
+          const title = within(frameOf(draw(fixture, { textScale: scale }))).getByText(
+            fixture.name ?? '',
+          );
+          const handle = within(frameOf(draw(fixture, { textScale: scale }))).getByText(written);
+          expect(precedes(title, handle), name).toBe(true);
+          expect(window.getComputedStyle(handle).textOverflow, name).toBe('ellipsis');
+        }
+      }
+      // With no action the name's line has the row's width: the handle is cut there as before.
+      const [plain, plainLine] = titleLine(
+        draw({ ...STATES.account, action: null }, { textScale: 1.3 }),
+        '@renee.castillo',
+      );
+      expect(plain.style.flexBasis).toBe('0%');
+      expect(['', 'nowrap']).toContain(plainLine.style.flexWrap);
+      // A wider window has the room beside the button at any text size.
+      setViewport(820, 1180);
+      const [wide, wideLine] = titleLine(
+        draw(STATES.account, { textScale: 1.3 }),
+        '@renee.castillo',
+      );
+      expect(wide.style.flexBasis).toBe('0%');
+      expect(['', 'nowrap']).toContain(wideLine.style.flexWrap);
+    } finally {
+      restore();
+    }
   });
 
   it('trailing order', () => {
