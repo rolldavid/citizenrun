@@ -10,6 +10,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
+- National Center for Education Statistics, Common Core of Data: https://nces.ed.gov/
+- National Center for Education Statistics, Common Core of Data: https://nces.ed.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
@@ -78,7 +80,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Virginia Department of Elections: https://historical.elections.virginia.gov/
 - Arkansas Secretary of State: https://arkansas.tally-enr.com/
 - Idaho Secretary of State: https://voteidaho.gov/
-- Maryland State Board of Elections: https://elections.maryland.gov/
 - North Dakota Secretary of State: https://results.sos.nd.gov/
 - South Carolina State Election Commission: https://www.enr-scvotes.org/
 - Local governments' meeting and vote records, through the Granicus Legistar Web API: https://webapi.legistar.com/
@@ -99,6 +100,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Florida Legislature, Office of Economic and Demographic Research: https://edr.state.fl.us/
 - City of Cambridge: https://data.cambridgema.gov/
 - Macoupin County: https://data.macoupincountyil.gov/
+- California State Controller's Office: https://publicpay.ca.gov/
 - Office of the Clerk, U.S. House of Representatives: https://disclosures-clerk.house.gov/
 - Committee on Ethics and Office of Congressional Conduct, U.S. House of Representatives: https://ethics.house.gov/
 - Select Committee on Ethics, U.S. Senate: https://www.ethics.senate.gov/

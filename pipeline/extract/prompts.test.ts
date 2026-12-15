@@ -4,9 +4,12 @@ import { join } from 'node:path';
 import {
   EXTRACT_V1_INSTRUCTIONS,
   EXTRACT_V3_INSTRUCTIONS,
+  EXTRACT_V4_INSTRUCTIONS,
   NATIVE_PDF_TOKENS_PER_PAGE,
-  SECOND_PASS_V1_INSTRUCTIONS,
+  SECOND_PASS_V2_INSTRUCTIONS,
 } from '@citizenrun/ai';
+import { BOfficeSchema } from '@citizenrun/shared';
+import { office } from '../bundle/testing/rows.ts';
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -30,7 +33,7 @@ import {
   promptVersionForEntry,
   requestForEntry,
 } from './prompts.ts';
-import { writeQueue } from './queue.ts';
+import { readQueue, writeQueue } from './queue.ts';
 import type { QueueEntry } from './queue.ts';
 import {
   FIXTURE_NOW,
@@ -123,7 +126,14 @@ function officeRef(slug: string): OfficeRefRow {
 
 async function stored(bucket: DataBucket, seed: string): Promise<QueueEntry> {
   return storedEntry(bucket, `Fixture page ${seed}. The council has 5 seats.`, {
-    fields: ['seats', 'holder_name', 'vacant_seats', 'holder_seat', 'holder_term_end'],
+    fields: [
+      'seats',
+      'holder_name',
+      'vacant_seats',
+      'holder_seat',
+      'holder_term_end',
+      'candidate_name',
+    ],
   });
 }
 
@@ -159,23 +169,28 @@ describe('the prompt version', () => {
       versions.push(await promptVersionForEntry(bucket, entry));
     }
     expect(versions).toEqual([
-      'extract-v3',
+      'extract-v4',
       'extract-v3',
       'extract-v1',
       'extract-v1',
-      'extract-v3',
+      'extract-v4',
       'extract-v1',
     ]);
     const asNotice = await requestForEntry(bucket, notice);
-    expect(asNotice.promptVersion).toBe('extract-v3');
-    expect(asNotice.request.system).toBe(EXTRACT_V3_INSTRUCTIONS);
+    expect(asNotice.promptVersion).toBe('extract-v4');
+    expect(asNotice.request.system).toBe(EXTRACT_V4_INSTRUCTIONS);
     expect(schemaKeys(asNotice.request)).toEqual([
       'o1.seats',
       'o1.holder_name',
       'o1.vacant_seats',
       'o1.holder_seat',
       'o1.holder_term_end',
+      'o1.candidate_name',
     ]);
+    const asRoster = await requestForEntry(bucket, roster);
+    expect(asRoster.promptVersion).toBe('extract-v3');
+    expect(asRoster.request.system).toBe(EXTRACT_V3_INSTRUCTIONS);
+    expect(schemaKeys(asRoster.request)).not.toContain('o1.candidate_name');
     const asSite = await requestForEntry(bucket, site);
     expect(asSite.promptVersion).toBe('extract-v1');
     expect(asSite.request.system).toBe(EXTRACT_V1_INSTRUCTIONS);
@@ -201,10 +216,10 @@ describe('the prompt version', () => {
     await writeUnits(fixtureContext(bucket, { runId: 'crawl-2' }), [
       unit(entry.text_sha256, 'notice'),
     ]);
-    expect(await promptVersionForEntry(bucket, entry)).toBe('extract-v3');
+    expect(await promptVersionForEntry(bucket, entry)).toBe('extract-v4');
   });
 
-  it('a scripted vacant_seats finding reaches the facts file', async () => {
+  it('a scripted vacant_seats finding read by both passes reaches the facts file', async () => {
     const bucket = createMemoryBucket();
     const quote = 'The office of Fixture Town Clerk is vacant; one seat is vacant now.';
     const entry = await storedEntry(bucket, `Notice of vacancy.\n${quote}`, {
@@ -215,13 +230,25 @@ describe('the prompt version', () => {
     });
     const crawl = fixtureContext(bucket, { runId: 'crawl-1' });
     await writeUnits(crawl, [unit(entry.text_sha256, 'notice')]);
-    const refsStage = writingStage(
-      's04-expand',
-      OFFICE_REFS_FILE,
-      [officeRef('fixture-clerk')],
-      (r) => OfficeRefRowSchema.parse(r),
-    );
-    expect((await runStage(refsStage, crawl, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    // Stage 4's office: its ref and its row, one seat elected next.
+    const expandStage: StageModule = {
+      id: 's04-expand',
+      milestone: 3,
+      blockingChecks: [],
+      states: () => Promise.resolve(['ZZ']),
+      async run(_ctx, _state, opts) {
+        const files = [
+          await opts.out.writeRows(OFFICE_REFS_FILE, [
+            OfficeRefRowSchema.parse(officeRef('fixture-clerk')),
+          ]),
+          await opts.out.writeRows('offices', [
+            BOfficeSchema.parse(office('fixture-clerk', { seats: 1, seats_up_next: 1 })),
+          ]),
+        ];
+        return { files, checks: [], datasets: {} };
+      },
+    };
+    expect((await runStage(expandStage, crawl, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
 
     await writeQueue(bucket, [entry]);
     const ai = new FakeAi({ now: () => FIXTURE_NOW });
@@ -235,41 +262,61 @@ describe('the prompt version', () => {
       purpose: 'extract',
     });
     expect(submitted.exitCode).toBe(0);
-    expect(ai.requests.map((r) => r.request.system)).toEqual([EXTRACT_V3_INSTRUCTIONS]);
+    expect(ai.requests.map((r) => r.request.system)).toEqual([EXTRACT_V4_INSTRUCTIONS]);
 
-    ai.endAllBatches();
-    const collectedAt = '2026-11-20T18:00:00.000Z';
-    const collected = await runCollect(
-      fixtureContext(bucket, { now: new Date(collectedAt), runId: 'collect-1' }),
-      {
+    const collect = async (at: string, runId: string) => {
+      ai.endAllBatches();
+      const collected = await runCollect(fixtureContext(bucket, { now: new Date(at), runId }), {
         ai,
         budgetUsd: 42,
         rebuildStates: async (ctx, states) => {
           expect((await runStage(s06Extract, ctx, states, { dryRun: false })).exitCode).toBe(0);
         },
-      },
-    );
-    expect(collected.exitCode).toBe(0);
+      });
+      expect(collected.exitCode).toBe(0);
+    };
+    const facts = async (): Promise<Fact[]> => {
+      const rows: Fact[] = [];
+      for await (const row of readStageRows(bucket, 's06-extract', 'ZZ', 'facts', FactSchema)) {
+        rows.push(row);
+      }
+      return rows;
+    };
+    await collect('2026-11-20T18:00:00.000Z', 'collect-1');
     expect((await readFindings(bucket, entry.text_sha256, 'A'))?.findings).toEqual([
       { ref: 'o1', field: 'vacant_seats', value: 1, quote, scanned: false },
     ]);
-    const facts: Fact[] = [];
-    for await (const row of readStageRows(bucket, 's06-extract', 'ZZ', 'facts', FactSchema)) {
-      facts.push(row);
-    }
-    expect(facts).toEqual([
+    // One pass writes no vacancy; the starred field is queued for pass B.
+    expect(await facts()).toEqual([]);
+    const [second] = await readQueue(bucket);
+    expect(second).toMatchObject({ pass: 'B', fields: ['vacant_seats'] });
+    if (second === undefined) throw new Error('pass B was not queued');
+    ai.script(customIdFor(second), {
+      kind: 'lines',
+      lines: [{ line: 'o1.vacant_seats: 1', citedText: quote }],
+    });
+    const submittedB = await runSubmit(fixtureContext(bucket, { runId: 'submit-2' }), {
+      ai,
+      budgetUsd: 42,
+      purpose: 'extract',
+    });
+    expect(submittedB.exitCode).toBe(0);
+    expect(ai.requests.at(-1)?.request.system).toBe(SECOND_PASS_V2_INSTRUCTIONS);
+    const collectedAt = '2026-11-20T20:00:00.000Z';
+    await collect(collectedAt, 'collect-2');
+    expect(await facts()).toEqual([
       {
         table: 'offices',
         key: 'fixture-clerk',
         field: 'vacant_seats_up_next',
         value: 1,
         evidence: {
-          kind: 'page',
+          kind: 'page_two_pass',
           value: 1,
           source_url: FIXTURE_URL,
           quote,
           rule_citation: null,
-          checked_at: collectedAt,
+          checked_at: '2026-11-20T18:00:00.000Z',
         },
         origin: 's06-extract',
       },
@@ -368,7 +415,7 @@ describe('requests for queue entries', () => {
       fields: ['pay_amount' as const, 'pay_period' as const],
     };
     const { request } = await requestForEntry(bucket, passB);
-    expect(request.system).toBe(SECOND_PASS_V1_INSTRUCTIONS);
+    expect(request.system).toBe(SECOND_PASS_V2_INSTRUCTIONS);
     expect(request.content[0]).toEqual({
       type: 'document_text',
       text,

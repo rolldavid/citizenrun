@@ -1,0 +1,79 @@
+# Manatee County Supervisor of Elections: candidates of the 2028 county election cycle, as the county's VoterFocus
+# campaign finance site exports them (CSV). Contact columns are listed and never mapped.
+source: fl-manatee-soe-2028
+state: FL
+jurisdiction_key: 'census:161559'
+url: https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=manatee&election=223
+format: csv
+conditional: false
+header:
+  - Name
+  - Address1
+  - Address2
+  - City
+  - State
+  - Zip
+  - email
+  - phone1
+  - phone2
+  - party
+  - office
+  - status
+columns:
+  name: Name
+  party: party
+  office: office
+  status: status
+name_format: first_last
+status_map:
+  'Prefiled': filed
+  'Filed': filed
+  'Qualified': qualified
+  'Unopposed': qualified
+  'Runoff': advanced
+  'Withdrawn': withdrawn
+  'Redesignated': withdrawn
+  'Did not Qualify': disqualified
+contest_rules:
+  - id: county-row-other
+    office_text: '^clerk of the circuit court and comptroller$'
+    office_key: county-row-other
+    case:
+      { office_text: 'CLERK OF THE CIRCUIT COURT AND COMPTROLLER', office_key: county-row-other }
+  - id: county-commission
+    office_text: '^county commission - dist\. (?<district>\d+)$'
+    office_key: county-commission
+    case: { office_text: 'COUNTY COMMISSION - DIST. 1', office_key: county-commission }
+  - id: county-commission-2
+    office_text: '^county commission - dist\. (?<district>\d+) - at lrg$'
+    office_key: county-commission
+    case: { office_text: 'COUNTY COMMISSION - DIST. 7 - AT LRG', office_key: county-commission }
+  - id: soil-water-conservation-board
+    office_text: '^manatee river soil and water group (?<district>\d+)$'
+    office_key: soil-water-conservation-board
+    case:
+      {
+        office_text: 'MANATEE RIVER SOIL AND WATER GROUP 1',
+        office_key: soil-water-conservation-board,
+      }
+  - id: county-assessor
+    office_text: '^property appraiser$'
+    office_key: county-assessor
+    case: { office_text: 'PROPERTY APPRAISER', office_key: county-assessor }
+  - id: school-board
+    office_text: '^school board dist\. (?<district>\d+)$'
+    office_key: school-board
+    case: { office_text: 'SCHOOL BOARD DIST. 1', office_key: school-board }
+  - id: sheriff
+    office_text: '^sheriff$'
+    office_key: sheriff
+    case: { office_text: 'SHERIFF', office_key: sheriff }
+  - id: county-clerk
+    office_text: '^supervisor of elections$'
+    office_key: county-clerk
+    case: { office_text: 'SUPERVISOR OF ELECTIONS', office_key: county-clerk }
+  - id: county-treasurer
+    office_text: '^tax collector$'
+    office_key: county-treasurer
+    case: { office_text: 'TAX COLLECTOR', office_key: county-treasurer }
+election: { from: fixed, date: '2028-11-07', kind: general }

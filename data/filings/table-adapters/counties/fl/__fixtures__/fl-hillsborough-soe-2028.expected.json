@@ -1,0 +1,49 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-hillsborough-soe-2028|2028-11-07|county commissioner, dist. 4|Christine Miller",
+      "election_kind": "general",
+      "row": {
+        "name": "Christine Miller",
+        "first_name": "Christine",
+        "middle_name": null,
+        "last_name": "Miller",
+        "suffix": null,
+        "office_text": "County Commissioner, Dist. 4",
+        "district_text": "4",
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=29"
+      }
+    },
+    {
+      "filing_key": "FL|fl-hillsborough-soe-2028|2028-11-07|county commissioner, dist. 6|Chris Boles",
+      "election_kind": "general",
+      "row": {
+        "name": "Chris Boles",
+        "first_name": "Chris",
+        "middle_name": null,
+        "last_name": "Boles",
+        "suffix": null,
+        "office_text": "County Commissioner, Dist. 6",
+        "district_text": "6",
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=29"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "REP"
+  ],
+  "statusLabels": [
+    "Filed"
+  ]
+}

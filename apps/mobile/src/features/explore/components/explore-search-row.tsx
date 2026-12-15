@@ -5,6 +5,7 @@ import type { ViewStyle } from 'react-native';
 import { Button } from '@/ui/components/button';
 import { IconButton } from '@/ui/components/icon-button';
 import { SearchField } from '@/ui/components/search-field';
+import { useTight } from '@/ui/shells/use-tight';
 import { space } from '@/ui/tokens';
 
 import type { ExploreReadyData, ExploreSearch } from '../view-models/explore.types';
@@ -45,11 +46,12 @@ export function ExploreSearchField({
   field: ExploreFieldState;
 }): JSX.Element {
   const { t } = useExploreT();
+  const tight = useTight();
   return (
     <SearchField
       key={field.fieldKey}
       label={t('explore:search.label')}
-      placeholder={t('explore:search.placeholder')}
+      placeholder={tight ? t('explore:search.shortPlaceholder') : t('explore:search.placeholder')}
       value={field.text}
       onChangeText={(text) => {
         field.onText(text);

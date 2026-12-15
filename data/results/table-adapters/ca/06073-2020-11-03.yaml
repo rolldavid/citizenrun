@@ -1,0 +1,46 @@
+# San Diego County's official results statement: two text columns a page, each contest's name over
+# its candidates (`DEM - NAME  votes  percent`) and closed by its `Total` line.
+state: CA
+county_fips: '06073'
+county: San Diego County
+election_date: 2020-11-03
+kind: general
+election_name: Presidential General Election
+url: https://www.sdvote.com/content/dam/rov/en/archive/202011bull.pdf
+found_on: https://www.sdvote.com/content/dam/rov/en/archive/202011bull.pdf
+found_on_read: 2026-12-14
+certified: { where: export, label: Official Results }
+format: pdf
+pdf:
+  columns: [0, 320]
+  skip:
+    - '^County of San Diego'
+    - '^(?:\d{4} )?(?:Statewide General|Statewide Direct Primary|Presidential General|Presidential Primary) Election$'
+    - '^(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}$'
+    - '^Official Results'
+    - '^\(San Diego Portion Only\)$'
+    - '^Printed:'
+    - '^Page \d+ of \d+$'
+    - '^Registered'
+    - '^Voters$'
+    - '^Total Registration and Turnout'
+    - '^(?:Mail|Polls|Vote Centers) \d{1,3}(?:,\d{3})*$'
+  candidate: '^(?:(?<party>[A-Z]{2,4}) - )?(?<name>.+?) (?<votes>\d{1,3}(?:,\d{3})*) \d{1,3}\.\d{2}%$'
+  vote_for: '^Vote For (?<n>\d+)$'
+  contest_end: '^Total (?<total>\d{1,3}(?:,\d{3})*)$'
+  name_wrap: true
+# Federal, state, legislative and appellate contests, the portions of contests that reach into
+# another county, measures and recall questions.
+exclude_contests:
+  - '^UNITED STATES'
+  - '^PRESIDENT'
+  - '^(?:GOVERNOR|LIEUTENANT GOVERNOR|SECRETARY OF STATE|CONTROLLER|TREASURER|ATTORNEY GENERAL|INSURANCE COMMISSIONER)$'
+  - 'BOARD OF EQUALIZATION'
+  - '^STATE SENATOR'
+  - '^MEMBER OF THE STATE ASSEMBLY'
+  - 'SUPERINTENDENT OF PUBLIC INSTRUCTION'
+  - 'JUSTICE'
+  - 'PORTION ONLY'
+  - '^PROP(?:OSITION)?\b'
+  - '\bMEASURE\b'
+  - '^RECALL\b'

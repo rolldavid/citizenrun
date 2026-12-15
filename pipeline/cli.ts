@@ -71,6 +71,7 @@ import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import { EnvError, loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
+import { forecastReport, runForecast } from './extract/forecast.ts';
 import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-local.ts';
 import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
@@ -154,15 +155,18 @@ import { DataFileError } from './lib/yaml.ts';
 import { seedDataset } from './stages/base/datasets-seed.ts';
 import { measureLocalCoverage } from './stages/contests/measure.ts';
 import { MedslHeaderError } from './sources/medsl.ts';
+import { rekeySharedExports } from './sources/state-results/rekey.ts';
 import { s01Base } from './stages/s01-base.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
 import { checkTemplates, s03Templates } from './stages/s03-templates.ts';
 import type { S03Deps } from './stages/s03-templates.ts';
-import { CONTESTS_CHECK, s03Contests } from './stages/s03-contests.ts';
+import { CONTESTS_CHECK, hasHistoryMode, s03Contests } from './stages/s03-contests.ts';
 import { s03Pay } from './stages/s03-pay.ts';
 import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
+import { checkLocalCycles, readLocalCycles } from './stages/expand/local-cycles.ts';
+import type { LocalCycleRow } from './stages/expand/local-cycles.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
 import { s05FinanceReports } from './stages/s05-finance-reports.ts';
 import { s08CampaignLinks } from './campaign/stage.ts';
@@ -270,6 +274,13 @@ import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
+import {
+  EditionIncompatible,
+  ReportIdSchema,
+  officeCoverageLines,
+  runOfficeCoverageReport,
+} from './ops/office-coverage/report/index.ts';
+import type { KindRequest } from './ops/office-coverage/report/index.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -515,6 +526,25 @@ function pipelineVersion(): string {
 
 const PART = 'part';
 const RESULTS_PARTS: readonly ResultsPart[] = ['medsl', 'state', 'all'];
+/** `contests --from <year>` and `results --from <year>`: history mode from 1 January of the year. */
+const FROM = 'from';
+const FROM_YEAR = /^(?:19|20)\d{2}$/u;
+
+/**
+ * The `--from` year of `contests` or `results`: null when it is not given, undefined when it is
+ * not a year from 1900 to 2099.
+ */
+function fromYearOf(args: ParsedArgs): number | null | undefined {
+  const value = args.flags.get(FROM);
+  if (value === undefined) return null;
+  return FROM_YEAR.test(value) ? Number(value) : undefined;
+}
+
+/** The stage in history mode from `fromYear`, or null when the stage has none. */
+function historyStage(module: StageModule, fromYear: number | null): StageModule | null {
+  if (fromYear === null) return module;
+  return hasHistoryMode(module) ? module.withFrom(fromYear) : null;
+}
 /** The commands that take `--part`: `results` (its parts) and `spike-labels` (its own). */
 const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
 const HISTORY_DATE = 'date';
@@ -532,15 +562,18 @@ function historyDate(value: string | undefined): string | null {
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
  * runs only for the states with a results source (runResults). `--plan-out` writes the states and
  * each one's mode for this hour's run of the results workflow (PIPE-wf-results, D-945).
+ * `--from <year>` is history mode: every archived election from 1 January of the year on is also
+ * asked for, and every MEDSL year and stored export is read, so the output only grows.
  * `--part state --date <YYYY-MM-DD>` reads that one past election of each state's sources
- * (PIPE-results-state rule 7) through `forDate`'s module; a date not before today is refused.
+ * (PIPE-results-state rule 7) through `forDate`'s module; a date not before today is refused, and
+ * so is `--date` with `--from`.
  */
 function resultsCommand(
   module: StageModule,
   forDate: (date: string) => StageModule = (date) =>
     makeS07Results({ withScratchDb, historyDate: date }),
 ): Command {
-  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--date <YYYY-MM-DD> with --part state]`;
+  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>] [--date <YYYY-MM-DD> with --part state]`;
   return {
     name: 'results',
     usage,
@@ -550,13 +583,20 @@ function resultsCommand(
       const known = RESULTS_PARTS.find((value) => value === part);
       const dateFlag = args.flags.get(HISTORY_DATE);
       const date = historyDate(dateFlag);
+      const fromYear = fromYearOf(args);
+      const stage = fromYear === undefined ? null : historyStage(module, fromYear);
       if (
         [...args.flags.keys()].some(
-          (flag) => flag !== PLAN_OUT && flag !== PART && flag !== HISTORY_DATE,
+          (flag) => flag !== PLAN_OUT && flag !== PART && flag !== FROM && flag !== HISTORY_DATE,
         ) ||
         known === undefined ||
+        stage === null ||
         (dateFlag !== undefined &&
-          (date === null || known !== 'state' || args.flags.has(PLAN_OUT) || date >= ctx.today))
+          (date === null ||
+            known !== 'state' ||
+            args.flags.has(PLAN_OUT) ||
+            args.flags.has(FROM) ||
+            date >= ctx.today))
       ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
@@ -572,7 +612,7 @@ function resultsCommand(
         return 0;
       }
       const { exitCode, summaries } = await runResults(
-        date === null ? module : forDate(date),
+        date === null ? stage : forDate(date),
         ctx,
         args.states ?? 'all',
         { dryRun: args.dryRun, part: known },
@@ -1579,12 +1619,13 @@ const contestsMeasureCommand: Command = {
   },
 };
 
-const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run]';
+const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run] [--from <year>]';
 
 /**
  * `contests` (PIPE-contest-inventory): the stage over `--state`, one line per state with its status
  * and its counts (`groups`, `placed` and one per reason). MEDSL's years are opened through the
- * fetcher, as `results` opens them.
+ * fetcher, as `results` opens them. `--from <year>` is accepted for the history command and reads
+ * what a run without it reads: every MEDSL year and stored export.
  */
 function contestsCommand(module: StageModule): Command {
   return {
@@ -1593,19 +1634,27 @@ function contestsCommand(module: StageModule): Command {
     needsFetcher: () => true,
     beforeEnv(args) {
       const { states } = args;
-      if (args.flags.size > 0 || states === null || (states !== 'all' && states.includes('US'))) {
+      const fromYear = fromYearOf(args);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== FROM) ||
+        fromYear === undefined ||
+        historyStage(module, fromYear) === null ||
+        states === null ||
+        (states !== 'all' && states.includes('US'))
+      ) {
         console.error(`usage: pnpm run pipeline ${CONTESTS_USAGE}`);
         return Promise.resolve(2);
       }
       return Promise.resolve(null);
     },
     async run(ctx, args) {
+      const stage = historyStage(module, fromYearOf(args) ?? null) ?? module;
       // The counts each state's run reports, kept to print beside its status.
       const details = new Map<string, string>();
       const counted: StageModule = {
-        ...module,
+        ...stage,
         async run(runCtx, state, opts) {
-          const result = await module.run(runCtx, state, opts);
+          const result = await stage.run(runCtx, state, opts);
           const check = result.checks.find((c) => c.name === CONTESTS_CHECK);
           if (check !== undefined) {
             details.set(state, check.detail);
@@ -2458,6 +2507,114 @@ const templatesRegroundCommand: Command = {
   },
 };
 
+const LOCAL_CYCLES = 'local-cycles';
+const LOCAL_CYCLES_USAGE = 'local-cycles [--check] --state <ST,ST|all> [--dry-run]';
+
+/** The states `local-cycles` reads, in order; null when `--state` is missing or names US. */
+function localCycleStates(args: ParsedArgs): readonly string[] | null {
+  const { states } = args;
+  if (states === null) {
+    return null;
+  }
+  if (states === 'all') {
+    return PIPELINE_STATES.map((row) => row.code);
+  }
+  return states.includes('US') ? null : states;
+}
+
+/**
+ * Each state's rows of `data/local-cycles/<st>.yaml` that has a file, validated; null (with every
+ * problem printed) when any file is invalid.
+ */
+async function localCycleFiles(
+  states: readonly string[],
+): Promise<readonly { readonly state: string; readonly rows: readonly LocalCycleRow[] }[] | null> {
+  const files: { state: string; rows: readonly LocalCycleRow[] }[] = [];
+  let valid = true;
+  for (const state of states) {
+    try {
+      const rows = await readLocalCycles(state);
+      if (rows.length > 0) {
+        files.push({ state, rows });
+      }
+    } catch (error) {
+      if (!(error instanceof DataFileError)) {
+        throw error;
+      }
+      for (const problem of error.problems) {
+        console.error(problem);
+      }
+      valid = false;
+    }
+  }
+  return valid ? files : null;
+}
+
+/**
+ * `local-cycles` (D-1016 A2): validates the cited cycles of `data/local-cycles/<st>.yaml` for the
+ * states, one line per state with a file. With `--check`, also grounds each row's quote against
+ * its page fetched through the fetcher (PIPE-grounding) and records the marks stage 4 reads: one
+ * line per state, one per row whose page holds no quote (`failed`) and one per row whose page could
+ * not be fetched (`unchecked`, never a failure). Exit 1 when a file is invalid or a row failed.
+ */
+const localCyclesCommand: Command = {
+  name: LOCAL_CYCLES,
+  usage: LOCAL_CYCLES_USAGE,
+  description:
+    'validate the cited cycles of data/local-cycles/<st>.yaml; with --check, ground each quote against its page through the fetcher',
+  needsFetcher: (args) => args.flags.has(CHECK),
+  async beforeEnv(args) {
+    const states = localCycleStates(args);
+    if (states === null || [...args.flags.keys()].some((flag) => flag !== CHECK)) {
+      console.error(`usage: pnpm run pipeline ${LOCAL_CYCLES_USAGE}`);
+      return 2;
+    }
+    const files = await localCycleFiles(states);
+    if (files === null) {
+      return 1;
+    }
+    if (args.flags.has(CHECK) && files.length > 0) {
+      return null;
+    }
+    // With no file there is nothing to ground: no environment, bucket or fetcher is needed.
+    let rows = 0;
+    for (const file of files) {
+      rows += file.rows.length;
+      console.log(`local-cycles state=${file.state} rows=${String(file.rows.length)}`);
+    }
+    console.log(`local-cycles states=${String(files.length)} rows=${String(rows)} valid`);
+    return 0;
+  },
+  async run(ctx, args) {
+    const states = localCycleStates(args);
+    const files = states === null ? null : await localCycleFiles(states);
+    if (files === null) {
+      return 1;
+    }
+    const total = { rows: 0, grounded: 0, failed: 0, unchecked: 0 };
+    for (const { state, rows } of files) {
+      const result = await checkLocalCycles(ctx, state, rows);
+      console.log(
+        `local-cycles state=${state} rows=${String(result.rows)} grounded=${String(result.grounded)} failed=${String(result.failed.length)} unchecked=${String(result.unchecked.length)}`,
+      );
+      for (const { key, reason } of result.failed) {
+        console.log(`local-cycles state=${state} failed ${key} ${reason}`);
+      }
+      for (const { key, reason } of result.unchecked) {
+        console.log(`local-cycles state=${state} unchecked ${key} ${reason}`);
+      }
+      total.rows += result.rows;
+      total.grounded += result.grounded;
+      total.failed += result.failed.length;
+      total.unchecked += result.unchecked.length;
+    }
+    console.log(
+      `local-cycles states=${String(files.length)} rows=${String(total.rows)} grounded=${String(total.grounded)} failed=${String(total.failed)} unchecked=${String(total.unchecked)}`,
+    );
+    return total.failed === 0 ? 0 : 1;
+  },
+};
+
 const SECOND_PASS_USAGE =
   'second-pass [--endpoint <url>] [--model <name>] [--texts <file> --out <dir> [--labels <file>]] [--dry-run]';
 const SECOND_PASS_FLAGS: ReadonlySet<string> = new Set([
@@ -2878,6 +3035,31 @@ const opsSnapshotCommand: Command = {
     for (const line of snapshotLines(result)) {
       console.log(args.dryRun ? `dry run ${line}` : line);
     }
+    return 0;
+  },
+};
+
+const AI_FORECAST_USAGE = 'ai-forecast';
+
+/**
+ * `ai-forecast` (D-283, D-942): prints the AI queue's worst-case and expected cost, this month's
+ * ledger and the months the backlog takes to drain at the budget, as one JSON object. It spends
+ * nothing and needs no key, so it is not an AI command for PIPE-env's skip rule. Exit 2 for a
+ * usage error.
+ */
+const aiForecastCommand: Command = {
+  name: 'ai-forecast',
+  usage: AI_FORECAST_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (args.states !== null || args.flags.size > 0) {
+      console.error(`usage: pnpm run pipeline ${AI_FORECAST_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx) {
+    console.log(JSON.stringify(forecastReport(await runForecast(ctx))));
     return 0;
   },
 };
@@ -4528,6 +4710,121 @@ const coverageDiffCommand: Command = {
   },
 };
 
+const OFFICE_COVERAGE_USAGE =
+  'office-coverage --full <version|latest> --state <ST,ST> [--filings <version|latest>] [--records <version>] [--money <version>] [--jurisdictions <key,key>] [--as-of <instant>] [--baseline <report id>] [--out <dir>] [--dry-run]';
+const OFFICE_COVERAGE_FLAGS: ReadonlySet<string> = new Set([
+  'full',
+  'filings',
+  'records',
+  'money',
+  'jurisdictions',
+  'as-of',
+  'baseline',
+  'out',
+]);
+const LATEST = 'latest';
+const AS_OF = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+/** A kind's flag as a request: a version of that kind, `latest` where a pointer may resolve it, or absent. */
+function kindRequest(
+  value: string | undefined,
+  kind: 'full' | 'filings' | 'records' | 'money',
+): KindRequest | null {
+  if (value === undefined) {
+    return kind === 'full' ? null : { from: 'absent' };
+  }
+  if (value === LATEST) {
+    return kind === 'full' || kind === 'filings' ? { from: 'pointer' } : null;
+  }
+  return new RegExp(`^\\d{8}T\\d{6}Z-${kind}$`).test(value)
+    ? { from: 'version', version: value }
+    : null;
+}
+
+/** The flags of `office-coverage` read, or null for a usage error. An empty or `all` scope is refused. */
+function officeCoverageArgs(args: ParsedArgs): {
+  kinds: Record<'full' | 'filings' | 'records' | 'money', KindRequest>;
+  states: string[];
+  jurisdictions: string[] | null;
+  asOf: string | undefined;
+  baseline: string | undefined;
+  out: string | undefined;
+} | null {
+  if ([...args.flags.keys()].some((flag) => !OFFICE_COVERAGE_FLAGS.has(flag))) return null;
+  const { states } = args;
+  if (states === null || states === 'all' || states.includes('US')) return null;
+  const full = kindRequest(args.flags.get('full'), 'full');
+  const filings = kindRequest(args.flags.get('filings'), 'filings');
+  const records = kindRequest(args.flags.get('records'), 'records');
+  const money = kindRequest(args.flags.get('money'), 'money');
+  if (full === null || filings === null || records === null || money === null) return null;
+  const asOf = args.flags.get('as-of');
+  if (asOf !== undefined && !AS_OF.test(asOf)) return null;
+  const baseline = args.flags.get('baseline');
+  if (baseline !== undefined && !ReportIdSchema.safeParse(baseline).success) return null;
+  const listed = args.flags.get('jurisdictions');
+  const jurisdictions = listed === undefined ? null : listed.split(',');
+  if (jurisdictions !== null && jurisdictions.some((key) => key === '' || key.length > 600)) {
+    return null;
+  }
+  return {
+    kinds: { full, filings, records, money },
+    states: [...states],
+    jurisdictions,
+    asOf,
+    baseline,
+    out: args.flags.get('out'),
+  };
+}
+
+/**
+ * `office-coverage`: the counts-only coverage report of one pinned edition, state by state, written
+ * under `reports/office-coverage/<report id>/` and, with `--out`, a local folder (a relative path
+ * from the repository root). Reads immutable bundle versions only; loads, seeds and publishes
+ * nothing. Exit 1 when the report is incomplete or the edition's kinds do not read together, 2 on a
+ * usage error.
+ */
+const officeCoverageCommand: Command = {
+  name: 'office-coverage',
+  usage: OFFICE_COVERAGE_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (officeCoverageArgs(args) === null) {
+      console.error(`usage: pnpm run pipeline ${OFFICE_COVERAGE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = officeCoverageArgs(args);
+    if (parsed === null) {
+      console.error(`usage: pnpm run pipeline ${OFFICE_COVERAGE_USAGE}`);
+      return 2;
+    }
+    try {
+      const result = await runOfficeCoverageReport(ctx, {
+        kinds: parsed.kinds,
+        scope: { states: parsed.states, jurisdictions: parsed.jurisdictions },
+        ...(parsed.asOf === undefined ? {} : { asOf: parsed.asOf }),
+        ...(parsed.baseline === undefined ? {} : { baseline: parsed.baseline }),
+        ...(parsed.out === undefined
+          ? {}
+          : { out: isAbsolute(parsed.out) ? parsed.out : resolve(repoRoot(), parsed.out) }),
+      });
+      for (const line of officeCoverageLines(result)) {
+        console.log(args.dryRun ? `dry run ${line}` : line);
+      }
+      return result.summary.status === 'complete' ? 0 : 1;
+    } catch (error) {
+      if (error instanceof EditionIncompatible) {
+        console.error(error.message);
+        return 1;
+      }
+      throw error;
+    }
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -4661,6 +4958,16 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       async run(ctx) {
         await housekeeping(ctx.bucket, ctx.now, ctx.log);
         return 0;
+      },
+    },
+    {
+      // One time: the shared results sources' stored exports move under their states' keys.
+      name: 'results-rekey',
+      usage: 'results-rekey [--dry-run]',
+      needsFetcher: () => false,
+      async run(ctx) {
+        const { left } = await rekeySharedExports(ctx.bucket, ctx.log);
+        return left > 0 ? 1 : 0;
       },
     },
     {
@@ -4829,6 +5136,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     filingsSeedCommand(deps),
     coverageCommand,
     coverageDiffCommand,
+    officeCoverageCommand,
     crawlSizeCommand,
     crawlInventoryCommand,
     crawlRegistryCommand,
@@ -4836,11 +5144,13 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     payDiscoverCommand,
     payCommand(),
     templatesRegroundCommand,
+    localCyclesCommand,
     secondPassCommand,
     legistarDiscoverCommand(),
     ownerSavesLoadCommand,
     ownerSavesListCommand,
     opsSnapshotCommand,
+    aiForecastCommand,
   ];
 }
 
@@ -4861,6 +5171,8 @@ const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
  * (the draft employer table); it takes no value.
  */
 const DRAFT = 'draft';
+/** `ai-submit --urgent` (PIPE-extract-on-change) takes no value; `ai-submit` reads it as a flag. */
+const URGENT = 'urgent';
 /** The largest `--days` of `money-window`. */
 const MONEY_WINDOW_MAX_DAYS = 366;
 
@@ -5648,7 +5960,8 @@ export async function main(
   const dailySwitch = todaySwitch === null ? null : takeSwitch(todaySwitch.argv, DAILY);
   const checksOnlySwitch = dailySwitch === null ? null : takeSwitch(dailySwitch.argv, CHECKS_ONLY);
   const draftSwitch = checksOnlySwitch === null ? null : takeSwitch(checksOnlySwitch.argv, DRAFT);
-  const replayState = draftSwitch === null ? null : takeReplayState(draftSwitch.argv);
+  const urgentSwitch = draftSwitch === null ? null : takeSwitch(draftSwitch.argv, URGENT);
+  const replayState = urgentSwitch === null ? null : takeReplayState(urgentSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -5672,6 +5985,7 @@ export async function main(
     dailySwitch === null ||
     checksOnlySwitch === null ||
     draftSwitch === null ||
+    urgentSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -5720,6 +6034,7 @@ export async function main(
       [dailySwitch.on, DAILY],
       [checksOnlySwitch.on, CHECKS_ONLY],
       [draftSwitch.on, DRAFT],
+      [urgentSwitch.on, URGENT],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
@@ -5737,8 +6052,9 @@ export async function main(
     throw error;
   }
   const name = args.command.join(' ');
-  if (check.on && (name === FRESHNESS || name === RECORDS_AUDIT)) {
-    // `freshness --check` and `records-audit --check` read the switch as their flag `check`.
+  if (check.on && (name === FRESHNESS || name === RECORDS_AUDIT || name === LOCAL_CYCLES)) {
+    // `freshness --check`, `records-audit --check` and `local-cycles --check` read the switch as
+    // their flag `check`.
     args = { ...args, flags: new Map([...args.flags, [CHECK, SWITCH_ON]]) };
   } else if (check.on) {
     if (name !== 'templates' || args.states !== null || args.dryRun || args.flags.size > 0) {

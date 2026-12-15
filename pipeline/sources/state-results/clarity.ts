@@ -2,16 +2,24 @@
 // (`co-sos-results`) and county sites (`clarity-enr`) listed in data/clarity-elections.yaml. A site's
 // published version comes from `<site>current_ver.txt`, then `<site><version>/reports/detailxml.zip`;
 // nothing else on the host is read, and elections come only from the YAML, never from the host's
-// own indexes.
+// own indexes. The same file lists Enhanced Voting election sites (`enhanced-voting`), each read
+// from its election's `/data` answer, whose official flag is the certified status it states.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { IsoDateSchema, SafeUrlSchema, StateCodeSchema } from '@citizenrun/shared';
+import { IsoDateSchema, STATE_CODES, SafeUrlSchema, StateCodeSchema } from '@citizenrun/shared';
 import type { StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
 import { dataDir } from '../../lib/paths.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { parseXml } from '../../lib/xml.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
+import {
+  SOURCE_ID as ENHANCED_VOTING_ID,
+  dataApiUrl,
+  enhancedVotingSite,
+  parseEnhancedVotingData,
+} from '../enhanced-voting.ts';
+import type { EnhancedVotingSite } from '../enhanced-voting.ts';
 import { downloadExport } from './store.ts';
 import {
   ContestAccumulator,
@@ -50,6 +58,8 @@ export const ClarityElectionSchema = z.strictObject({
     .regex(/^\d{5}$/)
     .nullable(), // null: a statewide site
   election_date: IsoDateSchema,
+  /** The election as the page it was found on names it; null when it names none, absent on older entries. */
+  kind: z.string().min(1).max(160).nullable().optional(),
   site_url: SafeUrlSchema,
   found_on: SafeUrlSchema,
   found_on_read: IsoDateSchema,
@@ -65,32 +75,62 @@ function sitePath(siteUrl: string): RegExpExecArray | null {
   return SITE_PATH.exec(url.pathname);
 }
 
+/** True when the entry's site is on Clarity's host (else it is an Enhanced Voting site). */
+export function isClaritySite(siteUrl: string): boolean {
+  try {
+    return new URL(siteUrl).host === CLARITY_HOST;
+  } catch {
+    return false;
+  }
+}
+
+/** One election site whichever host serves it: an Enhanced Voting election by its client and election. */
+function siteKey(siteUrl: string): string {
+  const site = enhancedVotingSite(siteUrl);
+  return site === null ? siteUrl : `enhanced_voting:${site.key}`;
+}
+
+const COUNTY_CODE_RULE = 'a county site has a county code and a statewide site none';
+
+/** The problem with an entry's site, or null: a Clarity site of the state, or an Enhanced Voting one. */
+function siteProblem(entry: ClarityElection): { field: string; message: string } | null {
+  if (isClaritySite(entry.site_url)) {
+    const path = sitePath(entry.site_url);
+    if (path === null || path[1] !== entry.state) {
+      return { field: 'site_url', message: 'not a Clarity election site of the state' };
+    }
+    return (path[2] === undefined) !== (entry.county_fips === null)
+      ? { field: 'county_fips', message: COUNTY_CODE_RULE }
+      : null;
+  }
+  const site = enhancedVotingSite(entry.site_url);
+  if (site === null || site.siteUrl !== entry.site_url || site.state !== entry.state) {
+    return {
+      field: 'site_url',
+      message: 'not a Clarity or Enhanced Voting election site of the state',
+    };
+  }
+  return (site.place === null) !== (entry.county_fips === null)
+    ? { field: 'county_fips', message: COUNTY_CODE_RULE }
+    : null;
+}
+
 export const ClarityElectionsSchema = z
   .array(ClarityElectionSchema)
-  .max(5000)
+  .max(20_000)
   .superRefine((list, ctx) => {
     const seen = new Set<string>();
     list.forEach((entry, index) => {
-      const path = sitePath(entry.site_url);
-      if (path === null || path[1] !== entry.state) {
-        ctx.addIssue({
-          code: 'custom',
-          path: [index, 'site_url'],
-          message: 'not a Clarity election site of the state',
-        });
-        return;
+      const problem = siteProblem(entry);
+      if (problem !== null) {
+        ctx.addIssue({ code: 'custom', path: [index, problem.field], message: problem.message });
+        if (problem.field === 'site_url') return;
       }
-      if ((path[2] === undefined) !== (entry.county_fips === null)) {
-        ctx.addIssue({
-          code: 'custom',
-          path: [index, 'county_fips'],
-          message: 'a county site has a county code and a statewide site none',
-        });
-      }
-      if (seen.has(entry.site_url)) {
+      const key = siteKey(entry.site_url);
+      if (seen.has(key)) {
         ctx.addIssue({ code: 'custom', path: [index, 'site_url'], message: 'listed twice' });
       }
-      seen.add(entry.site_url);
+      seen.add(key);
     });
   });
 
@@ -256,23 +296,51 @@ function siteFileName(entry: ClarityElection): string {
     : `${entry.county_fips}-${id}-detailxml.zip`;
 }
 
+const STATES: ReadonlySet<string> = new Set(STATE_CODES);
+
+/** The state of a two-letter code a URL holds, upper case; null when it is no state's. */
+function stateOfCode(code: string | undefined): StateCode | null {
+  const upper = code?.toUpperCase();
+  return upper !== undefined && STATES.has(upper) ? (upper as StateCode) : null;
+}
+
+/** `/<ST>/<County>/<election id>/<version>/reports/detailxml.zip`: a county site's stored export. */
+const COUNTY_EXPORT_PATH =
+  /^\/([A-Z]{2})\/[A-Za-z][A-Za-z0-9_.-]{0,60}\/\d{1,9}\/\d{1,12}\/reports\/detailxml\.zip$/u;
+
+/** The state a stored county export's URL names (its site's path); null for any other URL. */
+export function clarityExportState(url: string): StateCode | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.host !== CLARITY_HOST) return null;
+  return stateOfCode(COUNTY_EXPORT_PATH.exec(parsed.pathname)?.[1]);
+}
+
 /**
  * A Clarity results source: Colorado's statewide sites (`co-sos-results`) or the county sites of
  * one state (`clarity-enr`), each listed in data/clarity-elections.yaml. Contests reach offices
  * through the contest inventory. A county source downloads every listed county site of a date,
- * each under the date's dataset id, and returns the first in county order.
+ * each under the state's dataset id of the date (storeIdOf, so no other state's run lists it), and
+ * returns the first in county order; every stored county export of the state's date is read.
  */
 export function claritySource(
   state: StateCode,
   scope: ClarityScope,
   elections: () => Promise<readonly ClarityElection[]> = loadClarityElections,
+  certifiedLabel: string | null = CLARITY_CERTIFIED_LABELS[sourceIdOf(state, scope)],
 ): StateResultsSource {
   const id = sourceIdOf(state, scope);
   const listed = async (): Promise<readonly ClarityElection[]> =>
     (await elections())
       .filter(
         (entry) =>
-          entry.state === state && (entry.county_fips === null) === (scope === 'statewide'),
+          entry.state === state &&
+          isClaritySite(entry.site_url) &&
+          (entry.county_fips === null) === (scope === 'statewide'),
       )
       .sort(
         (a, b) =>
@@ -284,7 +352,10 @@ export function claritySource(
     state,
     status: 'export',
     resolver: 'inventory',
-    certifiedLabel: CLARITY_CERTIFIED_LABELS[id],
+    // An export whose detail.xml carries the label states its results are certified (A1).
+    certifiedLabel,
+    // A county source stores one export per county site of a date.
+    severalPerDate: scope === 'county',
     parserVersion: 1,
 
     async listDates(): Promise<readonly string[] | null> {
@@ -320,6 +391,134 @@ export function claritySource(
         }
         return parseClarityDetailXml(await zip.read(DETAIL_XML), scope, id);
       });
+    },
+  };
+  return source;
+}
+
+// --- Enhanced Voting ----------------------------------------------------------------------------
+
+/** `<origin>/results/public/api/elections/<client>/<election>/data`: the client of a stored answer. */
+const DATA_URL_CLIENT =
+  /^\/results\/public\/api\/elections\/([a-z0-9-]{2,80})\/([A-Za-z0-9_-]{1,121})\/data$/u;
+
+/**
+ * The stored file of a site's answer: its county (`state` for a statewide site), client and
+ * election, so two sites of a state with the same election id on one date are two files.
+ */
+export function enhancedVotingFileName(
+  countyFips: string | null,
+  site: Pick<EnhancedVotingSite, 'client' | 'election'>,
+): string {
+  return `${countyFips ?? 'state'}-${site.client}-${site.election}-data.json`;
+}
+
+/**
+ * The client, election and state of a stored answer's URL (the state its client's name ends in,
+ * or a statewide client's own code); null for any other URL.
+ */
+export function enhancedVotingAnswerSite(
+  url: string,
+): { readonly client: string; readonly election: string; readonly state: StateCode } | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  const match = DATA_URL_CLIENT.exec(parsed.pathname);
+  const client = match?.[1];
+  const election = match?.[2];
+  if (client === undefined || election === undefined) return null;
+  const state = stateOfCode(client.slice(-2));
+  if (state === null || (client.length !== 2 && client.at(-3) !== '-')) return null;
+  return { client, election, state };
+}
+
+/** A stored answer's scope from its URL: a two-letter client is a state's own site. */
+export function enhancedVotingScope(dataUrl: string): 'county' | 'statewide' {
+  const client = DATA_URL_CLIENT.exec(new URL(dataUrl).pathname)?.[1];
+  if (client === undefined) {
+    throw new ResultsFormatError(
+      ENHANCED_VOTING_ID,
+      'the stored answer is not an election data URL',
+    );
+  }
+  return client.length === 2 ? 'statewide' : 'county';
+}
+
+/**
+ * The Enhanced Voting sites of one state listed in data/clarity-elections.yaml (`enhanced-voting`):
+ * each election's `/data` answer, stored one per site under the state's dataset id of the date
+ * (storeIdOf), so no other state's run lists it. A county site's
+ * contests are in its county; the answer's official flag is the certified status the export states
+ * (A1). Contests reach offices through the contest inventory; no request lists the elections.
+ */
+export function enhancedVotingSource(
+  state: StateCode,
+  elections: () => Promise<readonly ClarityElection[]> = loadClarityElections,
+): StateResultsSource {
+  const id = ENHANCED_VOTING_ID;
+  const listed = async () =>
+    (await elections())
+      .filter((entry) => entry.state === state && !isClaritySite(entry.site_url))
+      .flatMap((entry) => {
+        const site = enhancedVotingSite(entry.site_url);
+        return site === null ? [] : [{ entry, site }];
+      })
+      .sort(
+        (a, b) =>
+          (a.entry.county_fips ?? '').localeCompare(b.entry.county_fips ?? '') ||
+          a.entry.site_url.localeCompare(b.entry.site_url),
+      );
+  const source: StateResultsSource = {
+    id,
+    state,
+    status: 'export',
+    resolver: 'inventory',
+    // The answer's own official flag says whether it is certified; no label is read.
+    certifiedLabel: null,
+    severalPerDate: true,
+    parserVersion: 1,
+
+    async listDates(): Promise<readonly string[] | null> {
+      return [...new Set((await listed()).map(({ entry }) => entry.election_date))].sort();
+    },
+
+    async fetchDate(
+      ctx: RunContext,
+      date: string,
+      previous: StoredExport | null,
+    ): Promise<StoredExport | null> {
+      let first: StoredExport | null = null;
+      const onDate = (await listed()).filter(({ entry }) => entry.election_date === date);
+      for (const { entry, site } of onDate) {
+        const stored = await downloadExport(ctx, source, {
+          date,
+          url: dataApiUrl(site),
+          fileName: enhancedVotingFileName(entry.county_fips, site),
+          previous,
+        });
+        first ??= stored;
+      }
+      return first;
+    },
+
+    // Without the stored file's URL the scope is not known: no contest is placed in a county.
+    parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
+      return Promise.resolve().then(() => parseEnhancedVotingData(raw, 'statewide', id).tallies);
+    },
+
+    parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+      return Promise.resolve().then(
+        () => parseEnhancedVotingData(raw, enhancedVotingScope(stored.url), id).tallies,
+      );
+    },
+
+    certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+      return Promise.resolve().then(
+        () => parseEnhancedVotingData(raw, enhancedVotingScope(stored.url), id).certified,
+      );
     },
   };
   return source;

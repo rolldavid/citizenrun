@@ -4,6 +4,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { Disclosure } from '@/ui/components/disclosure';
 import { FactTile, FactTiles } from '@/ui/components/fact-tile';
 import { GroupCard } from '@/ui/components/group-card';
 import { Rule } from '@/ui/components/rule';
@@ -95,21 +96,30 @@ export function CostBlock({ data, t, ctx, onOpenFeeSources }: CostBlockProps): J
       )}
       {assumptions.length === 0 ? null : (
         <View style={UNDER}>
-          <GroupCard>
-            <View style={LEAD}>
-              <Text role="caption" tone="secondary">
-                {t('office:effort.assumptionsLead')}
-              </Text>
-            </View>
-            {assumptions.map((assumption, index) => (
-              <Fragment key={assumption.key}>
-                {index === 0 ? null : <Rule variant="soft" />}
-                <View style={ASSUMPTION}>
-                  <Text role="body">{assumption.text}</Text>
-                </View>
-              </Fragment>
-            ))}
-          </GroupCard>
+          <Disclosure
+            icon="clock"
+            testID="run.estimate-details"
+            labels={{
+              open: t('office:effort.showEstimate'),
+              close: t('office:effort.hideEstimate'),
+            }}
+          >
+            <GroupCard>
+              <View style={LEAD}>
+                <Text role="caption" tone="secondary">
+                  {t('office:effort.assumptionsLead')}
+                </Text>
+              </View>
+              {assumptions.map((assumption, index) => (
+                <Fragment key={assumption.key}>
+                  {index === 0 ? null : <Rule variant="soft" />}
+                  <View style={ASSUMPTION}>
+                    <Text role="body">{assumption.text}</Text>
+                  </View>
+                </Fragment>
+              ))}
+            </GroupCard>
+          </Disclosure>
         </View>
       )}
       {campaignFundsChildcare === null ? null : (

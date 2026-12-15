@@ -15,7 +15,14 @@ import { InventoryRowSchema } from './contests/inventory.ts';
 import { foldUnitName } from './contests/resolve.ts';
 import type { UnitIndexEntry } from './contests/resolve.ts';
 import { LocalContestRulesSchema } from './contests/rules.ts';
-import { S03_CONTESTS_FILES, UnplacedRowSchema, makeS03Contests } from './s03-contests.ts';
+import { ExportSidecarSchema, exportKey } from '../sources/state-results/store.ts';
+import type { StateResultsSource } from '../sources/state-results/types.ts';
+import {
+  S03_CONTESTS_FILES,
+  UnplacedRowSchema,
+  hasHistoryMode,
+  makeS03Contests,
+} from './s03-contests.ts';
 import type { S03ContestsDeps } from './s03-contests.ts';
 import { loadStageRows } from './shared/stage-io.ts';
 
@@ -262,10 +269,152 @@ describe('s03-contests', () => {
     );
   });
 
+  it('a year whose file is in an older layout fails that year alone', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = context(bucket);
+    const text = await excerpt();
+    // Made-up rows in the older layout: one `party` column, no date, magnitude or place codes.
+    const older = [
+      'precinct,office,party,mode,votes,jurisdiction,county,candidate,district,dataverse,year,stage,state,special,writein,state_po,state_fips,state_cen,state_ic',
+      'P1,State House,fixture,total,12,Fixtureville,Fixture,Pat Fixture,001,state,2018,gen,Virginia,FALSE,FALSE,VA,51,54,40',
+    ];
+    const year = (lines: readonly string[], edition: string): MedslYearSource => ({
+      status: 'ok',
+      datasetId: `medsl-precinct-${edition.slice(0, 4)}`,
+      edition,
+      sourceUrl: SOURCE_URL,
+      lines: async function* read() {
+        await Promise.resolve();
+        yield* lines;
+      },
+    });
+    const stage = makeS03Contests(
+      deps(text, {
+        loadMedslYear: (_ctx, which) =>
+          Promise.resolve<MedslYearSource>(
+            which === 2018
+              ? year(older, '2018-11-03')
+              : which === 2024
+                ? year(text.trimEnd().split('\n'), '2024-05-01')
+                : { status: 'not_found', datasetId: `medsl-precinct-${String(which)}`, detail: '' },
+          ),
+      }),
+    );
+    const result = await runStage(stage, ctx, ['VA'], { dryRun: false });
+    expect(result.summaries.map((s) => s.errorClass)).toEqual([null]);
+    expect(result.exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's03-contests', 'VA');
+    expect(detail(meta, 'contests').split(' ')).toEqual(
+      expect.arrayContaining(['groups=8', 'placed=3', 'medsl_years=1', 'medsl_year_failed=1']),
+    );
+  });
+
   it('a dry run writes nothing', async () => {
     const bucket = createMemoryBucket({ dryRun: true });
     const stage = makeS03Contests(deps(await excerpt()));
     expect((await runStage(stage, context(bucket), ['VA'], { dryRun: true })).exitCode).toBe(0);
     expect(await readStageMeta(bucket, 's03-contests', 'VA')).toBeNull();
+  });
+
+  it('counts its groups per year', async () => {
+    const bucket = createMemoryBucket();
+    const stage = makeS03Contests(deps(await excerpt()));
+    expect((await runStage(stage, context(bucket), ['VA'], { dryRun: false })).exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's03-contests', 'VA');
+    expect(meta?.checks.filter((check) => check.name.startsWith('contests:'))).toEqual([
+      { name: 'contests:2024', passed: true, detail: 'groups=8 placed=3 unplaced=5' },
+    ]);
+  });
+
+  it('history mode keeps the contests outside its window: it reads what the default run reads', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = context(bucket);
+    // A made-up results source with a stored export of 2018 and one of 2023.
+    const source: StateResultsSource = {
+      id: 'clarity-enr',
+      state: 'VA',
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: null,
+      parserVersion: 1,
+      listDates: () => Promise.resolve([]),
+      fetchDate: () => Promise.resolve(null),
+      parse: (_raw, date) =>
+        Promise.resolve([
+          {
+            contestName: 'MARTINSVILLE CITY MAYOR',
+            jurisdictionText: null,
+            districtText: null,
+            partyText: null,
+            electionLabel: date.startsWith('2023') ? 'Municipal Election' : 'General Election',
+            magnitude: 1,
+            candidates: [{ name: 'Fixture Candidate', partyText: null, votes: 3, writeIn: false }],
+            writeInTotal: 0,
+          },
+        ]),
+    };
+    for (const date of ['2018-11-06', '2023-05-02']) {
+      const key = exportKey(source, date, '2026-12-01', 'fixture.zip');
+      const written = await bucket.putBytes(key, Buffer.from(date), 'application/zip');
+      await bucket.putJson(
+        `${key}.json`,
+        {
+          url: 'https://example.test/fixture.zip',
+          fetched_at: '2026-12-01T12:00:00.000Z',
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    }
+    const asked: number[] = [];
+    const base = deps(await excerpt(), { resultsSources: () => [source] });
+    const counting = (extra: Partial<S03ContestsDeps> = {}): Partial<S03ContestsDeps> => ({
+      ...base,
+      ...extra,
+      loadMedslYear: (runCtx, year, state) => {
+        asked.push(year);
+        return base.loadMedslYear?.(runCtx, year, state) ?? Promise.reject(new Error('none'));
+      },
+    });
+    const written = async (name: string): Promise<string> =>
+      gunzipSync(
+        (await bucket.getBytes(bucketKeys.stageOut('s03-contests', 'VA', `${name}.ndjson.gz`))) ??
+          new Uint8Array(),
+      ).toString('utf8');
+
+    // The default run reads every year and both stored exports.
+    expect(hasHistoryMode(makeS03Contests())).toBe(true);
+    expect(
+      (await runStage(makeS03Contests(counting()), ctx, ['VA'], { dryRun: false })).exitCode,
+    ).toBe(0);
+    expect(asked).toEqual([2018, 2020, 2022, 2024]);
+    const inventory = await written(S03_CONTESTS_FILES.inventory);
+    const unplaced = await written(S03_CONTESTS_FILES.unplaced);
+    // The made-up export's contests match no rule (the rules read MEDSL), so they are listed.
+    const years = unplaced
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => UnplacedRowSchema.parse(JSON.parse(line)))
+      .filter((row) => row.source === 'clarity-enr')
+      .map((row) => row.year);
+    expect(years).toEqual([2018, 2023]);
+
+    // A history run from 2020 asks for the same years and keeps the 2018 export's contest.
+    asked.length = 0;
+    const stage = makeS03Contests(counting()).withFrom(2020);
+    expect((await runStage(stage, context(bucket), ['VA'], { dryRun: false })).exitCode).toBe(0);
+    expect(asked).toEqual([2018, 2020, 2022, 2024]);
+    const meta = await readStageMeta(bucket, 's03-contests', 'VA');
+    expect(detail(meta, 'contests').split(' ')).toEqual(
+      expect.arrayContaining(['exports=2', 'medsl_years=1', 'groups=10']),
+    );
+    expect(
+      meta?.checks.filter((check) => check.name.startsWith('contests:')).map((c) => c.name),
+    ).toEqual(['contests:2018', 'contests:2023', 'contests:2024']);
+    expect(await written(S03_CONTESTS_FILES.inventory)).toBe(inventory);
+    expect(await written(S03_CONTESTS_FILES.unplaced)).toBe(unplaced);
   });
 });

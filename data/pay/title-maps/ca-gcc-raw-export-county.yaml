@@ -1,0 +1,666 @@
+# The elected positions of California counties in the State Controller's Government Compensation
+# in California raw export (TitleMapFileSchema), as the counties write them in rows flagged
+# ElectedOfficial. A consolidated office is mapped to the office type of its first named office
+# that the county templates hold; a board chair is not mapped.
+register: ca-gcc-raw-export-county
+rows:
+  - { position: 'District Attorney', office_type_id: district-attorney, title_contains: null }
+  - { position: 'Supervisor', office_type_id: county-commission, title_contains: null }
+  - { position: 'Board Of Supervisors', office_type_id: county-commission, title_contains: null }
+  - { position: 'County Supervisor', office_type_id: county-commission, title_contains: null }
+  - { position: 'Board Of Supervisor', office_type_id: county-commission, title_contains: null }
+  - { position: 'Assessor', office_type_id: county-assessor, title_contains: null }
+  - { position: 'Auditor-Controller', office_type_id: county-row-other, title_contains: 'Auditor' }
+  - { position: 'Sheriff-Coroner', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Board Of Supervisors Member',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Treasurer-Tax Collector', office_type_id: county-treasurer, title_contains: null }
+  - {
+      position: 'Board Of Supervisor Member',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Board Supervisor', office_type_id: county-commission, title_contains: null }
+  - { position: 'Sheriff', office_type_id: sheriff, title_contains: null }
+  - { position: 'Sheriff/Coroner', office_type_id: sheriff, title_contains: null }
+  - { position: 'Treasurer/Tax Collector', office_type_id: county-treasurer, title_contains: null }
+  - { position: 'County Clerk-Recorder', office_type_id: county-clerk, title_contains: null }
+  - {
+      position: 'Member Bd Of Supervisors',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: '0017 Supervisor', office_type_id: county-commission, title_contains: null }
+  - {
+      position: 'Member, Board Of Supervisors',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor - Board Of Supervisors',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Supervisor-Board', office_type_id: county-commission, title_contains: null }
+  - { position: 'Supervisor Elected', office_type_id: county-commission, title_contains: null }
+  - {
+      position: 'Board Of Supervisors (E)',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: '0504 County Supervisor', office_type_id: county-commission, title_contains: null }
+  - {
+      position: 'Elective Board Of Supervisors',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: '1141 Supervisor - Board Of Supervisors',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'County Clerk', office_type_id: county-clerk, title_contains: null }
+  - { position: 'Auditor/Controller', office_type_id: county-row-other, title_contains: 'Auditor' }
+  - { position: 'Assessor/Recorder', office_type_id: county-assessor, title_contains: null }
+  - { position: 'Auditor', office_type_id: county-row-other, title_contains: 'Auditor' }
+  - { position: 'Sheriff - Coroner', office_type_id: sheriff, title_contains: null }
+  - { position: 'Auditor Controller', office_type_id: county-row-other, title_contains: 'Auditor' }
+  - {
+      position: 'Treasurer - Tax Collector',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - { position: 'County Clerk/Recorder', office_type_id: county-clerk, title_contains: null }
+  - { position: 'Assessor-Recorder', office_type_id: county-assessor, title_contains: null }
+  - {
+      position: 'Board Of Supervisors, Mem (E)',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: '0151 County Supervisor', office_type_id: county-commission, title_contains: null }
+  - { position: 'Clerk Recorder', office_type_id: county-clerk, title_contains: null }
+  - { position: 'County Assessor', office_type_id: county-assessor, title_contains: null }
+  - {
+      position: 'Board Of Supervisors-Member',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Clerk-Recorder', office_type_id: county-clerk, title_contains: null }
+  - {
+      position: 'Auditor - Controller',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: 'Board Of Supervisors, Member (E)',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'District Attorney (E)', office_type_id: district-attorney, title_contains: null }
+  - { position: 'Assessor/Clerk/Recorder', office_type_id: county-assessor, title_contains: null }
+  - {
+      position: 'Treasurer And Tax Collector',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Supervisors - Member',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'District Attorney/Unclassified',
+      office_type_id: district-attorney,
+      title_contains: null,
+    }
+  - { position: 'Clerk - Recorder', office_type_id: county-clerk, title_contains: null }
+  - { position: 'County Clerk Recorder', office_type_id: county-clerk, title_contains: null }
+  - { position: 'Coroner', office_type_id: county-row-other, title_contains: 'Coroner' }
+  - { position: 'Clerk/Recorder', office_type_id: county-clerk, title_contains: null }
+  - {
+      position: 'Board Of Supervisors, District #3',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: '0506 Sheriff', office_type_id: sheriff, title_contains: null }
+  - { position: 'Sheriff/Unclassified', office_type_id: sheriff, title_contains: null }
+  - { position: 'Tax Collector', office_type_id: county-row-other, title_contains: 'Tax Collector' }
+  - {
+      position: 'Member Board Of Supervisors District 4',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Elected Assessor-Recorder', office_type_id: county-assessor, title_contains: null }
+  - { position: 'Sheriff - Elective', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Supervisor First Supervisorial District - Elective',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Assessor - U', office_type_id: county-assessor, title_contains: null }
+  - { position: 'Sheriff Coroner', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Supervisor - District 01',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor Bosdistrict #',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Assessor/ Direct Assessment Off',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - { position: '1101 Assessor', office_type_id: county-assessor, title_contains: null }
+  - {
+      position: '1106 Auditor-Controller',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - { position: '1121 District Attorney', office_type_id: district-attorney, title_contains: null }
+  - { position: '1116 Recorder-Clerk', office_type_id: county-clerk, title_contains: null }
+  - { position: '1126 Sheriff/Coroner/Public Admin', office_type_id: sheriff, title_contains: null }
+  - {
+      position: '1136 Treasurer/Tax Collector',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Auditor-Controller/Treasurer-Tax Collector',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Supervisors, District #1',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Supervisors, District #2',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Supervisors, District #4',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Elected Assessor', office_type_id: county-assessor, title_contains: null }
+  - {
+      position: 'Elected Auditor-Controller',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: 'Elected District Attorney',
+      office_type_id: district-attorney,
+      title_contains: null,
+    }
+  - { position: 'Elected Sheriff', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Elected Treasurer-Tax Collector',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - { position: 'Supervisor-District I', office_type_id: county-commission, title_contains: null }
+  - { position: 'Supervisor-District II', office_type_id: county-commission, title_contains: null }
+  - { position: 'Supervisor-District III', office_type_id: county-commission, title_contains: null }
+  - { position: 'Supervisor-District IV', office_type_id: county-commission, title_contains: null }
+  - { position: 'Supervisor-District V', office_type_id: county-commission, title_contains: null }
+  - {
+      position: 'Auditor-Controller/County Clerk',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - { position: '0501 Assessor', office_type_id: county-assessor, title_contains: null }
+  - { position: '0503 County Clerk', office_type_id: county-clerk, title_contains: null }
+  - { position: '0505 District Attorney', office_type_id: district-attorney, title_contains: null }
+  - { position: 'Tax Collector-Treasurer', office_type_id: county-treasurer, title_contains: null }
+  - {
+      position: 'Treasurer/Tax Collector/County Clerk',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: '0034 Assessor/Clerk Recorder',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - { position: '7002 District Attorney', office_type_id: district-attorney, title_contains: null }
+  - { position: '7052 Sheriff Coroner', office_type_id: sheriff, title_contains: null }
+  - { position: 'Assessor/Recorder/Clerk', office_type_id: county-assessor, title_contains: null }
+  - {
+      position: 'District Attorney/Public Administrator',
+      office_type_id: district-attorney,
+      title_contains: null,
+    }
+  - {
+      position: 'Assessor-County Clerk-Recorder',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - {
+      position: 'Assessor-Recorder/County Clerk',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - {
+      position: 'Clerk Recorder-Voter Registrar',
+      office_type_id: county-clerk,
+      title_contains: null,
+    }
+  - {
+      position: 'Sheriff-Coroner-Public Administrator',
+      office_type_id: sheriff,
+      title_contains: null,
+    }
+  - { position: 'Treasurer Tax Collector', office_type_id: county-treasurer, title_contains: null }
+  - { position: 'Sheriff-Coroner-Marshal', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Assessor/County Clerk/ Recorder',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - {
+      position: 'County Auditor-Controller',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: 'Sheriff/Coroner/Public Administrator',
+      office_type_id: sheriff,
+      title_contains: null,
+    }
+  - {
+      position: 'Member Board Of Supervisors District 1',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Member Board Of Supervisors District 2',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Member Board Of Supervisors District 3',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Member Board Of Supervisors District 5',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Treasurer-Tax Collector-PA',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Elective District Attorney',
+      office_type_id: district-attorney,
+      title_contains: null,
+    }
+  - { position: 'Sheriff/Coroner/Public Admin', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Assessor/Recorder/County Clerk',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - {
+      position: 'Assessor/Recorder/County Cler',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - {
+      position: 'Tax Collector - Treasurer - Elective',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor Second Supervisorial District - Elective',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'District Attorney - Elective',
+      office_type_id: district-attorney,
+      title_contains: null,
+    }
+  - { position: 'District Attorney - U', office_type_id: district-attorney, title_contains: null }
+  - { position: 'Sheriff - U', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Auditor-Controller-Treasurer-Tax Collector',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Treasurer Tax Coll-Public Adm',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Auditor/Controller/Recorder',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: 'Supervisor - District 02',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor - District 03',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor - District 04',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor - District 05',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Assessor/Recorder (E)', office_type_id: county-assessor, title_contains: null }
+  - {
+      position: 'Auditor-Controller (E)',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: 'County Clerk-Recorder-Assessor',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - { position: 'Clerk And Recorder', office_type_id: county-clerk, title_contains: null }
+  - { position: 'Sheriff - Elected', office_type_id: sheriff, title_contains: null }
+  - { position: 'Treasurer - Elected', office_type_id: county-treasurer, title_contains: null }
+  - { position: 'Treasurer', office_type_id: county-treasurer, title_contains: null }
+  - {
+      position: 'Supervisor BOS District #',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Assessor - Recorder', office_type_id: county-assessor, title_contains: null }
+  - {
+      position: 'Clerk/Auditor-Controller',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: '1141 Supervisor - Board Of Supervisor',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor 4th Supervisorial District - Elective',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Sheriff/Coroner/Pub Admin (E)', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Board Supervisor Dist #1',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Supervisor Dist #2',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Supervisor Dist #3',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Supervisor Dist #4',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Supervisor Dist #5',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Treasurer/Tax-Collector', office_type_id: county-treasurer, title_contains: null }
+  - {
+      position: 'Sheriff-Coroner-Public Administrator (E)',
+      office_type_id: sheriff,
+      title_contains: null,
+    }
+  - {
+      position: '506  Treasurer Auditor Controller',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - { position: 'Assessor, Unclassified', office_type_id: county-assessor, title_contains: null }
+  - {
+      position: 'Assessor-Recorder-County Clerk',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - { position: 'Supervisor- District 1', office_type_id: county-commission, title_contains: null }
+  - { position: 'Supervisor-District 3', office_type_id: county-commission, title_contains: null }
+  - {
+      position: 'Elected Auditorcntrlrtrstxcoll',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: 'Auditor-Contrlr-Treasrer Tx Coll-Pub Adm',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: 'Assessor - County Clerk - Recorder - Elective',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor Third Supervisorial District - Elective',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor Fourth Supervisorial District - Elective',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor Fifth Supervisorial District - Elective',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Elected Department  Head-Sheriff', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Sheriff/Coroner/Public Administrator (E)',
+      office_type_id: sheriff,
+      title_contains: null,
+    }
+  - {
+      position: 'Treasurer/Tax Collector/County Clerk (E)',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Auditor-Controller Elected',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - { position: 'Assessor/Clerk Recorder', office_type_id: county-assessor, title_contains: null }
+  - {
+      position: 'County Assessor/Clerk Recorder',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - {
+      position: 'Auditorcontrol\Treastax Coll',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: 'Assessor Clerk Recorder Registrar Of Voters',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - {
+      position: 'Sheriff-Coroner/Public Administrator',
+      office_type_id: sheriff,
+      title_contains: null,
+    }
+  - {
+      position: '423 - Assessor/ Direct Assessment Officer',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - {
+      position: '421 - Auditor/Controller',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: '411 - Board Supervisor District #1',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: '411 - Board Supervisor District #2',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: '411 - Board Supervisor District #3',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: '411 - Board Supervisor District #4',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: '411 - Board Supervisor District #5',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: '570 - County Clerk/Recorder', office_type_id: county-clerk, title_contains: null }
+  - { position: '516 - District Attorney', office_type_id: district-attorney, title_contains: null }
+  - { position: '521 - Sheriff/Coroner', office_type_id: sheriff, title_contains: null }
+  - { position: 'County Sheriff', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Auditor-Cont/Tres-Tax Collector',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - { position: 'Sheriff-Coroner-Public Adm (E)', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Board Of Supervisors, District #5',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: '0502 Auditor', office_type_id: county-row-other, title_contains: 'Auditor' }
+  - {
+      position: '0507 Treasurer/Tax Collector',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: '0104 Assessor-Recorder-County Clerk',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - { position: '0120 District Attorney', office_type_id: district-attorney, title_contains: null }
+  - { position: '0127 Sheriff-Coroner', office_type_id: sheriff, title_contains: null }
+  - {
+      position: '0236 Auditor Controller Treasurer-Tax Collector',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Elected Auditor-Cntrlr/Trs/Tx Coll',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: 'Auditor-Controller-Treasurer',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor 3rd Supervisorial District - Elective',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor 5th Supervisorial District - Elective',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - { position: 'Elected Dept Head-Sheriff', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Treasurer/Tax Col/Co Clk (E)',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Auditor Controller-Treasurer-Tax Collector',
+      office_type_id: county-treasurer,
+      title_contains: null,
+    }
+  - {
+      position: 'Auditor/Controller Elect',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - { position: 'Sheriff/ Coroner', office_type_id: sheriff, title_contains: null }
+  - { position: 'Treasurer/ Tax Collector', office_type_id: county-treasurer, title_contains: null }
+  - {
+      position: 'County Assessor/Clerk-Recorder',
+      office_type_id: county-assessor,
+      title_contains: null,
+    }
+  - {
+      position: 'Auditor-Control\Treas-Tax Coll',
+      office_type_id: county-row-other,
+      title_contains: 'Auditor',
+    }
+  - {
+      position: 'Supervisor Bos-District #1',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor Bos-District #2',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor Bos-District #3',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor Bos-District #4',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Supervisor Bos-District #5',
+      office_type_id: county-commission,
+      title_contains: null,
+    }
+  - {
+      position: 'Sheriff Coroner Public Administrator',
+      office_type_id: sheriff,
+      title_contains: null,
+    }

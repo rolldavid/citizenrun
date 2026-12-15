@@ -1,0 +1,50 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-okaloosa-soe-2028|2028-11-07|crestview mayor|Joseph Edward Warren",
+      "election_kind": "general",
+      "row": {
+        "name": "Joseph Edward Warren",
+        "first_name": "Joseph",
+        "middle_name": "Edward",
+        "last_name": "Warren",
+        "suffix": null,
+        "office_text": "Crestview Mayor",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=okaloosa&election=219"
+      }
+    },
+    {
+      "filing_key": "FL|fl-okaloosa-soe-2028|2028-11-07|county commissioner, dist. 3|Sheri Edwards Cox",
+      "election_kind": "general",
+      "row": {
+        "name": "Sheri Edwards Cox",
+        "first_name": "Sheri",
+        "middle_name": "Edwards",
+        "last_name": "Cox",
+        "suffix": null,
+        "office_text": "County Commissioner, Dist. 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=okaloosa&election=219"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "REP"
+  ],
+  "statusLabels": [
+    "Prefiled",
+    "Withdrawn"
+  ]
+}

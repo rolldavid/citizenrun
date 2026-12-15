@@ -65,6 +65,18 @@ function ModalLayer({ target, visible }: ModalLayerProps): null {
   return null;
 }
 
-export const head: HeadModule = { ThemeColor, Title, ModalLayer };
+function CoveredView({ target }: Pick<ModalLayerProps, 'target'>): null {
+  useLayoutEffect(() => {
+    const node = target.current;
+    if (!(node instanceof HTMLElement) || node.hasAttribute('inert')) return undefined;
+    node.setAttribute('inert', '');
+    return () => {
+      node.removeAttribute('inert');
+    };
+  }, [target]);
+  return null;
+}
+
+export const head: HeadModule = { ThemeColor, Title, ModalLayer, CoveredView };
 
 export type * from './types';

@@ -97,6 +97,9 @@ export function kindFromLabel(label: string | null): ElectionKind | null {
   if (text.includes('primary')) return 'primary';
   // Virginia's database names its May town and city elections `Local Election`: generals of those offices.
   if (text.includes('general') || text.includes('local election')) return 'general';
+  // An archive's regular election of local offices on its own date: a `Municipal Election`, Texas's
+  // `Uniform Election` (its uniform election dates) and Illinois's `Consolidated Election`.
+  if (/\b(?:municipal|uniform|consolidated) election\b/u.test(text)) return 'general';
   return null;
 }
 

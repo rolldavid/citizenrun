@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
+import { AI_SHARE_USD } from '@citizenrun/ai';
 import { RunRecordSchema } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleTooLarge } from './bundle/sample.ts';
@@ -23,6 +24,8 @@ import type { BoundarySource } from './lib/data-files.ts';
 import type { SourceEntry } from './lib/data-files.ts';
 import { loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
+import { fixtureEntry, fixtureSha } from './extract/queue.fixtures.ts';
+import { writeQueue } from './extract/queue.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
 import type * as BucketModule from './lib/bucket.ts';
 import { bucketKeys } from './lib/bucket.ts';
@@ -45,6 +48,7 @@ import { fixtureDocumentsDeps } from './records/__fixtures__/documents/zz-docume
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { captureLogger } from './testing/capture-log.ts';
 import { FakeAi } from './testing/fakes/ai.ts';
+import { createMemoryBucket as newMemoryBucket } from './testing/memory-bucket.ts';
 import type { MemoryBucket } from './testing/memory-bucket.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import type { FetchRequest } from './lib/fetch/types.ts';
@@ -73,6 +77,8 @@ const bucketCalls = vi.hoisted(() => ({
   made: [] as MemoryBucket[],
   records: [] as { key: string; record: unknown }[],
   failRecords: false,
+  /** With `memory` set, the bucket the command line gets in place of an empty one. */
+  preset: null as MemoryBucket | null,
 }));
 vi.mock('./lib/bucket.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof BucketModule>();
@@ -82,7 +88,7 @@ vi.mock('./lib/bucket.ts', async (importOriginal) => {
     createDataBucket: (...args: Parameters<typeof actual.createDataBucket>): DataBucket => {
       let inner: DataBucket;
       if (bucketCalls.memory) {
-        const memory = createMemoryBucket({ dryRun: args[1].dryRun });
+        const memory = bucketCalls.preset ?? createMemoryBucket({ dryRun: args[1].dryRun });
         bucketCalls.made.push(memory);
         inner = memory;
       } else {
@@ -190,6 +196,7 @@ beforeEach(async () => {
   bucketCalls.made.length = 0;
   bucketCalls.records.length = 0;
   bucketCalls.failRecords = false;
+  bucketCalls.preset = null;
   measureCalls.states.length = 0;
   measureCalls.headerErrors.clear();
   vi.spyOn(console, 'log').mockImplementation((...parts: unknown[]) => {
@@ -272,6 +279,7 @@ describe('the command line', () => {
         'collect-local',
         'collect',
         'housekeeping',
+        'results-rekey',
         'home-copy',
         'datasets seed',
         'crawl',
@@ -296,6 +304,7 @@ describe('the command line', () => {
         'promote',
         'coverage',
         'coverage-diff',
+        'office-coverage',
         'crawl-size',
         'crawl-inventory',
         'crawl-registry',
@@ -303,6 +312,7 @@ describe('the command line', () => {
         'pay-discover',
         'pay',
         'templates-reground',
+        'local-cycles',
         'second-pass',
         'legistar-discover',
         'owner-saves load',
@@ -323,6 +333,7 @@ describe('the command line', () => {
         'records-documents',
         'records-executive',
         'records-committees',
+        'ai-forecast',
       ].sort(),
     );
   });
@@ -453,7 +464,7 @@ describe('the command line', () => {
     expect(await main([...argv, '--dry-run'], deps)).toBe(0);
     expect(dates).toEqual(['2022-11-08']);
     expect(ran).toEqual(['CO:state']);
-    // The date needs the state part, a real past calendar day and no plan.
+    // The date needs the state part, a real past calendar day, no plan and no --from.
     for (const bad of [
       ['results', '--date', '2022-11-08', '--state', 'CO'],
       ['results', '--part', 'medsl', '--date', '2022-11-08', '--state', 'CO'],
@@ -462,6 +473,7 @@ describe('the command line', () => {
       ['results', '--part', 'state', '--date', '20221108', '--state', 'CO'],
       ['results', '--part', 'state', '--date', '2999-11-05', '--state', 'CO'],
       ['results', '--part', 'state', '--date', '2022-11-08', '--plan-out', join(dir, 'p.json')],
+      ['results', '--part', 'state', '--date', '2022-11-08', '--from', '2018', '--state', 'CO'],
     ]) {
       expect(await main(bad, deps), bad.join(' ')).toBe(2);
     }
@@ -978,6 +990,20 @@ describe('the AI commands', () => {
     expect(bucketCalls.calls).toEqual([]);
   });
 
+  it('ai-submit --urgent without a key skips and exits 0; it takes no value and is given once', async () => {
+    const { deps, lines } = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('ai-submit --urgent builds no fetcher')),
+    });
+    expect(await main(['ai-submit', '--urgent'], deps)).toBe(0);
+    expect(events(lines, 'ai.skipped')).toEqual([
+      expect.objectContaining({ level: 'warn', command: 'ai-submit --urgent', reason: 'no_key' }),
+    ]);
+    expect(bucketCalls.calls).toEqual([]);
+    expect(await main(['ai-submit', '--urgent', '--urgent'], deps)).toBe(2);
+    expect(await main(['ai-submit', '--urgent', '--kind', 'label'], deps)).toBe(2);
+    expect(await main(['ai-calibrate', '--pages', '3', '--urgent'], deps)).toBe(2);
+  });
+
   it('with a key and no budget each AI command exits 2 naming AI_BUDGET_USD', async () => {
     for (const name of AI_COMMAND_NAMES) {
       const { deps, lines } = fixtureDeps({
@@ -997,7 +1023,7 @@ describe('the AI commands', () => {
     const { deps } = fixtureDeps({
       loadEnv: (envLog) =>
         loadEnv(
-          { ...FIXTURE_ENV, ANTHROPIC_API_KEY: 'fixture-ai-key', AI_BUDGET_USD: '43' },
+          { ...FIXTURE_ENV, ANTHROPIC_API_KEY: 'fixture-ai-key', AI_BUDGET_USD: '500.01' },
           envLog,
         ),
     });
@@ -1016,6 +1042,59 @@ describe('the AI commands', () => {
     expect(await main(['ai-calibrate', '--pages', '1001'], deps)).toBe(2);
     expect(events(lines, 'cli.usage')).toHaveLength(2);
     expect(bucketCalls.calls).toEqual([]);
+  });
+});
+
+describe('ai-forecast', () => {
+  it('ai-forecast prints a forecast without a key', async () => {
+    bucketCalls.memory = true;
+    const bucket = newMemoryBucket();
+    await writeQueue(bucket, [
+      fixtureEntry({ text_sha256: fixtureSha('one'), est_input_tokens: 10_000 }),
+      fixtureEntry({ text_sha256: fixtureSha('one'), pass: 'B', est_input_tokens: 2_000 }),
+    ]);
+    const keys = bucket.keys();
+    bucketCalls.preset = bucket;
+    const { deps, lines } = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('ai-forecast builds no fetcher')),
+    });
+    expect(await main(['ai-forecast'], deps)).toBe(0);
+    const json = printed.filter((line) => line.startsWith('{'));
+    expect(json).toHaveLength(1);
+    const forecast = JSON.parse(json[0] ?? '') as Record<string, unknown>;
+    expect(Object.keys(forecast)).toEqual(
+      expect.arrayContaining([
+        'entries',
+        'estInputTokens',
+        'worstCaseMicroUsd',
+        'expectedMicroUsd',
+        'monthSpentMicroUsd',
+        'budgetMicroUsd',
+        'monthsToDrain',
+        'byState',
+        'worstCaseUsd',
+        'budgetUsd',
+      ]),
+    );
+    expect(forecast).toMatchObject({
+      entries: { A: 1, B: 1 },
+      estInputTokens: 12_000,
+      worstCaseMicroUsd: 1_125 + 725,
+      budgetMicroUsd: AI_SHARE_USD.pipeline * 1_000_000,
+      monthsToDrain: 1,
+    });
+    expect(events(lines, 'ai.skipped')).toEqual([]);
+    expect(bucket.keys()).toEqual(keys);
+  });
+
+  it('ai-forecast takes no state and no option', async () => {
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    expect(await main(['ai-forecast', '--state', 'NC'], deps)).toBe(2);
+    expect(await main(['ai-forecast', '--urgent'], deps)).toBe(2);
   });
 });
 
@@ -1928,6 +2007,61 @@ describe('coverage-diff', () => {
     expect(existsSync(out)).toBe(false);
     const [bucket] = bucketCalls.made;
     expect(bucket?.keys().filter((key) => key.startsWith('reports/coverage-diff/'))).toEqual([]);
+  });
+});
+
+describe('office-coverage', () => {
+  const quick = { validateDataFiles: () => Promise.resolve() };
+
+  it('is registered with its options', async () => {
+    const { deps } = fixtureDeps(quick);
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  office-coverage --full <version|latest> --state <ST,ST>',
+    );
+  });
+
+  it('a usage error exits 2 before the environment is read: an empty or all scope is never all', async () => {
+    const { deps } = fixtureDeps({
+      ...quick,
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    const full = ['--full', '20270301T120000Z-full'];
+    for (const argv of [
+      ['office-coverage', ...full],
+      ['office-coverage', ...full, '--state', 'all'],
+      ['office-coverage', ...full, '--state', 'US'],
+      ['office-coverage', '--state', 'KY'],
+      ['office-coverage', '--full', '20270301T120000Z-filings', '--state', 'KY'],
+      ['office-coverage', ...full, '--state', 'KY', '--records', 'latest'],
+      ['office-coverage', ...full, '--state', 'KY', '--money', '20270301T120000Z-records'],
+      ['office-coverage', ...full, '--state', 'KY', '--as-of', '2027-03-01'],
+      ['office-coverage', ...full, '--state', 'KY', '--baseline', '../x'],
+      ['office-coverage', ...full, '--state', 'KY', '--jurisdictions', 'a,,b'],
+      ['office-coverage', ...full, '--state', 'KY', '--kind', 'x'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('an edition the home does not hold exits 1 with an incomplete report and no other write', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps(quick);
+    expect(
+      await main(['office-coverage', '--full', '20270301T120000Z-full', '--state', 'KY,WA'], deps),
+    ).toBe(1);
+    const [bucket] = bucketCalls.made;
+    const written = bucket?.keys() ?? [];
+    expect(written.filter((key) => key.startsWith('reports/office-coverage/'))).toHaveLength(3);
+    expect(
+      written.filter(
+        (key) => !key.startsWith('reports/office-coverage/') && !key.startsWith('reports/runs/'),
+      ),
+    ).toEqual([]);
+    expect(printed.join('\n')).toContain('KY incomplete full:manifest:manifest_missing');
   });
 });
 

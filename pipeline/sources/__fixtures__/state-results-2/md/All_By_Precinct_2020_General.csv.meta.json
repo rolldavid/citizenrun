@@ -1,0 +1,12 @@
+{
+  "url": "https://elections.maryland.gov/elections/archive/2020/election_data/All_By_Precinct_2020_General.csv",
+  "fetchedAt": "2026-12-14T15:16:00.000Z",
+  "sha256": "2eaad87746c695034942192964a3b7a558e1a294c26962bc70d483716878d787",
+  "contentType": "application/octet-stream",
+  "originalSha256": "fee5ab062d4f87803dfd360838b0a441f65ba2aa6daed32ebf08556766228e2b",
+  "transformations": [
+    "kept the header line and the rows of three contests of county 01 (Allegany), unchanged and in file order",
+    "President, Board of Education and Judge Court of Appeals",
+    "CRLF line ends converted to LF, as the repository stores text files with LF"
+  ]
+}

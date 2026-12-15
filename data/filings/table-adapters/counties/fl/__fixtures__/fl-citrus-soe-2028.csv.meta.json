@@ -1,0 +1,10 @@
+{
+  "url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=citrus&election=22",
+  "fetchedAt": "2026-12-14T20:03:31.000Z",
+  "sha256": "dad0fd23bb18defb53c30673fe2eb146168acb75d9c0e9f4c39358d5105f496f",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "dad0fd23bb18defb53c30673fe2eb146168acb75d9c0e9f4c39358d5105f496f",
+  "transformations": [
+    "none: the source answered its no-records page"
+  ]
+}

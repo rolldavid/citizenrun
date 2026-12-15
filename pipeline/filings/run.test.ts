@@ -25,6 +25,8 @@ import {
   RunStateRecordSchema,
   buildFilingRows,
   dueReason,
+  isNoticeAdapter,
+  openWindowsByState,
   planFilings,
   readRunRecord,
   runFilings,
@@ -205,6 +207,110 @@ describe('due rules', () => {
     expect(
       due(county, '2027-06-08T14:29:00.000Z', ZZ_OPEN, { jurisdiction: 'census:1' }),
     ).toBeNull();
+  });
+
+  it('notice adapters run hourly in a window and daily outside', async () => {
+    const notices = { id: 'zz-notices', state: 'ZZ' };
+    const countyOnly: OpenWindows = {
+      states: new Set(),
+      jurisdictions: new Set(['census:990001']),
+    };
+    const zzLocal = new Set(['ZZ']);
+    for (const hour of ['03', '14', '23']) {
+      const at = `${IN_WINDOW}T${hour}:29:00.000Z`;
+      // A county's or city's window of the state counts, not only a statewide one.
+      expect(due(notices, at, countyOnly)).toBeNull();
+      expect(
+        dueReason({
+          adapter: notices,
+          jurisdictionKey: null,
+          open: countyOnly,
+          openStates: zzLocal,
+          now: new Date(at),
+          forced: false,
+          planned: null,
+        }),
+      ).toBe('window');
+      expect(due(notices, at, ZZ_OPEN)).toBe('window');
+      expect(due(notices, at, NO_WINDOW)).toBeNull();
+    }
+    // Another state's window does not make it hourly.
+    expect(
+      dueReason({
+        adapter: notices,
+        jurisdictionKey: null,
+        open: NO_WINDOW,
+        openStates: new Set(['YY']),
+        now: new Date(`${IN_WINDOW}T14:29:00.000Z`),
+        forced: false,
+        planned: null,
+      }),
+    ).toBeNull();
+    expect(due(notices, '2027-06-08T09:29:00.000Z', NO_WINDOW)).toBe('daily');
+    expect(isNoticeAdapter('ca-notices')).toBe(true);
+    expect(isNoticeAdapter('ca-sos')).toBe(false);
+
+    // A county window in stage 5's output opens the state for its notice adapter, and only that.
+    const bucket = memoryBucket();
+    const county = 'zz-fixture-county-office';
+    const countyElection = `${county}|2027-11-02|general|`;
+    await writeStageOutput(bucket, 's04-expand', 'ZZ', {
+      offices: [
+        {
+          slug: county,
+          title: 'Fixture County Office',
+          jurisdiction_key: 'census:990001',
+          district_key: 'census:990001',
+          office_type_id: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          source_key: countyElection,
+          office_key: county,
+          election_date: '2027-11-02',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    });
+    await writeStageOutput(bucket, 's05-deadlines', 'ZZ', {
+      filing_tracks: [
+        { election_key: countyElection, opens_on: '2027-05-03', closes_on: '2027-05-07' },
+      ],
+    });
+    const now = new Date(`${IN_WINDOW}T14:29:00.000Z`);
+    const read = await openWindowsByState(filingsRunContext({ bucket, now }), now, {
+      zoneOf: () => 'America/New_York',
+    });
+    expect([...read.open.states]).toEqual([]);
+    expect([...read.open.jurisdictions]).toEqual(['census:990001']);
+    expect([...read.openStates]).toEqual(['ZZ']);
+    const run = await runFilings(filingsRunContext({ bucket, now }), {
+      ...RUN,
+      adapters: [adapter('zz-notices', [body(['A'])]), adapter('zz-alpha', [body(['B'])])],
+      open: read.open,
+      openStates: read.openStates,
+    });
+    expect(run.outcomes.map((outcome) => [outcome.source, outcome.outcome])).toEqual([
+      ['zz-alpha', 'skipped'],
+      ['zz-notices', 'full'],
+    ]);
+    const plan = planFilings({
+      runId: 'plan-run',
+      now,
+      today: IN_WINDOW,
+      adapters: [adapter('zz-notices', []), adapter('zz-alpha', [])],
+      jurisdictions: new Map(),
+      snapshots: [],
+      open: read.open,
+      openStates: read.openStates,
+      states: null,
+      due: true,
+    });
+    expect(plan.sources).toEqual({ ZZ: ['zz-notices'] });
   });
 
   it('runs a national source only on the 09:29 UTC run, window or not', () => {
@@ -803,6 +909,118 @@ describe('runFilings', () => {
     });
   });
 
+  describe('a list the source answers with no one on it', () => {
+    /** A body of no records, read by an adapter that vouches (or not) for its known shape. */
+    const answering = (id: string, listedEmpty: boolean) =>
+      adapter(id, [body([])], {
+        rows: (raw) => ({ ...parseNames(raw), ...(listedEmpty ? { listedEmpty: true } : {}) }),
+      });
+
+    it('is recorded none (empty) and does not fail the run', async () => {
+      const { log, lines } = captureLogger();
+      const bucket = await windowBucket();
+      const result = await runFilings(
+        filingsRunContext({ bucket, now: NOW, runId: 'run-empty', log }),
+        {
+          ...RUN,
+          adapters: [adapter('zz-beta', [body(['Fixture Person'])]), answering('zz-alpha', true)],
+          publish: false,
+        },
+      );
+      expect(result.outcomes.map((o) => [o.source, o.outcome, o.reason, o.rows])).toEqual([
+        ['zz-alpha', 'none', 'empty', 0],
+        ['zz-beta', 'full', null, 1],
+      ]);
+      expect(result.exitCode).toBe(0);
+      // Recorded like any `none`: no rows written, the attempt and the reason kept.
+      expect(bucket.keys()).not.toContain(sourceFileKey('ZZ', 'zz-alpha', 'rows'));
+      expect((await readAttempts(bucket))['zz-alpha']?.outcome).toBe('none');
+      expect(
+        await bucket.getJson(
+          bucketKeys.stageFailed('s08-filings', 'ZZ', 'run-empty'),
+          SourceFailureSchema,
+        ),
+      ).toMatchObject({ source: 'zz-alpha', reason: 'empty' });
+      const record = await readRunRecord(bucket, 'run-empty', 'ZZ');
+      expect(record?.sources.find((s) => s.source === 'zz-alpha')).toMatchObject({
+        outcome: 'none',
+        reason: 'empty',
+      });
+      const events = lines.map((line) => line.parsed.event);
+      expect(events).toContain('filings.source_empty');
+      expect(events).not.toContain('filings.source_failed');
+    });
+
+    it('once a published snapshot had no rows, it is full as before', async () => {
+      const bucket = await windowBucket();
+      await writePublished(bucket, {
+        'zz-alpha': {
+          state: 'ZZ',
+          rows: 0,
+          rows_sha256: 'b'.repeat(64),
+          version: '20270503T092900Z-filings',
+          published_at: NOW,
+        },
+      });
+      const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+        ...RUN,
+        adapters: [answering('zz-alpha', true)],
+        publish: false,
+      });
+      expect(result.outcomes[0]).toMatchObject({ outcome: 'full', rows: 0 });
+      expect(result.exitCode).toBe(0);
+    });
+
+    it('zero rows the adapter does not vouch for still fail the run', async () => {
+      const { log, lines } = captureLogger();
+      const bucket = await windowBucket();
+      const result = await runFilings(filingsRunContext({ bucket, now: NOW, log }), {
+        ...RUN,
+        adapters: [answering('zz-alpha', false)],
+        publish: false,
+      });
+      expect(result.outcomes[0]).toMatchObject({ outcome: 'none', reason: 'empty' });
+      expect(result.exitCode).toBe(1);
+      const events = lines.map((line) => line.parsed.event);
+      expect(events).toContain('filings.source_failed');
+      expect(events).not.toContain('filings.source_empty');
+    });
+
+    it('a changed format beside an empty list still fails the run', async () => {
+      const bucket = await windowBucket();
+      const changed = adapter('zz-beta', [body(['<html>'])], {
+        rows: () => {
+          throw new FilingFormatError('fixture');
+        },
+      });
+      const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+        ...RUN,
+        adapters: [answering('zz-alpha', true), changed],
+        publish: false,
+      });
+      expect(result.outcomes.map((o) => [o.source, o.reason])).toEqual([
+        ['zz-alpha', 'empty'],
+        ['zz-beta', 'format'],
+      ]);
+      expect(result.exitCode).toBe(1);
+    });
+
+    it('a vouched list with unreadable records is parse_errors and fails the run', async () => {
+      const bucket = await windowBucket();
+      const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+        ...RUN,
+        adapters: [
+          adapter('zz-alpha', [body(['ERROR'])], {
+            rows: (raw) => ({ ...parseNames(raw), listedEmpty: true }),
+          }),
+        ],
+        publish: false,
+      });
+      expect(result.outcomes[0]).toMatchObject({ outcome: 'none', reason: 'parse_errors' });
+      expect(result.exitCode).toBe(1);
+    });
+  });
+
   it('an unexpected parse failure is none with parse_failed', async () => {
     const bucket = await windowBucket();
     const broken = adapter('zz-alpha', [body(['Fixture Person'])], {
@@ -908,11 +1126,14 @@ describe('the adapter registry', () => {
   it('every registered adapter has a sources entry', async () => {
     // A finance source's registrations are read from its dataset (tx-tec is one entry, kind dataset).
     const finance = new Set(FINANCE_ADAPTERS.map((entry) => entry.adapter.id));
+    // A notice adapter's entry names the county and municipal election offices' hosts (8.8).
     const adapters = new Set(
       (await loadSources())
         .filter(
           (entry) =>
-            entry.kind === 'adapter' || (entry.kind === 'dataset' && finance.has(entry.id)),
+            entry.kind === 'adapter' ||
+            (entry.kind === 'dataset' && finance.has(entry.id)) ||
+            (entry.kind === 'crawl_host' && isNoticeAdapter(entry.id)),
         )
         .map((entry) => entry.id),
     );

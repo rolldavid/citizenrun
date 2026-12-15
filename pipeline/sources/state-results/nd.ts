@@ -9,6 +9,7 @@ import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { createHash } from 'node:crypto';
 import { BrowserExportError, openBrowserSession } from '../../lib/fetch/browser.ts';
+import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import type { FormBrowserSession } from '../../lib/fetch/browser.ts';
 import type { PipelineFetcher } from '../../lib/fetch/fetcher.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
@@ -211,7 +212,8 @@ async function pressExport(
   try {
     session = await deps.openSession(ctx);
   } catch (error) {
-    if (error instanceof ResultsFetchError) throw error;
+    // A refused host is the source's refusal (the window path counts it, D-331), not a failure.
+    if (error instanceof ResultsFetchError || error instanceof ForbiddenHostError) throw error;
     throw new ResultsFetchError(SOURCE_ID, 'browser_unavailable');
   }
   try {
@@ -263,7 +265,7 @@ export function createNdResults(deps: NdResultsDeps): HistorySource {
       const sha256 = sha256Of(bytes);
       // A postback has no validators: an unchanged answer is not stored again.
       if (previous !== null && previous.sha256 === sha256 && previous.url === pageUrl) return null;
-      const key = exportKey(SOURCE_ID, date, ctx.today, storedFileName(`all-contests-${date}.csv`));
+      const key = exportKey(source, date, ctx.today, storedFileName(`all-contests-${date}.csv`));
       const written = await ctx.bucket.putBytes(key, bytes, 'text/csv');
       const fetchedAt = ctx.now.toISOString();
       await ctx.bucket.putJson(

@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sos.alabama.gov/sites/default/files/election-data/2020-08/2020%20Primary%20Runoff%20Precinct%20Results.zip",
+  "fetchedAt": "2026-12-14T16:57:00.000Z",
+  "sha256": "f4f7b1e4b8ed19462bd14c8833965f7af65c2644eb799baf74ee91efbeb30af2",
+  "contentType": "application/zip",
+  "originalSha256": "2b53ba392ec9e82f75bbbda740a0f0a050ac6a241423126fa3bfc5bc881bfc5d",
+  "transformations": [
+    "rewrote the zip with three of its 67 county workbooks, 2020-Primary-Runoff-Autauga.xls, 2020-Primary-Runoff-Clarke.xls",
+    "and 2020-Primary-Runoff-Sumter.xls, each unchanged and with its own date; the other counties' workbooks were dropped"
+  ]
+}

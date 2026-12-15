@@ -1,0 +1,10 @@
+{
+  "url": "https://elections.cdn.sos.ca.gov/sov/2018-general/sov/csv-candidates.xls",
+  "fetchedAt": "2026-12-14T15:05:41.000Z",
+  "sha256": "e01b727ba6ed3402333bc4c12957e88dfcbbc571e15a7e7237eeabe05c9133f7",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "2f187a28a8144ed0a3a6415d3b50f30189469a1acc1ba2a03cd05d2b59b6924f",
+  "transformations": [
+    "kept the first 4096 bytes of the 516096"
+  ]
+}

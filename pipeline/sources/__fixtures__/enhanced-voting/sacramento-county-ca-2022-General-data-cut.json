@@ -1,0 +1,483 @@
+{
+ "jurisdiction": {
+  "id": "01000000-65aa-0aa9-75ef-08de01110bda",
+  "name": [
+   {
+    "languageId": "en",
+    "text": "Sacramento County"
+   }
+  ],
+  "shortName": "sacramento-county-ca"
+ },
+ "election": {
+  "id": "01000000-3f87-a0fd-3b0e-08df0797e611",
+  "name": [
+   {
+    "languageId": "en",
+    "text": "11/08/2022 General"
+   }
+  ],
+  "dateText": [
+   {
+    "languageId": "en",
+    "text": "November 8, 2022"
+   }
+  ],
+  "isOfficialResults": true,
+  "electionDate": "2022-11-08",
+  "isPrimary": false,
+  "asOf": "2026-08-31T21:21:12.7429565Z",
+  "publishDate": "2026-08-31T21:30:04.961474Z"
+ },
+ "localityElections": [],
+ "ballotItems": [
+  {
+   "id": "01000000-3f87-a0fd-715a-08df0798bb59",
+   "parentId": null,
+   "parentJurisdictionName": "California",
+   "publishPublicElectionId": "2022-General",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "Governor"
+    }
+   ],
+   "voteFor": [],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 477613,
+   "underVoteCount": null,
+   "overVoteCount": null,
+   "contestGroupId": null,
+   "contestType": "Candidate",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-3f87-a0fd-c765-08df0798bb5a",
+      "nativeId": "10002",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "GAVIN NEWSOM"
+       }
+      ],
+      "voteCount": 274680,
+      "party": {
+       "id": "01000000-3f87-a0fd-e182-08df0797e6d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "DEM"
+        }
+       ],
+       "abbreviation": "DEM",
+       "standardName": null,
+       "color": "#255C99",
+       "textColor": "#ffffff",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-3f87-a0fd-a4c7-08df0798bb5a",
+      "nativeId": "10001",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "BRIAN DAHLE"
+       }
+      ],
+      "voteCount": 202933,
+      "party": {
+       "id": "01000000-3f87-a0fd-e5ce-08df0797e6d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "REP"
+        }
+       ],
+       "abbreviation": "REP",
+       "standardName": null,
+       "color": "#960018",
+       "textColor": "#ffffff",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": null,
+   "crossCounties": [],
+   "isCloseRace": null,
+   "partyName": null
+  },
+  {
+   "id": "01000000-3f87-a0fd-da9d-08df0798bc2c",
+   "parentId": null,
+   "parentJurisdictionName": "California",
+   "publishPublicElectionId": "2022-General",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "Center Jt Unif Sch Dist Gov Bd Mbr (3)"
+    }
+   ],
+   "voteFor": [],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 11243,
+   "underVoteCount": null,
+   "overVoteCount": null,
+   "contestGroupId": null,
+   "contestType": "Candidate",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-3f87-a0fd-a843-08df0798bc2e",
+      "nativeId": "10065",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "NANCY SHERRETS ANDERSON"
+       }
+      ],
+      "voteCount": 3456,
+      "party": {
+       "id": "01000000-3f87-a0fd-e50f-08df0797e6d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "NON"
+        }
+       ],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#CB4D26",
+       "textColor": "#FFFFFF",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-3f87-a0fd-c8a1-08df0798bc2e",
+      "nativeId": "10066",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "HOWARD BALLIN"
+       }
+      ],
+      "voteCount": 3042,
+      "party": {
+       "id": "01000000-3f87-a0fd-e50f-08df0797e6d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "NON"
+        }
+       ],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#CB4D26",
+       "textColor": "#FFFFFF",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-3f87-a0fd-e948-08df0798bc2e",
+      "nativeId": "10067",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "STEVEN J. BRUNO"
+       }
+      ],
+      "voteCount": 2452,
+      "party": {
+       "id": "01000000-3f87-a0fd-e50f-08df0797e6d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "NON"
+        }
+       ],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#CB4D26",
+       "textColor": "#FFFFFF",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-3f87-a0fd-0803-08df0798bc2f",
+      "nativeId": "10068",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "JULIA N. BELLEHUMEUR"
+       }
+      ],
+      "voteCount": 2293,
+      "party": {
+       "id": "01000000-3f87-a0fd-e50f-08df0797e6d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "NON"
+        }
+       ],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#CB4D26",
+       "textColor": "#FFFFFF",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-3f87-a0fd-2af5-08df0798bc2f",
+      "nativeId": "9901",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Write-in"
+       }
+      ],
+      "voteCount": 0,
+      "party": {
+       "id": "01000000-3f87-a0fd-e50f-08df0797e6d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "NON"
+        }
+       ],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#CB4D26",
+       "textColor": "#FFFFFF",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": null,
+   "crossCounties": [],
+   "isCloseRace": null,
+   "partyName": null
+  },
+  {
+   "id": "01000000-3f87-a0fd-f0cf-08df0798bca5",
+   "parentId": null,
+   "parentJurisdictionName": "California",
+   "publishPublicElectionId": "2022-General",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "Board Of Supervisors District 5"
+    }
+   ],
+   "voteFor": [],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 92653,
+   "underVoteCount": null,
+   "overVoteCount": null,
+   "contestGroupId": null,
+   "contestType": "Candidate",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-3f87-a0fd-a9c4-08df0798bca7",
+      "nativeId": "10112",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "PAT HUME"
+       }
+      ],
+      "voteCount": 46497,
+      "party": {
+       "id": "01000000-3f87-a0fd-e50f-08df0797e6d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "NON"
+        }
+       ],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#CB4D26",
+       "textColor": "#FFFFFF",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-3f87-a0fd-8933-08df0798bca7",
+      "nativeId": "10111",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "JACLYN MORENO"
+       }
+      ],
+      "voteCount": 46156,
+      "party": {
+       "id": "01000000-3f87-a0fd-e50f-08df0797e6d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "NON"
+        }
+       ],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#CB4D26",
+       "textColor": "#FFFFFF",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-3f87-a0fd-cec9-08df0798bca7",
+      "nativeId": "9901",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Write-in"
+       }
+      ],
+      "voteCount": 0,
+      "party": {
+       "id": "01000000-3f87-a0fd-e50f-08df0797e6d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "NON"
+        }
+       ],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#CB4D26",
+       "textColor": "#FFFFFF",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": null,
+   "crossCounties": [],
+   "isCloseRace": null,
+   "partyName": null
+  },
+  {
+   "id": "01000000-3f87-a0fd-2975-08df0798bbe1",
+   "parentId": null,
+   "parentJurisdictionName": "California",
+   "publishPublicElectionId": "2022-General",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "Chief Justice Of The Supreme Court (Guerrero)"
+    }
+   ],
+   "voteFor": [],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 409051,
+   "underVoteCount": null,
+   "overVoteCount": null,
+   "contestGroupId": null,
+   "contestType": "BallotMeasure",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-3f87-a0fd-6e27-08df0798bbe2",
+      "nativeId": "10041",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "YES"
+       }
+      ],
+      "voteCount": 294072,
+      "party": null,
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-3f87-a0fd-8f3e-08df0798bbe2",
+      "nativeId": "10042",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "NO"
+       }
+      ],
+      "voteCount": 114979,
+      "party": null,
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": null,
+   "crossCounties": [],
+   "isCloseRace": null,
+   "partyName": null
+  }
+ ],
+ "precincts": [],
+ "pollingPlaces": [],
+ "statistics": [],
+ "voterRegistration": [],
+ "voterTurnout": [],
+ "ballotItemWithBreakdown": null
+}

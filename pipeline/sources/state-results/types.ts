@@ -49,8 +49,40 @@ export type ResultsSourceId =
   | 'oh-sos-results'
   | 'pa-dos-results'
   | 'clarity-enr'
+  | 'ca-sos-results'
+  | 'ny-sboe-results'
+  | 'ks-sos-results'
+  | 'ia-sos-results'
+  | 'mt-results'
+  | 'me-sos-results'
+  | 'dc-boe-certified-results'
+  | 'ak-doe-results'
+  | 'al-sos-results'
   | 'ar-results'
-  | 'id-results';
+  | 'az-sos-results'
+  | 'ct-sots-results'
+  | 'de-sos-results'
+  | 'hi-oe-results'
+  | 'id-results'
+  | 'md-sbe-results'
+  | 'md-sbe-results-dem'
+  | 'md-sbe-results-rep'
+  | 'md-sbe-results-np'
+  | 'mi-sos-results'
+  | 'mo-sos-results'
+  | 'nd-results'
+  | 'nh-sos-results'
+  | 'nm-sos-results'
+  | 'nv-sos-results'
+  | 'ok-sos-results'
+  | 'ri-boe-results'
+  | 'sc-results'
+  | 'tn-sos-results'
+  | 'tx-sos-results'
+  | 'vt-sos-results'
+  | 'wy-sos-results'
+  | 'enhanced-voting'
+  | `${Lowercase<StateCode>}-county-results`;
 
 /** How a source's contests reach offices: the state's filing contest map, or the contest inventory. */
 export type ResultsResolver = 'filing_map' | 'inventory';
@@ -64,6 +96,15 @@ export interface StateResultsSource {
   readonly resolver?: ResultsResolver;
   /** The text that marks the certified canvass (data/sources.yaml `certified_label`); absent or null: none recorded. */
   readonly certifiedLabel?: string | null;
+  /**
+   * True for a source that stores one export per site of a date (county sites): every stored file
+   * of a date is read. Absent: the newest download of a date is its one export.
+   */
+  readonly severalPerDate?: boolean;
+  /** One stored export's tallies when the file it was stored as decides how it is read (its county's adapter). */
+  parseStored?(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]>;
+  /** True when the stored export itself states its results are certified or official (amendment A1). */
+  certifiedStored?(stored: StoredExport, raw: Uint8Array): Promise<boolean>;
   /** Election dates the host lists, or null when the source has no listing. One request at most. */
   listDates(ctx: RunContext): Promise<readonly string[] | null>;
   /** Fetch one election date's export into the store; null when not modified or not published. */

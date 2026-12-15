@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CandidateFindingRowSchema,
   HolderRowSchema,
   NoticeRowSchema,
   PageIndexRowSchema,
@@ -54,6 +55,17 @@ const HOLDER_ROW = {
   checked_at: '2026-11-20T15:00:00.000Z',
 };
 
+const CANDIDATE_ROW = {
+  office_slug: 'zz-fixture-city-council',
+  name: 'Fixture Person',
+  page_url: 'https://fixture.example.gov/zz/sample-ballot',
+  page_kind: 'notice',
+  page_title: null,
+  quote: 'City Council: Fixture Person',
+  evidence: 'page_two_pass',
+  checked_at: '2026-11-20T15:00:00.000Z',
+};
+
 describe('stage 6 file schemas', () => {
   it('each schema accepts its hand-written row and refuses an extra key', () => {
     const cases = [
@@ -61,6 +73,7 @@ describe('stage 6 file schemas', () => {
       [UnitRowSchema, UNIT_ROW],
       [NoticeRowSchema, NOTICE_ROW],
       [HolderRowSchema, HOLDER_ROW],
+      [CandidateFindingRowSchema, CANDIDATE_ROW],
     ] as const;
     for (const [schema, row] of cases) {
       expect(schema.safeParse(row).success).toBe(true);
@@ -81,5 +94,13 @@ describe('stage 6 file schemas', () => {
     expect(HolderRowSchema.safeParse({ ...HOLDER_ROW, office_key: 'Not A Slug' }).success).toBe(
       false,
     );
+    // A candidate row is two-pass only, and its name at most 120 characters.
+    expect(
+      CandidateFindingRowSchema.safeParse({ ...CANDIDATE_ROW, evidence: 'page' }).success,
+    ).toBe(false);
+    expect(
+      CandidateFindingRowSchema.safeParse({ ...CANDIDATE_ROW, name: `Fixture ${'x'.repeat(120)}` })
+        .success,
+    ).toBe(false);
   });
 });

@@ -36,7 +36,7 @@ import type { SiteCandidate } from '../crawl/bodies-discover.ts';
 import type { GoverningBodyRow } from '../crawl/registry-schema.ts';
 import { seatLabelOf } from '../crawlers/parsers/bodies/index.ts';
 import { meetingClassesOf } from '../crawlers/parsers/bodies/sentences.ts';
-import { termEndDate } from '../extract/holder-details.ts';
+import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
@@ -73,7 +73,6 @@ import {
 import type { CharterPassResult, CharterRecord, CharterUnit } from '../sources/corpus-charters.ts';
 import {
   COURTLISTENER_BULK_ORIGIN,
-  CourtListenerFormatError,
   courtListenerJudges,
   judgeHolderRows,
   placeJudges,
@@ -103,24 +102,26 @@ import {
   sdSiteCandidates,
 } from '../sources/sd-rosters.ts';
 import type { SdDistrict, SdHolderRow, SdLink } from '../sources/sd-rosters.ts';
-import { readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
-import { readFloridaDos } from '../sources/state-local-rosters/fl.ts';
-import { readMarylandManual } from '../sources/state-local-rosters/md.ts';
-import { readMichiganSos } from '../sources/state-local-rosters/mi.ts';
-import { readMinnesotaSos } from '../sources/state-local-rosters/mn.ts';
-import { readNorthCarolinaForms } from '../sources/state-local-rosters/nc.ts';
-import { readNewYorkHandbook } from '../sources/state-local-rosters/ny.ts';
-import { readOhioBoards } from '../sources/state-local-rosters/oh.ts';
+import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
+import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
+import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
+import { MI_SOS, readMichiganSos } from '../sources/state-local-rosters/mi.ts';
+import { MN_SOS, readMinnesotaSos } from '../sources/state-local-rosters/mn.ts';
+import { NC_SOG_FORMS, readNorthCarolinaForms } from '../sources/state-local-rosters/nc.ts';
+import { NY_DOS_HANDBOOK, readNewYorkHandbook } from '../sources/state-local-rosters/ny.ts';
+import { OH_SOS_BOARDS, readOhioBoards } from '../sources/state-local-rosters/oh.ts';
 import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials } from '../sources/state-local-rosters/pa.ts';
 import type { PaExportSession } from '../sources/state-local-rosters/pa.ts';
 import { readRegistryRosters } from '../sources/state-local-rosters/registries.ts';
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
-import { readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
+import { VA_ELECT_SCHEDULES, readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
 import {
+  WA_MRSC_PROFILES,
+  WA_SOS_COUNTY_OFFICES,
   readWashingtonCountyOffices,
   readWashingtonMrsc,
 } from '../sources/state-local-rosters/wa.ts';
-import { readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
+import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
 import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
 import { readTemplateOutput } from '../templates/output.ts';
@@ -1298,12 +1299,62 @@ export type RosterMergeOutput = {
   readonly counts: Readonly<Record<string, number>>;
 };
 
+/** The proof with no contact value in its quote or address, or null when none can be kept. */
+function contactFreeProof(proof: FieldMetaRow, name: string): FieldMetaRow | null {
+  if (proof.source_url !== null && looksPersonal(proof.source_url)) return null;
+  if (proof.quote === null || !looksPersonal(proof.quote)) return proof;
+  const quote = contactFreeQuote(proof.quote, name);
+  return quote === null ? null : { ...proof, quote };
+}
+
+/**
+ * A holding with no contact value in any string it gives the people and officeholders files
+ * (D-084): a name that holds one refuses the holding; a seat label or member page that does is left
+ * out; a quote keeps only its part before the first contact value, and when that part no longer
+ * names the holder the person's proof refuses the holding and a date's proof drops the date.
+ */
+export function withoutContactData(holding: RosterHolding): RosterHolding | null {
+  const names = [holding.name, holding.first, holding.middle, holding.last, holding.suffix];
+  if (names.some((value) => value !== null && looksPersonal(value))) return null;
+  const proof = contactFreeProof(holding.proof, holding.name);
+  if (proof === null) return null;
+  const sinceProof =
+    holding.sinceProof === null ? null : contactFreeProof(holding.sinceProof, holding.name);
+  const termEndProof =
+    holding.termEndProof === null ? null : contactFreeProof(holding.termEndProof, holding.name);
+  const seatLabel =
+    holding.seatLabel !== null && looksPersonal(holding.seatLabel) ? null : holding.seatLabel;
+  const website =
+    holding.website !== null && looksPersonal(holding.website) ? null : holding.website;
+  if (
+    proof === holding.proof &&
+    sinceProof === holding.sinceProof &&
+    termEndProof === holding.termEndProof &&
+    seatLabel === holding.seatLabel &&
+    website === holding.website
+  ) {
+    return holding;
+  }
+  return {
+    ...holding,
+    seatLabel,
+    since: holding.sinceProof !== null && sinceProof === null ? null : holding.since,
+    termEnd: holding.termEndProof !== null && termEndProof === null ? null : holding.termEnd,
+    proof,
+    sinceProof,
+    termEndProof,
+    website,
+  };
+}
+
 /**
  * PIPE-confidence over a state's local holders (B4): a roster holding names a current holder of the
  * same office with the same name key, which a second distinct source raises to high, and fills the
  * seat, start and term end that holder leaves unknown; a holding no current holder answers to is a
  * new medium holder under the roster person key. An office whose new holders would pass its seats
- * keeps none of them (listed `over_seats`). Results-derived holders only confirm.
+ * keeps none of them (listed `over_seats`). Results-derived holders only confirm. Every holding is
+ * first cleared of contact values (`withoutContactData`); one refused is counted `roster_personal`,
+ * one trimmed `roster_contact_trimmed`.
  */
 export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const counts: Record<string, number> = {
@@ -1312,6 +1363,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     roster_high: 0,
     roster_over_seats: 0,
     derived_confirmed: 0,
+    roster_personal: 0,
+    roster_contact_trimmed: 0,
   };
   const bump = (name: string, by = 1): void => {
     counts[name] = (counts[name] ?? 0) + by;
@@ -1358,7 +1411,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     rows.set(sourceKey, next);
   };
 
-  for (const holding of input.holdings) {
+  for (const found of input.holdings) {
+    const holding = withoutContactData(found);
+    if (holding === null) {
+      bump('roster_personal');
+      continue;
+    }
+    if (holding !== found) bump('roster_contact_trimmed');
     const key = holderNameKey(holding.first, holding.last, holding.name);
     if (key === null) continue;
     const same = currentOn(holding.officeKey).filter((row) => keyOf(row.person_key) === key);
@@ -1851,13 +1910,21 @@ async function runRosters(
     'directories',
     StoredDirectoriesSchema,
     weekly,
-    async () => {
+    async (stored) => {
       const reads = await deps.directories(ctx, state);
       const rows: DirectoryHolder[] = [];
       const outcomes: Record<string, string> = {};
       let dropped = 0;
       for (const read of reads) {
         outcomes[read.directory] = outcomeOf(read);
+        if (read.kind === 'failed') {
+          // A reader that stopped on an unnamed error keeps its last stored rows until it reads again.
+          appendAll(
+            rows,
+            (stored?.payload.rows ?? []).filter((row) => row.directory === read.directory),
+          );
+          continue;
+        }
         if (read.kind !== 'ok') continue;
         for (const row of read.rows) {
           const kept = directoryHolderOf(row);
@@ -2075,31 +2142,43 @@ export const StoredDistrictsSchema = z.strictObject({
 
 // The readers as the command line runs them.
 
-/** The directory readers of each state, each through the fetcher. */
-const DIRECTORY_READERS: Readonly<
-  Record<
-    string,
-    readonly ((ctx: RunContext, browser: LocalBrowser | null) => Promise<DirectoryRead>)[]
-  >
-> = {
-  CA: [(ctx) => readCaliforniaRoster(ctx)],
-  FL: [() => Promise.resolve(readFloridaDos())],
-  MD: [(ctx) => readMarylandManual(ctx)],
-  MI: [() => Promise.resolve(readMichiganSos())],
-  MN: [() => Promise.resolve(readMinnesotaSos())],
-  NC: [(ctx) => readNorthCarolinaForms(ctx)],
-  NY: [(ctx) => readNewYorkHandbook(ctx)],
-  OH: [(ctx) => readOhioBoards(ctx)],
+/** A directory's key and its reader, through the fetcher. */
+type DirectoryReader = readonly [
+  directory: string,
+  read: (ctx: RunContext, browser: LocalBrowser | null) => Promise<DirectoryRead>,
+];
+
+/** The directory readers of each state. */
+const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
+  CA: [[CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)]],
+  FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
+  MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
+  MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
+  MN: [[MN_SOS.key, () => Promise.resolve(readMinnesotaSos())]],
+  NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
+  NY: [[NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)]],
+  OH: [[OH_SOS_BOARDS.key, (ctx) => readOhioBoards(ctx)]],
   PA: [
-    (ctx, browser) =>
-      browser === null
-        ? Promise.resolve({ kind: 'deferred', directory: PA_DCED_OFFICIALS.key })
-        : readPennsylvaniaOfficials(ctx, { session: browser }),
+    [
+      PA_DCED_OFFICIALS.key,
+      (ctx, browser) =>
+        browser === null
+          ? Promise.resolve({ kind: 'deferred', directory: PA_DCED_OFFICIALS.key })
+          : readPennsylvaniaOfficials(ctx, { session: browser }),
+    ],
   ],
-  VA: [(ctx) => readVirginiaSchedules(ctx)],
-  WA: [(ctx) => readWashingtonCountyOffices(ctx), () => Promise.resolve(readWashingtonMrsc())],
-  WI: [(ctx) => readWisconsinClerks(ctx)],
+  VA: [[VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)]],
+  WA: [
+    [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
+    [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],
+  ],
+  WI: [[WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)]],
 };
+
+/** The class of an error, for a log line: its name only, never its message. */
+function errorClassOf(error: unknown): string {
+  return error instanceof Error ? error.name.slice(0, 100) : 'UnknownError';
+}
 
 /**
  * The candidate sites the state directories and special-district rosters gave the state's units at
@@ -2145,13 +2224,9 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
       edition = read.edition;
       Object.assign(counts, read.counts);
     } catch (error) {
-      if (
-        !(error instanceof DatasetUnavailableError) &&
-        !(error instanceof CourtListenerFormatError)
-      ) {
-        throw error;
-      }
-      ctx.log.warn('local.courtlistener_unavailable', { state });
+      // Any failure of the CourtListener read (a missing file, a format it cannot read, a failed
+      // decompression) leaves the court directories' judges to stand alone, not the state failed.
+      ctx.log.warn('local.courtlistener_unavailable', { state, errorClass: errorClassOf(error) });
     }
     const aoc = await readAocDirectories(ctx, states);
     const combined = combineJudges(courtListener, aoc.judges, aoc.pages);
@@ -2163,20 +2238,41 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
   async directories(ctx, state) {
     const browser = browsers.get(ctx) ?? null;
     const reads: DirectoryRead[] = [];
-    for (const read of DIRECTORY_READERS[state] ?? []) reads.push(await read(ctx, browser));
+    for (const [directory, read] of DIRECTORY_READERS[state] ?? []) {
+      try {
+        reads.push(await read(ctx, browser));
+      } catch (error) {
+        // One directory's failure is that directory's: the state's other readers still run.
+        ctx.log.warn('local.directory_failed', {
+          state,
+          directory,
+          errorClass: errorClassOf(error),
+        });
+        reads.push({ kind: 'failed', directory });
+      }
+    }
     const registered = await readRegistryRosters(ctx, { states: [state] });
     appendAll(reads, registered.reads);
     return reads;
   },
   async specialDistricts(ctx, state) {
     try {
+      // A row the roster's schema refuses is left out and counted; the state's other rows stand.
+      const skipped = (counts: Readonly<Record<string, number>>): void => {
+        const districts = counts['districts_invalid'] ?? 0;
+        const holders = counts['holders_invalid'] ?? 0;
+        if (districts + holders > 0)
+          ctx.log.warn('local.special_district_rows_invalid', { state, districts, holders });
+      };
       if (state === 'TX') {
         const roster = await loadSpdpidRoster(ctx);
+        skipped(roster.counts);
         return { districts: roster.districts, holders: roster.holders };
       }
       if (state === 'CO') {
         // Colorado's officials sit behind an interactive-use page: read from an owner save only.
         const listed = await loadDolaDistricts(ctx);
+        skipped(listed.counts);
         return { districts: listed.districts, holders: [] };
       }
     } catch (error) {

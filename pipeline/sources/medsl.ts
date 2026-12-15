@@ -4,7 +4,9 @@
 // a file behind a guestbook is never fetched past the guestbook (needs_seed). A guestbook year with
 // a GitHub copy (2018, 2020) reads the state's file from it when its MD5 is the Dataverse file's
 // (medsl-mirror.ts, D-1016). Local returns are read only for the contests the contest inventory
-// places (D-942 O-B).
+// places (D-942 O-B). A state's file is found by its postal code or its spelled-out name (2022
+// names files `ak22_cleaned.tab`, `colorado_cleaned.tab` and `2022-wa-local-precinct-general.tab`
+// alike).
 import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
@@ -100,9 +102,24 @@ const ZIP_SIGNATURE = [0x50, 0x4b, 0x03, 0x04] as const;
 const MEDSL_MAX_BYTES = 1_000_000_000;
 const HEAD_BYTES = 65_536;
 const DETAIL_ITEMS = 5;
-const TOKEN_SPLIT = /[-_.]/;
+const TOKEN_SPLIT = /[-_.\s]/;
 /** The 51 codes a Dataverse file name may name. */
 const STATE_CODES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((row) => row.code));
+/**
+ * The 51 names a Dataverse file name may spell out (`colorado_cleaned.tab`,
+ * `south_carolina_cleaned.tab`, `louisiana_20240306.csv`), as lower-case words, the names of most
+ * words first so that `west_virginia` is never read as Virginia.
+ */
+const STATE_NAMES: readonly { readonly code: string; readonly words: readonly string[] }[] = [
+  ...PIPELINE_STATES.map((row) => ({ code: row.code, words: row.name.toLowerCase().split(' ') })),
+].sort((a, b) => b.words.length - a.words.length);
+/**
+ * Stage values a file writes for a stage MedslRow names otherwise: Georgia's 2022 file writes its
+ * December general runoff `GEN RUNOFF`. Any other value is kept as written.
+ */
+export const MEDSL_STAGE_ALIASES: Readonly<Record<string, string>> = Object.freeze({
+  'GEN RUNOFF': 'RUNOFF',
+});
 
 /** A header line without every column of MEDSL_COLUMNS; `missing` names them. */
 export class MedslHeaderError extends Error {
@@ -206,6 +223,12 @@ function collapse(value: string): string {
   return value.trim().replace(/\s+/g, ' ');
 }
 
+/** A `stage` value trimmed, upper-cased and spaces collapsed, through MEDSL_STAGE_ALIASES. */
+export function medslStage(value: string): string {
+  const stage = collapse(value).toUpperCase();
+  return MEDSL_STAGE_ALIASES[stage] ?? stage;
+}
+
 /**
  * A non-negative whole number written with digits, or with a fraction of zeros only (some states'
  * files write `198.0`); null for anything else.
@@ -255,7 +278,7 @@ function toRow(
   const magnitude = seats !== null && seats > 0 ? seats : null;
   return {
     year: Number(yearText),
-    stage: collapse(field('stage')).toUpperCase(),
+    stage: medslStage(field('stage')),
     special,
     statePo,
     office: collapse(field('office')).toUpperCase(),
@@ -359,7 +382,11 @@ function tokens(name: string): readonly string[] {
   return name.split(TOKEN_SPLIT);
 }
 
-/** True when a file name holds the token `local` (D-322). */
+/**
+ * True when a file name holds the token `local` (D-322). Such a file is a state's file only when the
+ * release holds no other file of the state: 2022 names eight states' whole files
+ * `2022-<st>-local-precinct-general`.
+ */
 function isLocal(name: string): boolean {
   return tokens(name).includes('local');
 }
@@ -394,31 +421,25 @@ export type DataverseDataset = {
   readonly files: readonly DataverseFile[];
 };
 
-/** Each state's name as file-name tokens (`south_carolina`), the longest names first. */
-const STATE_NAME_TOKENS: readonly { readonly code: string; readonly tokens: readonly string[] }[] =
-  PIPELINE_STATES.map((row) => ({
-    code: row.code,
-    tokens: row.name.toLowerCase().split(' '),
-  })).sort((a, b) => b.tokens.length - a.tokens.length);
-
 /**
- * The state codes a file name holds as tokens (D-922): on the name without its extension, the
- * lower- or upper-case code bounded by `-`, `_`, `.` or either end, directly followed or not by a
- * two-digit year (`nc24`), or the state's whole name in any case (`colorado_cleaned`,
- * `south_carolina_cleaned`; a name's words are taken once, so `west_virginia` is not Virginia).
+ * The states a file name holds as tokens (D-922): on the name without its extension, split at `-`,
+ * `_`, `.` and spaces, the lower- or upper-case code directly followed or not by a two-digit year
+ * (`nc24`), or the state's name spelled out in words of any case (`colorado`, `south_carolina`;
+ * a name's words are taken once, so `west_virginia` is not Virginia).
  */
 function stateTokens(name: string, codes: ReadonlySet<string>): readonly string[] {
   const found = new Set<string>();
   const parts = tokens(stem(name));
-  for (let i = 0; i < parts.length; i += 1) {
-    const named = STATE_NAME_TOKENS.find(
-      (entry) =>
-        codes.has(entry.code) &&
-        entry.tokens.every((word, offset) => parts[i + offset]?.toLowerCase() === word),
+  const lower = parts.map((part) => part.toLowerCase());
+  for (let i = 0; i < parts.length;) {
+    const named = STATE_NAMES.find(({ words }) =>
+      words.every((word, offset) => lower[i + offset] === word),
     );
     if (named !== undefined) {
-      found.add(named.code);
-      i += named.tokens.length - 1;
+      if (codes.has(named.code)) {
+        found.add(named.code);
+      }
+      i += named.words.length;
       continue;
     }
     const match = /^([a-z]{2}|[A-Z]{2})(\d{2})?$/.exec(parts[i] ?? '');
@@ -426,43 +447,20 @@ function stateTokens(name: string, codes: ReadonlySet<string>): readonly string[
     if (code !== undefined && codes.has(code)) {
       found.add(code);
     }
+    i += 1;
   }
   return [...found];
 }
 
-/** The files a pick reads: local returns and documents dropped. */
+/** The files a pick reads: documents dropped. */
 function candidateFiles(dataset: DataverseDataset): readonly DataverseFile[] {
-  return dataset.files.filter((file) => !isLocal(file.name) && !isDocument(file.name));
+  return dataset.files.filter((file) => !isDocument(file.name));
 }
 
 /**
- * The state's files of a release: those of candidateFiles naming it; when none does, its files
- * named `local`. A release can publish a state's one file under a `local` name (the 2022 release
- * does for eight states), and that file holds every contest of the state.
- */
-function stateFiles(
-  dataset: DataverseDataset,
-  state: string,
-  codes: ReadonlySet<string>,
-): readonly DataverseFile[] {
-  const files = candidateFiles(dataset).filter((entry) =>
-    stateTokens(entry.name, codes).includes(state),
-  );
-  if (files.length > 0) {
-    return files;
-  }
-  return dataset.files.filter(
-    (entry) =>
-      isLocal(entry.name) &&
-      !isDocument(entry.name) &&
-      stateTokens(entry.name, codes).includes(state),
-  );
-}
-
-/**
- * The states of a by-individual-state release (D-922): after dropping local returns and documents,
- * at least one file name holds a state token and every file name holding a state token holds
- * exactly one. Null when the dataset does not qualify.
+ * The states of a by-individual-state release (D-922): after dropping documents, at least one file
+ * name holds a state token and every file name holding a state token holds exactly one. Null when
+ * the dataset does not qualify.
  */
 export function byStateCoverage(
   dataset: DataverseDataset,
@@ -517,10 +515,11 @@ function aliasFile(
 /**
  * The state's file of the year's by-state release, or why there is none (D-922). Of several
  * qualifying datasets the one covering the most states is used; a tie is `not_found` with their
- * DOIs. Of several files of the state the one with the shortest name without its extension is
- * taken when exactly one is shortest; otherwise the state is `not_found` with the file names. When
- * the release has no file of the state, a file `aliases` names for the year and state is taken and
- * marked `alias`; its rows are checked when it is read.
+ * DOIs. A file of local returns is read only when the state has no other file. Of several files of
+ * the state the one with the shortest name without its extension is taken when exactly one is
+ * shortest; otherwise the state is `not_found` with the file names. When the release has no file
+ * of the state, a file `aliases` names for the year and state is taken and marked `alias`; its rows
+ * are checked when it is read.
  */
 export function pickDataverseFile(
   datasets: readonly DataverseDataset[],
@@ -551,7 +550,11 @@ export function pickDataverseFile(
     };
   }
   const release = first.dataset;
-  const files = stateFiles(release, state, codes);
+  const own = candidateFiles(release).filter((entry) =>
+    stateTokens(entry.name, codes).includes(state),
+  );
+  const whole = own.filter((entry) => !isLocal(entry.name));
+  const files = whole.length > 0 ? whole : own;
   const shortest = Math.min(...files.map((entry) => stem(entry.name).length));
   const picked = files.filter((entry) => stem(entry.name).length === shortest);
   const [file] = picked;

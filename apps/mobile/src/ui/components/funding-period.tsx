@@ -8,10 +8,12 @@ import type { ReportControl } from '@/ui/present/present-funding';
 import { rule, space } from '@/ui/tokens';
 
 import { Button } from './button';
+import { GroupCard } from './group-card';
 import { MoneyGroupHeading } from './money-group-heading';
 import { MoneyRow } from './money-row';
 import type { MoneyRowProps } from './money-row';
 import { Notice } from './notice';
+import { ProfileDisclosure } from './profile-details';
 import { Rule } from './rule';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
@@ -80,7 +82,7 @@ const UNDER_REVIEW_ID = 'funding.under-review';
 
 // The totals, then each group, the same room between them all.
 const PERIOD: ViewStyle = { gap: space.x6 };
-const TOTALS: ViewStyle = { gap: space.x2 };
+const TOTALS: ViewStyle = { gap: space.x3 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const LINE: ViewStyle = { paddingVertical: space.x3 };
 const CONTROLS: ViewStyle = {
@@ -295,27 +297,44 @@ export function FundingPeriod({
   groups,
   testID,
 }: FundingPeriodProps): JSX.Element {
+  // Keep direct links and held filings visible. Only summarize a period with totals.
+  const preview =
+    totals.length > 0 &&
+    groups.length > 0 &&
+    groups.every(
+      (group) =>
+        group.uncheckedLine === null &&
+        !group.noneLine?.underReview &&
+        group.rows.every((row) => !row.focused && !row.underReview),
+    );
+  const details = groups.map((group) => <GroupBlock key={group.id} group={group} />);
   return (
     <View style={PERIOD} testID={testID}>
       {totals.length === 0 ? null : (
-        <View style={TOTALS}>
-          {totals.map((total, index) => (
-            <TotalLine
-              key={index}
-              total={total}
-              reportTestID={total.reportTestID ?? `${testID}-report-${String(index)}`}
-            />
-          ))}
-        </View>
+        <GroupCard>
+          <View style={TOTALS}>
+            {totals.map((total, index) => (
+              <TotalLine
+                key={index}
+                total={total}
+                reportTestID={total.reportTestID ?? `${testID}-report-${String(index)}`}
+              />
+            ))}
+          </View>
+        </GroupCard>
       )}
       {coverageLine === null ? null : (
         <Text role="body" selectable={true}>
           {coverageLine}
         </Text>
       )}
-      {coverageLine === null
-        ? groups.map((group) => <GroupBlock key={group.id} group={group} />)
-        : null}
+      {coverageLine !== null ? null : preview ? (
+        <ProfileDisclosure kind="funding">
+          <View style={PERIOD}>{details}</View>
+        </ProfileDisclosure>
+      ) : (
+        details
+      )}
     </View>
   );
 }

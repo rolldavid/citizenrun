@@ -240,7 +240,13 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
         return [];
       }
       const primary = generalPrimaryDate(year);
-      return primaries(primary.date, primary.citation);
+      // The general primary alone elects the party offices on this schedule (D-329): "The one
+      // having the highest number of votes shall be such precinct committeeperson of such party for
+      // such precinct" (10 ILCS 5/7-8(b)).
+      return primaries(primary.date, primary.citation).map((contest) => ({
+        ...contest,
+        electsOutright: true,
+      }));
     }
     case CONSOLIDATED_PRIMARY:
       return isEven(year) || !electedOnCycle(office, year)

@@ -71,6 +71,144 @@
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   publication: { name: 'Annual Survey of School System Finances', every_days: 400 }
 
+- id: nces-f33
+  kind: dataset
+  name: School District Finance Survey (F-33), fiscal year 2023, flat file sdf23_2a
+  publisher: National Center for Education Statistics, U.S. Department of Education
+  url: https://nces.ed.gov/ccd/Data/zip/sdf23_2a.zip
+  terms_url: https://ies.ed.gov/about/privacy-security
+  terms_read_on: 2026-12-14
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: National Center for Education Statistics, Common Core of Data
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'The Common Core of Data''s school district finance file, read for its crosswalk (D-311): each row carries the NCES LEAID, which is the GEOID of a TIGER school district, and, for the agencies the Census Bureau''s school finance file also holds, the Census PID6. A listing school district whose Census school finance NCESID is missing or names no school district feature joins through this LEAID. Listed on 2026-12-14 by the CCD files page''s file list (https://nces.ed.gov/ccd/datatables/api/File/1/5/37/0/0/0, fiscal, district level) and downloaded with the crawler''s user agent under the host lock: application/x-zip-compressed, 4,522,843 bytes, Last-Modified Fri, 16 Oct 2026 16:12:08 GMT, ETag "766ab817895ddd1:0". One entry, sdf23_2a.txt (22,913,273 bytes): tab-delimited, no quoting, CR LF, a header of 353 columns and 19,575 rows, YEAR 23 on every row. PID6 is six digits on the 14,413 rows with CENFILE 1 and the mark N on the other 5,162. V33 is fall membership, with -1, -2 and -3 marking missing, not applicable and suppressed values. No PID6 is on two rows. Checked on 2026-12-14 against the 2026 listing''s school tabs, elsec24t.xlsx and the 2025 Gazetteer school district GEOIDs: 15 listing school units with no elsec24t row join a school district feature through this file. The IES web policy page states no limit on reading or reuse. robots.txt of nces.ed.gov has no group for the crawler''s token; its * group disallows only search, College Navigator and locator paths.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  robots_decisions:
+    - {
+        url: 'https://nces.ed.gov/ccd/Data/zip/sdf23_2a.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  files:
+    - name: 'sdf23_2a.txt'
+      columns:
+        [
+          'LEAID',
+          'PID6',
+          'UNIT_TYPE',
+          'FIPST',
+          'CONUM',
+          'CSA',
+          'CBSA',
+          'NAME',
+          'STNAME',
+          'STABBR',
+          'SCHLEV',
+          'AGCHRT',
+          'YEAR',
+          'CCDNF',
+          'CENFILE',
+          'GSLO',
+          'GSHI',
+          'V33',
+        ]
+
+- id: nces-ccd-lea
+  kind: dataset
+  name: Common Core of Data, Local Education Agency Universe Survey, Directory, 2024-25 (v.1a)
+  publisher: National Center for Education Statistics, U.S. Department of Education
+  url: https://nces.ed.gov/ccd/Data/zip/ccd_lea_029_2425_w_1a_073025.zip
+  terms_url: https://ies.ed.gov/about/privacy-security
+  terms_read_on: 2026-12-14
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: National Center for Education Statistics, Common Core of Data
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'The CCD directory of local education agencies, read by LEAID for each school unit''s agency: its website, which a school unit with no WEB_ADDRESS in the listing takes as the address to validate (D-310), its status, type, charter mark and grade span. Address and phone columns are never read (D-084). Listed on 2026-12-14 by the CCD files page''s file list (https://nces.ed.gov/ccd/datatables/api/File/0/5/39/0/0/0, nonfiscal, district level, 2024-2025) and downloaded with the crawler''s user agent under the host lock: application/x-zip-compressed, 2,830,266 bytes, Last-Modified Fri, 26 Dec 2025 22:31:08 GMT, ETag "ef17a954b776dc1:0". The first request that day was answered with a 531-byte ''experiencing high traffic'' HTML page with no content type (HTTP/1.0 200); the next request had the file. The zip holds ccd_lea_029_2425_w_1a_073025.csv (8,117,392 bytes, ASCII, comma-delimited, 58 columns, 19,630 rows) and a SAS copy. UPDATED_STATUS: 1 open, 2 closed, 3 new, 4 added, 5 changed boundary or agency, 6 inactive, 7 future, 8 reopened. WEBSITE is empty on 2,409 rows and an http or https address on the rest. Checked on 2026-12-14: 763 of the 1,255 listing school units with no WEB_ADDRESS have an agency here with a website. The membership file (ccd_lea_052, 62 MB, long format) is not read. The IES web policy page states no limit on reading or reuse. robots.txt of nces.ed.gov has no group for the crawler''s token; its * group disallows only search, College Navigator and locator paths.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  robots_decisions:
+    - {
+        url: 'https://nces.ed.gov/ccd/Data/zip/ccd_lea_029_2425_w_1a_073025.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  files:
+    - name: 'ccd_lea_029_2425_w_1a_073025.csv'
+      columns:
+        [
+          'SCHOOL_YEAR',
+          'FIPST',
+          'STATENAME',
+          'ST',
+          'LEA_NAME',
+          'STATE_AGENCY_NO',
+          'UNION',
+          'ST_LEAID',
+          'LEAID',
+          'MSTREET1',
+          'MSTREET2',
+          'MSTREET3',
+          'MCITY',
+          'MSTATE',
+          'MZIP',
+          'MZIP4',
+          'LSTREET1',
+          'LSTREET2',
+          'LSTREET3',
+          'LCITY',
+          'LSTATE',
+          'LZIP',
+          'LZIP4',
+          'PHONE',
+          'WEBSITE',
+          'SY_STATUS',
+          'SY_STATUS_TEXT',
+          'UPDATED_STATUS',
+          'UPDATED_STATUS_TEXT',
+          'EFFECTIVE_DATE',
+          'LEA_TYPE',
+          'LEA_TYPE_TEXT',
+          'OUT_OF_STATE_FLAG',
+          'CHARTER_LEA',
+          'CHARTER_LEA_TEXT',
+          'NOGRADES',
+          'G_PK_OFFERED',
+          'G_KG_OFFERED',
+          'G_1_OFFERED',
+          'G_2_OFFERED',
+          'G_3_OFFERED',
+          'G_4_OFFERED',
+          'G_5_OFFERED',
+          'G_6_OFFERED',
+          'G_7_OFFERED',
+          'G_8_OFFERED',
+          'G_9_OFFERED',
+          'G_10_OFFERED',
+          'G_11_OFFERED',
+          'G_12_OFFERED',
+          'G_13_OFFERED',
+          'G_UG_OFFERED',
+          'G_AE_OFFERED',
+          'GSLO',
+          'GSHI',
+          'LEVEL',
+          'IGOFFERED',
+          'OPERATIONAL_SCHOOLS',
+        ]
+    - name: 'ccd_lea_029_2425_w_1a_073025.sas7bdat'
+      columns: []
+
 - id: acs5
   kind: dataset
   name: American Community Survey 5-year table-based Summary File, 2020-2024
@@ -316,6 +454,479 @@
       columns: []
     - name: '2024_Individual_Unit_Files/2024 SandL Public Use Files Disclaimer.pdf'
       columns: []
+
+- id: aspep-2018
+  kind: dataset
+  name: 2018 Annual Survey of Public Employment & Payroll, Individual Unit Files
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/apes/datasets/2018/2018_individual_unit_files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's full-time equivalent employment (the item 000 line, Total - All Government Employment Functions, positions 85-94, a count for March 2018). Listed 2026-12-15 in https://www2.census.gov/programs-surveys/apes/datasets/2018/ and downloaded: application/zip, 10,146,099 bytes, Last-Modified Mon, 10 May 2021 11:58:14 GMT, no ETag. The 2018 files are the newest individual unit files that state part-time hours and full-time equivalent employment: the 2019 to 2025 files (https://www2.census.gov/programs-surveys/apes/datasets/2019/ to 2025/) and the 2022 Census of Governments employment files carry full-time and part-time employees and payroll only, in a 72-character (2019, 2020) or 80-character (2021 on) layout. A survey of a sample: years not ending in 2 or 7 include only the governments sampled (the zip's README), so 18empst.txt holds 10,782 governments with a total line and a government outside the sample has none. The files name a unit by its 14-character legacy ID only (state code in alphabetical order, type, county, unit, supplement and sub code), which aspep-2022 joins to the unit listing's PID6. The zip's disclaimer asks that the Census Bureau be cited as the source of the original data and that the individual unit data not be read as a time series. robots.txt of www2.census.gov has no group for the crawler's token and no * group, so every path is allowed."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  publication:
+    {
+      name: 'Annual Survey of Public Employment & Payroll Individual Unit Files: each year revised with later releases',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/apes/datasets/2018/2018_individual_unit_files.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: '18empst.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14: 1-2 state code (alphabetical), 3 unit type code (0 state, 1 county, 2 municipality, 3 township, 4 special district, 5 school district or education service agency), 4-6 county code, 7-9 unit number, 10-12 supplement code, 13-14 sub code',
+          'Item code (functional category), positions 18-20 (000 total of all government employment functions)',
+          'Full-time employees, positions 21-30, and its data flag, position 32',
+          'Full-time payroll, positions 33-44, and its data flag, position 46',
+          'Part-time employees, positions 47-56, and its data flag, position 58',
+          'Part-time payroll, positions 59-70, and its data flag, position 72',
+          'Part-time hours, positions 73-82, and its data flag, position 84',
+          'Full-time equivalent employees, positions 85-94',
+        ]
+    - name: '18empid.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14 (as in the data file)',
+          'Name of government, positions 15-78',
+          'Census region code, position 79',
+          'County name, positions 80-109',
+          'FIPS state, positions 110-111',
+          'FIPS county, positions 112-114',
+          'Population, enrollment or function code, positions 126-134',
+          'Year of population or enrollment, positions 135-136',
+          'School level code, positions 137-138',
+          'Probability of selection, positions 146-151',
+          'Worksheet code, positions 205-206',
+        ]
+    - name: '18emp.xlsx'
+      columns: []
+    - name: '2018 ASPEP Individual Unit File Tech Doc.pdf'
+      columns: []
+    - name: '2018 ASPEP Individual Unit File Disclaimer.pdf'
+      columns: []
+    - name: 'README - 2018 ASPEP Individual Unit Files.pdf'
+      columns: []
+
+- id: aspep-2022
+  kind: dataset
+  name: 2022 Census of Governments, Employment, Individual Unit Files
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/apes/datasets/2022/2022%20COG-E%20Individual%20Unit%20Files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for its ID file only, as the crosswalk from the legacy 14-character Individual Unit ID of aspep-2018 to the New Individual Unit ID (positions 208-213), which is the PID6 of the Government Units Listing (census-gus) and of the finance unit files. Listed 2026-12-15 in https://www2.census.gov/programs-surveys/apes/datasets/2022/ and downloaded: application/zip, 33,564,596 bytes, Last-Modified Tue, 25 Mar 2025 12:37:51 GMT, no ETag. A census year, so 22empid.txt lists every government (79,255 beside the United States line). Of the 10,782 governments with a 2018 total line, 10,201 have their legacy ID in this file in the same FIPS state, no two of them with one PID6; the 2021 and 2025 ID files, which carry the same pairing, add 10. robots.txt of www2.census.gov has no group for the crawler's token and no * group, so every path is allowed."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  publication:
+    {
+      name: 'Census of Governments, Employment, Individual Unit Files: a census year every five years',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/apes/datasets/2022/2022%20COG-E%20Individual%20Unit%20Files.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: '22empid.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14 (the legacy ID of the 2018 files)',
+          'Name of government, positions 15-78',
+          'Census region code, position 79',
+          'County name, positions 80-109',
+          'FIPS state, positions 110-111',
+          'FIPS county, positions 112-114',
+          'Population, enrollment or function code, positions 126-134',
+          'Year of population or enrollment, positions 135-136',
+          'School level code, positions 137-138',
+          'Probability of selection, positions 146-151',
+          'Worksheet code, positions 205-206',
+          'New Individual Unit ID, positions 208-213',
+        ]
+    - name: '22empst.txt'
+      columns: []
+    - name: '22emp.xlsx'
+      columns: []
+    - name: '2022 COG-E Individual Unit File Tech Doc.pdf'
+      columns: []
+    - name: '2022 COG-E Individual Unit File Disclaimer.pdf'
+      columns: []
+    - name: 'README - 2022 COG-E Individual Unit Files.pdf'
+      columns: []
+
+- id: ca-sco-city-expenditures
+  kind: dataset
+  name: California State Controller ByTheNumbers, City - Expenditures (ju3w-4gxp)
+  publisher: California State Controller's Office
+  url: https://bythenumbers.sco.ca.gov/resource/ju3w-4gxp.json
+  terms_url: https://bythenumbers.sco.ca.gov/d/ju3w-4gxp
+  terms_read_on: 2026-12-15
+  basis: "The dataset's metadata names its licence Public Domain; the California State Controller publishes ByTheNumbers for the public, and the Socrata SODA API it documents for programs is the means used."
+  licence_spdx: null
+  attribution: California State Controller's Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by fiscal year (PIPE-budgets, beside gov-finance), as one SoQL aggregate per run: the sum of the Expenditures lines of the Financial Transactions Report by government and fiscal year from 2018, the Internal Service Fund and Conduit Financing categories left out. Read through a host-locked request on 2026-12-15: the metadata https://bythenumbers.sco.ca.gov/api/views/metadata/v1/ju3w-4gxp gives licence Public Domain, provenance OFFICIAL and data updated 2026-10-28; 1,494,678 lines, 483 cities, fiscal years 2002-03 to 2024-25 (2025 is 2024-25); the query for fiscal years from 2018 answered 3,857 rows (401,307 bytes). The answer carries a weak ETag and Last-Modified. robots.txt of bythenumbers.sco.ca.gov has a * group that disallows only /browse filter queries, so /resource/ is allowed."
+  state: CA
+  hosts: [bythenumbers.sco.ca.gov]
+  cadence: on_publication
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Controller's Financial Transactions Reports: each fiscal year's reports added in the autumn after it",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://bythenumbers.sco.ca.gov/resource/ju3w-4gxp.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [entity_name, county, fiscal_year, total, lines]
+
+- id: ca-sco-county-expenditures
+  kind: dataset
+  name: California State Controller ByTheNumbers, County - Expenditures (uctr-c2j8)
+  publisher: California State Controller's Office
+  url: https://bythenumbers.sco.ca.gov/resource/uctr-c2j8.json
+  terms_url: https://bythenumbers.sco.ca.gov/d/uctr-c2j8
+  terms_read_on: 2026-12-15
+  basis: "The dataset's metadata names its licence Public Domain; the California State Controller publishes ByTheNumbers for the public, and the Socrata SODA API it documents for programs is the means used."
+  licence_spdx: null
+  attribution: California State Controller's Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by fiscal year (PIPE-budgets, beside gov-finance), as one SoQL aggregate per run: the sum of the Expenditures lines of the Financial Transactions Report by government and fiscal year from 2018, the Internal Service Fund and Conduit Financing categories left out. Read through a host-locked request on 2026-12-15: the metadata https://bythenumbers.sco.ca.gov/api/views/metadata/v1/uctr-c2j8 gives licence Public Domain, provenance OFFICIAL and data updated 2026-10-28; 493,278 lines, 57 counties (San Francisco reports with the cities); the query answered 456 rows (37,602 bytes). The answer carries a weak ETag and Last-Modified. robots.txt of bythenumbers.sco.ca.gov has a * group that disallows only /browse filter queries, so /resource/ is allowed."
+  state: CA
+  hosts: [bythenumbers.sco.ca.gov]
+  cadence: on_publication
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Controller's Financial Transactions Reports: each fiscal year's reports added in the autumn after it",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://bythenumbers.sco.ca.gov/resource/uctr-c2j8.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [entity_name, fiscal_year, total, lines]
+
+- id: ca-sco-special-district-expenditures
+  kind: dataset
+  name: California State Controller ByTheNumbers, Special Districts - Expenditures (m9u3-wdam)
+  publisher: California State Controller's Office
+  url: https://bythenumbers.sco.ca.gov/resource/m9u3-wdam.json
+  terms_url: https://bythenumbers.sco.ca.gov/d/m9u3-wdam
+  terms_read_on: 2026-12-15
+  basis: "The dataset's metadata names its licence Public Domain; the California State Controller publishes ByTheNumbers for the public, and the Socrata SODA API it documents for programs is the means used."
+  licence_spdx: null
+  attribution: California State Controller's Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by fiscal year (PIPE-budgets, beside gov-finance), as one SoQL aggregate per run: the sum of the Expenditures lines of the Financial Transactions Report by government and fiscal year from 2018, the Internal Service Fund and Conduit Financing categories left out. Read through a host-locked request on 2026-12-15: the metadata https://bythenumbers.sco.ca.gov/api/views/metadata/v1/m9u3-wdam gives licence Public Domain, provenance OFFICIAL and data updated 2026-10-28; 396,446 lines; the query answered 37,280 rows (4,689,102 bytes), 22 of them a net negative total. The answer carries a weak ETag and Last-Modified. robots.txt of bythenumbers.sco.ca.gov has a * group that disallows only /browse filter queries, so /resource/ is allowed."
+  state: CA
+  hosts: [bythenumbers.sco.ca.gov]
+  cadence: on_publication
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Controller's Financial Transactions Reports: each fiscal year's reports added in the autumn after it",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://bythenumbers.sco.ca.gov/resource/m9u3-wdam.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [entityname, county, fiscalyear, total, lines]
+
+- id: mn-osa-city-finances
+  kind: dataset
+  name: Minnesota State Auditor City Finances Data, 2021 to 2023
+  publisher: Minnesota Office of the State Auditor
+  url: https://www.osa.state.mn.us/media/x30lkoud/cired_23_data.xlsx
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A free official public report of the State Auditor, linked for download from its data page; only the reported figures are read, each with its source.
+  licence_spdx: null
+  attribution: Minnesota Office of the State Auditor
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by year (PIPE-budgets, beside gov-finance): the Governmental Funds sheet's Total Expenditures plus the Enterprise Funds sheet's Cost of Sales, Operating Expenses and Nonoperating Expenses, joined by Entity Name, ParentEntityName (the county). Listed on 2026-12-15 on https://www.osa.state.mn.us/forms-deadlines/forms-reports-and-data/cities/ and its all-data page, and downloaded through a host-locked request: https://www.osa.state.mn.us/media/nvghbnw1/cired_21_data.xlsx (1,590,554 bytes, Last-Modified Tue, 07 Mar 2023); https://www.osa.state.mn.us/media/eg3pcaz3/cired_22_data.xlsx (1,621,299 bytes, Last-Modified Thu, 06 Jun 2024); https://www.osa.state.mn.us/media/x30lkoud/cired_23_data.xlsx (1,610,919 bytes, Last-Modified Tue, 03 Mar 2026); each answered 200 with the spreadsheet content type, an ETag and Last-Modified, and gives 852, 852 and 851 cities. The data are for calendar years. robots.txt of www.osa.state.mn.us disallows only /bin/, /config/, /umbraco/ and /views/ for *, so /media/ is allowed."
+  state: MN
+  hosts: [www.osa.state.mn.us]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Auditor's finance data: each year's file added about fourteen months after the year ends",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.osa.state.mn.us/media/nvghbnw1/cired_21_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/eg3pcaz3/cired_22_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/x30lkoud/cired_23_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'cired_21_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: GovEntityID, Entity Name, ParentEntityName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: GovEntityID, Entity Name, ParentEntityName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'cired_22_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: GovEntityID, Entity Name, ParentEntityName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: GovEntityID, Entity Name, ParentEntityName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'cired_23_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: GovEntityID, Entity Name, ParentEntityName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: GovEntityID, Entity Name, ParentEntityName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+
+- id: mn-osa-town-finances
+  kind: dataset
+  name: Minnesota State Auditor Town Finances Data, 2023
+  publisher: Minnesota Office of the State Auditor
+  url: https://www.osa.state.mn.us/media/ooqdopiz/tnfinances_23_data.xlsx
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A free official public report of the State Auditor, linked for download from its data page; only the reported figures are read, each with its source.
+  licence_spdx: null
+  attribution: Minnesota Office of the State Auditor
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by year (PIPE-budgets, beside gov-finance): the Governmental Funds sheet's Total Expenditures plus the Enterprise Funds sheet's Cost of Sales, Operating Expenses and Nonoperating Expenses, joined by Town Name, CountyName. Listed on 2026-12-15 on https://www.osa.state.mn.us/forms-deadlines/forms-reports-and-data/towns/ and its all-data page, and downloaded through a host-locked request: https://www.osa.state.mn.us/media/ooqdopiz/tnfinances_23_data.xlsx (1,200,019 bytes, Last-Modified Thu, 14 Aug 2025); each answered 200 with the spreadsheet content type, an ETag and Last-Modified, and gives 1,659 towns. The data are for calendar years. robots.txt of www.osa.state.mn.us disallows only /bin/, /config/, /umbraco/ and /views/ for *, so /media/ is allowed."
+  state: MN
+  hosts: [www.osa.state.mn.us]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Auditor's finance data: each year's file added about fourteen months after the year ends",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.osa.state.mn.us/media/ooqdopiz/tnfinances_23_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'tnfinances_23_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: Town Name, CountyName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Town Name, CountyName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+
+- id: mn-osa-special-district-finances
+  kind: dataset
+  name: Minnesota State Auditor Special District Finances Data, 2019 to 2023
+  publisher: Minnesota Office of the State Auditor
+  url: https://www.osa.state.mn.us/media/jh2p43s2/sdred_data_23.xlsx
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A free official public report of the State Auditor, linked for download from its data page; only the reported figures are read, each with its source.
+  licence_spdx: null
+  attribution: Minnesota Office of the State Auditor
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by year (PIPE-budgets, beside gov-finance): the Governmental Funds sheet's Total Expenditures plus the Enterprise Funds sheet's Cost of Sales, Operating Expenses and Nonoperating Expenses, joined by Entity Name (no county). Listed on 2026-12-15 on https://www.osa.state.mn.us/forms-deadlines/forms-reports-and-data/special-districts/ and its all-data page, and downloaded through a host-locked request: https://www.osa.state.mn.us/media/p1ekvyim/sdred_data_19.xlsx (373,012 bytes, Last-Modified Wed, 23 Jun 2021); https://www.osa.state.mn.us/media/bqdn5jao/sdred_data_20.xlsx (381,559 bytes, Last-Modified Tue, 07 Jun 2022); https://www.osa.state.mn.us/media/g4tndacr/sdred_data_21.xlsx (446,157 bytes, Last-Modified Thu, 03 Aug 2023); https://www.osa.state.mn.us/media/us0jkqkc/sdred_data_22.xlsx (448,283 bytes, Last-Modified Thu, 06 Feb 2025); https://www.osa.state.mn.us/media/jh2p43s2/sdred_data_23.xlsx (449,302 bytes, Last-Modified Thu, 18 Jun 2026); each answered 200 with the spreadsheet content type, an ETag and Last-Modified, and gives 554, 565, 555, 578 and 584 districts. The data are for calendar years. robots.txt of www.osa.state.mn.us disallows only /bin/, /config/, /umbraco/ and /views/ for *, so /media/ is allowed."
+  state: MN
+  hosts: [www.osa.state.mn.us]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Auditor's finance data: each year's file added about fourteen months after the year ends",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.osa.state.mn.us/media/p1ekvyim/sdred_data_19.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/bqdn5jao/sdred_data_20.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/g4tndacr/sdred_data_21.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/us0jkqkc/sdred_data_22.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/jh2p43s2/sdred_data_23.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'sdred_data_19.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_20.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_21.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_22.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_23.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+
+- id: wi-dor-municipal-finances
+  kind: dataset
+  name: Wisconsin Department of Revenue County and Municipal Revenues and Expenditures, 2023 and 2024
+  publisher: Wisconsin Department of Revenue
+  url: https://www.revenue.wi.gov/SLFReportscotvc/CMREB2024.xlsx
+  terms_url: https://www.revenue.wi.gov/Pages/HTML/disclaim.aspx
+  terms_read_on: 2026-12-15
+  basis: 'The Department''s terms: "The material on the Department''s website is for the noncommercial use of the general public. The fair use guidelines of the U.S. copyright statutes apply." Only the reported figures (facts) are read, each with its source.'
+  licence_spdx: null
+  attribution: Wisconsin Department of Revenue
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each city's, village's, town's and county's total expenditure (PIPE-budgets, beside gov-finance): Sub-total Expenditure (operations, capital and debt service) plus Propriety Funds - Expenses, from the Municipal Financial Reports, joined by CountyName, Municipality and MuniTypeCode (C city, V village, T town, Y county). Listed on 2026-12-15 on https://www.revenue.wi.gov/Pages/Report/county-municipal-revenues-expenditures.aspx and downloaded through a host-locked request: cmreb2023.xlsx (879,582 bytes) and CMREB2024.xlsx (887,443 bytes), both Last-Modified Thu, 01 Oct 2026, with an ETag; sheets Cities, Villages, Towns and Counties; 1,918 and 1,921 governments with a figure. Calendar years. robots.txt of www.revenue.wi.gov disallows only SharePoint system paths and one page for *."
+  state: WI
+  hosts: [www.revenue.wi.gov]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'Department of Revenue county and municipal revenues and expenditures bulletin: one year added each year',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.revenue.wi.gov/SLFReportscotvc/cmreb2023.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.revenue.wi.gov/SLFReportscotvc/CMREB2024.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'cmreb2023.xlsx'
+      columns:
+        [
+          'Cities, Villages, Towns, Counties: CountyCode, MuniCode, MuniTypeCode, CountyName, Municipality, Population',
+          'Sub-total Expenditure',
+          'Propriety Funds - Expenses',
+        ]
+    - name: 'cmreb2024.xlsx'
+      columns:
+        [
+          'Cities, Villages, Towns, Counties: CountyCode, MuniCode, MuniTypeCode, CountyName, Municipality, Population',
+          'Sub-total Expenditure',
+          'Propriety Funds - Expenses',
+        ]
 
 - id: gov-finance-summary-2022
   kind: dataset
@@ -1213,7 +1824,7 @@
   attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/NVQYMG, version 1.1, released 2022-11-03. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), and the pipeline never answers one. Its metadata, with each file's MD5, is read without the guestbook; each state's file is read from the lab's GitHub copy (medsl-precinct-2018-github) when the CSV in it has that MD5, and a state whose copy is missing or differs is seeded by hand (OI-medsl-guestbook). Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). robots.txt of dataverse.harvard.edu answered 202 with no rules.
+  notes: DOI 10.7910/DVN/NVQYMG, version 1.1, released 2022-11-03. The dataset asks for a guestbook answer (guestbook 458) before a file is downloaded (its access API answers 400), and the pipeline never answers one. Its metadata, with each file's MD5, is read without the guestbook; each state's file is read from the lab's GitHub copy (medsl-precinct-2018-github) when the CSV in it has that MD5, and a state whose copy is missing or differs is seeded by hand (OI-medsl-guestbook) under its original name, 2018-<st>-precinct-general.csv, for all 50 states and DC. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). The lab's local returns of 2018 are a separate national dataset, Local Precinct-Level Returns 2018 (doi:10.7910/DVN/CHYXUP, one file LOCAL_precinct_general.csv behind the same guestbook), which no reader covers yet. A search of the lab's collection for primary and runoff returns found none (only Primary Election Laws, State by State, doi:10.7910/DVN/5R7TAN, which holds no returns). robots.txt of dataverse.harvard.edu answered 202 with no rules.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
@@ -1232,7 +1843,7 @@
   attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/NT66Z3, version 8.0, released 2026-03-02. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), and the pipeline never answers one. Its metadata, with each file's MD5, is read without the guestbook; each state's file is read from the lab's GitHub copy (medsl-precinct-2020-github) when the CSV in it has that MD5, and a state whose copy is missing or differs is seeded by hand (OI-medsl-guestbook). The files replaced after March 2022 (California, Oregon and Virginia) and Indiana, which the copy lacks, are expected to stay seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). North Carolina has two files, 2020-nc-precinct-general.csv and 2020-nc-precinct-general-sorted.csv.
+  notes: DOI 10.7910/DVN/NT66Z3, version 8.0, released 2026-03-02. The dataset asks for a guestbook answer (guestbook 458) before a file is downloaded (its access API answers 400), and the pipeline never answers one. Its metadata, with each file's MD5, is read without the guestbook; each state's file is read from the lab's GitHub copy (medsl-precinct-2020-github) when the CSV in it has that MD5, and a state whose copy is missing or differs is seeded by hand (OI-medsl-guestbook) under its original name, 2020-<st>-precinct-general.csv for all 50 states and DC except Indiana's 2020_in_precinct_general.csv. The files replaced after March 2022 (California, Oregon and Virginia) and Indiana, which the copy lacks, are expected to stay seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). North Carolina has two files, 2020-nc-precinct-general.csv and 2020-nc-precinct-general-sorted.csv. The lab publishes no separate local returns dataset for 2020; whether the by-state files carry LOCAL rows is read once they are seeded.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
@@ -1251,7 +1862,7 @@
   attribution: 'MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: "DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab). Some state files write count lines as candidate rows. Read as non-votes are New York's ballot types (PUBLIC COUNTER, ABSENTEE / MILITARY, AFFIDAVIT, FEDERAL, SPECIAL VOTES, MANUALLY COUNTED EMERGENCY) and BLANK/VOID, Utah's CONTEST TOTALS and NOT ASSIGNED and Illinois's BLANK BALLOTS; read as write-in totals are Virginia's WRITE IN VOTES and Maine's OTHERS. The file list read through the Dataverse API on 2026-12-14 holds a file for each of the 11 states the 2022 run reported not_found (no_file), under names without a two-letter state token or with the local token, each an alias candidate whose rows must all carry the state's state_po before use: AR 2022-ar-local-precinct-general.zip (file 14240723), AZ 2022-az-local-precinct-general.tab (14249794), CO colorado_cleaned.tab (10855131), ID 2022-id-local-precinct-general.tab (13996909), IN 2022-in-local-precinct-general.tab (10855180), LA louisiana_20240306.csv (10855157), MD 2022-md-local-precinct-general.tab (14249804), MI 2022-mi-local-precinct-general.zip (14248930), ND 2022-nd-local-precinct-general.tab (13996910), SC south_carolina_cleaned.tab (10855139), WA 2022-wa-local-precinct-general.tab (10855160). The pick rules of D-922 as now written (state names and local-named files) choose each of them."
+  notes: "DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab, louisiana_20240306.csv), so a file is picked by the state's code or its full name. Eight states (AR, AZ, ID, IN, MD, MI, ND, WA) publish their whole-state file as 2022-<st>-local-precinct-general, and a local-named file is read only when the state has no other. The AR and MI files are zips of one CSV each (AR_final.csv, mi22_cleaned.csv), and Louisiana's file has a leading unnamed index column. The codebook gives the dataverse values PRESIDENT, SENATE, HOUSE and STATE and leaves every other race blank; statewide executive offices of some states and Illinois's US House rows are written with a blank dataverse. Georgia's December runoff is the stage GEN RUNOFF, read as a general runoff. Some state files write count lines as candidate rows. Read as non-votes are New York's ballot types (PUBLIC COUNTER, ABSENTEE / MILITARY, AFFIDAVIT, FEDERAL, SPECIAL VOTES, MANUALLY COUNTED EMERGENCY) and BLANK/VOID, Utah's CONTEST TOTALS and NOT ASSIGNED and Illinois's BLANK BALLOTS; read as write-in totals are Virginia's WRITE IN VOTES and Maine's OTHERS. The file list read through the Dataverse API on 2026-12-14 holds a file for each state the 2022 run had reported not_found (no_file), by file id: AR 14240723, AZ 14249794, CO 10855131 (colorado_cleaned.tab), ID 13996909, IN 10855180, LA 10855157 (louisiana_20240306.csv), MD 14249804, MI 14248930, ND 13996910, SC 10855139 (south_carolina_cleaned.tab), WA 10855160; the pick rules choose each, and a recorded alias, a fallback, is read only when all its rows carry the state's state_po."
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
@@ -1270,7 +1881,7 @@
   attribution: 'MIT Election Data and Science Lab, 2026, "Precinct-Level Returns 2024 by Individual State", https://doi.org/10.7910/DVN/NYTPDU, Harvard Dataverse, V1'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/NYTPDU, version 1.0, released 2026-05-01, with no guestbook. The state files are 2024-<state>-precinct-general.csv or .tab. The lab's 2024 codebook lists the non-vote markers OVERVOTES and UNDERVOTES and the write-in total WRITE-IN; Vermont's file also writes BLANKS and TOTAL VOTES CAST as candidate rows. Other state files write count lines as candidate rows. Read as non-votes are Maine's TOTAL BALLOTS CAST, New Jersey's CONTEST TOTAL, Oregon's CAST VOTES, Illinois's BLANK BALLOTS and NO CANDIDATE, Nevada's NONE OF THESE CANDIDATES and New York's UNDERVOTES-VOIDS; read as write-in totals are Massachusetts's ALL OTHERS and New York's MISC. Some states write votes and magnitude with a zero fraction (198.0). robots.txt of dataverse.harvard.edu answered 202 with no rules.
+  notes: DOI 10.7910/DVN/NYTPDU, version 1.0, released 2026-05-01, with no guestbook. The state files are 2024-<state>-precinct-general.csv or .tab. The lab's 2024 codebook lists the non-vote markers OVERVOTES and UNDERVOTES and the write-in total WRITE-IN; Vermont's file also writes BLANKS and TOTAL VOTES CAST as candidate rows. Other state files write count lines as candidate rows. Read as non-votes are Maine's TOTAL BALLOTS CAST, New Jersey's CONTEST TOTAL, Oregon's CAST VOTES, Illinois's BLANK BALLOTS and NO CANDIDATE, Nevada's NONE OF THESE CANDIDATES and New York's UNDERVOTES-VOIDS; read as write-in totals are Massachusetts's ALL OTHERS and New York's MISC. Some states write votes and magnitude with a zero fraction (198.0). LOCAL-coded count lines (REGISTERED VOTERS - TOTAL, TOTAL BALLOTS CAST, STRAIGHT PARTY 1) are not contests. The lab's next release, Precinct-Level Returns 2026 by Individual State (doi:10.7910/DVN/MZDYO0), was published on 2026-12-11 and is not read yet. robots.txt of dataverse.harvard.edu answered 202 with no rules.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
@@ -4152,63 +4763,6 @@
   reason: terms
   notes: "enr.indianavoters.in.gov redirects to /site/index.html, a script-rendered results application (robots.txt answered 400, so every path is allowed). The in.gov terms of use, read for the in-sos rows, forbid automated collection or reuse, so Indiana's official 2022 results are not read by the pipeline and wait for permission or a hand download (OI-local-fetches); until then Indiana's 2022 results come from MEDSL alone. Not read, so not marked a results host."
 
-- id: md-results
-  kind: dataset
-  name: Maryland election results data files
-  publisher: Maryland State Board of Elections
-  url: https://elections.maryland.gov/elections/archive/2022/election_data/index.html
-  terms_url: https://elections.maryland.gov/privacy.html
-  terms_read_on: 2026-12-14
-  basis: 'Public records; the Board''s privacy policy states no reuse terms and no restriction on automated access (its footer reads "Copyright ©2025 Maryland State Board of Elections").'
-  licence_spdx: null
-  attribution: Maryland State Board of Elections
-  robots_checked_on: 2026-12-14
-  ci_status: unknown
-  hosts: [elections.maryland.gov]
-  results_host: true
-  state: MD
-  certified_label: Official 2022 General Election Results
-  list_format: csv_file
-  robots_decisions:
-    - {
-        url: 'https://elections.maryland.gov/elections/archive/2022/election_data/GG22_AllPrecincts.csv',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-14,
-      }
-  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
-  fields:
-    - County
-    - County Name
-    - Election District - Precinct
-    - Congressional
-    - Legislative
-    - Office Name
-    - Office District
-    - Candidate Name
-    - Party
-    - Winner
-    - Write-In?
-    - Early Votes
-    - Early Votes Against
-    - Election Night Votes
-    - Election Night Votes Against
-    - Mail-In Ballot 1 Votes
-    - Mail-In Ballot 1 Votes Against
-    - Provisional Votes
-    - Provisional Votes Against
-    - Mail-In Ballot 2 Votes
-    - Mail-In Ballot 2 Votes Against
-  notes: 'The 2022 archive page (/elections/archive/2022/index.html) links "Official 2022 General Election Results" and "Data files for the 2022 Gubernatorial Primary and General Election", whose statewide all-precinct file is GG22_AllPrecincts.csv (17,617,076 bytes, the header in fields) beside county, congressional and legislative breakdowns. 2024: /elections/archive/2024/election_data/PG24_AllPrecincts.csv, same header. 2020: All_By_Precinct_2020_General.csv, header County, Election District, Election Precinct, Cong, Legs, Candidate Name, Party, Office Name, Office District, Winner, Write-In?, vote-method columns, Total Votes, Total Votes Against. 2018: one by-precinct file per county and State_Congressional_Districts_2018_General.csv. The file prefix changes (GG for a gubernatorial general, PG for a presidential general), so the reader takes the link from the year''s data page. Robots: Disallow /elections/results_data/ and others; the archive paths are allowed. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
-  cadence: on_publication
-  fetch_class: adapter
-  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
-  publication:
-    {
-      name: 'Unofficial returns the morning after each election and the certified canvass',
-      every_days: 365,
-    }
-
 - id: mi-results
   kind: adapter
   name: Michigan official election results and precinct files
@@ -4348,6 +4902,842 @@
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
   mode: http
   mode_reason: page_missing
+
+- id: ca-sos-results
+  kind: adapter
+  name: California Statement of Vote candidates files
+  publisher: California Secretary of State
+  url: https://www.sos.ca.gov/elections/prior-elections/statewide-election-results
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-14
+  basis: Public records of the Secretary of State; the privacy policy, the only policy the site's footer links, cites the Public Records Act and places no limit on automated reading or reuse.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.sos.ca.gov, elections.cdn.sos.ca.gov]
+  results_host: true
+  state: CA
+  certified_label: Statement of Vote
+  robots_decisions:
+    - {
+        url: 'https://www.sos.ca.gov/elections/prior-elections/statewide-election-results',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  fields:
+    [
+      Election Date,
+      Election Name,
+      County Name,
+      Contest Name,
+      Candidate Name,
+      Write-in Flag,
+      Party Name,
+      Vote Total,
+    ]
+  notes: "Robots: www.sos.ca.gov answered robots.txt with an empty body and elections.cdn.sos.ca.gov with a 403 AccessDenied answer, so every path is allowed. The prior-elections page lists every statewide election; each election's Statement of Vote page links a candidates file (an .xlsx workbook or a CSV) on elections.cdn.sos.ca.gov. The files carry federal, statewide, legislative and judicial contests; county and city contests are not in them. The files of the 2018 primary and general and of the March 2020 primary are binary .xls workbooks, which the reader refuses as a format error. Not read: County Id, Contest ID, Candidate ID, Incumbent Flag and Party ID; no column holds personal data. Election-night reading: the policy gives no allowance for automated reading of live returns, so none is allowed."
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ks-sos-results
+  kind: adapter
+  name: Kansas Official Vote Totals
+  publisher: Kansas Secretary of State
+  url: https://sos.ks.gov/elections/election-results.html
+  terms_url: https://sos.ks.gov/general-services/kora-policy-statement.html
+  terms_read_on: 2026-12-14
+  basis: Public records of the Secretary of State, open to inspection and copying under the Kansas Open Records Act, as the KORA policy statement the footer links says; no other terms of use are stated and nothing limits automated reading.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [sos.ks.gov]
+  results_host: true
+  state: KS
+  certified_label: Official Vote Totals
+  robots_decisions:
+    - {
+        url: 'https://sos.ks.gov/elections/election-results.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: 'Robots, sos.ks.gov: /robots.txt answered 200; its User-agent * group disallows /index.html, /eforms/BusinessEntity/Search.aspx, /ent/, /api/ and a few other paths, and no line matches the results page or its PDFs. The results page links one "Official Vote Totals" PDF per primary and general, 2018 to 2026, read from the PDF text layer. A primary race is one contest per party (D, R as written); judicial retention races are read as YES and NO. The page states no election dates: the general is the November election day and the primary the first Tuesday of August, and a PDF whose title names another year or election is refused. The 2024 presidential preference primary is not read. The files carry federal, statewide, legislative and judicial contests, district attorneys and magistrates; no county or city contests. Election-night reading: none is allowed.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ak-doe-results
+  kind: adapter
+  name: Alaska election results by precinct
+  publisher: Alaska Division of Elections
+  url: https://www.elections.alaska.gov/election-results/
+  terms_url: https://www.elections.alaska.gov/website-disclaimer/
+  terms_read_on: 2026-12-14
+  basis: Public records of the Division of Elections; the website disclaimer has no rule against automated access or reuse.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.elections.alaska.gov]
+  results_host: true
+  state: AK
+  robots_decisions:
+    - {
+        url: 'https://www.elections.alaska.gov/election-results/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: "Robots, www.elections.alaska.gov: /robots.txt disallows only /wp-admin/. The results page is a table of elections from 2022; each election page (/election-results/e/?id=<id>) links its precinct CSV (ENRbyPrecinct.csv, or GA_ENR_Precinct_State_of_Alaska.csv from 2024). Only elections whose page links a precinct CSV are read, which means 2024 on: the 2022 elections publish report XML and text exports only, the regional school board elections XML or PDF only, and 2018 to 2020 sit behind the page's search form. Ranked-choice generals (November, from 2022) carry first choices only, so a candidate contest is kept only when its leader has more than half the ballots less under- and overvotes; the others wait for their round PDFs. Top-four primaries (August, from 2022) have four seats. The CSV has no write-in line. Election-night reading: none is allowed."
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: al-sos-results
+  kind: adapter
+  name: Alabama precinct-level election results
+  publisher: Alabama Secretary of State
+  url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  terms_url: https://www.sos.alabama.gov/alabama-votes/voter/election-data
+  terms_read_on: 2026-12-14
+  basis: Public records of the Secretary of State; the site publishes no terms of use, and the state statements page its footer links (isd.alabama.gov/isd/statements.aspx) did not answer on 2026-12-06 or 2026-12-14.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.sos.alabama.gov]
+  results_host: true
+  state: AL
+  robots_decisions:
+    - {
+        url: 'https://www.sos.alabama.gov/alabama-votes/voter/election-data',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: 'Robots, www.sos.alabama.gov: /robots.txt is the Drupal default (it disallows /core/, /profiles/, /admin/, /search/, /user/ and similar paths); no line matches the election data page or its files. The election data page links one zip per election of per-county binary .xls workbooks, county offices included; the election dates come from the election information page of each year (/alabama-votes/voter/election-information/<year>). County parts of one contest are joined by candidate signature, so a contest whose counties spell a candidate differently stays split. Election-night reading: none is allowed.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ct-sots-results
+  kind: adapter
+  name: Connecticut elections database
+  publisher: Connecticut Secretary of the State
+  url: https://electionhistory.ct.gov/search
+  terms_url: https://electionhistory.ct.gov/about
+  terms_read_on: 2026-12-14
+  basis: Official results of the Secretary of the State in the state's ElectionStats archive; the archive's about page states no terms of use and no licence, and the site links no other terms.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [electionhistory.ct.gov, ct.elstats.civera.com, ct.elstats3.civera.com]
+  results_host: true
+  state: CT
+  robots_decisions:
+    - {
+        url: 'https://electionhistory.ct.gov/search',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://ct.elstats.civera.com/api/download_search.csv',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: "Robots: /robots.txt of electionhistory.ct.gov disallows every path to a list of AI crawlers by name and nothing to User-agent *; /robots.txt of ct.elstats.civera.com redirects to a page of ct.elstats3.civera.com, no robots file. The search page lists the elections; each election's results come as one CSV from the archive's API (/api/download_search.csv, which redirects to ct.elstats3.civera.com), from 2018. Town rows are summed, falling back to polling place rows; a contest shared by several towns is split per town. The archive's seat count is always 1, so the number of seats is not read. Fusion lines are summed under the candidate. Election-night reading: none is allowed."
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: vt-sos-results
+  kind: adapter
+  name: Vermont elections database
+  publisher: Vermont Secretary of State
+  url: https://electionarchive.vermont.gov/search
+  terms_url: https://electionarchive.vermont.gov/about
+  terms_read_on: 2026-12-14
+  basis: Official results of the Secretary of State in the state's ElectionStats archive; the archive's about page states no terms of use and no licence, and the site links no other terms.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [electionarchive.vermont.gov, vt2.elstats.civera.com, vt2.elstats3.civera.com]
+  results_host: true
+  state: VT
+  robots_decisions:
+    - {
+        url: 'https://electionarchive.vermont.gov/search',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://vt2.elstats.civera.com/api/download_search.csv',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: "Robots: /robots.txt of electionarchive.vermont.gov disallows every path to a list of AI crawlers by name and nothing to User-agent *; /robots.txt of vt2.elstats.civera.com redirects to a page of vt2.elstats3.civera.com, no robots file. Read with the Connecticut archive's reader: the state's primaries (August, and the presidential primary in March) and generals, every contest by town, county offices among them; each contest is summed at its town rows. Town meeting elections are held and published by each town and are not in the archive. Election-night reading: none is allowed."
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: nm-sos-results
+  kind: adapter
+  name: New Mexico election results database
+  publisher: New Mexico Secretary of State
+  url: https://electionstats.sos.nm.gov/search
+  terms_url: https://www.sos.nm.gov/disclaimer/
+  terms_read_on: 2026-12-14
+  basis: Official results of the Secretary of State in the state's ElectionStats archive; the Secretary of State's disclaimer warns of errors and places no limit on automated reading or reuse, and the archive states no terms of its own.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [electionstats.sos.nm.gov, nm.elstats.civera.com, nm.elstats3.civera.com]
+  results_host: true
+  state: NM
+  robots_decisions:
+    - {
+        url: 'https://electionstats.sos.nm.gov/search',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://nm.elstats.civera.com/api/download_search.csv',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: "Robots: /robots.txt of electionstats.sos.nm.gov disallows every path to a list of AI crawlers by name and nothing to User-agent *; /robots.txt of nm.elstats.civera.com redirects to a page of nm.elstats3.civera.com, no robots file. The search page holds the list of elections; each election's results come as one CSV from the archive's API (/api/download_search.csv), local elections included. A contest is summed at its county rows when it has them, else at its precinct rows. Counts the database suppresses for voter privacy are written `*`, even at county level; a contest whose summed rows hold one has no known total and is left out. Election-night reading: none is allowed."
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: de-sos-results
+  kind: adapter
+  name: Delaware election results archive
+  publisher: Delaware Department of Elections
+  url: https://elections.delaware.gov/elections/election_archive.html
+  terms_url: https://delaware.gov/privacy-policy/
+  terms_read_on: 2026-12-14
+  basis: Public records of the Department of Elections; the elections site's own Privacy link leads nowhere, and the State of Delaware privacy policy places no limit on automated reading or reuse.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [elections.delaware.gov]
+  results_host: true
+  state: DE
+  robots_decisions:
+    - {
+        url: 'https://elections.delaware.gov/elections/election_archive.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: "Robots, elections.delaware.gov: /robots.txt disallows only /Z_TEST_Z/. The election archive page links each election's CSV report (/reports/<code>.csv or /results/enr/<code>.csv) from 2020; the 2018 results (HTML and text) and the special elections published only as PDFs are not read, and school board rows inside a cumulative CSV are not listed as elections of their own. Election-night reading: none is allowed."
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: md-sbe-results
+  kind: adapter
+  name: Maryland precinct results of general elections
+  publisher: Maryland State Board of Elections
+  url: https://elections.maryland.gov/elections/archive/2022/election_data/index.html
+  terms_url: https://elections.maryland.gov/privacy.html
+  terms_read_on: 2026-11-29
+  basis: Public records of the State Board of Elections; the site's footer links a Web Site Privacy Policy and no terms or disclaimer page, and no sentence restricts automated access, copying or reuse (the reading of md-sbe-statewide).
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [elections.maryland.gov]
+  results_host: true
+  state: MD
+  robots_decisions:
+    - {
+        url: 'https://elections.maryland.gov/elections/archive/2022/election_data/index.html',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: "Robots, elections.maryland.gov: /robots.txt disallows /elections/results_data/, /search/ and a few other folders; no line matches the election data pages (/elections/archive/<year>/election_data/index.html and /elections/<year>/election_data/index.html) or the precinct CSVs they link. One of four Maryland results sources, one file per date: the general's statewide precinct file, from the 2020 general (the 2018 precinct files hold election-night votes only). Three header layouts: the 2022 and 2024 generals sum five channel columns, the 2020 general reads Total Votes. A retention vote is left out. Contests are merged across counties by candidate signature. Election-night reading: none is allowed."
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: md-sbe-results-dem
+  kind: adapter
+  name: Maryland precinct results of the Democratic primary ballots
+  publisher: Maryland State Board of Elections
+  url: https://elections.maryland.gov/elections/archive/2022/election_data/index.html
+  terms_url: https://elections.maryland.gov/privacy.html
+  terms_read_on: 2026-11-29
+  basis: Public records of the State Board of Elections; the site's footer links a Web Site Privacy Policy and no terms or disclaimer page, and no sentence restricts automated access, copying or reuse (the reading of md-sbe-statewide).
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [elections.maryland.gov]
+  results_host: true
+  state: MD
+  fetch_class: adapter
+  notes: 'One of four Maryland results sources (robots as md-sbe-results): the statewide precinct file of the Democratic primary ballots of each gubernatorial and presidential primary the election data pages link, from 2022 (the 2020 primaries have no statewide precinct file). Election-night reading: none is allowed.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: md-sbe-results-rep
+  kind: adapter
+  name: Maryland precinct results of the Republican primary ballots
+  publisher: Maryland State Board of Elections
+  url: https://elections.maryland.gov/elections/archive/2022/election_data/index.html
+  terms_url: https://elections.maryland.gov/privacy.html
+  terms_read_on: 2026-11-29
+  basis: Public records of the State Board of Elections; the site's footer links a Web Site Privacy Policy and no terms or disclaimer page, and no sentence restricts automated access, copying or reuse (the reading of md-sbe-statewide).
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [elections.maryland.gov]
+  results_host: true
+  state: MD
+  fetch_class: adapter
+  notes: 'One of four Maryland results sources (robots as md-sbe-results): the statewide precinct file of the Republican primary ballots of each gubernatorial and presidential primary the election data pages link, from 2022 (the 2020 primaries have no statewide precinct file). Election-night reading: none is allowed.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: md-sbe-results-np
+  kind: adapter
+  name: Maryland precinct results of the non-partisan primary ballots
+  publisher: Maryland State Board of Elections
+  url: https://elections.maryland.gov/elections/archive/2022/election_data/index.html
+  terms_url: https://elections.maryland.gov/privacy.html
+  terms_read_on: 2026-11-29
+  basis: Public records of the State Board of Elections; the site's footer links a Web Site Privacy Policy and no terms or disclaimer page, and no sentence restricts automated access, copying or reuse (the reading of md-sbe-statewide).
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [elections.maryland.gov]
+  results_host: true
+  state: MD
+  fetch_class: adapter
+  notes: 'One of four Maryland results sources (robots as md-sbe-results): the statewide precinct file of the non-partisan primary ballots (the school board contests) of each primary the election data pages link, from 2022. Election-night reading: none is allowed.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ri-boe-results
+  kind: adapter
+  name: Rhode Island election results
+  publisher: Rhode Island Board of Elections
+  url: https://www.ri.gov/election/results/
+  terms_url: https://www.ri.gov/policies/copyright/
+  terms_read_on: 2026-12-14
+  basis: 'Public information published on the RI.gov portal; its copyright policy says: "The compiled information presented on this WWW site is considered public information and may be distributed or copied."'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.ri.gov, rigov.s3.amazonaws.com]
+  results_host: true
+  state: RI
+  robots_decisions:
+    - {
+        url: 'https://www.ri.gov/election/results/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: "Robots, www.ri.gov: /robots.txt disallows only /opengovernment/browse. The results page lists each election by year and kind (general, statewide primary, presidential preference primary, special) from 2008; each election's data page links a fixed-width zip (<kind><year>l.zip), and its statewide totals are read from statewide.json on rigov.s3.amazonaws.com (/election/results/<path>/statewide.json). Read from 2018. The Board of Elections' own site (elections.ri.gov) challenges the fetcher and is not needed. Election-night reading: none is allowed."
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: wy-sos-results
+  kind: adapter
+  name: Wyoming precinct-by-precinct election results
+  publisher: Wyoming Secretary of State
+  url: https://sos.wyo.gov/Elections/ElectionResults.aspx
+  terms_url: https://sites.google.com/a/wyo.gov/wy-ag/privacy
+  terms_read_on: 2026-11-29
+  basis: Public records of the Secretary of State; the state's privacy and terms page does not restrict automated access or reuse (the reading of wy-sos).
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [sos.wyo.gov]
+  results_host: true
+  state: WY
+  robots_decisions:
+    - {
+        url: 'https://sos.wyo.gov/Elections/ElectionResults.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: "Robots, sos.wyo.gov: /robots.txt disallows the campaign finance files under /Elections/Docs/ (WYCF*) and /Business/Data*; the results pages and zips are allowed. The election results page links each year's primary and general results page (Docs/<year>/<year>PrimaryResults.aspx, ...GeneralResults.aspx), and each of those one zip of the official precinct-by-precinct .xlsx workbooks: a workbook per county through 2020, one workbook with a sheet per county from 2022. The workbooks carry the federal, statewide, legislative and judicial contests the Secretary canvasses; county and municipal offices are canvassed by the county clerks and are not in them. Judges' retention and ballot questions are left out. The dates come from the calendar (the primary on the third Tuesday of August, the general on the November election day), and a sheet whose title names another date is refused. Election-night reading: none is allowed."
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: hi-oe-results
+  kind: adapter
+  name: Hawaii election results media files
+  publisher: Hawaii Office of Elections
+  url: https://elections.hawaii.gov/resources/archives-2/
+  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
+  terms_read_on: 2026-12-14
+  basis: 'Terms forbid automated collection: the State of Hawaii Terms of Use, which cover the state''s web sites and to which the Office of Elections site links, say "You specifically agree not to access, or attempt to access, or allow any employee, agent or contractor to access or attempt to access any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)".'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [files.hawaii.gov, elections.hawaii.gov]
+  results_host: true
+  state: HI
+  robots_decisions:
+    - {
+        url: 'https://elections.hawaii.gov/resources/archives-2/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  notes: "Not read by the pipeline (D-331 terms rule): the State of Hawaii Terms of Use, read again on 2026-12-14 at the terms URL, forbid access through any automated means, as hi-elections records for olvr.hawaii.gov. Robots: /robots.txt of elections.hawaii.gov disallows only calendar paths, and files.hawaii.gov answered 404. The results are the media files of each election: /elections/files/results/<yyyy>/<general|primary>/media.txt on files.hawaii.gov for 2018 to 2022, and /wp-content/results/<YYYY> <General|Primary>/media.txt on elections.hawaii.gov from 2024; a county contest's title names the office only, so no county is read from it. They wait for the Office of Elections' written permission or a hand save (OI-local-fetches)."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    {
+      none: 'Not fetched: the terms forbid automated access; the files wait for permission or a hand save.',
+    }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  link_only: true
+
+- id: enhanced-voting
+  kind: adapter
+  name: County and state election results on Enhanced Voting
+  publisher: County and state election offices (Enhanced Voting results application)
+  url: https://results.saccounty.gov/results/public/sacramento-county-ca/elections/2018-General
+  terms_url: https://www.enhancedvoting.com/privacy-policy/
+  terms_read_on: 2026-12-14
+  basis: Official results of county and state election offices published on the Enhanced Voting results application; the vendor's site links only a privacy policy, the results pages state no terms, and neither limits automated reading or reuse.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [app.enhancedvoting.com, results.saccounty.gov, results.voteidaho.gov, results.votewa.gov]
+  results_host: true
+  robots_decisions:
+    - {
+        url: 'https://results.saccounty.gov/results/public/api/elections/sacramento-county-ca/2018-General',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://results.voteidaho.gov/results/public/api/elections/id/may2026',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://app.enhancedvoting.com/results/public/api/elections/volusia-county-fl/2026GeneralElection',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: 'Robots: /robots.txt of app.enhancedvoting.com, results.saccounty.gov and results.voteidaho.gov answered 404 on 2026-12-14, and of results.votewa.gov on 2026-12-04 (wa-results), so every path is allowed. Agency terms: the Sacramento County Conditions of Use (https://www.saccounty.gov/us/en/Conditions-of-Use.html, read 2026-12-14) forbid unlawful use and changes to the site only; the Idaho and Washington Secretaries of State are read under id-sos and wa-results. A site is an election page /results/public/<client>/[elections/]<election> on the vendor''s host or an agency''s; the sites are listed in data/clarity-elections.yaml with the page each was found on. The reader reads the page''s own public answers: /results/public/api/elections/<client>/<election> and its /data answer (contests, choices, votes, "Vote for N" seats, write-ins). The answer''s isOfficialResults flag is its certified status, so no certified label is recorded. One election served on two hosts is listed once, on the agency''s host. Election-night reading: none is allowed.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ca-county-results
+  kind: adapter
+  name: California county certified results read by configured table adapters
+  publisher: California county registrars of voters
+  url: https://acvote.alamedacountyca.gov/election-information/elections?id=252
+  terms_url: https://www.alamedacountyca.gov/government/legal.htm
+  terms_read_on: 2026-12-14
+  basis: Official results of the county registrars. Alameda County's Legal/Disclaimers page asks for permission before reproducing images and graphics and places no limit on reading or reusing results; San Diego County's security and privacy policies (ca-sdvote, read 2026-12-05) place none either.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [alamedacountyca.gov, acvote.alamedacountyca.gov, www.sdvote.com]
+  results_host: true
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://alamedacountyca.gov/rovresults/252/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=252',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://www.sdvote.com/content/dam/rov/en/archive/202411bull.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: 'Robots: /robots.txt of alamedacountyca.gov disallows feedback forms, calendar servlets and error pages only; acvote.alamedacountyca.gov answered 404; www.sdvote.com disallows only /voters/. One configured adapter per county and election under data/results/table-adapters/ca/<fips>-<date>.yaml names the export, its format and how its contests are read: Alameda County (06001) from its HTML results pages (/rovresults/<id>/, 11 elections from 2018 to 2024) and San Diego County (06073) from its official PDF bulletins (/content/dam/rov/en/archive/<yyyymm>bull.pdf, 6 elections from 2018 to 2024). Contests that reach beyond the county (federal, state, legislative, multi-county districts, measures) and ranked-choice contests are left out. The county exports of Santa Clara (vote.santaclaracounty.gov, a challenge), Riverside (www.voteinfo.net, 403) and San Francisco (sfelections.org, 403) wait for hand saves (OI-local-fetches). Election-night reading: none is allowed.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: dc-boe-certified-results
+  kind: adapter
+  name: District of Columbia certified election results
+  publisher: District of Columbia Board of Elections
+  url: https://electionresults.dcboe.org/
+  terms_url: https://dcboe.org/
+  terms_read_on: 2026-12-14
+  basis: Public records of the Board of Elections; neither the results site nor dcboe.org links a terms of use page, and nothing on them restricts automated reading or reuse.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [electionresults.dcboe.org]
+  results_host: true
+  state: DC
+  robots_decisions:
+    - {
+        url: 'https://electionresults.dcboe.org/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fetch_class: adapter
+  notes: "Robots, electionresults.dcboe.org: /robots.txt answered 200 with the site's HTML shell, no robots file. The results site renders by script and its crawl row (dc-boe-results) is registered for browser collection with no terms reading, so the reader makes no request; this reading of 2026-12-14 found no terms page on the results site or on dcboe.org. The certified results reports (Downloads/Reports/<date>_<election>_Certified_Results) wait for a hand save (OI-local-fetches), and the parser is written from a saved file. Election-night reading: none is allowed."
+  cadence: on_publication
+  schedule:
+    { none: 'Not fetched: the results site renders by script; its reports wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ny-sboe-results
+  kind: adapter
+  name: New York certified election results
+  publisher: New York State Board of Elections
+  url: https://elections.ny.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [elections.ny.gov]
+  results_host: true
+  state: NY
+  notes: "Host challenged the check on 2026-12-14. The State Board of Elections publishes each election's certified results on elections.ny.gov; the host answered the pipeline's user agent with a challenge page on its robots.txt, so the robots rules and the terms were not read. County and city contests are canvassed by the county boards of elections. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ia-sos-results
+  kind: adapter
+  name: Iowa official canvass results
+  publisher: Iowa Secretary of State
+  url: https://sos.iowa.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [sos.iowa.gov]
+  results_host: true
+  state: IA
+  notes: "Host challenged the check on 2026-12-14. The Secretary of State publishes each election's official canvass on sos.iowa.gov, which answered with a challenge page on 2026-11-29 and again on 2026-12-14, so the robots rules and the terms were not read. Election-night returns on the county Clarity sites are read by clarity-enr. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: mt-results
+  kind: adapter
+  name: Montana election results
+  publisher: Montana Secretary of State
+  url: https://sosmt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  hosts: [sosmt.gov, electionresults.mt.gov]
+  results_host: true
+  state: MT
+  notes: "Host challenged the check on 2026-12-08. The results of past elections are on sosmt.gov, which answered 403 on 2026-12-06 and 2026-12-08 (robots.txt included), so the robots rules and the terms were not read. The results site of the current election, electionresults.mt.gov, answers, but offers its statewide and county exports (ResultsExport.aspx) only through the page's own form posts, for the current election only. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: me-sos-results
+  kind: adapter
+  name: Maine election results tabulations
+  publisher: Maine Secretary of State
+  url: https://www.maine.gov/sos/
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.maine.gov]
+  results_host: true
+  state: ME
+  notes: "Host challenged the check on 2026-12-14. The Secretary of State publishes each election's tabulations, town by town, on www.maine.gov, which answered the plain client with 403 (Request blocked) and is registered for browser collection with its terms not read (me-sos). No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: az-sos-results
+  kind: adapter
+  name: Arizona election results and canvasses
+  publisher: Arizona Secretary of State
+  url: https://azsos.gov/elections
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [azsos.gov]
+  results_host: true
+  state: AZ
+  notes: "Host challenged the check on 2026-12-14. The Secretary of State's election results and data pages link each election's canvass; azsos.gov answered the first request with 403, so the robots rules and the terms were not read. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: mi-sos-results
+  kind: adapter
+  name: Michigan official election results
+  publisher: Michigan Bureau of Elections
+  url: https://www.michigan.gov/sos/elections/election-results-and-data
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.michigan.gov, miboecfr.nictusa.com]
+  results_host: true
+  state: MI
+  notes: "Host challenged the check on 2026-12-14. The Bureau of Elections publishes each election's official results on the state portal (www.michigan.gov, registered for browser collection with its terms not read, so the fetcher refuses it) and its archive of results files on miboecfr.nictusa.com (/cgi-bin/cfr/precinct_srch.cgi), which answered the first request with a 403 challenge. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: mo-sos-results
+  kind: adapter
+  name: Missouri election results
+  publisher: Missouri Secretary of State
+  url: https://enr.sos.mo.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [enr.sos.mo.gov]
+  results_host: true
+  state: MO
+  notes: "Host challenged the check on 2026-12-14. The Secretary of State's election night results site and its archive of past elections are on enr.sos.mo.gov, which answered the first request with 403, so the robots rules and the terms were not read. The Secretary of State's own pages link only PDF statements of statewide contests. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: nh-sos-results
+  kind: adapter
+  name: New Hampshire election results by town
+  publisher: New Hampshire Secretary of State
+  url: https://www.sos.nh.gov/elections/elections/election-results
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.sos.nh.gov, sos.nh.gov]
+  results_host: true
+  state: NH
+  notes: "Host challenged the check on 2026-12-14. The election results pages link each election's results by town (town meeting elections are held and published by each town). The host serves the fetcher only from a local browser behind a bot-protection gate (nh-sos), so the robots rules and the terms of this page were not read. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: nv-sos-results
+  kind: adapter
+  name: Nevada election results
+  publisher: Nevada Secretary of State
+  url: https://www.nvsos.gov/sos/elections
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.nvsos.gov, silverstateelection.nv.gov]
+  results_host: true
+  state: NV
+  notes: "Host challenged the check on 2026-12-14. The Secretary of State's site answered the fetcher with a challenge page, and its Silver State election results site (silverstateelection.nv.gov) with a redirect loop, so the robots rules and the terms were not read. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: ok-sos-results
+  kind: adapter
+  name: Oklahoma election results
+  publisher: Oklahoma State Election Board
+  url: https://results.okelections.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [results.okelections.gov, results.okelections.us]
+  results_host: true
+  state: OK
+  notes: "Host challenged the check on 2026-12-14. The State Election Board's results site holds each election from 2018 on by date, county and municipal contests included (for example https://results.okelections.us/OKER/?elecDate=20241105); both of its hosts answered the first request with a 403 challenge, and the Board's own pages only link the results site. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: tn-sos-results
+  kind: adapter
+  name: Tennessee statewide precinct results
+  publisher: Tennessee Secretary of State
+  url: https://sos.tn.gov/elections/results
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [sos.tn.gov, sos-prod.tnsosgovfiles.com]
+  results_host: true
+  state: TN
+  notes: "Host challenged the check on 2026-12-14. The results page lists each election's statewide precinct spreadsheet, kept on sos-prod.tnsosgovfiles.com; both the page and the file host answered the first request with a 403 from their content network, so the robots rules were not read (the terms are recorded under tn-sos). No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+
+- id: tx-sos-results
+  kind: adapter
+  name: Texas statewide election results
+  publisher: Texas Secretary of State
+  url: https://results.texas-election.com/
+  terms_url: null
+  terms_read_on: null
+  basis: 'public records, terms not read: the host challenged automated requests'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [results.texas-election.com]
+  results_host: true
+  state: TX
+  notes: "Host challenged the check on 2026-12-14. The Secretary of State's election results site answered the first request with a challenge page, so the robots rules and the terms were not read. County Clarity sites are read by clarity-enr. No request is made, no layout of the files is known yet, and the parser is written from a saved file when one arrives (OI-local-fetches). Election-night reading: no terms were read, so none is allowed."
+  cadence: on_publication
+  fetch_class: adapter
+  schedule:
+    { none: 'Not fetched: the host challenged the check, and its files wait for a hand save.' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
 - id: fec-cfsded
   kind: dataset
@@ -5048,9 +6438,9 @@
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: Each unit's own site is checked against its robots.txt at each request.
+  notes: "Each unit's own site is checked against its robots.txt at each request. Read by the daily crawl of every official site (pnpm pipeline crawl-daily, pipeline-crawl-daily.yml, '17 4 * * *'); stage 6 extracts a page's text again only when it changed (PIPE-extract-on-change)."
   cadence: daily
-  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+  schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
 
 - id: arcgis-catalog
   kind: crawl_host
@@ -11946,6 +13336,90 @@
   fetch_class: api
   fields: [position_title, salary, year]
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ca-gcc-raw-export
+  kind: dataset
+  name: 'Government Compensation in California, raw exports saved by hand (cities, counties, special districts, K-12 education)'
+  publisher: "California State Controller's Office"
+  url: https://publicpay.ca.gov/Reports/RawExport.aspx
+  terms_url: https://www.sco.ca.gov/eo_privacy.html
+  terms_read_on: '2026-12-14'
+  basis: 'The State Controller''s privacy policy, read from the owner''s saved copy because www.sco.ca.gov challenges automated requests: "Information on this Web Site is public Domain and may be copied and used as permitted by law, with the exception of pictures and official symbols."'
+  licence_spdx: null
+  attribution: "California State Controller's Office"
+  robots_checked_on: '2026-12-06'
+  ci_status: unknown
+  state: CA
+  hosts: [publicpay.ca.gov, gcc.sco.ca.gov]
+  notes: "The raw export page answers automated requests a challenge (see ca-gcc), so the yearly files are saved by hand and stored with pnpm run pipeline datasets seed --dataset ca-gcc-raw-export --edition <year>, one edition per calendar year holding the six zips of that year (cities, counties, special districts, K-12 education, state departments, superior courts). Each zip holds one CSV of 29 columns: Year, EmployerType, EmployerName, DepartmentOrSubdivision, Position, ElectedOfficial, Judicial, OtherPositions, MinPositionSalary, MaxPositionSalary, ReportedBaseWage, RegularPay, OvertimePay, LumpSumPay, OtherPay, TotalWages, DefinedBenefitPlanContribution, EmployeesRetirementCostCovered, DeferredCompensationPlan, HealthDentalVision, TotalRetirementAndHealthContribution, PensionFormula, EmployerURL, EmployerPopulation, LastUpdatedDate, EmployerCounty, SpecialDistrictActivities, IncludesUnfundedLiability, SpecialDistrictType; it has no name or employee id column. Only rows flagged ElectedOfficial of cities, counties, special districts and K-12 employers are read; state departments and superior courts are stored but not read. Robots of publicpay.ca.gov and gcc.sco.ca.gov as recorded on ca-gcc (2026-12-06): 'Allow: /'."
+  cadence: on_publication
+  publication:
+    { name: 'Government Compensation in California calendar-year raw exports', every_days: 400 }
+  fetch_class: dataset
+  fields:
+    [
+      EmployerType,
+      EmployerName,
+      Position,
+      ElectedOfficial,
+      MinPositionSalary,
+      MaxPositionSalary,
+      TotalWages,
+      DefinedBenefitPlanContribution,
+      EmployeesRetirementCostCovered,
+      DeferredCompensationPlan,
+      HealthDentalVision,
+      EmployerCounty,
+      SpecialDistrictActivities,
+    ]
+  schedule:
+    by_hand: "The owner saves each new calendar year's raw exports and seeds them with pnpm run pipeline datasets seed; the pay job reads the stored editions."
+  mode: manual
+  mode_reason: refused_plain_client
+  mode_checked_on: '2026-12-14'
+  owner_item: ca-gcc-raw-export
+
+- id: hi-salary-commissions
+  kind: dataset
+  name: 'Hawaii salary commission reports and resolutions, and the Office of Elections candidate manual'
+  publisher: 'State of Hawaii and the counties of Hawaii'
+  url: https://dhrd.hawaii.gov/?p=11871
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public reports saved by hand: the State of Hawaii Terms of Use forbid automated access to its hosts, and the county hosts refused automated requests, so the pipeline never requests them.'
+  licence_spdx: null
+  attribution: 'State of Hawaii; County of Kauai'
+  robots_checked_on: null
+  ci_status: unknown
+  state: HI
+  link_only: true
+  notes: "Stored by datasets seed from the owner's saves (edition: the document year): the Commission on Salaries 2025 report, the Office of Hawaiian Affairs salary commission 2025 report and letter, the Kauai salary commission resolution and minutes, and the 2026 candidate manual. No reader yet."
+  credit: false
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-14'
+  owner_item: hi-salary-commissions
+
+- id: in-county-salary-ordinances
+  kind: dataset
+  name: 'Indiana county salary ordinances on www.in.gov'
+  publisher: 'Indiana county councils'
+  url: https://www.in.gov/counties/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public ordinances saved by hand: the www.in.gov terms forbid automated collection, so the pipeline never requests them.'
+  licence_spdx: null
+  attribution: 'Indiana county councils'
+  robots_checked_on: null
+  ci_status: unknown
+  state: IN
+  link_only: true
+  notes: "Stored by datasets seed from the owner's saves, one file per county (edition: the ordinance year); no reader yet. Saved so far: Monroe 2025, Cass 2026, Martin 2026, Harrison 2026 (three files) and Wabash 2027."
+  credit: false
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-14'
+  owner_item: in-county-salary-ordinances
 
 - id: ak-registration-stats
   kind: adapter
@@ -24428,3 +25902,238 @@
   notes: "The school districts' board election pages and notices that the Wisconsin schools fragment and the rules fixtures cite. Terms of use not read; robots.txt not yet read for this row."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dotgov-domains
+  kind: dataset
+  name: .gov domain registry (current-full.csv)
+  publisher: Cybersecurity and Infrastructure Security Agency
+  url: https://raw.githubusercontent.com/cisagov/dotgov-data/main/current-full.csv
+  terms_url: https://github.com/cisagov/dotgov-data/blob/main/LICENSE
+  terms_read_on: 2026-12-14
+  basis: 'The cisagov/dotgov-data repository is published under CC0 1.0; its LICENSE file begins: Creative Commons Legal Code, CC0 1.0 Universal.'
+  licence_spdx: CC0-1.0
+  attribution: Cybersecurity and Infrastructure Security Agency
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: US
+  notes: "Header as read on 2026-12-14: Domain name, Domain type, Organization name, Suborganization name, City, State, Security contact email. The security contact column is never read. raw.githubusercontent.com answers 404 for robots.txt (every path allowed); the file sends an ETag. Website discovery reads the City, County, School District, Special District and Independent Intercity rows (D-320). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  fields:
+    [
+      Domain name,
+      Domain type,
+      Organization name,
+      Suborganization name,
+      City,
+      State,
+      Security contact email,
+    ]
+  credit: false
+  cadence: monthly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: websites, cron: '13 4 1 * *' }
+
+- id: wikidata-websites
+  kind: dataset
+  name: Wikidata official websites (P856) of government units
+  publisher: Wikimedia Foundation
+  url: https://query.wikidata.org/sparql
+  terms_url: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+  terms_read_on: 2026-11-26
+  basis: Wikidata's structured data is released under Creative Commons Zero (Wikidata:Licensing), as the wikidata entry records; use of the query service is bound by the Terms of Use, the User-Agent Policy and the Robot Policy.
+  licence_spdx: CC0-1.0
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: US
+  notes: "One SPARQL query per state for the official website (P856) of each unit's item, the item joined to the Census unit by its FIPS place code (P774) for a municipality or township, its county FIPS code (P882) for a county, or its NCES district id (P2483) for a school district. An item with several P856 values gives none. robots.txt of query.wikidata.org disallows /sparql for every user agent (read 2026-12-14); it is recorded and does not limit the request (D-982). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  credit: false
+  cadence: monthly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: websites, cron: '13 4 1 * *' }
+
+- id: ca-notices
+  kind: crawl_host
+  name: 'California local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of California
+  url: https://www.sos.ca.gov/elections/voting-resources/county-elections-offices
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: CA
+  notes: "The Secretary of State's list of county elections offices (also read as ca-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: oh-notices
+  kind: crawl_host
+  name: 'Ohio local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Ohio
+  url: https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: OH
+  notes: "The Secretary of State's directory of county boards of elections (also oh-sos-county-boards-of-elections). Its host challenges automated requests; this source never fetches the url. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: pa-notices
+  kind: crawl_host
+  name: 'Pennsylvania local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Pennsylvania
+  url: https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: PA
+  notes: "The Department of State's list of county election offices; answered 200 with no challenge on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: il-notices
+  kind: crawl_host
+  name: 'Illinois local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Illinois
+  url: https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: IL
+  notes: "The State Board of Elections' list of election authorities (also il-county-election-offices); listed, never fetched by this source. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: mi-notices
+  kind: crawl_host
+  name: 'Michigan local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Michigan
+  url: https://mvic.sos.state.mi.us/Clerk
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: "The Michigan Voter Information Center's clerk directory of the Department of State. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: wi-notices
+  kind: crawl_host
+  name: 'Wisconsin local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Wisconsin
+  url: https://elections.wi.gov/clerks/directory
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  notes: "The Elections Commission's county and municipal clerk directory (also wi-wec-clerks). Its host challenges automated requests; this source never fetches the url. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: nj-notices
+  kind: crawl_host
+  name: 'New Jersey local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of New Jersey
+  url: https://www.nj.gov/state/elections/vote-county-election-officials.shtml
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: NJ
+  notes: "The Division of Elections' list of county election officials (also nj-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: fl-notices
+  kind: crawl_host
+  name: 'Florida local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Florida
+  url: https://dos.elections.myflorida.com/supervisors/
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: FL
+  notes: "The Division of Elections' directory of county supervisors of elections (also fl-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ga-notices
+  kind: crawl_host
+  name: 'Georgia local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Georgia
+  url: https://sos.ga.gov/county-board-registrars-office
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: GA
+  notes: "The Secretary of State's county board of registrars office page. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: az-notices
+  kind: crawl_host
+  name: 'Arizona local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Arizona
+  url: https://azsos.gov/elections/about-elections/county-election-contact-info
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: AZ
+  notes: "The Secretary of State's county election contact page for the 15 counties. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ms-notices
+  kind: crawl_host
+  name: 'Mississippi local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Mississippi
+  url: https://www.sos.ms.gov/sites/default/files/publications/County%20Offices%20and%20Directory_2026.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MS
+  notes: "The Secretary of State's 2026 County Offices and Directory, which lists each county's circuit clerk and election commissioners; answered 200 on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
