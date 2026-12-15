@@ -6114,7 +6114,11 @@ export function defaultCliDeps(): CliDeps {
         userAgent: userAgent(pipelineVersion()),
         repoRoot: repoRoot(),
         hostRules,
-        apiKeys: { FEC_API_KEY: env.FEC_API_KEY, CORPUS_LAW_KEY: env.CORPUS_LAW_KEY ?? null },
+        apiKeys: {
+          FEC_API_KEY: env.FEC_API_KEY,
+          CORPUS_LAW_KEY: env.CORPUS_LAW_KEY ?? null,
+          GITHUB_TOKEN: env.GITHUB_TOKEN ?? null,
+        },
         zoneForState: (st) => zoneForState(register, st),
         // no source is marked results_host yet
         electionDatesForState: () => [],
