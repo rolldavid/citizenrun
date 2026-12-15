@@ -1,0 +1,21 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. Until 2024 a roll call's text is its vote requirement ("SM",
+# "2/3", "3/5", "3/4"); from 2025 it reads "Passage", "Veto Override", or the reason the roll call
+# was taken ("Motion to Suspend Rules to Consider SB 353"). The constitution has the final vote on
+# every bill and joint resolution taken by yeas and nays, and amendments are not in the data.
+body: de-senate
+version: '2026.1'
+rules:
+  - id: de-senate-motion-to-suspend-rules
+    match: { question_pattern: '^Motion to Suspend Rules (on|to Consider) [HS](B|R|CR|JR) [0-9]+\.?$' }
+    kind: procedure
+  - id: de-senate-veto-override
+    match: { question: 'Veto Override' }
+    kind: passage
+  - id: de-senate-passage
+    match: { question: 'Passage' }
+    kind: passage
+  - id: de-senate-vote-requirement
+    match: { question_pattern: '^(SM|2/3|3/5|3/4)$' }
+    kind: passage
+default: unknown

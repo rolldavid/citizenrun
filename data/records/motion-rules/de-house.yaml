@@ -1,0 +1,30 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. Until 2024 a roll call's text is its vote requirement ("SM",
+# "2/3", "3/5", "3/4"); from 2025 it reads "Passage", a consent calendar's number, "Veto Override",
+# or the reason the roll call was taken ("Motion to Table HB 403"). The constitution has the final
+# vote on every bill and joint resolution taken by yeas and nays, and amendments are not in the data.
+body: de-house
+version: '2026.1'
+rules:
+  - id: de-house-motion-to-table-the-measure
+    match: { question_pattern: '^Motion to Table [HS](B|R|CR|JR) [0-9]+$' }
+    kind: killing
+  - id: de-house-motion-to-suspend-rules
+    match: { question_pattern: '^Motion to Suspend Rules (on|to Consider) [HS](B|R|CR|JR) [0-9]+\.?$' }
+    kind: procedure
+  - id: de-house-motion-to-recess
+    match: { question_pattern: '^[Mm]otion to recess\b.*$' }
+    kind: procedure
+  - id: de-house-veto-override
+    match: { question: 'Veto Override' }
+    kind: passage
+  - id: de-house-consent-calendar
+    match: { question_pattern: '^(House |REVISED )?Consent Calendar Number [0-9]+$' }
+    kind: passage
+  - id: de-house-passage
+    match: { question: 'Passage' }
+    kind: passage
+  - id: de-house-vote-requirement
+    match: { question_pattern: '^(SM|2/3|3/5|3/4)$' }
+    kind: passage
+default: unknown

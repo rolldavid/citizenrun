@@ -395,6 +395,42 @@
   minutes_url: null
   official_hosts: [www.cga.ct.gov]
   sort: 840
+- key: de-house
+  name: Delaware House of Representatives
+  tier: state
+  scope: DE
+  state: DE
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://legis.delaware.gov/Chambers/House/OfficeOfTheChiefClerkOfTheHouse
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-10
+  minutes_url: null
+  official_hosts: [legis.delaware.gov]
+  sort: 850
+- key: de-senate
+  name: Delaware State Senate
+  tier: state
+  scope: DE
+  state: DE
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://legis.delaware.gov/Chambers/Senate/OfficeOfTheSecretaryOfTheSenate
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2017-01-10
+  minutes_url: null
+  official_hosts: [legis.delaware.gov]
+  sort: 860
 - key: dc-legislature
   name: Council of the District of Columbia
   tier: state
