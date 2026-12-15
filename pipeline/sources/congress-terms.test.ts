@@ -271,7 +271,7 @@ function historyFixture(name: string): Promise<string> {
 
 describe('parsePastCongress', () => {
   it('keeps the members with a term ending on or after the floor, with those terms only', async () => {
-    const parsed = parsePastCongress(await historyFixture('legislators-historical-zz.yaml'));
+    const parsed = parsePastCongress(await historyFixture('zz-legislators-historical.yaml'));
     if (!parsed.ok) throw new Error('the fixture does not parse');
     // Z000090 left in 2011 and is skipped unread; Z000104's FEC id does not match.
     expect(parsed.invalid).toBe(1);
@@ -323,7 +323,7 @@ describe('parsePastCongress', () => {
   });
 
   it('drops biographies and every contact key', async () => {
-    const parsed = parsePastCongress(await historyFixture('legislators-historical-zz.yaml'));
+    const parsed = parsePastCongress(await historyFixture('zz-legislators-historical.yaml'));
     const text = JSON.stringify(parsed);
     for (const dropped of ['202-555', 'Fixture Building', 'contact', '1960-02-02', 'appointment']) {
       expect(text).not.toContain(dropped);
@@ -338,7 +338,7 @@ describe('parsePastCongress', () => {
 
 describe('pastTerms', () => {
   it("a current member's runs before the current one are past; the current run is not", async () => {
-    const parsed = parseCongressTerms(await historyFixture('legislators-current-zz.yaml'));
+    const parsed = parseCongressTerms(await historyFixture('zz-legislators-current.yaml'));
     if (!parsed.ok) throw new Error('the fixture does not parse');
     const byId = new Map(parsed.members.map((m) => [m.bioguide, m]));
     const mover = byId.get('Z000201');
@@ -387,7 +387,7 @@ describe('pastTerms', () => {
 describe('loadPastCongress', () => {
   it('downloads legislators-historical.yaml once per run under the run date', async () => {
     const bucket = createMemoryBucket();
-    const text = await historyFixture('legislators-historical-zz.yaml');
+    const text = await historyFixture('zz-legislators-historical.yaml');
     const fetcher = scriptFetcher(bucket, (req) =>
       req.url === LEGISLATORS_HISTORICAL_URL ? { body: text, contentType: 'text/yaml' } : undefined,
     );

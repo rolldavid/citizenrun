@@ -1,7 +1,7 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { copyFile, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { RecordsBodyEntry } from '../lib/data-files.ts';
 import { openRestoredTables } from '../sources/openstates-dump/source.ts';
 import type { DumpTables } from '../sources/openstates-dump/source.ts';
@@ -10,8 +10,25 @@ import type { RawEvent } from './openstates-build.ts';
 import { extractStates, readStateSessions, tallyExtract } from './openstates-extract.ts';
 import type { ExtractInput, SessionExtract, SessionShared } from './openstates-extract.ts';
 
-/** A fixture dump of state ZZ with a 2016, a 2017 and a 2023 session (synthetic rows). */
-const FIXTURE_DIR = join(import.meta.dirname, '__fixtures__', 'openstates-history');
+/**
+ * A fixture dump of state ZZ with a 2016, a 2017 and a 2023 session (synthetic rows), saved as
+ * `zz-<table>.copy` and copied to `<table>.copy` in a temporary folder, the names a restore writes.
+ */
+const SAVED_DIR = join(import.meta.dirname, '__fixtures__', 'openstates-history');
+let restoredDir: string;
+
+beforeAll(async () => {
+  restoredDir = await mkdtemp(join(tmpdir(), 'openstates-history-'));
+  for (const name of await readdir(SAVED_DIR)) {
+    if (name.startsWith('zz-') && name.endsWith('.copy')) {
+      await copyFile(join(SAVED_DIR, name), join(restoredDir, name.slice('zz-'.length)));
+    }
+  }
+});
+
+afterAll(async () => {
+  await rm(restoredDir, { recursive: true, force: true });
+});
 
 const id = (kind: string, tail: string): string =>
   `ocd-${kind}/00000000-0000-4000-8000-${tail.padStart(12, '0')}`;
@@ -79,7 +96,7 @@ let tables: DumpTables;
 
 beforeEach(async () => {
   spoolDir = await mkdtemp(join(tmpdir(), 'openstates-extract-test-'));
-  tables = await openRestoredTables(FIXTURE_DIR);
+  tables = await openRestoredTables(restoredDir);
 });
 
 afterEach(async () => {
@@ -138,7 +155,7 @@ describe('readStateSessions', () => {
       },
       { log: quietLog(), spoolDir },
     );
-    const whole = await extractStates(await openRestoredTables(FIXTURE_DIR), INPUTS, quietLog());
+    const whole = await extractStates(await openRestoredTables(restoredDir), INPUTS, quietLog());
     const state = whole.states.get('ZZ');
     if (state === undefined) throw new Error('no ZZ extract');
 

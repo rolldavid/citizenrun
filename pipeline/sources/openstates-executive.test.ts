@@ -249,7 +249,7 @@ const RETIRED_FIXTURE = join(
   'people',
   '__fixtures__',
   'history',
-  'retired-Fixture-Retired-Legislator.yml',
+  'zz-retired-Fixture-Retired-Legislator.yml',
 );
 
 describe('pastLegislativeRoles', () => {

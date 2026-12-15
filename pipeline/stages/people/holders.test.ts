@@ -587,13 +587,13 @@ const OVERLAP = new Map([
 
 async function history(overrides: Partial<HolderHistory> = {}): Promise<HolderHistory> {
   const past = parsePastCongress(
-    await readFile(join(HISTORY, 'legislators-historical-zz.yaml'), 'utf8'),
+    await readFile(join(HISTORY, 'zz-legislators-historical.yaml'), 'utf8'),
   );
   const current = parseCongressTerms(
-    await readFile(join(HISTORY, 'legislators-current-zz.yaml'), 'utf8'),
+    await readFile(join(HISTORY, 'zz-legislators-current.yaml'), 'utf8'),
   );
   const retired = parseExecutive(
-    await readFile(join(HISTORY, 'retired-Fixture-Retired-Legislator.yml'), 'utf8'),
+    await readFile(join(HISTORY, 'zz-retired-Fixture-Retired-Legislator.yml'), 'utf8'),
     'zz',
   );
   if (!past.ok || !current.ok || retired === null) {
