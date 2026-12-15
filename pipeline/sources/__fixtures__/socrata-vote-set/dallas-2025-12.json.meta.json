@@ -1,0 +1,6 @@
+{
+  "url": "https://www.dallasopendata.com/resource/ts5d-gdq6.json?$where=date%20%3E%3D%20%272025-12-01T00%3A00%3A00%27%20AND%20date%20%3C%20%272025-12-20T00%3A00%3A00%27%20AND%20agenda_id%20!%3D%20%27121025_AG_11%27&$order=date%2Cagenda_id%2Cvoter_name%2C%3Aid&$limit=180&$offset=0",
+  "fetchedAt": "2026-12-15T19:29:10.800Z",
+  "sha256": "4b7eee829a0db24540b3cd9a66e55fdd05d943c3c4ca84aceff783dc94550649",
+  "contentType": "application/json;charset=utf-8"
+}
