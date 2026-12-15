@@ -1,8 +1,43 @@
-import type { OfficeWinLine, WinRecordPart } from '@citizenrun/shared';
+import type { Db } from '@citizenrun/db';
+import { issueFamilies, winPathOffices, winPathRecordRows } from '@citizenrun/db/records';
+import type {
+  FamilyRow,
+  RecordBodyRow,
+  WinPathLatestRow,
+  WinPathRecordPerson,
+  WinPathRecordRows,
+} from '@citizenrun/db/records';
+import { WIN_RECORD_LATEST, WIN_RECORD_TOPICS } from '@citizenrun/shared';
+import type {
+  OfficeWinLine,
+  RenderedLine,
+  WinRecordPart,
+  WinRecordTopic,
+} from '@citizenrun/shared';
+import {
+  bodyStageShown,
+  familyLines,
+  itemUrl,
+  line,
+  ownWordsShown,
+  recordShownForScope,
+} from '@citizenrun/shared/record';
+import type { FamilyLinesInput, RecordContext } from '@citizenrun/shared/record';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
+import { loadShownClaims } from '../records/claims.ts';
+import type { ShownClaim } from '../records/claims.ts';
+import { resolveRecordContext } from '../records/context.ts';
+import { loadRecordChanges } from '../records/read-changes.ts';
+import type { RecordReadChanges } from '../records/read-changes.ts';
+import { recordScopesOf } from '../records/record-scope.ts';
+import { memberCoverageOf, recordSectionsOf } from '../records/section-gate.ts';
+import { familyIndex } from '../records/votes.ts';
 import type { HolderUpNextRef } from './win-path-money.ts';
 
 // The record part of "What it takes to win" (D-943) and the record item of the card line (D-948).
+// They show what the person's Record section shows on the viewer's issues, under the same switches,
+// scope rules, holds and overrides (12c L-record-visibility, L-record-hold), with one batched read.
 
 /** What buildWinPathRecord reads about the office and the viewer. */
 export type WinPathRecordInput = {
@@ -40,17 +75,516 @@ export type BuildWinLineRecord = (
   input: WinLineRecordInput,
 ) => Promise<Map<string, OfficeWinLine['record']>>;
 
-/** The record part: not_shown until its reads are built. */
-export const buildWinPathRecord: BuildWinPathRecord = () =>
-  Promise.resolve({
-    status: 'not_shown',
-    personId: null,
-    name: null,
-    topics: [],
-    recordHref: null,
-    checkUrl: null,
-  });
+type ShownBody = { body: RecordBodyRow; stage: 'listed' | 'directed' };
 
-/** The record items of a page: none shown until their reads are built. */
-export const buildWinLineRecord: BuildWinLineRecord = () =>
-  Promise.resolve(new Map<string, OfficeWinLine['record']>());
+/** How the holder's record shows: withheld, or the bodies and parts it is read from. */
+type HolderView =
+  | { shown: false }
+  | {
+      shown: true;
+      /** The person's key; null for a person with no record scope, who has no votes to key. */
+      personKey: string | null;
+      bodies: ShownBody[];
+      /** Directed bodies where the member is covered: the only bodies whose family lines show. */
+      claimBodyIds: string[];
+      ownWords: boolean;
+      executiveScopes: string[];
+    };
+
+type RecordItem = NonNullable<OfficeWinLine['record']>;
+
+const NOT_SHOWN: WinRecordPart = {
+  status: 'not_shown',
+  personId: null,
+  name: null,
+  topics: [],
+  recordHref: null,
+  checkUrl: null,
+};
+
+/** A stored page link a reader may follow: https only (rule 11). */
+function httpsOrNull(url: string | null | undefined): string | null {
+  return url !== null && url !== undefined && url.startsWith('https://') ? url : null;
+}
+
+/** The host of an official link, lower case. */
+function hostOf(url: string): string {
+  return new URL(url).host.toLowerCase();
+}
+
+/**
+ * How each holder's record shows (L-record-visibility): withheld with `records_on` off, while the
+ * scope's lists rule is off, or when every body of a sitting member is shown `off`; a person with
+ * no record scope reads only their executive actions of the scopes whose record shows. A fixed
+ * number of statements whatever the number of people; none with `records_on` off.
+ */
+async function holderViews(
+  db: Db,
+  ctx: RecordContext,
+  personIds: readonly string[],
+): Promise<Map<string, HolderView>> {
+  const views = new Map<string, HolderView>();
+  const ids = [...new Set(personIds)];
+  if (!ctx.switches.recordsOn) {
+    ids.forEach((id) => views.set(id, { shown: false }));
+    return views;
+  }
+  const executiveScopes = [...ctx.scopeRules.keys()]
+    .filter((scope) => recordShownForScope(ctx, scope))
+    .sort();
+  const sections = await recordSectionsOf(db, ctx, ids);
+  const missing = ids.filter((id) => !sections.has(id));
+  const scopes: ReadonlyMap<string, unknown> =
+    missing.length === 0 ? new Map<string, unknown>() : await recordScopesOf(db, missing);
+  for (const id of ids) {
+    const section = sections.get(id);
+    if (section === undefined) {
+      // A record scope that does not show is withheld; with none, nothing is withheld.
+      views.set(
+        id,
+        scopes.has(id)
+          ? { shown: false }
+          : {
+              shown: true,
+              personKey: null,
+              bodies: [],
+              claimBodyIds: [],
+              ownWords: false,
+              executiveScopes,
+            },
+      );
+      continue;
+    }
+    const bodies = section.bodies.flatMap((body): ShownBody[] => {
+      const stage = bodyStageShown(ctx, body);
+      return stage === 'off' ? [] : [{ body, stage }];
+    });
+    views.set(id, {
+      shown: true,
+      personKey: section.person.key,
+      bodies,
+      claimBodyIds: bodies
+        .filter(
+          (shown) =>
+            shown.stage === 'directed' &&
+            memberCoverageOf(section.members.get(shown.body.id)) === 'covered',
+        )
+        .map((shown) => shown.body.id),
+      ownWords: ownWordsShown(ctx, section.scope.scope),
+      executiveScopes,
+    });
+  }
+  return views;
+}
+
+/** The rows read for a shown holder. */
+function recordPerson(
+  personId: string,
+  view: HolderView & { shown: true },
+  parts: { executive: boolean; ownWords: boolean },
+): WinPathRecordPerson {
+  return {
+    personId,
+    bodyIds: view.bodies.map((shown) => shown.body.id),
+    executiveScopes: parts.executive ? view.executiveScopes : [],
+    ownWords: parts.ownWords && view.ownWords,
+  };
+}
+
+/** The holds and overrides in force on the rows read (12c L-record-hold, PC12C-01). */
+function changesFor(db: Db, rows: WinPathRecordRows): Promise<RecordReadChanges> {
+  return loadRecordChanges(db, {
+    measureKeys: rows.latest.flatMap((row) => (row.measureKey === null ? [] : [row.measureKey])),
+    memberVoteKeys: rows.latest.flatMap((row) =>
+      row.memberVoteKey === null ? [] : [row.memberVoteKey],
+    ),
+    claimKeys: [],
+    personKeys: [],
+    quoteKeys: rows.quotes.map((quote) => quote.sourceKey),
+  });
+}
+
+/**
+ * A row as the changes in force leave it: null when its member vote or its measure's label is held
+ * or withdrawn; a member-vote override `set` gives its option.
+ */
+function shownRow(row: WinPathLatestRow, changes: RecordReadChanges): WinPathLatestRow | null {
+  if (row.measureKey !== null) {
+    const label = changes.labelOverrides.get(row.measureKey);
+    if (changes.heldMeasures.has(row.measureKey) || label?.action === 'withdraw') {
+      return null;
+    }
+  }
+  if (row.memberVoteKey === null) {
+    return row;
+  }
+  const vote = changes.voteOverrides.get(row.memberVoteKey);
+  if (changes.heldMemberVotes.has(row.memberVoteKey) || vote?.action === 'withdraw') {
+    return null;
+  }
+  return vote?.action === 'set' ? { ...row, option: vote.option } : row;
+}
+
+/** The neutral topic name of each issue (12c L-25): the rubric's, from the issue's first family. */
+function topicNamesOf(families: readonly FamilyRow[]): Map<string, string> {
+  const names = new Map<string, string>();
+  for (const family of families) {
+    if (!names.has(family.issueId)) {
+      names.set(family.issueId, family.issueTopicName);
+    }
+  }
+  return names;
+}
+
+/** The report target and link of a row (L-record-item-url). */
+function itemUrlOf(row: WinPathLatestRow, personSlug: string): string | null {
+  if (row.memberVoteKey !== null) {
+    return itemUrl({
+      targetType: 'member_vote',
+      targetKey: row.memberVoteKey,
+      personSlug,
+      committeeFecId: null,
+      issueId: row.issueId,
+    });
+  }
+  if (row.measureKey !== null && row.measureSlug !== null) {
+    return itemUrl({
+      targetType: 'measure_label',
+      targetKey: row.measureKey,
+      personSlug,
+      committeeFecId: null,
+      measureSlug: row.measureSlug,
+    });
+  }
+  return null;
+}
+
+/** The official links of a row: the roll call and its measure, the measure, or the action and its document. */
+function linksOf(row: WinPathLatestRow): WinRecordTopic['latest'][number]['links'] {
+  const links: Array<{ kind: string; url: string | null }> =
+    row.kind === 'vote' || row.kind === 'local_vote'
+      ? [
+          { kind: 'roll_call', url: row.sourceUrl },
+          { kind: 'measure', url: row.measureUrl },
+        ]
+      : row.kind === 'sponsored'
+        ? [{ kind: 'measure', url: row.sourceUrl }]
+        : [
+            { kind: 'source', url: row.sourceUrl },
+            { kind: 'document', url: row.documentUrl },
+          ];
+  return links.flatMap((link) => {
+    const url = httpsOrNull(link.url);
+    return url === null ? [] : [{ kind: link.kind, url, host: hostOf(url) }];
+  });
+}
+
+/** One family's lines for the person in one body (L-record-lines, after L-record-recompute). */
+function familyCount(
+  shown: ShownClaim,
+  body: RecordBodyRow,
+  relatedRows: number,
+): { familyId: string; lines: RenderedLine[] } | null {
+  const { claim, family, recomputed } = shown;
+  if (claim.kind === 'prior_office_votes') {
+    return null;
+  }
+  const input: FamilyLinesInput = {
+    kind: claim.kind,
+    counts: recomputed.counts,
+    notVoting: recomputed.notVoting,
+    relatedRows,
+    phrases: {
+      effect: family.effectPhrase,
+      reverse: family.reversePhrase,
+      outcome: family.outcomeName,
+    },
+    bodyName: body.name,
+    priorOffice: null,
+  };
+  const lines = recomputed.underReview ? [line('record.under_review', {})] : familyLines(input);
+  return lines.length === 0 ? null : { familyId: family.sourceKey, lines };
+}
+
+type TopicInput = {
+  issueId: string;
+  personId: string;
+  personSlug: string;
+  view: HolderView & { shown: true };
+  rows: WinPathRecordRows;
+  changes: RecordReadChanges;
+  claims: readonly ShownClaim[];
+  topicNames: ReadonlyMap<string, string>;
+};
+
+/** One topic of the record part, or null when the person has nothing listed on it. */
+function topicOf(t: TopicInput): WinRecordTopic | null {
+  const topicName = t.topicNames.get(t.issueId);
+  if (topicName === undefined) {
+    return null;
+  }
+  const latest = t.rows.latest
+    .filter((row) => row.personId === t.personId && row.issueId === t.issueId)
+    .flatMap((row) => {
+      const kept = shownRow(row, t.changes);
+      const url = kept === null ? null : itemUrlOf(kept, t.personSlug);
+      if (kept === null || url === null) {
+        return [];
+      }
+      return [
+        {
+          kind: kept.kind,
+          date: kept.date,
+          identifier: kept.identifier,
+          title: kept.title,
+          option: kept.option,
+          links: linksOf(kept),
+          itemUrl: url,
+        },
+      ];
+    })
+    .slice(0, WIN_RECORD_LATEST);
+  const listed = t.rows.listed.filter(
+    (row) => row.personId === t.personId && row.issueId === t.issueId,
+  );
+  const listedCount = listed.reduce((sum, row) => sum + row.count, 0);
+  const quote = t.rows.quotes.find(
+    (row) =>
+      row.personId === t.personId &&
+      row.issueId === t.issueId &&
+      !t.changes.heldQuotes.has(row.sourceKey) &&
+      !t.changes.withdrawnQuotes.has(row.sourceKey),
+  );
+  const directed = t.view.bodies.some((shown) => shown.stage === 'directed');
+  const bodyOf = new Map(t.view.bodies.map((shown) => [shown.body.id, shown.body]));
+  // A listed body never sends a direction: its counts are [] (D-948).
+  const counts = directed
+    ? t.claims
+        .filter((shown) => shown.claim.issueId === t.issueId)
+        .sort(
+          (a, b) =>
+            a.family.sort - b.family.sort ||
+            (bodyOf.get(a.claim.bodyId)?.sort ?? 0) - (bodyOf.get(b.claim.bodyId)?.sort ?? 0),
+        )
+        .flatMap((shown) => {
+          const body = bodyOf.get(shown.claim.bodyId);
+          if (body === undefined) {
+            return [];
+          }
+          const related = listed
+            .filter((row) => row.bodyId === body.id && row.familyId === shown.claim.familyId)
+            .reduce((sum, row) => sum + row.count, 0);
+          const count = familyCount(shown, body, related);
+          return count === null ? [] : [count];
+        })
+    : [];
+  const ownWords =
+    quote === undefined
+      ? null
+      : {
+          quote: quote.quote,
+          sourceUrl: quote.sourceUrl,
+          sourceDomain: hostOf(quote.sourceUrl),
+          pageDate: quote.pageDate,
+        };
+  if (listedCount === 0 && latest.length === 0 && ownWords === null && counts.length === 0) {
+    return null;
+  }
+  return {
+    issueId: t.issueId,
+    topicName,
+    stage: directed ? 'directed' : 'listed',
+    counts,
+    latest,
+    listedCount,
+    ownWords,
+    votesHref: `/c/${t.personSlug}/record/${t.issueId}`,
+    positionSummary: null,
+  };
+}
+
+/** The issue ids in order, each once. */
+function distinct(ids: readonly string[]): string[] {
+  return [...new Set(ids)];
+}
+
+/** The record part: the first holder up next on the viewer's first WIN_RECORD_TOPICS issues. */
+export const buildWinPathRecord: BuildWinPathRecord = async (deps, input) => {
+  const { db } = deps;
+  // A public page passes the issues of a logged-out read (the office's impactIssueId, D-949).
+  const holder = input.holdersUpNext[0];
+  if (holder === undefined) {
+    const office = (await winPathOffices(db, [input.officeId])).get(input.officeId);
+    return {
+      status: 'not_known',
+      personId: null,
+      name: null,
+      topics: [],
+      recordHref: null,
+      checkUrl: httpsOrNull(office?.jurisdictionWebsite),
+    };
+  }
+  const ctx = await resolveRecordContext(deps, input.now);
+  const view = (await holderViews(db, ctx, [holder.personId])).get(holder.personId);
+  if (view === undefined || !view.shown) {
+    return NOT_SHOWN;
+  }
+  const issueIds = distinct(input.viewerIssueIds).slice(0, WIN_RECORD_TOPICS);
+  const rows = await winPathRecordRows(db, {
+    people: [recordPerson(holder.personId, view, { executive: true, ownWords: true })],
+    issueIds,
+    limit: WIN_RECORD_LATEST,
+  });
+  const changes = await changesFor(db, rows);
+  const families = await issueFamilies(db);
+  const claims =
+    view.personKey === null || view.claimBodyIds.length === 0 || issueIds.length === 0
+      ? []
+      : ((
+          await loadShownClaims(
+            db,
+            [{ personId: holder.personId, personKey: view.personKey, bodyIds: view.claimBodyIds }],
+            familyIndex(families),
+          )
+        ).get(holder.personId) ?? []);
+  const topicNames = topicNamesOf(families);
+  const topics = issueIds.flatMap((issueId) => {
+    const topic = topicOf({
+      issueId,
+      personId: holder.personId,
+      personSlug: holder.slug,
+      view,
+      rows,
+      changes,
+      claims,
+      topicNames,
+    });
+    return topic === null ? [] : [topic];
+  });
+  const known = topics.some(
+    (topic) => topic.listedCount > 0 || topic.latest.length > 0 || topic.ownWords !== null,
+  );
+  const bodyPage = view.bodies
+    .map((shown) => httpsOrNull(shown.body.minutesUrl) ?? httpsOrNull(shown.body.sourceUrl))
+    .find((url) => url !== null);
+  const checkUrl =
+    bodyPage ??
+    httpsOrNull(
+      (await winPathOffices(db, [input.officeId])).get(input.officeId)?.jurisdictionWebsite,
+    );
+  return {
+    status: known ? 'known' : 'not_known',
+    personId: holder.personId,
+    name: holder.name,
+    topics,
+    recordHref: `/c/${holder.slug}/record`,
+    checkUrl,
+  };
+};
+
+/** The record items of a page: each office's holder on the viewer's first issue, in one batched read. */
+export const buildWinLineRecord: BuildWinLineRecord = async (deps, input) => {
+  const { db } = deps;
+  const items = new Map<string, OfficeWinLine['record']>();
+  const offices = input.offices.flatMap((office) =>
+    office.holder === null ? [] : [{ officeId: office.officeId, holder: office.holder }],
+  );
+  // With records_on off nothing shows, and no record table is read.
+  if (offices.length === 0 || !(await flagsOf(deps).isOn('records_on'))) {
+    return items;
+  }
+  const ctx = await resolveRecordContext(deps, input.now);
+  const views = await holderViews(
+    db,
+    ctx,
+    offices.map((office) => office.holder.personId),
+  );
+  const shownOffices = offices.filter(
+    (office) => views.get(office.holder.personId)?.shown === true,
+  );
+  if (shownOffices.length === 0) {
+    return items;
+  }
+  // A public page and a viewer with no issues read each office's impactIssueId (D-949).
+  const viewerFirst = input.publicPage ? undefined : input.viewerIssueIds[0];
+  const officeRows =
+    viewerFirst === undefined
+      ? await winPathOffices(
+          db,
+          shownOffices.map((office) => office.officeId),
+        )
+      : new Map<string, { strongestIssueId: string | null }>();
+  const issueOf = new Map(
+    shownOffices.map((office) => [
+      office.officeId,
+      viewerFirst ?? officeRows.get(office.officeId)?.strongestIssueId ?? null,
+    ]),
+  );
+  const people = new Map<string, WinPathRecordPerson>();
+  for (const office of shownOffices) {
+    const view = views.get(office.holder.personId);
+    if (view?.shown === true) {
+      people.set(
+        office.holder.personId,
+        recordPerson(office.holder.personId, view, { executive: false, ownWords: false }),
+      );
+    }
+  }
+  const rows = await winPathRecordRows(db, {
+    people: [...people.values()],
+    issueIds: distinct([...issueOf.values()].flatMap((id) => (id === null ? [] : [id]))),
+    limit: 1,
+  });
+  const changes = await changesFor(db, rows);
+  const topicNames = topicNamesOf(await issueFamilies(db));
+  for (const { officeId, holder } of shownOffices) {
+    items.set(
+      officeId,
+      recordItemOf(holder, issueOf.get(officeId) ?? null, rows, changes, topicNames),
+    );
+  }
+  return items;
+};
+
+/** One office's record item; null when nothing is listed for the holder on the issue. */
+function recordItemOf(
+  holder: HolderUpNextRef,
+  issueId: string | null,
+  rows: WinPathRecordRows,
+  changes: RecordReadChanges,
+  topicNames: ReadonlyMap<string, string>,
+): RecordItem | null {
+  const topicName = issueId === null ? undefined : topicNames.get(issueId);
+  if (issueId === null || topicName === undefined) {
+    return null;
+  }
+  const listedCount = rows.listed
+    .filter((row) => row.personId === holder.personId && row.issueId === issueId)
+    .reduce((sum, row) => sum + row.count, 0);
+  const newest = rows.latest
+    .filter((row) => row.personId === holder.personId && row.issueId === issueId)
+    .flatMap((row) => {
+      const kept = shownRow(row, changes);
+      return kept === null ? [] : [kept];
+    })[0];
+  const url = newest === undefined ? null : itemUrlOf(newest, holder.slug);
+  // An item is drawn with its latest row's receipt: none left after the holds, no item.
+  if (newest === undefined || url === null || newest.kind === 'executive') {
+    return null;
+  }
+  return {
+    personId: holder.personId,
+    name: holder.name,
+    issueId,
+    topicName,
+    listedCount,
+    latest: {
+      kind: newest.kind === 'sponsored' ? 'sponsored' : 'vote',
+      identifier: newest.identifier,
+      option: newest.option,
+      date: newest.date,
+      itemUrl: url,
+    },
+    proof: { sourceUrl: httpsOrNull(newest.sourceUrl), checkedAt: newest.checkedAt.toISOString() },
+  };
+}
