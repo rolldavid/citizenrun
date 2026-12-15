@@ -106,7 +106,7 @@ government_types:
         term_years:
           value: 4
           source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
-          quote: 'Beginning in November 2004, three Commissioners shall be elected to four-year terms, and in November 2006, four Commissioners shall be elected to four-year terms.'
+          quote: 'Beginning in November 2004, three Commissioners shall be elected to four-year terms'
           citation: 'Johnson County Home Rule Charter, § 2.02'
         term_limit_terms: null
         term_start:
