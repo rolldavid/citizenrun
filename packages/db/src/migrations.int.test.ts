@@ -3577,3 +3577,28 @@ describe('the office body pages migration', () => {
     }
   });
 });
+
+describe('the jurisdiction employment migration', () => {
+  it('adds the two nullable integer columns, null on an existing row', async () => {
+    expect(
+      await rows<{ name: string; type: string; nullable: string }>(
+        sql`select column_name as name, data_type as type, is_nullable as nullable
+            from information_schema.columns
+            where table_schema = 'public' and table_name = 'jurisdictions'
+              and column_name in ('government_employees_fte', 'government_employees_year')
+            order by column_name`,
+      ),
+    ).toEqual([
+      { name: 'government_employees_fte', type: 'integer', nullable: 'YES' },
+      { name: 'government_employees_year', type: 'integer', nullable: 'YES' },
+    ]);
+    const db = getTestDb();
+    const jurisdiction = await insertJurisdiction(db);
+    expect(
+      await rows<{ fte: number | null; year: number | null }>(
+        sql`select government_employees_fte as fte, government_employees_year as year
+            from jurisdictions where id = ${jurisdiction.id}::uuid`,
+      ),
+    ).toEqual([{ fte: null, year: null }]);
+  });
+});
