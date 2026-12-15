@@ -13,7 +13,7 @@ import type { BodyFixtures, FixtureResult } from './motion-rules.fixtures.ts';
 import { decideRollCalls } from './motion-rules.ts';
 import { classifiedRow, mapRow } from './motion-rules.rows.fixtures.ts';
 import { datedVersions } from './openstates-build.ts';
-import { VersionMapRowSchema } from './rows.ts';
+import { DIVISION_TEXTS_MAX, RecordsVersionRowSchema, VersionMapRowSchema } from './rows.ts';
 import type { ClassifiedRollCall, DatedVersion, RollCallRow, VersionRow } from './types.ts';
 import {
   LABEL_TOKEN_LIMIT,
@@ -754,6 +754,29 @@ describe('textToLabel (rules 5 and 6)', () => {
     expect(out.unitsFromSummary).toBe(false);
     expect(out.codeHalf).toEqual({ mixed: true, quote: 'DIVISION A—FIXTURE AGRICULTURE' });
     expect(new Set(out.units.map((unit) => unit.sha256)).size).toBe(3);
+  });
+
+  it('an omnibus of 45 divisions (A to SS) keeps one unit per division, and the version row takes every hash', () => {
+    // Made-up text: past the old bound of 40, under DIVISION_TEXTS_MAX.
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const designations = [...letters, ...letters.slice(0, 19).map((l) => `${l}${l}`)];
+    expect(designations.at(-1)).toBe('SS');
+    const headings = designations.map((d, i) => `DIVISION ${d}—FIXTURE PART ${String(i + 1)}`);
+    const text = padAfter(headings.join('\n'), /^DIVISION /u, 60);
+    expect(estimate(text)).toBeGreaterThan(LABEL_TOKEN_LIMIT);
+    const out = textToLabel({
+      tier: 'congress',
+      versionKey: 'congress:117:hr:9999@enr',
+      text,
+      crsSummary: null,
+      labelBlockChars: BLOCK,
+    });
+    expect(out.basis).toBe('capped');
+    expect(out.units.map((unit) => unit.division)).toEqual(headings);
+    const hashes = out.units.map((unit) => unit.sha256);
+    expect(new Set(hashes).size).toBe(45);
+    expect(hashes.length).toBeLessThanOrEqual(DIVISION_TEXTS_MAX);
+    expect(RecordsVersionRowSchema.shape.division_text_sha256.safeParse(hashes).success).toBe(true);
   });
 
   it('CRS divisions when the text has none', async () => {
