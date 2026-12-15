@@ -8,9 +8,12 @@ import {
   PHOTO_CLIENT,
   PHOTO_SAMPLE,
   POLL_INTERVAL_MS,
+  READ_BURST,
+  READ_REFILL_MS,
   PerfArgsError,
   PerfPreconditionError,
   PerfTransportError,
+  VIDEO_CAP_MS,
   VIDEO_CLIENT,
   buildRecord,
   clipArgs,
@@ -20,6 +23,7 @@ import {
   planPosts,
   policyForm,
   postStatusReader,
+  readPacer,
   waitUntilLive,
 } from './media.ts';
 import type { Clock, MediaDeps, MediaPerfRecord, MediaSample, SpawnFn } from './media.ts';
@@ -136,7 +140,7 @@ describe('parseMediaArgs', () => {
       join(ROOT, 'docs', 'perf', 'x.json'),
       join(ROOT, 'scripts', 'x.json'),
       join(ROOT, 'plans', '..', 'scripts', 'x.json'),
-      'plans/docs/perf/x.json',
+      'x.json',
       join(ROOT, 'plans', 'docs', 'perf', 'x.txt'),
       join(ROOT, 'plans', 'missing', 'x.json'),
     ]) {
@@ -326,7 +330,73 @@ describe('waitUntilLive', () => {
     await expect(pending).rejects.toThrow('429');
     await expect(pending).rejects.not.toThrow('0190a1b2');
   });
+
+  it('the reads of a run stay under the address rule of the post read', async () => {
+    // social.publicRead's address rule as the API applies it to a signed-in reader: 120 a minute
+    // in memory, so 60 a replica, counted in fixed minutes of the clock.
+    for (const start of [0, 1_000, 30_000, 59_000]) {
+      const clock = fakeClock(start);
+      const limited = limitedReader(clock, 40_000);
+      const result = await waitUntilLive(limited.read, clock, VIDEO_CAP_MS, readPacer(clock));
+      expect(result.finalStatus, String(start)).toBe('live');
+      expect(result.ms, String(start)).toBeGreaterThanOrEqual(40_000);
+      expect(result.ms, String(start)).toBeLessThanOrEqual(40_000 + READ_REFILL_MS);
+      expect(limited.mostInAMinute(), String(start)).toBeLessThanOrEqual(60);
+    }
+    // Unpaced, the same reader is refused after 60 reads, 15 seconds into the sample.
+    const clock = fakeClock(0);
+    const unpaced = waitUntilLive(limitedReader(clock, 40_000).read, clock, VIDEO_CAP_MS);
+    await expect(unpaced).rejects.toThrow('429');
+  });
+
+  it('the pacer lets a burst through and then one read a refill', async () => {
+    const clock = fakeClock(0);
+    const pace = readPacer(clock);
+    for (let i = 0; i < READ_BURST; i += 1) {
+      await pace();
+    }
+    expect(clock.sleeps).toEqual([]);
+    await pace();
+    await pace();
+    expect(clock.sleeps).toEqual([READ_REFILL_MS, READ_REFILL_MS]);
+    // Every 60 seconds of a long run hold at most 57 reads.
+    const times: number[] = [];
+    const long = fakeClock(0);
+    const paced = readPacer(long);
+    for (let i = 0; i < 300; i += 1) {
+      await paced();
+      times.push(long.now());
+      await long.sleep(POLL_INTERVAL_MS);
+    }
+    const most = Math.max(
+      ...times.map((t) => times.filter((u) => u >= t && u < t + 60_000).length),
+    );
+    expect(most).toBeLessThanOrEqual(READ_BURST + 60_000 / READ_REFILL_MS + 1);
+  });
 });
+
+/**
+ * A post read that turns `live` `liveAfterMs` after it is made and answers 429 after the 60th read
+ * of a fixed minute, as the API's address rule does.
+ */
+function limitedReader(
+  clock: Clock,
+  liveAfterMs: number,
+): { read: () => Promise<string>; mostInAMinute: () => number } {
+  const t0 = clock.now();
+  const perMinute = new Map<number, number>();
+  const read = postStatusReader(() => {
+    const minute = Math.floor(clock.now() / 60_000);
+    const count = (perMinute.get(minute) ?? 0) + 1;
+    perMinute.set(minute, count);
+    if (count > 60) {
+      return Promise.resolve({ status: 429, body: { error: { code: 'rate_limited' } } });
+    }
+    const status = clock.now() - t0 >= liveAfterMs ? 'live' : 'processing';
+    return Promise.resolve({ status: 200, body: { status } });
+  }, '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b');
+  return { read, mostInAMinute: () => Math.max(0, ...perMinute.values()) };
+}
 
 function sample(
   ms: number | null,
@@ -432,7 +502,13 @@ function fakeWorld(options: {
   steps?: string[];
   env?: Record<string, string | undefined>;
   spawn?: SpawnFn;
+  /** Each post turns live this long after it is made; unset, at its second read. */
+  liveAfterMs?: number;
 }): Fake {
+  const clock = fakeClock();
+  const made = new Map<string, number>();
+  // The address rule of social.publicRead for a signed-in reader: 60 reads a fixed minute.
+  const readsByMinute = new Map<string, number>();
   const seen: Seen[] = [];
   const printed: string[] = [];
   const written = new Map<string, string>();
@@ -465,7 +541,7 @@ function fakeWorld(options: {
       events.push('store');
       return Promise.resolve(new Response(null, { status: 204 }));
     }
-    const path = url.slice(BASE.length);
+    const path = url.replace(/^https?:\/\/[^/]+/, '');
     const route = `${method} ${path.replace(/^\/v1\/posts\/.+$/, '/v1/posts/:id')}`;
     events.push(route);
     switch (route) {
@@ -514,13 +590,25 @@ function fakeWorld(options: {
       case 'POST /v1/posts': {
         const id = (body as { id: string }).id;
         openPost = id;
+        made.set(id, clock.now());
         return Promise.resolve(json(201, { id, status: 'processing' }));
       }
       case 'GET /v1/posts/:id': {
         const id = path.slice('/v1/posts/'.length);
         const n = (reads.get(id) ?? 0) + 1;
         reads.set(id, n);
-        const status = n >= 2 ? 'live' : 'processing';
+        const window = `${headers['x-real-ip'] ?? 'runner'} ${String(Math.floor(clock.now() / 60_000))}`;
+        const inWindow = (readsByMinute.get(window) ?? 0) + 1;
+        readsByMinute.set(window, inWindow);
+        if (inWindow > 60) {
+          return Promise.resolve(json(429, { error: { code: 'rate_limited' } }));
+        }
+        const liveAfterMs = options.liveAfterMs;
+        const status = (
+          liveAfterMs === undefined ? n >= 2 : clock.now() - (made.get(id) ?? 0) >= liveAfterMs
+        )
+          ? 'live'
+          : 'processing';
         if (status === 'live' && openPost === id) {
           openPost = null;
         }
@@ -559,7 +647,7 @@ function fakeWorld(options: {
 
   const deps: Partial<MediaDeps> = {
     fetch: fetchFake,
-    clock: fakeClock(),
+    clock,
     spawn: options.spawn ?? spawnFake,
     env: options.env ?? { PERF_REVIEW_CODE: CODE },
     stdout: (line) => {
@@ -627,16 +715,21 @@ describe('main', () => {
     const record = JSON.parse(world.written.get(OUT) ?? 'null') as MediaPerfRecord;
     expect(record.samples).toHaveLength(10);
     expect(record.samples.map((s) => s.account)).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 1, 1]);
-    expect(record.samples.every((s) => s.ms === 250 && s.polls === 2)).toBe(true);
+    // Each post is live at its second read; the first samples read 250 ms apart, and the later
+    // ones wait for the run's read bucket, so no sample is quicker than one poll.
+    expect(record.samples.every((s) => s.polls === 2)).toBe(true);
+    expect(record.samples.slice(0, 4).every((s) => s.ms === 250)).toBe(true);
+    expect(record.samples.every((s) => s.ms !== null && s.ms >= 250)).toBe(true);
+    const slowest = Math.max(...record.samples.map((s) => s.ms ?? 0));
     expect(record.cleanup).toEqual({ deleted: 10, failed: 0 });
     expect(record.environment).toBe('local');
     expect(record.gitSha).toBe('c'.repeat(40));
     expect(record.file.name).toBe('photo-1600x2000.jpg');
     expect(record.file.bytes).toBe(PHOTO_BYTES);
     expect(record.file.sha256).toMatch(/^[0-9a-f]{64}$/);
-    expect(record.result).toEqual({ maxMs: 250, liveCount: 10, passed: true });
+    expect(record.result).toEqual({ maxMs: slowest, liveCount: 10, passed: true });
     expect(world.printed).toEqual([
-      `perf:media photo: 10 of 10 live, max 250 ms (target 10000 ms) -> ${OUT}`,
+      `perf:media photo: 10 of 10 live, max ${String(slowest)} ms (target 10000 ms) -> ${OUT}`,
     ]);
     // Each post is deleted by its author, with the author's own address.
     const deletes = world.seen.filter((r) => r.method === 'DELETE');
@@ -795,6 +888,42 @@ describe('main', () => {
     ]);
     expect(one.seen.some((r) => r.url.endsWith('/v1/uploads'))).toBe(false);
     expect(one.written.size).toBe(0);
+  });
+
+  it('slow samples are timed without tripping the address rule of the post read', async () => {
+    // Three videos, each live 40 seconds after its post, from one account on one address.
+    const video = fakeWorld({ mode: 'video', liveAfterMs: 40_000 });
+    const videoCode = await main(
+      ['video', '--base-url', BASE, '--out', OUT, '--email', 'load_43@example.test'],
+      {
+        ...video.deps,
+        env: { PERF_REVIEW_CODE: CODE, FFMPEG_PATH: '/x/ffmpeg', FFPROBE_PATH: '/x/ffprobe' },
+      },
+    );
+    expect(video.printed.join('\n')).not.toContain('429');
+    expect(videoCode).toBe(0);
+    const videoRecord = JSON.parse(video.written.get(OUT) ?? 'null') as MediaPerfRecord;
+    expect(videoRecord.samples.map((s) => s.finalStatus)).toEqual(['live', 'live', 'live']);
+    for (const sample of videoRecord.samples) {
+      expect(sample.ms).toBeGreaterThanOrEqual(40_000);
+      expect(sample.ms).toBeLessThanOrEqual(40_000 + READ_REFILL_MS);
+    }
+
+    // Ten photos on staging, where every account reads from the runner's one address, each live
+    // 3 seconds after its post.
+    const photo = fakeWorld({ mode: 'photo', liveAfterMs: 3_000 });
+    const photoOut = join(OUTSIDE, 'photo-record.json');
+    const photoCode = await main(
+      ['photo', '--base-url', `https://${STAGING_HOST}`, '--out', photoOut, ...TWO],
+      photo.deps,
+    );
+    expect(photo.printed.join('\n')).not.toContain('429');
+    expect(photoCode).toBe(0);
+    const photoRecord = JSON.parse(photo.written.get(photoOut) ?? 'null') as MediaPerfRecord;
+    expect(photoRecord.result.liveCount).toBe(10);
+    for (const sample of photoRecord.samples) {
+      expect(sample.ms).toBeLessThanOrEqual(3_000 + READ_REFILL_MS);
+    }
   });
 
   it('a transport error writes no record and still deletes the posts made', async () => {

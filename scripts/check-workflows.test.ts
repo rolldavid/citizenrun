@@ -6,8 +6,10 @@ import {
   EAS_DISPATCH_PROFILES,
   EAS_JSON_FILE,
   EAS_WORKFLOW_FILE,
+  PERF_WORKFLOW_FILE,
   checkActionText,
   checkEasProfiles,
+  checkPerfDispatch,
   checkWorkflowText,
   cronMinutes,
   workflowFiles,
@@ -604,5 +606,67 @@ describe('checkEasProfiles', () => {
         readFileSync(join(root, EAS_JSON_FILE), 'utf8'),
       ),
     ).toEqual([]);
+  });
+});
+
+describe('checkPerfDispatch', () => {
+  const perf = (run: string, milestone: string, mediaIf: string): string =>
+    [
+      'on:',
+      '  workflow_dispatch:',
+      '    inputs:',
+      '      run:',
+      '        type: choice',
+      run,
+      '      milestone:',
+      '        type: string',
+      milestone,
+      '      media:',
+      '        type: boolean',
+      '        default: false',
+      'jobs:',
+      '  media:',
+      `    if: ${mediaIf}`,
+      '',
+    ].join('\n');
+  const RUN_OK =
+    '        options: [none, api, api-address, tiles]\n        default: none\n        required: false';
+  const MILESTONE_OK = "        default: ''\n        required: false";
+  const MEDIA_OK = "vars.RAILWAY_STAGING_READY == 'true' && inputs.media && inputs.run == 'none'";
+
+  it('each measurement can be dispatched alone', () => {
+    expect(checkPerfDispatch(perf(RUN_OK, MILESTONE_OK, MEDIA_OK))).toEqual([]);
+  });
+
+  it('a required input fails, because a media dispatch would be refused', () => {
+    const violations = checkPerfDispatch(
+      perf(
+        '        options: [api, api-address, tiles]\n        required: true',
+        '        required: true',
+        MEDIA_OK,
+      ),
+    );
+    expect(violations.map((v) => v.message)).toEqual([
+      'workflow_dispatch input run is required, so no job can be dispatched without it',
+      'workflow_dispatch input milestone is required, so no job can be dispatched without it',
+      'workflow_dispatch input run must offer none and default to it',
+    ]);
+    expect(
+      violations.every((v) => v.file === PERF_WORKFLOW_FILE && v.rule === 'perf-dispatch'),
+    ).toBe(true);
+  });
+
+  it('a media job that can run beside another measurement fails', () => {
+    const violations = checkPerfDispatch(
+      perf(RUN_OK, MILESTONE_OK, "vars.RAILWAY_STAGING_READY == 'true' && inputs.media"),
+    );
+    expect(violations.map((v) => v.message)).toEqual([
+      "job media must run only while inputs.run == 'none'",
+    ]);
+  });
+
+  it("the repository's perf.yml passes", () => {
+    const text = readFileSync(join(repoRoot(), PERF_WORKFLOW_FILE), 'utf8');
+    expect(checkPerfDispatch(text)).toEqual([]);
   });
 });

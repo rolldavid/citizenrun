@@ -3,18 +3,23 @@ name: perf
 # The staging measurements of the API and tile budgets, dispatched by hand once staging exists
 # (D-561). Every input reaches a script through env and is checked in the shell first, never
 # written into a run line. perf:android and map-features.ts run on the operator's machine only.
+# One dispatch starts one measurement, and no input is required, so each job can be dispatched
+# with its own inputs alone: `-f run=<api|api-address|tiles> -f milestone=<nn>` for those jobs,
+# `-f media=true` (with run left at none) for the media job.
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: Which measurement to run
+        description: Which measurement to run; none when only the media job runs
         type: choice
-        options: [api, api-address, tiles]
-        required: true
+        options: [none, api, api-address, tiles]
+        default: none
+        required: false
       milestone:
-        description: Two-digit milestone number for the record names, such as 03
+        description: Two-digit milestone number for the record names, such as 03 (api, api-address, tiles)
         type: string
-        required: true
+        default: ''
+        required: false
       email:
         description: The allow-listed measurement account
         type: string
@@ -133,7 +138,7 @@ jobs:
           if-no-files-found: warn
 
   media:
-    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.media
+    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.media && inputs.run == 'none'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 30

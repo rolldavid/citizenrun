@@ -39,6 +39,13 @@ export const VIDEO_SAMPLE = 3;
 export const PHOTO_TARGET_MS = 10_000; // BUD-photo-live
 export const VIDEO_TARGET_MS = 60_000; // BUD-video-live, D-251
 export const POLL_INTERVAL_MS = 250; // TEST-perf-media
+// The post read's per-address rule of social.publicRead (120 a minute in memory, so 60 a
+// minute per replica) holds for a signed-in reader too, in fixed minutes. A run's reads are
+// paced by a bucket of READ_BURST reads that refills one read every READ_REFILL_MS, so any
+// 60 seconds hold at most READ_BURST + 60_000 / READ_REFILL_MS + 1 = 57 reads: polls are
+// 250 ms apart while the bucket lasts and READ_REFILL_MS apart after it.
+export const READ_BURST = 8;
+export const READ_REFILL_MS = 1_250;
 export const PHOTO_CAP_MS = 30_000;
 export const VIDEO_CAP_MS = 120_000;
 export const NEW_ACCOUNT_POSTS_A_DAY = 5; // L-limits
@@ -103,9 +110,7 @@ function checkOut(out: string, repoRoot: string): string {
   if (isInside(root, path)) {
     const allowed = [join(root, 'plans'), join(root, '.review-evidence')];
     if (!allowed.some((top) => path.startsWith(`${top}${sep}`))) {
-      throw new PerfArgsError(
-        '--out inside the repository must be under plans/ or .review-evidence/',
-      );
+      throw new PerfArgsError('--out inside the repository must be in a git-ignored record folder');
     }
   }
   return path;
@@ -280,19 +285,52 @@ export type LiveResult = {
 
 const ENDING: ReadonlySet<string> = new Set(['failed', 'held', 'removed']);
 
+/** Waits, when it must, until one more read of a post keeps the run under the address rule. */
+export type ReadPacer = () => Promise<void>;
+
 /**
- * Reads the status at once, then every POLL_INTERVAL_MS, timing from the call (made as the
- * POST /v1/posts response has been read): `live` ends with its time, `failed`, `held` or `removed`
- * at once with no time, and the cap with `timeout`.
+ * A bucket of READ_BURST reads refilled one read every READ_REFILL_MS, on the given clock. One
+ * pacer serves a whole run, so the reads of every sample count together.
+ */
+export function readPacer(
+  clock: Clock,
+  burst: number = READ_BURST,
+  refillMs: number = READ_REFILL_MS,
+): ReadPacer {
+  let tokens = burst;
+  let last = clock.now();
+  const refill = (): void => {
+    const now = clock.now();
+    tokens = Math.min(burst, tokens + (now - last) / refillMs);
+    last = now;
+  };
+  return async () => {
+    refill();
+    while (tokens < 1) {
+      await clock.sleep(Math.ceil((1 - tokens) * refillMs));
+      refill();
+    }
+    tokens -= 1;
+  };
+}
+
+/**
+ * Reads the status at once, then every POLL_INTERVAL_MS or later when `pace` holds a read back,
+ * timing from the call (made as the POST /v1/posts response has been read): `live` ends with its
+ * time, `failed`, `held` or `removed` at once with no time, and the cap with `timeout`.
  */
 export async function waitUntilLive(
   readStatus: () => Promise<string>,
   clock: Clock,
   capMs: number,
+  pace?: ReadPacer,
 ): Promise<LiveResult> {
   const t0 = clock.now();
   let polls = 0;
   for (;;) {
+    if (pace !== undefined) {
+      await pace();
+    }
     let status: string;
     try {
       status = await readStatus();
@@ -804,6 +842,7 @@ export async function main(argv: readonly string[], deps?: Partial<MediaDeps>): 
     const plan = planPosts(ages, args.mode, new Date());
     const blob = new Blob([file.bytes], { type: file.contentType });
     const capMs = args.mode === 'photo' ? PHOTO_CAP_MS : VIDEO_CAP_MS;
+    const pace = readPacer(d.clock);
 
     for (const [index, accountIndex] of plan.entries()) {
       const account = accounts[accountIndex];
@@ -848,6 +887,7 @@ export async function main(argv: readonly string[], deps?: Partial<MediaDeps>): 
         postStatusReader((method, path) => account.call(method, path), postId),
         d.clock,
         capMs,
+        pace,
       );
       samples.push({ ...result, index, account: accountIndex, uploadBytes: file.bytes.byteLength });
     }
