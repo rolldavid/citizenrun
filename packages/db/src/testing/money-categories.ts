@@ -98,7 +98,7 @@ export function makeMoneyCategoryBreakdown(
     entityId: columns.entityId ?? entity?.id ?? null,
     scope,
     cycle,
-    givers,
+    givers: columns.givers ?? givers,
     id: columns.id ?? civicId('money_category_breakdowns', sourceKey),
     sourceKey,
   };
