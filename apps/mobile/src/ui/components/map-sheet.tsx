@@ -108,8 +108,8 @@ const HEADER: ViewStyle = {
   alignItems: 'center',
   paddingVertical: space.x3,
 };
-const TITLE: ViewStyle = { flex: 1, minWidth: 0 };
-const COUNT: ViewStyle = { marginLeft: space.x3 };
+const TITLE: ViewStyle = { flex: 1, minWidth: 0, gap: space.x1 };
+
 const CLOSE: ViewStyle = { marginLeft: space.x2 };
 const ROW: ViewStyle = {
   flexDirection: 'row',
@@ -145,14 +145,12 @@ function detentAt(top: number, tops: Tops): Detent {
   return nearest;
 }
 
-type HeaderProps = Pick<MapSheetProps, 'place' | 'onSwipePlace' | 'testID'> & {
+type HeaderProps = Pick<MapSheetProps, 'place' | 'onSwipePlace' | 'testID' | 'onClose'> & {
   gutter: number;
-  /** After the count: the panel's close button. */
-  trailing?: ReactNode;
 };
 
 /** The place and its count. With `onSwipePlace` it carries the two actions a swipe stands for. */
-function Header({ place, onSwipePlace, testID, gutter, trailing }: HeaderProps): JSX.Element {
+function Header({ place, onSwipePlace, testID, gutter, onClose }: HeaderProps): JSX.Element {
   const { t } = useTranslation('common');
   const actions =
     onSwipePlace === undefined
@@ -181,15 +179,21 @@ function Header({ place, onSwipePlace, testID, gutter, trailing }: HeaderProps):
             {place.title}
           </Text>
         )}
-      </View>
-      {place === null ? null : (
-        <View style={COUNT}>
+        {place === null ? null : (
           <Text role="meta" tone="secondary" tabular={true}>
             {place.countLabel}
           </Text>
-        </View>
-      )}
-      {trailing}
+        )}
+      </View>
+      <View style={CLOSE}>
+        <IconButton
+          icon="close"
+          variant="plain"
+          label={t('ui.close')}
+          onPress={onClose}
+          testID={`${testID}-close`}
+        />
+      </View>
     </View>
   );
 }
@@ -232,7 +236,7 @@ function MapSheetRow({ office, gutter, onHoverOffice, testID }: RowProps): JSX.E
             </View>
             <View style={WORDS}>
               <Text role="label">{office.title}</Text>
-              <Text role="caption" tone="secondary" numberOfLines={1}>
+              <Text role="caption" tone="secondary">
                 {office.line}
               </Text>
               {office.result === null ? null : (
@@ -346,7 +350,6 @@ function Panel({
   testID,
 }: MapSheetProps): JSX.Element {
   const theme = useTheme();
-  const { t } = useTranslation('common');
   const { gutter } = useBreakpoint();
   return (
     <View
@@ -358,17 +361,7 @@ function Panel({
         testID={testID}
         gutter={gutter}
         {...(onSwipePlace === undefined ? {} : { onSwipePlace })}
-        trailing={
-          <View style={CLOSE}>
-            <IconButton
-              icon="close"
-              variant="plain"
-              label={t('ui.close')}
-              onPress={onClose}
-              testID={`${testID}-close`}
-            />
-          </View>
-        }
+        onClose={onClose}
       />
       <Rule variant="soft" />
       <ScrollView style={FILL} nestedScrollEnabled={true}>
@@ -607,8 +600,17 @@ function Sheet({
               <View style={GRABBER_ROW}>
                 <Pressable
                   role="button"
-                  label={t('ui.sheet.close')}
-                  onPress={close}
+                  label={detent === 'full' ? t('ui.mapSheet.collapse') : t('ui.mapSheet.expand')}
+                  state={{ expanded: detent === 'full' }}
+                  onPress={() => {
+                    if (tops === null) return;
+                    scheduleOnUI(
+                      settle,
+                      detent === 'full' ? tops.half : tops.full,
+                      'standard',
+                      onSettled,
+                    );
+                  }}
                   drawn={GRABBER_DRAWN}
                   radius={radius.full}
                   testID={`${testID}-grabber`}
@@ -618,6 +620,7 @@ function Sheet({
               </View>
               <Header
                 place={place}
+                onClose={close}
                 testID={testID}
                 gutter={gutter}
                 {...(onSwipePlace === undefined ? {} : { onSwipePlace })}
