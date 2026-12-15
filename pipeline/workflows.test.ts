@@ -3228,6 +3228,33 @@ describe('the governing-body discovery jobs of pipeline-crawl.yml', () => {
   });
 });
 
+/** The container step that gives the CourtListener judges read its `bzip2` (courtlistener.ts). */
+const BZIP2_INSTALL = 'apt-get update && apt-get install -y --no-install-recommends bzip2';
+
+describe('the jobs that unpack CourtListener bulk files', () => {
+  it('every container job that runs local-bodies installs bzip2 before it', () => {
+    const found: string[] = [];
+    for (const file of readdirSync(join(repoRoot(), '.github', 'workflows'))) {
+      if (!/^pipeline-.*\.yml$/.test(file)) continue;
+      const flow = ConsumerWorkflowSchema.parse(parse(text(file)));
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        const steps = entry.steps ?? [];
+        const reads = steps.findIndex((step) =>
+          /pipeline local-bodies --state "\$STATE"/.test(step.run ?? ''),
+        );
+        if (reads === -1) continue;
+        found.push(`${file} ${id}`);
+        // On the runner the image has bzip2; the Playwright container does not.
+        if (entry.container === undefined) continue;
+        const installs = steps.findIndex((step) => step.run === BZIP2_INSTALL);
+        expect(installs, `${file} ${id}`).toBeGreaterThan(-1);
+        expect(installs, `${file} ${id}`).toBeLessThan(reads);
+      }
+    }
+    expect(found).toEqual(['pipeline-local.yml local-bodies']);
+  });
+});
+
 describe('pipeline-local.yml', () => {
   const local = workflow('pipeline-local.yml');
 
@@ -3278,13 +3305,15 @@ describe('pipeline-local.yml', () => {
       PIPELINE_BROWSER: '1',
       CORPUS_LAW_KEY: '${{ secrets.CORPUS_KEY }}',
     });
-    expect(matrix.steps[2]?.env).toEqual({
+    expect(matrix.steps[2]?.run).toBe(BZIP2_INSTALL);
+    expect(matrix.steps[3]?.env).toEqual({
       STATE: '${{ matrix.state }}',
       LEGISTAR_BUDGET: '${{ needs.plan.outputs.budget }}',
     });
-    expect(matrix.steps[2]?.run).toBe(
+    expect(matrix.steps[3]?.run).toBe(
       'pnpm run pipeline local-bodies --state "$STATE" --legistar-budget "$LEGISTAR_BUDGET"',
     );
+    expect(matrix.steps).toHaveLength(4);
     // The plan job holds no key and runs no browser.
     expect(job(local, 'plan').env).toEqual(DATA_ENV);
     expect(job(local, 'plan').container).toBeUndefined();
