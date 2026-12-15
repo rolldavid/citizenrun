@@ -1,0 +1,43 @@
+form_id: or-sel-102
+sha256: b0cb99962d1581b73b5e38f31bdd26b319e8874b565913e07bd8fdfda5b6b741
+flatten: true
+rows_per_sheet: 10
+# The petition ID the elections official assigns, and the circulator's certification. The county box is
+# left for the candidate, since a sheet holds the voters of one county.
+never_fill:
+  - Petition ID
+  - Printed Name of Circulator
+  - Circulators Address street city zip code
+fields:
+  - {
+      pdf_name: "Candidate's Name",
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Candidate Information, name.',
+    }
+  - {
+      pdf_name: "Candidate's Office",
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Candidate Information, office.',
+    }
+  - {
+      pdf_name: "Candidate's Party Affiliation",
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Candidate Information, party.',
+    }
+  - {
+      pdf_name: District or Position Number,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Candidate Information, district or position number.',
+    }

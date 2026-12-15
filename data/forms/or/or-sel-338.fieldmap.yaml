@@ -1,0 +1,17 @@
+form_id: or-sel-338
+sha256: a1eba9a88fbe9ae6f1341e281624fb1dfe6ad556926cd873659b8795c50d869f
+flatten: true
+rows_per_sheet: null
+# The dates beside the filer's signatures. The contact name, phone and email are the filer's to write.
+never_fill:
+  - Date Signed
+  - Date Signed2
+fields:
+  - {
+      pdf_name: Petition IDCandidates Name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: "Petition ID/Candidate's Name; the petition ID, when one was assigned, is the candidate's to add.",
+    }

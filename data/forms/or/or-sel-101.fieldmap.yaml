@@ -1,0 +1,41 @@
+form_id: or-sel-101
+sha256: a89b22f0f311a5c741eb5ac6992d3290f8cfe9a998aa4028b968a6e7c444f696
+flatten: true
+rows_per_sheet: null
+# The candidate's signature and the date beside it.
+never_fill:
+  - Candidate Signature
+  - Date
+fields:
+  - {
+      pdf_name: Filing for Office of,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Office Information, the office sought.',
+    }
+  - {
+      pdf_name: District Position or County,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Office Information, the district, position number or county of the office.',
+    }
+  - {
+      pdf_name: How you would like your name to appear on the ballotRow1,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Candidate Information, the name as it should appear on the ballot.',
+    }
+  - {
+      pdf_name: Residence Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Residence address, the street address box; city, state, zip and county have their own boxes.',
+    }
