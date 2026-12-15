@@ -1,0 +1,68 @@
+import gzip
+import json
+from pathlib import Path
+from typing import Any
+
+from conftest import FeedExport, write_export
+
+from citizenrun_ml.train_feed import main
+
+VERSION = "20270117-0123456"
+GIT_SHA = "0123456789abcdef0123456789abcdef01234567"
+
+
+def run(export_dir: Path, out: Path, model: str) -> int:
+    return main(
+        ["--model", model, "--export", str(export_dir), "--out", str(out), "--version", VERSION, "--git-sha", GIT_SHA]
+    )
+
+
+def fractional_values(lines: list[dict[str, Any]]) -> set[str]:
+    """The repr of every feature value of the fixture that is a float with a fractional part."""
+    found: set[str] = set()
+    for line in lines:
+        for value in line["features"].values():
+            if isinstance(value, float) and not value.is_integer():
+                found.add(repr(value))
+    return found
+
+
+def test_prints_no_rows(feed_export: FeedExport, tmp_path: Path, capfd: Any) -> None:
+    for model in ("feed_engage", "feed_deep", "feed_hide"):
+        assert run(feed_export.dir, tmp_path / "out", model) == 0
+    out, err = capfd.readouterr()
+    text = out + err
+    assert "group" not in text
+    groups = {line["group"] for line in feed_export.lines}
+    assert len(groups) == 60
+    for value in groups:
+        assert value not in text
+    for line in feed_export.lines:
+        assert line["snapshot"] not in text
+        assert line["session"] not in text
+    values = fractional_values(feed_export.lines)
+    assert values
+    for value in values:
+        assert value not in text
+    lines = text.splitlines()
+    assert len(lines) == 3
+    assert all(line.startswith("ml.") for line in lines)
+
+
+def test_a_bad_line_prints_no_value(feed_export: FeedExport, tmp_path: Path, capfd: Any) -> None:
+    lines = [dict(line) for line in feed_export.lines]
+    lines[7] = lines[7] | {"features": lines[7]["features"] | {"term_r": "a-row-value-7f3a"}}
+    export_dir = tmp_path / "bad"
+    write_export(export_dir, lines)
+    assert run(export_dir, tmp_path / "out", "feed_engage") == 1
+    assert capfd.readouterr() == ("ml.train.error name=feed_engage reason=fit_failed\n", "")
+    assert not (tmp_path / "out").exists()
+
+
+def test_a_line_that_does_not_parse_prints_no_value(feed_export: FeedExport, tmp_path: Path, capfd: Any) -> None:
+    export_dir = tmp_path / "broken"
+    write_export(export_dir, feed_export.lines)
+    text = "".join(json.dumps(line) + "\n" for line in feed_export.lines) + '{"group": "a-row-value-7f3a",\n'
+    (export_dir / "feed.ndjson.gz").write_bytes(gzip.compress(text.encode("utf-8"), mtime=0))
+    assert run(export_dir, tmp_path / "out", "feed_engage") == 1
+    assert capfd.readouterr() == ("ml.train.error name=feed_engage reason=fit_failed\n", "")
