@@ -1,0 +1,10 @@
+{
+  "url": "https://www.enr-scvotes.org/SC/115412/313728/json/en/electionsettings.json",
+  "fetchedAt": "2026-12-15T01:53:30.000Z",
+  "sha256": "785d2b6d3f4567c2acc98d9814f28ae3dbc7ca99656f3bdcbee7064a3d4d089f",
+  "contentType": "application/json",
+  "originalSha256": "b2bd5566a41ba3afe4e343ee79b081bbcfdc41c4f9068294821449773d8eaae0",
+  "transformations": [
+    "the gzip body the host sent, decompressed; otherwise unchanged"
+  ]
+}
