@@ -28,7 +28,10 @@ import {
   RubricVersionSchema,
   Sha256Schema,
 } from './kinds-common.ts';
-import { BExecutiveActionSchema } from './records-executive-schemas.ts';
+import {
+  BExecutiveActionLabelSchema,
+  BExecutiveActionSchema,
+} from './records-executive-schemas.ts';
 import {
   BCommitteeSeatSchema,
   BMemberAttendanceSchema,
@@ -750,10 +753,17 @@ export const RECORDS_FILES_R19 = [
 ] as const;
 /** The first revision of the committee and attendance files; a bundle below it has none of them. */
 export const RECORDS_SERVICE_REVISION = 19;
+/** The files of a revision 23 records bundle, in load order: revision 19's and the executive action labels, after their actions. */
+export const RECORDS_FILES_R23 = [...RECORDS_FILES_R19, 'executive_action_labels'] as const;
+/** The first revision of the executive action labels file; a bundle below it has none. */
+export const EXECUTIVE_LABELS_REVISION = 23;
 /** Any file a records bundle may carry and the loader stages; a file a lower revision lacks leaves its table untouched. */
-export type RecordsLoadFileName = (typeof RECORDS_FILES_R19)[number];
-/** The files the pipeline's records writer composes: every file but the executive actions, which the bundle adds itself. */
-export type RecordsBundleFileName = Exclude<RecordsLoadFileName, 'executive_actions'>;
+export type RecordsLoadFileName = (typeof RECORDS_FILES_R23)[number];
+/** The files the pipeline's records writer composes: every file but the executive actions and their labels, which the bundle adds itself. */
+export type RecordsBundleFileName = Exclude<
+  RecordsLoadFileName,
+  'executive_actions' | 'executive_action_labels'
+>;
 /** How a records file is cut: unparted, by measure part, by body key, or by record scope (`US` or a state code). */
 export type RecordsFilePart = 'none' | 'measure' | 'body' | 'scope';
 
@@ -778,6 +788,7 @@ export const RECORDS_FILE_PART: { readonly [F in RecordsLoadFileName]: RecordsFi
   record_committees: 'scope',
   committee_seats: 'scope',
   member_attendance: 'body',
+  executive_action_labels: 'scope',
 };
 
 /** The strict row schema of each records file. */
@@ -801,6 +812,7 @@ export const RECORDS_ROW_SCHEMAS: { readonly [F in RecordsLoadFileName]: z.ZodTy
   record_committees: BRecordCommitteeSchema,
   committee_seats: BCommitteeSeatSchema,
   member_attendance: BMemberAttendanceSchema,
+  executive_action_labels: BExecutiveActionLabelSchema,
 };
 
 export type BRecordBody = z.infer<typeof BRecordBodySchema>;

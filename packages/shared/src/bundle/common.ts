@@ -13,9 +13,10 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r18 the records kind's executive_actions file (D-943),
  *  r19 the records kind's record_committees, committee_seats and member_attendance files (D-942 O-N, D-1014),
  *  r20 the money kind's state_lobbying_rows file (D-942, D-1015),
- *  r21 the office's body_page_url and contact_url (D-1017). */
+ *  r21 the office's body_page_url and contact_url (D-1017),
+ *  r23 the records kind's executive_action_labels file (D-943). */
 export const STATE_LOBBYING_REVISION = 20;
-export const BUNDLE_SCHEMA_REVISION = 21;
+export const BUNDLE_SCHEMA_REVISION = 23;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 

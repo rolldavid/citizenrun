@@ -7,7 +7,7 @@ import { BundleManifestTooLargeError } from './errors.ts';
 import type { LoadOptions } from './load.ts';
 import { resolvePersonKeys } from './load-money-resolve.ts';
 import { applyRecordResolutions, countOrphanedRecordHolds } from './load-records-after.ts';
-import { loadRecordsExecutive } from './load-records-executive.ts';
+import { loadRecordsExecutive, loadRecordsExecutiveLabels } from './load-records-executive.ts';
 import {
   checkRecordReferences,
   skipPendingRecordRows,
@@ -254,6 +254,11 @@ export async function loadRecordsBundle(
         counts.executive_actions = await loadRecordsExecutive(
           tx,
           { bundleId, rows: rows.executive_actions ?? 0 },
+          choice.stagedParts,
+        );
+        counts.executive_action_labels = await loadRecordsExecutiveLabels(
+          tx,
+          { bundleId, rows: rows.executive_action_labels ?? 0 },
           choice.stagedParts,
         );
         // After record_body_members, which the attendance rows stand on.

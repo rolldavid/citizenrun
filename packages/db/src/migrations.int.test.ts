@@ -19,6 +19,7 @@ import {
   insertFieldReport,
   insertFilingTrack,
   insertForm,
+  insertIssueFamily,
   insertJurisdiction,
   insertNotification,
   insertOffice,
@@ -3123,6 +3124,159 @@ describe('the executive actions migration', () => {
       code: '23503',
       constraint: 'executive_actions_person_id_fkey',
     });
+  });
+});
+
+// T-executive_action_labels: the table the executive action labels migration adds, its names,
+// its checks and the cascade from its action.
+describe('the executive action labels migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('creates the table with its indexes, keys and checks', async () => {
+    expect(
+      await namesOf(sql`select indexname as name from pg_indexes
+        where schemaname = 'public' and tablename = 'executive_action_labels'`),
+    ).toEqual([
+      'executive_action_labels_action',
+      'executive_action_labels_issue',
+      'executive_action_labels_pkey',
+      'executive_action_labels_source_key_key',
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.executive_action_labels'::regclass and contype in ('c', 'f')`),
+    ).toEqual([
+      'executive_action_labels_executive_action_id_fkey',
+      'executive_action_labels_family_id_fkey',
+      'executive_action_labels_issue_id_fkey',
+      'executive_action_labels_method_check',
+      'executive_action_labels_quote_source_check',
+      'executive_action_labels_rubric_version_check',
+      'executive_action_labels_shape_check',
+    ]);
+    expect(
+      await namesOf(sql`select column_name as name from information_schema.columns
+        where table_schema = 'public' and table_name = 'executive_action_labels'
+          and column_name in ('yes_means', 'direction')`),
+    ).toEqual([]);
+  });
+
+  it('each check rejects a bad row, and deleting the action deletes its labels', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const family = await insertIssueFamily(db);
+    const actionId = newId();
+    await db.execute(
+      sql`insert into executive_actions (id, source_key, kind, scope, office_id, holder_conflict, title,
+                                         action_date, action_text, source_url, checked_at)
+          values (${actionId}::uuid, 'exec:US:executive_order:9100', 'executive_order', 'US',
+                  ${office.id}::uuid, false, 'Fixture order', '2025-03-14', 'Fixture words',
+                  'https://fixture.example.test/orders/', now())`,
+    );
+    type LabelValues = {
+      source_key: string;
+      executive_action_id: string;
+      issue_id: string;
+      family_id: string | null;
+      quote: string | null;
+      quote_source: string | null;
+      method: string;
+      rule_basis: string | null;
+      rubric_version: string | null;
+      model: string | null;
+    };
+    let n = 0;
+    const insert = (values: Partial<LabelValues>): Promise<unknown> => {
+      n += 1;
+      const row: LabelValues = {
+        source_key: `exec:US:executive_order:9100|${family.issueId}|${String(n)}`,
+        executive_action_id: actionId,
+        issue_id: family.issueId,
+        family_id: family.id,
+        quote: 'Fixture quote.',
+        quote_source: 'text',
+        method: 'two_pass',
+        rule_basis: null,
+        rubric_version: '2026.1',
+        model: 'fixture-model',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into executive_action_labels (id, source_key, executive_action_id, issue_id, family_id,
+                                                 quote, quote_source, method, rule_basis, rubric_version,
+                                                 model, checked_at)
+            values (${newId()}::uuid, ${row.source_key}, ${row.executive_action_id}::uuid, ${row.issue_id},
+                    ${row.family_id}::uuid, ${row.quote}, ${row.quote_source}, ${row.method},
+                    ${row.rule_basis}, ${row.rubric_version}, ${row.model}, now())`,
+      );
+    };
+    const TAG_ONLY: Partial<LabelValues> = {
+      method: 'tag_only',
+      family_id: null,
+      rubric_version: null,
+    };
+    const RULE: Partial<LabelValues> = {
+      method: 'rule',
+      family_id: null,
+      quote: null,
+      quote_source: null,
+      model: null,
+      rubric_version: null,
+      rule_basis: 'fixture-rule',
+    };
+    await insert({ source_key: 'fixture-label-1' });
+    await insert(TAG_ONLY);
+    await insert(RULE);
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_action_labels`),
+    ).toEqual([{ n: 3 }]);
+    const cases: [Partial<LabelValues>, string][] = [
+      [{ source_key: 'fixture-label-1' }, 'executive_action_labels_source_key_key'],
+      [{ method: 'title_only' }, 'executive_action_labels_method_check'],
+      [{ quote_source: 'summary' }, 'executive_action_labels_quote_source_check'],
+      [{ family_id: null }, 'executive_action_labels_shape_check'],
+      [{ quote: null }, 'executive_action_labels_shape_check'],
+      [{ quote_source: 'title' }, 'executive_action_labels_shape_check'],
+      [{ rubric_version: null }, 'executive_action_labels_shape_check'],
+      [{ model: null }, 'executive_action_labels_shape_check'],
+      [{ rule_basis: 'fixture-rule' }, 'executive_action_labels_shape_check'],
+      [{ ...TAG_ONLY, family_id: family.id }, 'executive_action_labels_shape_check'],
+      [{ ...TAG_ONLY, model: null }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, quote: 'Fixture quote.' }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, model: 'fixture-model' }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, rule_basis: null }, 'executive_action_labels_shape_check'],
+      [{ rubric_version: '2026' }, 'executive_action_labels_rubric_version_check'],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    expect(await violation(insert({ executive_action_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_executive_action_id_fkey',
+    });
+    expect(await violation(insert({ issue_id: 'not-an-issue' }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_issue_id_fkey',
+    });
+    expect(await violation(insert({ family_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_family_id_fkey',
+    });
+    await db.execute(sql`delete from executive_actions where id = ${actionId}::uuid`);
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_action_labels`),
+    ).toEqual([{ n: 0 }]);
   });
 });
 

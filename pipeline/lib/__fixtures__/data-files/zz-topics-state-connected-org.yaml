@@ -1,0 +1,12 @@
+issue: schools
+decisions:
+  - entity: state:ZZ:fixture-teachers-association
+    status: listed
+    basis: connected_org_statement
+    term: null
+    quote: Fixture quote of the connected organisation.
+    quote_url: https://fixture.example.test/about
+    read_on: 2026-12-01
+    saved_copy_sha256: '0000000000000000000000000000000000000000000000000000000000000000'
+    connected_org: { name: Fixture Organisation, source: form1 }
+    decided_on: 2026-12-01

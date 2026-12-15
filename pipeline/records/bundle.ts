@@ -10,7 +10,7 @@
 // hold (INV-82). Logs carry counts, scope codes and body keys only.
 import { rm } from 'node:fs/promises';
 import { BExecutiveActionSchema, BUNDLE_SCHEMA_REVISION } from '@citizenrun/shared';
-import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R19 } from '@citizenrun/shared/kinds';
+import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R23 } from '@citizenrun/shared/kinds';
 import type {
   BIssueFamily,
   BMeasureLabel,
@@ -182,7 +182,7 @@ async function freeVersion(ctx: RunContext): Promise<string> {
 type ScopeOutput = NonNullable<Awaited<ReturnType<typeof readScopeOutput>>> & { scope: string };
 
 function loadOrder(name: RecordsLoadFileName): number {
-  return RECORDS_FILES_R19.indexOf(name);
+  return RECORDS_FILES_R23.indexOf(name);
 }
 
 /** The committee and attendance rows of every scope, and what the committees outputs add to the inputs. */
