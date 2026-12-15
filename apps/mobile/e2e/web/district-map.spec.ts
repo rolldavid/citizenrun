@@ -16,10 +16,13 @@ const user = {
   email: 'seed_user_01@example.test',
   address: '198.51.100.101',
 };
-const facts = z.object({ officeWithDeadline: z.string().min(1) });
-function slug(): string {
+const facts = z.object({
+  officeWithDeadline: z.string().min(1),
+  districtHolder: z.object({ person: z.string().min(1), office: z.string().min(1) }),
+});
+function seedFacts(): z.infer<typeof facts> {
   const file = resolve(import.meta.dirname, '../.stack/seed-facts.json');
-  return facts.parse(JSON.parse(readFileSync(file, 'utf8'))).officeWithDeadline;
+  return facts.parse(JSON.parse(readFileSync(file, 'utf8')));
 }
 async function selected(page: Page, expected: string): Promise<void> {
   await expect.poll(() => new URL(page.url()).searchParams.get('office')).toBe(expected);
@@ -34,16 +37,16 @@ async function cleared(page: Page): Promise<void> {
   await expect(page.getByTestId(explore.mapCleared)).toHaveText('Showing the whole map.');
   await expect.poll(() => new URL(page.url()).searchParams.has('office')).toBe(false);
 }
-test.use({ extraHTTPHeaders: { 'x-real-ip': user.address } });
 test.describe('District maps', () => {
   test.use({
+    extraHTTPHeaders: { 'x-real-ip': user.address },
     storageState: async ({ browser, baseURL }, use) => {
       await use(await signedInState(browser, baseURL, user));
     },
   });
   test('open the district, return, reload and clear by keyboard', async ({ page }) => {
     test.setTimeout(120_000);
-    const officeSlug = slug();
+    const officeSlug = seedFacts().officeWithDeadline;
     const path = `/office/${officeSlug}`;
     await page.goto(path);
     const card = page.getByTestId(office.miniMap);
@@ -76,14 +79,12 @@ test.describe('District maps', () => {
     await cleared(page);
   });
   test('the officeholder card opens their current seat', async ({ page }) => {
-    await page.goto(`/office/${slug()}`);
-    await page.locator('a[href^="/c/"]').first().click();
+    const { districtHolder } = seedFacts();
+    await page.goto(`/c/${districtHolder.person}`);
     const card = page.getByTestId(person.miniMap);
     await expect(card).toHaveAccessibleName(/^Map with /);
-    const href = await page.locator('a[href^="/office/"]').first().getAttribute('href');
-    if (!href) throw new Error('Missing current seat');
     await card.click();
-    await selected(page, href.slice('/office/'.length));
+    await selected(page, districtHolder.office);
   });
   test('a missing office leaves the whole map', async ({ page }) => {
     await page.goto('/explore?view=map&office=zz-no-such-office');
@@ -94,18 +95,23 @@ test.describe('District maps', () => {
     await expect(page.getByTestId(explore.mapSheet)).toHaveCount(0);
   });
 });
-test('sign in returns a visitor to the district', async ({ page }) => {
+test('sign in returns a visitor to the district', async ({ page, context }, testInfo) => {
   test.setTimeout(90_000);
-  const officeSlug = slug();
+  // Each project exercises its own visitor's email flow, independently of cached sessions.
+  const number =
+    11 + testInfo.config.projects.findIndex((project) => project.name === testInfo.project.name);
+  const email = `seed_user_${String(number)}@example.test`;
+  await context.setExtraHTTPHeaders({ 'x-real-ip': `198.51.100.${String(100 + number)}` });
+  const officeSlug = seedFacts().officeWithDeadline;
   await page.goto(`/office/${officeSlug}`);
   await page.getByTestId(office.miniMap).click();
   await expect
     .poll(() => new URL(page.url()).searchParams.get('next'))
     .toBe(`/explore?view=map&office=${officeSlug}`);
   await page.getByTestId(auth.emailOption).click();
-  await page.getByTestId(auth.emailField).fill(user.email);
+  await page.getByTestId(auth.emailField).fill(email);
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();
-  await page.getByTestId(auth.codeField).fill(await readCode(page.request, user.email));
+  await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
   await selected(page, officeSlug);
 });
