@@ -52,9 +52,12 @@ import {
   localConflictsReportKey,
   localRunCounts,
   makeS09Local,
+  mergeRosterHolders,
   withRequestBudget,
+  withoutContactData,
 } from './s09-local.ts';
-import type { LocalRosterDeps } from './s09-local.ts';
+import type { LocalRosterDeps, RosterHolding } from './s09-local.ts';
+import { personalDataCheck } from '../bundle/checks.ts';
 import { applyLocalRosters } from './s09-people.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import type { HoldersOutput } from './people/holders.ts';
@@ -902,5 +905,191 @@ describe('stage 9 beside stage 9b (B4)', () => {
       confidence: 'medium',
     });
     expect(out.counts).toMatchObject({ roster_in_local: 1, roster_detailed: 1 });
+  });
+
+  it('leaves a statewide roster holder stage 9b holds to it and keeps the other unchanged', () => {
+    const court = (n: number) => `wa-fixture-court-of-appeals-division-${String(n)}`;
+    const built: HoldersOutput = {
+      people: [
+        rosterPerson(court(1), 'avery quill', 'Avery Quill'),
+        rosterPerson(court(2), 'blake marrow', 'Blake Marrow'),
+      ],
+      aliases: [],
+      officeholders: [
+        rosterHolder(court(1), 'avery quill'),
+        rosterHolder(court(2), 'blake marrow'),
+      ],
+      committees: [],
+      committeeMemberships: [],
+      candidates: [],
+      counts: {},
+      conflicts: [],
+      partyEvidence: new Map(),
+    };
+    const out = applyLocalRosters({
+      state: STATE,
+      built,
+      holderRows: [holderRow('Blake Marrow', court(2), { term_end: '2029-01-04' })],
+      officeRefs: [1, 2].map((n) =>
+        officeRef(court(n), { jurisdiction_key: `state:${STATE}`, jurisdiction_kind: 'state' }),
+      ),
+      // Stage 9b placed the first court's judge from the court administrator's directory.
+      local: new Map([
+        [
+          court(1),
+          { names: new Set(['avery quill']), people: new Set([`roster:${court(1)}:avery quill`]) },
+        ],
+      ]),
+    });
+    expect(out.officeholders).toEqual([rosterHolder(court(2), 'blake marrow')]);
+    expect(out.people.map((person) => person.name)).toEqual(['Blake Marrow']);
+    expect(out.counts).toMatchObject({ roster_in_local: 1, roster_detailed: 0 });
+  });
+
+  it('cuts a page quote before its contact value and uses none that cannot be cleared', () => {
+    // Every name, address, number and email here is made up.
+    const built: HoldersOutput = {
+      people: [
+        rosterPerson(R_COUNCIL(1), 'avery quill', 'Avery Quill'),
+        rosterPerson(R_COUNCIL(2), 'blake marrow', 'Blake Marrow'),
+      ],
+      aliases: [],
+      officeholders: [
+        rosterHolder(R_COUNCIL(1), 'avery quill'),
+        rosterHolder(R_COUNCIL(2), 'blake marrow'),
+      ],
+      committees: [],
+      committeeMemberships: [],
+      candidates: [],
+      counts: {},
+      conflicts: [],
+      partyEvidence: new Map(),
+    };
+    const out = applyLocalRosters({
+      state: STATE,
+      built,
+      holderRows: [
+        holderRow('Avery Quill', R_COUNCIL(1), {
+          quote: 'Council Member Avery Quill, 12 Fixture Court, (555) 010-0199',
+          seat_label: 'District 1',
+          term_end: '2029-01-04',
+          term_end_quote: 'Office hours: 555-010-0188. Avery Quill, term ends January 4, 2029',
+        }),
+        holderRow('Blake Marrow', R_COUNCIL(2), {
+          quote: 'Email council2@fixture.example.test to reach Blake Marrow',
+        }),
+      ],
+      officeRefs: [1, 2].map((n) =>
+        officeRef(R_COUNCIL(n), { jurisdiction_key: R_CITY, jurisdiction_kind: 'city' }),
+      ),
+      local: new Map(),
+    });
+    const quill = out.officeholders.find((row) => row.office_key === R_COUNCIL(1));
+    expect(quill?.field_meta['person']?.quote).toBe('Council Member Avery Quill');
+    // The term end's quote names the holder only after a phone number, so the term end is unused.
+    expect(quill?.term_end).toBeNull();
+    expect(quill?.field_meta['term_end']).toBeUndefined();
+    expect(quill?.seat_label).toBe('District 1');
+    const marrow = out.officeholders.find((row) => row.office_key === R_COUNCIL(2));
+    expect(marrow?.field_meta['person']).toBeUndefined();
+    const check = personalDataCheck({
+      people: [...out.people],
+      person_aliases: [...out.aliases],
+      officeholders: [...out.officeholders],
+    });
+    expect(check).toMatchObject({ passed: true, detail: 'matches=0' });
+  });
+});
+
+describe('contact values in roster holdings (D-084)', () => {
+  // Every name, address, number and email here is made up.
+  const page = 'https://www.fixturecity.example.gov/clerk';
+  const proofOf = (quote: string) => ({
+    source_url: page,
+    quote,
+    confidence: 'medium' as const,
+    checked_at: '2026-11-25T06:00:00.000Z',
+  });
+  const holding = (officeKey: string, quote: string, extra: Partial<RosterHolding> = {}) =>
+    ({
+      kind: 'roster_page',
+      officeKey,
+      name: 'Avery Quill',
+      first: 'Avery',
+      middle: null,
+      last: 'Quill',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      proof: proofOf(quote),
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+      ...extra,
+    }) satisfies RosterHolding;
+
+  it('keeps a holding with no contact value as it is', () => {
+    const clean = holding(R_COUNCIL(1), 'Town Clerk Avery Quill');
+    expect(withoutContactData(clean)).toBe(clean);
+  });
+
+  it('cuts the quote before its contact value and leaves out a seat or page holding one', () => {
+    const out = withoutContactData(
+      holding(R_COUNCIL(1), 'Town Clerk Avery Quill, P.O. Box 77, clerk@fixture.example.test', {
+        seatLabel: 'Call 555-010-0199',
+        website: 'https://www.fixturecity.example.gov/staff/5550100199',
+        termEnd: '2029-01-04',
+        termEndProof: proofOf('Avery Quill, term ends January 4, 2029'),
+      }),
+    );
+    expect(out).toMatchObject({
+      proof: proofOf('Town Clerk Avery Quill'),
+      seatLabel: null,
+      website: null,
+      termEnd: '2029-01-04',
+    });
+  });
+
+  it('refuses a holding whose name or only proof holds a contact value, and drops such a date', () => {
+    expect(withoutContactData(holding(R_COUNCIL(1), 'Reach 555-010-0199: Avery Quill'))).toBeNull();
+    expect(
+      withoutContactData(
+        holding(R_COUNCIL(1), 'Avery Quill', { name: 'Avery Quill 555-010-0199' }),
+      ),
+    ).toBeNull();
+    const dated = withoutContactData(
+      holding(R_COUNCIL(1), 'Town Clerk Avery Quill', {
+        termEnd: '2029-01-04',
+        termEndProof: proofOf('Phone 555-010-0199; Avery Quill serves to January 4, 2029'),
+      }),
+    );
+    expect(dated).toMatchObject({ termEnd: null, termEndProof: null });
+  });
+
+  it('merges only holdings whose rows pass the bundle personal-data check', () => {
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(R_COUNCIL(1), 'Town Clerk Avery Quill'),
+        holding(R_COUNCIL(2), 'Town Clerk Avery Quill (555) 010-0199'),
+        holding(R_COUNCIL(3), 'clerk@fixture.example.test or Avery Quill'),
+      ],
+      seats: new Map(),
+      derived: [],
+    });
+    expect(merged.counts).toMatchObject({
+      roster_new: 2,
+      roster_personal: 1,
+      roster_contact_trimmed: 1,
+    });
+    expect(merged.officeholders.map((row) => row.office_key)).toEqual([R_COUNCIL(1), R_COUNCIL(2)]);
+    const check = personalDataCheck({
+      people: [...merged.people],
+      person_aliases: [],
+      officeholders: [...merged.officeholders],
+    });
+    expect(check).toMatchObject({ passed: true, detail: 'matches=0' });
   });
 });
