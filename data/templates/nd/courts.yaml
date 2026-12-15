@@ -140,7 +140,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -213,7 +213,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -286,7 +286,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -359,7 +359,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -432,7 +432,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -505,7 +505,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -578,7 +578,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -651,7 +651,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -724,7 +724,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -797,7 +797,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -870,7 +870,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -943,7 +943,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1016,7 +1016,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1089,7 +1089,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1162,7 +1162,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1235,7 +1235,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1308,7 +1308,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1381,7 +1381,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1454,7 +1454,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1527,7 +1527,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1600,7 +1600,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1673,7 +1673,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1746,7 +1746,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1819,7 +1819,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1892,7 +1892,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -1965,7 +1965,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2038,7 +2038,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2111,7 +2111,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2184,7 +2184,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2257,7 +2257,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2330,7 +2330,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2403,7 +2403,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2476,7 +2476,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2549,7 +2549,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2622,7 +2622,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2695,7 +2695,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2768,7 +2768,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2841,7 +2841,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2914,7 +2914,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -2987,7 +2987,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3060,7 +3060,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3133,7 +3133,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3206,7 +3206,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3279,7 +3279,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3352,7 +3352,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3425,7 +3425,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3498,7 +3498,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3571,7 +3571,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3644,7 +3644,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3717,7 +3717,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3790,7 +3790,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3863,7 +3863,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -3936,7 +3936,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -4009,7 +4009,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -4082,7 +4082,7 @@ statewide:
       - kind: 'residency'
         value: 'resides within the judicial district where the judgeship has its chambers'
         source_url: 'https://ndlegis.gov/cencode/t27c05.pdf'
-        quote: 'Each district judge shall reside within the district where the judge''s chambers are located'
+        quote: "Each district judge shall reside within the district where the judge's chambers are located"
         citation: 'N.D.C.C. § 27-05-08(2)'
     job_restrictions:
       - kind: 'outside_employment_ban'
@@ -4108,7 +4108,20 @@ county_sets:
     citation: 'N.D. Sup. Ct. Admin. R. 6, § 1(b)'
   - id: 'court-northeast'
     name: 'Northeast Judicial District'
-    counties: ['38005', '38009', '38019', '38049', '38067', '38069', '38071', '38075', '38079', '38095', '38099']
+    counties:
+      [
+        '38005',
+        '38009',
+        '38019',
+        '38049',
+        '38067',
+        '38069',
+        '38071',
+        '38075',
+        '38079',
+        '38095',
+        '38099',
+      ]
     source_url: 'https://www.ndcourts.gov/legal-resources/rules/ndsupctadminr/6'
     quote: '(c) Northeast Judicial District consists of the counties of Benson, Bottineau, Cavalier, McHenry, Pembina, Pierce, Ramsey, Renville, Rolette, Towner and Walsh.'
     citation: 'N.D. Sup. Ct. Admin. R. 6, § 1(c)'
@@ -4126,7 +4139,23 @@ county_sets:
     citation: 'N.D. Sup. Ct. Admin. R. 6, § 1(e)'
   - id: 'court-southeast'
     name: 'Southeast Judicial District'
-    counties: ['38003', '38021', '38027', '38031', '38039', '38043', '38045', '38047', '38051', '38073', '38077', '38081', '38093', '38103']
+    counties:
+      [
+        '38003',
+        '38021',
+        '38027',
+        '38031',
+        '38039',
+        '38043',
+        '38045',
+        '38047',
+        '38051',
+        '38073',
+        '38077',
+        '38081',
+        '38093',
+        '38103',
+      ]
     source_url: 'https://www.ndcourts.gov/legal-resources/rules/ndsupctadminr/6'
     quote: '(f) Southeast Judicial District consists of the counties of Barnes, Dickey, Eddy, Foster, Griggs, Kidder, LaMoure, Logan, McIntosh, Ransom, Richland, Sargent, Stutsman and Wells.'
     citation: 'N.D. Sup. Ct. Admin. R. 6, § 1(f)'
