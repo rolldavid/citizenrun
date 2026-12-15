@@ -545,7 +545,7 @@ describe('presentCommittee', () => {
 });
 
 describe('the props of the seven components', () => {
-  it('case 16, milestone 14 form', () => {
+  it('case 16: no props type carries a vote key', () => {
     // No props type of the committee, dispute and method components can carry a vote: none has a
     // key a vote would use.
     type VoteKey = 'vote' | 'option' | 'tallies' | 'partyTallies' | 'counted' | 'motion';
