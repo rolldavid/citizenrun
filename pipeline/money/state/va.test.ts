@@ -607,8 +607,9 @@ describe('the va-elect parsers', () => {
     expect(vaElectionYear('senate', ['2026-06-30'], '2026-12-14')).toBeNull();
     // From 2027 the race then running.
     expect(vaElectionYear('house', ['2026-06-30'], '2027-03-01')).toBe(2027);
-    // No year earlier than six years before this one.
-    expect(vaElectionYear('senate', ['2019-10-26'], '2026-12-14')).toBeNull();
+    // From 2018 (D-1024): a 2019 Senate campaign is found; one of 2015 is before the floor.
+    expect(vaElectionYear('senate', ['2019-10-26'], '2026-12-14')).toBe(2019);
+    expect(vaElectionYear('senate', ['2015-10-26'], '2026-12-14')).toBeNull();
     expect(vaElectionYear('house', [], '2026-12-14')).toBeNull();
   });
 

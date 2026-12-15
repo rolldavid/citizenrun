@@ -18,6 +18,7 @@ import { loadNicknamePairs, loadStatePersons } from '../../money/state/inputs.ts
 import type { StatePerson } from '../../money/state/inputs.ts';
 import { filerNameVariants, givenNameRule } from '../../money/state/join.ts';
 import { dropRepeatsAcrossReports } from '../../money/state/rows.ts';
+import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import { nameTokens } from '../../money/inputs.ts';
 import type {
   AdapterReport,
@@ -156,6 +157,27 @@ export function laFileName(year: number): string {
   return `Contributions_${String(start)}_to_${String(start + LA_FILE_RANGE_YEARS - 1)}.csv`;
 }
 
+/**
+ * The range files a filer list reads, oldest first: every range from the one holding the state
+ * money floor (D-1024) to the one holding `today`. The Board's ranges begin in
+ * LA_FILE_RANGE_ANCHOR, so no range before it is asked for.
+ */
+export function laFilerFileNames(today: string): string[] {
+  const current = yearOf(today);
+  const names: string[] = [];
+  for (
+    let year = Math.max(STATE_MONEY_FIRST_YEAR, LA_FILE_RANGE_ANCHOR);
+    year <= current;
+    year += 1
+  ) {
+    const name = laFileName(year);
+    if (!names.includes(name)) {
+      names.push(name);
+    }
+  }
+  return names;
+}
+
 /** The first year of a range file's name. */
 function rangeStartOf(name: string): number {
   return Number.parseInt(/^Contributions_(\d{4})_/u.exec(name)?.[1] ?? '0', 10);
@@ -213,15 +235,15 @@ export function laRepeatKey(
 
 /**
  * The election that ends a filer's latest campaign: the greatest regular election year `Y`, at most
- * this year and no earlier than eight years ago, such that the filer has a row dated in `Y - 3` to
- * `Y`; null when there is none.
+ * this year and no earlier than STATE_MONEY_FIRST_YEAR (D-1024), such that the filer has a row
+ * dated in `Y - 3` to `Y`; null when there is none.
  */
 export function laElectionYear(rowYears: ReadonlySet<number>, today: string): number | null {
   const current = yearOf(today);
   const offset =
     (((current - LA_ELECTIONS.anchor) % LA_ELECTIONS.every) + LA_ELECTIONS.every) %
     LA_ELECTIONS.every;
-  for (let year = current - offset; year >= current - 8; year -= LA_ELECTIONS.every) {
+  for (let year = current - offset; year >= STATE_MONEY_FIRST_YEAR; year -= LA_ELECTIONS.every) {
     for (let at = year - LA_ELECTIONS.every + 1; at <= year; at += 1) {
       if (rowYears.has(at)) {
         return year;
@@ -614,9 +636,8 @@ export function makeLaEthicsAdapter(
 
     async *filers(ctx) {
       await ensureRoster(ctx);
-      const current = yearOf(ctx.today);
-      for (const year of [current - LA_FILE_RANGE_YEARS, current]) {
-        await readFile(ctx, laFileName(year));
+      for (const name of laFilerFileNames(ctx.today)) {
+        await readFile(ctx, name);
       }
       const listed: StateFiler[] = [];
       for (const [filerId, filer] of filerStates) {
