@@ -414,12 +414,14 @@ function assembleState(input: StateInputs): {
   const facts: Fact[] = [];
   // Stage 6's office facts reach the merge as ordinary facts (PIPE-confidence ranks them).
   // Stage 7's cash facts on officeholders and stage 11's lean facts on districts likewise, and
-  // stage 8's list facts on offices and officeholders (D-325).
+  // stage 8's list facts on offices and officeholders (D-325), and stage 7's party electorates
+  // on party committee offices (R-037).
   for (const fact of [
     ...coops.facts,
     ...deadlines.facts,
     ...(input.extractFacts ?? []),
     ...(input.money?.facts ?? []),
+    ...(input.registration?.facts ?? []),
     ...(input.lean?.facts ?? []),
     ...(input.filings?.facts ?? []),
     ...(input.local?.facts ?? []),
