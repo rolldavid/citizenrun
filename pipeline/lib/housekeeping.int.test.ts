@@ -14,7 +14,9 @@ import {
 } from './bucket.ts';
 import type { DataBucket } from './bucket.ts';
 import type { FundingFiles } from './data-files-funding.ts';
+import { EDITION_RECORD_FILE } from '../sources/dataset.ts';
 import {
+  EDITION_RECORD,
   HousekeepingGuardError,
   HousekeepingRowError,
   PagesNamedSchema,
@@ -264,6 +266,64 @@ describe('housekeeping', () => {
     for (const id of ['tiger', 'acs5', 'fec-weball', 'house-fd']) {
       expect(ids.has(id), id).toBe(false);
     }
+  });
+
+  it('an edition datasets seed stored stays whatever its age', async () => {
+    const { bucket } = await getTestBucket('data');
+    expect(EDITION_RECORD).toBe(EDITION_RECORD_FILE);
+    const record = (edition: string, seeded: boolean) =>
+      JSON.stringify({
+        dataset: 'fixture-pay',
+        edition,
+        downloaded_on: '2026-11-01',
+        source_url: 'https://example.org/pay',
+        seeded,
+        files: [],
+      });
+    await put(bucket, [
+      'datasets/fixture-pay/2021/county-a.pdf',
+      'datasets/fixture-pay/2022/county-b.pdf',
+      'datasets/fixture-pay/2023/county-c.pdf',
+      'datasets/fixture-pay/2024/county-d.pdf',
+      'datasets/fixture-pay/2025/county-e.pdf',
+    ]);
+    for (const [edition, seeded] of [
+      ['2021', false],
+      ['2022', true],
+      ['2024', true],
+      ['2025', false],
+    ] as const) {
+      await bucket.putBytes(
+        `datasets/fixture-pay/${edition}/${EDITION_RECORD_FILE}`,
+        Buffer.from(record(edition, seeded)),
+        'application/json',
+      );
+    }
+    // A record that cannot be read may be a seeded one, so its edition stays too.
+    await bucket.putBytes(
+      `datasets/fixture-pay/2023/${EDITION_RECORD_FILE}`,
+      Buffer.from('{not json'),
+      'application/json',
+    );
+    await put(bucket, ['datasets/fixture-other/2019/a.csv', 'datasets/fixture-other/2020/a.csv']);
+    await put(bucket, ['datasets/fixture-other/2021/a.csv']);
+    const { log, lines } = captureLogger();
+    const report = await housekeeping(bucket, NOW, log);
+    expect(report.datasets).toBe(3);
+    expect((await keysOf(bucket)).filter((key) => key.startsWith('datasets/'))).toEqual([
+      'datasets/fixture-other/2020/a.csv',
+      'datasets/fixture-other/2021/a.csv',
+      'datasets/fixture-pay/2022/_edition.json',
+      'datasets/fixture-pay/2022/county-b.pdf',
+      'datasets/fixture-pay/2023/_edition.json',
+      'datasets/fixture-pay/2023/county-c.pdf',
+      'datasets/fixture-pay/2024/_edition.json',
+      'datasets/fixture-pay/2024/county-d.pdf',
+      'datasets/fixture-pay/2025/_edition.json',
+      'datasets/fixture-pay/2025/county-e.pdf',
+    ]);
+    const kept = lines.find((line) => line.parsed.event === 'housekeeping.seeded_editions_kept');
+    expect(kept?.parsed).toMatchObject({ kept: 2 });
   });
 
   it('old cache objects go', async () => {
