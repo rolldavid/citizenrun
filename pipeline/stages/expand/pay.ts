@@ -1,9 +1,11 @@
 // PIPE-expand step 2's pay join (PIPE-pay, D-942): the pay, pay maximum, benefits, full-time and
 // hours of one office from the template entry, its state's county pay rule, the statute pay file
 // and every register row of its unit and type, each resolved once by PIPE-confidence with the
-// sources kept (D-944). A disagreement stays in the field's proof and becomes a conflict row.
-import { FieldMetaRowSchema } from '@citizenrun/shared';
-import type { BOffice, FieldMetaRow } from '@citizenrun/shared';
+// sources kept (D-944). A disagreement stays in the field's proof and becomes a conflict row. Every
+// year a register states is kept apart as the office's pay by year (D-1024); the current pay is the
+// newest year's.
+import { BOfficePayYearSchema, FieldMetaRowSchema } from '@citizenrun/shared';
+import type { BOffice, BOfficePayYear, FieldMetaRow } from '@citizenrun/shared';
 import { EVIDENCE_RANK, canonicalJson, resolve } from '../../lib/confidence.ts';
 import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
@@ -306,23 +308,98 @@ export function statuteApplies(
   return true;
 }
 
-/** The register rows of the office's unit and type whose title fragment its title holds: each register's newest year. */
-function registerRowsFor(
+/** The register rows of the office's unit and type whose title fragment its title holds, every year. */
+function matchedRegisterRows(
   rows: readonly PayRegisterRow[],
   office: DraftOfficeForPay,
 ): PayRegisterRow[] {
   const title = office.title.toLowerCase();
-  const matched = rows.filter(
+  return rows.filter(
     (row) =>
       row.jurisdiction_key === office.jurisdiction_key &&
       row.office_type_id === office.office_type_id &&
       (row.title_contains === null || title.includes(row.title_contains.toLowerCase())),
   );
+}
+
+/** The register rows of the office's unit and type whose title fragment its title holds: each register's newest year. */
+function registerRowsFor(
+  rows: readonly PayRegisterRow[],
+  office: DraftOfficeForPay,
+): PayRegisterRow[] {
+  const matched = matchedRegisterRows(rows, office);
   const newest = new Map<string, number>();
   for (const row of matched) {
     newest.set(row.register, Math.max(newest.get(row.register) ?? row.year, row.year));
   }
   return matched.filter((row) => newest.get(row.register) === row.year);
+}
+
+/** One year of an office's pay as its source states it: a B-office_pay_years row without its keys. */
+export type OfficePayYear = Omit<BOfficePayYear, 'source_key' | 'office_key'>;
+
+/** An instant in the bundle's form (`YYYY-MM-DDTHH:MM:SS.sssZ`). */
+function isoInstant(value: string): string {
+  return new Date(Date.parse(value)).toISOString();
+}
+
+/**
+ * The office's pay for each year and period its registers state (D-1024): one per year and
+ * period, the amount as the register states it, never annualised, with the register's page and
+ * quote. Where two registers state the same year and period, the one checked last gives it, then the
+ * register id in byte order. A register row with no pay gives no year. Oldest year first.
+ */
+export function registerPayYears(
+  rows: readonly PayRegisterRow[],
+  office: DraftOfficeForPay,
+): OfficePayYear[] {
+  if (office.placeholder) {
+    return [];
+  }
+  const chosen = new Map<string, { readonly row: PayRegisterRow; readonly year: OfficePayYear }>();
+  for (const row of matchedRegisterRows(rows, office)) {
+    if (row.pay === null) continue;
+    const key = `${String(row.year)}|${row.pay.period}`;
+    const before = chosen.get(key);
+    if (
+      before !== undefined &&
+      // Positive when `row` comes first: checked later, else the earlier register id, else bytes.
+      (Date.parse(row.checked_at) - Date.parse(before.row.checked_at) ||
+        byteOrder(before.row.register, row.register) ||
+        byteOrder(canonicalJson(before.row), canonicalJson(row))) <= 0
+    ) {
+      continue;
+    }
+    chosen.set(key, {
+      row,
+      year: {
+        year: row.year,
+        period: row.pay.period,
+        amount_cents: row.pay.amount_cents,
+        basis: 'register',
+        source_url: row.source_url,
+        quote: row.quote,
+        checked_at: isoInstant(row.checked_at),
+      },
+    });
+  }
+  return [...chosen.values()]
+    .map((entry) => entry.year)
+    .sort((a, b) => a.year - b.year || byteOrder(a.period, b.period));
+}
+
+/** The B-office_pay_years rows of one office from its years, each keyed `<office key>|<year>|<period>`. */
+export function officePayYearRows(
+  officeKey: string,
+  years: readonly OfficePayYear[],
+): BOfficePayYear[] {
+  return years.map((year) =>
+    BOfficePayYearSchema.parse({
+      source_key: `${officeKey}|${String(year.year)}|${year.period}`,
+      office_key: officeKey,
+      ...year,
+    }),
+  );
 }
 
 type Resolved<T> = {
@@ -457,6 +534,8 @@ export type OfficePayInput = {
 
 export type OfficePay = {
   readonly columns: PayColumns;
+  /** The office's pay by year from its registers (registerPayYears); the columns stay the current pay. */
+  readonly years: readonly OfficePayYear[];
   readonly meta: FieldMetaMap;
   readonly conflicts: ConflictRow[];
   readonly counts: Record<string, number>;
@@ -507,7 +586,7 @@ export function officePay(input: OfficePayInput): OfficePay {
   const { office, inputs, now } = input;
   const counts: Record<string, number> = Object.fromEntries(PAY_COUNTS.map((name) => [name, 0]));
   if (office.placeholder) {
-    return { columns: { ...NO_COLUMNS }, meta: {}, conflicts: [], counts };
+    return { columns: { ...NO_COLUMNS }, years: [], meta: {}, conflicts: [], counts };
   }
   const statute = inputs.statute.filter(
     (row) =>
@@ -806,5 +885,11 @@ export function officePay(input: OfficePayInput): OfficePay {
     if (row !== null) conflicts.push(row);
   }
 
-  return { columns, meta: { ...payMeta, ...meta }, conflicts, counts };
+  return {
+    columns,
+    years: registerPayYears(inputs.register, office),
+    meta: { ...payMeta, ...meta },
+    conflicts,
+    counts,
+  };
 }
