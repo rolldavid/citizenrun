@@ -40,7 +40,9 @@ export type StateEthicsPublisher =
   | 'nh-ethics-complaints'
   | 'nd-ethics-resolutions'
   | 'ar-ethics-decisions'
-  | 'dc-ethics-orders';
+  | 'dc-ethics-orders'
+  | 'tx-scjc-sanctions'
+  | 'ca-cjp-decisions';
 export type StateStatementPublisher =
   'ny-ethics-fds' | 'wv-ethics-fds' | 'ky-klec-fds' | 'vt-ethics-fds';
 
@@ -135,6 +137,8 @@ export type StateReaders = {
 export type StateReaderRow = {
   readonly ethics?: StateEthicsReader;
   readonly statements?: StateStatementReader;
+  /** The state's judicial conduct commission's final orders, each read as an ethics reader is. */
+  readonly judicial?: readonly StateEthicsReader[];
 };
 
 export function emptyStateCounts(): StateEthicsCounts {
