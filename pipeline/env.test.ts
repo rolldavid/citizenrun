@@ -219,16 +219,17 @@ describe('loadEnv', () => {
     expect(message).not.toContain(value);
   });
 
-  it('AI_BUDGET_USD parses 42 and 41.5', () => {
+  it('AI_BUDGET_USD parses 500, 42 and 41.5', () => {
     const { log } = captureLogger();
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: '500' }, log).AI_BUDGET_USD).toBe(500);
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '42' }, log).AI_BUDGET_USD).toBe(42);
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '41.5' }, log).AI_BUDGET_USD).toBe(41.5);
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '0.01' }, log).AI_BUDGET_USD).toBe(0.01);
   });
 
-  it('AI_BUDGET_USD of 43 fails naming the variable', () => {
+  it('AI_BUDGET_USD above the pipeline share of 500 fails naming the variable', () => {
     const { log } = captureLogger();
-    for (const value of ['43', '42.01', '1000', '4.123', '-1', 'forty']) {
+    for (const value of ['500.01', '501', '1000', '4.123', '-1', 'forty']) {
       const message = envErrorMessage(() => loadEnv({ ...BASE, AI_BUDGET_USD: value }, log));
       expect(message).toContain('AI_BUDGET_USD');
       expect(message).not.toContain(value);
