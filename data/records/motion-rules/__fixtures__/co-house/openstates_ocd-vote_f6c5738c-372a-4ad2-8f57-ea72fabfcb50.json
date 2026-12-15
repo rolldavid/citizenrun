@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-23 21:05:18.807107+00",
+      "2026-10-13 09:34:52.966788+00",
+      "{}",
+      "ocd-vote/f6c5738c-372a-4ad2-8f57-ea72fabfcb50",
+      "",
+      "BILL",
+      "{passage}",
+      "2026-02-23",
+      "pass",
+      "ocd-bill/6894233e-e4cf-4578-b534-934e51150ab5",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d35e1398-1ac7-454f-92eb-31cc6643df06",
+        "yes",
+        "40",
+        "ocd-vote/f6c5738c-372a-4ad2-8f57-ea72fabfcb50"
+      ],
+      [
+        "5137154e-f610-4e71-9649-097517ac036d",
+        "no",
+        "22",
+        "ocd-vote/f6c5738c-372a-4ad2-8f57-ea72fabfcb50"
+      ],
+      [
+        "95eaeee3-88e1-4410-93c6-36dabd66fb4d",
+        "other",
+        "3",
+        "ocd-vote/f6c5738c-372a-4ad2-8f57-ea72fabfcb50"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-04 16:52:01.688206+00",
+      "2026-08-03 18:15:55.396501+00",
+      "{}",
+      "ocd-bill/6894233e-e4cf-4578-b534-934e51150ab5",
+      "HB 1096",
+      "Colorado Medicaid Access to Primary Care Services",
+      "{bill}",
+      "{\"Health Care & Health Insurance\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-02-03",
+      "2026-04-02",
+      "Senate Committee on Health & Human Services Postpone Indefinitely",
+      "2026-02-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0d62d56a-f8da-43c8-a5ae-4fc2d5a3a207",
+        "Reengrossed",
+        "2026-02-23",
+        "ocd-bill/6894233e-e4cf-4578-b534-934e51150ab5",
+        "{}",
+        ""
+      ],
+      [
+        "00ce14d6-4d22-4363-8297-339b29130956",
+        "Engrossed",
+        "2026-02-20",
+        "ocd-bill/6894233e-e4cf-4578-b534-934e51150ab5",
+        "{}",
+        ""
+      ],
+      [
+        "9e8a6d18-e137-47fc-8c0d-700a7300cdd5",
+        "Introduced",
+        "2026-02-03",
+        "ocd-bill/6894233e-e4cf-4578-b534-934e51150ab5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

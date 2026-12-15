@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-13 22:19:49.99785+00",
+      "2026-10-13 09:30:03.446802+00",
+      "{}",
+      "ocd-vote/eb29c986-f4c3-4085-b442-91da06058a84",
+      "",
+      "COMM REPORT (SA)",
+      "{passage}",
+      "2026-05-13",
+      "pass",
+      "ocd-bill/7aad0701-4946-49a2-bf61-e2cccaa699e5",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "de011a7b-124e-4850-a4d5-8e85779fb9fe",
+        "yes",
+        "60",
+        "ocd-vote/eb29c986-f4c3-4085-b442-91da06058a84"
+      ],
+      [
+        "c585d53e-6ee4-46ab-936a-927711619f63",
+        "no",
+        "1",
+        "ocd-vote/eb29c986-f4c3-4085-b442-91da06058a84"
+      ],
+      [
+        "7f9553a8-b432-490c-94a6-154be3afe025",
+        "other",
+        "4",
+        "ocd-vote/eb29c986-f4c3-4085-b442-91da06058a84"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-04-14 01:45:16.328624+00",
+      "2026-07-17 02:18:38.344635+00",
+      "{}",
+      "ocd-bill/7aad0701-4946-49a2-bf61-e2cccaa699e5",
+      "HR 1007",
+      "Colorado 150th Anniversary",
+      "{bill}",
+      "{\"General Assembly\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-04-13",
+      "2026-06-03",
+      "Signed by the Speaker of the House",
+      "2026-06-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "00211c00-6f4c-48c5-a09b-3e88b0a7f178",
+        "Signed Act",
+        "2026-06-03",
+        "ocd-bill/7aad0701-4946-49a2-bf61-e2cccaa699e5",
+        "{}",
+        ""
+      ],
+      [
+        "c4369072-9185-4fe5-8c22-ee02da36464f",
+        "Resolution/Memorial",
+        "2026-06-03",
+        "ocd-bill/7aad0701-4946-49a2-bf61-e2cccaa699e5",
+        "{}",
+        ""
+      ],
+      [
+        "743e273b-5b36-4070-b8ab-9f682dd97b1e",
+        "Engrossed",
+        "2026-05-13",
+        "ocd-bill/7aad0701-4946-49a2-bf61-e2cccaa699e5",
+        "{}",
+        ""
+      ],
+      [
+        "eb0cdbf8-fb39-42e1-8d1a-da8a26b9cebd",
+        "Introduced",
+        "2026-04-13",
+        "ocd-bill/7aad0701-4946-49a2-bf61-e2cccaa699e5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

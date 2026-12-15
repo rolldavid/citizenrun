@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-04 22:00:40.730902+00",
+      "2026-10-13 09:38:46.289827+00",
+      "{}",
+      "ocd-vote/cc2efcfb-2845-4f16-b8ae-9b7b3dea5c55",
+      "",
+      "LIMIT",
+      "{passage}",
+      "2026-03-25",
+      "pass",
+      "ocd-bill/b40c5ec9-ad55-4a89-83b2-b2596fbddf2e",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6ea5f9d2-ef1a-495f-a067-3669a5902acc",
+        "yes",
+        "36",
+        "ocd-vote/cc2efcfb-2845-4f16-b8ae-9b7b3dea5c55"
+      ],
+      [
+        "e95c332c-a264-4752-8690-79ce281ae9be",
+        "no",
+        "23",
+        "ocd-vote/cc2efcfb-2845-4f16-b8ae-9b7b3dea5c55"
+      ],
+      [
+        "e6cfd164-e7a1-4018-b6e3-bc81647dede1",
+        "other",
+        "6",
+        "ocd-vote/cc2efcfb-2845-4f16-b8ae-9b7b3dea5c55"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-05 01:11:43.252943+00",
+      "2026-10-09 12:34:48.305136+00",
+      "{}",
+      "ocd-bill/b40c5ec9-ad55-4a89-83b2-b2596fbddf2e",
+      "HB 1320",
+      "Accessible Language Statutory Ballot Title Requirements",
+      "{bill}",
+      "{\"Elections & Redistricting\",\"State Government\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-03-04",
+      "2026-05-29",
+      "Governor Signed",
+      "2026-05-21",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1320/235/download\", \"expires\": null, \"citation\": \"Chapter: 235 Accessible Language Statutory Ballot Title Reqs\", \"effective\": \"2026-08-12\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f2286ad9-b22d-4c14-b87a-0608102efb71",
+        "Signed Act",
+        "2026-06-02",
+        "ocd-bill/b40c5ec9-ad55-4a89-83b2-b2596fbddf2e",
+        "{}",
+        ""
+      ],
+      [
+        "85dfa861-d315-40ef-adda-2b6f5443c6bd",
+        "Final Act",
+        "2026-05-21",
+        "ocd-bill/b40c5ec9-ad55-4a89-83b2-b2596fbddf2e",
+        "{}",
+        ""
+      ],
+      [
+        "1a0877a5-9b5b-4f91-b3d6-fe0dc9358a5e",
+        "Rerevised",
+        "2026-04-27",
+        "ocd-bill/b40c5ec9-ad55-4a89-83b2-b2596fbddf2e",
+        "{}",
+        ""
+      ],
+      [
+        "acc36186-3100-475b-8a08-e215e73c1dbb",
+        "Revised",
+        "2026-04-24",
+        "ocd-bill/b40c5ec9-ad55-4a89-83b2-b2596fbddf2e",
+        "{}",
+        ""
+      ],
+      [
+        "c51158ae-020e-4319-9991-c9fb07773a85",
+        "Reengrossed",
+        "2026-03-27",
+        "ocd-bill/b40c5ec9-ad55-4a89-83b2-b2596fbddf2e",
+        "{}",
+        ""
+      ],
+      [
+        "f011442f-1a0d-45e3-bbcd-c9b89ce53435",
+        "Engrossed",
+        "2026-03-25",
+        "ocd-bill/b40c5ec9-ad55-4a89-83b2-b2596fbddf2e",
+        "{}",
+        ""
+      ],
+      [
+        "80ac95cb-bfad-4637-9431-b5cb9d975fba",
+        "Introduced",
+        "2026-03-04",
+        "ocd-bill/b40c5ec9-ad55-4a89-83b2-b2596fbddf2e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

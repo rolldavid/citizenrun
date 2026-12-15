@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 09:55:10.46842+00",
+      "2026-10-14 09:55:10.468443+00",
+      "{}",
+      "ocd-vote/4c995ca0-2859-4f4a-ae86-59f781ea804e",
+      "",
+      "SUSPEND RULES",
+      "{passage}",
+      "2026-04-28",
+      "pass",
+      "ocd-bill/c22a8cc4-bdb8-47c0-b69f-42d46900f5db",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "148d9383-4916-4490-a41c-8cdebddba2b4",
+        "yes",
+        "55",
+        "ocd-vote/4c995ca0-2859-4f4a-ae86-59f781ea804e"
+      ],
+      [
+        "d178cea9-8fe5-4848-a03b-b4d1ce301a90",
+        "no",
+        "6",
+        "ocd-vote/4c995ca0-2859-4f4a-ae86-59f781ea804e"
+      ],
+      [
+        "2b19e3f9-ddc2-4dff-8827-aa4b54ddf4d5",
+        "other",
+        "4",
+        "ocd-vote/4c995ca0-2859-4f4a-ae86-59f781ea804e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-04-07 01:32:22.107867+00",
+      "2026-08-20 01:34:02.211411+00",
+      "{}",
+      "ocd-bill/c22a8cc4-bdb8-47c0-b69f-42d46900f5db",
+      "HB 1411",
+      "Changes to Cover All Coloradans Program",
+      "{bill}",
+      "{\"Health Care & Health Insurance\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-04-06",
+      "2026-06-04",
+      "Governor Signed",
+      "2026-06-03",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1411/398/download\", \"expires\": null, \"citation\": \"Chapter: 398 Changes to Cover All Coloradans Program\", \"effective\": \"2026-06-04\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b617f0a6-bab9-4b70-ab20-a176c7378f51",
+        "Signed Act",
+        "2026-06-04",
+        "ocd-bill/c22a8cc4-bdb8-47c0-b69f-42d46900f5db",
+        "{}",
+        ""
+      ],
+      [
+        "a3173cb0-0f39-4d5f-8908-5cf5d46d181f",
+        "Final Act",
+        "2026-06-03",
+        "ocd-bill/c22a8cc4-bdb8-47c0-b69f-42d46900f5db",
+        "{}",
+        ""
+      ],
+      [
+        "62cf9194-6000-47b3-a37f-99656939b38d",
+        "Rerevised",
+        "2026-04-16",
+        "ocd-bill/c22a8cc4-bdb8-47c0-b69f-42d46900f5db",
+        "{}",
+        ""
+      ],
+      [
+        "66a162ad-fe87-47ff-8b4b-73240632b059",
+        "Revised",
+        "2026-04-15",
+        "ocd-bill/c22a8cc4-bdb8-47c0-b69f-42d46900f5db",
+        "{}",
+        ""
+      ],
+      [
+        "480b5f2c-f011-4431-82b7-1db98a14ce08",
+        "Reengrossed",
+        "2026-04-11",
+        "ocd-bill/c22a8cc4-bdb8-47c0-b69f-42d46900f5db",
+        "{}",
+        ""
+      ],
+      [
+        "06438988-aff4-4e95-9a7a-c90383b28280",
+        "Engrossed",
+        "2026-04-09",
+        "ocd-bill/c22a8cc4-bdb8-47c0-b69f-42d46900f5db",
+        "{}",
+        ""
+      ],
+      [
+        "fc4bed68-93ae-4ee5-8b64-4992092c778c",
+        "Introduced",
+        "2026-04-06",
+        "ocd-bill/c22a8cc4-bdb8-47c0-b69f-42d46900f5db",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 10:04:51.812492+00",
+      "2026-10-30 10:02:18.95123+00",
+      "{}",
+      "ocd-vote/b5daa490-e1dc-4d2e-b813-1cd681a3f87f",
+      "",
+      "RESOLUTION",
+      "{passage}",
+      "2026-02-17",
+      "pass",
+      "ocd-bill/6fc08ba2-4d00-4fe9-a06a-a49b173f0783",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c516ce8b-8040-430b-83de-43c0fbd8c547",
+        "yes",
+        "18",
+        "ocd-vote/b5daa490-e1dc-4d2e-b813-1cd681a3f87f"
+      ],
+      [
+        "ff20f8e8-2c99-4a68-a931-53e0019dd79b",
+        "no",
+        "12",
+        "ocd-vote/b5daa490-e1dc-4d2e-b813-1cd681a3f87f"
+      ],
+      [
+        "73cd63c2-9538-41b1-a786-20c2c93fca01",
+        "other",
+        "4",
+        "ocd-vote/b5daa490-e1dc-4d2e-b813-1cd681a3f87f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 00:49:15.393489+00",
+      "2026-07-17 02:11:46.308946+00",
+      "{}",
+      "ocd-bill/6fc08ba2-4d00-4fe9-a06a-a49b173f0783",
+      "SR 1",
+      "Morgan County Road Improvements",
+      "{bill}",
+      "{}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-14",
+      "2026-02-24",
+      "Signed by the President of the Senate",
+      "2026-02-24",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5e4809f1-c63a-45dc-bad2-66b9ca8d9ee6",
+        "Signed Act",
+        "2026-02-24",
+        "ocd-bill/6fc08ba2-4d00-4fe9-a06a-a49b173f0783",
+        "{}",
+        ""
+      ],
+      [
+        "1f57c4b8-a64e-45ce-a04a-f14d542dbc5e",
+        "Resolution/Memorial",
+        "2026-02-17",
+        "ocd-bill/6fc08ba2-4d00-4fe9-a06a-a49b173f0783",
+        "{}",
+        ""
+      ],
+      [
+        "6e2eea02-3007-4bf3-b6a5-a7b6d00e0567",
+        "Engrossed",
+        "2026-02-17",
+        "ocd-bill/6fc08ba2-4d00-4fe9-a06a-a49b173f0783",
+        "{}",
+        ""
+      ],
+      [
+        "a7d8601f-a414-496d-9972-72f2a6acda11",
+        "Introduced",
+        "2026-01-14",
+        "ocd-bill/6fc08ba2-4d00-4fe9-a06a-a49b173f0783",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
