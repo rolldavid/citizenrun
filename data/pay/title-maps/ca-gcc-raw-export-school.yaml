@@ -1,0 +1,69 @@
+# The governing board positions of California school districts and county offices of education in
+# the State Controller's Government Compensation in California raw export (TitleMapFileSchema), as
+# the employers write them in rows flagged ElectedOfficial. Board officers (president, clerk,
+# secretary) are not mapped.
+register: ca-gcc-raw-export-school
+rows:
+  - { position: 'Board Member', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Of Education Member', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Members', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Of Trustees', office_type_id: school-board, title_contains: null }
+  - { position: 'School Board Member', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Trustee', office_type_id: school-board, title_contains: null }
+  - { position: 'Trustee', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Member, School', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Of Education', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Of Trustee', office_type_id: school-board, title_contains: null }
+  - { position: 'Governing Board Member', office_type_id: school-board, title_contains: null }
+  - { position: 'Governing Board', office_type_id: school-board, title_contains: null }
+  - { position: 'Member', office_type_id: school-board, title_contains: null }
+  - { position: '8000 Board Member', office_type_id: school-board, title_contains: null }
+  - { position: 'Board', office_type_id: school-board, title_contains: null }
+  - { position: 'Member, Board Of Trustees', office_type_id: school-board, title_contains: null }
+  - { position: '9900 Board Members', office_type_id: school-board, title_contains: null }
+  - { position: 'Member Board Of Trustees', office_type_id: school-board, title_contains: null }
+  - { position: 'Member, Board', office_type_id: school-board, title_contains: null }
+  - { position: '2910 Board Member', office_type_id: school-board, title_contains: null }
+  - { position: 'Member, Governing Board', office_type_id: school-board, title_contains: null }
+  - { position: 'Dusd School Board Member', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Member - Non Pers', office_type_id: school-board, title_contains: null }
+  - {
+      position: 'Board Member ------------ 2214',
+      office_type_id: school-board,
+      title_contains: null,
+    }
+  - { position: 'Board Member 1', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Member 5', office_type_id: school-board, title_contains: null }
+  - { position: '2990 Board Member', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Trustee Elected', office_type_id: school-board, title_contains: null }
+  - { position: 'School Board Members', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Of Directors', office_type_id: school-board, title_contains: null }
+  - { position: 'Elected Board Member', office_type_id: school-board, title_contains: null }
+  - { position: 'Board/Trustee', office_type_id: school-board, title_contains: null }
+  - { position: '9000 Governing Board Members', office_type_id: school-board, title_contains: null }
+  - { position: '0999 Board Member', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Member 2', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Member 3', office_type_id: school-board, title_contains: null }
+  - { position: 'Board Member 4', office_type_id: school-board, title_contains: null }
+  - { position: 'County Board Member - Area 1', office_type_id: school-board, title_contains: null }
+  - { position: 'County Board Members', office_type_id: school-board, title_contains: null }
+  - { position: 'Trustee - Area 2', office_type_id: school-board, title_contains: null }
+  - { position: 'Trustees', office_type_id: school-board, title_contains: null }
+  - { position: 'County Board Member', office_type_id: school-board, title_contains: null }
+  - { position: 'County Board Member - Area 3', office_type_id: school-board, title_contains: null }
+  - { position: 'County Board Member - Area 4', office_type_id: school-board, title_contains: null }
+  - { position: 'County School Board - Area 1', office_type_id: school-board, title_contains: null }
+  - { position: 'County School Board - Area 2', office_type_id: school-board, title_contains: null }
+  - {
+      position: 'San Luis Obispo County Office of Education Board Member',
+      office_type_id: school-board,
+      title_contains: null,
+    }
+  - { position: 'Trustee - Area 1', office_type_id: school-board, title_contains: null }
+  - { position: 'Trustee - Area 3', office_type_id: school-board, title_contains: null }
+  - { position: 'Trustee - Area 4', office_type_id: school-board, title_contains: null }
+  - { position: 'Trustee - Area 5', office_type_id: school-board, title_contains: null }
+  - { position: 'Trustee - Area 6', office_type_id: school-board, title_contains: null }
+  - { position: 'Trustee - Area 7', office_type_id: school-board, title_contains: null }
+  - { position: 'County School Board - Area 5', office_type_id: school-board, title_contains: null }
+  - { position: 'SLOCOE Board Member', office_type_id: school-board, title_contains: null }

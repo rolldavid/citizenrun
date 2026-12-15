@@ -1,0 +1,96 @@
+# The elected positions of California cities in the State Controller's Government Compensation in
+# California raw export (TitleMapFileSchema), as the cities write them in rows flagged
+# ElectedOfficial. A council member who serves as mayor, a vice mayor and a mayor pro tem are not
+# mapped: their rows state a council seat's pay with an officer's share or none at all.
+register: ca-gcc-raw-export-city
+rows:
+  - { position: 'Council Member', office_type_id: city-council, title_contains: null }
+  - { position: 'Mayor', office_type_id: mayor, title_contains: null }
+  - { position: 'City Council Member', office_type_id: city-council, title_contains: null }
+  - { position: 'City Council', office_type_id: city-council, title_contains: null }
+  - { position: 'Councilmember', office_type_id: city-council, title_contains: null }
+  - { position: 'City Treasurer', office_type_id: city-officer, title_contains: 'Treasurer' }
+  - { position: 'City Clerk', office_type_id: city-officer, title_contains: 'Clerk' }
+  - { position: 'Council', office_type_id: city-council, title_contains: null }
+  - { position: 'City Councilmember', office_type_id: city-council, title_contains: null }
+  - { position: 'Councilperson', office_type_id: city-council, title_contains: null }
+  - { position: 'Treasurer', office_type_id: city-officer, title_contains: 'Treasurer' }
+  - { position: 'City Councilperson', office_type_id: city-council, title_contains: null }
+  - { position: 'Council Members', office_type_id: city-council, title_contains: null }
+  - { position: 'City Council - Elected', office_type_id: city-council, title_contains: null }
+  - { position: '1046 Councilmember', office_type_id: city-council, title_contains: null }
+  - { position: 'City Attorney', office_type_id: city-officer, title_contains: 'Attorney' }
+  - { position: 'City Mayor', office_type_id: mayor, title_contains: null }
+  - { position: 'Council Person', office_type_id: city-council, title_contains: null }
+  - { position: 'City Council Person', office_type_id: city-council, title_contains: null }
+  - { position: '0001 City Council Member', office_type_id: city-council, title_contains: null }
+  - { position: '1002 City Council Member', office_type_id: city-council, title_contains: null }
+  - { position: '0001 Councilmember', office_type_id: city-council, title_contains: null }
+  - { position: 'Town Council', office_type_id: city-council, title_contains: null }
+  - { position: '0010 City Council', office_type_id: city-council, title_contains: null }
+  - { position: '150  Councilmember', office_type_id: city-council, title_contains: null }
+  - { position: '6000 City Council Member', office_type_id: city-council, title_contains: null }
+  - {
+      position: 'Elected Official - Council Member',
+      office_type_id: city-council,
+      title_contains: null,
+    }
+  - { position: 'City Council Members', office_type_id: city-council, title_contains: null }
+  - { position: '1010 Councilmember', office_type_id: city-council, title_contains: null }
+  - { position: 'Council - Elected', office_type_id: city-council, title_contains: null }
+  - {
+      position: 'Elected Official - City Council',
+      office_type_id: city-council,
+      title_contains: null,
+    }
+  - { position: 'City Auditor', office_type_id: city-officer, title_contains: 'Auditor' }
+  - { position: '1301 Council Member', office_type_id: city-council, title_contains: null }
+  - { position: '8010 Council Members', office_type_id: city-council, title_contains: null }
+  - {
+      position: '1000 Elected Officials -Council Member',
+      office_type_id: city-council,
+      title_contains: null,
+    }
+  - { position: 'Council - Council Members', office_type_id: city-council, title_contains: null }
+  - { position: 'A000 City Council Member', office_type_id: city-council, title_contains: null }
+  - { position: '0002 Mayor', office_type_id: mayor, title_contains: null }
+  - { position: 'EL02 Council Member', office_type_id: city-council, title_contains: null }
+  - { position: '5021 Council Member', office_type_id: city-council, title_contains: null }
+  - { position: 'Town Council Member', office_type_id: city-council, title_contains: null }
+  - {
+      position: 'City Treasurer - Elected',
+      office_type_id: city-officer,
+      title_contains: 'Treasurer',
+    }
+  - { position: '8100 City Council', office_type_id: city-council, title_contains: null }
+  - { position: '1010-Council Member', office_type_id: city-council, title_contains: null }
+  - {
+      position: '8101 Elected Official- Councilmember',
+      office_type_id: city-council,
+      title_contains: null,
+    }
+  - { position: '1010 City Council', office_type_id: city-council, title_contains: null }
+  - { position: '100  City Council Member', office_type_id: city-council, title_contains: null }
+  - { position: '1105 Council Member', office_type_id: city-council, title_contains: null }
+  - { position: '110  City Council', office_type_id: city-council, title_contains: null }
+  - { position: '1137 Mayor', office_type_id: mayor, title_contains: null }
+  - { position: 'City Clerk - Elected', office_type_id: city-officer, title_contains: 'Clerk' }
+  - { position: '1030 Mayor', office_type_id: mayor, title_contains: null }
+  - { position: '152  City Mayor', office_type_id: mayor, title_contains: null }
+  - { position: '1010 City Council Member', office_type_id: city-council, title_contains: null }
+  - { position: 'Mayor - Elected', office_type_id: mayor, title_contains: null }
+  - { position: 'Town Clerk', office_type_id: city-officer, title_contains: 'Clerk' }
+  - { position: 'Town Treasurer', office_type_id: city-officer, title_contains: 'Treasurer' }
+  - { position: '6002 City Treasurer', office_type_id: city-officer, title_contains: 'Treasurer' }
+  - { position: '8110 City Mayor', office_type_id: mayor, title_contains: null }
+  - { position: '1001 Mayor', office_type_id: mayor, title_contains: null }
+  - { position: '8301 Treasurer', office_type_id: city-officer, title_contains: 'Treasurer' }
+  - { position: '1036 City Auditor', office_type_id: city-officer, title_contains: 'Auditor' }
+  - { position: '1300 Mayor', office_type_id: mayor, title_contains: null }
+  - { position: '8000 Mayor', office_type_id: mayor, title_contains: null }
+  - { position: '6000 City Mayor', office_type_id: mayor, title_contains: null }
+  - { position: '2010 City Clerk', office_type_id: city-officer, title_contains: 'Clerk' }
+  - { position: '1020 Mayor', office_type_id: mayor, title_contains: null }
+  - { position: '2020 City Treasurer', office_type_id: city-officer, title_contains: 'Treasurer' }
+  - { position: '5031 City Treasurer', office_type_id: city-officer, title_contains: 'Treasurer' }
+  - { position: '1101 Mayor', office_type_id: mayor, title_contains: null }

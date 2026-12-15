@@ -80,6 +80,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Florida Legislature, Office of Economic and Demographic Research', url: 'https://edr.state.fl.us/' },
   { name: 'City of Cambridge', url: 'https://data.cambridgema.gov/' },
   { name: 'Macoupin County', url: 'https://data.macoupincountyil.gov/' },
+  { name: 'California State Controller\'s Office', url: 'https://publicpay.ca.gov/' },
   { name: 'Office of the Clerk, U.S. House of Representatives', url: 'https://disclosures-clerk.house.gov/' },
   { name: 'Committee on Ethics and Office of Congressional Conduct, U.S. House of Representatives', url: 'https://ethics.house.gov/' },
   { name: 'Select Committee on Ethics, U.S. Senate', url: 'https://www.ethics.senate.gov/' },
