@@ -469,6 +469,29 @@ describe('s07-results', () => {
     });
   });
 
+  it('rows with a blank office are written to the unmapped file as an unmapped office string', async () => {
+    const { bucket } = await getTestBucket('data');
+    const withBlank = `${csv.trimEnd()}
+2024,GEN,FALSE,ZZ,,003,Fixture Gamma,,,TRUE,7,,2024-11-05,STATE,TOTAL,99001,99001,P1
+2024,GEN,FALSE,ZZ,,003,Fixture Delta,,,FALSE,5,,2024-11-05,STATE,TOTAL,99001,99001,P2
+2024,GEN,FALSE,ZZ,,,Fixture Delta,,,FALSE,3,,2024-11-05,STATE,TOTAL,99001,99001,P1
+`;
+    const ctx = context(bucket, withBlank, true);
+    await seed(ctx);
+    const { exitCode, summaries } = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(summaries.map((s) => s.errorClass)).toEqual([null]);
+    expect(exitCode).toBe(0);
+    const unmapped = await rows(bucket, 'unmapped', UnmappedRowSchema);
+    expect(
+      unmapped
+        .filter((row) => row.office === '')
+        .map((row) => [row.source_key, row.district, row.reason, row.rows]),
+    ).toEqual([
+      ['2024|STATE||003|office_string', '003', 'office_string', 2],
+      ['2024|STATE|||office_string', '', 'office_string', 1],
+    ]);
+  });
+
   it('a contest on the date of its office retention election is a retention result under the template rule', async () => {
     const { bucket } = await getTestBucket('data');
     // Fixture rows: a yes and no question counted to the class 1 office on the date of a retention

@@ -198,8 +198,9 @@ export const UnmappedRowSchema = z.strictObject({
   source_key: z.string().min(1).max(4500),
   year: z.int().min(1900).max(2100),
   dataverse: text(40),
-  // A ballot question's text is its office string; MEDSL writes some at over 500 characters.
-  office: text(4000),
+  // A ballot question's text is its office string; MEDSL writes some at over 500 characters. Some
+  // files write rows with a blank office (Indiana's 2018), which no office map entry names.
+  office: z.union([z.literal(''), text(4000)]),
   district: z.string().max(400),
   reason: z.enum([
     'office_string',
