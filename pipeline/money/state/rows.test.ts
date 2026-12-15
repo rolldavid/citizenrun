@@ -5,7 +5,12 @@ import {
   BMoneyReceiptSchema,
 } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
-import { fakeRepo, fakeAdapterData, fakeProfile } from './__fixtures__/fake/zz-fake-adapter.ts';
+import {
+  asContributionRows,
+  fakeRepo,
+  fakeAdapterData,
+  fakeProfile,
+} from './__fixtures__/fake/zz-fake-adapter.ts';
 import { loadStateDonorTable } from './inputs.ts';
 import type { StateDonorTable } from './inputs.ts';
 import type { UsedLink } from './join.ts';
@@ -13,13 +18,17 @@ import {
   DonorTableConflict,
   buildStateReceipts,
   classify,
+  donorCategoryIndex,
   donorIndex,
   dropRepeatsAcrossReports,
   personTotals,
   spellingKey,
   stateDonorEntities,
+  withReviewedCategories,
 } from './rows.ts';
 import type { ClassifiedRow } from './rows.ts';
+import { CategoryCentsTally, IndividualSums, contributorHasher } from './rows-individuals.ts';
+import type { IndividualPart } from './rows-individuals.ts';
 import type {
   StateAdapterProfile,
   StateContributionRow,
@@ -101,6 +110,8 @@ function row(
     amountCents,
     contributorClass,
     organisationName,
+    industryKey: null,
+    contributorsCapped: null,
     ...extra,
   };
 }
@@ -537,7 +548,7 @@ describe('state rows', () => {
       profile: PROFILE,
       links,
       windows,
-      rows: classified(data.contributions),
+      rows: classified(asContributionRows(data.contributions)),
       spending: data.spending ?? [],
       donors: donorIndex(fixture),
       today: TODAY,
@@ -558,5 +569,129 @@ describe('state rows', () => {
       expect(receipt.built_from).toBe('state_file');
       expect(receipt.checked_at).toBe(NOW);
     }
+  });
+});
+
+describe("the individuals' totals by category (D-946)", () => {
+  it('individual totals are kept apart by industryKey and carry no name', () => {
+    const tally = new CategoryCentsTally();
+    const sums = new IndividualSums(tally);
+    const hash = contributorHasher();
+    const part = (
+      n: number,
+      code: string | null,
+      method: 'rule' | 'model' | null,
+      date: string,
+    ): IndividualPart => ({
+      filerId: 'F1',
+      contributorClass: 'IND',
+      reportId: `R${String(n)}`,
+      date,
+      amountCents: 1_000,
+      category: { code, method },
+      classified: true,
+      contributor: hash(`Fixture Person ${String(n)}`, '00000'),
+      counted: true,
+    });
+    for (let n = 1; n <= 7; n += 1) sums.add(part(n, 'naics-54', 'rule', `2026-01-0${String(n)}`));
+    sums.add(part(1, 'naics-54', 'rule', '2026-01-01'));
+    sums.add(part(8, null, null, '2026-02-01'));
+    sums.add(part(9, 'naics-52', 'model', '2026-03-01'));
+    sums.add({
+      ...part(10, null, null, '2026-04-01'),
+      contributorClass: 'SELF',
+      classified: false,
+    });
+    const rows = sums.rows();
+    expect(rows).toEqual([
+      {
+        filerId: 'F1',
+        reportId: 'R8',
+        date: '2026-02-01',
+        amountCents: 1_000,
+        contributorClass: 'IND',
+        organisationName: null,
+        industryKey: null,
+        contributorsCapped: 1,
+      },
+      {
+        filerId: 'F1',
+        reportId: 'R9',
+        date: '2026-03-01',
+        amountCents: 1_000,
+        contributorClass: 'IND',
+        organisationName: null,
+        industryKey: 'naics-52',
+        contributorsCapped: 1,
+      },
+      {
+        filerId: 'F1',
+        reportId: 'R7',
+        date: '2026-01-07',
+        amountCents: 8_000,
+        contributorClass: 'IND',
+        organisationName: null,
+        industryKey: 'naics-54',
+        contributorsCapped: 5,
+      },
+      {
+        filerId: 'F1',
+        reportId: 'R10',
+        date: '2026-04-01',
+        amountCents: 1_000,
+        contributorClass: 'SELF',
+        organisationName: null,
+        industryKey: null,
+        contributorsCapped: 1,
+      },
+    ]);
+    expect(JSON.stringify(rows)).not.toContain('Fixture Person');
+    // The candidate's own money is not in the individuals' split.
+    expect(tally.snapshot()).toEqual({ rule: 8_000, model: 1_000, none: 1_000 });
+  });
+
+  it('a total no part of which could be counted has no count', () => {
+    const sums = new IndividualSums(new CategoryCentsTally());
+    sums.add({
+      filerId: 'F1',
+      contributorClass: 'IND',
+      reportId: 'R1',
+      date: '2026-01-01',
+      amountCents: 500,
+      category: { code: null, method: null },
+      classified: true,
+      contributor: null,
+      counted: false,
+    });
+    expect(sums.rows().map((total) => total.contributorsCapped)).toEqual([null]);
+  });
+
+  it("organisation rows take the reviewed donor's category, never the classifier's proposal", () => {
+    const rows = classified([
+      row(200_000, 'ORG', 'Fixture Builders Guild', { industryKey: 'naics-54' }),
+      row(100_000, 'ORG', 'Fixture Unreviewed Club', { industryKey: 'naics-54' }),
+      row(5_000, 'IND', null, { industryKey: 'naics-52', contributorsCapped: 3 }),
+      row(9_000, 'SELF', null, { industryKey: 'naics-52', contributorsCapped: 1 }),
+    ]);
+    const index = donorCategoryIndex({
+      state: 'ZZ',
+      reviewedOn: '2026-02-01',
+      sha256: '0'.repeat(64),
+      donors: [
+        {
+          key: 'state:ZZ:fixture-builders-guild',
+          name: 'Fixture Builders Guild',
+          spellings: ['FIXTURE BUILDERS GUILD', 'Fixture Builders Guild'],
+          decidedOn: '2026-02-01',
+          category: 'naics-23',
+        },
+      ],
+    });
+    expect(withReviewedCategories(rows, index).map((r) => r.industryKey)).toEqual([
+      'naics-23',
+      null,
+      'naics-52',
+      null,
+    ]);
   });
 });

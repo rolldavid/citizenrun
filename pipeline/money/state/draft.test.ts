@@ -110,6 +110,8 @@ describe('draftDonorTable', () => {
       amountCents,
       contributorClass,
       organisationName,
+      industryKey: null,
+      contributorsCapped: null,
     });
     const { rows } = classify(
       [

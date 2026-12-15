@@ -2,6 +2,7 @@ import {
   BDonorEntityNameSchema,
   BDonorEntitySchema,
   BFinanceFilerLinkSchema,
+  BMoneyCategoryBreakdownSchema,
   BMoneyPersonCycleSchema,
   BMoneyReceiptSchema,
   BMoneyScopeSchema,
@@ -183,6 +184,7 @@ describe('money-state', { timeout: 60_000 }, () => {
       'money_receipts',
       'money_person_cycles',
       'money_scopes',
+      'money_category_breakdowns',
       'queue-state-links.json',
       'report-state.json',
     ]);
@@ -392,8 +394,8 @@ describe('money-state', { timeout: 60_000 }, () => {
     const zz = makeFakeEntry('ZZ', fakeAdapterData('ZZ'));
     const failing: StateAdapterEntry = {
       ...zz,
-      create() {
-        const adapter = zz.create();
+      create(classifier) {
+        const adapter = zz.create(classifier);
         return {
           ...adapter,
           filers: () => {
@@ -505,5 +507,142 @@ describe('money-state', { timeout: 60_000 }, () => {
       expect(row.type_breakdown).toBeNull();
       expect(row.total_receipts_cents).not.toBeNull();
     }
+  });
+});
+
+describe('the state run: donor categories (D-946)', () => {
+  it("writes each covered person window's breakdowns and the scope's split, with no name and no count under five", async () => {
+    const data = fakeAdapterData('ZZ');
+    // The classifier's two fields as an adapter yields them: Andrew's individuals by category with
+    // five contributors each, Beth's of two, Evan's from a source that cannot count.
+    const contributions = data.contributions.map((row) => {
+      if (row.contributorClass !== 'IND') return row;
+      if (row.filerId === 'ZZ-F-100') {
+        return row.reportId === 'R100-1'
+          ? { ...row, industryKey: 'naics-54', contributorsCapped: 5 }
+          : { ...row, industryKey: null, contributorsCapped: 5 };
+      }
+      if (row.filerId === 'ZZ-F-200')
+        return { ...row, industryKey: 'naics-54', contributorsCapped: 2 };
+      return { ...row, industryKey: 'naics-54', contributorsCapped: null };
+    });
+    const { ctx } = context();
+    await loadInputs(ctx, ['ZZ']);
+    const result = await runMoneyState(ctx, 'ZZ', deps(zzWith({}, { ...data, contributions })));
+    expect(result.outcome).toBe('written');
+    const breakdowns = await rows('ZZ', 'money_category_breakdowns', BMoneyCategoryBreakdownSchema);
+    expect(
+      breakdowns.map((b) => [
+        b.source_key,
+        b.withheld,
+        b.base_cents,
+        b.lines,
+        b.smaller_cents,
+        b.not_classified_cents,
+        b.agreement,
+      ]),
+    ).toEqual([
+      [
+        `cat|ZZ|2024|person|${ZZ_BETH}|committees`,
+        null,
+        150_000,
+        [{ code: 'ig-labor', cents: 150_000 }],
+        null,
+        0,
+        'no_second_source',
+      ],
+      [
+        `cat|ZZ|2024|person|${ZZ_BETH}|individuals`,
+        'few_contributors',
+        null,
+        [],
+        null,
+        null,
+        'no_second_source',
+      ],
+      [
+        `cat|ZZ|2026|person|${ZZ_EVAN}|individuals`,
+        'no_count',
+        null,
+        [],
+        null,
+        null,
+        'no_second_source',
+      ],
+      [
+        `cat|ZZ|2026|person|${ZZ_ANDREW}|committees`,
+        null,
+        574_999,
+        [
+          { code: 'ig-labor', cents: 99_999 },
+          { code: 'ig-business-assoc', cents: 105_000 },
+        ],
+        null,
+        370_000,
+        'no_second_source',
+      ],
+      [
+        `cat|ZZ|2026|person|${ZZ_ANDREW}|individuals`,
+        null,
+        50_000,
+        [{ code: 'naics-54', cents: 30_000 }],
+        null,
+        20_000,
+        'no_second_source',
+      ],
+    ]);
+    // Each giver kind links to the report of its latest dated row.
+    expect(
+      breakdowns.find((b) => b.source_key.endsWith(`${ZZ_ANDREW}|individuals`))?.source_url,
+    ).toBe('https://fixture.example/report/R100-2');
+    const scopes = await rows('ZZ', 'money_scopes', BMoneyScopeSchema);
+    expect(scopes[0]?.category_split).toEqual([
+      {
+        cycle: 2024,
+        givers: 'individuals',
+        rule_bp: 10_000,
+        model_bp: 0,
+        review_bp: 0,
+        filed_code_bp: 0,
+        not_classified_bp: 0,
+      },
+      {
+        cycle: 2024,
+        givers: 'committees',
+        rule_bp: 0,
+        model_bp: 0,
+        review_bp: 10_000,
+        filed_code_bp: 0,
+        not_classified_bp: 0,
+      },
+      {
+        cycle: 2026,
+        givers: 'individuals',
+        rule_bp: 6_364,
+        model_bp: 0,
+        review_bp: 0,
+        filed_code_bp: 0,
+        not_classified_bp: 3_636,
+      },
+      {
+        cycle: 2026,
+        givers: 'committees',
+        rule_bp: 0,
+        model_bp: 0,
+        review_bp: 3_565,
+        filed_code_bp: 0,
+        not_classified_bp: 6_435,
+      },
+    ]);
+    const text = JSON.stringify(breakdowns);
+    for (const name of ['FIXTURE', 'Fixture', 'Andrew']) expect(text).not.toContain(name);
+    const report = await json('ZZ', 'report-state.json', StateRunReportSchema);
+    expect(report.category_breakdowns).toEqual({
+      individuals: 1,
+      committees: 2,
+      withheld_few_contributors: 1,
+      withheld_no_count: 1,
+      below_zero: 0,
+    });
   });
 });
