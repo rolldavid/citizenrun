@@ -1,0 +1,304 @@
+// North Dakota's results exports (`nd-results`, PIPE-results-state): each election's Export
+// Results page on the Secretary of State's results site is a WebForms form whose CSV of "All
+// Contests" comes back from the form's own postback, so the export is pressed in the fetch layer's
+// browser session (the source's register mode). The page is read first: its election date must be
+// the one asked for (the site's default page shows its newest election), and its heading carries
+// the certified label. The CSV holds one row per contest, area and candidate with the contest's
+// statewide total, so no precinct or county is summed.
+import { load } from 'cheerio';
+import { parse as parseCsv } from 'csv-parse/sync';
+import { createHash } from 'node:crypto';
+import { BrowserExportError, openBrowserSession } from '../../lib/fetch/browser.ts';
+import type { FormBrowserSession } from '../../lib/fetch/browser.ts';
+import type { PipelineFetcher } from '../../lib/fetch/fetcher.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import type { HistorySource } from './history.ts';
+import { ExportSidecarSchema, exportKey, storedFileName } from './store.ts';
+import { ContestAccumulator, countCell, decodeText, fetchPage, sortTallies } from './read.ts';
+import { ResultsFetchError, ResultsFormatError } from './types.ts';
+import type { ContestTally, ResultsSourceId, StoredExport } from './types.ts';
+
+export const SOURCE_IDS = ['nd-results'] as const;
+
+// The id is widened through `string` until ResultsSourceId names it, where the readers are registered.
+const SOURCE_ID = SOURCE_IDS[0] as string as ResultsSourceId;
+const HOST = 'results.sos.nd.gov';
+const HOST_URL = `https://${HOST}`;
+
+/** data/sources.yaml `certified_label` of `nd-results`: the results site's heading once official. */
+export const ND_CERTIFIED_LABEL = 'Official 2022 General Election Results';
+
+/**
+ * The general elections the Secretary of State's Election Results page links, by date, with the
+ * site's election id; null: the site's default election (data/sources.yaml `nd-results` notes).
+ */
+export const ND_ELECTIONS: Readonly<Record<string, string | null>> = Object.freeze({
+  '2018-11-06': 'bdXDzl1YpEQ.',
+  '2020-11-03': 'StuhWbgeuSk.',
+  '2022-11-08': 'vxUYQ0lrpP4.',
+  '2024-11-05': null,
+});
+
+/** The export page's format choice and control, by their visible text. */
+export const ND_FORMAT_CHOICE = 'CSV';
+export const ND_EXPORT_CONTROL = 'All Contests';
+
+/** The header of the All Contests CSV, from the saved export. */
+export const ND_RESULTS_COLUMNS: readonly string[] = [
+  'ContestName',
+  'PartyCode',
+  'AreaNum',
+  'CandidateName',
+  'VoteFor',
+  'CandidateVotes',
+  'CandidatePercentage',
+  'PrecinctsReporting',
+  'County',
+];
+
+/** The Export Results page of an election; null for a date with no recorded election. */
+export function ndExportPageUrl(date: string): string | null {
+  if (!Object.hasOwn(ND_ELECTIONS, date)) return null;
+  const eid = ND_ELECTIONS[date] ?? null;
+  return eid === null
+    ? `${HOST_URL}/ResultsExport.aspx`
+    : `${HOST_URL}/ResultsExport.aspx?eid=${encodeURIComponent(eid)}`;
+}
+
+/** The election a results page shows: its type and its date (`11/8/2022` as `2022-11-08`); null when the page names none. */
+export function ndPageElection(html: string): { type: string | null; date: string } | null {
+  const $ = load(html);
+  const date = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/u.exec(
+    ($('#hidElectionDate').attr('value') ?? '').trim(),
+  );
+  if (date === null) return null;
+  const type = ($('#hidElectionType').attr('value') ?? '').trim();
+  return {
+    type: type === '' ? null : type,
+    date: `${date[3] ?? ''}-${(date[1] ?? '').padStart(2, '0')}-${(date[2] ?? '').padStart(2, '0')}`,
+  };
+}
+
+/**
+ * A row's area as a district and a place: `District 09a` is the district `District 9A`;
+ * `Benson - District 1` a county's district; `26 - McIntosh` a county by its number; any other
+ * text (a county, a city, a judicial district's region) the place as written.
+ */
+export function ndArea(area: string): {
+  readonly districtText: string | null;
+  readonly jurisdictionText: string | null;
+} {
+  const text = area.trim().replace(/\s+/gu, ' ');
+  if (text === '') return { districtText: null, jurisdictionText: null };
+  const district = /^district 0*(\d{1,3})([a-z]?)$/iu.exec(text);
+  if (district !== null) {
+    return {
+      districtText: `District ${district[1] ?? ''}${(district[2] ?? '').toUpperCase()}`,
+      jurisdictionText: null,
+    };
+  }
+  const countyDistrict = /^(.+?) - district 0*(\d{1,3})$/iu.exec(text);
+  if (countyDistrict !== null) {
+    return {
+      districtText: `District ${countyDistrict[2] ?? ''}`,
+      jurisdictionText: countyDistrict[1] ?? null,
+    };
+  }
+  const numbered = /^\d{1,2} - (.+)$/u.exec(text);
+  return { districtText: null, jurisdictionText: numbered?.[1] ?? text };
+}
+
+/** The tallies of one All Contests CSV: one contest per name and area, its rows already totals. */
+export function parseNdText(text: string): readonly ContestTally[] {
+  let rows: string[][];
+  try {
+    rows = parseCsv(text, {
+      delimiter: ',',
+      relax_column_count: false,
+      skip_empty_lines: true,
+      record_delimiter: ['\r\n', '\n'],
+    });
+  } catch {
+    throw new ResultsFormatError(SOURCE_ID, 'the export is not a well-formed CSV file');
+  }
+  const [header, ...body] = rows;
+  if (
+    header === undefined ||
+    header.length !== ND_RESULTS_COLUMNS.length ||
+    header.some((cell, i) => cell.trim() !== ND_RESULTS_COLUMNS[i])
+  ) {
+    throw new ResultsFormatError(SOURCE_ID, 'the export has a header the reader does not know');
+  }
+  const contests = new Map<string, ContestAccumulator>();
+  for (const [contestCell, party, areaCell, candidate, voteFor, votes, , , county] of body) {
+    const contestName = (contestCell ?? '').trim().replace(/\s+/gu, ' ');
+    if (contestName === '') {
+      throw new ResultsFormatError(SOURCE_ID, 'a row names no contest');
+    }
+    // The All Contests export gives statewide totals; a county breakdown is another export.
+    if ((county ?? '').trim() !== '') {
+      throw new ResultsFormatError(SOURCE_ID, 'a row is a county breakdown');
+    }
+    const area = (areaCell ?? '').trim().replace(/\s+/gu, ' ');
+    const { districtText, jurisdictionText } = ndArea(area);
+    const key = `${contestName}\u0000${area}`;
+    let contest = contests.get(key);
+    if (contest === undefined) {
+      contest = new ContestAccumulator(contestName, {
+        districtText,
+        partyText: null,
+        // The recorded elections are the generals the site names (`hidElectionType`).
+        electionLabel: 'General',
+      });
+      contests.set(key, contest);
+    }
+    contest.add({
+      choice: (candidate ?? '').trim().replace(/\s+/gu, ' '),
+      namedWriteIn: null,
+      partyText: (party ?? '').trim() || null,
+      votes: countCell(SOURCE_ID, votes) ?? 0,
+      place: jurisdictionText,
+      magnitude: countCell(SOURCE_ID, voteFor),
+    });
+  }
+  return sortTallies([...contests.values()].map((contest) => contest.tally(SOURCE_ID)));
+}
+
+/** A browser session for one export: the form steps and its close. */
+export type NdResultsSession = Pick<FormBrowserSession, 'exportAfterChoices' | 'close'>;
+
+/**
+ * What the reader's fetch needs from outside: a browser session of the fetch layer, only the
+ * results host reached. Its route decision records robots.txt and refuses nothing for it (D-982);
+ * a challenge stops the host.
+ */
+export type NdResultsDeps = {
+  readonly openSession: (ctx: RunContext) => Promise<NdResultsSession>;
+};
+
+/** The run's fetcher when it is the pipeline's (it is for every command that fetches), else null. */
+function pipelineFetcher(fetcher: Fetcher): PipelineFetcher | null {
+  const candidate = fetcher as Partial<PipelineFetcher>;
+  return typeof candidate.robotsFor === 'function' &&
+    typeof candidate.acquireHostSlot === 'function' &&
+    typeof candidate.isForbidden === 'function'
+    ? (fetcher as PipelineFetcher)
+    : null;
+}
+
+export const ND_LIVE_DEPS: NdResultsDeps = {
+  async openSession(ctx) {
+    const fetcher = pipelineFetcher(ctx.fetcher);
+    if (fetcher === null) {
+      throw new ResultsFetchError(SOURCE_ID, 'no_pipeline_fetcher');
+    }
+    return openBrowserSession(fetcher, ctx.log, { hosts: [HOST] });
+  },
+};
+
+function sha256Of(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+/** The export pressed in the session; a refusal or a failed press is a ResultsFetchError. */
+async function pressExport(
+  ctx: RunContext,
+  deps: NdResultsDeps,
+  pageUrl: string,
+): Promise<Uint8Array> {
+  let session: NdResultsSession;
+  try {
+    session = await deps.openSession(ctx);
+  } catch (error) {
+    if (error instanceof ResultsFetchError) throw error;
+    throw new ResultsFetchError(SOURCE_ID, 'browser_unavailable');
+  }
+  try {
+    const result = await session.exportAfterChoices({
+      pageUrl,
+      state: 'ND',
+      choices: [],
+      presses: [ND_FORMAT_CHOICE],
+      buttonText: ND_EXPORT_CONTROL,
+    });
+    return result.bytes;
+  } catch (error) {
+    if (error instanceof BrowserExportError) {
+      throw new ResultsFetchError(SOURCE_ID, `${error.result}:${error.reason}`);
+    }
+    throw error;
+  } finally {
+    await session.close();
+  }
+}
+
+/** The North Dakota reader with its own browser session dependency. */
+export function createNdResults(deps: NdResultsDeps): HistorySource {
+  const source: HistorySource = {
+    id: SOURCE_ID,
+    state: 'ND',
+    status: 'export',
+    certifiedLabel: ND_CERTIFIED_LABEL,
+    parserVersion: 1,
+
+    listDates(): Promise<readonly string[] | null> {
+      // The elections recorded from the Secretary of State's results page: no request.
+      return Promise.resolve(Object.keys(ND_ELECTIONS).sort());
+    },
+
+    async fetchDate(
+      ctx: RunContext,
+      date: string,
+      previous: StoredExport | null,
+    ): Promise<StoredExport | null> {
+      const pageUrl = ndExportPageUrl(date);
+      if (pageUrl === null) return null;
+      const page = await fetchPage(ctx, source, pageUrl);
+      if (page === null) return null;
+      if (ndPageElection(decodeText(page.bytes))?.date !== date) {
+        throw new ResultsFetchError(SOURCE_ID, 'election_not_on_page');
+      }
+      const bytes = await pressExport(ctx, deps, pageUrl);
+      const sha256 = sha256Of(bytes);
+      // A postback has no validators: an unchanged answer is not stored again.
+      if (previous !== null && previous.sha256 === sha256 && previous.url === pageUrl) return null;
+      const key = exportKey(SOURCE_ID, date, ctx.today, storedFileName(`all-contests-${date}.csv`));
+      const written = await ctx.bucket.putBytes(key, bytes, 'text/csv');
+      const fetchedAt = ctx.now.toISOString();
+      await ctx.bucket.putJson(
+        `${key}.json`,
+        {
+          url: pageUrl,
+          fetched_at: fetchedAt,
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+      return {
+        date,
+        objectKey: key,
+        url: pageUrl,
+        sha256: written.sha256,
+        etag: null,
+        lastModified: null,
+        fetchedAt,
+      };
+    },
+
+    parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
+      return Promise.resolve().then(() => parseNdText(decodeText(raw)));
+    },
+
+    certifiedLabelUrl(stored: StoredExport): string {
+      // The export page's heading carries the label.
+      return stored.url;
+    },
+  };
+  return source;
+}
+
+export const ndResults: HistorySource = createNdResults(ND_LIVE_DEPS);
