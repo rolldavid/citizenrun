@@ -11,10 +11,10 @@
   ],
   "settled": {
     "(tabs)/index": {
-      "bytes": 1080000,
+      "bytes": 1081000,
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +3090 bytes from the focus, larger text and crop fixes after merging main (1080382 bytes)"
     },
     "office/[slug]/index": {
       "bytes": 1036000,
@@ -23,10 +23,10 @@
       "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
     },
     "u/[handle]": {
-      "bytes": 1011000,
+      "bytes": 1012000,
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes",
-      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +319 bytes from four state results source credits (1010023 bytes)"
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main; re-measured 2026-12-15: +319 bytes from four state results source credits (1010023 bytes), +1127 bytes from the focus, larger text and crop fixes (1011150 bytes)"
     }
   },
   "baseline": {
