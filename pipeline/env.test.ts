@@ -316,7 +316,7 @@ describe('loadEnv', () => {
     const share = AI_SHARE_USD.pipeline;
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: String(share) }, log).AI_BUDGET_USD).toBe(share);
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '142' }, log).AI_BUDGET_USD).toBe(142);
-    for (const value of ['142.01', '143']) {
+    for (const value of [`${String(share)}.01`, String(share + 1)]) {
       const message = envErrorMessage(() => loadEnv({ ...BASE, AI_BUDGET_USD: value }, log));
       expect(message).toContain('AI_BUDGET_USD');
       expect(message).not.toContain(value);
