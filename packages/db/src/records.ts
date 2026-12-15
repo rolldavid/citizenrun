@@ -9,6 +9,7 @@ export type { MoneyLoadOptions, MoneyLoadResult } from './bundle/load-money.ts';
 export { loadRecordsBundle } from './bundle/load-records.ts';
 export type { RecordsLoadOptions, RecordsLoadResult } from './bundle/load-records.ts';
 export * from './sql/funding.ts';
+export * from './sql/money-categories.ts';
 export * from './sql/records.ts';
 export * from './sql/record-surface.ts';
 export * from './sql/records-executive.ts';

@@ -20,3 +20,4 @@ export * from './run.ts';
 export * from './notifications.ts';
 export * from './record.ts';
 export * from './funding.ts';
+export * from './funding-sources.ts';
