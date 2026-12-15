@@ -274,10 +274,9 @@ jobs:
     defaults:
       run:
         shell: bash
-    # actions: write lets the chain dispatch its next phase on the same ref.
-    permissions:
-      contents: read
-      actions: write
+    # The chain's next phase goes to the hand-off job.
+    outputs:
+      next: ${{ steps.run.outputs.next }}
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -354,12 +353,26 @@ jobs:
             build) p money-build; p money-bundle; echo "next=done" >> "$GITHUB_OUTPUT" ;;
             *) echo "unknown phase"; exit 2 ;;
           esac
-      # The chain's next phase, on the same ref; nothing is dispatched after the build phase or a failure.
-      - if: ${{ inputs.command == 'chain' && steps.run.outputs.next != '' && steps.run.outputs.next != 'done' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NEXT: ${{ steps.run.outputs.next }}
-        run: gh workflow run pipeline-money.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f command=chain -f from="$NEXT" -f dry_run="$DRY_RUN"
+
+  # The chain's next phase, dispatched on the same ref. It runs on the runner, where gh is, since the
+  # dispatch job's Playwright container has none; nothing is dispatched after the build phase or a
+  # failed dispatch job. Only this job holds actions: write.
+  hand-off:
+    needs: dispatch
+    if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' && inputs.command == 'chain' && needs.dispatch.outputs.next != '' && needs.dispatch.outputs.next != 'done' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    env:
+      PIPELINE_HOST_DAILY_CAP: '0'
+      GH_TOKEN: ${{ github.token }}
+      NEXT: ${{ needs.dispatch.outputs.next }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+    steps:
+      - run: gh workflow run pipeline-money.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f command=chain -f from="$NEXT" -f dry_run="$DRY_RUN"
 
   notice-list:
     # The Environment is the dispatch's; its own ready variable guards it, so a production list is

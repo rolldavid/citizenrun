@@ -3255,6 +3255,111 @@ describe('the jobs that unpack CourtListener bulk files', () => {
   });
 });
 
+const GhWorkflowSchema = z.looseObject({
+  jobs: z.record(
+    z.string(),
+    z.looseObject({
+      container: z.unknown().optional(),
+      steps: z
+        .array(z.looseObject({ uses: z.string().optional(), run: z.string().optional() }))
+        .optional(),
+    }),
+  ),
+});
+
+/** A shell line that runs the GitHub CLI: `gh` as a word with a sub-command. */
+const GH_CALL = /(?<![\w./$-])gh\s+[a-z]/;
+/** A step that installs the GitHub CLI from the image's apt sources. */
+const GH_INSTALL = /\bapt-get install\b[^\n]*\sgh(\s|$)/m;
+
+/** A step's shell text, the run steps of a local composite action included; comment lines dropped. */
+function stepShell(step: { uses?: string | undefined; run?: string | undefined }): string {
+  let script = step.run ?? '';
+  if (step.uses?.startsWith('./.github/actions/') === true) {
+    const action = z
+      .looseObject({
+        runs: z.looseObject({
+          steps: z.array(z.looseObject({ run: z.string().optional() })).optional(),
+        }),
+      })
+      .parse(parse(readFileSync(join(repoRoot(), step.uses, 'action.yml'), 'utf8')));
+    script = (action.runs.steps ?? []).map((inner) => inner.run ?? '').join('\n');
+  }
+  return script
+    .split('\n')
+    .filter((line) => !/^\s*#/.test(line))
+    .join('\n');
+}
+
+/**
+ * The jobs of a workflow that run `gh`, and those of them that run it in a container without
+ * installing it first: the runner image has the GitHub CLI, the Playwright container does not.
+ */
+function ghJobs(file: string, source: string): { calls: string[]; missing: string[] } {
+  const calls: string[] = [];
+  const missing: string[] = [];
+  for (const [id, entry] of Object.entries(GhWorkflowSchema.parse(parse(source)).jobs)) {
+    const shells = (entry.steps ?? []).map(stepShell);
+    const call = shells.findIndex((script) => GH_CALL.test(script));
+    if (call === -1) continue;
+    calls.push(`${file} ${id}`);
+    if (entry.container === undefined) continue;
+    const install = shells.findIndex((script) => GH_INSTALL.test(script));
+    if (install === -1 || install > call) {
+      missing.push(`${file} ${id}`);
+    }
+  }
+  return { calls, missing };
+}
+
+describe('the jobs that run the GitHub CLI', () => {
+  it('every job that runs gh runs on the runner or installs gh in its container before it', () => {
+    const calls: string[] = [];
+    const missing: string[] = [];
+    const files = readdirSync(join(repoRoot(), '.github', 'workflows'))
+      .filter((file) => /\.ya?ml$/.test(file))
+      .sort();
+    for (const file of files) {
+      const found = ghJobs(file, text(file));
+      calls.push(...found.calls);
+      missing.push(...found.missing);
+    }
+    expect(missing).toEqual([]);
+    // The money chain's hand-off and the Railway config jobs, each on the runner.
+    expect(calls).toEqual([
+      'pipeline-money.yml hand-off',
+      'railway-config.yml plan-staging',
+      'railway-config.yml apply-staging',
+    ]);
+  });
+
+  it('reads a container job that runs gh without installing it as missing gh', () => {
+    const job = (container: string, steps: string): string =>
+      `jobs:\n  one:\n    runs-on: ubuntu-24.04\n${container}    steps:\n${steps}`;
+    const inContainer = `    container: ${PLAYWRIGHT_IMAGE}\n`;
+    const dispatch =
+      '      - run: gh workflow run pipeline-money.yml --ref "$GITHUB_REF_NAME" -f from="$NEXT"\n';
+    const install =
+      '      - run: apt-get update && apt-get install -y --no-install-recommends gh\n';
+    expect(ghJobs('x.yml', job(inContainer, dispatch))).toEqual({
+      calls: ['x.yml one'],
+      missing: ['x.yml one'],
+    });
+    expect(ghJobs('x.yml', job(inContainer, `${dispatch}${install}`)).missing).toEqual([
+      'x.yml one',
+    ]);
+    expect(ghJobs('x.yml', job(inContainer, `${install}${dispatch}`)).missing).toEqual([]);
+    expect(ghJobs('x.yml', job('', dispatch))).toEqual({ calls: ['x.yml one'], missing: [] });
+    // A comment or another word that holds gh is no call.
+    expect(
+      ghJobs(
+        'x.yml',
+        job(inContainer, '      - run: |\n          # fetched with gh api\n          echo high\n'),
+      ).calls,
+    ).toEqual([]);
+  });
+});
+
 describe('pipeline-local.yml', () => {
   const local = workflow('pipeline-local.yml');
 
