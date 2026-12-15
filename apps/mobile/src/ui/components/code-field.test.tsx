@@ -433,6 +433,9 @@ describe('CodeField', () => {
     for (const theme of ['light', 'dark'] as const) {
       const input = drawState('locked', { theme });
       expect(input).toHaveProperty('readOnly', true);
+      // Inactive, and not waiting.
+      expect(input.getAttribute('aria-disabled')).toBe('true');
+      expect(input.getAttribute('aria-busy')).toBeNull();
       for (const box of boxesOf(input)) {
         expect(box.style.backgroundColor).toBe(written(color[theme].disabledBg));
         expect(box.style.borderWidth).toBe('');
@@ -455,10 +458,19 @@ describe('CodeField', () => {
   it('checking is not editable and keeps its boxes', () => {
     const input = drawState('checking');
     expect(input).toHaveProperty('readOnly', true);
+    // While the code is checked the field waits and is inactive (D-971).
+    expect(input.getAttribute('aria-disabled')).toBe('true');
+    expect(input.getAttribute('aria-busy')).toBe('true');
     expect(lineOf(input).textContent).toBe(NO_BREAK_SPACE);
     for (const box of boxesOf(input)) {
       expect(box.style.borderWidth).toBe(`${String(rule.control)}px`);
       expect(box.style.backgroundColor).toBe(written(color.light.surface));
+    }
+    // A field that takes digits is neither.
+    for (const state of ['empty', 'partial', 'wrong'] as const) {
+      const open = drawState(state);
+      expect(open.getAttribute('aria-disabled'), state).toBeNull();
+      expect(open.getAttribute('aria-busy'), state).toBeNull();
     }
   });
 

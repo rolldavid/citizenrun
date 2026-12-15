@@ -154,6 +154,9 @@ function Boxes({ value, onChangeText, onComplete, status, testID }: BoxesProps):
         caretHidden={true}
         selectionColor={CLEAR}
         editable={takesInput}
+        // A field that takes no digit is inactive, and while the code is checked it waits (D-971).
+        aria-disabled={takesInput ? undefined : true}
+        aria-busy={status === 'checking' ? true : undefined}
         onFocus={() => {
           setFocused(true);
         }}
