@@ -3,18 +3,31 @@
 import { filingRowLooksPersonal, looksPersonal } from '@citizenrun/shared';
 import type { BFiling, BGeometry, BPerson } from '@citizenrun/shared';
 import { loadSlugRegistry, saveSlugRegistry } from '../lib/slug.ts';
+import type { SlugKind } from '../lib/slug.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { FULL_FILES } from './assemble.ts';
 import type { AssembledRows } from './assemble.ts';
 import type { BundleInputs } from './inputs.ts';
 
-export type CheckResult = {
+/** A check as the manifest carries it (B-manifest `checks`). */
+export type ManifestCheck = {
   readonly name: string;
   readonly passed: boolean;
   readonly detail: string;
 };
-export type ManifestCheck = CheckResult;
+/**
+ * A check's result. A failed check also carries `failures`: each failure kind with its count, for
+ * the writer's `bundle.stopped` line, which logs counts only (11 section 8.1); never a key or value.
+ */
+export type CheckResult = ManifestCheck & {
+  readonly failures?: Readonly<Record<string, number>>;
+};
+
+/** The manifest's form of a check: its name, outcome and detail only. */
+export function manifestCheck(check: CheckResult): ManifestCheck {
+  return { name: check.name, passed: check.passed, detail: check.detail };
+}
 
 const DETAIL_MAX = 2000;
 const FIRST = 5;
@@ -35,6 +48,27 @@ function strings(value: unknown, out: string[]): void {
 }
 
 /**
+ * Each failed check of a stopped bundle with its failure count and its failure kinds with theirs,
+ * for the `bundle.stopped` line: counts only, never a key, slug or value (11 section 8.1). A stage's
+ * own check, whose counts its stage logged, has `count: null`.
+ */
+export function failureCounts(
+  failed: readonly string[],
+  results: readonly CheckResult[],
+): { check: string; count: number | null; kinds: Record<string, number> }[] {
+  const byName = new Map(results.map((result) => [result.name, result]));
+  return failed.map((name) => {
+    const kinds = { ...(byName.get(name)?.failures ?? {}) };
+    const counts = Object.values(kinds);
+    return {
+      check: name,
+      count: counts.length === 0 ? null : counts.reduce((sum, n) => sum + n, 0),
+      kinds,
+    };
+  });
+}
+
+/**
  * D-084: no address, post office box, phone number or email in any string of a person, alias or
  * officeholder row, nested ones included. `where_to_file` is on offices and tracks and is not scanned.
  */
@@ -43,25 +77,30 @@ export function personalDataCheck(
     Partial<Pick<AssembledRows, 'results'>> & { readonly filings?: readonly BFiling[] },
 ): CheckResult {
   const matches: string[] = [];
+  const kinds: Record<string, number> = {};
+  const match = (kind: string, key: string): void => {
+    matches.push(`${kind}:${key}`);
+    kinds[kind] = (kinds[kind] ?? 0) + 1;
+  };
   for (const file of ['people', 'person_aliases', 'officeholders'] as const) {
     for (const row of rows[file]) {
       const found: string[] = [];
       strings(row, found);
       if (found.some((text) => looksPersonal(text))) {
-        matches.push(`${file}:${row.source_key}`);
+        match(file, row.source_key);
       }
     }
   }
   // The candidates' names of each result (D-084).
   for (const row of rows.results ?? []) {
     if ((row.candidates ?? []).some((candidate) => looksPersonal(candidate.name))) {
-      matches.push(`results:${row.source_key}`);
+      match('results', row.source_key);
     }
   }
   // Every string of every filings row, `raw` included (B-filings). A filing's key holds a
   // candidate's name, so only its position is named.
   (rows.filings ?? []).forEach((row, index) => {
-    if (filingRowLooksPersonal(row)) matches.push(`filings:#${String(index)}`);
+    if (filingRowLooksPersonal(row)) match('filings', `#${String(index)}`);
   });
   return {
     name: 'personal_data',
@@ -71,6 +110,7 @@ export function personalDataCheck(
         ? 'matches=0'
         : `matches=${String(matches.length)} first: ${matches.slice(0, FIRST).join(', ')}`,
     ),
+    ...(matches.length === 0 ? {} : { failures: kinds }),
   };
 }
 
@@ -85,6 +125,11 @@ class Failures {
 
   get size(): number {
     return this.kinds.size;
+  }
+
+  /** Each kind with its count. */
+  counts(): Record<string, number> {
+    return Object.fromEntries([...this.kinds.entries()].map(([kind, keys]) => [kind, keys.length]));
   }
 
   detail(): string {
@@ -189,6 +234,7 @@ export function integrityCheck(
     name: 'referential_integrity',
     passed: failures.size === 0,
     detail: cut(failures.detail()),
+    ...(failures.size === 0 ? {} : { failures: failures.counts() }),
   };
 }
 
@@ -203,7 +249,7 @@ function matches(name: string, check: string): boolean {
  * complete output is left out of the bundle and listed in the coverage's `missing_states`, so its
  * failure does not stop the bundle.
  */
-export function copyStage1Checks(inputs: BundleInputs): readonly ManifestCheck[] {
+export function copyStage1Checks(inputs: BundleInputs): readonly CheckResult[] {
   const failing = new Map<string, readonly string[]>();
   for (const state of inputs.states) {
     const { meta, failure } = state.base;
@@ -215,20 +261,22 @@ export function copyStage1Checks(inputs: BundleInputs): readonly ManifestCheck[]
     );
   }
   const states = [...failing.keys()].sort();
-  const national = ['listing_header', 'unit_counts', 'join_rate'].map((name): ManifestCheck => {
+  const national = ['listing_header', 'unit_counts', 'join_rate'].map((name): CheckResult => {
     const bad = states.filter((state) => (failing.get(state) ?? []).some((n) => matches(n, name)));
     return {
       name,
       passed: bad.length === 0,
       detail: cut(`states=${String(states.length)} failing=${bad.join(',')}`),
+      ...(bad.length === 0 ? {} : { failures: { states: bad.length } }),
     };
   });
-  const geometry = inputs.states.map((state): ManifestCheck => {
+  const geometry = inputs.states.map((state): CheckResult => {
     const bad = (failing.get(state.state) ?? []).some((n) => matches(n, 'geometry_valid'));
     return {
       name: `geometry_valid:${state.state}`,
       passed: !bad,
       detail: bad ? 'the newest stage 1 run failed geometry_valid' : 'passed',
+      ...(bad ? { failures: { stage1_runs: 1 } } : {}),
     };
   });
   return [...national, ...geometry];
@@ -237,7 +285,9 @@ export function copyStage1Checks(inputs: BundleInputs): readonly ManifestCheck[]
 /**
  * PIPE-slugs, step 8: a registered identity keeps its slug, and a new identity's slug is held by no
  * registry entry (retired ones included) and by no other identity of the bundle; people by
- * `source_key` the same way. On a pass, and unless `dryRun`, both registries are written.
+ * `source_key` the same way. On a pass, and unless `dryRun`, both registries are written. A failure
+ * counts each slug kind (`offices`, `people`) by why it failed: `changed`, a registered identity
+ * whose slug differs from its registry entry; `taken`, a new identity whose slug another holds.
  */
 export async function updateSlugRegistries(
   ctx: RunContext,
@@ -246,22 +296,28 @@ export async function updateSlugRegistries(
   dryRun: boolean,
 ): Promise<CheckResult> {
   const collisions = new Set<string>();
+  const kinds: Record<string, number> = {};
   const check = (
+    kind: SlugKind,
     registry: ReadonlyMap<string, string>,
     wanted: readonly { identity: string; slug: string }[],
   ): Map<string, string> => {
+    const fail = (slug: string, why: 'changed' | 'taken'): void => {
+      collisions.add(slug);
+      kinds[`${kind}.${why}`] = (kinds[`${kind}.${why}`] ?? 0) + 1;
+    };
     const next = new Map(registry);
     const held = new Map<string, string>();
     for (const [identity, slug] of registry) held.set(slug, identity);
     for (const { identity, slug } of wanted) {
       const registered = registry.get(identity);
       if (registered !== undefined) {
-        if (registered !== slug) collisions.add(slug);
+        if (registered !== slug) fail(slug, 'changed');
         continue;
       }
       const holder = held.get(slug);
       if (holder !== undefined && holder !== identity) {
-        collisions.add(slug);
+        fail(slug, 'taken');
         continue;
       }
       held.set(slug, identity);
@@ -270,10 +326,12 @@ export async function updateSlugRegistries(
     return next;
   };
   const offices = check(
+    'offices',
     await loadSlugRegistry(ctx.bucket, 'offices'),
     [...refs.values()].map((ref) => ({ identity: ref.identity, slug: ref.slug })),
   );
   const persons = check(
+    'people',
     await loadSlugRegistry(ctx.bucket, 'people'),
     people.map((person) => ({ identity: person.source_key, slug: person.slug })),
   );
@@ -284,6 +342,7 @@ export async function updateSlugRegistries(
       detail: cut(
         `collisions=${String(collisions.size)} first: ${[...collisions].sort().slice(0, FIRST).join(', ')}`,
       ),
+      failures: kinds,
     };
   }
   if (!dryRun) {

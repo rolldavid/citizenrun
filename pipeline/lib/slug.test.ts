@@ -1,10 +1,12 @@
 import { gunzipSync } from 'node:zlib';
+import { personSlug } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { bucketKeys } from './bucket.ts';
 import {
   SlugRegistryError,
   assignSlugs,
+  keepRegisteredSlugs,
   loadSlugRegistry,
   officeIdentity,
   saveSlugRegistry,
@@ -82,6 +84,32 @@ describe('assignSlugs', () => {
   it('a base that fails SlugSchema is a failure', () => {
     const result = assignSlugs(new Map(), [{ identity: 'bad', base: 'Not A Slug' }]);
     expect(result.failures).toEqual(['bad']);
+  });
+});
+
+describe('keepRegisteredSlugs', () => {
+  it('a registered person keeps its slug when its name gains a middle initial', () => {
+    const key = 'roster:zz-fixture-board:fixture-person';
+    const registered = personSlug('Fixture Person', key);
+    const renamed = { source_key: key, slug: personSlug('Fixture Q. Person', key) };
+    const fresh = { source_key: 'roster:zz-fixture-board:other-person', slug: 'other-person-1' };
+    const same = { source_key: 'bioguide:Z000009', slug: 'fixture-same-2' };
+    expect(renamed.slug).not.toBe(registered);
+    const out = keepRegisteredSlugs(
+      [renamed, fresh, same],
+      new Map([
+        [key, registered],
+        ['bioguide:Z000009', 'fixture-same-2'],
+      ]),
+    );
+    expect(out.rows).toEqual([{ source_key: key, slug: registered }, fresh, same]);
+    expect(out.kept).toBe(1);
+    expect(out.rows[1]).toBe(fresh);
+  });
+
+  it('an empty registry changes nothing', () => {
+    const rows = [{ source_key: 'k:1', slug: 'a-1', name: 'A' }];
+    expect(keepRegisteredSlugs(rows, new Map())).toEqual({ rows, kept: 0 });
   });
 });
 
