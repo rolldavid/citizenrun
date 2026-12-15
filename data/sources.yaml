@@ -5659,9 +5659,9 @@
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: Each unit's own site is checked against its robots.txt at each request.
+  notes: "Each unit's own site is checked against its robots.txt at each request. Read by the daily crawl of every official site (pnpm pipeline crawl-daily, pipeline-crawl-daily.yml, '17 4 * * *'); stage 6 extracts a page's text again only when it changed (PIPE-extract-on-change)."
   cadence: daily
-  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+  schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
 
 - id: arcgis-catalog
   kind: crawl_host
@@ -24630,3 +24630,251 @@
   notes: "The school districts' board election pages and notices that the Wisconsin schools fragment and the rules fixtures cite. Terms of use not read; robots.txt not yet read for this row."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dotgov-domains
+  kind: dataset
+  name: .gov domain registry (current-full.csv)
+  publisher: Cybersecurity and Infrastructure Security Agency
+  url: https://raw.githubusercontent.com/cisagov/dotgov-data/main/current-full.csv
+  terms_url: https://github.com/cisagov/dotgov-data/blob/main/LICENSE
+  terms_read_on: 2026-12-14
+  basis: 'The cisagov/dotgov-data repository is published under CC0 1.0; its LICENSE file begins: Creative Commons Legal Code, CC0 1.0 Universal.'
+  licence_spdx: CC0-1.0
+  attribution: Cybersecurity and Infrastructure Security Agency
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: US
+  notes: "Header as read on 2026-12-14: Domain name, Domain type, Organization name, Suborganization name, City, State, Security contact email. The security contact column is never read. raw.githubusercontent.com answers 404 for robots.txt (every path allowed); the file sends an ETag. Website discovery reads the City, County, School District, Special District and Independent Intercity rows (D-320). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  fields:
+    [
+      Domain name,
+      Domain type,
+      Organization name,
+      Suborganization name,
+      City,
+      State,
+      Security contact email,
+    ]
+  credit: false
+  cadence: monthly
+  fetch_class: dataset
+  schedule:
+    none: "Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *'); the monthly websites job is not yet in place."
+
+- id: wikidata-websites
+  kind: dataset
+  name: Wikidata official websites (P856) of government units
+  publisher: Wikimedia Foundation
+  url: https://query.wikidata.org/sparql
+  terms_url: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+  terms_read_on: 2026-11-26
+  basis: Wikidata's structured data is released under Creative Commons Zero (Wikidata:Licensing), as the wikidata entry records; use of the query service is bound by the Terms of Use, the User-Agent Policy and the Robot Policy.
+  licence_spdx: CC0-1.0
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: US
+  notes: "One SPARQL query per state for the official website (P856) of each unit's item, the item joined to the Census unit by its FIPS place code (P774) for a municipality or township, its county FIPS code (P882) for a county, or its NCES district id (P2483) for a school district. An item with several P856 values gives none. robots.txt of query.wikidata.org disallows /sparql for every user agent (read 2026-12-14); it is recorded and does not limit the request (D-982). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  credit: false
+  cadence: monthly
+  fetch_class: api
+  schedule:
+    none: "Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *'); the monthly websites job is not yet in place."
+
+- id: ca-notices
+  kind: crawl_host
+  name: 'California local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of California
+  url: https://www.sos.ca.gov/elections/voting-resources/county-elections-offices
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: CA
+  notes: "The Secretary of State's list of county elections offices (also read as ca-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's ca-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+
+- id: oh-notices
+  kind: crawl_host
+  name: 'Ohio local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Ohio
+  url: https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: OH
+  notes: "The Secretary of State's directory of county boards of elections (also oh-sos-county-boards-of-elections). Its host challenges automated requests; this source never fetches the url. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's oh-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+
+- id: pa-notices
+  kind: crawl_host
+  name: 'Pennsylvania local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Pennsylvania
+  url: https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: PA
+  notes: "The Department of State's list of county election offices; answered 200 with no challenge on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's pa-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+
+- id: il-notices
+  kind: crawl_host
+  name: 'Illinois local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Illinois
+  url: https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: IL
+  notes: "The State Board of Elections' list of election authorities (also il-county-election-offices); listed, never fetched by this source. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's il-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+
+- id: mi-notices
+  kind: crawl_host
+  name: 'Michigan local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Michigan
+  url: https://mvic.sos.state.mi.us/Clerk
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: "The Michigan Voter Information Center's clerk directory of the Department of State. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's mi-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+
+- id: wi-notices
+  kind: crawl_host
+  name: 'Wisconsin local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Wisconsin
+  url: https://elections.wi.gov/clerks/directory
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  notes: "The Elections Commission's county and municipal clerk directory (also wi-wec-clerks). Its host challenges automated requests; this source never fetches the url. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's wi-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+
+- id: nj-notices
+  kind: crawl_host
+  name: 'New Jersey local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of New Jersey
+  url: https://www.nj.gov/state/elections/vote-county-election-officials.shtml
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: NJ
+  notes: "The Division of Elections' list of county election officials (also nj-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's nj-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+
+- id: fl-notices
+  kind: crawl_host
+  name: 'Florida local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Florida
+  url: https://dos.elections.myflorida.com/supervisors/
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: FL
+  notes: "The Division of Elections' directory of county supervisors of elections (also fl-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's fl-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+
+- id: ga-notices
+  kind: crawl_host
+  name: 'Georgia local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Georgia
+  url: https://sos.ga.gov/county-board-registrars-office
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: GA
+  notes: "The Secretary of State's county board of registrars office page. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's ga-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+
+- id: az-notices
+  kind: crawl_host
+  name: 'Arizona local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Arizona
+  url: https://azsos.gov/elections/about-elections/county-election-contact-info
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: AZ
+  notes: "The Secretary of State's county election contact page for the 15 counties. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's az-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
+
+- id: ms-notices
+  kind: crawl_host
+  name: 'Mississippi local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Mississippi
+  url: https://www.sos.ms.gov/sites/default/files/publications/County%20Offices%20and%20Directory_2026.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MS
+  notes: "The Secretary of State's 2026 County Offices and Directory, which lists each county's circuit clerk and election commissioners; answered 200 on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule:
+    none: "Read by the state's ms-notices filing adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise); the adapter is not yet registered."
