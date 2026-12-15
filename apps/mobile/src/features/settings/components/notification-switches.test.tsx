@@ -171,7 +171,10 @@ describe('NotificationSwitches', () => {
     );
     const saving = screen.getByTestId('settings.notify-deadline-reminder');
     expect(isBusy(saving)).toBe(true);
-    expect(isDisabled(saving)).toBe(false);
+    // A switch that waits is inactive and says so (D-971), and keeps its place in the Tab order:
+    // it is not switched off as the others are.
+    expect(isDisabled(saving)).toBe(true);
+    expect(saving.getAttribute('tabindex')).toBe('0');
     // It keeps its old value while it waits.
     expect(isOn('settings.notify-deadline-reminder')).toBe(true);
     const others = within(root)
@@ -181,6 +184,7 @@ describe('NotificationSwitches', () => {
     for (const item of others) {
       const name = item.getAttribute('data-testid') ?? '';
       expect(isDisabled(item), name).toBe(true);
+      expect(item.getAttribute('tabindex'), name).toBe('-1');
       expect(isBusy(item), name).toBe(false);
     }
 

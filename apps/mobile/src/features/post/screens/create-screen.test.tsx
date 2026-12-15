@@ -14,6 +14,8 @@ import { resetRouterMock } from '@/test/router-mock';
 import type { LazyCropper } from '@/ui/components/lazy-media-input';
 import { size, space } from '@/ui/tokens';
 
+import { boxWidthFor } from '../components/create-frame';
+
 import { CreateScreenView } from './create-screen';
 
 /** What the screen hands the cropper. */
@@ -134,6 +136,44 @@ function targetHeight(element: HTMLElement): number {
       : element.querySelector<HTMLElement>('[style*="min-height"]');
   return box === null ? 0 : Number.parseFloat(box.style.minHeight);
 }
+
+/** The screen from one view-model, as it is handed to the page. */
+function screenOf(vm: CreateViewModel): ReactElement {
+  return (
+    <NowOverrideContext.Provider value={NOW}>
+      <CreateScreenView vm={vm} />
+    </NowOverrideContext.Provider>
+  );
+}
+
+/**
+ * Tells a view its size, as the page does once it is laid out. jsdom lays nothing out, so the
+ * handler the page keeps on the element is called directly.
+ */
+function layOut(view: Element | null | undefined, width: number, height: number): void {
+  const handler: unknown =
+    view === null || view === undefined ? undefined : Reflect.get(view, '__reactLayoutHandler');
+  if (typeof handler !== 'function') {
+    throw new Error('the view listens for no layout');
+  }
+  act(() => {
+    Reflect.apply(handler, view, [{ nativeEvent: { layout: { x: 0, y: 0, width, height } } }]);
+  });
+}
+
+/** The 4:5 box the cropper stands in: the view the frame sizes. */
+function cropBox(): HTMLElement {
+  const box = screen.getByTestId('post.cropper').parentElement;
+  if (box === null) {
+    throw new Error('the cropper stands in no box');
+  }
+  return box;
+}
+
+/** What the cropper draws under its stage: the ratio control and the room above it. */
+const RATIO_ROW = space.x4 + size.segmented;
+/** The box is four wide by five high. */
+const BOX = 4 / 5;
 
 beforeEach(() => {
   markNavigationReady();
@@ -562,6 +602,134 @@ describe('CreateScreenView', () => {
     expect(pane?.contains(preview)).toBe(false);
     fireEvent.click(post);
     expect(onPost).toHaveBeenCalledTimes(1);
+  });
+
+  it('the box gives way until it and what stands under it fit the room', () => {
+    // Nothing to fit while the room is not known.
+    expect(boxWidthFor(null, RATIO_ROW)).toBeNull();
+    for (const room of [364, 540, 738]) {
+      const width = boxWidthFor(room, RATIO_ROW) ?? 0;
+      expect(width / BOX + RATIO_ROW, String(room)).toBeLessThanOrEqual(room);
+      // And no narrower than it has to be: a point wider would not fit.
+      expect((width + 1) / BOX + RATIO_ROW, String(room)).toBeGreaterThan(room);
+    }
+    // Never under the narrowest canvas: past that the stage scrolls.
+    expect(boxWidthFor(120, RATIO_ROW)).toBe(size.canvasMinCell);
+  });
+
+  it('in a short window the dialog keeps the ratio control in its frame, clear of the edge', () => {
+    // A medium window wider than it is tall: at the pane's width the box alone would be taller
+    // than the dialog may be.
+    const short = [1000, 700] as const;
+    cleanup();
+    setViewport(short[0], short[1]);
+    renderWithProviders(screenOf({ ...fixture('createCropMany'), presentation: 'dialog' }));
+    const box = cropBox();
+    // The control under the photo ends as far from the dialog's edge as the button beside it.
+    expect(box.parentElement?.style.paddingBottom).toBe(`${String(space.x4)}px`);
+    const width = Number.parseFloat(box.style.maxWidth);
+    layOut(box, width, width / BOX + RATIO_ROW);
+    const fitted = Number.parseFloat(cropBox().style.maxWidth);
+    // The dialog is at most nine tenths of the window's height.
+    expect(fitted / BOX + RATIO_ROW + space.x4).toBeLessThanOrEqual(0.9 * short[1]);
+    expect(fitted).toBeGreaterThanOrEqual(size.canvasMinCell);
+
+    // In a window with the room for it, the box is a canvas of the feed, as before.
+    const dialog = draw({ ...fixture('createCropMany'), presentation: 'dialog' });
+    expect(dialog.contains(cropBox())).toBe(true);
+    expect(Number.parseFloat(cropBox().style.maxWidth)).toBeCloseTo(
+      BOX * (EXPANDED[1] - size.desktopCanvasReserve),
+    );
+  });
+
+  it('on a phone the crop box gives way, so the strip and its button stay above the footer', () => {
+    // Where the views stand in the window: the media under the app bar, the footer above the tab bar.
+    const MEDIA_TOP = 109;
+    const FOOT_TOP = 669;
+    const PHONE = [402, 874] as const;
+    const place = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function placed(this: HTMLElement): DOMRect {
+        const top =
+          this.querySelector('[data-testid="post.cropper"]') !== null
+            ? MEDIA_TOP
+            : this.querySelector('[data-testid="post.crop-confirm"]') !== null
+              ? FOOT_TOP
+              : 0;
+        return new DOMRect(0, top, 0, 0);
+      });
+    // The page reads the window on timers of its own: the test's clock runs them, whatever the
+    // machine is doing.
+    vi.useFakeTimers();
+    try {
+      cleanup();
+      cropper.props = [];
+      setViewport(PHONE[0], PHONE[1]);
+      renderWithProviders(screenOf(fixture('createCropMany')));
+      // The window is read once the page has laid the views out.
+      act(() => {
+        vi.advanceTimersByTime(50);
+      });
+      const room = FOOT_TOP - MEDIA_TOP;
+      const controls = screen
+        .getByRole('list')
+        .closest<HTMLElement>(`[style*="padding-bottom: ${String(space.x6)}px"]`);
+      const controlsHeight = 140;
+      const width = Number.parseFloat(cropBox().style.maxWidth);
+      layOut(cropBox(), width, width / BOX + RATIO_ROW);
+      layOut(controls, PHONE[0], controlsHeight);
+      const fitted = Number.parseFloat(cropBox().style.maxWidth);
+      // The photo, the ratio control, the strip and "Remove photo" stand above the footer together.
+      expect(fitted / BOX + RATIO_ROW + controlsHeight).toBeLessThanOrEqual(room);
+      expect(fitted).toBeLessThan(PHONE[0]);
+      expect(fitted).toBeGreaterThanOrEqual(size.canvasMinCell);
+      // A box narrower than the screen stands in its middle.
+      expect(cropBox().parentElement?.style.alignItems).toBe('center');
+      expect(stripButtons().map(nameOf).at(-1)).toBe('Remove photo 1');
+    } finally {
+      vi.useRealTimers();
+      place.mockRestore();
+    }
+  });
+
+  it('a stage change in the dialog leaves the focus in the dialog, at the start of the stage', () => {
+    cleanup();
+    setViewport(EXPANDED[0], EXPANDED[1]);
+    const view = renderWithProviders(screenOf(fixture('createPickDialog')));
+    const dialog = screen.getByTestId('post.create-dialog');
+    const row = dialog.firstElementChild;
+    // On opening the row is no stop: the first control takes the focus.
+    expect(row?.hasAttribute('tabindex')).toBe(false);
+    const zone = screen.getByTestId('post.drop-zone');
+    act(() => {
+      zone.focus();
+    });
+    expect(document.activeElement).toBe(zone);
+
+    // A photo is chosen: the drop zone, which had the focus, is gone.
+    const crop: CreateViewModel = { ...fixture('createCropMany'), presentation: 'dialog' };
+    view.rerender(screenOf(crop));
+    expect(document.activeElement).toBe(row);
+    expect(row?.contains(screen.getByTestId('post.cropper'))).toBe(true);
+    // Once the focus moves on, the row is no stop again.
+    const next = screen.getByTestId('post.crop-confirm');
+    act(() => {
+      next.focus();
+    });
+    expect(row?.hasAttribute('tabindex')).toBe(false);
+
+    // Next: the button that had the focus is now the one that posts, and does not keep it.
+    view.rerender(screenOf(fixture('createDialogDetails')));
+    expect(document.activeElement).toBe(row);
+    expect(document.activeElement).not.toBe(screen.getByTestId('post.submit'));
+
+    // Back to the cropper: the caption field, which had the focus, is gone.
+    act(() => {
+      screen.getByTestId('post.caption-field').focus();
+    });
+    view.rerender(screenOf(crop));
+    expect(document.activeElement).toBe(row);
+    expect(dialog.contains(document.activeElement)).toBe(true);
   });
 
   it('a failure is one sentence with the one way to put it right', () => {
