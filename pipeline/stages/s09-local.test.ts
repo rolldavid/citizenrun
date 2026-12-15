@@ -811,6 +811,38 @@ describe('s09-local roster sources (B4)', () => {
       [R_COUNCIL(2), 'Sam Other', 'directory'],
     ]);
   });
+  it('a directory whose reader failed keeps its stored rows until it reads again', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const deps = rosterDeps({ count: 0 });
+    const first = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: deps,
+    });
+    expect((await runStage(first, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+
+    // A week later the directory is due again, and its reader stops on an error.
+    const later = await setup('2026-12-03T03:17:00.000Z', bucket);
+    const failing = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...deps,
+        directories: () =>
+          Promise.resolve([{ kind: 'failed', directory: 'wa-fixture-directory' } as const]),
+      },
+    });
+    expect((await runStage(failing, later.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const stored = await readRosterState(later.ctx, STATE, 'directories', StoredDirectoriesSchema);
+    expect(stored?.read_on).toBe('2026-12-03');
+    expect(stored?.payload.outcomes).toEqual({ 'wa-fixture-directory': 'failed' });
+    expect(stored?.payload.rows.length).toBeGreaterThan(0);
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders.find((row) => row.office_key === R_COUNCIL(4))?.person_key).toBe(
+      `roster:${R_COUNCIL(4)}:rowan vale`,
+    );
+  });
 });
 
 describe('stage 9 beside stage 9b (B4)', () => {
