@@ -217,6 +217,14 @@ function leave(): void {
 export function OfficeHero({ data, t, ctx }: OfficeHeroProps): JSX.Element {
   const page = useOfficeSheets();
   const hero = presentHero(data, t, ctx, page);
+  // Every link opens the complete sheet. Combine equal confidence levels without
+  // masking a weaker source or changing which evidence is available.
+  const first = hero.sources[0];
+  const combined =
+    first !== undefined &&
+    hero.sources.length > 1 &&
+    first.confidence === 'high' &&
+    hero.sources.every((row) => row.confidence === 'high');
   return (
     <Hero
       appBar={{
@@ -273,9 +281,14 @@ export function OfficeHero({ data, t, ctx }: OfficeHeroProps): JSX.Element {
           )}
           {hero.sources.length === 0 ? null : (
             <View style={SOURCES}>
-              {hero.sources.map((source) => (
-                <SourceLink key={source.testID} {...source} />
-              ))}
+              {combined ? (
+                <SourceLink
+                  {...first}
+                  text={t('office:sources.view', { count: hero.sources.length })}
+                />
+              ) : (
+                hero.sources.map((source) => <SourceLink key={source.testID} {...source} />)
+              )}
             </View>
           )}
         </>

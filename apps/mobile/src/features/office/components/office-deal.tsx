@@ -3,11 +3,14 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { DealLine } from '@/ui/components/deal-line';
 import { Chip } from '@/ui/components/chip';
+import { GroupCard } from '@/ui/components/group-card';
+import { Icon } from '@/ui/components/icon';
 import { IssueChip } from '@/ui/components/issue-chip';
+import { Pressable } from '@/ui/components/pressable';
 import { SectionHeader } from '@/ui/components/section-header';
-import { space } from '@/ui/tokens';
+import { Text } from '@/ui/components/text';
+import { radius, size, space } from '@/ui/tokens';
 
 import type { OfficePanel } from './office-panels';
 import { useOfficeSheets } from './office-sheets';
@@ -22,6 +25,15 @@ export type OfficeDealProps = OfficeBlockProps & {
 };
 
 const VISIBLE_ISSUES = 3;
+const SYMBOL = { pay: 'coins', hours: 'clock', impact: 'layers', votes: 'people' } as const;
+const FACT: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  columnGap: space.x3,
+  minHeight: size.target,
+  paddingVertical: space.x1,
+};
+const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const CHIPS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -56,7 +68,38 @@ export function OfficeDeal({ data, t, ctx, onOpenPanel }: OfficeDealProps): JSX.
   return (
     <View>
       <SectionHeader label={t('office:section.deal')} />
-      <DealLine parts={parts} testID={OFFICE_TEST_IDS.dealLine} />
+      <View testID={OFFICE_TEST_IDS.dealLine}>
+        <GroupCard>
+          {parts.map(({ id, text, onPress }) => {
+            const row = (
+              <View style={FACT}>
+                <Icon name={SYMBOL[id]} tone="brand" size="medium" />
+                <View style={WORDS}>
+                  <Text role="label">{text}</Text>
+                </View>
+                {onPress === undefined ? null : (
+                  <Icon name="chevronRight" size="medium" tone="secondary" />
+                )}
+              </View>
+            );
+            return onPress === undefined ? (
+              <View key={id}>{row}</View>
+            ) : (
+              <Pressable
+                key={id}
+                role="button"
+                label={text}
+                hint={t('common:ui.deal.opensInputs')}
+                onPress={onPress}
+                radius={radius.small}
+                testID={`${OFFICE_TEST_IDS.dealLine}-${id}`}
+              >
+                {row}
+              </Pressable>
+            );
+          })}
+        </GroupCard>
+      </View>
       {chips.length === 0 ? null : (
         <View style={CHIPS}>
           {visible.map((chip) => (

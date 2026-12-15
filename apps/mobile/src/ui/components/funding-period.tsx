@@ -13,6 +13,7 @@ import { MoneyGroupHeading } from './money-group-heading';
 import { MoneyRow } from './money-row';
 import type { MoneyRowProps } from './money-row';
 import { Notice } from './notice';
+import { ProfileDisclosure } from './profile-details';
 import { Rule } from './rule';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
@@ -296,6 +297,17 @@ export function FundingPeriod({
   groups,
   testID,
 }: FundingPeriodProps): JSX.Element {
+  // Keep direct links and held filings visible. Only summarize a period with totals.
+  const preview =
+    totals.length > 0 &&
+    groups.length > 0 &&
+    groups.every(
+      (group) =>
+        group.uncheckedLine === null &&
+        !group.noneLine?.underReview &&
+        group.rows.every((row) => !row.focused && !row.underReview),
+    );
+  const details = groups.map((group) => <GroupBlock key={group.id} group={group} />);
   return (
     <View style={PERIOD} testID={testID}>
       {totals.length === 0 ? null : (
@@ -316,9 +328,13 @@ export function FundingPeriod({
           {coverageLine}
         </Text>
       )}
-      {coverageLine === null
-        ? groups.map((group) => <GroupBlock key={group.id} group={group} />)
-        : null}
+      {coverageLine !== null ? null : preview ? (
+        <ProfileDisclosure kind="funding">
+          <View style={PERIOD}>{details}</View>
+        </ProfileDisclosure>
+      ) : (
+        details
+      )}
     </View>
   );
 }

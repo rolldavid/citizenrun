@@ -11,6 +11,7 @@ import { GroupCard } from '@/ui/components/group-card';
 import { Link } from '@/ui/components/link';
 import { ListRow } from '@/ui/components/list-row';
 import { Progress } from '@/ui/components/progress';
+import { RowIcon } from '@/ui/components/row-icon';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
@@ -110,6 +111,7 @@ export function NextStep({ data, t, writable, checklist }: StepsProps): JSX.Elem
     <View style={PART}>
       <ListRow
         form="floating"
+        leading={<RowIcon name="arrow" />}
         title={stepTitle(current.id, t)}
         subtitle={t('run:steps.next', { done, total: steps.length })}
         trailing={{ kind: 'chevron' }}

@@ -299,6 +299,8 @@ export const office = {
   },
   sources: {
     title: 'Sources',
+    view_one: 'View source',
+    view_other: 'View all {{count}} sources',
   },
   report: {
     open: 'Report a mistake',
@@ -387,6 +389,8 @@ export const office = {
     hours_other: '{{count, number}} hours',
     estimatedCost: 'Estimated cost',
     assumptionsLead: 'This estimate assumes:',
+    showEstimate: 'How we estimate time and cost',
+    hideEstimate: 'Hide estimate details',
     conversationsPerVote: '{{value}} conversations for each vote needed',
     conversationsPerHour: '{{value}} conversations an hour',
     paperworkHours: '{{value}} hours of filing and paperwork',

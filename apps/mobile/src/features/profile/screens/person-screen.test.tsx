@@ -695,12 +695,25 @@ describe('The Record on the person page', () => {
     ]);
     expect(screen.queryByTestId('person.record-entry')).toBeNull();
     expect(screen.queryByTestId('person.funding-entry')).toBeNull();
-    // The whole section, as its own screen draws it: the way to the method, a topic with its
-    // family's lines and its votes, and the fixed footers.
+    // A combined profile starts with both summaries and can open the complete evidence.
+    const votes = screen.getByTestId('person.record-details');
+    expect(votes.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByTestId('record.topic-0-votes')).toBeNull();
+    fireEvent.click(votes);
+    expect(votes.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByTestId('record.method-link')).toBeTruthy();
     expect(screen.getByTestId('record.topic-0-family-0')).toBeTruthy();
     expect(screen.getByTestId('record.topic-0-votes')).toBeTruthy();
     expect(screen.getByTestId('record.footers')).toBeTruthy();
+    fireEvent.click(votes);
+    expect(screen.queryByTestId('record.topic-0-votes')).toBeNull();
+    const money = screen.getByTestId('person.funding-details');
+    expect(money.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(money);
+    expect(money.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getAllByTestId(/^funding\.group-campaign-row-\d+$/u).length).toBeGreaterThan(0);
+    fireEvent.click(money);
+    expect(money.getAttribute('aria-expanded')).toBe('false');
     // A column of text at the page's left, no wider than a column of long-form text.
     setViewport(...EXPANDED);
     draw(sections.personSectionsInline);

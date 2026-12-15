@@ -41,7 +41,7 @@ import { goBack } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { head } from '@/platform/head';
 import { ActionRow } from '@/ui/components/action-row';
-import { Chip } from '@/ui/components/chip';
+import { Button } from '@/ui/components/button';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit, useHeroTop, useScreenScrollProps } from '@/ui/components/screen';
 import { focusTarget } from '@/ui/focus';
@@ -61,11 +61,12 @@ const CONTENT: ViewStyle = { paddingBottom: space.x12 };
 const HERO: ViewStyle = { zIndex: 1 };
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 // The room above a block: the deal stands close under the hero, a section stands apart.
-const UNDER_HERO: ViewStyle = { paddingTop: space.x6 };
+const UNDER_HERO: ViewStyle = { paddingTop: space.x3 };
 const SHORTCUTS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
-  gap: space.x2,
+  columnGap: space.x1,
+  justifyContent: 'space-between',
   marginBottom: space.x4,
 };
 const SECTION: ViewStyle = { paddingTop: space.x8 };
@@ -197,9 +198,9 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
   const holders = useRef<ViewInstance>(null);
   const filing = useRef<ViewInstance>(null);
   const shortcuts = [
-    { id: 'controls', target: controls, label: t('office:jump.controls') },
-    { id: 'holders', target: holders, label: t('office:jump.holders') },
-    { id: 'filing', target: filing, label: t('office:jump.filing') },
+    { id: 'controls', icon: 'layers', target: controls, label: t('office:jump.controls') },
+    { id: 'holders', icon: 'people', target: holders, label: t('office:jump.holders') },
+    { id: 'filing', icon: 'calendar', target: filing, label: t('office:jump.filing') },
   ] as const;
 
   const scrollToBlock = useCallback((id: OfficeBlockId): void => {
@@ -275,8 +276,11 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
           </Block>
           <Block id="deal" enter={2} style={UNDER_HERO} onPlace={place}>
             <View style={SHORTCUTS}>
-              {shortcuts.map(({ id, target, label }) => (
-                <Chip
+              {shortcuts.map(({ id, target, label, icon }) => (
+                <Button
+                  variant="quiet"
+                  icon={icon}
+                  size="sm"
                   key={id}
                   label={label}
                   onPress={() => {
