@@ -22,11 +22,24 @@ import { NdjsonLineError, readNdjsonGz } from './ndjson.ts';
 import { repoRoot } from './paths.ts';
 import type { RunContext } from './runner.ts';
 import { appendAll } from './arrays.ts';
+import { PAY_REGISTERS } from '../sources/pay/index.ts';
+import { YEAR_EDITION_DATASETS as PAST_LAYER_DATASETS } from '../sources/tiger-past.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Raw snapshots and unreferenced cache objects are kept 400 days (D-327). */
 const KEEP_DAYS = 400;
 const KEEP_EDITIONS = 2;
+/** The edition of a dataset whose editions are data years: the year it holds. */
+const YEAR_EDITION = /^\d{4}$/;
+
+/**
+ * The datasets whose edition is the data year it holds, each year edition of which is kept
+ * (D-1024): the past boundary layers and plans an election year reads, and every pay register,
+ * whose register id is its dataset id.
+ */
+export function yearEditionDatasets(): ReadonlySet<string> {
+  return new Set([...PAST_LAYER_DATASETS, ...PAY_REGISTERS.map((register) => register.id)]);
+}
 const AI_BATCH_DAYS = 60;
 const AI_LEDGER_MONTHS = 24;
 /** Raw `.fec` filings are deleted by the run that parsed them; this is the backstop. */
@@ -462,7 +475,9 @@ function expiredPages(
  * Deletes what has outlived its retention (PIPE-housekeeping): `raw/filings/` objects whose key
  * date is more than 400 days before today (the key's date, never LastModified, since the home
  * copy rewrites LastModified); `cache/raw/` and `cache/text/` objects older than 400 days that no
- * page index references; dataset editions beyond the two greatest; AI batches whose manifest is
+ * page index references; dataset editions beyond the two greatest, but never a four-digit year
+ * edition of a dataset whose editions are data years (`yearEditionDatasets`, D-1024), whose other
+ * editions are kept two by the same rule; AI batches whose manifest is
  * more than 60 days old; AI ledger months before the month 24 months back, every file of the month
  * folder included; `raw/fec-filings/` objects whose LastModified is more than 7 days before `now`;
  * `funding-private/txn/` objects of a cycle not in `money_scopes.cycles` of the last published
@@ -487,7 +502,7 @@ export async function housekeeping(
   bucket: DataBucket,
   now: Date,
   log: Logger,
-  opts: { readonly funding?: FundingFiles } = {},
+  opts: { readonly funding?: FundingFiles; readonly yearEditions?: ReadonlySet<string> } = {},
 ): Promise<HousekeepingReport> {
   const todayText = now.toISOString().slice(0, 10);
   const today = utcDay(todayText);
@@ -534,8 +549,12 @@ export async function housekeeping(
     keys.push(info.key);
   }
   const datasets: string[] = [];
-  for (const byEdition of editions.values()) {
-    const names = [...byEdition.keys()].sort(byteOrder);
+  const yearKeyed = opts.yearEditions ?? yearEditionDatasets();
+  for (const [id, byEdition] of editions) {
+    // A data year's edition is the only copy of that year: every one is kept.
+    const names = [...byEdition.keys()]
+      .filter((edition) => !(yearKeyed.has(id) && YEAR_EDITION.test(edition)))
+      .sort(byteOrder);
     for (const edition of names.slice(0, Math.max(0, names.length - KEEP_EDITIONS))) {
       appendAll(datasets, byEdition.get(edition) ?? []);
     }
