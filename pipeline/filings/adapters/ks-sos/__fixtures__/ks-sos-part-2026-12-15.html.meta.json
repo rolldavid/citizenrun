@@ -7,7 +7,8 @@
   "transformations": [
     "the original is the results panel the browser session read after choosing \"2026 General\" and pressing Submit; the part keeps its election label and its table, as the adapter does",
     "kept the table header and data rows 3, 12, 17, 20, 28, 30, 106, 135, 154, 252, 257, 263, 269, 291, 301, 343, 357 of 362, in page order",
-    "cells Home Address, Home City, Home Zip, Mailing Address, Mailing City, Mailing Zip, Web Address, Ballot City, Running Mate Ballot City overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row where not empty",
+    "cells Home Address, Home City, Home Zip, Mailing Address, Mailing City, Mailing Zip overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row where not empty",
+    "cells Web Address, Ballot City, Running Mate Ballot City overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row where not empty",
     "cells Home Phone, Work Phone, Cell Phone overwritten with 555-0100 in every kept row where not empty",
     "cells Email overwritten with fixture@example.test in every kept row where not empty",
     "a line end added after the part"

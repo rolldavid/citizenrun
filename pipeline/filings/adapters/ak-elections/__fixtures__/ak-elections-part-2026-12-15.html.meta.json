@@ -6,7 +6,8 @@
   "originalSha256": "ec225f1f5f4a1df246ab6597d5ce2fa4bf54862d4019133274c32208e0f1d600",
   "transformations": [
     "kept 6 candidate rows of four contests (the first two tickets of GOVERNOR / LIEUTENANT GOVERNOR, HOUSE DISTRICT 01, SUPREME COURT, STATE DISTRICT COURT 04), in page order; every other contest removed",
-    "every Campaign Address and Address cell overwritten with 123 Fixture St, Testville, ZZ 00000, every Contact cell with 555-0100 and fixture@example.test, every Election Pamphlet Information cell emptied, each name anchor's id set to fixture",
+    "every Campaign Address and Address cell overwritten with 123 Fixture St, Testville, ZZ 00000, every Contact cell with 555-0100 and fixture@example.test",
+    "every Election Pamphlet Information cell emptied, each name anchor's id set to fixture",
     "kept the election heading and date line and the pagination links; the search form, the general information list, the page header, navigation and footer removed"
   ]
 }
