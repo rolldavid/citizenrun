@@ -1,10 +1,12 @@
 // Stage 7's office mapping (PIPE-results-money): a MEDSL row to the office whose result it
 // counts towards, or the reason it maps to none. Senate rows by class, House and legislative rows
 // through the two-way 99% district overlap, statewide rows through data/medsl-office-map.yaml and
-// the office's title. Nothing here is mapped by judgement.
+// the office's title. A legislative row of a state with a MEDSL label rule (D-313) finds its past
+// district through the rule. Nothing here is mapped by judgement.
 import type { ConcurrentTopOffice } from '@citizenrun/rules';
 import type { BElection, ElectionKind } from '@citizenrun/shared';
 import type { MedslRow } from '../sources/medsl.ts';
+import type { LabelFeature, MedslDistrictRule } from '../sources/medsl-labels/index.ts';
 import type { PastLayer } from '../sources/tiger-past.ts';
 import type { StateTemplate } from '../templates/schema.ts';
 import { templateOfficeEntries } from '../templates/validate.ts';
@@ -28,6 +30,10 @@ export type MapContext = {
   readonly overlap: ReadonlyMap<string, string>;
   /** `${year}|${layer}` -> past GEOIDs of the state. */
   readonly pastFeatures: ReadonlyMap<string, readonly string[]>;
+  /** `${year}|${layer}` -> the past legislative districts' GEOIDs and names, for the label rule. */
+  readonly pastNames?: ReadonlyMap<string, readonly LabelFeature[]>;
+  /** The state's MEDSL label rule (medsl-labels), or null when its strings are district numbers. */
+  readonly labelRule?: MedslDistrictRule | null;
 };
 
 export type Unmapped =
@@ -35,6 +41,7 @@ export type Unmapped =
   | 'district_code'
   | 'district_overlap'
   | 'position'
+  | 'label'
   | 'senate_special_ambiguous'
   | 'statewide_ambiguous'
   | 'no_office';
@@ -42,8 +49,9 @@ export type Unmapped =
 const AT_LARGE: ReadonlySet<string> = new Set(['AT-LARGE', 'AT LARGE', 'STATEWIDE']);
 const DISTRICT_CODE = /^0*(\d{1,3})(?:\s*[-,]?\s*(?:POSITION|POS\.?)\s*(\d{1,2}))?$/;
 const CLASS_SUFFIX = /-class-([123])$/;
-const POSITION_SUFFIX = /-position-(\d+)$/;
-const LEGISLATIVE_LAYER: Readonly<Record<string, PastLayer>> = {
+const POSITION_SUFFIX = /-position-(\d+|[a-z])$/;
+const LETTER_A = 'a'.charCodeAt(0);
+const LEGISLATIVE_LAYER: Readonly<Record<string, 'sldu' | 'sldl'>> = {
   'state-senate': 'sldu',
   'state-house': 'sldl',
 };
@@ -80,10 +88,17 @@ export function senateClassOfSlug(slug: string): 1 | 2 | 3 | null {
   return found === '1' ? 1 : found === '2' ? 2 : found === '3' ? 3 : null;
 }
 
-/** The position of a legislative office, from its slug's `-position-<n>` suffix, else null. */
+/**
+ * The position of a legislative office, from its slug's `-position-<n>` suffix, or from a
+ * `-position-<letter>` suffix as the letter's place in the alphabet (Idaho's seats A and B are 1 and
+ * 2), else null.
+ */
 export function positionOfSlug(slug: string): number | null {
   const found = POSITION_SUFFIX.exec(slug)?.[1];
-  return found === undefined ? null : Number(found);
+  if (found === undefined) {
+    return null;
+  }
+  return /^\d+$/.test(found) ? Number(found) : found.charCodeAt(0) - LETTER_A + 1;
 }
 
 /** Upper-case, every character outside A-Z and space removed, spaces collapsed. */
@@ -144,18 +159,41 @@ function houseOffice(row: MedslRow, ctx: MapContext): { slug: string } | { unmap
   return office === undefined ? { unmapped: 'no_office' } : { slug: office.slug };
 }
 
-function legislativeOffice(
+/**
+ * The past district and position of a legislative row: through the state's label rule when it has
+ * one (a string the rule cannot place is `label`), else from the district number and position.
+ */
+function legislativeDistrict(
   row: MedslRow,
   ctx: MapContext,
-  typeId: string,
-  layer: PastLayer,
-): { slug: string } | { unmapped: Unmapped } {
+  layer: 'sldu' | 'sldl',
+): { geoid: string; position: number | null } | { unmapped: Unmapped } {
+  const rule = ctx.labelRule ?? null;
+  if (rule !== null) {
+    const past = ctx.pastNames?.get(`${String(row.year)}|${layer}`) ?? [];
+    return rule(row.district, row.year, layer, past) ?? { unmapped: 'label' };
+  }
   const code = parseDistrictCode(row.district);
   if (code === null) {
     return { unmapped: 'district_code' };
   }
-  const geoid = `${ctx.stateFips}${String(code.number).padStart(3, '0')}`;
-  const key = currentDistrict(ctx, row.year, layer, geoid);
+  return {
+    geoid: `${ctx.stateFips}${String(code.number).padStart(3, '0')}`,
+    position: code.position,
+  };
+}
+
+function legislativeOffice(
+  row: MedslRow,
+  ctx: MapContext,
+  typeId: string,
+  layer: 'sldu' | 'sldl',
+): { slug: string } | { unmapped: Unmapped } {
+  const code = legislativeDistrict(row, ctx, layer);
+  if ('unmapped' in code) {
+    return code;
+  }
+  const key = currentDistrict(ctx, row.year, layer, code.geoid);
   if (key === undefined) {
     return { unmapped: 'district_overlap' };
   }

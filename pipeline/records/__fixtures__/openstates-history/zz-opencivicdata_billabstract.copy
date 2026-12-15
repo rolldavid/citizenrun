@@ -1,0 +1,9 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_billabstract (id, bill_id, abstract) FROM stdin;
+ab2	ocd-bill/00000000-0000-4000-8000-0000000000b2	Fixture abstract of HB 20.\nSecond line.
+ab3	ocd-bill/00000000-0000-4000-8000-0000000000b3	Fixture abstract of SB 3.
+ab5	ocd-bill/00000000-0000-4000-8000-0000000000b5	Fixture abstract of HB 50.
+\.

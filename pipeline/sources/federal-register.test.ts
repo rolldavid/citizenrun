@@ -94,7 +94,7 @@ describe('Federal Register executive orders', () => {
     expect(() => parseExecutiveOrdersPage('{"errors":["no"]}')).toThrow(FederalRegisterParseError);
   });
 
-  it('the request asks for executive orders since the window, oldest first', () => {
+  it('the request asks for executive orders signed since 2017-01-01, oldest first', () => {
     const full = new URL(executiveOrdersUrl({ signedSince: EXECUTIVE_ORDERS_SINCE }));
     expect(full.origin + full.pathname).toBe(
       'https://www.federalregister.gov/api/v1/documents.json',
@@ -103,7 +103,7 @@ describe('Federal Register executive orders', () => {
     expect(full.searchParams.getAll('conditions[presidential_document_type][]')).toEqual([
       'executive_order',
     ]);
-    expect(full.searchParams.get('conditions[signing_date][gte]')).toBe('2023-01-01');
+    expect(full.searchParams.get('conditions[signing_date][gte]')).toBe('2017-01-01');
     expect(full.searchParams.getAll('fields[]')).toEqual([...FEDERAL_REGISTER_FIELDS]);
     expect(full.searchParams.get('per_page')).toBe('1000');
     expect(full.searchParams.get('order')).toBe('oldest');

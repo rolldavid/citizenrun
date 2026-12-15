@@ -10,6 +10,7 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import {
   MEMBER_COLUMNS,
+  RECORDS_FIRST_CONGRESS,
   VoteviewHeaderError,
   castOption,
   congressesInWindow,
@@ -357,9 +358,15 @@ describe('Voteview', () => {
   });
 
   it('congresses in window', () => {
-    expect(congressesInWindow('2026-11-16')).toEqual([118, 119]);
-    expect(congressesInWindow('2027-01-02')).toEqual([118, 119]);
-    expect(congressesInWindow('2027-01-03')).toEqual([118, 119, 120]);
+    // The window opens with the 115th Congress, in session on 2017-01-03 (D-1024).
+    expect(RECORDS_FIRST_CONGRESS).toBe(115);
+    expect(congressesInWindow('2026-12-14')).toEqual([115, 116, 117, 118, 119]);
+    expect(congressesInWindow('2026-11-16')).toEqual([115, 116, 117, 118, 119]);
+    expect(congressesInWindow('2027-01-02')).toEqual([115, 116, 117, 118, 119]);
+    expect(congressesInWindow('2027-01-03')).toEqual([115, 116, 117, 118, 119, 120]);
+    expect(congressesInWindow('2017-01-03')).toEqual([115]);
+    expect(currentCongress('2017-01-03')).toBe(115);
+    expect(currentCongress('2017-01-02')).toBe(114);
     expect(currentCongress('2023-01-03')).toBe(118);
     expect(currentCongress('2023-01-02')).toBe(117);
   });
@@ -440,5 +447,48 @@ describe('Voteview', () => {
       const header = (await readFile(join(DIR, name), 'utf8')).split('\n')[0]?.split(',');
       expect(await fieldsOf(id)).toEqual(header);
     }
+  });
+
+  it("the 115th Congress's files carry the recorded headers and parse", async () => {
+    const history = join(import.meta.dirname, '..', 'records', '__fixtures__', 'history');
+    const text = async (name: string) =>
+      Buffer.from((await readSavedSample(join(history, name))).bytes).toString('utf8');
+    const counts = emptyVoteviewCounts();
+    const rollCalls = parseRollcalls(
+      await text('HS115_rollcalls.excerpt.csv'),
+      await fieldsOf('voteview-rollcalls'),
+      counts,
+    );
+    expect(rollCalls.map((row) => [row.rollCallKey, row.date, row.measureKey])).toEqual([
+      ['house:115:1:8', '2017-01-04', 'congress:115:hr:21'],
+      ['senate:115:1:179', '2017-07-28', 'congress:115:hr:1628'],
+    ]);
+    const votes = parseVotes(
+      await text('HS115_votes.excerpt.csv'),
+      await fieldsOf('voteview-votes'),
+      counts,
+    );
+    const members = parseMembers(
+      await text('HS115_members.excerpt.csv'),
+      await fieldsOf('voteview-members'),
+      counts,
+    );
+    // This file writes its whole numbers as `200.0`; they read as whole numbers.
+    expect(members.find((member) => member.icpsr === 15039)).toEqual({
+      congress: 115,
+      chamber: 'Senate',
+      icpsr: 15039,
+      bioguideId: 'M000303',
+      partyCode: 200,
+    });
+    // The President's positions are listed under the Senate's roll call; the stage skips them.
+    const president = new Set(
+      members.filter((member) => member.chamber === 'President').map((member) => member.icpsr),
+    );
+    expect(president.size).toBe(1);
+    const senate = votes.filter((vote) => vote.chamber === 'Senate' && !president.has(vote.icpsr));
+    expect(senate.filter((vote) => vote.option === 'yes')).toHaveLength(49);
+    expect(senate.filter((vote) => vote.option === 'no')).toHaveLength(51);
+    expect(counts).toEqual(emptyVoteviewCounts());
   });
 });

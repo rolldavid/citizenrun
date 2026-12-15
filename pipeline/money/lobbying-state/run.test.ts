@@ -20,6 +20,7 @@ import type { LobbyingReview } from './review.ts';
 import { StateLobbyingRowSchema, personalFields, plainAmountCents } from './rows.ts';
 import type { StateLobbyingRow } from './rows.ts';
 import {
+  LOBBYING_FIRST_YEAR,
   STATE_LOBBYING_CONFLICTS_FILE,
   STATE_LOBBYING_REPORT_FILE,
   STATE_LOBBYING_ROWS_FILE,
@@ -80,9 +81,53 @@ async function run(
 }
 
 describe('state lobbying run', () => {
-  it('the years are the current calendar year and the two before it', () => {
-    expect(lobbyingYears('2026-12-13')).toEqual([2024, 2025, 2026]);
-    expect(lobbyingYears('2027-01-01')).toEqual([2025, 2026, 2027]);
+  it('the years run from 2018 to the current calendar year', () => {
+    expect(LOBBYING_FIRST_YEAR).toBe(2018);
+    expect(lobbyingYears('2026-12-14')).toEqual([
+      2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026,
+    ]);
+    // A fixed floor, not a rolling window: a new year adds one and drops none.
+    expect(lobbyingYears('2027-01-01')).toEqual([...lobbyingYears('2026-12-14'), 2027]);
+    expect(lobbyingYears('2018-06-30')).toEqual([2018]);
+  });
+
+  it('the run asks the adapter for every year from 2018, and a 2018 employer year is a row', async () => {
+    const asked: number[][] = [];
+    const s = setup({});
+    const [entry] = s.deps.adapters;
+    if (entry === undefined) throw new Error('no adapter');
+    const deps: StateLobbyingDeps = {
+      ...s.deps,
+      adapters: [
+        {
+          ...entry,
+          create: () => {
+            const adapter = entry.create();
+            return {
+              ...adapter,
+              employerYears: async function* (ctx, years) {
+                asked.push([...years]);
+                yield* adapter.employerYears(ctx, years);
+                yield employerYear({ employerId: '11', year: 2018, compensationCents: 7_000 });
+              },
+              report: () => adapter.report(),
+            };
+          },
+        },
+      ],
+    };
+    await runStateLobbying(s.ctx, 'ZZ', { out: s.out }, deps);
+    const years = lobbyingYears(s.ctx.today);
+    expect(years[0]).toBe(2018);
+    expect(asked).toEqual([years]);
+    const report = s.out.json.get(STATE_LOBBYING_REPORT_FILE) as StateLobbyingReport | undefined;
+    expect(report?.years).toEqual(years);
+    const rows = (s.out.rows.get(STATE_LOBBYING_ROWS_FILE) ?? []) as StateLobbyingRow[];
+    expect(rows.find((row) => row.year === 2018)).toMatchObject({
+      source_key: 'lobby:ZZ:zz-lobby-employers:11-2018',
+      kind: 'employer_year',
+      compensation_cents: 7_000,
+    });
   });
 
   it('no reviewed file refuses with no_reviewed_lobbying_table and makes no request', async () => {

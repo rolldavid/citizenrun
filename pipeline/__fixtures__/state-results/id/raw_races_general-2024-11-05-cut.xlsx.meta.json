@@ -1,0 +1,12 @@
+{
+  "url": "https://archive.sos.idaho.gov/elections/data/results/2024/raw_races_general.xlsx",
+  "fetchedAt": "2026-12-15T01:52:00.000Z",
+  "sha256": "51723a036b321f4e246089af326b7fa341fb1f2beae1f3f96e95c36529ab1e55",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "7bb35774f2521b3b75f8bc0c7b188c0cccde2399700841210c67d050e84fc65e",
+  "transformations": [
+    "first sheet cut to 5590 of its 79624 rows: the rows of three federal and legislative races, and of three county races in Ada and Adams counties only",
+    "the header row and every kept row's cells unchanged",
+    "written again as a one-sheet workbook"
+  ]
+}

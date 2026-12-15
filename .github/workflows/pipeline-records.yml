@@ -22,6 +22,7 @@ on:
           - records-bundle
           - records-states
           - records-committees
+          - records-congress
         default: records-audit
       body:
         description: Body key (records-audit, records-notice-list)
@@ -734,6 +735,10 @@ jobs:
             'records-bundle')
               if [ -n "$SCOPE" ]; then echo "records-bundle takes no scope"; exit 1; fi
               args=(records-bundle) ;;
+            'records-congress')
+              # The capped Congress backfill between nightly runs; the next nightly builds and bundles.
+              if [ -n "$SCOPE" ]; then echo "records-congress takes no scope"; exit 1; fi
+              args=(records-congress) ;;
             *) echo "unknown command"; exit 1 ;;
           esac
           if [ "${#args[@]}" -eq 0 ]; then

@@ -1,0 +1,13 @@
+{
+  "url": "https://www.enr-scvotes.org/SC/115412/313728/reports/detailxml.zip",
+  "fetchedAt": "2026-12-15T01:53:00.000Z",
+  "sha256": "53f13b8880e7ba1870a116bacf4e5df298f76edeef6eedcc887a9f19b812b9d9",
+  "contentType": "application/zip",
+  "originalSha256": "a4a165ecdd524f4f9fb05f2aad58647ab41fd845149a65b9081032f1fd5d75dd",
+  "transformations": [
+    "detail.xml (sha256 6aaa28b9724ddb9ec96c24c70e953887afe47d8d921007c8b48d14004b857250) cut to 15 of its 170 contests",
+    "kept contest keys 21500, 24000, 25500, 26000, 27002, 28002, 28004, 29006, 88100, 90001, 90002, 90040, 90041, 90046, 99998",
+    "every kept line unchanged",
+    "re-zipped holding only detail.xml"
+  ]
+}

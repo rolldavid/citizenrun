@@ -80,6 +80,64 @@ describe('data/records/bodies.yaml', () => {
     }
   });
 
+  it('every window starts with the session in force on 2017-01-01 (D-1024)', () => {
+    // Each body's window_from before D-1024: the first day of its 2023 session.
+    const windows2023: Record<string, readonly string[]> = {
+      '2023-01-01': ['me-house', 'me-senate', 'nh-house', 'nh-senate'],
+      '2023-01-02': ['dc-legislature', 'mt-house', 'mt-senate'],
+      '2023-01-03': [
+        ...['us-house', 'us-senate', 'mn-house', 'mn-senate', 'ms-house', 'ms-senate'],
+        ...['oh-house', 'oh-senate', 'pa-house', 'pa-senate'],
+      ],
+      '2023-01-04': [
+        ...['ca-house', 'ca-senate', 'ma-house', 'ma-senate', 'mo-house', 'mo-senate'],
+        ...['ne-legislature', 'ny-house', 'ny-senate'],
+      ],
+      '2023-01-09': [
+        ...['wa-house', 'wa-senate', 'az-house', 'az-senate', 'co-house', 'co-senate'],
+        ...['ga-house', 'ga-senate', 'ia-house', 'ia-senate', 'id-house', 'id-senate'],
+        ...['in-house', 'in-senate'],
+      ],
+      '2023-01-10': [
+        ...['tx-house', 'tx-senate', 'nj-house', 'nj-senate', 'sc-house', 'sc-senate'],
+        ...['sd-house', 'sd-senate', 'tn-house', 'tn-senate'],
+      ],
+      '2023-01-11': [
+        ...['nc-house', 'nc-senate', 'va-house', 'va-senate', 'il-house', 'il-senate'],
+        ...['md-house', 'md-senate', 'wv-house', 'wv-senate'],
+      ],
+      '2023-01-17': ['nm-house', 'nm-senate', 'ut-house', 'ut-senate'],
+      '2023-01-18': ['hi-house', 'hi-senate'],
+      '2023-01-30': ['la-house', 'la-senate'],
+      '2023-02-06': ['nv-house', 'nv-senate'],
+      '2023-03-07': ['al-house', 'al-senate'],
+    };
+    const before = new Map(
+      Object.entries(windows2023).flatMap(([day, keys]) => keys.map((key) => [key, day] as const)),
+    );
+    const entries = bodies();
+    expect([...before.keys()].sort()).toEqual(entries.map((entry) => entry.key).sort());
+    for (const entry of entries) {
+      const from = entry.window_from;
+      expect(from, entry.key).not.toBeNull();
+      if (from === null) continue;
+      expect(from <= '2017-12-31', `${entry.key}: ${from}`).toBe(true);
+      expect(from <= (before.get(entry.key) ?? ''), `${entry.key}: ${from}`).toBe(true);
+      // A session convened before 2017 and in force on 2017-01-01 is read from that day.
+      expect(from >= '2017-01-01', `${entry.key}: ${from}`).toBe(true);
+    }
+    const congress = entries.filter((entry) => entry.tier === 'congress');
+    expect(congress.map((entry) => entry.window_from)).toEqual(['2017-01-03', '2017-01-03']);
+    // The chambers of one legislature share its session, and so its window.
+    const byState = new Map<string, Set<string | null>>();
+    for (const entry of entries.filter((e) => e.tier === 'state')) {
+      const set = byState.get(entry.scope) ?? new Set();
+      set.add(entry.window_from);
+      byState.set(entry.scope, set);
+    }
+    for (const [state, set] of byState) expect([state, set.size]).toEqual([state, 1]);
+  });
+
   it('no address in the file', () => {
     for (const entry of bodies()) {
       for (const value of strings(entry)) {

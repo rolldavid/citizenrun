@@ -3,7 +3,13 @@
 // after the state's certification date (an archived election as amendment A1 reads it), and asked
 // for on election night only where the host's terms allow it (D-945). A run asks for the due window;
 // history mode (`--from <year>`) also asks for every archived election from that year on.
-import { addDays, classifyTurnout, novemberElectionDay } from '@citizenrun/rules';
+import {
+  addDays,
+  classifyTurnout,
+  novemberElectionDay,
+  rulesFor,
+  toDayNumber,
+} from '@citizenrun/rules';
 import { STATE_CODES, TurnoutClassSchema } from '@citizenrun/shared';
 import type { ElectionKind, StateCode } from '@citizenrun/shared';
 import type { BResult, TurnoutClass } from '@citizenrun/shared';
@@ -27,7 +33,7 @@ import { concurrentTopOffice, emptyDateOffices } from '../../stages/s07-results-
 import type { DateOffices } from '../../stages/s07-results-map.ts';
 import { SOURCE as akDoeResults } from './ak.ts';
 import { SOURCE as alSosResults } from './al.ts';
-import { SOURCE as arSosResults } from './ar.ts';
+import { SOURCE as arResults } from './ar.ts';
 import { SOURCE as azSosResults } from './az.ts';
 import { tallyToResult } from './aggregate.ts';
 import { SOURCE as caSosResults } from './ca.ts';
@@ -38,10 +44,17 @@ import type { InventoryResolveContext, ResolvedResultContest } from './contest.t
 import { SOURCE as ctSotsResults } from './ct.ts';
 import { SOURCE as dcBoeResults } from './dc.ts';
 import { SOURCE as deSosResults } from './de.ts';
-import { dueElectionDates, historyElectionDates, isElectionNight, localDateTime } from './due.ts';
+import {
+  DUE_DAYS,
+  dueElectionDates,
+  historyElectionDates,
+  isElectionNight,
+  localDateTime,
+} from './due.ts';
 import { SOURCE as flDosResults } from './fl.ts';
 import { SOURCE as hiOeResults } from './hi.ts';
 import { SOURCE as iaSosResults } from './ia.ts';
+import { SOURCE as idResults } from './id.ts';
 import { SOURCE as ksSosResults } from './ks.ts';
 import { laResults } from './la.ts';
 import { MD_SOURCES } from './md.ts';
@@ -51,7 +64,7 @@ import { SOURCE as mnSosResults } from './mn.ts';
 import { SOURCE as moSosResults } from './mo.ts';
 import { SOURCE as mtResults } from './mt.ts';
 import { ncEnrs } from './nc.ts';
-import { SOURCE as ndSosResults } from './nd.ts';
+import { ndResults } from './nd.ts';
 import { SOURCE as neSosResults } from './ne.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
@@ -61,6 +74,7 @@ import { SOURCE as ohSosResults } from './oh.ts';
 import { SOURCE as okSosResults } from './ok.ts';
 import { SOURCE as paDosResults } from './pa.ts';
 import { SOURCE as riBoeResults } from './ri.ts';
+import { scResults } from './sc.ts';
 import {
   exportsByDate,
   listStoredExports,
@@ -112,7 +126,7 @@ export const COUNTY_TABLE_STATES = ['CA'] as const satisfies readonly StateCode[
 const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[]>>> = {
   AK: [akDoeResults],
   AL: [alSosResults],
-  AR: [arSosResults],
+  AR: [arResults],
   AZ: [azSosResults],
   CA: [caSosResults],
   CO: [coSosResults],
@@ -122,6 +136,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   FL: [flDosResults],
   HI: [hiOeResults],
   IA: [iaSosResults],
+  ID: [idResults],
   KS: [ksSosResults],
   LA: [laResults],
   MD: MD_SOURCES,
@@ -131,7 +146,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MO: [moSosResults],
   MT: [mtResults],
   NC: [ncEnrs],
-  ND: [ndSosResults],
+  ND: [ndResults],
   NE: [neSosResults],
   NH: [nhSosResults],
   NM: [nmSosResults],
@@ -141,6 +156,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   OK: [okSosResults],
   PA: [paDosResults],
   RI: [riBoeResults],
+  SC: [scResults],
   TN: [tnSosResults],
   TX: [txSosResults],
   VA: [vaResults],
@@ -152,6 +168,29 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
 
 function listed(states: readonly StateCode[], state: StateCode): boolean {
   return states.includes(state);
+}
+
+/** The November general election of `today`'s year when the year is even, else null. */
+function generalOf(today: string): string | null {
+  const year = Number(today.slice(0, 4));
+  return year % 2 === 0 ? novemberElectionDay(year) : null;
+}
+
+/**
+ * A statewide source of a state with no rules module, whose elections stage 4 cannot list: it also
+ * lists the year's November general, so the general is due from the morning after and, with no
+ * certification date known, for 45 days (PIPE-results-state rules 3 and 8).
+ */
+export function withGeneralDate(source: StateResultsSource): StateResultsSource {
+  if (rulesFor(source.state) !== null) return source;
+  return {
+    ...source,
+    async listDates(ctx: RunContext): Promise<readonly string[] | null> {
+      const own = await source.listDates(ctx);
+      const general = generalOf(ctx.today);
+      return general === null ? own : [...new Set([...(own ?? []), general])].sort();
+    },
+  };
 }
 
 /**
@@ -174,7 +213,7 @@ function registered(source: StateResultsSource): StateResultsSource {
 
 /** A state's statewide sources, then its county adapters, county Clarity sites and Enhanced Voting sites. */
 function sourcesOf(state: StateCode): readonly StateResultsSource[] {
-  const list: StateResultsSource[] = [...(STATEWIDE[state] ?? [])];
+  const list: StateResultsSource[] = (STATEWIDE[state] ?? []).map(withGeneralDate);
   if (listed(COUNTY_TABLE_STATES, state))
     list.push({ ...countyTableSource(state), severalPerDate: true });
   if (listed(CLARITY_COUNTY_STATES, state)) list.push(claritySource(state, 'county'));
@@ -369,6 +408,32 @@ function stillUncertified(
     .sort();
   const latest = known.at(-1);
   return latest === undefined || today <= latest;
+}
+
+/**
+ * The dates more than 45 days past whose latest known certification date is today or later: they
+ * stay due daily until certification and on that date (PIPE-results-state rule 8). A date with no
+ * certification date known is due for 45 days only (dueElectionDates).
+ */
+export function dueUntilCertified(input: {
+  readonly electionDates: readonly string[];
+  readonly localToday: string;
+  readonly parse: Pick<ParseContext, 'elections'>;
+  readonly certification: ReadonlyMap<string, string>;
+}): readonly string[] {
+  const today = toDayNumber(input.localToday);
+  const out = new Set<string>();
+  for (const date of input.electionDates) {
+    if (today - toDayNumber(date) <= DUE_DAYS) continue;
+    const latest = input.parse.elections
+      .filter((election) => election.date === date)
+      .map((election) => input.certification.get(election.key))
+      .filter((certifiedOn): certifiedOn is string => certifiedOn !== undefined)
+      .sort()
+      .at(-1);
+    if (latest !== undefined && input.localToday <= latest) out.add(date);
+  }
+  return [...out].sort();
 }
 
 type Counts = { contests: number; mapped: number; unmapped: number; tooMany: number; tie: number };
@@ -698,13 +763,25 @@ async function runSource(
   if (night && !readsTonight && !refused) {
     ctx.log.info('results_export.election_night', { state, source: source.id });
   } else if (!refused) {
-    const due = dueElectionDates({
-      electionDates: stateDates,
-      now: ctx.now,
-      zone,
-      electionNight: pollsClose !== null,
-      pollsCloseLocal: pollsClose,
-    });
+    // The 45-day window, and every older date until the day its certification date has passed
+    // (rule 8).
+    const due = [
+      ...new Set([
+        ...dueElectionDates({
+          electionDates: stateDates,
+          now: ctx.now,
+          zone,
+          electionNight: pollsClose !== null,
+          pollsCloseLocal: pollsClose,
+        }),
+        ...dueUntilCertified({
+          electionDates: stateDates,
+          localToday,
+          parse,
+          certification: input.certificationByElectionKey,
+        }),
+      ]),
+    ].sort();
     let archived: readonly string[] = stateDates;
     if (state === 'NC') {
       const listing = await readListing(ctx, state);

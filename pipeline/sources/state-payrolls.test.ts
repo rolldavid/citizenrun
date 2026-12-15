@@ -473,15 +473,15 @@ describe('the raw export reader', () => {
     await expect(read()).rejects.toBeInstanceOf(CaGccRawHeaderError);
   });
 
-  it('reads the two newest stored years before the current one', async () => {
+  it('reads every stored year from 2018 to the one before the current year (D-1024)', async () => {
     const bucket = createMemoryBucket();
-    for (const year of ['2022', '2023', '2024', '2025', '2026']) {
+    for (const year of ['2017', '2018', '2022', '2023', '2024', '2025', '2026']) {
       await seed(bucket, year, [
         { name: `ca-gcc-cities-${year}.csv`, body: exportCsv(Number(year), []) },
       ]);
     }
     const ctx = context(bucket);
-    expect(await storedRawYears(ctx)).toEqual([2025, 2024]);
+    expect(await storedRawYears(ctx)).toEqual([2025, 2024, 2023, 2022, 2018]);
     expect((await newestRawEdition(ctx))?.edition).toBe('2025');
   });
 });

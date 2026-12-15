@@ -11,6 +11,7 @@ import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
 import {
   DATA_FILE_LOADERS,
   PartiesFileSchema,
+  RegistryEntrySchema,
   REGISTER_FILES,
   SnapshotSourcesFileSchema,
   SourcesFileSchema,
@@ -232,7 +233,7 @@ describe('the register files', () => {
     ).toEqual([
       'ak-doe-results',
       'al-sos-results',
-      'ar-sos-results',
+      'ar-results',
       'az-sos-results',
       'ca-county-results',
       'ca-sos-results',
@@ -245,6 +246,7 @@ describe('the register files', () => {
       'fl-dos-results',
       'hi-oe-results',
       'ia-sos-results',
+      'id-results',
       'ks-sos-results',
       'la-results',
       'md-sbe-results',
@@ -257,7 +259,7 @@ describe('the register files', () => {
       'mo-sos-results',
       'mt-results',
       'nc-enrs',
-      'nd-sos-results',
+      'nd-results',
       'ne-sos-results',
       'nh-sos-results',
       'nm-sos-results',
@@ -267,6 +269,7 @@ describe('the register files', () => {
       'ok-sos-results',
       'pa-dos-results',
       'ri-boe-results',
+      'sc-results',
       'tn-sos-results',
       'tx-sos-results',
       'va-results',
@@ -627,6 +630,7 @@ describe('sourceHostRules', () => {
       'acvote.alamedacountyca.gov',
       'alamedacountyca.gov',
       'app.enhancedvoting.com',
+      'archive.sos.idaho.gov',
       'arkansas.tally-enr.com',
       'azsos.gov',
       'ct.elstats.civera.com',
@@ -663,6 +667,7 @@ describe('sourceHostRules', () => {
       'rigov.s3.amazonaws.com',
       's3-us-west-2.amazonaws.com',
       's3.amazonaws.com',
+      'scvotes.gov',
       'silverstateelection.nv.gov',
       'sos-prod.tnsosgovfiles.com',
       'sos.iowa.gov',
@@ -672,11 +677,13 @@ describe('sourceHostRules', () => {
       'sos.wyo.gov',
       'sosmt.gov',
       'va2.elstats.civera.com',
+      'voteidaho.gov',
       'voterportal.sos.la.gov',
       'vt2.elstats.civera.com',
       'vt2.elstats3.civera.com',
       'www.electionreturns.pa.gov',
       'www.elections.alaska.gov',
+      'www.enr-scvotes.org',
       'www.maine.gov',
       'www.michigan.gov',
       'www.nvsos.gov',
@@ -684,7 +691,9 @@ describe('sourceHostRules', () => {
       'www.ri.gov',
       'www.sdvote.com',
       'www.sos.alabama.gov',
+      'www.sos.arkansas.gov',
       'www.sos.ca.gov',
+      'www.sos.nd.gov',
       'www.sos.nh.gov',
     ]);
   });
@@ -955,6 +964,96 @@ describe('UnitOverrideSchema', () => {
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '1571550' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '7155' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse(base).success).toBe(false);
+  });
+});
+
+describe('data/registries.yaml and its boundary blocks', () => {
+  /** A made-up registry row of the fixture state with a boundary block. */
+  const row = (boundary: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) => ({
+    state: 'NC',
+    name: 'Fixture Special Districts',
+    url: 'https://gis.example.gov/districts',
+    publisher: 'Fixture State Agency',
+    licence_text: 'Published by the Fixture State Agency.',
+    retrieved_on: '2026-11-26',
+    provides: ['boundaries'],
+    boundary: {
+      url: 'https://gis.example.gov/arcgis/rest/services/Districts/FeatureServer/0',
+      format: 'geojson',
+      name_field: 'NAME',
+      id_field: 'ID',
+      type_field: 'KIND',
+      type_values: ['6', '7'],
+      licence_text: 'Published by the Fixture State Agency.',
+      retrieved_on: '2026-11-26',
+      ...boundary,
+    },
+    ...extra,
+  });
+
+  it('accepts a boundary block and a row without one', () => {
+    expect(RegistryEntrySchema.safeParse(row()).success).toBe(true);
+    expect(
+      RegistryEntrySchema.safeParse(
+        row({ format: 'shapefile', type_field: null, type_values: null }),
+      ).success,
+    ).toBe(true);
+    const listOnly = Object.fromEntries(
+      Object.entries(row()).filter(([key]) => key !== 'boundary'),
+    );
+    expect(
+      RegistryEntrySchema.safeParse({ ...listOnly, provides: ['district_list'] }).success,
+    ).toBe(true);
+  });
+
+  it('refuses a boundary block on a row that does not provide boundaries', () => {
+    const result = RegistryEntrySchema.safeParse(row({}, { provides: ['district_list'] }));
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.message)).toContain(
+      'a row with a boundary block provides boundaries',
+    );
+  });
+
+  it('refuses a type field without type values, an unknown format, an http layer and an unknown key', () => {
+    expect(RegistryEntrySchema.safeParse(row({ type_values: null })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ type_field: null })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ type_values: [] })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ format: 'kml' })).success).toBe(false);
+    expect(
+      RegistryEntrySchema.safeParse(row({ url: 'http://gis.example.gov/layer/FeatureServer/0' }))
+        .success,
+    ).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ label_field: 'NAME' })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ retrieved_on: '26 November 2026' })).success).toBe(
+      false,
+    );
+  });
+
+  it('credits every boundary layer to its publisher through a source entry of its host', async () => {
+    const [registries, sources] = await Promise.all([loadRegistries(), loadSources()]);
+    const layers = registries.filter((entry) => entry.boundary !== undefined);
+    expect(layers.map((entry) => entry.state)).toEqual(
+      expect.arrayContaining(['AR', 'CO', 'MT', 'OR']),
+    );
+    const uncredited = layers.flatMap((entry) => {
+      const host = new URL(entry.boundary?.url ?? entry.url).hostname;
+      const credited = sources.some(
+        (source) =>
+          (source.kind === 'dataset' || source.kind === 'crawl_host') &&
+          new URL(source.url).hostname === host &&
+          source.attribution !== null &&
+          source.attribution.includes(entry.publisher),
+      );
+      return credited ? [] : [`${entry.state} ${entry.name}`];
+    });
+    expect(uncredited).toEqual([]);
+  });
+
+  it('names each boundary layer once', async () => {
+    const urls = (await loadRegistries()).flatMap((entry) =>
+      entry.boundary === undefined ? [] : [entry.boundary.url],
+    );
+    expect(new Set(urls).size).toBe(urls.length);
   });
 });
 

@@ -150,6 +150,22 @@ describe('checkElectionDateInRange', () => {
     expect(checkDateInRange('2032-11-02', today)?.check).toBe('date_in_range');
     expect(checkDateInRange('2031-12-02', today)).toBeNull();
   });
+
+  it('a past election with a certified result has no earliest bound', () => {
+    expect(checkElectionDateInRange('2018-11-06', today, 2, true)).toBeNull();
+    expect(checkElectionDateInRange('2018-11-06', today, 2, false)?.check).toBe('date_in_range');
+    expect(checkElectionDateInRange('2018-11-06', today, 2)?.check).toBe('date_in_range');
+  });
+
+  it('a certified result keeps the latest bound and the calendar check', () => {
+    expect(checkElectionDateInRange('2031-12-03', today, null, true)).toEqual({
+      check: 'date_in_range',
+      detail: '2031-12-03 is outside 2021-12-02 to 2031-12-02',
+    });
+    expect(checkElectionDateInRange('2018-02-30', today, null, true)?.detail).toBe(
+      '2018-02-30 is not a calendar date',
+    );
+  });
 });
 
 describe('checkSeats', () => {
