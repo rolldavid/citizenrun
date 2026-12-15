@@ -269,6 +269,7 @@ describe('the command line', () => {
         'collect-local',
         'collect',
         'housekeeping',
+        'results-rekey',
         'home-copy',
         'datasets seed',
         'crawl',

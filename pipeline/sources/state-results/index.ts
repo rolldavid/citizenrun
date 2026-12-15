@@ -11,6 +11,7 @@ import { z } from 'zod';
 import type { ContestOffice, ParseContext } from '../../filings/types.ts';
 import { BucketJsonError } from '../../lib/bucket.ts';
 import { loadSources } from '../../lib/data-files.ts';
+import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import { electionNightAllowed } from '../../lib/fetch/hours.ts';
 import { NdjsonLineError } from '../../lib/ndjson.ts';
 import {
@@ -566,8 +567,8 @@ type StateInput = {
   readonly inventory?: InventoryResolveContext;
   /**
    * History mode (`--from <year>`): every archived election from 1 January of the year on is asked
-   * for, and only stored exports from then on are read. Absent: the due window is asked for and
-   * every stored export is read.
+   * for, besides the due window. Absent: the due window is asked for. Either way every stored
+   * export is read, so a history run's rows are never fewer than a scheduled run's.
    */
   readonly history?: { readonly fromYear: number };
   /**
@@ -647,6 +648,13 @@ async function runSource(
   const localToday = localDateTime(ctx.now, zone).date;
   let stored = newestByDate(await listStoredExports(ctx, source));
   let failures = 0;
+  // A host the fetcher refuses (a forbidden or link-only host, D-331) is the source's refusal, as a
+  // source that ships as `terms` is: no further request, its stored exports still read, and the
+  // state's other sources run on.
+  let refused = false;
+  const logRefusal = (error: ForbiddenHostError): void => {
+    ctx.log.warn('results_export.refused', { state, source: source.id, host: error.host });
+  };
   // A source that lists its elections (the sites of data/clarity-elections.yaml, an archive's
   // index) adds them to the state's own; North Carolina's listing is read below.
   let ownList: readonly string[] | null = null;
@@ -654,13 +662,18 @@ async function runSource(
     try {
       ownList = await source.listDates(ctx);
     } catch (error) {
-      if (!isRequestError(error)) throw error;
-      failures += 1;
-      ctx.log.warn('results_export.listing_failed', {
-        state,
-        source: source.id,
-        error: error.name,
-      });
+      if (error instanceof ForbiddenHostError) {
+        refused = true;
+        logRefusal(error);
+      } else {
+        if (!isRequestError(error)) throw error;
+        failures += 1;
+        ctx.log.warn('results_export.listing_failed', {
+          state,
+          source: source.id,
+          error: error.name,
+        });
+      }
     }
   }
   const stateDates = [
@@ -682,9 +695,9 @@ async function runSource(
       zone,
       pollsCloseLocal: pollsClose,
     });
-  if (night && !readsTonight) {
+  if (night && !readsTonight && !refused) {
     ctx.log.info('results_export.election_night', { state, source: source.id });
-  } else {
+  } else if (!refused) {
     const due = dueElectionDates({
       electionDates: stateDates,
       now: ctx.now,
@@ -707,13 +720,18 @@ async function runSource(
             dates = listedNow;
           }
         } catch (error) {
-          if (!isRequestError(error)) throw error;
-          failures += 1;
-          ctx.log.warn('results_export.listing_failed', {
-            state,
-            source: source.id,
-            error: error.name,
-          });
+          if (error instanceof ForbiddenHostError) {
+            refused = true;
+            logRefusal(error);
+          } else {
+            if (!isRequestError(error)) throw error;
+            failures += 1;
+            ctx.log.warn('results_export.listing_failed', {
+              state,
+              source: source.id,
+              error: error.name,
+            });
+          }
         }
       }
       archived = [...stateDates, ...dates];
@@ -731,6 +749,7 @@ async function runSource(
     const dueSet = new Set(due);
     // Due dates and back-filled history, ascending, one at a time.
     for (const date of [...new Set([...due, ...backfill])].sort()) {
+      if (refused) break;
       const previous = stored.get(date) ?? null;
       if (
         previous !== null &&
@@ -746,6 +765,11 @@ async function runSource(
           fetched += 1;
         }
       } catch (error) {
+        if (error instanceof ForbiddenHostError) {
+          refused = true;
+          logRefusal(error);
+          continue;
+        }
         if (!isRequestError(error)) throw error;
         failures += 1;
         ctx.log.warn('results_export.fetch_failed', {
@@ -757,14 +781,14 @@ async function runSource(
     }
   }
 
-  // Every stored export (from the history year on in history mode) to rows, date by date.
+  // Every stored export to rows, date by date. History mode reads the older ones too: its year
+  // bounds what is asked for, never what the output holds, so it adds to the output and never
+  // narrows it.
   const exports = await listStoredExports(ctx, source);
   stored = newestByDate(exports);
-  const floor = input.history === undefined ? null : `${String(input.history.fromYear)}-01-01`;
   const all: BResult[] = [];
   let read = 0;
   for (const [date, list] of exportsByDate(exports)) {
-    if (floor !== null && date < floor) continue;
     const outcome = await readDateTallies(
       ctx,
       source,
@@ -813,7 +837,14 @@ async function runSource(
             source_url: newest.url,
           },
         };
-  return done(read > 0 ? 'loaded' : 'none', rows, read, failures, datasets, fetched);
+  return done(
+    read > 0 ? 'loaded' : refused ? 'terms' : 'none',
+    rows,
+    read,
+    failures,
+    datasets,
+    fetched,
+  );
 }
 
 /** The check detail of one source, or of several summed (their ids joined by `,`). */

@@ -8,7 +8,7 @@
 import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
-import { ContestAccumulator, decodeText, sortTallies } from './state-results/read.ts';
+import { ContestAccumulator, cleanCell, decodeText, sortTallies } from './state-results/read.ts';
 import { ResultsFetchError, ResultsFormatError } from './state-results/types.ts';
 import type { ContestTally } from './state-results/types.ts';
 
@@ -195,7 +195,8 @@ export function parseEnhancedVotingData(
     }
     const accumulator = new ContestAccumulator(contestName, {
       districtText: null,
-      partyText: item.partyName ?? null,
+      // Some sites write a blank party name for a contest that is no party's primary.
+      partyText: cleanCell(item.partyName ?? undefined) || null,
       electionLabel: about.name,
     });
     const magnitude = voteForCount(item.voteFor);

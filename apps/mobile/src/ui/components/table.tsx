@@ -16,11 +16,16 @@ import { focusRingStyle } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
+import { GroupCard } from './group-card';
 import { Pressable } from './pressable';
 import { Tag } from './tag';
 import { Text } from './text';
 
 export type TableProps = {
+  /** Repeat labels beside values when a short public table would otherwise scroll sideways. */
+  reflow?: boolean;
+  /** Optional action cue for rows that open as a whole in the narrow layout. */
+  reflowIndicator?: ReactElement;
   columns: readonly {
     id: string;
     header: string;
@@ -28,6 +33,8 @@ export type TableProps = {
     align?: 'start' | 'end';
     /** Right-aligned, with fixed-width digits. */
     numeric?: boolean;
+    /** Keep a short identifier together even when the table is stacked. */
+    singleLine?: boolean;
     /** In points; without it the column shares the room the others leave. */
     width?: number;
   }[];
@@ -76,6 +83,16 @@ const RAISED: ViewStyle = { zIndex: z.sticky };
 const RING_ROOM: ViewStyle = { paddingBottom: rule.focus + rule.focusGap };
 const START: ViewStyle = { alignItems: 'flex-start' };
 const END: ViewStyle = { alignItems: 'flex-end' };
+const CARDS: ViewStyle = { gap: space.x3 };
+const FIELD: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: space.x3,
+  rowGap: space.x1,
+};
+const FIELD_NAME: ViewStyle = { width: NARROWEST };
+const FIELD_VALUE: ViewStyle = { flexGrow: 1, flexBasis: NARROWEST, minWidth: 0 };
 // The bar of the row with keyboard focus: at the row's left edge, taking no room.
 const FOCUS_BAR: ViewStyle = {
   position: 'absolute',
@@ -111,7 +128,15 @@ function wordsOf(value: DisplayValue, about: (value: string) => string): string 
  * and has no such row, the row of column heads is a stop for the keyboard, whose arrow keys then
  * bring every column into view; the focus ring stands round the card.
  */
-export function Table({ columns, rows, caption, empty, testID }: TableProps): JSX.Element {
+export function Table({
+  columns,
+  rows,
+  caption,
+  empty,
+  testID,
+  reflow = false,
+  reflowIndicator,
+}: TableProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation('common');
   const targets = useRef(new Map<string, ViewInstance>());
@@ -120,6 +145,8 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
   const [boxWidth, setBoxWidth] = useState(0);
   const [rowsWidth, setRowsWidth] = useState(0);
   const [headFocused, setHeadFocused] = useState(false);
+  const required = columns.reduce((width, column) => width + (column.width ?? NARROWEST), 0);
+  const stacked = reflow && rows.length > 0 && boxWidth > 0 && boxWidth < required;
 
   // The sideways offset moves the first column back by as much, on the UI thread (DS-motion).
   const offset = useSharedValue(0);
@@ -208,9 +235,9 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
     ) : (
       <Text
         role="body"
-        numberOfLines={1}
+        {...(stacked && !column.singleLine ? {} : { numberOfLines: 1 })}
         tabular={column.numeric === true}
-        align={endAligned(column) ? 'end' : 'start'}
+        align={!stacked && endAligned(column) ? 'end' : 'start'}
       >
         {words}
       </Text>
@@ -226,6 +253,71 @@ export function Table({ columns, rows, caption, empty, testID }: TableProps): JS
     }
     return (cell === undefined ? null : wordsOf(cell, about)) ?? t('notKnownYet');
   };
+
+  if (stacked) {
+    return (
+      <View
+        role="region"
+        aria-label={caption}
+        testID={testID}
+        style={CARDS}
+        onLayout={(event) => {
+          setBoxWidth(event.nativeEvent.layout.width);
+        }}
+      >
+        {rows.map((row) => {
+          const rowId = `${testID}-${row.id}`;
+          const opensRow = row.onPress !== undefined || row.href !== undefined;
+          const content = (
+            <GroupCard>
+              <View style={CARDS}>
+                {columns.map((column, index) => (
+                  <View key={column.id} style={FIELD}>
+                    <View style={FIELD_NAME}>
+                      <Text role="eyebrow" tone={index === 0 ? 'brand' : 'secondary'}>
+                        {column.header}
+                      </Text>
+                    </View>
+                    <View style={FIELD_VALUE}>{valueOf(row, column)}</View>
+                    {index === 0 && opensRow ? reflowIndicator : null}
+                  </View>
+                ))}
+              </View>
+            </GroupCard>
+          );
+          if (!opensRow)
+            return (
+              <View key={row.id} testID={rowId}>
+                {content}
+              </View>
+            );
+          return (
+            <View
+              key={row.id}
+              onKeyDown={(event) => {
+                onRowKeyDown(row.id, event);
+              }}
+            >
+              <Pressable
+                ref={(target) => {
+                  if (target === null) targets.current.delete(row.id);
+                  else targets.current.set(row.id, target);
+                }}
+                role={row.href === undefined ? 'button' : 'link'}
+                {...(row.href === undefined ? {} : { href: row.href })}
+                {...(row.onPress === undefined ? {} : { onPress: row.onPress })}
+                label=""
+                radius={radius.card}
+                testID={rowId}
+              >
+                {content}
+              </Pressable>
+            </View>
+          );
+        })}
+      </View>
+    );
+  }
 
   return (
     <View

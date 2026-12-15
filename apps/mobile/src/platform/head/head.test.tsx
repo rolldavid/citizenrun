@@ -24,8 +24,26 @@ function titleElement(): HTMLTitleElement | null {
 
 describe('head', () => {
   it('both files export the same members', () => {
-    expect(Object.keys(native.head).sort()).toEqual(['ModalLayer', 'ThemeColor', 'Title']);
-    expect(Object.keys(web.head).sort()).toEqual(['ModalLayer', 'ThemeColor', 'Title']);
+    expect(Object.keys(native.head).sort()).toEqual([
+      'CoveredView',
+      'ModalLayer',
+      'ThemeColor',
+      'Title',
+    ]);
+    expect(Object.keys(web.head).sort()).toEqual([
+      'CoveredView',
+      'ModalLayer',
+      'ThemeColor',
+      'Title',
+    ]);
+  });
+
+  it('takes a covered view out of keyboard navigation until it is revealed', () => {
+    const target = { current: document.createElement('div') };
+    const view = render(<web.head.CoveredView target={target} />);
+    expect(target.current.hasAttribute('inert')).toBe(true);
+    view.unmount();
+    expect(target.current.hasAttribute('inert')).toBe(false);
   });
 
   it('the web file sets the theme-color meta tag and follows its color', () => {

@@ -140,7 +140,7 @@ async function storeFixtureAs(
   downloadedOn: string,
 ): Promise<void> {
   const compact = date.replaceAll('-', '');
-  const key = exportKey('nc-enrs', date, downloadedOn, `results_pct_${compact}.zip`);
+  const key = exportKey(ncEnrs, date, downloadedOn, `results_pct_${compact}.zip`);
   const written = await bucket.putBytes(key, FIXTURE_ZIP, 'application/zip');
   await bucket.putJson(
     `${key}.json`,
@@ -448,7 +448,12 @@ describe('runStateResults', () => {
     const zip = new Uint8Array(
       readFileSync(join(FIXTURES, 'clarity/allegheny-detailxml-2024-11-05-cut.zip')),
     );
-    const key = exportKey('clarity-enr', '2024-11-05', '2024-11-06', '42003-122424-detailxml.zip');
+    const key = exportKey(
+      { id: 'clarity-enr', state: 'PA' },
+      '2024-11-05',
+      '2024-11-06',
+      '42003-122424-detailxml.zip',
+    );
     const written = await bucket.putBytes(key, zip, 'application/zip');
     await bucket.putJson(
       `${key}.json`,

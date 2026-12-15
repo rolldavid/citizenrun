@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { expect, test } from '@playwright/test';
-import type { Response } from '@playwright/test';
+import type { Request, Response } from '@playwright/test';
 import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
@@ -18,8 +18,9 @@ import { shot } from './helpers/shot.ts';
 // TEST-e2e-photo-post: one photo picked, kept at the portrait crop, a caption and one office tag,
 // then "Post": Home shows the post processing, the post page shows it live within ten seconds, and
 // another user finds it on the author's profile. As seed user 02, with seed user 03 in a second
-// context, in all four projects. The posts it makes stay in the seeded database, which every run
-// of the stack recreates.
+// context, in all four projects. The post of a passing attempt stays in the seeded database, which
+// every run of the stack recreates, and the later journeys' images of the office page show it. An
+// attempt that fails deletes the posts it made, so a retry leaves what one passing attempt leaves.
 
 const { feed, post, profile, shell } = SELECTORS;
 
@@ -51,17 +52,35 @@ const POST_AUTHOR = `[data-testid="${post.author}"]`;
 const SeedFactsSchema = z.object({ officeWithDeadline: z.string().min(1) });
 const OfficeSchema = z.object({ id: z.string().min(1), title: z.string().min(1) }).loose();
 const CreatedPostSchema = z.object({ id: z.string().min(1) }).loose();
+/** E-POST-01's body carries the id the app made for the post (D-239). */
+const CreatePostBodySchema = z.object({ id: z.string().min(1) }).loose();
 
 function seedFacts(): z.infer<typeof SeedFactsSchema> {
   return SeedFactsSchema.parse(JSON.parse(readFileSync(SEED_FACTS_FILE, 'utf8')));
 }
 
+/** Whether a request is E-POST-01. */
+function isCreatePost(request: Request): boolean {
+  return (
+    request.method() === 'POST' && new URL(request.url()).pathname === operationPath('createPost')
+  );
+}
+
 /** Whether a response answers E-POST-01. */
 function createsPost(response: Response): boolean {
-  return (
-    response.request().method() === 'POST' &&
-    new URL(response.url()).pathname === operationPath('createPost')
-  );
+  return isCreatePost(response.request());
+}
+
+/** The post id an E-POST-01 request carries, or null when its body has none. */
+function postIdOf(request: Request): string | null {
+  let body: unknown;
+  try {
+    body = request.postDataJSON();
+  } catch {
+    return null;
+  }
+  const parsed = CreatePostBodySchema.safeParse(body);
+  return parsed.success ? parsed.data.id : null;
 }
 
 test.use({
@@ -69,6 +88,33 @@ test.use({
   storageState: async ({ browser, baseURL }, use) => {
     await use(await signedInState(browser, baseURL, AUTHOR));
   },
+});
+
+/** The ids of the posts this attempt sent E-POST-01 for, whether or not an answer came back. */
+let sentPostIds: string[] = [];
+
+test.beforeEach(({ page }) => {
+  sentPostIds = [];
+  page.on('request', (request) => {
+    if (!isCreatePost(request)) return;
+    const id = postIdOf(request);
+    if (id !== null && !sentPostIds.includes(id)) sentPostIds.push(id);
+  });
+});
+
+// An attempt that fails deletes the posts it made (E-POST-03): the office page's posts grid, which
+// the later journeys capture, then holds one post of this journey per project, retried or not.
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.status === testInfo.expectedStatus) return;
+  const headers = await apiHeaders(page);
+  for (const id of sentPostIds) {
+    const deleted = await page.request.delete(
+      operationPath('deletePost').replace('{id}', encodeURIComponent(id)),
+      { headers },
+    );
+    // 404: E-POST-01 never created it.
+    expect([204, 404], `E-POST-03 deletes the attempt's post ${id}`).toContain(deleted.status());
+  }
 });
 
 test('a photo post goes live and shows on the profile', async ({
@@ -84,14 +130,19 @@ test('a photo post goes live and shows on the profile', async ({
   let postedAt = 0;
 
   await test.step('1: one photo, at the portrait crop', async () => {
+    // Create opens from Home, which stays mounted under it: Home then shows the new post as
+    // E-POST-01 answered it, and reads it again only when it mounts (useOwnRecentPosts). A Home
+    // first mounted after the post would read it again, and the worker may have made it live.
+    await page.goto('/');
+    await expect(page.getByTestId(feed.home)).toBeVisible();
     let choose = page.getByTestId(post.fileInput);
     if (desktop) {
-      await page.goto('/');
       await page.getByTestId(shell.createOpenDesktop.id('post')).click();
       await expect(page.getByTestId(post.createDialog)).toBeVisible();
       choose = page.getByTestId(post.dropZone);
     } else {
-      await page.goto('/create');
+      await page.getByTestId(shell.createOpenPhone.id('post')).click();
+      await expect.poll(() => new URL(page.url()).pathname, { message: 'Create' }).toBe('/create');
     }
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), choose.click()]);
     await chooser.setFiles(PHOTO_FILE);
@@ -144,7 +195,8 @@ test('a photo post goes live and shows on the profile', async ({
     postId = CreatedPostSchema.parse(await created.json()).id;
     await freezeClock(page);
     await expect.poll(() => new URL(page.url()).pathname, { message: 'Home' }).toBe('/');
-    // Nothing polls the post, so the state stays until the page is loaded again.
+    // Home was mounted before the post existed and nothing polls it, so the state stays until the
+    // page is loaded again.
     await expect(page.getByTestId(feed.ownPost).getByTestId(post.processing)).toBeVisible();
     await expectNoA11yViolations(page);
     await shot(page, 'post-processing');

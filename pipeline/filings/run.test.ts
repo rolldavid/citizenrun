@@ -803,6 +803,118 @@ describe('runFilings', () => {
     });
   });
 
+  describe('a list the source answers with no one on it', () => {
+    /** A body of no records, read by an adapter that vouches (or not) for its known shape. */
+    const answering = (id: string, listedEmpty: boolean) =>
+      adapter(id, [body([])], {
+        rows: (raw) => ({ ...parseNames(raw), ...(listedEmpty ? { listedEmpty: true } : {}) }),
+      });
+
+    it('is recorded none (empty) and does not fail the run', async () => {
+      const { log, lines } = captureLogger();
+      const bucket = await windowBucket();
+      const result = await runFilings(
+        filingsRunContext({ bucket, now: NOW, runId: 'run-empty', log }),
+        {
+          ...RUN,
+          adapters: [adapter('zz-beta', [body(['Fixture Person'])]), answering('zz-alpha', true)],
+          publish: false,
+        },
+      );
+      expect(result.outcomes.map((o) => [o.source, o.outcome, o.reason, o.rows])).toEqual([
+        ['zz-alpha', 'none', 'empty', 0],
+        ['zz-beta', 'full', null, 1],
+      ]);
+      expect(result.exitCode).toBe(0);
+      // Recorded like any `none`: no rows written, the attempt and the reason kept.
+      expect(bucket.keys()).not.toContain(sourceFileKey('ZZ', 'zz-alpha', 'rows'));
+      expect((await readAttempts(bucket))['zz-alpha']?.outcome).toBe('none');
+      expect(
+        await bucket.getJson(
+          bucketKeys.stageFailed('s08-filings', 'ZZ', 'run-empty'),
+          SourceFailureSchema,
+        ),
+      ).toMatchObject({ source: 'zz-alpha', reason: 'empty' });
+      const record = await readRunRecord(bucket, 'run-empty', 'ZZ');
+      expect(record?.sources.find((s) => s.source === 'zz-alpha')).toMatchObject({
+        outcome: 'none',
+        reason: 'empty',
+      });
+      const events = lines.map((line) => line.parsed.event);
+      expect(events).toContain('filings.source_empty');
+      expect(events).not.toContain('filings.source_failed');
+    });
+
+    it('once a published snapshot had no rows, it is full as before', async () => {
+      const bucket = await windowBucket();
+      await writePublished(bucket, {
+        'zz-alpha': {
+          state: 'ZZ',
+          rows: 0,
+          rows_sha256: 'b'.repeat(64),
+          version: '20270503T092900Z-filings',
+          published_at: NOW,
+        },
+      });
+      const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+        ...RUN,
+        adapters: [answering('zz-alpha', true)],
+        publish: false,
+      });
+      expect(result.outcomes[0]).toMatchObject({ outcome: 'full', rows: 0 });
+      expect(result.exitCode).toBe(0);
+    });
+
+    it('zero rows the adapter does not vouch for still fail the run', async () => {
+      const { log, lines } = captureLogger();
+      const bucket = await windowBucket();
+      const result = await runFilings(filingsRunContext({ bucket, now: NOW, log }), {
+        ...RUN,
+        adapters: [answering('zz-alpha', false)],
+        publish: false,
+      });
+      expect(result.outcomes[0]).toMatchObject({ outcome: 'none', reason: 'empty' });
+      expect(result.exitCode).toBe(1);
+      const events = lines.map((line) => line.parsed.event);
+      expect(events).toContain('filings.source_failed');
+      expect(events).not.toContain('filings.source_empty');
+    });
+
+    it('a changed format beside an empty list still fails the run', async () => {
+      const bucket = await windowBucket();
+      const changed = adapter('zz-beta', [body(['<html>'])], {
+        rows: () => {
+          throw new FilingFormatError('fixture');
+        },
+      });
+      const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+        ...RUN,
+        adapters: [answering('zz-alpha', true), changed],
+        publish: false,
+      });
+      expect(result.outcomes.map((o) => [o.source, o.reason])).toEqual([
+        ['zz-alpha', 'empty'],
+        ['zz-beta', 'format'],
+      ]);
+      expect(result.exitCode).toBe(1);
+    });
+
+    it('a vouched list with unreadable records is parse_errors and fails the run', async () => {
+      const bucket = await windowBucket();
+      const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+        ...RUN,
+        adapters: [
+          adapter('zz-alpha', [body(['ERROR'])], {
+            rows: (raw) => ({ ...parseNames(raw), listedEmpty: true }),
+          }),
+        ],
+        publish: false,
+      });
+      expect(result.outcomes[0]).toMatchObject({ outcome: 'none', reason: 'parse_errors' });
+      expect(result.exitCode).toBe(1);
+    });
+  });
+
   it('an unexpected parse failure is none with parse_failed', async () => {
     const bucket = await windowBucket();
     const broken = adapter('zz-alpha', [body(['Fixture Person'])], {
