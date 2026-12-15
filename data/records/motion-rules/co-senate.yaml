@@ -1,0 +1,72 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. A committee's vote carries a sentence that states its motion
+# ("Refer House Bill 26-1001 to the Committee of the Whole.", "Adopt amendment L.001",
+# "Postpone House Bill 26-1062 indefinitely."); a floor roll call carries the chamber's short motion
+# code ("BILL", "REPASS", "CONCUR", "AMD (H.001)"), whatever calendar it was taken on.
+body: co-senate
+version: '2026.1'
+rules:
+  - id: co-senate-committee-refer
+    match: { question_pattern: '^Refer\b.*\bto the Committee\b.*$' }
+    kind: committee
+  - id: co-senate-committee-refer-to-full-chamber
+    match: { question_pattern: '^(Amended, )?referred to Full (House|Senate)\b.*$' }
+    kind: committee
+  - id: co-senate-committee-move-to-full-chamber
+    match: { question_pattern: '^Move\b.*\bto the full (House|Senate)\b.*$' }
+    kind: committee
+  - id: co-senate-committee-postpone
+    match: { question_pattern: '^Postpone\b.*$' }
+    kind: committee
+  - id: co-senate-committee-lay-over
+    match: { question_pattern: '^(Lay over the bill\b|Lay [A-Z]+ ?[0-9]+-[0-9]+ on the table\b|Move to Lay Over\b).*$' }
+    kind: committee
+  - id: co-senate-committee-amendment
+    match: { question_pattern: '^(Adopt (a )?(conceptual )?amendment\b|Amendment [A-Z]\.[0-9]+\b|This is a conceptual amendmen).*$' }
+    kind: committee
+  - id: co-senate-committee-amendment-number
+    match: { question_pattern: '^[LJ]\.[0-9]+$' }
+    kind: committee
+  - id: co-senate-committee-reconsider
+    match: { question_pattern: '^Reconsider( (motion|previous vote)\b.*| [SH]B ?[0-9]+-[0-9]+)?$' }
+    kind: committee
+  - id: co-senate-amendment
+    match: { question_pattern: '^(AMD|AMEND)( \(.*\))?$' }
+    kind: amendment
+  - id: co-senate-committee-of-the-whole-amendment
+    match: { question_pattern: '^COW \*( \(.*\))?$' }
+    kind: amendment
+  - id: co-senate-refer-or-lay-over
+    match: { question_pattern: '^(REREFER|REFER|LO|LAY OVER)( \(.*\))?$' }
+    kind: procedure
+  - id: co-senate-reconsider-recall
+    match: { question_pattern: '^(RECON|RECONSIDERATION|RECONSIDER [A-Z ]+|RECALL)$' }
+    kind: procedure
+  - id: co-senate-not-concur-adhere-recede
+    match: { question_pattern: '^(NOT CNCR|NOT CONCUR|NOT CONCUR APPT CC|ADHERE|RECEDE)$' }
+    kind: procedure
+  - id: co-senate-conference-procedure
+    match: { question_pattern: '^(REJECT|BYD SCP|BEYOND SCOPE|2nd COMM|2nd COMMITTEE|REQUEST FOR CONFERENCE C[IO]MMITTEE|DISSOLVE CONF COM)$' }
+    kind: procedure
+  - id: co-senate-committee-report
+    match: { question_pattern: '^(ADOPT REPORT|COMM REPORT( \(.*\))?)$' }
+    kind: procedure
+  - id: co-senate-miscellaneous-roll-call
+    match: { question_pattern: '^Roll Call Vote$' }
+    kind: procedure
+  - id: co-senate-third-reading
+    match: { question_pattern: '^BILL$' }
+    kind: passage
+  - id: co-senate-concur
+    match: { question_pattern: '^CONCUR$' }
+    kind: passage
+  - id: co-senate-repass
+    match: { question_pattern: '^REPASS$' }
+    kind: passage
+  - id: co-senate-conference-report
+    match: { question_pattern: '^ADOPT( CCR)?$' }
+    kind: passage
+  - id: co-senate-resolution
+    match: { question_pattern: '^(RES|RESOLUTION|CNCRNT RES|CONCURRENT RESOLUTION|MEM|MEMORIAL)$' }
+    kind: passage
+default: unknown

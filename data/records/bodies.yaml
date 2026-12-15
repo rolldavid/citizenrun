@@ -333,13 +333,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://content.leg.colorado.gov/agencies/house-representatives/office-chief-clerk
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-11
   minutes_url: null
-  official_hosts: [leg.colorado.gov]
+  official_hosts: [leg.colorado.gov, content.leg.colorado.gov]
   sort: 810
 - key: co-senate
   name: Colorado Senate
@@ -351,13 +351,13 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://content.leg.colorado.gov/agencies/senate/senate-staff
   coverage: votes
   coverage_reason: null
   stage_target: listed
   window_from: 2017-01-11
   minutes_url: null
-  official_hosts: [leg.colorado.gov]
+  official_hosts: [leg.colorado.gov, content.leg.colorado.gov]
   sort: 820
 - key: dc-legislature
   name: Council of the District of Columbia
