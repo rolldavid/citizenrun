@@ -598,21 +598,37 @@ describe('pipeline-money chain: the backfill phase always hands off', () => {
     expect(nothing.output).toBe('');
   });
 
-  it('a raw phase stopped by timeout runs the raw phase again', () => {
-    const stopped = runStep(
-      run(),
-      {
-        COMMAND: 'chain',
-        FROM: 'raw',
-        COMMITTEE: '',
-        DRY_RUN: 'false',
-        STATE: '',
-        TIMEOUT_STATUS: '124',
-      },
-      ['{"event":"cli.start"}'],
+  it('a raw phase stopped by timeout or killed after runs the raw phase again; a failed one hands off to nothing', () => {
+    const raw = (timeoutStatus: number) =>
+      runStep(
+        run(),
+        {
+          COMMAND: 'chain',
+          FROM: 'raw',
+          COMMITTEE: '',
+          DRY_RUN: 'false',
+          STATE: '',
+          TIMEOUT_STATUS: String(timeoutStatus),
+        },
+        ['{"event":"cli.start"}'],
+      );
+    expect(run()).toContain(
+      'timeout --signal=TERM --kill-after=5m 330m pnpm run pipeline money-raw $one $dry',
     );
-    expect(stopped.status).toBe(0);
-    expect(stopped.output).toBe('next=raw\n');
+    for (const status of [124, 137]) {
+      const stopped = raw(status);
+      expect(stopped.status, String(status)).toBe(0);
+      expect(stopped.output, String(status)).toBe('next=raw\n');
+      expect(stopped.calls.slice(0, 4), String(status)).toEqual([
+        '--signal=TERM',
+        '--kill-after=5m',
+        '330m',
+        'pnpm',
+      ]);
+    }
+    const failed = raw(1);
+    expect(failed.status).toBe(1);
+    expect(failed.output).toBe('');
   });
 });
 
