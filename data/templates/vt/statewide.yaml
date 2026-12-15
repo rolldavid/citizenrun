@@ -1,0 +1,578 @@
+schema_version: 1
+state: 'VT'
+calendar_pages:
+  - url: 'https://sos.vermont.gov/elections/elections-calendar/'
+    scope: 'state'
+    notes: 'Secretary of State, Elections Division: the elections calendar of the cycle, with a printable copy of the year''s calendar'
+# The major parties (17 V.S.A. § 2351 holds a primary for each major political party): the
+# Secretary of State's parties page (https://sos.vermont.gov/elections/election-info-resources/parties/)
+# lists under "Major Parties" the Democratic, Progressive and Republican parties.
+parties_with_primaries:
+  - 'democratic'
+  - 'progressive'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Vermont'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'The Supreme Executive power shall be exercised by a Governor, or in the Governor’s absence, a Lieutenant-Governor.'
+        citation: 'Vt. Const. ch. II, § 3'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The term of office of the Governor, Lieutenant-Governor and Treasurer of the State, respectively, shall commence when they shall be chosen and qualified, and shall continue for the term of two years'
+      citation: 'Vt. Const. ch. II, § 49'
+    term_limit_terms: null
+    schedule: 'vt_primary_general'
+    track_set: 'vt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
+      quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
+      citation: '17 V.S.A. § 2351'
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'Every bill which shall have passed the Senate and House of Representatives shall, before it becomes a law, be presented to the Governor; if the Governor approve, the Governor shall sign it; if not, the Governor shall return it, with objections in writing, to the House in which it shall have originated'
+        citation: 'Vt. Const. ch. II, § 11'
+    pay:
+      kind: 'salary'
+      amount_cents: 24352000
+      period: 'year'
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
+      quote: 'Each elective officer of the Executive Department is entitled to an annual salary as follows: Annual Annual Annual Salary Salary Salary as of as of as of July 12, 2026 January 10, 2027 July 11, 2027 (1) Governor $243,520 $248,390 $260,561'
+      citation: '32 V.S.A. § 1003(a)(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resided in Vermont for the four years before the day of election'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'No person shall be eligible to the office of Governor or Lieutenant-Governor until the person shall have resided in this State four years next preceding the day of election.'
+        citation: 'Vt. Const. ch. II, § 23'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not at the same time hold the office of Lieutenant Governor, Justice of the Supreme Court, Treasurer, member of the Senate or House, Surveyor-General or Sheriff'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'No person in this State shall be capable of holding or exercising more than one of the following offices at the same time: Governor, Lieutenant-Governor, Justice of the Supreme Court, Treasurer of the State, member of the Senate, member of the House of Representatives, Surveyor-General, or Sheriff.'
+        citation: 'Vt. Const. ch. II, § 54'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Vermont'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'The Lieutenant-Governor shall be President of the Senate, except when exercising the office of Governor'
+        citation: 'Vt. Const. ch. II, § 19'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The term of office of the Governor, Lieutenant-Governor and Treasurer of the State, respectively, shall commence when they shall be chosen and qualified, and shall continue for the term of two years'
+      citation: 'Vt. Const. ch. II, § 49'
+    term_limit_terms: null
+    schedule: 'vt_primary_general'
+    track_set: 'vt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
+      quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
+      citation: '17 V.S.A. § 2351'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 10336900
+      period: 'year'
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
+      quote: '(2) Lieutenant Governor $103,369 $105,436 $110,602'
+      citation: '32 V.S.A. § 1003(a)(2)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resided in Vermont for the four years before the day of election'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'No person shall be eligible to the office of Governor or Lieutenant-Governor until the person shall have resided in this State four years next preceding the day of election.'
+        citation: 'Vt. Const. ch. II, § 23'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not at the same time hold the office of Governor, Justice of the Supreme Court, Treasurer, member of the Senate or House, Surveyor-General or Sheriff'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'No person in this State shall be capable of holding or exercising more than one of the following offices at the same time: Governor, Lieutenant-Governor, Justice of the Supreme Court, Treasurer of the State, member of the Senate, member of the House of Representatives, Surveyor-General, or Sheriff.'
+        citation: 'Vt. Const. ch. II, § 54'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Secretary of State of Vermont'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'The Secretary of State and the Auditor of Accounts shall be elected by the voters of the State upon the same ticket with the Governor, Lieutenant-Governor and Treasurer'
+        citation: 'Vt. Const. ch. II, § 48'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The Governor, Lieutenant-Governor, Treasurer, Secretary of State, Auditor of Accounts, Senators, Town Representatives, Assistant Judges of the County Court, Sheriffs, High Bailiffs, State’s Attorneys, Judges of Probate and Justices of the Peace, shall be elected biennially on the first Tuesday next after the first Monday of November'
+      citation: 'Vt. Const. ch. II, § 43'
+    term_limit_terms: null
+    schedule: 'vt_primary_general'
+    track_set: 'vt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
+      quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
+      citation: '17 V.S.A. § 2351'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 15441300
+      period: 'year'
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
+      quote: '(3) Secretary of State $154,413 $157,501 $165,219'
+      citation: '32 V.S.A. § 1003(a)(3)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'State Treasurer of Vermont'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'The Treasurer of the State shall, before entering upon the duties of office, give sufficient security to the Secretary of State'
+        citation: 'Vt. Const. ch. II, § 25'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The term of office of the Governor, Lieutenant-Governor and Treasurer of the State, respectively, shall commence when they shall be chosen and qualified, and shall continue for the term of two years'
+      citation: 'Vt. Const. ch. II, § 49'
+    term_limit_terms: null
+    schedule: 'vt_primary_general'
+    track_set: 'vt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
+      quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
+      citation: '17 V.S.A. § 2351'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 15441300
+      period: 'year'
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
+      quote: '(4) State Treasurer $154,413 $157,501 $165,219'
+      citation: '32 V.S.A. § 1003(a)(4)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not at the same time hold the office of Governor, Lieutenant Governor, Justice of the Supreme Court, member of the Senate or House, Surveyor-General or Sheriff'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'No person in this State shall be capable of holding or exercising more than one of the following offices at the same time: Governor, Lieutenant-Governor, Justice of the Supreme Court, Treasurer of the State, member of the Senate, member of the House of Representatives, Surveyor-General, or Sheriff.'
+        citation: 'Vt. Const. ch. II, § 54'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.vermonttreasurer.gov/'
+  - key: 'auditor-of-accounts'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Auditor of Accounts of Vermont'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'The Secretary of State and the Auditor of Accounts shall be elected by the voters of the State upon the same ticket with the Governor, Lieutenant-Governor and Treasurer'
+        citation: 'Vt. Const. ch. II, § 48'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The Governor, Lieutenant-Governor, Treasurer, Secretary of State, Auditor of Accounts, Senators, Town Representatives, Assistant Judges of the County Court, Sheriffs, High Bailiffs, State’s Attorneys, Judges of Probate and Justices of the Peace, shall be elected biennially on the first Tuesday next after the first Monday of November'
+      citation: 'Vt. Const. ch. II, § 43'
+    term_limit_terms: null
+    schedule: 'vt_primary_general'
+    track_set: 'vt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
+      quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
+      citation: '17 V.S.A. § 2351'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 15441300
+      period: 'year'
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
+      quote: '(5) Auditor of Accounts $154,413 $157,501 $165,219'
+      citation: '32 V.S.A. § 1003(a)(5)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://auditor.vermont.gov/'
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Vermont'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/03/007'
+        quote: 'An Attorney General shall be elected at the same time and in the same manner as provided for the election of other State officers.'
+        citation: '3 V.S.A. § 151'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/03/007'
+      quote: 'His or her term of office shall commence when his or her election is declared by the committee appointed by the Senate and House of Representatives to canvass the votes, agreeably with 17 V.S.A. § 2592, or when elected by the General Assembly pursuant to said section, and continue for a term of two years.'
+      citation: '3 V.S.A. § 151'
+    term_limit_terms: null
+    schedule: 'vt_primary_general'
+    track_set: 'vt_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
+      quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
+      citation: '17 V.S.A. § 2351'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 18489400
+      period: 'year'
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/32/015'
+      quote: '(6) Attorney General $184,894 $188,592 $197,833'
+      citation: '32 V.S.A. § 1003(a)(6)'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'teachers-retirement-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Board of Trustees of the State Teachers’ Retirement System, trustees elected by the members of the System'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/055'
+        quote: 'two trustees and one alternate, who shall be members of the System and who shall be elected by the members of the System for a term of four years according to such rules as the Board shall adopt to govern the election'
+        citation: '16 V.S.A. § 1942(b)(4)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 6
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/055'
+      quote: 'The Board shall consist of six trustees, as follows:'
+      citation: '16 V.S.A. § 1942(b)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/055'
+      quote: 'two trustees and one alternate, who shall be members of the System and who shall be elected by the members of the System for a term of four years according to such rules as the Board shall adopt to govern the election'
+      citation: '16 V.S.A. § 1942(b)(4)'
+    term_limit_terms: null
+    schedule: 'vt_pension_board'
+    track_set: 'vt_pension_board'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/055'
+      quote: 'The trustees as such shall serve without compensation, but they shall be reimbursed from the funds of the System for all necessary expenses that they may incur through service on the Board.'
+      citation: '16 V.S.A. § 1942(d)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the State Teachers’ Retirement System'
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/16/055'
+        quote: 'two trustees and one alternate, who shall be members of the System and who shall be elected by the members of the System for a term of four years according to such rules as the Board shall adopt to govern the election'
+        citation: '16 V.S.A. § 1942(b)(4)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'municipal-retirement-employee-representatives'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Retirement Board of the Municipal Employees’ Retirement System, employee representatives elected by the membership of the System'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/24/125'
+        quote: 'two employee representatives who shall at all times during their term of office both be contributing members of the System and have completed five years of creditable service, elected by the membership of the System;'
+        citation: '24 V.S.A. § 5062(a)(1)(B)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/24/125'
+      quote: 'a board of five trustees, known as the Retirement Board.'
+      citation: '24 V.S.A. § 5062(a)(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/24/125'
+      quote: 'The term in office for each elected member of the Board shall be four years.'
+      citation: '24 V.S.A. § 5062(n)'
+    term_limit_terms: null
+    schedule: 'vt_pension_board'
+    track_set: 'vt_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a contributing member of the Municipal Employees’ Retirement System with five years of creditable service'
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/24/125'
+        quote: 'two employee representatives who shall at all times during their term of office both be contributing members of the System and have completed five years of creditable service, elected by the membership of the System;'
+        citation: '24 V.S.A. § 5062(a)(1)(B)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    seats_by_district:
+      - districts: ['ADD', 'BEN', 'FRA', 'WDH']
+        count:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/033'
+          quote: '(1) Addison Senatorial District, composed of the towns of Addison, Bridport, Bristol, Buel’s Gore, Cornwall, Ferrisburgh, Goshen, Granville, Hancock, Huntington, Leicester, Lincoln, Middlebury, Monkton, New Haven, Orwell, Panton, Rochester, Ripton, Salisbury, Shoreham, Starksboro, Vergennes, Waltham, Weybridge, and Whiting ........ two;'
+          citation: '17 V.S.A. § 1881(1), (2), (8), (15)'
+      - districts: ['CHS', 'CHC', 'RUT', 'WAS', 'WSR']
+        count:
+          value: 3
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/033'
+          quote: '(6) Chittenden-Southeast Senatorial District, composed of towns of Bolton, Charlotte, Hinesburg, Jericho, Richmond, Shelburne, South Burlington, St. George, Underhill, Williston, and that portion of the city of Burlington not included in Chittenden-Central Senatorial District ....... three;'
+          citation: '17 V.S.A. § 1881(4), (6), (13), (14), (16)'
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The term of office of Senators and Representatives shall be two years, commencing on the first Wednesday next after the first Monday of January following their election.'
+      citation: 'Vt. Const. ch. II, § 46'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
+      quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
+      citation: '17 V.S.A. § 2351'
+    pay: null
+    schedule: 'vt_primary_general'
+    track_set: 'vt_partisan'
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'The Supreme Legislative power shall be exercised by a Senate and a House of Representatives.'
+        citation: 'Vt. Const. ch. II, § 2'
+    eligibility:
+      - kind: 'residency'
+        value: 'resided in Vermont for two years, the last year in the legislative district'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'No person shall be elected a Representative or a Senator until the person has resided in this State two years, the last year of which shall be in the legislative district for which the person is elected.'
+        citation: 'Vt. Const. ch. II, § 15'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not at the same time hold the office of Governor, Lieutenant Governor, Justice of the Supreme Court, Treasurer, member of the House, Surveyor-General or Sheriff'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'No person in this State shall be capable of holding or exercising more than one of the following offices at the same time: Governor, Lieutenant-Governor, Justice of the Supreme Court, Treasurer of the State, member of the Senate, member of the House of Representatives, Surveyor-General, or Sheriff.'
+        citation: 'Vt. Const. ch. II, § 54'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    seats_by_district:
+      - districts:
+          [
+            'A-4',
+            'A-1',
+            'A-3',
+            'B-2',
+            'B-4',
+            'B-5',
+            'CA3',
+            'CAE',
+            'C-2',
+            'C-3',
+            'C13',
+            'C14',
+            'C15',
+            'C16',
+            'C18',
+            'C19',
+            'C20',
+            'C21',
+            'C22',
+            'C23',
+            'C-F',
+            'F-1',
+            'F-4',
+            'F-5',
+            'GIC',
+            'L-2',
+            'L-W',
+            'OWA',
+            'O-L',
+            'R-2',
+            'WA1',
+            'WA2',
+            'WA3',
+            'WA4',
+            'WAC',
+            'WAO',
+            'W-3',
+            'Y-1',
+            'Y-3',
+            'Y-6',
+            'YO2',
+          ]
+        count:
+          value: 2
+          source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/034'
+          quote: 'ADDISON-4 Bristol, Lincoln, Monkton, and Starksboro 2'
+          citation: '17 V.S.A. § 1893b'
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The term of office of Senators and Representatives shall be two years, commencing on the first Wednesday next after the first Monday of January following their election.'
+      citation: 'Vt. Const. ch. II, § 46'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
+      quote: 'A primary election shall be held on the second Tuesday in August in each even-numbered year for the nomination of candidates of major political parties for all offices to be voted for at the succeeding general election'
+      citation: '17 V.S.A. § 2351'
+    pay: null
+    schedule: 'vt_primary_general'
+    track_set: 'vt_partisan'
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'The Supreme Legislative power shall be exercised by a Senate and a House of Representatives.'
+        citation: 'Vt. Const. ch. II, § 2'
+    eligibility:
+      - kind: 'residency'
+        value: 'resided in Vermont for two years, the last year in the legislative district'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'No person shall be elected a Representative or a Senator until the person has resided in this State two years, the last year of which shall be in the legislative district for which the person is elected.'
+        citation: 'Vt. Const. ch. II, § 15'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not at the same time hold the office of Governor, Lieutenant Governor, Justice of the Supreme Court, Treasurer, member of the Senate, Surveyor-General or Sheriff'
+        source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+        quote: 'No person in this State shall be capable of holding or exercising more than one of the following offices at the same time: Governor, Lieutenant-Governor, Justice of the Supreme Court, Treasurer of the State, member of the Senate, member of the House of Representatives, Surveyor-General, or Sheriff.'
+        citation: 'Vt. Const. ch. II, § 54'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
+      quote: 'The number of signatures on primary petitions shall be not less than: (1) for State and congressional officers, 500;'
+      citation: '17 V.S.A. § 2355(1)'
+    schedule: 'vt_primary_general'
+    track_set: 'vt_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
+      quote: 'The number of signatures on primary petitions shall be not less than: (1) for State and congressional officers, 500;'
+      citation: '17 V.S.A. § 2355(1)'
+    schedule: 'vt_primary_general'
+    track_set: 'vt_partisan'
+eligibility_common: []
