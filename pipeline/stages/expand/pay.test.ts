@@ -12,7 +12,13 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { PayRegisterRow, StatuteMark, StatutePayRow } from '../../pay/schema.ts';
 import { loadPilotUnits, runPilotExpansion } from '../pilots/harness.ts';
 import { repoRoot } from '../shared/repo.ts';
-import { NO_PAY_INPUTS, officePay, statuteApplies } from './pay.ts';
+import {
+  NO_PAY_INPUTS,
+  officePay,
+  officePayYearRows,
+  registerPayYears,
+  statuteApplies,
+} from './pay.ts';
 import type { DraftOfficeForPay, PayInputs } from './pay.ts';
 
 const NOW = new Date('2026-12-06T12:00:00.000Z');
@@ -426,6 +432,11 @@ describe('officePay', () => {
     });
     expect(out.columns.pay_amount_cents).toBe(60_000);
     expect(out.conflicts).toEqual([]);
+    // Every year is kept apart, as the register states it.
+    expect(out.years.map((year) => [year.year, year.period, year.amount_cents])).toEqual([
+      [2024, 'year', 1],
+      [2025, 'month', 60_000],
+    ]);
   });
 
   it('placeholders take nothing', () => {
@@ -436,6 +447,7 @@ describe('officePay', () => {
     expect(Object.values(out.columns).every((value) => value === null)).toBe(true);
     expect(out.meta).toEqual({});
     expect(out.conflicts).toEqual([]);
+    expect(out.years).toEqual([]);
   });
 
   it('the template entry alone keeps the proof stage 4 has always written', () => {
@@ -457,6 +469,82 @@ describe('officePay', () => {
       rule_citation: 'ZZ Fixture Code 7',
     });
     expect(out.columns.pay_annual_cents).toBe(8_000_000);
+  });
+});
+
+describe('registerPayYears', () => {
+  const LATER = '2026-12-03T00:00:00.000Z';
+
+  it('gives one year per year and period, as stated, from the registers of the office', () => {
+    const years = registerPayYears(
+      [
+        registerRow({ year: 2019, quote: 'Council Member, 2019: rate $500 per month' }),
+        registerRow({
+          year: 2018,
+          pay: { kind: 'salary', amount_cents: 6_000_000, period: 'year' },
+        }),
+        registerRow({ year: 2020, pay: null }),
+        registerRow({ year: 2021, office_type_id: 'mayor' }),
+        registerRow({ year: 2022, jurisdiction_key: 'census:990003' }),
+        registerRow({ year: 2023, title_contains: 'clerk' }),
+      ],
+      OFFICE,
+    );
+    expect(years).toEqual([
+      {
+        year: 2018,
+        period: 'year',
+        amount_cents: 6_000_000,
+        basis: 'register',
+        source_url: REGISTER_URL,
+        quote: 'Council Member, 2025: rate $600 per month',
+        checked_at: CHECKED,
+      },
+      {
+        year: 2019,
+        period: 'month',
+        amount_cents: 60_000,
+        basis: 'register',
+        source_url: REGISTER_URL,
+        quote: 'Council Member, 2019: rate $500 per month',
+        checked_at: CHECKED,
+      },
+    ]);
+  });
+
+  it('takes the register checked last for a year two registers state, then the register id', () => {
+    const a = registerRow({ register: 'zz-a', year: 2019, checked_at: CHECKED });
+    const b = registerRow({
+      register: 'zz-b',
+      year: 2019,
+      checked_at: LATER,
+      pay: { kind: 'salary', amount_cents: 61_000, period: 'month' },
+    });
+    expect(registerPayYears([a, b], OFFICE).map((year) => year.amount_cents)).toEqual([61_000]);
+    expect(registerPayYears([b, a], OFFICE).map((year) => year.amount_cents)).toEqual([61_000]);
+    const c = { ...b, register: 'zz-c', checked_at: CHECKED };
+    expect(registerPayYears([c, a], OFFICE).map((year) => year.amount_cents)).toEqual([60_000]);
+    expect(registerPayYears([a, c], OFFICE).map((year) => year.amount_cents)).toEqual([60_000]);
+  });
+
+  it('keys each row by office, year and period', () => {
+    const rows = officePayYearRows(
+      'zz-fixture-city-council',
+      registerPayYears([registerRow({ year: 2018 })], OFFICE),
+    );
+    expect(rows).toEqual([
+      {
+        source_key: 'zz-fixture-city-council|2018|month',
+        office_key: 'zz-fixture-city-council',
+        year: 2018,
+        period: 'month',
+        amount_cents: 60_000,
+        basis: 'register',
+        source_url: REGISTER_URL,
+        quote: 'Council Member, 2025: rate $600 per month',
+        checked_at: CHECKED,
+      },
+    ]);
   });
 });
 

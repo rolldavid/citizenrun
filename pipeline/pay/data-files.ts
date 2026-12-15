@@ -10,6 +10,9 @@ import { PayEntrySchema, cited } from '../templates/schema.ts';
 
 const StateSchema = z.string().regex(/^[A-Z]{2}$/);
 
+/** The first year a pay register is read for (D-1024): every year from it to the newest. */
+export const PAY_FIRST_YEAR = 2018;
+
 /** PayEntrySchema's first variant (PIPE-template-schema 5.1): a fixed amount with its proof. */
 export const PayEntryFixedSchema = PayEntrySchema.options[0];
 
@@ -86,7 +89,9 @@ export const SocrataPayrollFileSchema = z.strictObject({
         rate_kind: z.enum(['rate', 'paid']),
         period: z.enum(['year', 'month']),
         year_column: z.string().nullable(),
-        year_value: z.int().nullable(),
+        // The years read, each its own request and edition (D-1024): from PAY_FIRST_YEAR to the
+        // newest the dataset holds. A year left out of the list is not read.
+        year_values: z.array(z.int().min(PAY_FIRST_YEAR).max(2100)).min(1).max(100).nullable(),
         positions: z.array(PositionMapRowSchema).min(1).max(40),
       }),
     )
@@ -244,8 +249,8 @@ export async function titleMapRegisters(dir: string = dataDir()): Promise<string
 
 /**
  * `data/pay/socrata-payroll.yaml`: ids unique and equal to `socrata-pay-<domain without dots>-<dataset
- * id>`, domains lower-case host names, a year column only with its year, office types known. A
- * missing file is an empty list.
+ * id>`, domains lower-case host names, a year column only with its years (ascending, each once) and
+ * years only with a year column, office types known. A missing file is an empty list.
  */
 export async function loadSocrataPayroll(dir: string = dataDir()): Promise<SocrataPayrollFile> {
   const folder = payDir(dir);
@@ -268,8 +273,15 @@ export async function loadSocrataPayroll(dir: string = dataDir()): Promise<Socra
     if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(dataset.domain)) {
       problems.push(`${where}.domain is not a lower-case host name`);
     }
-    if (dataset.year_column !== null && dataset.year_value === null) {
-      problems.push(`${where}: a year_column needs the year_value it is filtered to`);
+    if (dataset.year_column !== null && dataset.year_values === null) {
+      problems.push(`${where}: a year_column needs the year_values it is filtered to`);
+    }
+    if (dataset.year_column === null && dataset.year_values !== null) {
+      problems.push(`${where}: year_values need the year_column they filter`);
+    }
+    const years = dataset.year_values ?? [];
+    if (years.some((year, j) => j > 0 && year <= (years[j - 1] ?? year))) {
+      problems.push(`${where}.year_values are not in ascending order, each once`);
     }
   });
   problems.push(
