@@ -135,6 +135,13 @@ import { mtPartyPart } from './states/mt/party.ts';
 import { mtSchoolsPart } from './states/mt/schools.ts';
 import { mtSpecialDistrictsPart } from './states/mt/special-districts.ts';
 import { mtStatewidePart } from './states/mt/statewide.ts';
+import { ndCountiesPart } from './states/nd/counties.ts';
+import { ndCourtsPart } from './states/nd/courts.ts';
+import { ndMunicipalPart } from './states/nd/municipal.ts';
+import { ndPartyPart } from './states/nd/party.ts';
+import { ndSchoolsPart } from './states/nd/schools.ts';
+import { ndSpecialDistrictsPart } from './states/nd/special-districts.ts';
+import { ndStatewidePart } from './states/nd/statewide.ts';
 import { neCountiesPart } from './states/ne/counties.ts';
 import { neCourtsPart } from './states/ne/courts.ts';
 import { neMunicipalPart } from './states/ne/municipal.ts';
@@ -251,7 +258,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(41);
+      expect(STATE_MODULES.size).toBe(42);
     });
   });
 
@@ -289,6 +296,7 @@ describe('@citizenrun/rules', () => {
         'MS',
         'MT',
         'NC',
+        'ND',
         'NE',
         'NJ',
         'NM',
@@ -338,6 +346,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ny_primary_general');
       expect(rules?.trackSets).toContain('ny_partisan');
+    });
+  });
+
+  it('rulesFor returns ND', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('ND');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('ND');
+      expect(STATE_MODULES.get('ND')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...ndStatewidePart.schedules,
+        ...ndCountiesPart.schedules,
+        ...ndMunicipalPart.schedules,
+        ...ndSchoolsPart.schedules,
+        ...ndSpecialDistrictsPart.schedules,
+        ...ndCourtsPart.schedules,
+        ...ndPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...ndStatewidePart.trackSets,
+        ...ndCountiesPart.trackSets,
+        ...ndMunicipalPart.trackSets,
+        ...ndSchoolsPart.trackSets,
+        ...ndSpecialDistrictsPart.trackSets,
+        ...ndCourtsPart.trackSets,
+        ...ndPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('nd_biennial');
+      expect(rules?.trackSets).toContain('nd_partisan');
+      expect(entry.rulesFor('PR')).toBeNull();
     });
   });
 
