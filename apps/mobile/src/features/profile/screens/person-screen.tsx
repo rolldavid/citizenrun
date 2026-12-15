@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
+import { PersonWhere } from '../components/person-where';
 import { useFundingParts } from '@/features/profile/components/funding-parts';
 import { useRecordParts } from '@/features/profile/components/record-parts';
 import { MenuAnchor } from '@/features/profile/components/menu-anchor';
@@ -41,7 +42,15 @@ export type PersonScreenProps = { slug: string };
 
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
 
-const PERSON_NAMESPACES = ['profile', 'funding', 'record', 'common', 'errors', 'post'] as const;
+const PERSON_NAMESPACES = [
+  'profile',
+  'explore',
+  'funding',
+  'record',
+  'common',
+  'errors',
+  'post',
+] as const;
 
 /** The row that leads to a person's Record where the section stands on its own screen. */
 const RECORD_ENTRY_TEST_ID = 'person.record-entry';
@@ -293,6 +302,7 @@ function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
             ))}
           </View>
         )}
+        <PersonWhere t={t} where={data.where} />
       </View>
       <ProfileDetails.Provider
         key={person.id}

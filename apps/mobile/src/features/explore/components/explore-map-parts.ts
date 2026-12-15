@@ -1,4 +1,5 @@
-// The two components that mount the map (C-OfficeMap, MAP-reveal), in a module of their own:
-// what draws a map loads it through explore-map-loader, in one chunk.
+// Kept behind the map loader so static previews need no map library.
+export { DistrictMap } from '../map/district-map';
+export { DistrictMapCredit } from '../map/district-map-credit';
 export { DistrictRevealMap } from '../map/district-reveal-map';
 export { OfficeMap } from '../map/office-map';

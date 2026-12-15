@@ -1,3 +1,4 @@
+import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import type { PersonDetail } from '@citizenrun/shared';
 
 import type { FundingSectionModel } from '@/features/funding';
@@ -27,6 +28,9 @@ export type PersonFundingSection = { personId: string } | { model: FundingSectio
 export type PersonRecordSection = { person: RecordSectionPerson } | { model: RecordSectionModel };
 
 export type PersonReadyData = {
+  where:
+    { status: 'loading' } | { status: 'ready'; officeTitle: string; map: DistrictMapModel } | null;
+
   person: PersonDetail;
   showParty: boolean; // the current office is partisan and the party is known
   onToggleFollow: (() => void) | null; // null until person follows exist

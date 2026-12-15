@@ -707,7 +707,12 @@ export function featureRows(features: readonly string[]): RestrictedRow[] {
     files: [`apps/mobile/src/features/${feature}/**`],
     patterns: [
       {
-        regex: `^@/features/(?!${feature}/)[^/]+/`,
+        regex:
+          feature === 'office' || feature === 'profile'
+            ? `^@/features/(?!${feature}/|explore/map-entry$)[^/]+/`
+            : feature === 'dev'
+              ? `^@/features/(?!${feature}/|office/preview$)[^/]+/`
+              : `^@/features/(?!${feature}/)[^/]+/`,
         message: 'Import another feature only through its index: @/features/<name>.',
       },
     ],

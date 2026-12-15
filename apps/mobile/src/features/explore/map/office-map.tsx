@@ -580,6 +580,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
       void select(next, step.feature, centre, 'neighbor', false);
       return true;
     },
+    focusCanvas: () => surface.current?.focusCanvas?.(),
     clearSelection,
     flyToBounds: (bounds, maxZoom) => {
       runDecision(
@@ -700,6 +701,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             interactiveLayerIds={interactive}
             attributionPosition="bottom-right"
             attributionCompact={size.width < ATTRIBUTION_FULL_FROM}
+            focusable={true}
             attributionButton={!map.ownAttribution}
             webStyle={webStyle}
             renderMode="default"
