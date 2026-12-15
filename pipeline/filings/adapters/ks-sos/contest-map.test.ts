@@ -167,7 +167,7 @@ describe('the Kansas contest map', () => {
   });
 
   it('a magistrate position K.S.A. 20-338 does not place keeps a null hint', () => {
-    // The 10th district has no position in 20-338(a); the 4th's position two is the supreme court's choice.
+    // The 10th district has no position in 20-338(b); the 4th's position two is the supreme court's choice.
     expect(
       resolveOffice(
         row('District Magistrate Judge', { district: 10, position: 1 }),

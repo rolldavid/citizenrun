@@ -117,7 +117,7 @@ export const KS_OFFICE_RULES: readonly KsOfficeRule[] = [
 
 /**
  * The county of each district magistrate judge position, by judicial district and position (index
- * 0 is position one), as K.S.A. 20-338(a) places them. The fourth district's position two sits in
+ * 0 is position one), as K.S.A. 20-338(b) places them. The fourth district's position two sits in
  * Coffey, Anderson or Franklin county "as determined by the supreme court", so it is null.
  */
 export const KS_MAGISTRATE_POSITIONS: Readonly<Record<number, readonly (string | null)[]>> = {
