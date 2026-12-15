@@ -16,6 +16,7 @@ import {
   readEnhancedVotingData,
   readEnhancedVotingElection,
 } from './enhanced-voting.ts';
+import { TalliesFileSchema } from './state-results/store.ts';
 import { ResultsFetchError, ResultsFormatError } from './state-results/types.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__', 'enhanced-voting');
@@ -170,6 +171,58 @@ describe('the Enhanced Voting reader', () => {
         { name: 'Jim Risch', partyText: 'REP', votes: 2943, writeIn: false },
       ]) as unknown,
     });
+  });
+
+  it('reads a blank contest party name as no party, so the tallies pass the store schema', () => {
+    const texts = (text: string) => [{ languageId: 'en', text }];
+    const item = (name: string, partyName: string | null) => ({
+      name: texts(name),
+      voteFor: texts('Vote for 1'),
+      contestType: null,
+      partyName,
+      summaryResults: {
+        ballotOptions: [
+          {
+            name: texts('Pat Fixture'),
+            voteCount: 10,
+            party: { abbreviation: '' },
+            isWriteIn: false,
+            isQualifiedWriteIn: false,
+          },
+        ],
+      },
+    });
+    const answer = {
+      jurisdiction: { name: texts('Fixture County') },
+      election: {
+        name: texts('Fixture Primary'),
+        electionDate: '2026-08-04',
+        isOfficialResults: true,
+      },
+      ballotItems: [
+        item('Fixtureville Council', ''),
+        item('Fixture Port Commissioner', '   '),
+        item('Fixture Precinct Committee Officer', ' Fixture Party '),
+        item('Fixture Water Commissioner', null),
+      ],
+    };
+    const read = parseEnhancedVotingData(Buffer.from(JSON.stringify(answer)), 'county');
+    expect(read.tallies.map((t) => [t.contestName, t.partyText])).toEqual([
+      ['Fixture Port Commissioner', null],
+      ['Fixture Precinct Committee Officer', 'Fixture Party'],
+      ['Fixture Water Commissioner', null],
+      ['Fixtureville Council', null],
+    ]);
+    expect(read.tallies.every((t) => t.candidates.every((c) => c.partyText === null))).toBe(true);
+    const stored = {
+      source_id: 'enhanced-voting',
+      object_key: 'datasets/enhanced-voting-20260804/2026-12-15/99001-20260804-data.json',
+      source_sha256: 'a'.repeat(64),
+      parser_version: 1,
+      certified_stated: true,
+      tallies: read.tallies,
+    };
+    expect(TalliesFileSchema.safeParse({ exports: [stored] }).success).toBe(true);
   });
 
   it("places a statewide site's contests in no county", () => {
