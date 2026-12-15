@@ -9,6 +9,7 @@ import {
 } from './__fixtures__/local/zz-local.ts';
 import { runClientHead } from './local-client.ts';
 import {
+  DIVISION_TEXTS_MAX,
   LocalBodyStatusRowSchema,
   LocalSourceItemRowSchema,
   LocalSourceMatterRowSchema,
@@ -221,6 +222,38 @@ describe('the ingest rows', () => {
         dated_versions: [{ date: '2023-02-01', note: 'x'.repeat(201) }],
       }).success,
     ).toBe(false);
+  });
+
+  it('a version and its map entry keep every division hash up to the bound, and refuse one more', () => {
+    // Made-up hashes, one per division: 42 is the largest bill read (A to MM with three quoted
+    // division headings), well past the old bound of 40.
+    const hashes = (n: number) =>
+      Array.from({ length: n }, (_, i) =>
+        createHash('sha256')
+          .update(`division ${String(i)}`)
+          .digest('hex'),
+      );
+    const version = {
+      ...VERSION,
+      source_key: 'congress:117:hr:9999@enr',
+      measure_key: 'congress:117:hr:9999',
+      version_code: 'enr',
+      dated_versions: [],
+      text_basis: 'capped',
+      text_sha256: HEX,
+      text_chars: 4_000_000,
+    };
+    for (const n of [42, DIVISION_TEXTS_MAX]) {
+      roundTrips(RecordsVersionRowSchema, { ...version, division_text_sha256: hashes(n) });
+      roundTrips(VersionMapRowSchema, { ...MAP_ROW, division_text_sha256: hashes(n) });
+    }
+    const over = hashes(DIVISION_TEXTS_MAX + 1);
+    expect(
+      RecordsVersionRowSchema.safeParse({ ...version, division_text_sha256: over }).success,
+    ).toBe(false);
+    expect(VersionMapRowSchema.safeParse({ ...MAP_ROW, division_text_sha256: over }).success).toBe(
+      false,
+    );
   });
 
   it("report's Senate block", () => {
