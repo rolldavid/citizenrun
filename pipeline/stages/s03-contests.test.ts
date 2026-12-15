@@ -354,7 +354,7 @@ describe('s03-contests', () => {
         ]),
     };
     for (const date of ['2018-11-06', '2023-05-02']) {
-      const key = exportKey('clarity-enr', date, '2026-12-01', 'fixture.zip');
+      const key = exportKey(source, date, '2026-12-01', 'fixture.zip');
       const written = await bucket.putBytes(key, Buffer.from(date), 'application/zip');
       await bucket.putJson(
         `${key}.json`,

@@ -150,6 +150,7 @@ import { DataFileError } from './lib/yaml.ts';
 import { seedDataset } from './stages/base/datasets-seed.ts';
 import { measureLocalCoverage } from './stages/contests/measure.ts';
 import { MedslHeaderError } from './sources/medsl.ts';
+import { rekeySharedExports } from './sources/state-results/rekey.ts';
 import { s01Base } from './stages/s01-base.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
@@ -4563,6 +4564,16 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       async run(ctx) {
         await housekeeping(ctx.bucket, ctx.now, ctx.log);
         return 0;
+      },
+    },
+    {
+      // One time: the shared results sources' stored exports move under their states' keys.
+      name: 'results-rekey',
+      usage: 'results-rekey [--dry-run]',
+      needsFetcher: () => false,
+      async run(ctx) {
+        const { left } = await rekeySharedExports(ctx.bucket, ctx.log);
+        return left > 0 ? 1 : 0;
       },
     },
     {

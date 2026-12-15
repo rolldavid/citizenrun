@@ -2458,10 +2458,10 @@ describe('pipeline-ops.yml', () => {
     expect(Object.keys(ops.on)).toEqual(['schedule', 'workflow_dispatch']);
     expect(ops.permissions).toEqual({ contents: 'read' });
     expect(ops.concurrency).toEqual({ group: 'pipeline-ops', 'cancel-in-progress': false });
-    expect(Object.keys(ops.jobs)).toEqual(['ops', 'coverage-diff']);
+    expect(Object.keys(ops.jobs)).toEqual(['ops', 'coverage-diff', 'results-rekey']);
     const entry = ops.jobs.ops;
     expect(entry?.if).toBe(
-      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff'",
+      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'results-rekey'",
     );
     expect(entry?.environment).toBe('staging');
     expect(entry?.['runs-on']).toBe('ubuntu-24.04');
@@ -2489,7 +2489,7 @@ describe('pipeline-ops.yml', () => {
       command: {
         description: 'Which command to run',
         type: 'choice',
-        options: ['ops-snapshot', 'coverage-diff'],
+        options: ['ops-snapshot', 'coverage-diff', 'results-rekey'],
         default: 'ops-snapshot',
       },
       before: {
@@ -2514,6 +2514,14 @@ describe('pipeline-ops.yml', () => {
     expect(holds(diffIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(false);
     expect(holds(snapshotIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(false);
     expect(holds(diffIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(true);
+    // The one-time results move runs alone, on a dispatch that names it.
+    const rekeyIf = ops.jobs['results-rekey']?.if ?? '';
+    expect(holds(rekeyIf, SCHEDULE)).toBe(false);
+    expect(holds(rekeyIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(false);
+    expect(holds(rekeyIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(false);
+    expect(holds(rekeyIf, dispatch({ 'inputs.command': 'results-rekey' }))).toBe(true);
+    expect(holds(snapshotIf, dispatch({ 'inputs.command': 'results-rekey' }))).toBe(false);
+    expect(holds(diffIf, dispatch({ 'inputs.command': 'results-rekey' }))).toBe(false);
     // Neither runs before staging exists.
     const notReady = {
       'github.event_name': 'workflow_dispatch',
@@ -2521,6 +2529,19 @@ describe('pipeline-ops.yml', () => {
     };
     expect(holds(diffIf, notReady)).toBe(false);
     expect(holds(snapshotIf, { 'github.event_name': 'schedule' })).toBe(false);
+  });
+
+  it('results-rekey runs the one-time move of the shared results exports on staging', () => {
+    const entry = ops.jobs['results-rekey'];
+    expect(entry?.environment).toBe('staging');
+    expect(entry?.['runs-on']).toBe('ubuntu-24.04');
+    expect(entry?.['timeout-minutes']).toBe(30);
+    expect(entry?.env).toEqual(ENV);
+    expect((entry?.steps ?? []).map((step) => step.uses ?? step.run)).toEqual([
+      'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      './.github/actions/setup',
+      'pnpm run pipeline results-rekey',
+    ]);
   });
 
   it('coverage-diff reads its inputs only through env', () => {
