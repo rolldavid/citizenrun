@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ZodType } from 'zod';
 import { bucketKeys, selectionKey, versionMapKey } from '../lib/bucket.ts';
@@ -26,6 +27,7 @@ import {
   STAGE_ID,
 } from './congress.ts';
 import type { CheckCandidate } from './congress.ts';
+import type { RecordsMethod } from './types.ts';
 import type { Answer, CongressFetcher } from './congress.fixtures.ts';
 import {
   BILLSTATUS_EDITION,
@@ -45,6 +47,7 @@ import { cleanText, congressGovUrl, ordinal, shrinkFailures } from './congress-r
 import { INGEST_REPORT_FILE } from './io.ts';
 import {
   ClerkCheckRowSchema,
+  DIVISION_TEXTS_MAX,
   RecordsIngestReportSchema,
   RecordsMeasureRowSchema,
   RecordsMemberVoteRowSchema,
@@ -52,6 +55,7 @@ import {
   RecordsSponsorRowSchema,
   RecordsVersionRowSchema,
   SelectionRowSchema,
+  VersionMapRowSchema,
 } from './rows.ts';
 import type { RecordsIngestReport, RecordsRollCallRow } from './rows.ts';
 
@@ -202,6 +206,8 @@ async function runCongress(
     pastLegislators?: boolean;
     checksPerRun?: number;
     selected?: (measureKey: string) => boolean;
+    /** The units a version's voted text splits into, by version key; one when absent. */
+    textUnits?: (versionKey: string) => number;
     runId?: string;
   } = {},
 ): Promise<Run> {
@@ -226,8 +232,31 @@ async function runCongress(
     log,
     runId: opts.runId ?? 'congress-run-1',
   });
+  const base = stubMethod(opts.selected);
+  const textUnits = opts.textUnits;
+  const method: RecordsMethod =
+    textUnits === undefined
+      ? base
+      : {
+          ...base,
+          textToLabel: (input) => {
+            const n = input.tier === 'congress' ? textUnits(input.versionKey) : 1;
+            if (n === 1 || input.tier !== 'congress') return base.textToLabel(input);
+            // Made-up division texts, one per division of the version.
+            return {
+              basis: 'capped',
+              units: Array.from({ length: n }, (_, i) => {
+                const text = `DIVISION ${String(i + 1)}—FIXTURE ${input.versionKey}`;
+                const sha256 = createHash('sha256').update(text).digest('hex');
+                return { text, sha256, division: null };
+              }),
+              codeHalf: { mixed: true, quote: null },
+              unitsFromSummary: false,
+            };
+          },
+        };
   const stage = createRecordsCongressStage(
-    stubMethod(opts.selected),
+    method,
     opts.checksPerRun === undefined ? {} : { newChecksPerRun: opts.checksPerRun },
   );
   const { exitCode } = await runStage(stage, ctx, ['US'], { dryRun: false });
@@ -823,6 +852,61 @@ describe('the Congress ingest', { timeout: STAGE_CASE_MS }, () => {
     const selection = await rows(run.bucket, 'selection', SelectionRowSchema);
     expect(selection.every((row) => !row.selected)).toBe(true);
     expect(run.fetcher.requests.some((req) => req.url.includes('/bulkdata/BILLS/'))).toBe(false);
+  });
+
+  it('a version with more division texts than its row takes fails alone; one with 42 is kept', async () => {
+    const tooMany = 'congress:119:hr:1834@eh';
+    const omnibus = 'congress:119:hr:6500@eh';
+    const run = await runCongress({
+      textUnits: (key) => (key === tooMany ? DIVISION_TEXTS_MAX + 1 : key === omnibus ? 42 : 1),
+    });
+    // The run, its files and the state are written as on any night.
+    expect(run.exitCode).toBe(0);
+    expect(await readStageMeta(run.bucket, STAGE_ID, 'US')).not.toBeNull();
+    const versions = await rows(run.bucket, 'measure_versions', RecordsVersionRowSchema);
+    const kept = versions.find((row) => row.source_key === omnibus);
+    expect(kept?.text_basis).toBe('capped');
+    expect(kept?.division_text_sha256).toHaveLength(42);
+    expect(kept?.text_sha256).toBe(kept?.full_text_sha256);
+    for (const sha of kept?.division_text_sha256 ?? []) {
+      expect(await run.bucket.head(bucketKeys.textCache(sha))).not.toBeNull();
+    }
+    // The refused row keeps no text, as one whose text could not be read, and stores none.
+    const refused = versions.find((row) => row.source_key === tooMany);
+    expect(refused).toMatchObject({
+      text_basis: null,
+      text_sha256: null,
+      full_text_sha256: null,
+      division_text_sha256: [],
+    });
+    const lost = createHash('sha256').update(`DIVISION 1—FIXTURE ${tooMany}`).digest('hex');
+    expect(await run.bucket.head(bucketKeys.textCache(lost))).toBeNull();
+    // Counted and logged by key, with the field and the code, never the text.
+    const out = await report(run.bucket);
+    expect(out.counts['version_invalid_us_house']).toBe(1);
+    expect(out.counts['version_invalid_us_senate']).toBe(0);
+    const line = run.lines.find((l) => l.includes('"records.version_invalid"'));
+    expect(line).toBeDefined();
+    expect(JSON.parse(line ?? '{}')).toMatchObject({
+      versionKey: tooMany,
+      units: DIVISION_TEXTS_MAX + 1,
+      issues: ['division_text_sha256 too_big'],
+    });
+    // The version map carries every division hash of the kept version and none of the refused.
+    const map = gunzipSync(
+      (await run.bucket.getBytes(versionMapKey('us-house'))) ?? new Uint8Array(),
+    )
+      .toString('utf8')
+      .trim()
+      .split('\n')
+      .map((l) => VersionMapRowSchema.parse(JSON.parse(l)));
+    const tied = map.filter((row) => row.version_key === omnibus);
+    expect(tied.length).toBeGreaterThan(0);
+    for (const row of tied) expect(row.division_text_sha256).toEqual(kept?.division_text_sha256);
+    for (const row of map.filter((r) => r.version_key === tooMany)) {
+      expect(row.text_sha256).toBeNull();
+      expect(row.division_text_sha256).toEqual([]);
+    }
   });
 
   it('logs hold counts only', async () => {

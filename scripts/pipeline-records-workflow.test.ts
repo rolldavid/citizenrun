@@ -653,6 +653,27 @@ describe('pipeline-records workflow', () => {
     }
   });
 
+  it('a failed records-congress holds back neither the executive actions, the US build nor the bundle', () => {
+    const list = steps(job(RECORDS, 'congress'));
+    const at = (run: string) => list.find((step) => runOf(step).startsWith(run)) ?? {};
+    // The ingest itself is not excused: its failure still fails the job.
+    const ingest = at('pnpm run pipeline records-congress');
+    expect(ingest['continue-on-error']).toBeUndefined();
+    expect(ingest.if).toBeUndefined();
+    // Each later step runs after it unless the run was cancelled; the bundle waits on the build.
+    expect(condition(at('pnpm run pipeline records-executive --scope US'))).toBe(
+      '${{ !cancelled() }}',
+    );
+    const build = at('pnpm run pipeline records-build --scope US');
+    expect(build.id).toBe('build');
+    expect(condition(build)).toBe('${{ !cancelled() }}');
+    expect(condition(at('pnpm run pipeline records-bundle'))).toBe(
+      "${{ !cancelled() && steps.build.outcome == 'success' }}",
+    );
+    const upload = list.find((step) => usesAction(step, 'actions/upload-artifact')) ?? {};
+    expect(condition(upload).startsWith('${{ !cancelled() && ')).toBe(true);
+  });
+
   it('records-executive runs in the Congress job, the states chain and the daily checks job', () => {
     // The Congress job: --scope US after records-congress and before records-build, never
     // holding the Congress records back.

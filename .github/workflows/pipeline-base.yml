@@ -242,6 +242,10 @@ jobs:
       PIPELINE_HOST_DAILY_CAP: '0'
       STATES: ${{ inputs.states || 'all' }}
       FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+      # GitHub's API refuses a shared runner's unauthenticated calls with 403 once the runner's
+      # address has spent its hourly limit. This one is read-only (contents: read above), and the
+      # pipeline sends it to api.github.com and raw.githubusercontent.com only.
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
