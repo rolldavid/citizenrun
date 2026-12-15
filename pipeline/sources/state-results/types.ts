@@ -48,7 +48,9 @@ export type ResultsSourceId =
   | 'wi-wec-results'
   | 'oh-sos-results'
   | 'pa-dos-results'
-  | 'clarity-enr';
+  | 'clarity-enr'
+  | 'ar-results'
+  | 'id-results';
 
 /** How a source's contests reach offices: the state's filing contest map, or the contest inventory. */
 export type ResultsResolver = 'filing_map' | 'inventory';
