@@ -1,7 +1,10 @@
-// Step 4 of the bundle writer: facts by PIPE-confidence, freshness, "keeps a day job?" and
-// plausibility. Values that fail are dropped, never replaced.
-import { fitsDayJob } from '@citizenrun/shared';
-import type { BElection, BFilingTrack, BOffice, FieldMetaRow } from '@citizenrun/shared';
+// Step 4 of the bundle writer: the precinct ramp, facts by PIPE-confidence, freshness, "keeps a
+// day job?" and plausibility. Values that fail are dropped, never replaced.
+import { createHash } from 'node:crypto';
+import { Readable } from 'node:stream';
+import { BundleManifestSchema, BundlePointerSchema, fitsDayJob } from '@citizenrun/shared';
+import type { BElection, BFilingTrack, BGeometry, BOffice, FieldMetaRow } from '@citizenrun/shared';
+import { z } from 'zod';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
 import {
@@ -25,10 +28,13 @@ import {
 import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
-import type { AssembledRows, OriginIndex } from './assemble.ts';
+import type { Assembled, AssembledRows, AssembledState, OriginIndex } from './assemble.ts';
 import { settleDeadlineNotices } from './notices.ts';
 import type { NoticeOffice } from './notices.ts';
 import { appendAll } from '../lib/arrays.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { readNdjsonGz } from '../lib/ndjson.ts';
+import type { RunContext } from '../lib/runner.ts';
 
 const MS_PER_DAY = 86_400_000;
 const LEAN_LIMIT = 100; // B-districts: a lean is in points, -100 to 100
@@ -592,5 +598,216 @@ export function applyPlausibility(
       officeholders: rows.officeholders.filter((holder) => !droppedOffices.has(holder.office_key)),
     },
     dropped,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The precinct ramp (PIPE-bundle-writer step 4, PIPE-precincts, D-318)
+
+/** A bundle's precinct offices may stand at most this many above the previous full bundle's. */
+export const PRECINCT_RAMP_PER_BUNDLE = 60_000;
+
+const PRECINCT_OFFICE_TYPE = 'party-precinct-committee';
+const VTD_PREFIX = 'tiger:vtd:';
+const PARTY_STATE = /^party:([A-Z]{2}):/;
+
+/** The previous published full bundle's precinct offices: their count P and the states they are in. */
+export type PreviousPrecincts = {
+  readonly offices: number;
+  readonly states: ReadonlySet<string>;
+};
+
+/** What the ramp did, for the `precinct_ramp` check. */
+export type PrecinctRamp = {
+  /** P, the previous full bundle's precinct offices. */
+  readonly previous: number;
+  /** The precinct offices this bundle carries. */
+  readonly bundle: number;
+  /** In rollout order. */
+  readonly admitted: readonly string[];
+  /** The rollout states whose precinct seats wait for a later bundle, in rollout order. */
+  readonly held: readonly string[];
+};
+
+/** A published full bundle whose offices the ramp must read and cannot. */
+export class PreviousBundleUnreadable extends Error {
+  override readonly name = 'PreviousBundleUnreadable';
+}
+
+/** A precinct committee office on a 2020 voting district. */
+export function isPrecinctOffice(
+  office: Pick<BOffice, 'office_type_id' | 'district_key'>,
+): boolean {
+  return (
+    office.office_type_id === PRECINCT_OFFICE_TYPE && office.district_key.startsWith(VTD_PREFIX)
+  );
+}
+
+const PublishedOfficeSchema = z.looseObject({
+  office_type_id: z.string(),
+  district_key: z.string(),
+  jurisdiction_key: z.string(),
+});
+
+/**
+ * P and its states, from the `offices` file of the full bundle the full pointer names, read through
+ * the bucket and checked against the manifest's hash. No pointer: none (the first bundle). A
+ * pointer whose manifest or offices file cannot be read throws PreviousBundleUnreadable, since the
+ * ramp would otherwise drop the states that bundle carries.
+ */
+export async function previousPrecincts(
+  ctx: Pick<RunContext, 'bucket'>,
+): Promise<PreviousPrecincts> {
+  const pointer = await ctx.bucket.readIndexFile(bucketKeys.pointer('full'), BundlePointerSchema);
+  if (pointer === null) {
+    return { offices: 0, states: new Set() };
+  }
+  const manifest = await ctx.bucket.getJson(pointer.manifest, BundleManifestSchema);
+  if (manifest === null) {
+    throw new PreviousBundleUnreadable(`the full bundle ${pointer.version} has no manifest`);
+  }
+  const entries = manifest.files.filter((file) => file.name === 'offices');
+  if (entries.length === 0) {
+    throw new PreviousBundleUnreadable(`the full bundle ${manifest.version} lists no offices file`);
+  }
+  let offices = 0;
+  const states = new Set<string>();
+  for (const entry of entries) {
+    const bytes = await ctx.bucket.getBytes(bucketKeys.bundleFile(manifest.version, entry.path));
+    if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
+      throw new PreviousBundleUnreadable(
+        `the offices file of the full bundle ${manifest.version} is missing or changed`,
+      );
+    }
+    for await (const row of readNdjsonGz(
+      Readable.from([Buffer.from(bytes)]),
+      PublishedOfficeSchema,
+    )) {
+      if (!isPrecinctOffice(row)) continue;
+      offices += 1;
+      const state = PARTY_STATE.exec(row.jurisdiction_key)?.[1];
+      if (state !== undefined) states.add(state);
+    }
+  }
+  return { offices, states };
+}
+
+/** One state's rows without the given offices (with their dependants) and, when asked, its voting districts. */
+function withoutForm(
+  state: AssembledState,
+  offices: ReadonlySet<string>,
+  dropDistricts: boolean,
+): AssembledState {
+  const { rows } = state;
+  const districts = new Set(
+    dropDistricts
+      ? rows.districts.filter((d) => d.source_key.startsWith(VTD_PREFIX)).map((d) => d.source_key)
+      : [],
+  );
+  if (offices.size === 0 && districts.size === 0) return state;
+  const elections = new Set(
+    rows.elections.filter((e) => offices.has(e.office_key)).map((e) => e.source_key),
+  );
+  const tracks = new Set(
+    rows.filing_tracks.filter((t) => elections.has(t.election_key)).map((t) => t.source_key),
+  );
+  const powers = new Set(
+    rows.office_powers.filter((p) => offices.has(p.office_key)).map((p) => p.source_key),
+  );
+  const holders = new Set(
+    rows.officeholders.filter((h) => offices.has(h.office_key)).map((h) => h.source_key),
+  );
+  const gone: Readonly<Record<string, ReadonlySet<string>>> = {
+    offices,
+    elections,
+    filing_tracks: tracks,
+    office_powers: powers,
+    officeholders: holders,
+    districts,
+  };
+  return {
+    ...state,
+    rows: {
+      ...rows,
+      districts: rows.districts.filter((d) => !districts.has(d.source_key)),
+      offices: rows.offices.filter((o) => !offices.has(o.source_key)),
+      office_powers: rows.office_powers.filter((p) => !powers.has(p.source_key)),
+      elections: rows.elections.filter((e) => !elections.has(e.source_key)),
+      filing_tracks: rows.filing_tracks.filter((t) => !tracks.has(t.source_key)),
+      officeholders: rows.officeholders.filter((h) => !holders.has(h.source_key)),
+      results: rows.results.filter((r) => !offices.has(r.office_key)),
+    },
+    facts: state.facts.filter((fact) => gone[fact.table]?.has(fact.key) !== true),
+  };
+}
+
+/**
+ * A3's precinct ramp over the assembled states. A state's precinct form (its `tiger:vtd:`
+ * districts and geometry rows, and the offices whose ref is marked `precinct`, with their powers,
+ * elections, tracks and facts) is kept when the previous full bundle carried the state; the other
+ * states of `rollout` are taken in its order while the running total of precinct offices, those of
+ * the carried states first, stays at most `previous.offices + perBundle`, and from the first state
+ * refused every later one waits too. A state whose precinct form is kept loses its county form (the
+ * offices marked `county`); every other state keeps its county form and loses its precinct form, so
+ * the two forms of one county never reach one bundle. The marker itself stays in the refs.
+ */
+export function applyPrecinctRamp(
+  assembled: Assembled,
+  rollout: readonly string[],
+  previous: PreviousPrecincts,
+  perBundle: number = PRECINCT_RAMP_PER_BUNDLE,
+): { assembled: Assembled; ramp: PrecinctRamp } {
+  const formOf = (office: BOffice) => assembled.officeRefs.get(office.slug)?.ramp;
+  const precinctCount = new Map(
+    assembled.states.map((s) => [
+      s.state,
+      s.rows.offices.filter((office) => formOf(office) === 'precinct').length,
+    ]),
+  );
+  const admitted = new Set<string>();
+  let total = 0;
+  for (const state of previous.states) {
+    if (!precinctCount.has(state)) continue;
+    admitted.add(state);
+    total += precinctCount.get(state) ?? 0;
+  }
+  const limit = previous.offices + perBundle;
+  const held: string[] = [];
+  for (const state of rollout) {
+    if (admitted.has(state) || !precinctCount.has(state)) continue;
+    const n = precinctCount.get(state) ?? 0;
+    if (held.length === 0 && total + n <= limit) {
+      admitted.add(state);
+      total += n;
+    } else {
+      held.push(state);
+    }
+  }
+  const geometry = new Map<string, readonly BGeometry[]>(assembled.geometry);
+  const states = assembled.states.map((state) => {
+    const keep = admitted.has(state.state);
+    const drop: 'precinct' | 'county' = keep ? 'county' : 'precinct';
+    const offices = new Set(
+      state.rows.offices.filter((o) => formOf(o) === drop).map((o) => o.source_key),
+    );
+    if (!keep) {
+      const rows = geometry.get(state.state);
+      if (rows !== undefined) {
+        geometry.set(
+          state.state,
+          rows.filter((row) => !row.source_key.startsWith(VTD_PREFIX)),
+        );
+      }
+    }
+    return withoutForm(state, offices, !keep);
+  });
+  return {
+    assembled: { ...assembled, states, geometry },
+    ramp: {
+      previous: previous.offices,
+      bundle: total,
+      admitted: rollout.filter((state) => admitted.has(state)),
+      held,
+    },
   };
 }
