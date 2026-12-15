@@ -24,6 +24,7 @@ import {
   WA_PDC_CONTRIBUTIONS,
   WA_PDC_IE,
   WA_PDC_METADATA,
+  WA_TEXT_COLUMNS,
   WaPdcError,
   createWaPdcAdapter,
   parseContributionPage,
@@ -31,6 +32,7 @@ import {
   parseIndividualSums,
   parseSpendingRows,
   spendingCampaignOf,
+  sumSelect,
   waPdcC6DocumentUrl,
   waPdcEntry,
   waPdcProfile,
@@ -42,12 +44,14 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../../testing/memory-bucket.ts';
 import { readSavedSample, SidecarSchema } from '../../testing/saved-sample.ts';
 import { parseCents } from '../amounts.ts';
+import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
 import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, givenNameRule, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, spellingKey } from './rows.ts';
-import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
+import { unclassifiedStateClassifier } from './rows-individuals.ts';
+import type { StateFiler, StateScopeEntry, StateWindow } from './types.ts';
 
 const FIXTURE_DIR = join(import.meta.dirname, '__fixtures__', 'wa');
 const NOW = new Date('2026-12-13T12:00:00.000Z');
@@ -154,8 +158,10 @@ const SELECT_FILERS =
   'committee_id,filer_id,filer_name,office,legislative_district,election_year,count(id) AS row_count';
 const SELECT_ORG =
   'id,report_number,origin,committee_id,election_year,amount,receipt_date,code,contributor_category,contributor_name';
-const SELECT_SUMS =
-  'committee_id,code,contributor_category,sum(amount) AS amount_sum,count(id) AS row_count,max(receipt_date) AS last_date,max(report_number) AS last_report';
+/** The individuals' sums query when the recorded fields name the employer and occupation columns. */
+const SELECT_SUMS = sumSelect(WA_TEXT_COLUMNS).join(',');
+/** The same query when they do not (the register as committed). */
+const SELECT_SUMS_NO_TEXT = sumSelect({ employer: null, occupation: null }).join(',');
 const SELECT_IE =
   'id,report_number,report_type,report_date,election_year,sponsor_name,candidate_committee_id,candidate_filer_id,portion_of_amount,for_or_against';
 
@@ -199,6 +205,7 @@ function dataRoute(files: {
     [SELECT_FILERS]: files.filers ?? fixtureText('filers.json'),
     [SELECT_ORG]: files.org ?? fixtureText('contributions-org.json'),
     [SELECT_SUMS]: files.sums ?? fixtureText('individual-sums.json'),
+    [SELECT_SUMS_NO_TEXT]: files.sums ?? fixtureText('individual-sums.json'),
     [SELECT_IE]: files.ie ?? fixtureText('ie.json'),
   };
   return (url) => {
@@ -311,11 +318,7 @@ describe('the wa-pdc parsers', () => {
     const spending = parseSpendingRows([...ieFull, withContact], (row) => row.committeeId);
     expect(contributions.named.length).toBeGreaterThan(0);
     expect(spending.spending).toHaveLength(ieFull.length + 1);
-    const out = stringsOf([
-      contributions.named,
-      [...contributions.individualTotals.values()],
-      spending.spending,
-    ]);
+    const out = stringsOf([contributions.named, contributions.individuals, spending.spending]);
     for (const text of out) {
       for (const value of [
         '123 Fixture St',
@@ -330,33 +333,35 @@ describe('the wa-pdc parsers', () => {
     }
   });
 
-  it("an individual's rows leave the adapter only as one total per filer and class, with no name", async () => {
+  it("an individual's rows leave the adapter only as one total per filer, class and category, with no name", async () => {
     const full = fixtureRows('contributions-full.json');
-    const expected = new Map<string, { cents: number; rows: number }>();
+    const sums = fixtureRows('individual-sums.json');
+    const keyOf = (row: Row): string =>
+      `${str(row, 'committee_id')}|${str(row, 'code')}|${str(row, 'contributor_category')}`;
+    const fromFull = new Map<string, number>();
     for (const row of full) {
       if (row['contributor_category'] === 'Organization') continue;
-      const key = `${str(row, 'committee_id')}|${str(row, 'code')}|${str(row, 'contributor_category')}`;
-      const known = expected.get(key) ?? { cents: 0, rows: 0 };
-      expected.set(key, {
-        cents: known.cents + parseCents(str(row, 'amount')),
-        rows: known.rows + 1,
-      });
+      fromFull.set(keyOf(row), (fromFull.get(keyOf(row)) ?? 0) + parseCents(str(row, 'amount')));
     }
-    expect(expected.size).toBeGreaterThan(0);
+    expect(fromFull.size).toBeGreaterThan(0);
     const parsed = parseContributionPage(full);
-    expect(
-      new Map(
-        [...parsed.individualTotals.values()].map((total) => [
-          `${total.filerId}|${total.contributorClass}`,
-          { cents: total.cents, rows: total.rows },
-        ]),
-      ),
-    ).toEqual(expected);
+    const parts = new Map<string, number>();
+    for (const part of parsed.individuals) {
+      const key = `${part.filerId}|${part.contributorClass}`;
+      parts.set(key, (parts.get(key) ?? 0) + part.amountCents);
+    }
+    expect(parts).toEqual(fromFull);
     expect(parsed.named.every((row) => row.contributorClass.endsWith('|Organization'))).toBe(true);
     expect(parsed.named.map((row) => row.organisationName)).not.toContain('Fixture Person');
 
-    // Through the adapter: the in-memory totals of a full-row page, then the server sums.
-    const sums = fixtureRows('individual-sums.json');
+    // Through the adapter: the parts of a full-row page and of the server sums, one total per key.
+    const expected = new Map(fromFull);
+    for (const sum of sums) {
+      expected.set(
+        keyOf(sum),
+        (expected.get(keyOf(sum)) ?? 0) + parseCents(str(sum, 'amount_sum')),
+      );
+    }
     const fetcher = fakeFetcher([
       metadataRoute(),
       dataRoute({ org: fixtureText('contributions-full.json') }),
@@ -369,18 +374,11 @@ describe('the wa-pdc parsers', () => {
       (row) => waPdcProfile.classes[row.contributorClass] === 'individual',
     );
     expect(individual.every((row) => row.organisationName === null)).toBe(true);
-    expect(individual).toHaveLength(expected.size + sums.length);
-    const server = individual.slice(-sums.length);
-    expect(server).toEqual(
-      sums.map((sum): StateContributionRow => ({
-        filerId: str(sum, 'committee_id'),
-        reportId: str(sum, 'last_report'),
-        date: str(sum, 'last_date').slice(0, 10),
-        amountCents: parseCents(str(sum, 'amount_sum')),
-        contributorClass: `${str(sum, 'code')}|${str(sum, 'contributor_category')}`,
-        organisationName: null,
-      })),
-    );
+    expect(individual.every((row) => row.industryKey === null)).toBe(true);
+    expect(
+      new Map(individual.map((row) => [`${row.filerId}|${row.contributorClass}`, row.amountCents])),
+    ).toEqual(expected);
+    expect(JSON.stringify(individual)).not.toContain('Fixture Person');
   });
 
   it('every class in codes.json is in the profile, and Other is an organisation or an individual by its category', () => {
@@ -446,9 +444,9 @@ describe('the wa-pdc parsers', () => {
     );
     expect(() => parseIndividualSums([{ ...first, amount_sum: '21850.125' }])).toThrow(WaPdcError);
     expect(
-      parseIndividualSums([{ ...first, amount_sum: '21850.1200' }]).totals[0]?.amountCents,
+      parseIndividualSums([{ ...first, amount_sum: '21850.1200' }]).parts[0]?.amountCents,
     ).toBe(2_185_012);
-    expect(parseIndividualSums(sums).totals.map((row) => row.amountCents)).toEqual(
+    expect(parseIndividualSums(sums).parts.map((row) => row.amountCents)).toEqual(
       sums.map((row) => parseCents(str(row, 'amount_sum'))),
     );
   });
@@ -541,7 +539,7 @@ describe('the wa-pdc spending rows', () => {
 });
 
 describe('the wa-pdc queries', () => {
-  it("the live queries select no individual's name and no address, phone, email, occupation or employer column", async () => {
+  it("the live queries select no address, phone, email or location, and an individual's name and texts only in the sums query", async () => {
     const org = fixtureRows('contributions-org.json');
     const fetcher = fakeFetcher([metadataRoute(), dataRoute({})]);
     const adapter = createWaPdcAdapter({ recordedFields: RECORDED });
@@ -557,13 +555,19 @@ describe('the wa-pdc queries', () => {
     for (const url of data) {
       const list = select(url) ?? '';
       expect(allowed.has(list), list).toBe(true);
-      expect(list).not.toMatch(/address|phone|email|occupation|employer|city|zip|location|\*/);
+      expect(list).not.toMatch(/address|phone|email|city|location|\*/);
+      if (list !== SELECT_SUMS) {
+        expect(list).not.toMatch(/occupation|employer|zip/);
+      }
     }
     const named = data.filter((url) => select(url) === SELECT_ORG);
     expect(named).toHaveLength(1);
     expect(named[0]?.searchParams.get('$where')).toContain("contributor_category='Organization'");
     const sums = data.find((url) => select(url) === SELECT_SUMS);
-    expect(sums?.searchParams.get('$select')).not.toContain('contributor_name');
+    // The name and ZIP code group the sums per contributor, for the in-memory count (D-946).
+    expect(sums?.searchParams.get('$group')).toBe(
+      'committee_id,code,contributor_category,contributor_name,contributor_zip,contributor_employer_name,contributor_occupation',
+    );
     expect(sums?.searchParams.get('$where')).toContain(
       "(contributor_category='Individual' OR contributor_category IS NULL)",
     );
@@ -572,6 +576,110 @@ describe('the wa-pdc queries', () => {
     expect(data.filter((url) => base(url) === WA_PDC_CONTRIBUTIONS)).toHaveLength(3);
   });
 
+  it('the employer and occupation columns are requested only when the recorded fields name them', async () => {
+    const org = fixtureRows('contributions-org.json');
+    const register = await loadSources();
+    const fields = register.find((entry) => entry.id === 'wa-pdc-contributions')?.fields ?? null;
+    const withoutText = (fields ?? metadataColumns('metadata-contributions.json')).filter(
+      (column) => column !== WA_TEXT_COLUMNS.employer && column !== WA_TEXT_COLUMNS.occupation,
+    );
+    const fetcher = fakeFetcher([metadataRoute(), dataRoute({})]);
+    const adapter = createWaPdcAdapter({
+      recordedFields: () =>
+        Promise.resolve({
+          'wa-pdc-contributions': withoutText,
+          'wa-pdc-ie': metadataColumns('metadata-ie.json'),
+        }),
+    });
+    await collect(adapter.contributions(context(fetcher), window(committeesOf(org))));
+    const lists = fetcher.urls.map((url) => select(new URL(url)) ?? '');
+    expect(lists).toContain(SELECT_SUMS_NO_TEXT);
+    expect(lists.some((list) => /occupation|employer/.test(list))).toBe(false);
+  });
+
+  it('employer and occupation reach the classifier and not the row', async () => {
+    const reply = [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+      committee_id: '26387',
+      code: 'Individual',
+      contributor_category: 'Individual',
+      contributor_name: `Fixture Person ${String(n)}`,
+      contributor_zip: '00000',
+      contributor_employer_name: n <= 6 ? 'FIXTURE EMPLOYER MARKER 1' : 'FIXTURE EMPLOYER 2',
+      contributor_occupation: 'FIXTURE OCCUPATION MARKER 1',
+      amount_sum: '100.00',
+      row_count: '1',
+      last_date: `2024-05-0${String(n)}T00:00:00.000`,
+      last_report: `11000000${String(n)}`,
+    }));
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER MARKER 1': 'naics-54' });
+    const fetcher = fakeFetcher([
+      metadataRoute(),
+      dataRoute({ org: '[]', sums: JSON.stringify(reply) }),
+    ]);
+    const adapter = createWaPdcAdapter({ recordedFields: RECORDED, classifier });
+    const rows = await collect(adapter.contributions(context(fetcher), window(['26387'])));
+    expect(classifier.texts).toContainEqual({
+      kind: 'individual',
+      employer: 'FIXTURE EMPLOYER MARKER 1',
+      occupation: 'FIXTURE OCCUPATION MARKER 1',
+    });
+    expect(classifier.hashes()).toBe(7);
+    const text = JSON.stringify(rows);
+    expect(text).not.toContain('MARKER');
+    expect(text).not.toContain('Fixture Person');
+    expect(text).not.toContain('FIXTURE EMPLOYER');
+    expect(rows).toEqual([
+      {
+        filerId: '26387',
+        reportId: '110000007',
+        date: '2024-05-07',
+        amountCents: 10_000,
+        contributorClass: 'Individual|Individual',
+        organisationName: null,
+        industryKey: null,
+        contributorsCapped: 1,
+      },
+      {
+        filerId: '26387',
+        reportId: '110000006',
+        date: '2024-05-06',
+        amountCents: 60_000,
+        contributorClass: 'Individual|Individual',
+        organisationName: null,
+        industryKey: 'naics-54',
+        contributorsCapped: 5,
+      },
+    ]);
+    expect(adapter.report().categoryCents).toEqual({ rule: 60_000, model: 0, none: 10_000 });
+  });
+
+  it('contributorsCapped counts distinct contributors up to five', () => {
+    const base = {
+      committee_id: '26387',
+      code: 'Individual',
+      contributor_category: 'Individual',
+      contributor_zip: '00000',
+      amount_sum: '10.00',
+      row_count: '1',
+      last_date: '2024-05-01T00:00:00.000',
+      last_report: '110000001',
+    };
+    const classifier = recordingClassifier();
+    const parsed = parseIndividualSums(
+      [
+        { ...base, contributor_name: 'Fixture Person 1' },
+        { ...base, contributor_name: 'Fixture Person 1', contributor_zip: '00000-1234' },
+        { ...base, contributor_name: 'Fixture Person 2' },
+      ],
+      { classifier, text: { employer: null, occupation: null } },
+    );
+    const distinct = new Set(parsed.parts.map((part) => part.contributor));
+    expect(distinct.size).toBe(2);
+    expect(parsed.parts.every((part) => part.counted)).toBe(true);
+  });
+});
+
+describe('the wa-pdc queries, continued', () => {
   it('a page of exactly 50,000 rows asks for the next page with $offset and the same $order', async () => {
     const rows = fixtureRows('filers.json');
     const template = rows[0];
@@ -915,7 +1023,9 @@ describe('the wa-pdc registry entry', () => {
     expect(waPdcEntry.state).toBe('WA');
     expect(waPdcEntry.profile).toBe(waPdcProfile);
     expect(waPdcProfile.datasets).toEqual(['wa-pdc-contributions', 'wa-pdc-ie']);
-    expect(waPdcEntry.create()).not.toBe(waPdcEntry.create());
+    expect(waPdcEntry.create(unclassifiedStateClassifier())).not.toBe(
+      waPdcEntry.create(unclassifiedStateClassifier()),
+    );
   });
 
   it('every column the adapter names is in the fields list data/sources.yaml records for its dataset', async () => {

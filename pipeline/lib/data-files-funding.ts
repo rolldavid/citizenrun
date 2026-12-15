@@ -715,15 +715,58 @@ export type LdaRegistrantsFile = z.infer<typeof LdaRegistrantsFileSchema>;
 
 const DONOR_TEXT_MAX = 300;
 
-const StateDonorSchema = z.strictObject({
-  key: z
-    .string()
-    .max(200)
-    .refine((key) => parseEntityKey(key)?.kind === 'state', 'not a state:<ST>:<slug> entity key'),
-  name: z.string().min(1).max(DONOR_TEXT_MAX),
-  spellings: z.array(z.string().min(1).max(DONOR_TEXT_MAX)).min(1).max(200),
-  decided_on: IsoDateSchema,
-});
+/**
+ * A reviewed donor's category (D-946): a code of the donor scheme (T-donor_categories) of kind
+ * industry or interest group; a status is never an organisation's. Whether the scheme publishes
+ * the code is checked against the scheme file (`stateDonorCategoryProblems` of data-files.ts).
+ */
+const StateDonorCategorySchema = z
+  .string()
+  .regex(
+    /^(naics-[0-9]{2,6}(-[0-9]{2})?|ig-[a-z]+(-[a-z]+)*)$/,
+    'not an industry or interest group code',
+  );
+
+/** Upper case, marks dropped, `&` as AND, every other mark a space: how a quote is found in a name. */
+function foldWords(text: string): string {
+  return ` ${text
+    .toUpperCase()
+    .normalize('NFKD')
+    .replace(/\p{M}+/gu, '')
+    .replace(/&/g, ' AND ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()} `;
+}
+
+const StateDonorSchema = z
+  .strictObject({
+    key: z
+      .string()
+      .max(200)
+      .refine((key) => parseEntityKey(key)?.kind === 'state', 'not a state:<ST>:<slug> entity key'),
+    name: z.string().min(1).max(DONOR_TEXT_MAX),
+    spellings: z.array(z.string().min(1).max(DONOR_TEXT_MAX)).min(1).max(200),
+    decided_on: IsoDateSchema,
+    // A proposal in the draft, then the owner's review; absent: not classified.
+    category: StateDonorCategorySchema.optional(),
+    // The words of the reviewed name (or a filed spelling) that show the category.
+    category_quote: z.string().trim().min(3).max(DONOR_TEXT_MAX).optional(),
+  })
+  .superRefine((donor, ctx) => {
+    if ((donor.category === undefined) !== (donor.category_quote === undefined)) {
+      issue(ctx, ['category'], 'category and category_quote come together');
+      return;
+    }
+    if (donor.category_quote === undefined) return;
+    const quote = foldWords(donor.category_quote);
+    if (quote.trim() === '') {
+      issue(ctx, ['category_quote'], 'a quote holds a word');
+      return;
+    }
+    if (![donor.name, ...donor.spellings].some((text) => foldWords(text).includes(quote))) {
+      issue(ctx, ['category_quote'], 'the quote is not words of the name or a spelling');
+    }
+  });
 
 export const StateDonorsFileSchema = z
   .strictObject({
