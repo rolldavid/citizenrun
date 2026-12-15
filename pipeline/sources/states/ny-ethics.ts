@@ -42,7 +42,13 @@ export type StateEthicsPublisher =
   | 'ar-ethics-decisions'
   | 'dc-ethics-orders'
   | 'tx-scjc-sanctions'
-  | 'ca-cjp-decisions';
+  | 'ca-cjp-decisions'
+  | 'tx-ethics-orders'
+  | 'fl-ethics-orders'
+  | 'ga-ethics-orders'
+  | 'il-ethics-decisions'
+  | 'mn-ethics-enforcement'
+  | 'ct-ethics-enforcement';
 export type StateStatementPublisher =
   'ny-ethics-fds' | 'wv-ethics-fds' | 'ky-klec-fds' | 'vt-ethics-fds';
 
@@ -127,10 +133,13 @@ export type StateStatementReader = {
   readonly read: (ctx: RunContext, opts: StateStatementOptions) => Promise<StateStatementsRead>;
 };
 
-/** One state's two readers, each under the source id its change-test state is kept by. */
+/**
+ * One state's readers, each under the source id its change-test state is kept by: its final orders,
+ * and its statements where the state publishes a listing of them.
+ */
 export type StateReaders = {
   readonly ethics: StateEthicsReader;
-  readonly statements: StateStatementReader;
+  readonly statements?: StateStatementReader;
 };
 
 /** A row of the state reader table: a state may publish only final orders, or only statements. */
@@ -597,7 +606,7 @@ export function readNyStatements(
 }
 
 /** New York's readers, registered in the documents stage's state reader table. */
-export const NY_READERS: StateReaders = {
+export const NY_READERS = {
   ethics: { id: 'ny-ethics-enforcement', read: readNyEnforcement },
   statements: { id: 'ny-ethics-fds', read: readNyStatements },
-};
+} satisfies StateReaders;

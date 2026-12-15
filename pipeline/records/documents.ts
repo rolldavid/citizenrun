@@ -31,10 +31,13 @@ import { NY_READERS } from '../sources/states/ny-ethics.ts';
 import type {
   StateEthicsDocument,
   StateReaderRow,
+  StateReaders,
   StateStatementLink,
   StateStatementsRead,
 } from '../sources/states/ny-ethics.ts';
 import { WV_READERS } from '../sources/states/wv-ethics.ts';
+import { ETHICS_BATCH1_READERS } from '../sources/ethics-batch1.ts';
+import type { Batch1State } from '../sources/ethics-batch1.ts';
 import { KY_READERS, NV_READERS, OK_READERS, SC_READERS } from '../sources/ethics-batch2.ts';
 import {
   AR_READERS,
@@ -101,6 +104,11 @@ export const DOCUMENT_SCOPES = [
   'VT',
   'TX',
   'CA',
+  'FL',
+  'GA',
+  'IL',
+  'MN',
+  'CT',
 ] as const;
 export type DocumentScope = (typeof DOCUMENT_SCOPES)[number];
 
@@ -123,12 +131,22 @@ export const SCOPE_STATES: Readonly<Record<DocumentScope, readonly string[]>> = 
   AR: ['ar-ethics-decisions'],
   DC: ['dc-ethics-orders'],
   VT: ['vt-ethics-fds'],
-  TX: ['tx-scjc-sanctions'],
+  TX: ['tx-ethics-orders', 'tx-scjc-sanctions'],
   CA: ['ca-cjp-decisions'],
+  FL: ['fl-ethics-orders'],
+  GA: ['ga-ethics-orders'],
+  IL: ['il-ethics-decisions'],
+  MN: ['mn-ethics-enforcement'],
+  CT: ['ct-ethics-enforcement'],
 };
 
 /** The states whose readers share one shape: an ethics reader, a statement reader, or both. */
 export type StateReaderScope = Exclude<DocumentScope, 'US' | 'WA'>;
+
+/** A state of the first ethics batch: its final-order reader; none of them publishes a statements listing. */
+function batch1Row(state: Batch1State): StateReaders {
+  return { ethics: ETHICS_BATCH1_READERS[state] };
+}
 
 /** The state reader table: one row per state, registered by its readers' module. */
 export const STATE_READERS: Readonly<Record<StateReaderScope, StateReaderRow>> = Object.freeze({
@@ -143,8 +161,13 @@ export const STATE_READERS: Readonly<Record<StateReaderScope, StateReaderRow>> =
   AR: AR_READERS,
   DC: DC_READERS,
   VT: VT_READERS,
-  TX: TX_JUDICIAL_READERS,
+  TX: { ...TX_JUDICIAL_READERS, ...batch1Row('TX') },
   CA: CA_JUDICIAL_READERS,
+  FL: batch1Row('FL'),
+  GA: batch1Row('GA'),
+  IL: batch1Row('IL'),
+  MN: batch1Row('MN'),
+  CT: batch1Row('CT'),
 });
 
 // ---- Kinds -------------------------------------------------------------------------------------
@@ -784,7 +807,12 @@ export async function changeTest(
     case 'DC':
     case 'VT':
     case 'TX':
-    case 'CA': {
+    case 'CA':
+    case 'FL':
+    case 'GA':
+    case 'IL':
+    case 'MN':
+    case 'CT': {
       const readers = readersOf(deps, scope);
       for (const reader of readers.judicial ?? []) {
         const judicial = await reader.read(ctx, {

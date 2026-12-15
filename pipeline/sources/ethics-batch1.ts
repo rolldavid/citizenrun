@@ -52,6 +52,16 @@ export type Batch1Publisher =
   | 'mn-ethics-enforcement'
   | 'ct-ethics-enforcement';
 
+/** The outside sources this module reads, each registered in data/sources.yaml (D-331). */
+export const SOURCE_IDS = [
+  'tx-ethics-orders',
+  'fl-ethics-orders',
+  'ga-ethics-orders',
+  'il-ethics-decisions',
+  'mn-ethics-enforcement',
+  'ct-ethics-enforcement',
+] as const;
+
 /** A state final order as StateEthicsDocument is, under this batch's publishers. */
 export type Batch1Document = Omit<StateEthicsDocument, 'publisher'> & {
   publisher: Batch1Publisher;

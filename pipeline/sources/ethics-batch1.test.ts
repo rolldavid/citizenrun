@@ -1,8 +1,26 @@
 import { PDFDocument, StandardFonts, rgb } from '@cantoo/pdf-lib';
+import { BPersonDocumentSchema } from '@citizenrun/shared/kinds';
+import type { BPersonDocument } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
 import { tightKey } from '../extract/grounding.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { loadSources } from '../lib/data-files.ts';
+import { readRecordsPolls } from '../lib/freshness.ts';
+import { readStageRows, runStage } from '../lib/runner.ts';
+import { fixtureDocumentsDeps } from '../records/__fixtures__/documents/zz-documents.ts';
+import {
+  DOCUMENTS_STAGE,
+  DOCUMENT_SCOPES,
+  PERSON_DOCUMENTS_FILE,
+  SCOPE_STATES,
+  STATE_READERS,
+  isDocumentScope,
+  makeDocumentsStage,
+} from '../records/documents.ts';
+import { buildPeopleFacts } from '../records/own-words-people.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { documentQuote } from '../records/documents-quote.ts';
+import { TX_JUDICIAL_READERS } from './judicial-disclosures.ts';
 import type { FakeAnswer } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { storedText } from './house-ethics.ts';
@@ -20,6 +38,7 @@ import {
   GA_ORDERS_URL,
   IL_DECISIONS_URL,
   MN_ACTIONS_URL,
+  SOURCE_IDS,
   TX_ORDERS_URL,
   ctRespondent,
   mnIsDisposition,
@@ -813,6 +832,157 @@ describe('the batch reader table', () => {
         );
         expect(doc.title.length).toBeLessThanOrEqual(400);
       }
+    }
+  });
+});
+
+// ---- The documents stage -----------------------------------------------------------------------
+
+describe('the documents stage reader table', () => {
+  it('resolves each scope of the batch to its order reader, with no statements reader', () => {
+    for (const state of BATCH1_STATES) {
+      expect(isDocumentScope(state), state).toBe(true);
+      expect(DOCUMENT_SCOPES, state).toContain(state);
+      const row = STATE_READERS[state];
+      expect(row.ethics, state).toBe(ETHICS_BATCH1_READERS[state]);
+      expect(row.statements, state).toBeUndefined();
+      expect(SCOPE_STATES[state], state).toContain(ETHICS_BATCH1_READERS[state].id);
+    }
+    expect(SCOPE_STATES).toMatchObject({
+      TX: ['tx-ethics-orders', 'tx-scjc-sanctions'],
+      FL: ['fl-ethics-orders'],
+      GA: ['ga-ethics-orders'],
+      IL: ['il-ethics-decisions'],
+      MN: ['mn-ethics-enforcement'],
+      CT: ['ct-ethics-enforcement'],
+    });
+    // Texas reads its judicial conduct commission's orders beside the Ethics Commission's.
+    expect(STATE_READERS.TX.judicial).toBe(TX_JUDICIAL_READERS.judicial);
+    for (const state of ['FL', 'GA', 'IL', 'MN', 'CT'] as const) {
+      expect(STATE_READERS[state].judicial, state).toBeUndefined();
+    }
+  });
+
+  it("registers each source on its reader's hosts and the daily documents schedule", async () => {
+    const sources = await loadSources();
+    expect([...SOURCE_IDS]).toEqual(BATCH1_STATES.map((state) => ETHICS_BATCH1_READERS[state].id));
+    for (const state of BATCH1_STATES) {
+      const reader = ETHICS_BATCH1_READERS[state];
+      const entry = sources.find((candidate) => candidate.id === reader.id);
+      expect(entry, reader.id).toMatchObject({
+        kind: 'dataset',
+        state,
+        fetch_class: 'crawl',
+        cadence: 'daily',
+        credit: false,
+        forbidden: false,
+        schedule: { workflow: 'pipeline-records.yml', job: 'documents', cron: '47 16 * * *' },
+      });
+      // The records bundle's document_publishers block admits a row's URLs on these hosts only.
+      expect(entry?.hosts, reader.id).toEqual([...reader.hosts]);
+      expect(entry?.terms_url, reader.id).not.toBeNull();
+      expect(entry?.robots_decisions?.length, reader.id).toBeGreaterThan(0);
+    }
+  });
+});
+
+const LATER = new Date('2026-12-16T12:00:00.000Z');
+
+const fixturePerson = (n: number) =>
+  `openstates:ocd-person/00000000-0000-4000-8000-${String(700 + n).padStart(12, '0')}`;
+
+/** One respondent per state that a reviewed alias names, whose order has a text layer. */
+const LINKED: Readonly<Record<Batch1State, { name: string; last: string; key: string }>> = {
+  TX: { name: 'Fixture Member Five', last: 'Five', key: fixturePerson(5) },
+  FL: { name: 'Fixture Member Nine', last: 'Nine', key: fixturePerson(9) },
+  GA: { name: 'Fixture Member Thirteen', last: 'Thirteen', key: fixturePerson(13) },
+  IL: { name: 'Fixture Member Sixteen', last: 'Sixteen', key: fixturePerson(16) },
+  MN: { name: 'Fixture Member Twenty', last: 'Twenty', key: fixturePerson(20) },
+  CT: { name: 'Fixture Member TwentySix', last: 'TwentySix', key: fixturePerson(26) },
+};
+
+async function documentRows(bucket: DataBucket, scope: string): Promise<BPersonDocument[]> {
+  const out: BPersonDocument[] = [];
+  for await (const row of readStageRows(
+    bucket,
+    DOCUMENTS_STAGE,
+    scope,
+    PERSON_DOCUMENTS_FILE,
+    BPersonDocumentSchema,
+  )) {
+    out.push(row);
+  }
+  return out;
+}
+
+describe('records-documents reads each scope of the batch through its reader', () => {
+  it('links by reviewed alias, grounds the quote, and skips an unchanged run', async () => {
+    const bucket = createMemoryBucket();
+    const table = {
+      ...(await txAnswers()),
+      ...(await flAnswers()),
+      ...(await gaAnswers()),
+      ...(await ilAnswers()),
+      ...(await mnAnswers()),
+      ...(await ctAnswers()),
+    };
+    const { deps } = fixtureDocumentsDeps({
+      over: {
+        people: () =>
+          Promise.resolve(
+            buildPeopleFacts({
+              fullVersion: '20261201T020000Z-full',
+              people: BATCH1_STATES.map((state) => ({
+                source_key: LINKED[state].key,
+                name: LINKED[state].name,
+                last_name: LINKED[state].last,
+                party: null,
+                website: null,
+              })),
+              officeholders: [],
+              offices: [],
+            }),
+          ),
+        aliases: (state) => {
+          const linked = (LINKED as Partial<Record<string, (typeof LINKED)[Batch1State]>>)[state];
+          return linked === undefined ? [] : [{ source_name: linked.name, person: linked.key }];
+        },
+        text: (ctx, sha) => storedText(ctx, sha),
+      },
+    });
+    const scopes = [...BATCH1_STATES];
+    const fetcher = fakeFetcher(bucket, table);
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    const run = await runStage(makeDocumentsStage(deps, { ifChanged: false }), ctx, scopes, {
+      dryRun: false,
+    });
+    expect(run.exitCode).toBe(0);
+    for (const state of BATCH1_STATES) {
+      const rows = await documentRows(bucket, state);
+      expect(rows, state).toEqual([
+        expect.objectContaining({
+          person_key: LINKED[state].key,
+          scope: state,
+          family: 'ethics',
+          kind: 'state_final_order',
+          publisher: ETHICS_BATCH1_READERS[state].id,
+          match_basis: 'reviewed_alias',
+          quote: `The Commission finds that ${LINKED[state].name} violated a fixture rule and orders this resolution.`,
+        }),
+      ]);
+    }
+
+    // The next day nothing changed: every scope is skipped, and each reader's poll is noted.
+    const again = fakeFetcher(bucket, table);
+    const later = fixtureContext({ bucket, fetcher: again, now: LATER });
+    const second = await runStage(makeDocumentsStage(deps, { ifChanged: true }), later, scopes, {
+      dryRun: false,
+    });
+    expect(second.exitCode).toBe(0);
+    expect(second.summaries.map((summary) => summary.status)).toEqual(scopes.map(() => 'skipped'));
+    const polls = (await readRecordsPolls(later)).sources;
+    for (const state of BATCH1_STATES) {
+      expect(polls[ETHICS_BATCH1_READERS[state].id], state).toBe(LATER.toISOString());
     }
   });
 });

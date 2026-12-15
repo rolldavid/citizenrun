@@ -23,6 +23,7 @@ import type { FakeAnswer } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { fakeFetcher, fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { TX_ORDERS_URL } from './ethics-batch1.ts';
 import { storedText } from './house-ethics.ts';
 import {
   CA_DECISIONS_URL,
@@ -649,9 +650,10 @@ describe('California public decisions', () => {
 describe('the reader table', () => {
   it('registers each commission under its state, as a judicial reader beside any ethics reader', () => {
     expect(DOCUMENT_SCOPES).toEqual(expect.arrayContaining(['TX', 'CA']));
-    expect(STATE_READERS.TX).toBe(TX_JUDICIAL_READERS);
+    expect(STATE_READERS.TX.judicial).toBe(TX_JUDICIAL_READERS.judicial);
+    expect(STATE_READERS.TX.ethics?.id).toBe('tx-ethics-orders');
     expect(STATE_READERS.CA).toBe(CA_JUDICIAL_READERS);
-    expect(SCOPE_STATES.TX).toEqual(['tx-scjc-sanctions']);
+    expect(SCOPE_STATES.TX).toEqual(['tx-ethics-orders', 'tx-scjc-sanctions']);
     expect(SCOPE_STATES.CA).toEqual(['ca-cjp-decisions']);
     expect(SCOPE_STATES.US).toContain(CL_FD_SOURCE);
     expect([...SOURCE_IDS]).toEqual(['courtlistener-fd', 'tx-scjc-sanctions', 'ca-cjp-decisions']);
@@ -755,7 +757,8 @@ describe('the documents stage reads the judicial conduct orders', () => {
       expect(out).not.toContain(word);
     }
 
-    // The next day nothing changed: Texas reads its page and newest year, California its page.
+    // The next day nothing changed: Texas reads its page and newest year, then the Ethics
+    // Commission's orders listing its row also holds (no answer here), California its page.
     const again = fakeFetcher(bucket, table);
     const later = fixtureContext({ bucket, fetcher: again, now: LATER });
     const second = await runStage(makeDocumentsStage(deps, { ifChanged: true }), later, scopes, {
@@ -766,6 +769,7 @@ describe('the documents stage reads the judicial conduct orders', () => {
     expect(again.requests.map((req) => req.url)).toEqual([
       TX_SANCTIONS_URL,
       txYear(2027),
+      TX_ORDERS_URL,
       CA_DECISIONS_URL,
     ]);
     const polls = (await readRecordsPolls(later)).sources;
