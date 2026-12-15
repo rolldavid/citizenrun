@@ -16,7 +16,7 @@ import type { ColorToken } from '@/ui/tokens';
 import { Avatar, avatarInitials } from './avatar';
 import { AvatarStack, AvatarStackGroundContext } from './avatar-stack';
 import type { AvatarStackProps } from './avatar-stack';
-import { useCrowdedBeside } from './crowded-beside';
+import { useCrowdedBeside, useLargerText } from './crowded-beside';
 import { Icon } from './icon';
 import { OverTarget, TouchTold, UNTOUCHED } from './list-row';
 import { Notice } from './notice';
@@ -202,6 +202,9 @@ export function NotificationRow({
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
   const crowded = useCrowdedBeside(!pinned && action !== null);
+  // At the default text size the sentence is cut at three lines; with larger text it is drawn
+  // whole, so a report's outcome and a comment's words are never cut short.
+  const lines = useLargerText() ? {} : { numberOfLines: 3 };
   // A row with an address or a press is one target: a link where it leads somewhere, else a button.
   const isTarget = href !== null || onPress !== undefined;
   const role = href === null ? 'button' : 'link';
@@ -255,7 +258,7 @@ export function NotificationRow({
         )}
       </View>
       <View style={WORDS}>
-        <Text role="body" numberOfLines={3}>
+        <Text role="body" {...lines}>
           {text}
         </Text>
         <Text role="caption" tone="secondary">

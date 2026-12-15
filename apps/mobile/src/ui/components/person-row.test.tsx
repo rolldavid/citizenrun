@@ -315,21 +315,25 @@ describe('PersonRow', () => {
           expect(window.getComputedStyle(handle).textOverflow, name).toBe('ellipsis');
         }
       }
-      // With no action the name's line has the row's width: the handle is cut there as before.
+      // With no action, and in a wider window, larger text keeps the handle whole as well: at 130%
+      // no text is cut short (06a section 9 rule 6).
       const [plain, plainLine] = titleLine(
         draw({ ...STATES.account, action: null }, { textScale: 1.3 }),
         '@renee.castillo',
       );
-      expect(plain.style.flexBasis).toBe('0%');
-      expect(['', 'nowrap']).toContain(plainLine.style.flexWrap);
-      // A wider window has the room beside the button at any text size.
+      expect(plain.style.flexBasis).not.toBe('0%');
+      expect(plainLine.style.flexWrap).toBe('wrap');
       setViewport(820, 1180);
       const [wide, wideLine] = titleLine(
         draw(STATES.account, { textScale: 1.3 }),
         '@renee.castillo',
       );
-      expect(wide.style.flexBasis).toBe('0%');
-      expect(['', 'nowrap']).toContain(wideLine.style.flexWrap);
+      expect(wide.style.flexBasis).not.toBe('0%');
+      expect(wideLine.style.flexWrap).toBe('wrap');
+      // At the text size the type roles are drawn at, the wider window cuts the handle as before.
+      const [rest, restWide] = titleLine(draw(STATES.account), '@renee.castillo');
+      expect(rest.style.flexBasis).toBe('0%');
+      expect(['', 'nowrap']).toContain(restWide.style.flexWrap);
     } finally {
       restore();
     }
