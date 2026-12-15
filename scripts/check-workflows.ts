@@ -23,6 +23,27 @@ const EXPRESSION = /\$\{\{([\s\S]*?)\}\}/g;
 // The whole `secrets` context inside an expression, such as `toJSON(secrets)`.
 const WHOLE_SECRETS = /\bsecrets\b(?!\s*[.[])/;
 
+// The job's own GITHUB_TOKEN, read through the github context rather than secrets.
+const GITHUB_TOKEN_EXPRESSION = /\$\{\{[^}]*\bgithub\.token\b[^}]*\}\}/;
+
+/** The jobs every run of ci.yml reports, which the verdict job gathers (D-102, D-1038). */
+export const CI_REQUIRED_JOBS: readonly string[] = [
+  'static',
+  'unit',
+  'integration',
+  'web',
+  'images',
+  'e2e',
+  'audit',
+  'secrets',
+];
+
+/** The aggregating jobs of ci.yml and the shard and unsplit jobs each must need (D-1038). */
+const CI_AGGREGATES: Readonly<Record<string, readonly string[]>> = {
+  unit: ['plan', 'unit-shard', 'unit-full'],
+  integration: ['plan', 'integration-shard', 'integration-full'],
+};
+
 /** Job permission keys a job may raise, with the values each may take. */
 const JOB_PERMISSIONS: Readonly<Record<string, readonly string[]>> = {
   contents: ['read'],
@@ -299,6 +320,93 @@ function checkSchedule(file: string, workflow: YamlMap, on: YamlMap): Violation[
   return violations;
 }
 
+function needsOf(job: unknown): string[] {
+  const needs = isMap(job) ? job.needs : undefined;
+  if (typeof needs === 'string') {
+    return [needs];
+  }
+  return Array.isArray(needs)
+    ? needs.filter((name): name is string => typeof name === 'string')
+    : [];
+}
+
+/**
+ * ci.yml's token rule (D-1038): a job that reads the job token through `github.token` holds read
+ * permissions only, and the workflow env never holds it.
+ */
+function checkCiToken(file: string, workflow: YamlMap, jobs: YamlMap): Violation[] {
+  const violations: Violation[] = [];
+  const add = (message: string): void => {
+    violations.push({ file, rule: 'ci-token', message });
+  };
+  if (GITHUB_TOKEN_EXPRESSION.test(JSON.stringify(workflow.env ?? null))) {
+    add('the workflow env may not hold github.token');
+  }
+  for (const [id, job] of Object.entries(jobs)) {
+    if (!GITHUB_TOKEN_EXPRESSION.test(JSON.stringify(job))) {
+      continue;
+    }
+    const permissions = isMap(job) ? job.permissions : undefined;
+    const readOnly =
+      isMap(permissions) &&
+      Object.keys(permissions).length > 0 &&
+      Object.values(permissions).every((value) => value === 'read');
+    if (!readOnly) {
+      add(`job ${id}: reads github.token without read-only permissions`);
+    }
+  }
+  return violations;
+}
+
+/**
+ * ci.yml's job set (D-102, D-1038): every required job, the aggregating `unit` and `integration`
+ * jobs over their shard and unsplit jobs, and a `verdict` job over the plan and every required
+ * job, the aggregates and the verdict running whatever the jobs they need ended with.
+ */
+export function checkCiJobs(file: string, text: string): Violation[] {
+  const parsed = parseYaml(text);
+  const workflow = parsed.ok ? parsed.value : null;
+  const jobs = isMap(workflow) && isMap(workflow.jobs) ? workflow.jobs : null;
+  if (jobs === null) {
+    return [{ file, rule: 'ci-required', message: 'ci.yml has no jobs map' }];
+  }
+  const violations: Violation[] = [];
+  const add = (rule: string, message: string): void => {
+    violations.push({ file, rule, message });
+  };
+  for (const name of [...CI_REQUIRED_JOBS, 'plan', 'verdict']) {
+    if (!(name in jobs)) {
+      add('ci-required', `job ${name} is missing`);
+    }
+  }
+  for (const [name, wanted] of Object.entries(CI_AGGREGATES)) {
+    const job = jobs[name];
+    if (!(name in jobs)) {
+      continue;
+    }
+    const missing = wanted.filter((need) => !needsOf(job).includes(need));
+    if (missing.length > 0) {
+      add('ci-required', `job ${name} does not need ${missing.join(', ')}`);
+    }
+    if (!isMap(job) || job.if !== 'always()') {
+      add('ci-required', `job ${name} must run with if: always()`);
+    }
+  }
+  const verdict = jobs.verdict;
+  if (verdict !== undefined) {
+    const missing = [...CI_REQUIRED_JOBS, 'plan'].filter(
+      (need) => !needsOf(verdict).includes(need),
+    );
+    if (missing.length > 0) {
+      add('ci-required', `job verdict does not need ${missing.join(', ')}`);
+    }
+    if (!isMap(verdict) || verdict.if !== 'always()') {
+      add('ci-required', 'job verdict must run with if: always()');
+    }
+  }
+  return violations;
+}
+
 /** Every rule a workflow file breaks. */
 export function checkWorkflowText(file: string, text: string): Violation[] {
   const parsed = parseYaml(text);
@@ -354,6 +462,9 @@ export function checkWorkflowText(file: string, text: string): Violation[] {
     }
   }
   violations.push(...pinViolations(file, text, uses));
+  if (isCi) {
+    violations.push(...checkCiToken(file, workflow, workflow.jobs));
+  }
   return violations;
 }
 
@@ -580,6 +691,9 @@ function main(): number {
   const violations = [
     ...workflows.flatMap((file) => checkWorkflowText(file, readFileSync(join(root, file), 'utf8'))),
     ...actions.flatMap((file) => checkActionText(file, readFileSync(join(root, file), 'utf8'))),
+    ...workflows
+      .filter((file) => basename(file) === 'ci.yml')
+      .flatMap((file) => checkCiJobs(file, readFileSync(join(root, file), 'utf8'))),
     ...checkEasProfiles(readOrEmpty(EAS_WORKFLOW_FILE), readOrEmpty(EAS_JSON_FILE)),
     ...checkPerfDispatch(readOrEmpty(PERF_WORKFLOW_FILE)),
   ];
