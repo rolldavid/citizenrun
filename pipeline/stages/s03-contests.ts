@@ -12,7 +12,12 @@ import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { readMedslLocalRows } from '../sources/medsl-local.ts';
-import { MEDSL_YEARS, MedslFormatError, loadMedslYear } from '../sources/medsl.ts';
+import {
+  MEDSL_YEARS,
+  MedslFormatError,
+  MedslHeaderError,
+  loadMedslYear,
+} from '../sources/medsl.ts';
 import type { MedslYear, MedslYearSource } from '../sources/medsl.ts';
 import { kindFromSource } from '../sources/state-results/contest.ts';
 import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
@@ -436,6 +441,18 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Histo
               year,
               status: 'failed',
               line: error.line,
+            });
+            counts.medsl_year_failed += 1;
+            continue;
+          }
+          // A file without a column the LOCAL reader needs (Wisconsin's 2018 file, in an older
+          // layout) gives that year no group, as in stage 7; the other years still count.
+          if (error instanceof MedslHeaderError) {
+            ctx.log.warn('contests.medsl_year', {
+              state,
+              year,
+              status: 'header',
+              missing: error.missing.join(','),
             });
             counts.medsl_year_failed += 1;
             continue;

@@ -269,6 +269,46 @@ describe('s03-contests', () => {
     );
   });
 
+  it('a year whose file is in an older layout fails that year alone', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = context(bucket);
+    const text = await excerpt();
+    // Made-up rows in the older layout: one `party` column, no date, magnitude or place codes.
+    const older = [
+      'precinct,office,party,mode,votes,jurisdiction,county,candidate,district,dataverse,year,stage,state,special,writein,state_po,state_fips,state_cen,state_ic',
+      'P1,State House,fixture,total,12,Fixtureville,Fixture,Pat Fixture,001,state,2018,gen,Virginia,FALSE,FALSE,VA,51,54,40',
+    ];
+    const year = (lines: readonly string[], edition: string): MedslYearSource => ({
+      status: 'ok',
+      datasetId: `medsl-precinct-${edition.slice(0, 4)}`,
+      edition,
+      sourceUrl: SOURCE_URL,
+      lines: async function* read() {
+        await Promise.resolve();
+        yield* lines;
+      },
+    });
+    const stage = makeS03Contests(
+      deps(text, {
+        loadMedslYear: (_ctx, which) =>
+          Promise.resolve<MedslYearSource>(
+            which === 2018
+              ? year(older, '2018-11-03')
+              : which === 2024
+                ? year(text.trimEnd().split('\n'), '2024-05-01')
+                : { status: 'not_found', datasetId: `medsl-precinct-${String(which)}`, detail: '' },
+          ),
+      }),
+    );
+    const result = await runStage(stage, ctx, ['VA'], { dryRun: false });
+    expect(result.summaries.map((s) => s.errorClass)).toEqual([null]);
+    expect(result.exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's03-contests', 'VA');
+    expect(detail(meta, 'contests').split(' ')).toEqual(
+      expect.arrayContaining(['groups=8', 'placed=3', 'medsl_years=1', 'medsl_year_failed=1']),
+    );
+  });
+
   it('a dry run writes nothing', async () => {
     const bucket = createMemoryBucket({ dryRun: true });
     const stage = makeS03Contests(deps(await excerpt()));
