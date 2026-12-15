@@ -825,8 +825,12 @@ async function setupR1(): Promise<{ bucket: DataBucket; deps: BundleDeps; stages
   const results = [
     // Its source_key is the election's: election_key is set to it.
     fixtureResult(office.slug, election.election_date, { kind: election.kind }),
-    // A past result: no election of the bundle, so election_key is null whatever the stage wrote.
-    fixtureResult(office.slug, '2022-11-08', { election_key: 'zz-stale-election-key' }),
+    // An uncertified past result: it gives no election row (a certified one since 2018 would), and
+    // the bundle has no election of its key, so election_key is null whatever the stage wrote.
+    fixtureResult(office.slug, '2022-11-08', {
+      election_key: 'zz-stale-election-key',
+      certified: false,
+    }),
     // An office that is not in the bundle: left out and counted.
     fixtureResult('zz-fixture-retired-office', '2022-11-08'),
   ];
