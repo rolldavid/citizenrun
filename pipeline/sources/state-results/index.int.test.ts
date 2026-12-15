@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BResultSchema } from '@citizenrun/shared';
+import { BResultSchema, STATE_CODES } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { certificationMap } from '../../__fixtures__/state-results/zz-certification.fixtures.ts';
 import type { PipelineEnv } from '../../env.ts';
@@ -445,9 +445,9 @@ describe('runStateResults', () => {
     // A statewide source id is registered in one state only.
     const ids = statewide.map(({ source }) => source.id);
     expect(new Set(ids).size).toBe(ids.length);
-    // The registry is sorted by state code.
+    // The registry follows the order of the state codes.
     const states = Object.keys(STATE_RESULTS_SOURCES);
-    expect(states).toEqual([...states].sort());
+    expect(states).toEqual(STATE_CODES.filter((code) => states.includes(code)));
   });
 
   it('a state with no rules module lists the November general of an even year; one with a module lists only its own', async () => {
