@@ -14,8 +14,8 @@ export function useCrowdedBeside(besideAction: boolean): boolean {
 
 /**
  * True where text is drawn larger than the size the type roles are drawn at, on any screen. A line
- * a row cuts at its default size is drawn whole then: at 130% no text is cut (section 9 rule 6,
- * T:898). Internal to the design system.
+ * a row cuts at its default size is drawn whole then: at 130% no text is cut. Internal to the
+ * design system.
  */
 export function useLargerText(): boolean {
   const theme = useTheme();
