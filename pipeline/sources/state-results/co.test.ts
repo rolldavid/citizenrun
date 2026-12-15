@@ -310,4 +310,32 @@ describe('co contest map', () => {
     expect(resolveOffice(row('Amendment D (CONSTITUTIONAL)'), PARSE)).toBeNull();
     expect(resolveOffice(row('Town of Erie Council Member - District 2'), PARSE)).toBeNull();
   });
+
+  it('the inventory source falls back to the map for a contest the inventory does not place, a county source does not', async () => {
+    const list = await SOURCE.parse(new Uint8Array(readFileSync(ZIP_2022)), '2022-11-08');
+    const governor = contest(list, 'Governor/Lieutenant Governor');
+    const inventory: InventoryResolveContext = { ...INVENTORY, rules: [] };
+    const placed = resolveResultContest(
+      'CO',
+      governor,
+      '2022-11-08',
+      URL_OF,
+      PARSE,
+      SOURCE,
+      inventory,
+    );
+    expect(placed?.officeSlug).toBe('co-governor-of-colorado');
+    // A county site's export holds its county's votes only: the map is not read for it.
+    expect(
+      resolveResultContest(
+        'CO',
+        governor,
+        '2022-11-08',
+        URL_OF,
+        PARSE,
+        { ...SOURCE, severalPerDate: true },
+        inventory,
+      ),
+    ).toBeNull();
+  });
 });

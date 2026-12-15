@@ -40,7 +40,7 @@ export type InventoryResolveContext = {
 };
 
 /** The source fields the dispatch reads; a source without `resolver` uses its state's filing map. */
-export type ResultContestSource = Pick<StateResultsSource, 'id' | 'resolver'>;
+export type ResultContestSource = Pick<StateResultsSource, 'id' | 'resolver' | 'severalPerDate'>;
 
 const CONTEST_MAPS: Readonly<
   Partial<Record<ResultsState, (row: AllowedFilingRow, parse: ParseContext) => string | null>>
@@ -174,8 +174,9 @@ function officeOf(
       });
       if ('officeSlug' in found) return found.officeSlug;
       // A contest the inventory does not place (a statewide or legislative office) goes to the
-      // state's results contest map, when the state has one.
-      const map = CONTEST_MAPS[state];
+      // state's results contest map, when the state has one. A county site's export holds only its
+      // county's votes of such a contest, so a several-per-date source's is left unplaced.
+      const map = source.severalPerDate === true ? undefined : CONTEST_MAPS[state];
       return map === undefined
         ? null
         : map(contestRow(state, tally, electionDate, sourceUrl), parse);
