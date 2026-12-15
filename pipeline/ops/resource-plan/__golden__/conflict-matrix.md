@@ -13,7 +13,7 @@ Schedule overlaps are counted over the 52 weeks from
 
 | Resource | Kind | Scope | Shared | Writers |
 | --- | --- | --- | --- | --- |
-| ai-ledger | budget_ledger | global | the AI budget ledger and queue | pipeline-ai-collect.yml#ai-collect<br>pipeline-ai-submit.yml#ai-calibrate<br>pipeline-ai-submit.yml#ai-submit<br>pipeline-ai-submit.yml#phrases-draft<br>pipeline-ai-submit.yml#spike-labels |
+| ai-ledger | budget_ledger | global | the AI budget ledger and queue | pipeline-ai-collect.yml#ai-collect<br>pipeline-ai-submit.yml#ai-calibrate<br>pipeline-ai-submit.yml#ai-submit<br>pipeline-ai-submit.yml#ai-submit-urgent<br>pipeline-ai-submit.yml#phrases-draft<br>pipeline-ai-submit.yml#spike-labels |
 | corpus-law-ledger | budget_ledger | global | the month's Corpus Law call ledger, read then written with no condition | pipeline-crawl.yml#collect<br>pipeline-local.yml#local-bodies |
 | fec-api-key | provider_budget | global | the FEC key's 1,000 requests an hour, paced in each process alone | pipeline-base.yml#finance-links<br>pipeline-base.yml#people<br>pipeline-filings.yml#national<br>pipeline-money.yml#daily<br>pipeline-money.yml#dispatch<br>pipeline-money.yml#weekly<br>pipeline-results.yml#money<br>pipeline-results.yml#spike-fec-selftest |
 | pipeline-crawl-state | state_store | state | a state's crawl pages and body discovery output | pipeline-crawl.yml#bodies<br>pipeline-crawl.yml#crawl |
@@ -30,15 +30,21 @@ Schedule overlaps are counted over the 52 weeks from
 | ai-ledger | pipeline-ai-collect.yml#ai-collect | (itself) | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-collect.yml#ai-collect | pipeline-ai-submit.yml#ai-calibrate | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-collect.yml#ai-collect | pipeline-ai-submit.yml#ai-submit | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-collect.yml#ai-collect | pipeline-ai-submit.yml#ai-submit-urgent | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-collect.yml#ai-collect | pipeline-ai-submit.yml#phrases-draft | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-collect.yml#ai-collect | pipeline-ai-submit.yml#spike-labels | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-calibrate | (itself) | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-calibrate | pipeline-ai-submit.yml#ai-submit | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#ai-calibrate | pipeline-ai-submit.yml#ai-submit-urgent | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-calibrate | pipeline-ai-submit.yml#phrases-draft | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-calibrate | pipeline-ai-submit.yml#spike-labels | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-submit | (itself) | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#ai-submit | pipeline-ai-submit.yml#ai-submit-urgent | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-submit | pipeline-ai-submit.yml#phrases-draft | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#ai-submit | pipeline-ai-submit.yml#spike-labels | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#ai-submit-urgent | (itself) | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#ai-submit-urgent | pipeline-ai-submit.yml#phrases-draft | shared_job_group | serialized |  |  |
+| ai-ledger | pipeline-ai-submit.yml#ai-submit-urgent | pipeline-ai-submit.yml#spike-labels | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#phrases-draft | (itself) | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#phrases-draft | pipeline-ai-submit.yml#spike-labels | shared_job_group | serialized |  |  |
 | ai-ledger | pipeline-ai-submit.yml#spike-labels | (itself) | shared_job_group | serialized |  |  |
