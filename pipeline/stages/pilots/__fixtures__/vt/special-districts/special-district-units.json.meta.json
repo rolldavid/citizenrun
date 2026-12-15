@@ -1,0 +1,8 @@
+{
+  "stage_output": "stage-out/s01-base/VT/jurisdictions.ndjson.gz",
+  "listing": "datasets/census-gus/2026/parsed.ndjson.gz",
+  "stage1_finished_at": "2026-12-14T05:06:23.426Z",
+  "rows": 157,
+  "sha256": "10af6adc0df1727a69011376340041e7e3f6957a6efff99ea1ce690a18aa3430",
+  "transformations": "Kept the special_district jurisdictions; joined each to its listing row by PID6 for UNIT_TYPE, FUNCTION_NAME and POPULATION."
+}

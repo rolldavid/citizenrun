@@ -420,7 +420,7 @@ special_districts:
       citation: '30 V.S.A. § 3059'
     classifier:
       function_names: ['03 - MISCELLANEOUS COMMERCIAL ACTIVITIES']
-      name_patterns: ['communications union district$']
+      name_patterns: ['com+unications union district$']
     offices: []
   - key: housing-authority
     enabling_statute:
