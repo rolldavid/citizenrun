@@ -1,5 +1,6 @@
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { ERROR_MESSAGE_MAX, errorDetail, maskErrorMessage } from './error-detail.ts';
 
 function withCode(message: string, code: unknown): Error {
@@ -58,6 +59,41 @@ describe('errorDetail', () => {
       causeClass: 'SocketError',
       causeCode: 'UND_ERR_SOCKET',
     });
+  });
+
+  it("gives a zod error's issue paths and codes, never their values", () => {
+    const Row = z.strictObject({
+      results: z.array(z.strictObject({ name: z.string(), votes: z.int() })),
+      party: z.string().min(1),
+      notes: z.record(z.string(), z.int()),
+    });
+    const parsed = Row.safeParse({
+      results: [
+        { name: 'Pat Fixture', votes: 3 },
+        { name: 'Sam Fixture', votes: '12 Fixture Street' },
+      ],
+      party: '',
+      notes: { 'Pat Fixture': 'x', Fixture: 'y' },
+    });
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+    const detail = errorDetail(parsed.error);
+    expect(detail.errorMessage).toBe(
+      'path results[1].votes code invalid_type expected number; path party code too_small minimum 1; ' +
+        'path notes.[key] code invalid_type expected number; 1 more',
+    );
+    expect(detail.errorMessage).not.toContain('Fixture');
+  });
+
+  it('counts the issues of a zod error past the first three', () => {
+    const parsed = z
+      .array(z.string().max(2))
+      .safeParse(['abc', 'abcd', 'abcde', 'abcdef', 'abcdefg']);
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+    expect(errorDetail(parsed.error).errorMessage).toBe(
+      'path [0] code too_big maximum 2; path [1] code too_big maximum 2; path [2] code too_big maximum 2; 2 more',
+    );
   });
 
   it('gives nothing for a thrown value that is not an error', () => {
