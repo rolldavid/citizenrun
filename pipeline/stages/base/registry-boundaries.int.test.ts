@@ -13,15 +13,17 @@ import type { RegistryBoundary, RegistryEntry } from '../../lib/data-files.ts';
 import { encodeNdjsonGz } from '../../lib/ndjson.ts';
 import { createRunContext } from '../../lib/runner.ts';
 import { scratchServerUrl } from '../../lib/scratch-db.ts';
-import { geomHash } from '../../lib/wkb.ts';
+import { geomHash, multiPolygonToWkb, toHex } from '../../lib/wkb.ts';
 import { scriptedFetcher } from '../../sources/dataset.fixtures.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { testRunId, testScratchUrl } from '../../testing/setup.ts';
 import { runBlockSums } from './block-sums.ts';
+import { NOTCH_RING, SPLIT_PARTS } from './geometry.fixtures.ts';
 import type { MultiPolygonCoords } from './geometry.ts';
 import { blockSumPopulation } from './population.ts';
 import {
   arcgisPageUrl,
+  layerFeatures,
   registryDistrictRow,
   registryDistricts,
   registryReportKey,
@@ -266,5 +268,56 @@ describe('registryDistricts', () => {
       ['county_approx:census:990002', 'exact', 'special', 60, 45],
     ]);
     expect(rows[0]?.field_meta['population']?.population_source).toBe('pl94171-block-sum');
+  });
+
+  it('a layer whose notch and parts lie closer than the rounding step is read as shapes PostGIS finds valid', async () => {
+    const raw = [
+      {
+        properties: { NAME: 'Fixture Notch District', ID: 'n', KIND: 6 },
+        geometry: { type: 'Polygon', coordinates: [NOTCH_RING] },
+      },
+      {
+        properties: { NAME: 'Fixture Split District', ID: 's', KIND: 6 },
+        geometry: { type: 'MultiPolygon', coordinates: SPLIT_PARTS },
+      },
+    ];
+    const read = await layerFeatures(raw, BOUNDARY, 'Fixture Special Districts', 'l0');
+    expect(read.problems).toEqual([]);
+    expect(read.features).toHaveLength(2);
+    const bucket = createMemoryBucket();
+    const runId = testRunId();
+    const ctx = createRunContext({
+      env: env(runId),
+      now: new Date('2026-11-26T12:00:00.000Z'),
+      bucket,
+      fetcher: scriptedFetcher(bucket, () => undefined),
+      log: createLogger({ service: 'pipeline', level: 'error', sink: () => undefined }),
+    });
+    const blocksKey = 'datasets/pl94171/2020/blocks-ZZ.ndjson.gz';
+    await bucket.putBytes(
+      blocksKey,
+      encodeNdjsonGz([
+        { geoid: '990010001001000', p1: 6, p3: 4, lng: -0.65, lat: 0.27 },
+        { geoid: '990010001001001', p1: 3, p3: 2, lng: -0.62, lat: 0.55 },
+      ]),
+      'application/gzip',
+    );
+    const sums = await runBlockSums(
+      {
+        runId,
+        blocksKey,
+        districts: read.features.map((feature) => ({
+          key: feature.rid,
+          lookupWkbHex: toHex(multiPolygonToWkb(feature.coords)),
+        })),
+      },
+      ctx,
+    );
+    // geometry_valid's test: no district is invalid, and each holds its block.
+    expect(sums.invalid).toEqual([]);
+    expect([...sums.sums].sort(([a], [b]) => (a < b ? -1 : 1))).toEqual([
+      ['l0f0', { p1: 6, p3: 4, blocks: 1 }],
+      ['l0f1', { p1: 3, p3: 2, blocks: 1 }],
+    ]);
   });
 });

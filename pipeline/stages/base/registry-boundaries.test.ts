@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { RegistryBoundary, RegistryEntry } from '../../lib/data-files.ts';
 import { storedZip } from '../../lib/zip.fixtures.ts';
 import { scriptedRun } from '../../sources/dataset.fixtures.ts';
+import { NOTCH_RING, SPLIT_PARTS } from './geometry.fixtures.ts';
 import type { ApproxDistrict } from './districts.ts';
 import {
   arcgisPageUrl,
@@ -283,6 +284,37 @@ describe('layerFeatures', () => {
     const xs = (read.features[1]?.coords ?? []).flat(2).map(([x]) => x);
     expect(Math.min(...xs)).toBe(1);
     expect(Math.max(...xs)).toBe(3);
+  });
+});
+
+describe('layerFeatures on the rounding grid', () => {
+  it('rounds a layer as it reads it, so a notch or a gap narrower than the step is cleaned away', async () => {
+    const raw = [
+      {
+        properties: { NAME: 'Fixture Notch District', ID: 'n', KIND: 6 },
+        geometry: { type: 'Polygon', coordinates: [NOTCH_RING] },
+      },
+      {
+        properties: { NAME: 'Fixture Split District', ID: 's', KIND: 6 },
+        geometry: { type: 'MultiPolygon', coordinates: SPLIT_PARTS },
+      },
+    ];
+    const read = await layerFeatures(raw, BOUNDARY, 'Fixture Districts', 'l0');
+    expect(read.problems).toEqual([]);
+    const onGrid = (value: number) => Math.round(value * 1e7) / 1e7 === value;
+    for (const feature of read.features) {
+      const vertices = feature.coords.flat(2);
+      expect(vertices.filter(([lng, lat]) => !onGrid(lng) || !onGrid(lat))).toEqual([]);
+    }
+    // The notch's spike is gone: no vertex of the ring is visited twice.
+    const notch = read.features.find((f) => f.featureId === 'n')?.coords[0]?.[0] ?? [];
+    const keys = notch.slice(1).map(([lng, lat]) => `${String(lng)} ${String(lat)}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(notch).toContainEqual([-0.78, 0.35]);
+    // The parts that meet on the grid are one polygon with one ring.
+    const split = read.features.find((f) => f.featureId === 's')?.coords ?? [];
+    expect(split).toHaveLength(1);
+    expect(split[0]).toHaveLength(1);
   });
 });
 

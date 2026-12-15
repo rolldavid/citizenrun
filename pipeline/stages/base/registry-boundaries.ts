@@ -25,7 +25,14 @@ import { listZip, openZipEntry } from '../../lib/zip.ts';
 import { datasetTempFile, ensureDatasetFile, openDatasetFile } from '../../sources/dataset.ts';
 import { exactDistrictRow } from './districts.ts';
 import type { ApproxDistrict } from './districts.ts';
-import { displayLayer, featuresFromGeoJson, labelPoint, shiftForAlaska } from './geometry.ts';
+import {
+  INPUT_PRECISION,
+  OUTPUT_PRECISION,
+  displayLayer,
+  featuresFromGeoJson,
+  labelPoint,
+  shiftForAlaska,
+} from './geometry.ts';
 import type { GeometryRow, LayerFeature, MultiPolygonCoords } from './geometry.ts';
 import { outlineFor } from './outline.ts';
 import type { DistrictPopulation } from './population.ts';
@@ -45,7 +52,6 @@ const ARCGIS_LAYER = /\/(FeatureServer|MapServer)\/\d+\/?$/;
 const RID = '__rid';
 const NAME = '__name';
 const FID = '__fid';
-const OUTPUT_PRECISION = 'precision=0.0000001 fix-geometry';
 const STDERR_CHARS = 300;
 
 // ---------------------------------------------------------------------------------------------
@@ -450,7 +456,8 @@ type LayerFeatures = {
 
 /**
  * Steps 1 and 2 for one layer's raw features: those of a kept type, each with only its run id,
- * name and layer id, cleaned once with overlaps allowed (special districts overlap each other).
+ * name and layer id, rounded to the seven-place grid as they are read and cleaned once on it with
+ * overlaps allowed (special districts overlap each other), as stage 1 reads every layer.
  * A feature with no name, or with no valid polygon after cleaning, is reported unmatched.
  */
 export async function layerFeatures(
@@ -494,7 +501,7 @@ export async function layerFeatures(
   };
   const cleaned = parseOutput(
     await mapshaper.applyCommands(
-      `-i layer.json -clean allow-overlaps -o out.json format=geojson ${OUTPUT_PRECISION}`,
+      `-i layer.json ${INPUT_PRECISION} -clean allow-overlaps -o out.json format=geojson ${OUTPUT_PRECISION}`,
       { 'layer.json': collection },
     ),
   );
