@@ -1,0 +1,25 @@
+{
+  "state": "AK",
+  "counties": [
+    "02020",
+    "02050"
+  ],
+  "captured_at": "2026-12-15T10:15:35.720Z",
+  "stage1_finished_at": "2026-12-14T04:58:44.306Z",
+  "stage2_finished_at": "2026-12-04T11:37:41.525Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 2,
+    "listing": 0,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 02020, 02050 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut for the party family: kept the state's own jurisdiction and district and the two counties' tiger:county districts with their geometry rows, and no stage 2 office ref.",
+    "Left out the state district's geometry row, which no party office uses, to keep the folder under the size limit."
+  ]
+}
