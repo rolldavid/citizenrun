@@ -1,4 +1,13 @@
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
@@ -255,6 +264,7 @@ describe('pipeline-money workflow', () => {
       'daily',
       'lobbying',
       'dispatch',
+      'hand-off',
       'notice-list',
       'promote',
     ]);
@@ -272,6 +282,7 @@ describe('pipeline-money workflow', () => {
       daily: 'staging',
       lobbying: 'staging',
       dispatch: 'staging',
+      'hand-off': 'staging',
       'notice-list': '${{ inputs.environment }}',
       promote: 'production',
     });
@@ -292,7 +303,7 @@ describe('pipeline-money workflow', () => {
     );
   });
 
-  it('the weekly and dispatch jobs run in the Playwright image pipeline-filings.yml uses, and the daily, reports-pull, promote and notice-list jobs declare no container', () => {
+  it('the weekly and dispatch jobs run in the Playwright image pipeline-filings.yml uses, and the daily, reports-pull, hand-off, promote and notice-list jobs declare no container', () => {
     const filings = asMap(
       parse(readFileSync(join(repoRoot(), FILINGS), 'utf8')) as unknown,
       FILINGS,
@@ -301,7 +312,7 @@ describe('pipeline-money workflow', () => {
     expect(image).toMatch(/^mcr\.microsoft\.com\/playwright:v\d+\.\d+\.\d+-noble$/);
     expect(job('weekly').container).toBe(image);
     expect(job('dispatch').container).toBe(image);
-    for (const id of ['daily', 'reports-pull', 'promote', 'notice-list']) {
+    for (const id of ['daily', 'reports-pull', 'hand-off', 'promote', 'notice-list']) {
       expect(job(id).container, id).toBeUndefined();
     }
   });
@@ -333,6 +344,201 @@ describe('pipeline-money workflow', () => {
       'DATA_SECRET_ACCESS_KEY',
       'FEC_API_KEY',
     ]);
+  });
+});
+
+const HAND_OFF_RUN =
+  'gh workflow run pipeline-money.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f command=chain -f from="$NEXT" -f dry_run="$DRY_RUN"';
+/** A shell line that runs the GitHub CLI. */
+const GH_CALL = /(?<![\w./$-])gh\s+[a-z]/;
+
+/**
+ * Whether a job condition admits a run, for conditions made only of `<context> == '<value>'` and
+ * `<context> != '<value>'` joined by `&&`; a context missing from `values` reads as ''.
+ */
+function admits(expression: string, values: Record<string, string>): boolean {
+  const inner = /^\$\{\{\s*(.*?)\s*\}\}$/.exec(expression)?.[1];
+  if (inner === undefined) {
+    throw new Error(`not an expression: ${expression}`);
+  }
+  return inner.split('&&').every((part) => {
+    const term = /^([a-z_]+(?:\.[A-Za-z_]+)+) (==|!=) '([^']*)'$/.exec(part.trim());
+    if (term?.[1] === undefined || term[3] === undefined) {
+      throw new Error(`a term this test does not read: ${part.trim()}`);
+    }
+    const equal = (values[term[1]] ?? '') === term[3];
+    return term[2] === '==' ? equal : !equal;
+  });
+}
+
+/** Writes an executable stub that records its arguments, one per line, to `$STUB_CALLS`. */
+function stub(bin: string, name: string, body: readonly string[]): void {
+  writeFileSync(
+    join(bin, name),
+    ['#!/usr/bin/env bash', 'printf "%s\\n" "$@" >> "$STUB_CALLS"', ...body, ''].join('\n'),
+  );
+  chmodSync(join(bin, name), 0o755);
+}
+
+/**
+ * Runs a step's script in bash -eo pipefail as the job's bash shell does, with `pnpm` replaced by
+ * a stub that prints `pnpmLines`, `timeout` by one that runs its command, and `gh` by a recorder:
+ * the exit status, every stub's arguments and what reached $GITHUB_OUTPUT.
+ */
+function runStep(
+  script: string,
+  env: Record<string, string>,
+  pnpmLines: readonly string[] = [],
+): { status: number; calls: string[]; output: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'money-chain-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  const calls = join(dir, 'calls.txt');
+  const output = join(dir, 'github-output.txt');
+  stub(
+    bin,
+    'pnpm',
+    pnpmLines.map((line) => `printf '%s\\n' '${line}'`),
+  );
+  stub(bin, 'timeout', ['shift 2', 'exec "$@"']);
+  stub(bin, 'gh', []);
+  const result = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
+    env: {
+      PATH: `${bin}:/usr/bin:/bin`,
+      GITHUB_OUTPUT: output,
+      RUNNER_TEMP: dir,
+      STUB_CALLS: calls,
+      ...env,
+    },
+  });
+  return {
+    status: result.status ?? -1,
+    calls: existsSync(calls)
+      ? readFileSync(calls, 'utf8')
+          .split('\n')
+          .filter((arg) => arg !== '')
+      : [],
+    output: existsSync(output) ? readFileSync(output, 'utf8') : '',
+  };
+}
+
+describe('pipeline-money chain hand-off (D-1006)', () => {
+  it('the dispatch job runs no gh and holds no actions: write; it hands its next phase to the hand-off job', () => {
+    const dispatch = job('dispatch');
+    expect(dispatch.container).toBe('mcr.microsoft.com/playwright:v1.65.1-noble');
+    expect(dispatch.permissions).toBeUndefined();
+    expect(dispatch.outputs).toEqual({ next: '${{ steps.run.outputs.next }}' });
+    for (const step of steps(dispatch)) {
+      expect(runOf(step)).not.toMatch(GH_CALL);
+      expect(JSON.stringify(step)).not.toContain('github.token');
+    }
+    // Only the hand-off job raises a permission.
+    for (const [id, value] of Object.entries(jobs())) {
+      if (id === 'hand-off') continue;
+      expect(value.permissions, id).toBeUndefined();
+    }
+  });
+
+  it('the hand-off job runs on the runner, where gh is, with actions: write and only the token it dispatches with', () => {
+    const handOff = job('hand-off');
+    expect(handOff.needs).toBe('dispatch');
+    expect(handOff['runs-on']).toBe('ubuntu-24.04');
+    expect(handOff.container).toBeUndefined();
+    expect(handOff.environment).toBe('staging');
+    expect(handOff['timeout-minutes']).toBe(5);
+    expect(handOff.permissions).toEqual({ contents: 'read', actions: 'write' });
+    expect(handOff.env).toEqual({
+      PIPELINE_HOST_DAILY_CAP: '0',
+      GH_TOKEN: '${{ github.token }}',
+      NEXT: '${{ needs.dispatch.outputs.next }}',
+      DRY_RUN: "${{ inputs.dry_run && 'true' || 'false' }}",
+    });
+    expect(JSON.stringify(handOff)).not.toContain('secrets.');
+    expect(steps(handOff)).toEqual([{ run: HAND_OFF_RUN }]);
+  });
+
+  it('the hand-off runs after a successful chain phase that names a next phase, and never after the build phase', () => {
+    const expression = condition(job('hand-off'));
+    expect(expression).toBe(
+      `\${{ github.event_name == 'workflow_dispatch' && ${STAGING_READY} && inputs.command == 'chain' && needs.dispatch.outputs.next != '' && needs.dispatch.outputs.next != 'done' }}`,
+    );
+    // No status function: GitHub adds success(), so a failed or cancelled phase dispatches nothing.
+    expect(expression).not.toMatch(/always\(|cancelled\(|failure\(|success\(/);
+    const chain = {
+      'github.event_name': 'workflow_dispatch',
+      'vars.RAILWAY_STAGING_READY': 'true',
+      'inputs.command': 'chain',
+    };
+    for (const next of ['bulk', 'raw', 'backfill', 'build']) {
+      expect(admits(expression, { ...chain, 'needs.dispatch.outputs.next': next }), next).toBe(
+        true,
+      );
+    }
+    expect(admits(expression, { ...chain, 'needs.dispatch.outputs.next': 'done' })).toBe(false);
+    expect(admits(expression, chain)).toBe(false);
+    expect(
+      admits(expression, {
+        ...chain,
+        'inputs.command': 'money-raw',
+        'needs.dispatch.outputs.next': 'raw',
+      }),
+    ).toBe(false);
+    expect(
+      admits(expression, {
+        ...chain,
+        'github.event_name': 'schedule',
+        'needs.dispatch.outputs.next': 'raw',
+      }),
+    ).toBe(false);
+  });
+
+  it("each chain phase's next= line reaches the hand-off, which dispatches that phase on the same ref", () => {
+    const run = runOf(steps(job('dispatch')).find((step) => step.id === 'run') ?? {});
+    const done = '{"event":"money.raw_done","stopped":null}';
+    const phases: readonly (readonly [string, string, string[]])[] = [
+      ['conduits', 'bulk', ['money-conduits']],
+      ['bulk', 'raw', ['money-bulk', 'money-links']],
+      ['raw', 'backfill', ['money-raw']],
+      ['backfill', 'build', ['money-raw', '--backfill']],
+      ['build', 'done', ['money-build', 'money-bundle']],
+    ];
+    for (const [from, next, commands] of phases) {
+      const phase = runStep(
+        run,
+        { COMMAND: 'chain', FROM: from, COMMITTEE: '', DRY_RUN: 'false', STATE: '' },
+        [done],
+      );
+      expect(phase.status, from).toBe(0);
+      expect(phase.output, from).toBe(`next=${next}\n`);
+      // The phase ran its own commands and no gh.
+      for (const command of commands) {
+        expect(phase.calls, from).toContain(command);
+      }
+      expect(phase.calls, from).not.toContain('workflow');
+      if (next === 'done') continue;
+      const handOff = runStep(HAND_OFF_RUN, {
+        NEXT: next,
+        DRY_RUN: 'true',
+        GITHUB_REPOSITORY: 'owner/repo',
+        GITHUB_REF_NAME: 'main',
+      });
+      expect(handOff.status, from).toBe(0);
+      expect(handOff.calls, from).toEqual([
+        'workflow',
+        'run',
+        'pipeline-money.yml',
+        '--repo',
+        'owner/repo',
+        '--ref',
+        'main',
+        '-f',
+        'command=chain',
+        '-f',
+        `from=${next}`,
+        '-f',
+        'dry_run=true',
+      ]);
+    }
   });
 });
 
