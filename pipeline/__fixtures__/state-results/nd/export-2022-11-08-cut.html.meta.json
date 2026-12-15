@@ -1,10 +1,11 @@
 {
   "url": "https://results.sos.nd.gov/ResultsExport.aspx?eid=vxUYQ0lrpP4.",
   "fetchedAt": "2026-12-15T01:54:30.000Z",
-  "sha256": "dc2e6ae9f427052b433b007f38dbbdb84314e8b3d2db6b75527fd21e73ee4764",
+  "sha256": "74ec4c7926d0845e3fbd5477cff7c017cc7896c2724de41074c173bf447a3ec1",
   "contentType": "text/html",
   "originalSha256": "8481e61561df29d41db5d12d0108c7b8a9cb330b299d28567b8b20dc78d4f7d0",
   "transformations": [
-    "cut to lines 180, 181 (the election type and date fields) and 259 (the page heading), inside html, body and form elements; every kept line unchanged"
+    "cut to lines 180, 181 (the election type and date fields) and 259 (the page heading), inside html, body and form elements; every kept line unchanged",
+    "CRLF line ends converted to LF"
   ]
 }

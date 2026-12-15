@@ -1,10 +1,11 @@
 {
   "url": "https://elections.maryland.gov/elections/archive/2022/election_data/GG22_AllPrecincts.csv",
   "fetchedAt": "2026-12-15T01:56:00.000Z",
-  "sha256": "ca94d08a02060864022710e3a0ee002242297596564d65600f89b6a673ee0870",
+  "sha256": "fee2e33fdc90b102ea20af217a396b6ce736d91e2e428a323e170e76ec42ab95",
   "contentType": "text/csv",
   "originalSha256": "2110e1768a2aa28cc6020af721934f36c0809530e56475685415d3d7997064ad",
   "transformations": [
-    "cut to the header and 618 of the file's 123049 rows: every row of Kent County, and the rows of Caroline County for House of Delegates districts 36 and 37B and Board of Education district 003; every kept line unchanged"
+    "cut to the header and 618 of the file's 123049 rows: every row of Kent County, and the rows of Caroline County for House of Delegates districts 36 and 37B and Board of Education district 003; every kept line unchanged",
+    "CRLF line ends converted to LF"
   ]
 }

@@ -1,10 +1,11 @@
 {
   "url": "https://elections.maryland.gov/elections/archive/2022/index.html",
   "fetchedAt": "2026-12-15T01:53:00.000Z",
-  "sha256": "a791eb3d80972d288d9238fd9b4c77623cd9c772869ba4561bf575568aa1c474",
+  "sha256": "d984c4dc32cd07a8e7a6cb91ad9a79cbfd19db6e8b27d7e897ae7e7099e37650",
   "contentType": "text/html",
   "originalSha256": "ec6cb24128ba47c569b14412d7ba24011db47d3e46a5a784ebe3b2c4382972d9",
   "transformations": [
-    "cut to lines 415 to 418 (the Election Results heading and its three links), inside html and body elements; every kept line unchanged"
+    "cut to lines 415 to 418 (the Election Results heading and its three links), inside html and body elements; every kept line unchanged",
+    "CRLF line ends converted to LF"
   ]
 }
