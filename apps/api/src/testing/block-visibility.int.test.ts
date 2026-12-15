@@ -114,6 +114,12 @@ const BLOCK_MATRIX: ReadonlyArray<MatrixRow> = [
     milestone: 6,
   },
   {
+    route: 'GET /v1/suggestions',
+    file: PAIRS,
+    caseName: 'suggestions: a blocked pair sees nothing',
+    milestone: 6,
+  },
+  {
     route: 'notification fan-out',
     file: 'apps/worker/src/jobs/notify/event.int.test.ts',
     caseName: 'no notification reaches a user about a blocked actor',
