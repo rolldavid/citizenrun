@@ -100,6 +100,13 @@ import { mePartyPart } from './states/me/party.ts';
 import { meSchoolsPart } from './states/me/schools.ts';
 import { meSpecialDistrictsPart } from './states/me/special-districts.ts';
 import { meStatewidePart } from './states/me/statewide.ts';
+import { miCountiesPart } from './states/mi/counties.ts';
+import { miCourtsPart } from './states/mi/courts.ts';
+import { miMunicipalPart } from './states/mi/municipal.ts';
+import { miPartyPart } from './states/mi/party.ts';
+import { miSchoolsPart } from './states/mi/schools.ts';
+import { miSpecialDistrictsPart } from './states/mi/special-districts.ts';
+import { miStatewidePart } from './states/mi/statewide.ts';
 import { mnCountiesPart } from './states/mn/counties.ts';
 import { mnCourtsPart } from './states/mn/courts.ts';
 import { mnMunicipalPart } from './states/mn/municipal.ts';
@@ -244,7 +251,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(40);
+      expect(STATE_MODULES.size).toBe(41);
     });
   });
 
@@ -276,6 +283,7 @@ describe('@citizenrun/rules', () => {
         'MA',
         'MD',
         'ME',
+        'MI',
         'MN',
         'MO',
         'MS',
@@ -390,6 +398,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('mo_primary');
       expect(rules?.trackSets).toContain('mo_partisan');
+    });
+  });
+
+  it('rulesFor returns MI', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('MI');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('MI');
+      expect(STATE_MODULES.get('MI')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...miStatewidePart.schedules,
+        ...miCountiesPart.schedules,
+        ...miMunicipalPart.schedules,
+        ...miSchoolsPart.schedules,
+        ...miSpecialDistrictsPart.schedules,
+        ...miCourtsPart.schedules,
+        ...miPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...miStatewidePart.trackSets,
+        ...miCountiesPart.trackSets,
+        ...miMunicipalPart.trackSets,
+        ...miSchoolsPart.trackSets,
+        ...miSpecialDistrictsPart.trackSets,
+        ...miCourtsPart.trackSets,
+        ...miPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('mi_gubernatorial');
+      expect(rules?.trackSets).toContain('mi_partisan');
+      expect(entry.rulesFor('PR')).toBeNull();
     });
   });
 

@@ -6,8 +6,10 @@
 // Monday after a holiday. 2023 PA 54, in force from 12 July 2023, added June 19, Juneteenth, to both
 // sections; the 2022 compilation of 1865 PA 124 lists the other days unchanged, so Juneteenth is
 // given only from that day. The Saturday half-holiday of § 1(1)(m) is not listed: a Saturday is
-// not a business day anyway. The calendar is given from 2021, the year before the first contest the
-// state's rules serve.
+// not a business day anyway. Before 2023 PA 54 the sections were last amended by 1984 PA 4
+// (§ 435.101) and 1973 PA 97 (§ 435.102), as the Legislature's history notes give them, so the
+// days below held unchanged from 2019. The calendar is given from 2019, the year before the
+// earliest fixtured calendar (the Bureau of Elections' 2020 booklet, whose roll walk reads 2019).
 import { MONDAY, SUNDAY, THURSDAY, addDays, nthWeekdayOfMonth, weekdayOf } from '../../dates.ts';
 import type { Holiday, HolidayCalendar } from '../../dates.ts';
 import type { Citation, IsoDate } from '../../types.ts';
@@ -15,14 +17,14 @@ import type { Citation, IsoDate } from '../../types.ts';
 const STATE = 'MI';
 
 /** The first and last years the calendar is given for. */
-export const MI_HOLIDAYS_FIRST_YEAR = 2021;
+export const MI_HOLIDAYS_FIRST_YEAR = 2019;
 export const MI_HOLIDAYS_LAST_YEAR = 2100;
 
 /** MCL 435.101, the holidays, as the Legislature publishes it. */
 export const MI_MCL_435_101 = 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-435-101';
 /** MCL 435.102, the Monday after a holiday that falls on a Sunday. */
 export const MI_MCL_435_102 = 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-435-102';
-const VALID_FROM: IsoDate = '2021-01-01';
+const VALID_FROM: IsoDate = '2019-01-01';
 /** 2023 PA 54 took effect on 12 July 2023. */
 export const MI_JUNETEENTH_FROM: IsoDate = '2023-07-12';
 
@@ -175,7 +177,7 @@ function holidaysOf(year: number): Holiday[] {
   return out;
 }
 
-/** Michigan's holidays of MCL 435.101 and 435.102 in `year`, by date. RangeError outside 2021 to 2100. */
+/** Michigan's holidays of MCL 435.101 and 435.102 in `year`, by date. RangeError outside 2019 to 2100. */
 export function miHolidays(year: number): HolidayCalendar {
   if (!Number.isInteger(year) || year < MI_HOLIDAYS_FIRST_YEAR || year > MI_HOLIDAYS_LAST_YEAR) {
     throw new RangeError(`${STATE}: no holiday calendar for ${String(year)}`);

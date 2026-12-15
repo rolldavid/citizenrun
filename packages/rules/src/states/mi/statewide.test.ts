@@ -386,7 +386,7 @@ describe('MI statewide part', () => {
     expect(miHolidays(2033).holidays.map((h) => h.date)).toEqual(
       expect.arrayContaining(['2033-06-19', '2033-06-20']),
     );
-    expect(() => miHolidays(2020)).toThrow(RangeError);
+    expect(() => miHolidays(2018)).toThrow(RangeError);
   });
 
   it('ids carry the family prefix', () => {
