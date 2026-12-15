@@ -382,8 +382,9 @@ function stub(bin: string, name: string, body: readonly string[]): void {
 
 /**
  * Runs a step's script in bash -eo pipefail as the job's bash shell does, with `pnpm` replaced by
- * a stub that prints `pnpmLines`, `timeout` by one that runs its command, and `gh` by a recorder:
- * the exit status, every stub's arguments and what reached $GITHUB_OUTPUT.
+ * a stub that prints `pnpmLines`, `timeout` by one that runs its command (and exits with
+ * `$TIMEOUT_STATUS` when that is set, as timeout does when it stopped the command), and `gh` by a
+ * recorder: the exit status, every stub's arguments and what reached $GITHUB_OUTPUT.
  */
 function runStep(
   script: string,
@@ -400,7 +401,12 @@ function runStep(
     'pnpm',
     pnpmLines.map((line) => `printf '%s\\n' '${line}'`),
   );
-  stub(bin, 'timeout', ['shift 2', 'exec "$@"']);
+  stub(bin, 'timeout', [
+    'while [ "${1#-}" != "$1" ]; do shift; done',
+    'shift',
+    'if [ -n "${TIMEOUT_STATUS:-}" ]; then "$@"; exit "$TIMEOUT_STATUS"; fi',
+    'exec "$@"',
+  ]);
   stub(bin, 'gh', []);
   const result = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
     env: {
@@ -539,6 +545,90 @@ describe('pipeline-money chain hand-off (D-1006)', () => {
         'dry_run=true',
       ]);
     }
+  });
+});
+
+describe('pipeline-money chain: the backfill phase always hands off', () => {
+  const run = () => runOf(steps(job('dispatch')).find((step) => step.id === 'run') ?? {});
+  const backfill = (pnpmLines: readonly string[], timeoutStatus?: number) =>
+    runStep(
+      run(),
+      {
+        COMMAND: 'chain',
+        FROM: 'backfill',
+        COMMITTEE: '',
+        DRY_RUN: 'false',
+        STATE: '',
+        ...(timeoutStatus === undefined ? {} : { TIMEOUT_STATUS: String(timeoutStatus) }),
+      },
+      pnpmLines,
+    );
+
+  it('runs money-raw --backfill under timeout: TERM at 345 minutes and a kill 5 minutes later, inside the job limit', () => {
+    const dispatch = job('dispatch');
+    expect(dispatch['timeout-minutes']).toBe(360);
+    expect(run()).toContain(
+      'timeout --signal=TERM --kill-after=5m 345m pnpm run pipeline money-raw --backfill $one $dry',
+    );
+    const phase = backfill(['{"event":"money.raw_done","stopped":null}']);
+    expect(phase.calls.slice(0, 4)).toEqual(['--signal=TERM', '--kill-after=5m', '345m', 'pnpm']);
+    expect(phase.calls).toEqual(expect.arrayContaining(['money-raw', '--backfill']));
+  });
+
+  it('a backfill that stopped itself, was stopped by timeout or was killed after hands off to the next backfill', () => {
+    const stoppedItself = backfill(['{"event":"money.raw_done","stopped":"time_limit"}']);
+    expect(stoppedItself.status).toBe(0);
+    expect(stoppedItself.output).toBe('next=backfill\n');
+    for (const status of [124, 137]) {
+      const stopped = backfill(['{"event":"cli.start"}'], status);
+      expect(stopped.status, String(status)).toBe(0);
+      expect(stopped.output, String(status)).toBe('next=backfill\n');
+    }
+  });
+
+  it('a backfill that finished hands off to the build; one that failed hands off to nothing', () => {
+    const finished = backfill(['{"event":"money.raw_done","stopped":null}']);
+    expect(finished.output).toBe('next=build\n');
+    const failed = backfill(['{"event":"cli.start"}'], 1);
+    expect(failed.status).toBe(1);
+    expect(failed.output).toBe('');
+    // A run that ends well with no money.raw_done line read nothing, and is not run again.
+    const nothing = backfill(['{"event":"money.input_missing"}']);
+    expect(nothing.status).toBe(1);
+    expect(nothing.output).toBe('');
+  });
+
+  it('a raw phase stopped by timeout or killed after runs the raw phase again; a failed one hands off to nothing', () => {
+    const raw = (timeoutStatus: number) =>
+      runStep(
+        run(),
+        {
+          COMMAND: 'chain',
+          FROM: 'raw',
+          COMMITTEE: '',
+          DRY_RUN: 'false',
+          STATE: '',
+          TIMEOUT_STATUS: String(timeoutStatus),
+        },
+        ['{"event":"cli.start"}'],
+      );
+    expect(run()).toContain(
+      'timeout --signal=TERM --kill-after=5m 330m pnpm run pipeline money-raw $one $dry',
+    );
+    for (const status of [124, 137]) {
+      const stopped = raw(status);
+      expect(stopped.status, String(status)).toBe(0);
+      expect(stopped.output, String(status)).toBe('next=raw\n');
+      expect(stopped.calls.slice(0, 4), String(status)).toEqual([
+        '--signal=TERM',
+        '--kill-after=5m',
+        '330m',
+        'pnpm',
+      ]);
+    }
+    const failed = raw(1);
+    expect(failed.status).toBe(1);
+    expect(failed.output).toBe('');
   });
 });
 
