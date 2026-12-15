@@ -52,7 +52,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -134,7 +134,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -216,7 +216,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -298,7 +298,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -380,7 +380,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -462,7 +462,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -544,7 +544,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -626,7 +626,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -1104,7 +1104,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -1384,7 +1384,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -1532,7 +1532,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -1614,7 +1614,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -1696,7 +1696,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -1780,7 +1780,7 @@ government_types:
           threshold_pct:
             value: 50
             source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-            quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+            quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
             citation: 'K.S.A. 20-2908'
           comparison: 'at_least'
         schedule: 'ks_court_retention'
@@ -1939,7 +1939,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_030_0006.html'
-        quote: 'If a majority of those voting on the question votes against retaining the judge in office, the position which the judge holds shall be vacant upon the expiration of the judge''s term of office.'
+        quote: "If a majority of those voting on the question votes against retaining the judge in office, the position which the judge holds shall be vacant upon the expiration of the judge's term of office."
         citation: 'K.S.A. 20-3006(b)'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -1947,7 +1947,7 @@ statewide:
     partisan:
       value: false
       source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_030_0006.html'
-      quote: 'If such declaration is filed, the judge''s name shall be submitted at the next general election to the electors of the state on a separate judicial ballot, without party designation, reading substantially as follows:'
+      quote: "If such declaration is filed, the judge's name shall be submitted at the next general election to the electors of the state on a separate judicial ballot, without party designation, reading substantially as follows:"
       citation: 'K.S.A. 20-3006(a)'
     powers: []
     pay: null
@@ -2018,7 +2018,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -2108,7 +2108,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -2198,7 +2198,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -2288,7 +2288,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -2378,7 +2378,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -2468,7 +2468,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -2558,7 +2558,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -2648,7 +2648,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -2738,7 +2738,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -2828,7 +2828,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -2918,7 +2918,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -3008,7 +3008,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -3680,7 +3680,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -3987,7 +3987,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -4225,7 +4225,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -4389,7 +4389,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
@@ -4479,7 +4479,7 @@ statewide:
       threshold_pct:
         value: 50
         source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch20/020_029_0008.html'
-        quote: 'If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person''s term of office;'
+        quote: "If a majority of those voting on the question vote against retaining the person in office, the position or office which the person holds shall be vacant upon the expiration of the person's term of office;"
         citation: 'K.S.A. 20-2908'
       comparison: 'at_least'
     schedule: 'ks_court_retention'
