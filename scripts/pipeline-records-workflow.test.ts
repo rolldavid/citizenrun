@@ -5,6 +5,9 @@ import { parse } from 'yaml';
 import { repoRoot } from './lib/repo-root.ts';
 
 const RECORDS = '.github/workflows/pipeline-records.yml';
+const DAILY = '.github/workflows/pipeline-records-daily.yml';
+const AI_SUBMIT = '.github/workflows/pipeline-ai-submit.yml';
+const AI_COLLECT = '.github/workflows/pipeline-ai-collect.yml';
 const MONEY = '.github/workflows/pipeline-money.yml';
 const STAGING_READY = "vars.RAILWAY_STAGING_READY == 'true'";
 const PRODUCTION_READY = "vars.RAILWAY_PRODUCTION_READY == 'true'";
@@ -908,6 +911,58 @@ describe('pipeline-records workflow', () => {
       for (const step of steps(value)) {
         expect(runOf(step), id).not.toMatch(/\bjq\b/);
       }
+    }
+  });
+
+  it('the daily jobs run own words for the people due: once a day in the Congress job, and per state after its daily ingest', () => {
+    // The same-day Congress job: after the bundle, whatever came before it, on the first run of
+    // the UTC day (or a dispatch), with no state flag.
+    const congress = steps(job(DAILY, 'congress'));
+    const words = congress.filter((step) => runOf(step).includes('pipeline own-words'));
+    expect(words).toHaveLength(1);
+    const [congressWords] = words;
+    if (congressWords === undefined) throw new Error('no own-words step');
+    expect(condition(congressWords)).toBe('${{ !cancelled() }}');
+    expect(runOf(congressWords)).toContain('date -u +%H');
+    expect(runOf(congressWords)).toContain('"$GITHUB_EVENT_NAME" = \'schedule\'');
+    expect(runOf(congressWords)).toMatch(/pnpm run pipeline own-words\n?$/);
+    const bundleAt = congress.findIndex((step) => runOf(step).includes('records-bundle'));
+    expect(congress.indexOf(congressWords)).toBeGreaterThan(bundleAt);
+    // The daily state job: each state of the plan, after its ingest whatever its outcome; the
+    // Open States key stays on the ingest step alone.
+    const states = steps(job(DAILY, 'states'));
+    const stateWords = states.filter((step) => runOf(step).includes('pipeline own-words'));
+    expect(stateWords).toHaveLength(1);
+    const [stateStep] = stateWords;
+    if (stateStep === undefined) throw new Error('no own-words step');
+    expect(condition(stateStep)).toBe('${{ !cancelled() }}');
+    expect(runOf(stateStep)).toContain('pnpm run pipeline own-words --state "$STATE"');
+    expect(runOf(stateStep)).toContain("pattern='^[A-Z]{2}$'");
+    expect(withOf(stateStep)).toEqual({});
+    expect(asMap(stateStep.env, 'own-words env')).toEqual({ STATE: '${{ matrix.state }}' });
+    const ingestAt = states.findIndex((step) => runOf(step).includes('records-openstates --daily'));
+    expect(states.indexOf(stateStep)).toBeGreaterThan(ingestAt);
+    // No other daily job runs own words.
+    for (const [id, value] of Object.entries(jobs(DAILY))) {
+      if (id === 'congress' || id === 'states') continue;
+      expect(JSON.stringify(steps(value)), id).not.toContain('own-words');
+    }
+  });
+
+  it('the label calls stay where they were: ai-submit daily at 13:47 and ai-collect hourly', () => {
+    expect(crons(AI_SUBMIT)).toContain('47 13 * * *');
+    expect(crons(AI_COLLECT)).toEqual(['17 * * * *']);
+    // The labels queue goes out in the daily run alone; the other hours send only the open-window
+    // entries (PIPE-extract-on-change).
+    const labelSteps = (id: string) =>
+      steps(job(AI_SUBMIT, id)).filter((step) => runOf(step).includes('ai-submit --kind label'));
+    expect(condition(job(AI_SUBMIT, 'ai-submit'))).toContain(
+      "github.event.schedule == '47 13 * * *'",
+    );
+    expect(labelSteps('ai-submit')).toHaveLength(1);
+    for (const id of Object.keys(jobs(AI_SUBMIT))) {
+      if (id === 'ai-submit') continue;
+      expect(labelSteps(id), id).toEqual([]);
     }
   });
 });

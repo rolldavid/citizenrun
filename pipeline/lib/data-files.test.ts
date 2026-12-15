@@ -10,6 +10,8 @@ import { renderPhrasesYaml } from '../extract/phrases-draft.ts';
 import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
 import {
   DATA_FILE_LOADERS,
+  ExecutiveActionIssuesFileSchema,
+  FundingTopicsFileSchema,
   PartiesFileSchema,
   RegistryEntrySchema,
   REGISTER_FILES,
@@ -27,6 +29,7 @@ import {
   loadBoundarySources,
   loadCoopEinOverrides,
   loadCountyNameOverrides,
+  loadExecutiveActionIssues,
   loadNicknameSupplement,
   loadIssues,
   loadMedslOfficeMap,
@@ -2764,5 +2767,109 @@ describe('the audits file name of a local body', () => {
         );
       },
     );
+  });
+});
+
+describe('data/records/executive-action-issues.yaml (DATA-records-executive-action-issues)', () => {
+  it('the committed rule file passes and ties 287(g) agreements to policing-justice', async () => {
+    const rules = await loadExecutiveActionIssues();
+    expect(rules).not.toBeNull();
+    expect(rules?.map((rule) => [rule.id, rule.kind, rule.issue])).toEqual([
+      ['287g-policing', 'agreement_287g', 'policing-justice'],
+    ]);
+    expect(rules?.[0]?.basis).toContain('8 U.S.C. 1357(g)');
+    expect(Object.keys(DATA_FILE_LOADERS)).toContain('executiveActionIssues');
+  });
+
+  it('a fixture with a placeholder parses under __fixtures__/', async () => {
+    expect(
+      await fixtureProblems('executive-action-issues', ExecutiveActionIssuesFileSchema),
+    ).toEqual([]);
+  });
+
+  it('a placeholder outside __fixtures__/ fails', async () => {
+    const text = await readFile(fixturePath('executive-action-issues'), 'utf8');
+    expect(() =>
+      parseDataFile(
+        text,
+        'data/records/executive-action-issues.yaml',
+        ExecutiveActionIssuesFileSchema,
+      ),
+    ).toThrow(DataFileError);
+  });
+
+  it('a rule entry with an unknown issue fails, by path and never by value', async () => {
+    const problems = await fixtureProblems(
+      'executive-action-issues-unknown-issue',
+      ExecutiveActionIssuesFileSchema,
+    );
+    expect(problems.join('\n')).toContain('[0].issue');
+    expect(problems.join('\n')).not.toContain('fixture-issue');
+  });
+
+  it('a kind with no fixed subject fails', async () => {
+    const problems = await fixtureProblems(
+      'executive-action-issues-order',
+      ExecutiveActionIssuesFileSchema,
+    );
+    expect(problems.join('\n')).toContain('[0].kind');
+  });
+
+  it('a basis under 20 or over 300 characters, or of two lines, fails; a duplicate id fails', () => {
+    const entry = (basis: string, id = 'fixture-287g') =>
+      `- { id: ${id}, kind: agreement_287g, issue: policing-justice, basis: ${JSON.stringify(basis)}, written_on: 2026-12-01 }`;
+    const ok = 'A fixture statute that fixes the subject.';
+    expect(problemsOf(entry(ok), ExecutiveActionIssuesFileSchema)).toEqual([]);
+    expect(problemsOf(entry('Too short.'), ExecutiveActionIssuesFileSchema).join('\n')).toContain(
+      'a basis is 20 to 300 characters',
+    );
+    expect(problemsOf(entry(`${'A'.repeat(300)}.`), ExecutiveActionIssuesFileSchema)).not.toEqual(
+      [],
+    );
+    expect(
+      problemsOf(
+        entry('A fixture statute.\nA second line of it.'),
+        ExecutiveActionIssuesFileSchema,
+      ).join('\n'),
+    ).toContain('one sentence');
+    expect(
+      problemsOf(`${entry(ok)}\n${entry(ok)}`, ExecutiveActionIssuesFileSchema).join('\n'),
+    ).toContain('duplicate id');
+    expect(
+      problemsOf(
+        `- { id: fixture-287g, kind: agreement_287g, issue: policing-justice, basis: ${JSON.stringify(ok)}, written_on: 2026-12-01, notes: x }`,
+        ExecutiveActionIssuesFileSchema,
+      ),
+    ).not.toEqual([]);
+  });
+});
+
+describe('DATA-funding-topics with state donor keys', () => {
+  it('a state donor decision on its name parses', async () => {
+    expect(await fixtureProblems('topics-state', FundingTopicsFileSchema)).toEqual([]);
+  });
+
+  it('a state-key topic decision with connected_org_statement fails', async () => {
+    const problems = await fixtureProblems('topics-state-connected-org', FundingTopicsFileSchema);
+    expect(problems.join('\n')).toContain(
+      'decisions[0].basis (line 5): a state donor has no connected_org_statement basis',
+    );
+    // The same decision on a committee key parses.
+    const text = (await readFile(fixturePath('topics-state-connected-org'), 'utf8')).replace(
+      'state:ZZ:fixture-teachers-association',
+      'fec:C00000001',
+    );
+    expect(problemsOf(text, FundingTopicsFileSchema)).toEqual([]);
+  });
+
+  it('an org key or a malformed state key fails', async () => {
+    const text = await readFile(fixturePath('topics-state'), 'utf8');
+    for (const key of ['org:fixture-org', 'state:zz:fixture', 'state:ZZ:Fixture']) {
+      const problems = problemsOf(
+        text.replace('state:ZZ:fixture-teachers-association', key),
+        FundingTopicsFileSchema,
+      );
+      expect(problems.join('\n'), key).toContain('decisions[0].entity');
+    }
   });
 });

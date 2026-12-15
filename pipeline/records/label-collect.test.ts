@@ -1432,3 +1432,95 @@ describe('local tags', () => {
     expect(assembleTags({ ...base, findings: empty })).toEqual([]);
   });
 });
+
+describe('executive documents', () => {
+  const ORDER_KEY = 'exec:US:executive_order:14999';
+  const ORDER_TEXT =
+    'Sec. 2. Review. The Attorney General shall establish an independent review board for complaints against fixture police departments.';
+  const FAMILY = 'policing-justice.police-oversight';
+
+  /** Collects one pass A answer for an item of `versionKey`, with `subject` when given. */
+  async function collectPassA(
+    versionKey: string,
+    subject?: 'measure_version' | 'executive_document',
+  ) {
+    const bucket = createMemoryBucket();
+    const sha = await storeText(bucket, ORDER_TEXT);
+    const entry = labelEntry('label_a', sha, { body: null, version_key: versionKey });
+    const manifest = LabelManifestSchema.parse({
+      run_id: 'run-1-labels',
+      created_at: CHECKED_AT,
+      purpose: 'labels',
+      model: 'claude-haiku-5-5',
+      prompt_versions: { label: 'label-v2', screen: 'screen-v1' },
+      cache: false,
+      vocabulary: {
+        issues: ['policing-justice'],
+        families: [FAMILY],
+        countries: [],
+        rubric_versions: { [FAMILY]: '2026.1' },
+      },
+      batch_id: 'msgbatch_fixture_1',
+      items: [
+        {
+          custom_id: customIdForLabel(entry),
+          kind: 'label_a',
+          text_sha256: sha,
+          version_key: versionKey,
+          body: null,
+          items: null,
+          attempt: 1,
+          basis: 'whole',
+          entry,
+          reserved_micro_usd: 1,
+          ...(subject === undefined ? {} : { subject }),
+        },
+      ],
+    });
+    const [item] = manifest.items;
+    if (item === undefined) throw new Error('expected an item');
+    const outcome: AiOutcome = {
+      kind: 'end_turn',
+      blocks: [
+        {
+          text: JSON.stringify({
+            labels: [
+              {
+                issue: 'policing-justice',
+                family: FAMILY,
+                country: null,
+                yes_means: 'unclear',
+                quote: ORDER_TEXT.slice('Sec. 2. Review. '.length),
+              },
+            ],
+            has_unrelated_provisions: { value: false, quote: null },
+            binding: true,
+          }),
+          citedTexts: [],
+        },
+      ],
+      usage: USAGE,
+    };
+    return collectLabelItem(labelContext(bucket), manifest, item, {
+      customId: item.custom_id,
+      type: 'succeeded',
+      outcome,
+    });
+  }
+
+  it('an executive_document item is routed and a measure_version item is not', async () => {
+    const document = await collectPassA(ORDER_KEY, 'executive_document');
+    expect(document.executive).toEqual({ actionKey: ORDER_KEY, awaitingPassB: true, labels: [] });
+    // A document's grounded label goes to pass B even with no direction: pass B confirms its family.
+    expect(document.requeue).toEqual([
+      expect.objectContaining({ kind: 'label_b', body: null, version_key: ORDER_KEY }),
+    ]);
+    const measure = await collectPassA('us-house:fixture-version:ih', 'measure_version');
+    expect(measure.executive).toBeNull();
+    expect(measure.requeue).toEqual([]);
+    expect(measure.findings?.labels).toHaveLength(1);
+    // A manifest item written without the field takes its subject from its version key.
+    const unmarked = await collectPassA(ORDER_KEY);
+    expect(unmarked.executive?.actionKey).toBe(ORDER_KEY);
+  });
+});

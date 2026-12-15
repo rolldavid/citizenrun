@@ -4,7 +4,7 @@
 // them, the audit draws read them (INV-79).
 import { createHash } from 'node:crypto';
 import { BCommitteeSeatSchema, BMemberAttendanceSchema } from '@citizenrun/shared';
-import type { BCommitteeSeat, BMemberAttendance } from '@citizenrun/shared';
+import type { BCommitteeSeat, BExecutiveActionLabel, BMemberAttendance } from '@citizenrun/shared';
 import { BodyKeySchema, BRollCallSchema, RECORDS_ROW_SCHEMAS } from '@citizenrun/shared/kinds';
 import type {
   BMeasure,
@@ -150,17 +150,21 @@ export type ScopeReports = {
 
 /**
  * The scope's executive actions as `records-build` copied them from the newest complete
- * `s13-records-executive` output (DL-S17 A3): the rows, the two queues and the report.
+ * `s13-records-executive` output: the rows, the two queues and the report; and the labels the
+ * build assembled for them, absent in an output written before them.
  */
 export type ScopeExecutive = {
   readonly rows: readonly ExecutiveRow[];
   readonly holderConflicts: HolderConflictsFile;
   readonly agenciesUnmatched: AgenciesUnmatchedFile;
   readonly report: ExecutiveReport;
+  readonly labels?: readonly BExecutiveActionLabel[];
 };
 
 /** The executive files of a scope output: the rows file's name, then the three JSON files. */
 export const EXECUTIVE_ACTIONS_FILE = 'executive_actions';
+/** The executive action labels of a scope output, written with the actions. */
+export const EXECUTIVE_LABELS_FILE = 'executive_action_labels';
 export const SCOPE_EXECUTIVE_FILES = {
   holderConflicts: 'executive-holder-conflicts.json',
   agenciesUnmatched: 'executive-agencies-unmatched.json',
@@ -368,6 +372,23 @@ function encodeExecutive(rows: readonly ExecutiveRow[]): { bytes: Uint8Array; ro
   return { bytes: encodeNdjsonGz(parsed), rows: parsed.length };
 }
 
+/** The executive action labels parsed with B-executive_action_labels, sorted by source key. */
+function encodeExecutiveLabels(rows: readonly BExecutiveActionLabel[]): {
+  bytes: Uint8Array;
+  rows: number;
+} {
+  const schema = RECORDS_ROW_SCHEMAS.executive_action_labels;
+  const parsed = rows.map((row) => {
+    const result = schema.safeParse(row);
+    if (!result.success) {
+      throw new ScopeRowInvalid(EXECUTIVE_LABELS_FILE, row.source_key);
+    }
+    return result.data as BExecutiveActionLabel;
+  });
+  parsed.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  return { bytes: encodeNdjsonGz(parsed), rows: parsed.length };
+}
+
 function sha256(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
@@ -384,10 +405,10 @@ type Prepared = {
 /**
  * Writes one scope's output: the nine row files and the recall pool (each row parsed with its
  * schema first), with `service` the attendance and committee files, the six reports and the review
- * queues, with `executive` the executive actions and their three JSON files, then `_meta.json`
- * last with the checks and datasets. A failed
- * check is a blocking one (`audit_file:<body>`): nothing is written but `_failed-<run id>.json`,
- * and the scope's last good output stays.
+ * queues, with `executive` the executive actions, their labels and their three JSON files, then
+ * `_meta.json` last with the checks and datasets. A failed check is a blocking one
+ * (`audit_file:<body>`): nothing is written but `_failed-<run id>.json`, and the scope's last good
+ * output stays.
  */
 export async function writeScopeOutput(
   ctx: RunContext,
@@ -503,6 +524,14 @@ export async function writeScopeOutput(
       object: `${EXECUTIVE_ACTIONS_FILE}.ndjson.gz`,
       bytes: encoded.bytes,
       rows: encoded.rows,
+      contentType: 'application/gzip',
+    });
+    const labels = encodeExecutiveLabels(executive.labels ?? []);
+    prepared.push({
+      name: EXECUTIVE_LABELS_FILE,
+      object: `${EXECUTIVE_LABELS_FILE}.ndjson.gz`,
+      bytes: labels.bytes,
+      rows: labels.rows,
       contentType: 'application/gzip',
     });
     for (const [member, file] of Object.entries(SCOPE_EXECUTIVE_FILES) as [
@@ -679,6 +708,15 @@ export async function readScopeOutput(
         holderConflicts: json.holderConflicts as HolderConflictsFile,
         agenciesUnmatched: json.agenciesUnmatched as AgenciesUnmatchedFile,
         report: json.report as ExecutiveReport,
+        ...(listed.has(EXECUTIVE_LABELS_FILE)
+          ? {
+              labels: (await allRows(
+                ctx,
+                scope,
+                EXECUTIVE_LABELS_FILE,
+              )) as unknown as BExecutiveActionLabel[],
+            }
+          : {}),
       };
     }
     return {

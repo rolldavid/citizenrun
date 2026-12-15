@@ -25,6 +25,7 @@ import type {
   CorrectionsPage,
   ErrorEnvelope,
   ExecutiveActionRowPage,
+  GetPersonIssueLensParams,
   GetRecordCoverageParams,
   ListCorrectionsParams,
   ListOfficeExecutiveActionsParams,
@@ -33,6 +34,7 @@ import type {
   ListPersonRecordVotesParams,
   MeasureDetail,
   PersonDocuments,
+  PersonIssueLens,
   PersonQuotePage,
   PersonRecord,
   PersonReply,
@@ -1297,6 +1299,145 @@ export function useListPersonExecutiveActions<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getListPersonExecutiveActionsQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetPersonIssueLensUrl = (id: string, params?: GetPersonIssueLensParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/people/${id}/issues?${stringifiedParams}`
+    : `/v1/people/${id}/issues`;
+};
+
+export const getPersonIssueLens = async (
+  id: string,
+  params?: GetPersonIssueLensParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PersonIssueLens> => {
+  return apiFetch<PersonIssueLens>(getGetPersonIssueLensUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPersonIssueLensQueryKey = (id: string, params?: GetPersonIssueLensParams) => {
+  return [`/v1/people/${id}/issues`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetPersonIssueLensQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPersonIssueLens>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: GetPersonIssueLensParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonIssueLens>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPersonIssueLensQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersonIssueLens>>> = ({ signal }) =>
+    getPersonIssueLens(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPersonIssueLens>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetPersonIssueLensQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPersonIssueLens>>
+>;
+export type GetPersonIssueLensQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetPersonIssueLens<
+  TData = Awaited<ReturnType<typeof getPersonIssueLens>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | GetPersonIssueLensParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonIssueLens>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonIssueLens>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonIssueLens>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonIssueLens<
+  TData = Awaited<ReturnType<typeof getPersonIssueLens>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: GetPersonIssueLensParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPersonIssueLens>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonIssueLens>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonIssueLens>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonIssueLens<
+  TData = Awaited<ReturnType<typeof getPersonIssueLens>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: GetPersonIssueLensParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonIssueLens>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonIssueLens<
+  TData = Awaited<ReturnType<typeof getPersonIssueLens>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: GetPersonIssueLensParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonIssueLens>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPersonIssueLensQueryOptions(id, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

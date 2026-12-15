@@ -4071,8 +4071,7 @@
   fetch_class: dataset
   fields: ['BILLS XML: legis-body, resolution-body']
   cadence: daily
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
 
 - id: openstates-dump
   kind: dataset

@@ -8,10 +8,14 @@ import type { Db } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import { fixtureEnqueue, getTestDb, insertOffice, insertOfficeholder } from '../testing/index.ts';
 import {
+  FIXTURE_EXECUTIVE_RULE,
   FIXTURE_MEASURE_PART,
   baseRecordsRows,
+  executiveAgreementRow,
   executiveBillRow,
+  executiveLabelRow,
   executiveOrderRow,
+  familyOf,
   measureKeyOf,
   withRecordsChange,
 } from './__fixtures__/records/build.ts';
@@ -25,6 +29,7 @@ import type { InsertedRecordsWorld, RecordsLoadInput } from './__fixtures__/reco
 
 // T-executive_actions through the records loader: scope parts loaded, a removed row deleted, the
 // measure resolved only when it is in the records data, and a lower revision touching nothing.
+// T-executive_action_labels likewise: loaded after their actions, replaced with their part.
 
 let db: Db;
 let dir: string;
@@ -218,5 +223,180 @@ describe('loadRecordsExecutive', () => {
       retired: 0,
     });
     expect(await stored()).toEqual(before);
+  });
+});
+
+describe('loadRecordsExecutiveLabels', () => {
+  let sheriff: { id: string; slug: string };
+
+  beforeEach(async () => {
+    sheriff = await insertOffice(db);
+  });
+
+  type StoredLabel = {
+    id: string;
+    source_key: string;
+    executive_action_id: string;
+    issue_id: string;
+    family_id: string | null;
+    quote: string | null;
+    method: string;
+    rule_basis: string | null;
+  };
+
+  async function storedLabels(): Promise<StoredLabel[]> {
+    return db.execute<StoredLabel>(
+      sql`select id, source_key, executive_action_id, issue_id, family_id, quote, method, rule_basis
+          from executive_action_labels order by source_key`,
+      'objects',
+    );
+  }
+
+  const agreement = () => ({
+    part: FIXTURE_MEASURE_PART,
+    row: executiveAgreementRow({ officeKey: sheriff.slug }),
+  });
+  const orderLabel = (number: string, scope = FIXTURE_MEASURE_PART) => ({
+    part: scope,
+    row: executiveLabelRow({
+      actionKey: `exec:${scope}:executive_order:${number}`,
+      issueId: world.issueId,
+      familyId: familyOf(world.issueId),
+    }),
+  });
+  const ruleLabel = () => ({
+    part: FIXTURE_MEASURE_PART,
+    row: executiveLabelRow({
+      actionKey: String(agreement().row.key),
+      issueId: world.issueId,
+      method: 'rule',
+    }),
+  });
+
+  /** The base rows with the given actions and labels. */
+  function withLabels(
+    actions: NonNullable<RecordsFixtureRows['executive_actions']>,
+    labels: NonNullable<RecordsFixtureRows['executive_action_labels']>,
+  ): RecordsFixtureRows {
+    return withRecordsChange(world, (rows) => {
+      rows.executive_actions = actions;
+      rows.executive_action_labels = labels;
+    });
+  }
+
+  it('labels load after their actions, tied to the action, the issue and the family', async () => {
+    const result = await expectLoaded({
+      rows: withLabels(
+        [zzOrder('1'), agreement(), usOrder('14000')],
+        [orderLabel('1'), ruleLabel(), orderLabel('14000', 'US')],
+      ),
+    });
+    expect(result.stats.counts.executive_action_labels).toEqual({
+      rows: 3,
+      inserted: 3,
+      updated: 0,
+      retired: 0,
+    });
+    expect(result.stats.parts_loaded).toEqual(
+      expect.arrayContaining(['executive_action_labels/US', 'executive_action_labels/ZZ']),
+    );
+    const order = orderLabel('1').row;
+    const rule = ruleLabel().row;
+    const labels = await storedLabels();
+    expect(labels).toHaveLength(3);
+    expect(labels.find((label) => label.source_key === order.source_key)).toEqual({
+      id: civicId('executive_action_labels', String(order.source_key)),
+      source_key: order.source_key,
+      executive_action_id: civicId('executive_actions', 'exec:ZZ:executive_order:1'),
+      issue_id: world.issueId,
+      family_id: civicId('issue_families', familyOf(world.issueId)),
+      quote: 'Fixture order text quoted as the label.',
+      method: 'two_pass',
+      rule_basis: null,
+    });
+    expect(labels.find((label) => label.source_key === rule.source_key)).toEqual({
+      id: civicId('executive_action_labels', String(rule.source_key)),
+      source_key: rule.source_key,
+      executive_action_id: civicId('executive_actions', String(agreement().row.key)),
+      issue_id: world.issueId,
+      family_id: null,
+      quote: null,
+      method: 'rule',
+      rule_basis: FIXTURE_EXECUTIVE_RULE,
+    });
+  });
+
+  it("a reload replaces a reloaded part's labels and keeps a skipped part", async () => {
+    const actions = [zzOrder('1'), zzOrder('2'), usOrder('14000')];
+    await expectLoaded({
+      rows: withLabels(actions, [orderLabel('1'), orderLabel('2'), orderLabel('14000', 'US')]),
+    });
+    const tagged = {
+      part: FIXTURE_MEASURE_PART,
+      row: executiveLabelRow({ actionKey: 'exec:ZZ:executive_order:2', issueId: world.issueId }),
+    };
+    const result = await expectLoaded({
+      rows: withLabels(actions, [orderLabel('1'), tagged, orderLabel('14000', 'US')]),
+    });
+    expect(result.stats.counts.executive_action_labels).toEqual({
+      rows: 2,
+      inserted: 1,
+      updated: 0,
+      retired: 1,
+    });
+    expect(result.stats.parts_loaded).not.toContain('executive_action_labels/US');
+    const got = (await storedLabels()).map((label) => `${label.source_key} ${label.method}`);
+    expect(got.sort()).toEqual(
+      [
+        `${String(orderLabel('1').row.source_key)} two_pass`,
+        `${String(tagged.row.source_key)} tag_only`,
+        `${String(orderLabel('14000', 'US').row.source_key)} two_pass`,
+      ].sort(),
+    );
+  });
+
+  it('an action removed from its part takes its labels, and a changed actions part stages its labels again', async () => {
+    await expectLoaded({
+      rows: withLabels([zzOrder('1'), zzOrder('2')], [orderLabel('1'), orderLabel('2')]),
+    });
+    const removed = await expectLoaded({
+      rows: withLabels([zzOrder('1')], [orderLabel('1')]),
+    });
+    expect(removed.stats.counts.executive_actions).toMatchObject({ retired: 1 });
+    expect((await storedLabels()).map((label) => label.source_key)).toEqual([
+      orderLabel('1').row.source_key,
+    ]);
+    // The labels file is the same bytes; the actions part changed, so the labels part is staged too.
+    const retitled = zzOrder('1');
+    retitled.row.title = 'Fixture order 1, as corrected';
+    const again = await expectLoaded({ rows: withLabels([retitled], [orderLabel('1')]) });
+    expect(again.stats.parts_loaded).toEqual(
+      expect.arrayContaining(['executive_actions/ZZ', 'executive_action_labels/ZZ']),
+    );
+    expect(again.stats.counts.executive_action_labels).toEqual({
+      rows: 1,
+      inserted: 0,
+      updated: 0,
+      retired: 0,
+    });
+    expect(await storedLabels()).toHaveLength(1);
+  });
+
+  it('a lower-revision bundle leaves the labels untouched', async () => {
+    await expectLoaded({
+      rows: withLabels([zzOrder('1'), agreement()], [orderLabel('1'), ruleLabel()]),
+    });
+    const before = await storedLabels();
+    const result = await expectLoaded({
+      rows: withActions([zzOrder('1'), agreement()]),
+      options: { schemaRevision: 21 },
+    });
+    expect(result.stats.counts.executive_action_labels).toEqual({
+      rows: 0,
+      inserted: 0,
+      updated: 0,
+      retired: 0,
+    });
+    expect(await storedLabels()).toEqual(before);
   });
 });
