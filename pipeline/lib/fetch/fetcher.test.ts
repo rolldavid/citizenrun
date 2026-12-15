@@ -1123,6 +1123,123 @@ describe('blocked hosts are marked, not evaded', () => {
     });
   });
 
+  it("a plain 403 on shared object storage is that object's answer: no block, no stop", async () => {
+    const storage = 's3-us-west-2.amazonaws.com';
+    const missing = `https://${storage}/fixture-bucket/20261103/missing.xlsx`;
+    // S3's answer for a key that does not exist in a bucket nobody may list.
+    const accessDenied = {
+      status: 403,
+      body: '<?xml version="1.0" encoding="UTF-8"?>\n<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>',
+    };
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: site((url) => (url.pathname.endsWith('missing.xlsx') ? accessDenied : ok())),
+    });
+    expect(await fetcher.fetch({ url: missing, class: 'adapter', state: 'LA' })).toEqual({
+      kind: 'error',
+      status: 403,
+      reason: 'http_status',
+    });
+    // The host stays open: the next object is read, and nothing is marked or queued.
+    const present = `https://${storage}/fixture-bucket/20261103/present.xlsx`;
+    expect((await fetcher.fetch({ url: present, class: 'adapter', state: 'LA' })).kind).toBe('ok');
+    expect(await bucket.head(bucketKeys.hosts())).toBeNull();
+    expect(await bucket.head(bucketKeys.fetchQueue(storage))).toBeNull();
+    expect(fetcher.stoppedHosts()).toEqual([]);
+
+    // The other storage hosts, and outside CI as well.
+    for (const url of [
+      'https://fixture-bucket.s3.amazonaws.com/missing.csv',
+      'https://s3.us-gov-west-1.amazonaws.com/fixture-bucket/missing.csv',
+      'https://storage.googleapis.com/fixture-bucket/missing.csv',
+      'https://fixturestore.blob.core.windows.net/fixture/missing.csv',
+    ]) {
+      const local = await makeFetcher({ handler: site(() => accessDenied) });
+      expect(await local.fetcher.fetch({ url, class: 'dataset' }), url).toEqual({
+        kind: 'error',
+        status: 403,
+        reason: 'http_status',
+      });
+      expect(local.fetcher.stoppedHosts(), url).toEqual([]);
+    }
+  });
+
+  it('a challenge page on shared object storage still blocks it, and other hosts keep the 403 rule', async () => {
+    const missing = 'https://s3-us-west-2.amazonaws.com/fixture-bucket/missing.xlsx';
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: site(() => ({ status: 403, body: CHALLENGE_BODY })),
+    });
+    expect(await fetcher.fetch({ url: missing, class: 'adapter' })).toEqual({
+      kind: 'challenge',
+      status: 403,
+    });
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(registry?.['s3-us-west-2.amazonaws.com']?.reason).toBe('challenge');
+    // A host that only looks like storage keeps the first-request rule.
+    for (const host of [
+      's3.example.test',
+      'xs3.amazonaws.com',
+      'storage.googleapis.com.example.test',
+    ]) {
+      const other = await makeFetcher({
+        handler: site(() => ({ status: 403, body: 'Forbidden' })),
+      });
+      expect(
+        await other.fetcher.fetch({ url: `https://${host}/x`, class: 'dataset' }),
+        host,
+      ).toEqual({ kind: 'challenge', status: 403 });
+    }
+  });
+
+  it('in CI a first-request 403 mark on shared object storage is lifted; every other mark stays', async () => {
+    const bucket = createMemoryBucket();
+    const clock = new TestClock('2026-12-15T12:00:00.000Z');
+    const since = '2026-12-10T00:00:00.000Z';
+    const mark = (reason: 'first_request_403' | 'challenge') => ({
+      status: 'blocked_from_ci' as const,
+      since,
+      last_status: 403,
+      last_checked_at: since,
+      reason,
+    });
+    await bucket.putJson(
+      bucketKeys.hosts(),
+      {
+        's3-us-west-2.amazonaws.com': mark('first_request_403'),
+        'fixture-bucket.s3.amazonaws.com': mark('challenge'),
+        [HOST]: mark('first_request_403'),
+      },
+      HostRegistrySchema,
+    );
+    const { log, lines } = captureLogger();
+    const { fetcher } = await makeFetcher({
+      isCi: true,
+      bucket,
+      clock,
+      log,
+      handler: site(() => ok()),
+    });
+    const workbook = 'https://s3-us-west-2.amazonaws.com/fixture-bucket/20261103/results.xlsx';
+    expect((await fetcher.fetch({ url: workbook, class: 'adapter', state: 'LA' })).kind).toBe('ok');
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(Object.keys(registry ?? {}).sort()).toEqual([HOST, 'fixture-bucket.s3.amazonaws.com']);
+    expect(lines.map((line) => line.parsed)).toContainEqual(
+      expect.objectContaining({
+        event: 'fetch.hosts_lifted',
+        reason: 'shared_storage_403',
+        hosts: 's3-us-west-2.amazonaws.com',
+      }),
+    );
+    // A challenge mark on storage, and a first-request mark elsewhere, still refuse.
+    for (const url of [PAGE, 'https://fixture-bucket.s3.amazonaws.com/x.csv']) {
+      expect(await fetcher.fetch({ url, class: 'adapter' }), url).toEqual({
+        kind: 'disallowed',
+        reason: 'blocked_host',
+      });
+    }
+  });
+
   it('an api error keeps the first 4 KB of its body, other classes keep none (D-984)', async () => {
     const message = 'Agency not found';
     const long = `${message}${'x'.repeat(10_000)}`;

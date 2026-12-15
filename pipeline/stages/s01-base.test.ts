@@ -25,6 +25,7 @@ import {
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
 import { DOTGOV_HEADER, DOTGOV_URL } from '../sources/dotgov.ts';
+import { CCD_LEA, CCD_LEA_HEADER } from '../sources/nces-edge.ts';
 import { WIKIDATA_SPARQL } from '../sources/wikidata.ts';
 import { s01Sample, scriptedRun } from '../sources/dataset.fixtures.ts';
 import {
@@ -1303,6 +1304,7 @@ describe('stage 1: websites', () => {
     expect(Object.fromEntries(counters)).toEqual({
       'units:city': 2,
       units_with_website: 1,
+      units_website_from_nces: 0,
       units_website_valid: 1,
       website_invalid: 0,
       website_unchecked: 0,
@@ -1345,6 +1347,94 @@ describe('stage 1: websites', () => {
     expect(after?.datasets['dotgov-domains']).toMatchObject({
       edition: '2026-12-01',
       source_url: DOTGOV_URL,
+    });
+  });
+
+  it('a school unit the listing gives no address takes its NCES directory website, never a discovered one', async () => {
+    const schoolAddress = 'www.fixture-schools.example.test';
+    const cells: Partial<Record<(typeof CCD_LEA_HEADER)[number], string>> = {
+      SCHOOL_YEAR: '2024-2025',
+      FIPST: '10',
+      ST: 'DE',
+      LEA_NAME: 'Fixture Unified School District',
+      LEAID: '1000004',
+      WEBSITE: schoolAddress,
+      UPDATED_STATUS: '1',
+      LEA_TYPE: '1',
+      CHARTER_LEA: 'NOTCHR',
+    };
+    const directory = storedZip([
+      {
+        name: CCD_LEA.entry,
+        data: Buffer.from(
+          `${CCD_LEA_HEADER.join(',')}\r\n${CCD_LEA_HEADER.map((name) => cells[name] ?? '').join(',')}\r\n`,
+        ),
+      },
+    ]);
+    const registry = [
+      DOTGOV_HEADER.join(','),
+      'FIXTURESCHOOLSZZ.GOV,School District,Fixture Unified School District,,Alpha,DE,fixture@example.test',
+      '',
+    ].join('\n');
+    const { bucket, ctx, fetcher } = scriptedRun((url) => {
+      if (url === CCD_LEA.url) {
+        return { kind: 'body', contentType: 'application/x-zip-compressed', body: directory };
+      }
+      if (url === DOTGOV_URL) return { kind: 'body', contentType: 'text/csv', body: registry };
+      if (url === `https://${schoolAddress}/` || url === 'https://fixtureschoolszz.gov/') {
+        return { kind: 'body', contentType: HTML_TYPE, body: '<title>Fixture Unified</title>' };
+      }
+      return undefined;
+    }, WEBSITES_NOW);
+    await writeParsedListing(ctx, [listingRow('990004', 'FIXTURE UNIFIED SCHOOL DISTRICT', null)]);
+    const previous: StageModule = {
+      id: 's01-base',
+      milestone: 2,
+      blockingChecks: [],
+      states: () => Promise.resolve(['DE']),
+      async run(_ctx, _state, opts) {
+        const files = [
+          await opts.out.writeRows('jurisdictions', [
+            siteUnit('990004', 'school_district', 'Fixture Unified School District'),
+          ]),
+          await opts.out.writeRows('districts', [
+            districtRow('tiger:unsd:1000004', 'census:990004'),
+          ]),
+          await opts.out.writeRows('coverage', [{ name: 'units:school_district', value: 1 }]),
+        ];
+        return { files, checks: [], datasets: {} };
+      },
+    };
+    expect((await runStage(previous, ctx, ['DE'], { dryRun: false })).exitCode).toBe(0);
+
+    const result = await runStage(s01Base, ctx, ['DE'], { dryRun: false, part: 'websites' });
+    expect(result.exitCode).toBe(0);
+    const [row] = await rowsOfStage(bucket, 'jurisdictions', BJurisdictionSchema);
+    expect(row?.website).toBe(`https://${schoolAddress}/`);
+    expect(row?.field_meta['website']).toEqual({
+      source_url: CCD_LEA.url,
+      quote: `LEAID 1000004: WEBSITE ${schoolAddress}`,
+      confidence: 'medium',
+      checked_at: WEBSITES_NOW.toISOString(),
+    });
+    const asked = fetcher.requests.map((request) => request.url);
+    expect(asked).not.toContain(DOTGOV_URL);
+    expect(asked).not.toContain('https://fixtureschoolszz.gov/');
+    expect(asked.some((url) => url.startsWith(WIKIDATA_SPARQL))).toBe(false);
+    const counters = Object.fromEntries(
+      (await rowsOfStage(bucket, 'coverage', CoverageRowSchema)).map((c) => [c.name, c.value]),
+    );
+    expect(counters).toMatchObject({
+      units_with_website: 1,
+      units_website_from_nces: 1,
+      units_website_valid: 1,
+      'website_discovered:dotgov': 0,
+      'website_discovered:wikidata': 0,
+    });
+    const meta = await readStageMeta(bucket, 's01-base', 'DE');
+    expect(meta?.datasets[CCD_LEA.dataset]).toMatchObject({
+      edition: CCD_LEA.edition,
+      source_url: CCD_LEA.url,
     });
   });
 

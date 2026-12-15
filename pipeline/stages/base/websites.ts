@@ -30,7 +30,10 @@ export type DiscoveryUnit = {
   readonly name: string;
   /** The TIGER feature the unit owns, or null (special districts, unmatched units). */
   readonly feature: UnitFeature | null;
-  /** True when the listing row or `data/unit-overrides.yaml` gives a web address: never discovered. */
+  /**
+   * True when the listing row, `data/unit-overrides.yaml` or, for a school unit, the NCES
+   * directory gives a web address: never discovered.
+   */
   readonly listed: boolean;
 };
 

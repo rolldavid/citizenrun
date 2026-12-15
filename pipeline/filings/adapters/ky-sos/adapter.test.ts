@@ -347,12 +347,48 @@ describe('the Kentucky county clerk filings adapter', () => {
       };
       const combined = kySos.combineParts([part]);
       expect(Buffer.from(combined).toString('utf8').split('\r\n')).toHaveLength(2);
+      // The source's own answer that no one has filed: an empty list, not a broken read.
       expect(kySos.parse(combined, kySosParseContext)).toEqual({
         rows: [],
         errors: 0,
         partyLabels: [],
         statusLabels: [],
+        listedEmpty: true,
       });
+    });
+
+    it('reads an export of the header alone as an empty list', () => {
+      const part: RawPart = {
+        url: KY_SOS_LIST_URL,
+        label: null,
+        fetchedAt: '2026-12-09T08:42:08.409Z',
+        body: writeXls([KY_SOS_COLUMNS]),
+      };
+      expect(kySos.parse(kySos.combineParts([part]), kySosParseContext)).toMatchObject({
+        rows: [],
+        errors: 0,
+        listedEmpty: true,
+      });
+    });
+
+    it('a list with records is never an empty list, even when none of them reads', () => {
+      expect(parsed.listedEmpty).toBeUndefined();
+      const unnamed = withField(recordOf('HALL'), 'Office', '');
+      const result = kySos.parse(body([unnamed]), kySosParseContext);
+      expect([result.rows.length, result.errors, result.listedEmpty]).toEqual([0, 1, undefined]);
+    });
+
+    it('an export under another header is a format change, not an empty list', () => {
+      const renamed = KY_SOS_COLUMNS.map((column) => (column === 'Office' ? 'Seat' : column));
+      const part: RawPart = {
+        url: KY_SOS_LIST_URL,
+        label: null,
+        fetchedAt: '2026-12-09T08:42:08.409Z',
+        body: writeXls([renamed]),
+      };
+      expect(() => kySos.combineParts([part])).toThrow(FilingFormatError);
+      const page: RawPart = { ...part, body: new TextEncoder().encode('<html>closed</html>') };
+      expect(() => kySos.combineParts([page])).toThrow(FilingFormatError);
     });
   });
 

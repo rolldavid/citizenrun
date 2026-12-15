@@ -20,9 +20,7 @@ const CELL: ViewStyle = { alignItems: 'flex-start', gap: space.x1, paddingVertic
 export function OfficeResultYear({ year, unofficial }: OfficeResultYearProps): JSX.Element {
   return (
     <View style={CELL}>
-      <Text role="body" numberOfLines={1}>
-        {year}
-      </Text>
+      <Text role="body">{year}</Text>
       <Tag variant="outline" label={unofficial} />
     </View>
   );

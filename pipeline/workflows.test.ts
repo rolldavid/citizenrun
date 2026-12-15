@@ -1938,25 +1938,27 @@ describe('pipeline-results.yml', () => {
   it('permissions are read-only and the concurrency group is the file name', () => {
     expect(results.permissions).toEqual({ contents: 'read' });
     // check-workflows requires the group to be the workflow's name, the file name without `.yml`,
-    // for every schedule; a dispatch of results for named states has a group of its own list.
+    // for every schedule; a dispatch of results or history for named states has a group of its
+    // own list.
     expect(results.name).toBe('pipeline-results');
     expect(results.concurrency).toEqual({
       group:
-        "${{ (github.event_name == 'workflow_dispatch' && inputs.command == 'results' && inputs.states != 'all' && inputs.states != '') && format('pipeline-results-{0}', inputs.states) || 'pipeline-results' }}",
+        "${{ (github.event_name == 'workflow_dispatch' && (inputs.command == 'results' || inputs.command == 'history') && inputs.states != 'all' && inputs.states != '') && format('pipeline-results-{0}', inputs.states) || 'pipeline-results' }}",
       'cancel-in-progress': false,
     });
-    // The results job holds its state's group, so no two runs read one state's exports at once.
+    // The results and history jobs hold the same group of their state, so no two runs, of either
+    // command, read or write one state's exports and output at once.
     for (const [id, entry] of Object.entries(results.jobs)) {
       expect(entry.permissions, id).toBeUndefined();
       expect(entry.concurrency, id).toEqual(
-        id === 'results'
+        id === 'results' || id === 'history'
           ? { group: 'pipeline-results-state-${{ matrix.state }}', 'cancel-in-progress': false }
           : undefined,
       );
     }
   });
 
-  it('only a dispatch of results for named states leaves the serial group', () => {
+  it('only a dispatch of results or history for named states leaves the serial group', () => {
     const group = (event: { name: string; command: string; states: string }) =>
       groupOf((results.concurrency as { group: unknown }).group, { schedule: '', ...event });
     expect(group({ name: 'schedule', command: '', states: '' })).toBe('pipeline-results');
@@ -1964,10 +1966,19 @@ describe('pipeline-results.yml', () => {
     expect(group({ name: 'workflow_dispatch', command: 'results', states: 'CA,NV' })).toBe(
       'pipeline-results-CA,NV',
     );
-    for (const states of ['all', '']) {
-      expect(group({ name: 'workflow_dispatch', command: 'results', states }), states).toBe(
-        'pipeline-results',
-      );
+    expect(group({ name: 'workflow_dispatch', command: 'history', states: 'NC,VA' })).toBe(
+      'pipeline-results-NC,VA',
+    );
+    // A dispatch of results and one of history for the same list share its group.
+    expect(group({ name: 'workflow_dispatch', command: 'history', states: 'CA' })).toBe(
+      group({ name: 'workflow_dispatch', command: 'results', states: 'CA' }),
+    );
+    for (const command of ['results', 'history']) {
+      for (const states of ['all', '']) {
+        expect(group({ name: 'workflow_dispatch', command, states }), `${command} ${states}`).toBe(
+          'pipeline-results',
+        );
+      }
     }
     // The money job's FEC key keeps one hourly budget, so every command that runs it stays serial.
     for (const command of ['all', 'money', 'spike-fec-selftest']) {
@@ -2286,14 +2297,18 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
     }
   });
 
-  it('is a matrix of the planned states, one at a time, that does not stop at a failed state', () => {
-    expect(job(results, 'history').strategy).toEqual({
+  it('is a matrix of the planned states, at most 20 at once, that does not stop at a failed state', () => {
+    // D-1025: the dispatcher keeps every run's state jobs of the workflow at 20 or fewer, the bound
+    // for the results hosts several states share. The results matrix has the same strategy.
+    const strategy = {
       matrix: { include: '${{ fromJSON(needs.plan.outputs.matrix) }}' },
-      // States share results hosts across runners, and the fetcher spaces requests to a host
-      // only within one runner, so one state runs at a time.
-      'max-parallel': 1,
+      'max-parallel': 20,
       'fail-fast': false,
-    });
+    };
+    expect(job(results, 'history').strategy).toEqual(strategy);
+    expect(job(results, 'results').strategy).toEqual(strategy);
+    // Each history job holds its state's group, the one the results job holds.
+    expect(job(results, 'history').concurrency).toEqual(job(results, 'results').concurrency);
     expect(job(results, 'history').env).toEqual({
       ...DATA_ENV,
       STATES: "${{ inputs.states || 'all' }}",
@@ -2544,10 +2559,15 @@ describe('pipeline-ops.yml', () => {
     expect(Object.keys(ops.on)).toEqual(['schedule', 'workflow_dispatch']);
     expect(ops.permissions).toEqual({ contents: 'read' });
     expect(ops.concurrency).toEqual({ group: 'pipeline-ops', 'cancel-in-progress': false });
-    expect(Object.keys(ops.jobs)).toEqual(['ops', 'coverage-diff']);
+    expect(Object.keys(ops.jobs)).toEqual([
+      'ops',
+      'coverage-diff',
+      'office-coverage',
+      'results-rekey',
+    ]);
     const entry = ops.jobs.ops;
     expect(entry?.if).toBe(
-      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff'",
+      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey'",
     );
     expect(entry?.environment).toBe('staging');
     expect(entry?.['runs-on']).toBe('ubuntu-24.04');
@@ -2570,12 +2590,17 @@ describe('pipeline-ops.yml', () => {
     expect(body).not.toContain('pull_request_target');
   });
 
-  it('the command input: ops-snapshot by default, coverage-diff with its before and after', () => {
+  it('the command input: ops-snapshot by default, coverage-diff and office-coverage with their inputs', () => {
+    const officeCoverage = (description: string) => ({
+      description: `office-coverage only, ${description}`,
+      type: 'string',
+      default: '',
+    });
     expect(ops.on.workflow_dispatch.inputs).toEqual({
       command: {
         description: 'Which command to run',
         type: 'choice',
-        options: ['ops-snapshot', 'coverage-diff'],
+        options: ['ops-snapshot', 'coverage-diff', 'office-coverage', 'results-rekey'],
         default: 'ops-snapshot',
       },
       before: {
@@ -2588,18 +2613,53 @@ describe('pipeline-ops.yml', () => {
         type: 'string',
         default: '',
       },
+      full: officeCoverage('the full bundle version, or latest'),
+      filings: officeCoverage('the filings bundle version, or latest; empty for none'),
+      records: officeCoverage('the records bundle version; empty for none'),
+      money: officeCoverage('the money bundle version; empty for none'),
+      states: officeCoverage('a comma list of state codes (never all)'),
+      jurisdictions: officeCoverage(
+        'a comma list of jurisdiction keys in those states; empty for every one',
+      ),
+      baseline: officeCoverage('an earlier office-coverage report id to compare with'),
     });
+    // GitHub reads at most ten inputs of a dispatch.
+    expect(Object.keys(ops.on.workflow_dispatch.inputs).length).toBeLessThanOrEqual(10);
   });
 
   it('the command guard: the schedule and ops-snapshot run the snapshot, coverage-diff only the diff', () => {
     const snapshotIf = ops.jobs.ops?.if ?? '';
     const diffIf = ops.jobs['coverage-diff']?.if ?? '';
+    const reportIf = ops.jobs['office-coverage']?.if ?? '';
     expect(holds(snapshotIf, SCHEDULE)).toBe(true);
     expect(holds(diffIf, SCHEDULE)).toBe(false);
+    expect(holds(reportIf, SCHEDULE)).toBe(false);
+    expect(holds(reportIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(false);
+    expect(holds(reportIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(false);
+    // The report runs alone: neither the snapshot (which loads owner saves) nor the diff runs with it.
+    expect(holds(reportIf, dispatch({ 'inputs.command': 'office-coverage' }))).toBe(true);
+    expect(holds(snapshotIf, dispatch({ 'inputs.command': 'office-coverage' }))).toBe(false);
+    expect(holds(diffIf, dispatch({ 'inputs.command': 'office-coverage' }))).toBe(false);
+    expect(holds(reportIf, dispatch({ 'inputs.command': 'results-rekey' }))).toBe(false);
+    expect(
+      holds(reportIf, {
+        'github.event_name': 'workflow_dispatch',
+        'inputs.command': 'office-coverage',
+      }),
+    ).toBe(false);
     expect(holds(snapshotIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(true);
     expect(holds(diffIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(false);
     expect(holds(snapshotIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(false);
     expect(holds(diffIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(true);
+    // The one-time results move runs alone, on a dispatch that names it.
+    const rekeyIf = ops.jobs['results-rekey']?.if ?? '';
+    expect(holds(rekeyIf, SCHEDULE)).toBe(false);
+    expect(holds(rekeyIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(false);
+    expect(holds(rekeyIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(false);
+    expect(holds(rekeyIf, dispatch({ 'inputs.command': 'office-coverage' }))).toBe(false);
+    expect(holds(rekeyIf, dispatch({ 'inputs.command': 'results-rekey' }))).toBe(true);
+    expect(holds(snapshotIf, dispatch({ 'inputs.command': 'results-rekey' }))).toBe(false);
+    expect(holds(diffIf, dispatch({ 'inputs.command': 'results-rekey' }))).toBe(false);
     // Neither runs before staging exists.
     const notReady = {
       'github.event_name': 'workflow_dispatch',
@@ -2607,6 +2667,19 @@ describe('pipeline-ops.yml', () => {
     };
     expect(holds(diffIf, notReady)).toBe(false);
     expect(holds(snapshotIf, { 'github.event_name': 'schedule' })).toBe(false);
+  });
+
+  it('results-rekey runs the one-time move of the shared results exports on staging', () => {
+    const entry = ops.jobs['results-rekey'];
+    expect(entry?.environment).toBe('staging');
+    expect(entry?.['runs-on']).toBe('ubuntu-24.04');
+    expect(entry?.['timeout-minutes']).toBe(30);
+    expect(entry?.env).toEqual(ENV);
+    expect((entry?.steps ?? []).map((step) => step.uses ?? step.run)).toEqual([
+      'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      './.github/actions/setup',
+      'pnpm run pipeline results-rekey',
+    ]);
   });
 
   it('coverage-diff reads its inputs only through env', () => {
@@ -2628,6 +2701,42 @@ describe('pipeline-ops.yml', () => {
     for (const job of Object.values(ops.jobs)) {
       for (const step of job.steps) expect(step.run ?? '').not.toContain('${{');
     }
+  });
+
+  it('office-coverage only reports: its inputs through env, no load, publish, pointer or artifact', () => {
+    const entry = ops.jobs['office-coverage'];
+    expect(entry?.environment).toBe('staging');
+    expect(entry?.['runs-on']).toBe('ubuntu-24.04');
+    expect(entry?.['timeout-minutes']).toBe(30);
+    expect(entry?.env).toEqual(ENV);
+    const steps = entry?.steps ?? [];
+    expect(steps.map((step) => step.uses ?? 'run')).toEqual([
+      'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      './.github/actions/setup',
+      'run',
+    ]);
+    expect(steps[2]?.env).toEqual({
+      FULL: '${{ inputs.full }}',
+      FILINGS: '${{ inputs.filings }}',
+      RECORDS: '${{ inputs.records }}',
+      MONEY: '${{ inputs.money }}',
+      STATES: '${{ inputs.states }}',
+      JURISDICTIONS: '${{ inputs.jurisdictions }}',
+      BASELINE: '${{ inputs.baseline }}',
+    });
+    const run = steps[2]?.run ?? '';
+    expect(run.trim().split('\n')).toEqual([
+      'args=(--full "$FULL" --state "$STATES")',
+      'if [ -n "$FILINGS" ]; then args+=(--filings "$FILINGS"); fi',
+      'if [ -n "$RECORDS" ]; then args+=(--records "$RECORDS"); fi',
+      'if [ -n "$MONEY" ]; then args+=(--money "$MONEY"); fi',
+      'if [ -n "$JURISDICTIONS" ]; then args+=(--jurisdictions "$JURISDICTIONS"); fi',
+      'if [ -n "$BASELINE" ]; then args+=(--baseline "$BASELINE"); fi',
+      'pnpm run pipeline office-coverage "${args[@]}"',
+    ]);
+    // One pipeline command, and none that loads, seeds, publishes or promotes.
+    expect(run.match(/pnpm run pipeline /g)).toHaveLength(1);
+    expect(run).not.toMatch(/owner-saves|promote|publish|seed|bundle|--dry-run/);
   });
 });
 
@@ -3314,6 +3423,138 @@ describe('the governing-body discovery jobs of pipeline-crawl.yml', () => {
   });
 });
 
+/** The container step that gives the CourtListener judges read its `bzip2` (courtlistener.ts). */
+const BZIP2_INSTALL = 'apt-get update && apt-get install -y --no-install-recommends bzip2';
+
+describe('the jobs that unpack CourtListener bulk files', () => {
+  it('every container job that runs local-bodies installs bzip2 before it', () => {
+    const found: string[] = [];
+    for (const file of readdirSync(join(repoRoot(), '.github', 'workflows'))) {
+      if (!/^pipeline-.*\.yml$/.test(file)) continue;
+      const flow = ConsumerWorkflowSchema.parse(parse(text(file)));
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        const steps = entry.steps ?? [];
+        const reads = steps.findIndex((step) =>
+          /pipeline local-bodies --state "\$STATE"/.test(step.run ?? ''),
+        );
+        if (reads === -1) continue;
+        found.push(`${file} ${id}`);
+        // On the runner the image has bzip2; the Playwright container does not.
+        if (entry.container === undefined) continue;
+        const installs = steps.findIndex((step) => step.run === BZIP2_INSTALL);
+        expect(installs, `${file} ${id}`).toBeGreaterThan(-1);
+        expect(installs, `${file} ${id}`).toBeLessThan(reads);
+      }
+    }
+    expect(found).toEqual(['pipeline-local.yml local-bodies']);
+  });
+});
+
+const GhWorkflowSchema = z.looseObject({
+  jobs: z.record(
+    z.string(),
+    z.looseObject({
+      container: z.unknown().optional(),
+      steps: z
+        .array(z.looseObject({ uses: z.string().optional(), run: z.string().optional() }))
+        .optional(),
+    }),
+  ),
+});
+
+/** A shell line that runs the GitHub CLI: `gh` as a word with a sub-command. */
+const GH_CALL = /(?<![\w./$-])gh\s+[a-z]/;
+/** A step that installs the GitHub CLI from the image's apt sources. */
+const GH_INSTALL = /\bapt-get install\b[^\n]*\sgh(\s|$)/m;
+
+/** A step's shell text, the run steps of a local composite action included; comment lines dropped. */
+function stepShell(step: { uses?: string | undefined; run?: string | undefined }): string {
+  let script = step.run ?? '';
+  if (step.uses?.startsWith('./.github/actions/') === true) {
+    const action = z
+      .looseObject({
+        runs: z.looseObject({
+          steps: z.array(z.looseObject({ run: z.string().optional() })).optional(),
+        }),
+      })
+      .parse(parse(readFileSync(join(repoRoot(), step.uses, 'action.yml'), 'utf8')));
+    script = (action.runs.steps ?? []).map((inner) => inner.run ?? '').join('\n');
+  }
+  return script
+    .split('\n')
+    .filter((line) => !/^\s*#/.test(line))
+    .join('\n');
+}
+
+/**
+ * The jobs of a workflow that run `gh`, and those of them that run it in a container without
+ * installing it first: the runner image has the GitHub CLI, the Playwright container does not.
+ */
+function ghJobs(file: string, source: string): { calls: string[]; missing: string[] } {
+  const calls: string[] = [];
+  const missing: string[] = [];
+  for (const [id, entry] of Object.entries(GhWorkflowSchema.parse(parse(source)).jobs)) {
+    const shells = (entry.steps ?? []).map(stepShell);
+    const call = shells.findIndex((script) => GH_CALL.test(script));
+    if (call === -1) continue;
+    calls.push(`${file} ${id}`);
+    if (entry.container === undefined) continue;
+    const install = shells.findIndex((script) => GH_INSTALL.test(script));
+    if (install === -1 || install > call) {
+      missing.push(`${file} ${id}`);
+    }
+  }
+  return { calls, missing };
+}
+
+describe('the jobs that run the GitHub CLI', () => {
+  it('every job that runs gh runs on the runner or installs gh in its container before it', () => {
+    const calls: string[] = [];
+    const missing: string[] = [];
+    const files = readdirSync(join(repoRoot(), '.github', 'workflows'))
+      .filter((file) => /\.ya?ml$/.test(file))
+      .sort();
+    for (const file of files) {
+      const found = ghJobs(file, text(file));
+      calls.push(...found.calls);
+      missing.push(...found.missing);
+    }
+    expect(missing).toEqual([]);
+    // The money chain's hand-off and the Railway config jobs, each on the runner.
+    expect(calls).toEqual([
+      'pipeline-money.yml hand-off',
+      'railway-config.yml plan-staging',
+      'railway-config.yml apply-staging',
+    ]);
+  });
+
+  it('reads a container job that runs gh without installing it as missing gh', () => {
+    const job = (container: string, steps: string): string =>
+      `jobs:\n  one:\n    runs-on: ubuntu-24.04\n${container}    steps:\n${steps}`;
+    const inContainer = `    container: ${PLAYWRIGHT_IMAGE}\n`;
+    const dispatch =
+      '      - run: gh workflow run pipeline-money.yml --ref "$GITHUB_REF_NAME" -f from="$NEXT"\n';
+    const install =
+      '      - run: apt-get update && apt-get install -y --no-install-recommends gh\n';
+    expect(ghJobs('x.yml', job(inContainer, dispatch))).toEqual({
+      calls: ['x.yml one'],
+      missing: ['x.yml one'],
+    });
+    expect(ghJobs('x.yml', job(inContainer, `${dispatch}${install}`)).missing).toEqual([
+      'x.yml one',
+    ]);
+    expect(ghJobs('x.yml', job(inContainer, `${install}${dispatch}`)).missing).toEqual([]);
+    expect(ghJobs('x.yml', job('', dispatch))).toEqual({ calls: ['x.yml one'], missing: [] });
+    // A comment or another word that holds gh is no call.
+    expect(
+      ghJobs(
+        'x.yml',
+        job(inContainer, '      - run: |\n          # fetched with gh api\n          echo high\n'),
+      ).calls,
+    ).toEqual([]);
+  });
+});
+
 describe('pipeline-local.yml', () => {
   const local = workflow('pipeline-local.yml');
 
@@ -3364,13 +3605,15 @@ describe('pipeline-local.yml', () => {
       PIPELINE_BROWSER: '1',
       CORPUS_LAW_KEY: '${{ secrets.CORPUS_KEY }}',
     });
-    expect(matrix.steps[2]?.env).toEqual({
+    expect(matrix.steps[2]?.run).toBe(BZIP2_INSTALL);
+    expect(matrix.steps[3]?.env).toEqual({
       STATE: '${{ matrix.state }}',
       LEGISTAR_BUDGET: '${{ needs.plan.outputs.budget }}',
     });
-    expect(matrix.steps[2]?.run).toBe(
+    expect(matrix.steps[3]?.run).toBe(
       'pnpm run pipeline local-bodies --state "$STATE" --legistar-budget "$LEGISTAR_BUDGET"',
     );
+    expect(matrix.steps).toHaveLength(4);
     // The plan job holds no key and runs no browser.
     expect(job(local, 'plan').env).toEqual(DATA_ENV);
     expect(job(local, 'plan').container).toBeUndefined();

@@ -39,6 +39,7 @@ import {
   writeParsedAcs,
 } from '../sources/acs.ts';
 import type { AcsRow } from '../sources/acs.ts';
+import { EMPLOYEES_COUNTER, attachEmployees, readAspep } from '../sources/aspep.ts';
 import {
   LISTING_DATASET,
   LISTING_EDITION,
@@ -51,6 +52,7 @@ import {
 } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import {
+  DatasetFileMissingError,
   DatasetRecordMissingError,
   DatasetUnavailableError,
   datasetEntry,
@@ -62,6 +64,8 @@ import { DOTGOV_DATASET, DotgovFormatError, loadDotgov } from '../sources/dotgov
 import type { DotgovEdition, DotgovRow } from '../sources/dotgov.ts';
 import { UNIT_FILE_LAYOUT, readGovFinance, totalThousands } from '../sources/gov-finance.ts';
 import type { GovFinanceInputs } from '../sources/gov-finance.ts';
+import { CCD_LEA, F33, loadNces, ncesWebsite, schoolCrosswalk } from '../sources/nces-edge.ts';
+import type { CcdLea, NcesWebsite } from '../sources/nces-edge.ts';
 import {
   PL_DATASET,
   PL_EDITION,
@@ -77,6 +81,12 @@ import {
   readSchoolBudgets,
   readSchoolFinance,
 } from '../sources/school-finance.ts';
+import {
+  feedsOf,
+  readComptroller,
+  reconcileBudgets,
+} from '../sources/state-comptroller-budgets.ts';
+import type { ComptrollerInputs, ListedUnit } from '../sources/state-comptroller-budgets.ts';
 import {
   CB_STATE_DATASET,
   CB_STATE_EDITION,
@@ -528,10 +538,15 @@ export async function runState(
   if (school.needsSeed) needsSeed.push(SCHOOL_FINANCE_DATASET);
   const acs = await once(ctx, 'acs', () => loadAcs(ctx));
   if (acs.needsSeed) needsSeed.push(ACS_DATASET);
+  // The NCES files (F-33 crosswalk, LEA directory): national, read once; absent ones are skipped.
+  const nces = await loadNces(ctx);
+  needsSeed.push(...nces.needsSeed);
   const register = await once(ctx, 'register', () => loadTimezoneRegister());
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
   const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
   const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
+  const aspep = await readAspep(ctx);
+  const comptroller = await readComptroller(ctx, state);
 
   const layers = await readStateLayers(ctx, state, fips);
   const maskKey = await ensureMaskFile(ctx);
@@ -573,10 +588,15 @@ export async function runState(
     elsd: geoids(layers, 'elsd'),
     scsd: geoids(layers, 'scsd'),
   };
+  const schoolIds = schoolCrosswalk(
+    school.map,
+    nces.f33?.rows ?? null,
+    (geoid) => tiger.unsd.has(geoid) || tiger.elsd.has(geoid) || tiger.scsd.has(geoid),
+  );
   const joined = joinUnits(
     units.map((unit) => ({ ...unit.row, kind: unit.kind })),
     tiger,
-    school.map ?? new Map(),
+    schoolIds.ids,
   );
   const refused = refusedPlaceOverrides(
     units.map((unit) => unit.row),
@@ -598,6 +618,11 @@ export async function runState(
   const permille = schoolJoinPermille(joined);
   if (permille !== null) coverage.set('school_join_rate_permille', permille);
   coverage.set('district_shared', joined.shared.length);
+  coverage.set(
+    'school_join_nces_f33',
+    units.filter((unit) => schoolIds.fromF33.has(unit.row.pid6) && joined.joins.has(unit.row.pid6))
+      .length,
+  );
 
   // Feature names, for district and jurisdiction names.
   const featureByKey = new Map<string, LayerFeature>();
@@ -867,12 +892,21 @@ export async function runState(
     units: units.map((unit) => {
       const ref = joined.joins.get(unit.row.pid6);
       const owned = ref !== undefined && joined.owners.get(featureId(ref)) === unit.row.pid6;
+      const webAddress = unit.row.web_address;
+      // A school unit the listing gives no address takes its NCES agency's directory website.
+      const site = ncesSiteOf(
+        { kind: unit.kind, webAddress },
+        schoolIds.ids.get(unit.row.pid6),
+        nces.leas,
+        checkedAt,
+      );
       return {
         pid6: unit.row.pid6,
         name: unitNames.get(unit.row.pid6) ?? unit.row.unit_name,
         feature: owned ? { layer: ref.layer, geoid: ref.geoid } : null,
-        listed: unit.row.web_address !== null,
-        webAddress: unit.row.web_address,
+        listed: webAddress !== null || site !== null,
+        webAddress,
+        nces: site,
       };
     }),
     previous,
@@ -885,14 +919,24 @@ export async function runState(
     if (key === undefined) return null;
     return geometry.rows.get(key)?.label_point ?? null;
   };
-  const budgeted = stateBudgets({
-    state,
-    fips,
-    units: units.map((unit) => ({ pid6: unit.row.pid6, kind: unit.kind })),
-    finance,
-    schoolBudgets: await readSchoolBudgets(ctx),
-    now: ctx.now,
-  });
+  const budgeted = withComptroller(
+    stateBudgets({
+      state,
+      fips,
+      units: units.map((unit) => ({ pid6: unit.row.pid6, kind: unit.kind })),
+      finance,
+      schoolBudgets: await readSchoolBudgets(ctx),
+      now: ctx.now,
+    }),
+    comptroller,
+    units.map((unit) => ({
+      pid6: unit.row.pid6,
+      kind: unit.kind,
+      name: unit.row.unit_name,
+      county: unit.row.county_area_name,
+    })),
+    ctx.now,
+  );
   const stateBudget = stateGovernmentBudget(finance, fips, ctx.now);
   recordBudgets(ctx, state, budgeted, stateBudget, coverage, checks);
   let parentUnmatched = 0;
@@ -948,13 +992,16 @@ export async function runState(
     checks.push({ name: `dataset:${id}`, passed: false, detail: 'needs_seed' });
   }
 
+  const staffed = attachEmployees(aspep, state, jurisdictions, ctx.now);
+  coverage.set(EMPLOYEES_COUNTER, staffed.withValue);
+
   // Writing, in the stage's order, each file sorted by its key.
-  jurisdictions.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  staffed.rows.sort((a, b) => byteOrder(a.source_key, b.source_key));
   districts.sort((a, b) => byteOrder(a.source_key, b.source_key));
   fallbacks.sort((a, b) => byteOrder(a.source_key, b.source_key));
   geometryRows.sort((a, b) => byteOrder(a.source_key, b.source_key));
   const files = [
-    await opts.out.writeRows('jurisdictions', jurisdictions),
+    await opts.out.writeRows('jurisdictions', staffed.rows),
     await opts.out.writeRows('districts', districts),
     await opts.out.writeRows('district_fallbacks', fallbacks),
     await opts.out.writeRows('geometry', geometryRows),
@@ -969,9 +1016,64 @@ export async function runState(
     [ACS_DATASET, ACS_EDITION],
     [PL_DATASET, PL_EDITION],
   ];
+  if (nces.f33 !== null) used.push([F33.dataset, F33.edition]);
+  if (nces.leas !== null) used.push([CCD_LEA.dataset, CCD_LEA.edition]);
   for (const [dataset, edition] of finance.used) used.push([dataset, edition]);
+  for (const [dataset, edition] of aspep.used) used.push([dataset, edition]);
+  for (const [dataset, edition] of comptroller.used) used.push([dataset, edition]);
   if (dotgovEdition !== null) used.push([DOTGOV_DATASET, dotgovEdition]);
   return { files, checks, datasets: datasetEntries(ctx, used) };
+}
+
+/**
+ * The Census step's budgets with the state's own finance reports applied by the two-source rule
+ * (sources/state-comptroller-budgets.ts); the counters gain the reconciliation's, and the budget
+ * and conflict counts follow the new figures.
+ */
+function withComptroller(
+  budgeted: StateBudgets,
+  comptroller: ComptrollerInputs,
+  units: readonly ListedUnit[],
+  now: Date,
+): StateBudgets {
+  if (comptroller.totals.length === 0) return budgeted;
+  const reconciled = reconcileBudgets(
+    {
+      units,
+      budgets: budgeted.budgets,
+      conflicts: budgeted.conflicts,
+      totals: comptroller.totals,
+    },
+    now,
+  );
+  const counters = new Map(budgeted.counters);
+  for (const [name, value] of reconciled.counters) counters.set(name, value);
+  counters.set('budgets:with_budget', reconciled.budgets.size);
+  counters.set('budgets:conflicts', reconciled.conflicts.length);
+  return { ...budgeted, budgets: reconciled.budgets, conflicts: reconciled.conflicts, counters };
+}
+
+/** The listing's names and counties of a refreshed state's units; none when the listing is gone. */
+async function listedUnitsOf(
+  ctx: RunContext,
+  fips: string,
+  units: readonly { readonly pid6: string; readonly kind: UnitKind }[],
+): Promise<ListedUnit[]> {
+  const kinds = new Map(units.map((unit) => [unit.pid6, unit.kind]));
+  const out: ListedUnit[] = [];
+  try {
+    for await (const row of readParsedListing(ctx, LISTING_EDITION)) {
+      const kind = row.fips_state === fips ? kinds.get(row.pid6) : undefined;
+      if (kind !== undefined) {
+        out.push({ pid6: row.pid6, kind, name: row.unit_name, county: row.county_area_name });
+      }
+    }
+  } catch (error) {
+    if (!(error instanceof DatasetFileMissingError)) throw error;
+    ctx.log.warn('budgets.listing_missing', { edition: LISTING_EDITION });
+    return [];
+  }
+  return out;
 }
 
 /** The coverage counter of the state government's budget: 1 when the state row carries one. */
@@ -1126,14 +1228,20 @@ export async function refreshBudgets(
       : [],
   );
   const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
-  const budgeted = stateBudgets({
-    state,
-    fips,
-    units,
-    finance,
-    schoolBudgets: await readSchoolBudgets(ctx),
-    now: ctx.now,
-  });
+  const comptroller = await readComptroller(ctx, state);
+  const budgeted = withComptroller(
+    stateBudgets({
+      state,
+      fips,
+      units,
+      finance,
+      schoolBudgets: await readSchoolBudgets(ctx),
+      now: ctx.now,
+    }),
+    comptroller,
+    feedsOf(state).length === 0 ? [] : await listedUnitsOf(ctx, fips, units),
+    ctx.now,
+  );
   const coverage = new Coverage();
   for await (const row of readStageRows(
     ctx.bucket,
@@ -1178,6 +1286,7 @@ export async function refreshBudgets(
   await writeBudgetConflicts(ctx, state, budgeted.conflicts);
   const datasets: Record<string, StageResult['datasets'][string]> = { ...meta.datasets };
   Object.assign(datasets, datasetEntries(ctx, finance.used));
+  Object.assign(datasets, datasetEntries(ctx, comptroller.used));
   return { files, checks, datasets };
 }
 
@@ -1187,14 +1296,33 @@ export async function refreshBudgets(
 /** The coverage counters of step 10: `base --part websites` recomputes these and keeps the rest. */
 export const WEBSITE_COUNTERS: readonly string[] = [
   'units_with_website',
+  'units_website_from_nces',
   'units_website_valid',
   'website_invalid',
   'website_unchecked',
   ...DISCOVERY_COUNTERS,
 ];
 
-type WebsiteUnit = DiscoveryUnit & { readonly webAddress: string | null };
+type WebsiteUnit = DiscoveryUnit & {
+  readonly webAddress: string | null;
+  /** The NCES directory's website of a school unit whose listing row gives none, else null. */
+  readonly nces: NcesWebsite | null;
+};
 type Site = { url: string; meta: FieldMetaRow };
+
+/**
+ * The NCES directory's website of a school unit whose listing row gives no address, or null: the
+ * agency is the one the school crosswalk names for the unit (D-311).
+ */
+function ncesSiteOf(
+  unit: { readonly kind: string; readonly webAddress: string | null },
+  leaid: string | undefined,
+  leas: ReadonlyMap<string, CcdLea> | null,
+  checkedAt: string,
+): NcesWebsite | null {
+  if (unit.kind !== 'school_district' || unit.webAddress !== null) return null;
+  return ncesWebsite(leaid === undefined ? undefined : leas?.get(leaid), checkedAt);
+}
 
 /**
  * A fetcher that passes every request on and remembers where each answered page's body is, so the
@@ -1257,9 +1385,10 @@ async function wikidataSites(
 }
 
 /**
- * Step 10 (D-310, D-320): each listed address is validated; for each unit with none, a site the
- * .gov registry or the unit's Wikidata item names is kept when it validates and names the unit.
- * Sets the step's coverage counters and returns each unit's website and the registry edition read.
+ * Step 10 (D-310, D-320): each listed address, and the NCES directory's address of a school unit
+ * the listing gives none, is validated; for each unit with neither, a site the .gov registry or the
+ * unit's Wikidata item names is kept when it validates and names the unit. Sets the step's
+ * coverage counters and returns each unit's website and the registry edition read.
  */
 async function websiteStep(
   ctx: RunContext,
@@ -1273,13 +1402,17 @@ async function websiteStep(
 ): Promise<{ websites: Map<string, Site | null>; dotgovEdition: string | null }> {
   const { coverage, checkedAt, previous } = input;
   const websites = new Map<string, Site | null>();
-  const withWebsite = input.units.filter((unit) => unit.webAddress !== null);
+  for (const name of WEBSITE_COUNTERS) coverage.set(name, 0);
+  const withWebsite = input.units.filter((unit) => unit.webAddress !== null || unit.nces !== null);
   coverage.set('units_with_website', withWebsite.length);
-  for (const name of WEBSITE_COUNTERS) {
-    if (name !== 'units_with_website') coverage.set(name, 0);
-  }
+  coverage.set(
+    'units_website_from_nces',
+    withWebsite.filter((unit) => unit.webAddress === null).length,
+  );
   await pool(withWebsite, WEBSITE_CONCURRENCY, async (unit) => {
-    const address = unit.webAddress ?? '';
+    const nces = unit.webAddress === null ? unit.nces : null;
+    const address = unit.webAddress ?? nces?.address ?? '';
+    const freshMeta = (): FieldMetaRow => nces?.meta ?? websiteMeta(unit.pid6, address, checkedAt);
     const verdict = await validateWebsite(ctx.fetcher, address, state);
     const before = previous.get(unitKey(unit.pid6)) ?? null;
     const outcome = websiteOutcome(verdict, before?.url ?? null);
@@ -1287,19 +1420,13 @@ async function websiteStep(
     if (outcome.website === null) {
       websites.set(unit.pid6, null);
     } else if (outcome.kept && before !== null) {
-      websites.set(unit.pid6, {
-        url: outcome.website,
-        meta: before.meta ?? websiteMeta(unit.pid6, address, checkedAt),
-      });
+      websites.set(unit.pid6, { url: outcome.website, meta: before.meta ?? freshMeta() });
     } else {
-      websites.set(unit.pid6, {
-        url: outcome.website,
-        meta: websiteMeta(unit.pid6, address, checkedAt),
-      });
+      websites.set(unit.pid6, { url: outcome.website, meta: freshMeta() });
     }
   });
 
-  const unlisted = input.units.filter((unit) => unit.webAddress === null);
+  const unlisted = input.units.filter((unit) => unit.webAddress === null && unit.nces === null);
   if (unlisted.length === 0) return { websites, dotgovEdition: null };
   const dotgov = await dotgovOnce(ctx);
   const wikidata = unlisted.some((unit) => wikidataCode(unit.feature) !== null)
@@ -1388,6 +1515,48 @@ const DistrictOwnerSchema = z.looseObject({
   geometry_quality: z.string(),
 });
 const TIGER_KEY = /^tiger:([a-z0-9]+):(\d+)$/;
+const SCHOOL_LAYERS: ReadonlySet<string> = new Set(['unsd', 'elsd', 'scsd']);
+
+/**
+ * The NCES agency of each school unit in a websites refresh, and the directory it reads (D-311):
+ * the school district the unit owns in the stored output, which is the agency the base load joined
+ * it by; else the base load's crosswalk, with the stored school districts standing in for the
+ * school layers.
+ */
+async function refreshSchoolIds(
+  ctx: RunContext,
+  features: ReadonlyMap<string, { layer: string; geoid: string }>,
+): Promise<{
+  leaidOf: (sourceKey: string, pid6: string) => string | undefined;
+  leas: ReadonlyMap<string, CcdLea> | null;
+  used: [string, string][];
+}> {
+  const nces = await loadNces(ctx);
+  let census: ReadonlyMap<string, string> | null = null;
+  try {
+    census = (await once(ctx, 'school', () => loadSchool(ctx))).map;
+  } catch (error) {
+    if (!(error instanceof DatasetUnavailableError)) throw error;
+    ctx.log.warn('websites.school_finance_unavailable', { reason: error.reason });
+  }
+  const stored = new Set(
+    [...features.values()]
+      .filter((feature) => SCHOOL_LAYERS.has(feature.layer))
+      .map((feature) => feature.geoid),
+  );
+  const ids = schoolCrosswalk(census, nces.f33?.rows ?? null, (geoid) => stored.has(geoid)).ids;
+  const used: [string, string][] = [];
+  if (nces.f33 !== null) used.push([F33.dataset, F33.edition]);
+  if (nces.leas !== null) used.push([CCD_LEA.dataset, CCD_LEA.edition]);
+  return {
+    leaidOf: (sourceKey, pid6) => {
+      const owned = features.get(sourceKey);
+      return owned !== undefined && SCHOOL_LAYERS.has(owned.layer) ? owned.geoid : ids.get(pid6);
+    },
+    leas: nces.leas,
+    used,
+  };
+}
 
 /**
  * `base --part websites` (PIPE-base-load step 10, D-320): from the state's newest complete stage 1
@@ -1442,6 +1611,14 @@ export async function refreshWebsites(
   );
   const listedByPid6 = new Map(listed.map((row) => [row.pid6, row]));
   const unitKinds: ReadonlySet<string> = new Set(UNIT_KINDS);
+  const addressOf = (pid6: string): string | null => listedByPid6.get(pid6)?.web_address ?? null;
+  // The NCES directory is read only when a school unit has no listed address (refreshSchoolIds).
+  const schools = rows.some(
+    (row) =>
+      row.kind === 'school_district' && row.census_id !== null && addressOf(row.census_id) === null,
+  )
+    ? await refreshSchoolIds(ctx, features)
+    : null;
   const previous = new Map<string, { url: string; meta: FieldMetaRow | null }>();
   const units: WebsiteUnit[] = [];
   for (const row of rows) {
@@ -1449,13 +1626,23 @@ export async function refreshWebsites(
       previous.set(row.source_key, { url: row.website, meta: row.field_meta['website'] ?? null });
     }
     if (row.census_id === null || !unitKinds.has(row.kind)) continue;
-    const webAddress = listedByPid6.get(row.census_id)?.web_address ?? null;
+    const webAddress = addressOf(row.census_id);
+    const site =
+      schools === null
+        ? null
+        : ncesSiteOf(
+            { kind: row.kind, webAddress },
+            schools.leaidOf(row.source_key, row.census_id),
+            schools.leas,
+            checkedAt,
+          );
     units.push({
       pid6: row.census_id,
       name: row.name,
       feature: features.get(row.source_key) ?? null,
-      listed: webAddress !== null,
+      listed: webAddress !== null || site !== null,
       webAddress,
+      nces: site,
     });
   }
 
@@ -1504,6 +1691,7 @@ export async function refreshWebsites(
     }
   }
   const datasets: Record<string, StageResult['datasets'][string]> = { ...meta.datasets };
+  if (schools !== null) Object.assign(datasets, datasetEntries(ctx, schools.used));
   if (dotgovEdition !== null) {
     Object.assign(datasets, datasetEntries(ctx, [[DOTGOV_DATASET, dotgovEdition]]));
   }

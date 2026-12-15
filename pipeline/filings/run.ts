@@ -649,6 +649,8 @@ type SourceRun = {
   fetched?: { fetchedAt: string; lastModified: string | null };
   /** A national source's files and checks by the state they were written to. */
   byState?: Map<string, FileEntry[]>;
+  /** True for a `none` (`empty`) snapshot of a list the source answered with no one on it. */
+  listedEmpty?: boolean;
 };
 
 async function runSource(
@@ -680,7 +682,11 @@ async function runSource(
     changed: rest.changed ?? false,
     newKeys: rest.newKeys ?? 0,
   });
-  const log = (outcome: SourceOutcome, extra: Record<string, string> = {}): void => {
+  const log = (
+    outcome: SourceOutcome,
+    extra: Record<string, string> = {},
+    listedEmpty = false,
+  ): void => {
     const fields = {
       source,
       state,
@@ -695,6 +701,8 @@ async function runSource(
     };
     if (leftForLocalCollection(outcome, opts.localOnly)) {
       ctx.log.info('filings.source_local_only', fields);
+    } else if (listedEmpty) {
+      ctx.log.info('filings.source_empty', fields);
     } else if (outcome.outcome === 'none') {
       ctx.log.warn('filings.source_failed', fields);
     } else {
@@ -717,6 +725,7 @@ async function runSource(
     counts: { rows: number; errors: number },
     checks: Check[] = [],
     extra: Record<string, string> = {},
+    listedEmpty = false,
   ): Promise<SourceRun> => {
     if (!opts.dryRun) {
       const failure: SourceFailure = {
@@ -736,8 +745,10 @@ async function runSource(
     }
     await recordAttempt('none');
     const outcome = outcomeOf('none', { reason, ...counts });
-    log(outcome, extra);
-    return { outcome, files: [], checks };
+    log(outcome, extra, listedEmpty);
+    return listedEmpty
+      ? { outcome, files: [], checks, listedEmpty }
+      : { outcome, files: [], checks };
   };
 
   const national = state === NATIONAL_STATE;
@@ -801,7 +812,11 @@ async function runSource(
     { name: `personal_data:${source}`, passed: personal === 0, detail },
   ];
   if (status.snapshot === 'none') {
-    return fail(status.reason, detail, { rows, errors }, checks);
+    // A list the source answered in its known shape with no one on it (between filing periods) is
+    // recorded `none` (`empty`) like any other, so nothing is inferred from it (D-328), but it is
+    // not a failure of the run. Zero rows the adapter did not vouch for as such still fail.
+    const listedEmpty = status.reason === 'empty' && result.listedEmpty === true;
+    return fail(status.reason, detail, { rows, errors }, checks, {}, listedEmpty);
   }
   if (personal > 0) {
     // The count only: a matched value is never logged (D-084).
@@ -979,7 +994,9 @@ export async function runFilingsDetailed(
     }
     outcomes.push(run.outcome);
     failed ||=
-      run.outcome.outcome === 'none' && !leftForLocalCollection(run.outcome, opts.localOnly);
+      run.outcome.outcome === 'none' &&
+      !leftForLocalCollection(run.outcome, opts.localOnly) &&
+      run.listedEmpty !== true;
     const recorded = records.get(adapter.state) ?? [];
     recorded.push(runSourceRecord(ctx, run));
     records.set(adapter.state, recorded);

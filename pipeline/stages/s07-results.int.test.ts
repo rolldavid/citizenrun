@@ -469,6 +469,29 @@ describe('s07-results', () => {
     });
   });
 
+  it('rows with a blank office are written to the unmapped file as an unmapped office string', async () => {
+    const { bucket } = await getTestBucket('data');
+    const withBlank = `${csv.trimEnd()}
+2024,GEN,FALSE,ZZ,,003,Fixture Gamma,,,TRUE,7,,2024-11-05,STATE,TOTAL,99001,99001,P1
+2024,GEN,FALSE,ZZ,,003,Fixture Delta,,,FALSE,5,,2024-11-05,STATE,TOTAL,99001,99001,P2
+2024,GEN,FALSE,ZZ,,,Fixture Delta,,,FALSE,3,,2024-11-05,STATE,TOTAL,99001,99001,P1
+`;
+    const ctx = context(bucket, withBlank, true);
+    await seed(ctx);
+    const { exitCode, summaries } = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(summaries.map((s) => s.errorClass)).toEqual([null]);
+    expect(exitCode).toBe(0);
+    const unmapped = await rows(bucket, 'unmapped', UnmappedRowSchema);
+    expect(
+      unmapped
+        .filter((row) => row.office === '')
+        .map((row) => [row.source_key, row.district, row.reason, row.rows]),
+    ).toEqual([
+      ['2024|STATE||003|office_string', '003', 'office_string', 2],
+      ['2024|STATE|||office_string', '', 'office_string', 1],
+    ]);
+  });
+
   it('a contest on the date of its office retention election is a retention result under the template rule', async () => {
     const { bucket } = await getTestBucket('data');
     // Fixture rows: a yes and no question counted to the class 1 office on the date of a retention
@@ -663,6 +686,33 @@ describe('s07-results', () => {
       passed: false,
       detail: `not_found:no_file:${DOI}`,
     });
+  });
+
+  it('a history run reads every MEDSL year, so its output keeps the rows before its year', async () => {
+    const { bucket } = await getTestBucket('data');
+    const first = context(bucket, csv, true);
+    await seed(first);
+    expect((await runStage(stage, first, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    const before = await rows(bucket, 'results', BResultSchema);
+    expect(before.map((row) => row.election_date)).toEqual([
+      '2018-11-06',
+      '2024-11-05',
+      '2018-11-06',
+    ]);
+    // A window that starts after every MEDSL year still reads them all and writes the same rows.
+    const { exitCode, summaries } = await runStage(
+      stage.withFrom(2026),
+      context(bucket, csv, true),
+      ['ZZ'],
+      { dryRun: false },
+    );
+    expect(summaries.map((s) => [s.errorClass, s.failedChecks])).toEqual([[null, []]]);
+    expect(exitCode).toBe(0);
+    expect(await rows(bucket, 'results', BResultSchema)).toEqual(before);
+    const names = (await readStageMeta(bucket, 's07-results', 'ZZ'))?.checks.map((c) => c.name);
+    for (const year of ['2018', '2020', '2022', '2024']) {
+      expect(names).toContain(`dataset:medsl-precinct-${year}`);
+    }
   });
 });
 

@@ -668,6 +668,8 @@ describe('ListRow', () => {
       trailing: edit(onEdit),
     });
     const button = screen.getByTestId(EDIT);
+    // The action can flow underneath its link when there is too little room beside it.
+    expect(row.parentElement?.parentElement?.style.flexWrap).toBe('wrap');
     // Neither target holds the other.
     expect(row.contains(button)).toBe(false);
     expect(button.contains(row)).toBe(false);

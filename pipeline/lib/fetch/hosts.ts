@@ -159,6 +159,25 @@ export function hostIsOrUnder(host: string, listed: string): boolean {
   return h === l || h.endsWith(`.${l}`);
 }
 
+/**
+ * Shared object storage: Amazon S3 (path-style and bucket hosts of every region), Google Cloud
+ * Storage and Azure Blob Storage. One such host serves the buckets of many publishers, and it
+ * answers 403 for a key that does not exist when the bucket does not let anyone list it, so a plain
+ * 403 there is that one object's answer, never the host refusing the crawler (7.1 rule 5). A
+ * challenge page from such a host still blocks it.
+ */
+const SHARED_STORAGE_HOSTS: readonly RegExp[] = [
+  /^(?:[a-z0-9.-]+\.)?s3(?:[.-][a-z0-9-]+)*\.amazonaws\.com$/,
+  /^(?:[a-z0-9._-]+\.)?storage\.googleapis\.com$/,
+  /^[a-z0-9]+\.blob\.core\.windows\.net$/,
+];
+
+/** True when `host` is a shared object storage host (SHARED_STORAGE_HOSTS). */
+export function isSharedStorageHost(host: string): boolean {
+  const lower = host.toLowerCase();
+  return SHARED_STORAGE_HOSTS.some((pattern) => pattern.test(lower));
+}
+
 /** A forbidden source's host, a subdomain of one, or a never-fetched host. */
 export function isForbiddenHost(host: string, rules: SourceHostRules): boolean {
   return [...rules.forbiddenHosts, ...NEVER_FETCHED_HOSTS].some((listed) =>
@@ -225,6 +244,30 @@ export class HostRegistry {
       last_checked_at: nowIso,
       reason,
     };
+  }
+
+  /**
+   * Removes every `first_request_403` mark on a shared object storage host, which the fetcher no
+   * longer sets (a 403 there is one object's answer), so each such host is asked again. Returns
+   * the hosts removed, in byte order; the caller saves the file when there are any.
+   */
+  liftSharedStorageBlocks(): readonly string[] {
+    const lifted = Object.entries(this.#hosts)
+      .filter(
+        ([host, entry]) =>
+          entry.status === 'blocked_from_ci' &&
+          entry.reason === 'first_request_403' &&
+          isSharedStorageHost(host),
+      )
+      .map(([host]) => host)
+      .sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+    if (lifted.length > 0) {
+      const removed = new Set(lifted);
+      this.#hosts = Object.fromEntries(
+        Object.entries(this.#hosts).filter(([host]) => !removed.has(host)),
+      );
+    }
+    return lifted;
   }
 
   markOk(host: string, status: number, nowIso: string): void {

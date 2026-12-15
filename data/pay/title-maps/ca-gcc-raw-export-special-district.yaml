@@ -1,0 +1,288 @@
+# The governing board positions of California special districts in the State Controller's
+# Government Compensation in California raw export (TitleMapFileSchema), as the districts write
+# them in rows flagged ElectedOfficial. Every row names special-district-other; the reader gives
+# each district's rows to the board office types its stated activities name
+# (pipeline/sources/state-payrolls.ts, activityOfficeTypes), each register with this map under
+# its own office type. Board officers (president, chair, secretary, treasurer) are not mapped.
+register: ca-gcc-raw-export-special-district
+rows:
+  - { position: 'Director', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Board Member', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Trustee', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Board Of Directors', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Board Director', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Commissioner', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Board Of Director', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Member', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Board', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Board Members', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Governing Board', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Director, Board Of Directors',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Council Member', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Elected Board Member',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Board Trustee', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Director Board Member',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Directors', office_type_id: special-district-other, title_contains: null }
+  - { position: '125  Trustee', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Board Of Commissioner',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Commissioners', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Director/Trustee', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Director (Board Member)',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Governing Board Members',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Elected Director', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Director Of The Board',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Board Commissioner', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Board Member - Elect',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Publicly Elected Board Member',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors Member',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Library Board Trustee',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Director Of Board', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Fire Board Director',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Director, Board Member',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Board of Trustees', office_type_id: special-district-other, title_contains: null }
+  - { position: '172  Board Member', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Director Palomar Health Board',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Member Zone 7',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Dir Palomar Health Board',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Director Division 3',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Director Division 5',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Trustee Of The Board',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Board Directors', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Director Division 2',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Director Division 4',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Member Of The Board Of Directors',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Member/Director',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Governing Body', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Director / Board Member',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Board Of Member', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Director Division 1',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Director Division 6',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Director Division 7',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'MWD Director', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Board Of Directors Division 5',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors  #1',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors  #2',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors  #3',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors  #4',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors  #5',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Director Division 2',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Director Division 3',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Director Division 4',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Director Division 5',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Director Nc 1',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Director Nc 2',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Director-Division 1',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Elected Director Wda',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Member-At -Large',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Director Division I',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Commissioner #1', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Commissioner #2', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Commissioner #3', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Commissioner #4', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Commissioner $5', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Board Member 3', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Board Member 4', office_type_id: special-district-other, title_contains: null }
+  - { position: 'Board Member 5', office_type_id: special-district-other, title_contains: null }
+  - {
+      position: 'Board Of Directors Division 1',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors Division 2',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors Division 3',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors Division 4',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors NC 1',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - {
+      position: 'Board Of Directors NC 2',
+      office_type_id: special-district-other,
+      title_contains: null,
+    }
+  - { position: 'Director-At-Large', office_type_id: special-district-other, title_contains: null }

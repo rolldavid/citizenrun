@@ -36,7 +36,7 @@ import type { SiteCandidate } from '../crawl/bodies-discover.ts';
 import type { GoverningBodyRow } from '../crawl/registry-schema.ts';
 import { seatLabelOf } from '../crawlers/parsers/bodies/index.ts';
 import { meetingClassesOf } from '../crawlers/parsers/bodies/sentences.ts';
-import { termEndDate } from '../extract/holder-details.ts';
+import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
@@ -1298,12 +1298,62 @@ export type RosterMergeOutput = {
   readonly counts: Readonly<Record<string, number>>;
 };
 
+/** The proof with no contact value in its quote or address, or null when none can be kept. */
+function contactFreeProof(proof: FieldMetaRow, name: string): FieldMetaRow | null {
+  if (proof.source_url !== null && looksPersonal(proof.source_url)) return null;
+  if (proof.quote === null || !looksPersonal(proof.quote)) return proof;
+  const quote = contactFreeQuote(proof.quote, name);
+  return quote === null ? null : { ...proof, quote };
+}
+
+/**
+ * A holding with no contact value in any string it gives the people and officeholders files
+ * (D-084): a name that holds one refuses the holding; a seat label or member page that does is left
+ * out; a quote keeps only its part before the first contact value, and when that part no longer
+ * names the holder the person's proof refuses the holding and a date's proof drops the date.
+ */
+export function withoutContactData(holding: RosterHolding): RosterHolding | null {
+  const names = [holding.name, holding.first, holding.middle, holding.last, holding.suffix];
+  if (names.some((value) => value !== null && looksPersonal(value))) return null;
+  const proof = contactFreeProof(holding.proof, holding.name);
+  if (proof === null) return null;
+  const sinceProof =
+    holding.sinceProof === null ? null : contactFreeProof(holding.sinceProof, holding.name);
+  const termEndProof =
+    holding.termEndProof === null ? null : contactFreeProof(holding.termEndProof, holding.name);
+  const seatLabel =
+    holding.seatLabel !== null && looksPersonal(holding.seatLabel) ? null : holding.seatLabel;
+  const website =
+    holding.website !== null && looksPersonal(holding.website) ? null : holding.website;
+  if (
+    proof === holding.proof &&
+    sinceProof === holding.sinceProof &&
+    termEndProof === holding.termEndProof &&
+    seatLabel === holding.seatLabel &&
+    website === holding.website
+  ) {
+    return holding;
+  }
+  return {
+    ...holding,
+    seatLabel,
+    since: holding.sinceProof !== null && sinceProof === null ? null : holding.since,
+    termEnd: holding.termEndProof !== null && termEndProof === null ? null : holding.termEnd,
+    proof,
+    sinceProof,
+    termEndProof,
+    website,
+  };
+}
+
 /**
  * PIPE-confidence over a state's local holders (B4): a roster holding names a current holder of the
  * same office with the same name key, which a second distinct source raises to high, and fills the
  * seat, start and term end that holder leaves unknown; a holding no current holder answers to is a
  * new medium holder under the roster person key. An office whose new holders would pass its seats
- * keeps none of them (listed `over_seats`). Results-derived holders only confirm.
+ * keeps none of them (listed `over_seats`). Results-derived holders only confirm. Every holding is
+ * first cleared of contact values (`withoutContactData`); one refused is counted `roster_personal`,
+ * one trimmed `roster_contact_trimmed`.
  */
 export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const counts: Record<string, number> = {
@@ -1312,6 +1362,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     roster_high: 0,
     roster_over_seats: 0,
     derived_confirmed: 0,
+    roster_personal: 0,
+    roster_contact_trimmed: 0,
   };
   const bump = (name: string, by = 1): void => {
     counts[name] = (counts[name] ?? 0) + by;
@@ -1358,7 +1410,13 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     rows.set(sourceKey, next);
   };
 
-  for (const holding of input.holdings) {
+  for (const found of input.holdings) {
+    const holding = withoutContactData(found);
+    if (holding === null) {
+      bump('roster_personal');
+      continue;
+    }
+    if (holding !== found) bump('roster_contact_trimmed');
     const key = holderNameKey(holding.first, holding.last, holding.name);
     if (key === null) continue;
     const same = currentOn(holding.officeKey).filter((row) => keyOf(row.person_key) === key);

@@ -540,7 +540,14 @@ describe('OfficeMap', () => {
     act(() => {
       mapFake.emitCameraIdle({ ...CAMERA, zoom: 4 });
     });
-    expect(screen.getByTestId('explore.map-notice').textContent).toBe('Zoom in to see offices.');
+    expect(screen.getByTestId('explore.map-notice').getAttribute('aria-label')).toBe(
+      'Zoom to offices',
+    );
+    mapFake.scriptCamera({ ...CAMERA, zoom: 4 });
+    await settle(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Zoom to offices' }));
+    });
+    expect(callsOf('flyTo').at(-1)?.target).toEqual({ center: CAMERA.center, zoom: 8 });
     act(() => {
       mapFake.emitCameraIdle({ ...CAMERA, zoom: 8 });
     });
@@ -553,7 +560,9 @@ describe('OfficeMap', () => {
     draw({ level: 'local' });
     expect(screen.queryByTestId('explore.map-notice')).toBeNull();
     await settle(ready);
-    expect(screen.getByTestId('explore.map-notice').textContent).toBe('Zoom in to see offices.');
+    expect(screen.getByTestId('explore.map-notice').getAttribute('aria-label')).toBe(
+      'Zoom to offices',
+    );
     act(() => {
       mapFake.emitCameraIdle({ ...CAMERA, zoom: 8 });
     });

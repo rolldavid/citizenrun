@@ -276,6 +276,7 @@ describe('the command line', () => {
         'collect-local',
         'collect',
         'housekeeping',
+        'results-rekey',
         'home-copy',
         'datasets seed',
         'crawl',
@@ -300,6 +301,7 @@ describe('the command line', () => {
         'promote',
         'coverage',
         'coverage-diff',
+        'office-coverage',
         'crawl-size',
         'crawl-inventory',
         'crawl-registry',
@@ -1890,6 +1892,61 @@ describe('coverage-diff', () => {
     expect(existsSync(out)).toBe(false);
     const [bucket] = bucketCalls.made;
     expect(bucket?.keys().filter((key) => key.startsWith('reports/coverage-diff/'))).toEqual([]);
+  });
+});
+
+describe('office-coverage', () => {
+  const quick = { validateDataFiles: () => Promise.resolve() };
+
+  it('is registered with its options', async () => {
+    const { deps } = fixtureDeps(quick);
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  office-coverage --full <version|latest> --state <ST,ST>',
+    );
+  });
+
+  it('a usage error exits 2 before the environment is read: an empty or all scope is never all', async () => {
+    const { deps } = fixtureDeps({
+      ...quick,
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    const full = ['--full', '20270301T120000Z-full'];
+    for (const argv of [
+      ['office-coverage', ...full],
+      ['office-coverage', ...full, '--state', 'all'],
+      ['office-coverage', ...full, '--state', 'US'],
+      ['office-coverage', '--state', 'KY'],
+      ['office-coverage', '--full', '20270301T120000Z-filings', '--state', 'KY'],
+      ['office-coverage', ...full, '--state', 'KY', '--records', 'latest'],
+      ['office-coverage', ...full, '--state', 'KY', '--money', '20270301T120000Z-records'],
+      ['office-coverage', ...full, '--state', 'KY', '--as-of', '2027-03-01'],
+      ['office-coverage', ...full, '--state', 'KY', '--baseline', '../x'],
+      ['office-coverage', ...full, '--state', 'KY', '--jurisdictions', 'a,,b'],
+      ['office-coverage', ...full, '--state', 'KY', '--kind', 'x'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('an edition the home does not hold exits 1 with an incomplete report and no other write', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps(quick);
+    expect(
+      await main(['office-coverage', '--full', '20270301T120000Z-full', '--state', 'KY,WA'], deps),
+    ).toBe(1);
+    const [bucket] = bucketCalls.made;
+    const written = bucket?.keys() ?? [];
+    expect(written.filter((key) => key.startsWith('reports/office-coverage/'))).toHaveLength(3);
+    expect(
+      written.filter(
+        (key) => !key.startsWith('reports/office-coverage/') && !key.startsWith('reports/runs/'),
+      ),
+    ).toEqual([]);
+    expect(printed.join('\n')).toContain('KY incomplete full:manifest:manifest_missing');
   });
 });
 
