@@ -22,6 +22,7 @@ import type { RecordsAliasesFile, RecordsBodyEntry } from '../lib/data-files.ts'
 import { aliasNameKey } from '../lib/data-files-records.ts';
 import type { PartyAliases } from '../lib/party.ts';
 import { repoRoot } from '../lib/paths.ts';
+import { StageOutputMismatchError } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { openstatesApiKey } from '../sources/openstates-api.ts';
@@ -70,6 +71,7 @@ import {
   buildRollCall,
   bump,
   cleanText,
+  fullDate,
   codePoints,
   cutChars,
   datedVersions,
@@ -88,7 +90,21 @@ import type {
   RawMembership,
   RawVote,
 } from './openstates-build.ts';
-import { extractStates, readSelectedTexts, stateJurisdictionId } from './openstates-extract.ts';
+import { latestExecutiveOutput } from './executive-io.ts';
+import {
+  DEFAULT_WINDOW_FROM,
+  extractStates,
+  readSelectedTexts,
+  stateJurisdictionId,
+} from './openstates-extract.ts';
+import {
+  FullBundleInvalidError,
+  FullBundleMissingError,
+  readPeopleFacts,
+} from './own-words-people.ts';
+import { selectByRules } from './select.ts';
+import { currentMembersOf, executiveMeasures, sponsoredOnly } from './select-sponsored.ts';
+import type { ExecutiveMeasureSelection, SponsorLink } from './select-sponsored.ts';
 import type { DumpExtract, ExtractInput, StateExtract } from './openstates-extract.ts';
 import {
   DumpCursorSchema,
@@ -318,7 +334,145 @@ export type StateDumpRows = {
   readonly parties: PartyAliases;
   /** The names the read kept (`readStateDumpRows`). */
   readonly voterNames: VoterNames;
+  /**
+   * Rules 6 and 7's candidates (`widen`): the state's bills no kept vote event names that were
+   * introduced in the window or that an executive action names, with their abstracts, versions,
+   * sponsorships and sources; empty when the read was not widened.
+   */
+  readonly unvotedBills?: ReadonlyMap<string, RawBill>;
+  /** Each kept bill's `first_action_date` day (null when the dump gives none). */
+  readonly introduced?: ReadonlyMap<string, string | null>;
 };
+
+/**
+ * What widens a read to rules 6 and 7 (PIPE-records-select): the window start per state and the
+ * executive bills.
+ */
+export type DumpWiden = {
+  /** The earliest `window_from` of each requested state's bodies. */
+  readonly windowFrom: ReadonlyMap<string, string>;
+  /** Bill ids an executive output names, kept whatever their introduction day. */
+  readonly bills: ReadonlySet<string>;
+};
+
+const isTrueValue = (value: string | null | undefined): boolean =>
+  value === 't' || value === 'true';
+
+/** How an unvoted bill keeps a row of each bill table, as the extraction keeps a voted bill's. */
+const BILL_PARTS: Partial<Record<DumpTableName, (bill: RawBill, row: DumpRow) => void>> = {
+  opencivicdata_billabstract: (bill, row) => {
+    bill.abstracts.push({ id: row['id'] ?? '', text: row['abstract'] ?? '' });
+  },
+  opencivicdata_billversion: (bill, row) => {
+    bill.versions.push({ date: row['date'] ?? null, note: row['note'] ?? null });
+  },
+  opencivicdata_billsponsorship: (bill, row) => {
+    const personId = row['person_id'] ?? null;
+    bill.sponsors.push({
+      primary: isTrueValue(row['primary']),
+      personId: personId === '' ? null : personId,
+    });
+  },
+  opencivicdata_billsource: (bill, row) => {
+    const url = row['url'];
+    if (url !== null && url !== undefined && url !== '') bill.sources.push(url);
+  },
+};
+
+/**
+ * A tap on the dump's tables that also keeps rules 6 and 7's bills (`widen`) beside the
+ * extraction's own: each requested state's sessions, then every bill of those sessions introduced
+ * on or after the state's window start or named in `widen.bills`, with its abstract, version,
+ * sponsorship and source rows. The extraction's rows reach it unchanged; the extra rows are kept
+ * here as the extraction would keep them.
+ */
+function widenTables(
+  tables: DumpTables,
+  inputs: readonly ExtractInput[],
+  widen: DumpWiden,
+): {
+  tables: DumpTables;
+  unvoted: Map<string, Map<string, RawBill>>;
+  introduced: Map<string, string | null>;
+} {
+  const stateOfJurisdiction = new Map(
+    inputs.map((input) => [stateJurisdictionId(input.state), input.state]),
+  );
+  const sessionState = new Map<string, string>();
+  const unvoted = new Map<string, Map<string, RawBill>>();
+  const extraBills = new Map<string, RawBill>();
+  const introduced = new Map<string, string | null>();
+  const wantBill = (row: DumpRow): string | null => {
+    const state = sessionState.get(row['legislative_session_id'] ?? '');
+    if (state === undefined) return null;
+    const id = row['id'] ?? '';
+    if (widen.bills.has(id)) return state;
+    const day = fullDate((row['first_action_date'] ?? '').slice(0, 10));
+    return day !== null && day >= (widen.windowFrom.get(state) ?? DEFAULT_WINDOW_FROM)
+      ? state
+      : null;
+  };
+  const byBill = (row: DumpRow): RawBill | undefined => extraBills.get(row['bill_id'] ?? '');
+  const tapped: DumpTables = {
+    transport: tables.transport,
+    read(table, keep, onRow) {
+      if (table === 'opencivicdata_legislativesession') {
+        return tables.read(table, keep, (row) => {
+          const state = stateOfJurisdiction.get(row['jurisdiction_id'] ?? '');
+          if (state !== undefined) sessionState.set(row['id'] ?? '', state);
+          onRow(row);
+        });
+      }
+      if (table === 'opencivicdata_bill') {
+        return tables.read(
+          table,
+          (row) => keep(row) || wantBill(row) !== null,
+          (row) => {
+            const id = row['id'] ?? '';
+            const day = fullDate((row['first_action_date'] ?? '').slice(0, 10));
+            if (keep(row)) {
+              introduced.set(id, day);
+              onRow(row);
+              return;
+            }
+            const state = wantBill(row);
+            if (state === null || extraBills.has(id)) return;
+            const bill: RawBill = {
+              id,
+              identifier: row['identifier'] ?? null,
+              title: row['title'] ?? null,
+              classification: row['classification'] ?? null,
+              subject: row['subject'] ?? null,
+              sessionId: row['legislative_session_id'] ?? null,
+              fromOrgId: row['from_organization_id'] ?? null,
+              abstracts: [],
+              versions: [],
+              sponsors: [],
+              sources: [],
+            };
+            extraBills.set(id, bill);
+            introduced.set(id, day);
+            const list = unvoted.get(state) ?? new Map<string, RawBill>();
+            list.set(id, bill);
+            unvoted.set(state, list);
+          },
+        );
+      }
+      const part = BILL_PARTS[table];
+      if (part === undefined) return tables.read(table, keep, onRow);
+      return tables.read(
+        table,
+        (row) => keep(row) || byBill(row) !== undefined,
+        (row) => {
+          const bill = byBill(row);
+          if (bill === undefined) onRow(row);
+          else part(bill, row);
+        },
+      );
+    },
+  };
+  return { tables: tapped, unvoted, introduced };
+}
 
 /** One chamber's member-vote rows of the kept in-window vote events. */
 export type BodyMemberVotes = {
@@ -610,8 +764,12 @@ export async function readStateDumpRows(
     /** Alias files by state code (`loadRecordsFiles(...).aliases`). */
     readonly aliases: ReadonlyMap<string, RecordsAliasesFile>;
     readonly collectNames: boolean;
+    /** Keeps rules 6 and 7's bills too (`widenTables`); absent: the voted bills only. */
+    readonly widen?: DumpWiden;
   },
 ): Promise<StateDumpRead> {
+  const widened = opts.widen === undefined ? null : widenTables(tables, inputs, opts.widen);
+  const source = widened?.tables ?? tables;
   const aliasNames = new Set<string>();
   const aliasPeople = new Set<string>();
   for (const input of inputs) {
@@ -630,10 +788,10 @@ export async function readStateDumpRows(
   const names = new Map<string, Map<number, string>>();
   const seen = new Map<string, number>();
   const tapped: DumpTables = {
-    transport: tables.transport,
+    transport: source.transport,
     read(table, keep, onRow) {
       if (table === 'opencivicdata_personvote') {
-        return tables.read(table, keep, (row) => {
+        return source.read(table, keep, (row) => {
           onRow(row);
           const event = row['vote_event_id'] ?? '';
           const at = seen.get(event) ?? 0;
@@ -647,9 +805,9 @@ export async function readStateDumpRows(
         });
       }
       if (table === 'opencivicdata_person' && aliasPeople.size > 0) {
-        return tables.read(table, (row) => keep(row) || aliasPeople.has(row['id'] ?? ''), onRow);
+        return source.read(table, (row) => keep(row) || aliasPeople.has(row['id'] ?? ''), onRow);
       }
-      return tables.read(table, keep, onRow);
+      return source.read(table, keep, onRow);
     },
   };
   const extract = await extractStates(tapped, inputs, opts.log);
@@ -667,9 +825,102 @@ export async function readStateDumpRows(
       memberships: extract.memberships,
       parties,
       voterNames: names,
+      ...(widened === null
+        ? {}
+        : {
+            unvotedBills: widened.unvoted.get(state) ?? new Map<string, RawBill>(),
+            introduced: widened.introduced,
+          }),
     });
   }
   return { extract, rows: out };
+}
+
+/** Rules 6 and 7's inputs for one state (PIPE-records-select); absent for a daily build. */
+export type StateRuleInputs = {
+  /** Person key to body key of the state's current members; null when the full bundle is absent. */
+  readonly currentMembers: ReadonlyMap<string, string> | null;
+  readonly executive: readonly ExecutiveMeasureSelection[];
+};
+
+const OPENSTATES_MEASURE = 'openstates:';
+
+/**
+ * Rules 6 and 7 joined to the state's voted selection: the unvoted bills a current member sponsored
+ * (each body by its own window start) and the bills an executive action names, through
+ * `selectByRules`. Each newly selected bill joins the state's bills, so steps 7 to 10 keep its
+ * measure, sponsors, version and text. Counts what it selects.
+ */
+function applyRules(
+  rows: StateDumpRows,
+  bodies: readonly RecordsBodyEntry[],
+  voted: readonly SelectionRow[],
+  rules: StateRuleInputs,
+  counts: Counts,
+): { selection: SelectionRow[]; ruleBills: Set<string> } {
+  const state = rows.extract;
+  const unvoted = rows.unvotedBills ?? new Map<string, RawBill>();
+  const introduced = rows.introduced ?? new Map<string, string | null>();
+  const billOf = (key: string): RawBill | undefined => {
+    const parsed = parseMeasureKey(key);
+    if (parsed?.source !== 'openstates') return undefined;
+    return state.bills.get(parsed.billId) ?? unvoted.get(parsed.billId);
+  };
+  const sponsors: SponsorLink[] = [];
+  for (const bill of unvoted.values()) {
+    for (const sponsor of bill.sponsors) {
+      if (sponsor.personId === null || sponsor.personId === '') continue;
+      sponsors.push({
+        measure_key: `${OPENSTATES_MEASURE}${bill.id}`,
+        person_key: `${OPENSTATES_PERSON}${sponsor.personId}`,
+        role: sponsor.primary ? 'primary' : 'co',
+      });
+    }
+  }
+  if (rules.currentMembers === null) bump(counts, 'current_members_unknown');
+  const members = rules.currentMembers ?? new Map<string, string>();
+  const voteKeys = new Set([...state.bills.keys()].map((id) => `${OPENSTATES_MEASURE}${id}`));
+  const sponsored = bodies.flatMap((body) =>
+    sponsoredOnly({
+      measures: [...unvoted.keys()].map((id) => ({
+        measureKey: `${OPENSTATES_MEASURE}${id}`,
+        introducedOn: introduced.get(id) ?? null,
+      })),
+      rollCallMeasureKeys: voteKeys,
+      sponsors,
+      currentMembers: new Map([...members].filter(([, bodyKey]) => bodyKey === body.key)),
+      windowFrom: body.window_from ?? DEFAULT_WINDOW_FROM,
+    }),
+  );
+  const ruled = selectByRules({
+    bodies,
+    voted,
+    sponsored,
+    executive: rules.executive,
+    bodyOfMeasure: (key) => {
+      const bill = billOf(key);
+      return bill?.fromOrgId === null || bill === undefined
+        ? null
+        : (state.chambers.get(bill.fromOrgId) ?? null);
+    },
+  });
+  const ruleBills = new Set<string>();
+  for (const entry of ruled.selected) {
+    if (entry.versionHint === 'voted') continue;
+    const bill = billOf(entry.measureKey);
+    if (bill === undefined) {
+      bump(counts, 'selected_bill_missing');
+      continue;
+    }
+    if (!state.bills.has(bill.id)) {
+      state.bills.set(bill.id, bill);
+      bump(counts, 'measures_unvoted');
+    }
+    ruleBills.add(bill.id);
+    bump(counts, entry.reason === 'sponsorship' ? 'selected_sponsorship' : 'selected_executive');
+  }
+  bump(counts, 'selection_unplaced', ruled.unplaced);
+  return { selection: ruled.rows, ruleBills };
 }
 
 // --- Phase one: roll calls, classification and selection (before the texts are read) ---
@@ -680,6 +931,8 @@ type PhaseOne = {
   readonly votes: StateVotes;
   readonly selection: readonly SelectionRow[];
   readonly selectedBills: ReadonlySet<string>;
+  /** Bills selected by rules 6 and 7 only: their measures are kept beside the voted ones. */
+  readonly ruleBills: readonly string[];
 };
 
 function phaseOne(
@@ -688,6 +941,7 @@ function phaseOne(
   bodies: readonly RecordsBodyEntry[],
   aliases: RecordsAliasesFile | null,
   checkedAt: string,
+  rules?: StateRuleInputs,
 ): PhaseOne {
   const votes = ingestStateVotes({
     state: rows.extract.state,
@@ -698,22 +952,31 @@ function phaseOne(
     collectNames: false,
     checkedAt,
   });
-  const selection: SelectionRow[] = [];
+  const counts: Counts = { ...votes.counts };
+  const voted: SelectionRow[] = [];
   const selectedBills = new Set<string>();
   for (const body of bodies) {
     const classified = votes.rollCalls.get(body.key) ?? [];
     for (const row of method.select({ bodyKey: body.key, tier: 'state', rollCalls: classified })) {
-      selection.push(row);
+      voted.push(row);
       const parsed = parseMeasureKey(row.measure_key);
       if (row.selected && parsed?.source === 'openstates') selectedBills.add(parsed.billId);
     }
   }
+  if (rules === undefined) {
+    return { state: rows.extract, counts, votes, selection: voted, selectedBills, ruleBills: [] };
+  }
+  // PIPE-records-openstates steps 3 and 9: the bills, sponsorships and texts kept are those
+  // rules 3, 6 and 7 select.
+  const ruled = applyRules(rows, bodies, voted, rules, counts);
+  for (const id of ruled.ruleBills) selectedBills.add(id);
   return {
     state: rows.extract,
-    counts: { ...votes.counts },
+    counts,
     votes,
-    selection,
+    selection: ruled.selection,
     selectedBills,
+    ruleBills: [...ruled.ruleBills].sort(),
   };
 }
 
@@ -774,7 +1037,7 @@ function phaseTwo(
   const bodyHosts = new Map(bodies.map((body) => [body.key, body.official_hosts]));
   const allHosts = bodies.flatMap((body) => body.official_hosts);
 
-  // Measures: every bill a written roll call names.
+  // Measures: every bill a written roll call names, and every bill rules 6 and 7 selected.
   const named = new Set<string>();
   for (const rows of one.votes.rollCalls.values()) {
     for (const row of rows) {
@@ -782,6 +1045,7 @@ function phaseTwo(
       if (parsed?.source === 'openstates') named.add(parsed.billId);
     }
   }
+  for (const id of one.ruleBills) named.add(id);
   const measures: RecordsMeasureRow[] = [];
   const sponsors: ReturnType<typeof RecordsSponsorRowSchema.parse>[] = [];
   const versions: VersionRow[] = [];
@@ -950,6 +1214,40 @@ function phaseTwo(
 
 // --- The run ---
 
+/**
+ * Person key to body key for `bodies`, from the newest published full bundle; null, with one
+ * warning, when it is absent or unreadable (rule 6 then selects nothing).
+ */
+async function readStateMembers(
+  ctx: RunContext,
+  bodies: readonly RecordsBodyEntry[],
+): Promise<ReadonlyMap<string, string> | null> {
+  try {
+    return currentMembersOf(await readPeopleFacts(ctx), bodies);
+  } catch (error) {
+    if (!(error instanceof FullBundleMissingError) && !(error instanceof FullBundleInvalidError)) {
+      throw error;
+    }
+    ctx.log.warn('records.current_members_unknown', { stage: RECORDS_OPENSTATES_STAGE });
+    return null;
+  }
+}
+
+/** Rule 7's measures of a state's latest complete executive output; none when it has none. */
+async function readStateExecutive(
+  ctx: RunContext,
+  state: string,
+): Promise<ExecutiveMeasureSelection[]> {
+  try {
+    const output = await latestExecutiveOutput(ctx, state);
+    return output === null ? [] : executiveMeasures(output, state);
+  } catch (error) {
+    if (!(error instanceof StageOutputMismatchError)) throw error;
+    ctx.log.warn('records.executive_output_unreadable', { scope: state });
+    return [];
+  }
+}
+
 async function prepareRun(
   ctx: RunContext,
   method: RecordsMethod,
@@ -1002,12 +1300,36 @@ async function prepareRun(
     return outcomes;
   }
 
+  // Rules 6 and 7's inputs, read before the dump so its bills can be kept in one pass.
+  const staleBodies = stale.flatMap((state) => bodiesByState.get(state) ?? []);
+  const currentMembers = await readStateMembers(ctx, staleBodies);
+  const executive = new Map<string, readonly ExecutiveMeasureSelection[]>();
+  const executiveBills = new Set<string>();
+  const windowFrom = new Map<string, string>();
+  for (const state of stale) {
+    const measures = await readStateExecutive(ctx, state);
+    executive.set(state, measures);
+    for (const entry of measures) {
+      const parsed = parseMeasureKey(entry.measureKey);
+      if (parsed?.source === 'openstates') executiveBills.add(parsed.billId);
+    }
+    const starts = (bodiesByState.get(state) ?? []).map(
+      (body) => body.window_from ?? DEFAULT_WINDOW_FROM,
+    );
+    windowFrom.set(state, starts.sort()[0] ?? DEFAULT_WINDOW_FROM);
+  }
+
   let read: StateDumpRead;
   try {
     read = await readStateDumpRows(
       tables,
       stale.map((state) => ({ state, bodies: bodiesByState.get(state) ?? [] })),
-      { log: ctx.log, aliases, collectNames: false },
+      {
+        log: ctx.log,
+        aliases,
+        collectNames: false,
+        widen: { windowFrom, bills: executiveBills },
+      },
     );
   } catch (error) {
     for (const [state, outcome] of failAll(stale, error, transport)) outcomes.set(state, outcome);
@@ -1028,6 +1350,7 @@ async function prepareRun(
           bodiesByState.get(state) ?? [],
           aliases.get(state) ?? null,
           checkedAt,
+          { currentMembers, executive: executive.get(state) ?? [] },
         ),
       );
     } catch (error) {
