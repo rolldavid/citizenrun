@@ -268,13 +268,17 @@ describe('the job list', () => {
 
   it('ops.alert refuses an unknown kind and an extra key', () => {
     const alert = JOB_PAYLOADS['ops.alert'];
-    expect(alert.safeParse({ kind: 'db_logging_paused', values: {} }).success).toBe(false);
+    expect(alert.safeParse({ kind: 'bundle_blocked', values: {} }).success).toBe(false);
     expect(alert.safeParse({ kind: 'job_failed', values: {}, extra: 1 }).success).toBe(false);
   });
 
   it('the partition alert kind', () => {
     const kinds = OpsAlertKindSchema.options;
-    expect(kinds[kinds.indexOf('db_size_high') + 1]).toBe('partition_missing');
+    expect(kinds.slice(kinds.indexOf('db_size_high'), kinds.indexOf('db_size_high') + 3)).toEqual([
+      'db_size_high',
+      'db_logging_paused',
+      'partition_missing',
+    ]);
     expect(
       JOB_PAYLOADS['ops.alert'].safeParse({
         kind: 'partition_missing',
