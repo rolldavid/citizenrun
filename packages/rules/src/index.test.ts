@@ -37,6 +37,13 @@ import { dcPartyPart } from './states/dc/party.ts';
 import { dcSchoolsPart } from './states/dc/schools.ts';
 import { dcSpecialDistrictsPart } from './states/dc/special-districts.ts';
 import { dcStatewidePart } from './states/dc/statewide.ts';
+import { flCountiesPart } from './states/fl/counties.ts';
+import { flCourtsPart } from './states/fl/courts.ts';
+import { flMunicipalPart } from './states/fl/municipal.ts';
+import { flPartyPart } from './states/fl/party.ts';
+import { flSchoolsPart } from './states/fl/schools.ts';
+import { flSpecialDistrictsPart } from './states/fl/special-districts.ts';
+import { flStatewidePart } from './states/fl/statewide.ts';
 import { gaCountiesPart } from './states/ga/counties.ts';
 import { gaCourtsPart } from './states/ga/courts.ts';
 import { gaMunicipalPart } from './states/ga/municipal.ts';
@@ -258,7 +265,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(42);
+      expect(STATE_MODULES.size).toBe(43);
     });
   });
 
@@ -279,6 +286,7 @@ describe('@citizenrun/rules', () => {
         'CA',
         'CO',
         'DC',
+        'FL',
         'GA',
         'HI',
         'IA',
@@ -346,6 +354,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ny_primary_general');
       expect(rules?.trackSets).toContain('ny_partisan');
+    });
+  });
+
+  it('rulesFor returns FL', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('FL');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('FL');
+      expect(STATE_MODULES.get('FL')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...flStatewidePart.schedules,
+        ...flCountiesPart.schedules,
+        ...flMunicipalPart.schedules,
+        ...flSchoolsPart.schedules,
+        ...flSpecialDistrictsPart.schedules,
+        ...flCourtsPart.schedules,
+        ...flPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...flStatewidePart.trackSets,
+        ...flCountiesPart.trackSets,
+        ...flMunicipalPart.trackSets,
+        ...flSchoolsPart.trackSets,
+        ...flSpecialDistrictsPart.trackSets,
+        ...flCourtsPart.trackSets,
+        ...flPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('fl_biennial');
+      expect(rules?.trackSets).toContain('fl_state');
+      expect(entry.rulesFor('PR')).toBeNull();
     });
   });
 
