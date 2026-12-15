@@ -1,0 +1,180 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-29 22:29:56.468394+00",
+      "2026-01-29 22:29:56.468418+00",
+      "{}",
+      "ocd-vote/7f90c962-f8d1-45ba-9f09-2b756718a32a",
+      "",
+      "Retained on the Calendar",
+      "{passage}",
+      "2026-01-29",
+      "fail",
+      "ocd-bill/6200543b-a2e4-4c06-8659-b810512c9361",
+      null,
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=83558&billStatusActionId=239779&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "691c8ded-b12a-4b44-8cac-04c94eb8696f",
+        "yes",
+        "0",
+        "ocd-vote/7f90c962-f8d1-45ba-9f09-2b756718a32a"
+      ],
+      [
+        "93e19f46-acf5-403f-aadc-142cedc2545a",
+        "no",
+        "0",
+        "ocd-vote/7f90c962-f8d1-45ba-9f09-2b756718a32a"
+      ],
+      [
+        "fed7cfbe-6c40-47e1-b0f3-a646c12bdd26",
+        "other",
+        "0",
+        "ocd-vote/7f90c962-f8d1-45ba-9f09-2b756718a32a"
+      ],
+      [
+        "fc367f47-2f31-46e4-a7c5-3944625f4305",
+        "absent",
+        "0",
+        "ocd-vote/7f90c962-f8d1-45ba-9f09-2b756718a32a"
+      ],
+      [
+        "fa48eed3-9f10-4b2e-8092-b4fe13c1253c",
+        "excused",
+        "0",
+        "ocd-vote/7f90c962-f8d1-45ba-9f09-2b756718a32a"
+      ],
+      [
+        "c9195f0a-8db1-4e38-a852-7279641382c2",
+        "not voting",
+        "0",
+        "ocd-vote/7f90c962-f8d1-45ba-9f09-2b756718a32a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-11-26 00:26:49.689995+00",
+      "2026-10-30 21:59:00.529962+00",
+      "{}",
+      "ocd-bill/6200543b-a2e4-4c06-8659-b810512c9361",
+      "HB 2022",
+      "elections; July primary; curing; observers",
+      "{bill}",
+      "{}",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "2025-11-25",
+      "2026-02-06",
+      "Signed by Governor",
+      "2026-02-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5801d302-cf3a-4616-894c-08d0165c57bd",
+        "Introduced Version",
+        "",
+        "ocd-bill/6200543b-a2e4-4c06-8659-b810512c9361",
+        "{}",
+        ""
+      ],
+      [
+        "a37b92ad-6da9-4e03-8b18-37471f73daac",
+        "House Engrossed Version (02/02/2026)",
+        "",
+        "ocd-bill/6200543b-a2e4-4c06-8659-b810512c9361",
+        "{}",
+        ""
+      ],
+      [
+        "3b59a049-af32-4ad7-93db-0b20411b032e",
+        "Chaptered Version",
+        "",
+        "ocd-bill/6200543b-a2e4-4c06-8659-b810512c9361",
+        "{}",
+        ""
+      ],
+      [
+        "cd887cfa-945a-4bd1-96b4-af71afa6e950",
+        "HOUSE - Federalism, Military Affairs & Elections",
+        "",
+        "ocd-bill/6200543b-a2e4-4c06-8659-b810512c9361",
+        "{}",
+        "amendment"
+      ],
+      [
+        "89f35fa8-be97-4e36-90f9-fc62bc492a0e",
+        "HOUSE - SUB Floor Amend to FMAE - Kolodin - passed",
+        "",
+        "ocd-bill/6200543b-a2e4-4c06-8659-b810512c9361",
+        "{}",
+        "amendment"
+      ],
+      [
+        "95cb6fd5-8725-43fe-957c-2f83099568ab",
+        "HOUSE - Federalism, Military Affairs & Elections (534391)",
+        "",
+        "ocd-bill/6200543b-a2e4-4c06-8659-b810512c9361",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

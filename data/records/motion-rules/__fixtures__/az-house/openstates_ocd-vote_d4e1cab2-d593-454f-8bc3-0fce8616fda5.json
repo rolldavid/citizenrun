@@ -1,0 +1,172 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-28 22:22:36.93922+00",
+      "2026-10-27 02:12:21.715966+00",
+      "{}",
+      "ocd-vote/d4e1cab2-d593-454f-8bc3-0fce8616fda5",
+      "",
+      "do pass amended",
+      "{passage}",
+      "2026-01-28",
+      "pass",
+      "ocd-bill/4774ae54-b8ea-4122-ae92-ca5989858d55",
+      null,
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=83642&billStatusActionId=239655&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "66610b3d-f762-41c8-8325-6ca54643ae13",
+        "yes",
+        "0",
+        "ocd-vote/d4e1cab2-d593-454f-8bc3-0fce8616fda5"
+      ],
+      [
+        "bcf09259-83ae-49d8-a046-b80d696bc7ec",
+        "no",
+        "0",
+        "ocd-vote/d4e1cab2-d593-454f-8bc3-0fce8616fda5"
+      ],
+      [
+        "1f8fb271-6ca8-4c23-b7e2-8622d2fbff86",
+        "other",
+        "0",
+        "ocd-vote/d4e1cab2-d593-454f-8bc3-0fce8616fda5"
+      ],
+      [
+        "feec7eec-85e8-4c0c-9ca1-40f8df85c27d",
+        "absent",
+        "0",
+        "ocd-vote/d4e1cab2-d593-454f-8bc3-0fce8616fda5"
+      ],
+      [
+        "574980e3-06f2-45f3-a852-c3dae9882b1d",
+        "excused",
+        "0",
+        "ocd-vote/d4e1cab2-d593-454f-8bc3-0fce8616fda5"
+      ],
+      [
+        "9cf46858-c2e1-44ee-be8a-10852d738f84",
+        "not voting",
+        "0",
+        "ocd-vote/d4e1cab2-d593-454f-8bc3-0fce8616fda5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-17 20:33:11.462492+00",
+      "2026-10-30 21:58:43.795422+00",
+      "{}",
+      "ocd-bill/4774ae54-b8ea-4122-ae92-ca5989858d55",
+      "HB 2074",
+      "partial-birth abortions; mandatory reporting",
+      "{bill}",
+      "{}",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "2025-12-17",
+      "2026-02-18",
+      "DPA",
+      "2026-02-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f495b14d-96f3-40ca-872a-60476d6068fb",
+        "Introduced Version",
+        "",
+        "ocd-bill/4774ae54-b8ea-4122-ae92-ca5989858d55",
+        "{}",
+        ""
+      ],
+      [
+        "98e6b2f3-c479-484d-b333-10072d3d8c6b",
+        "House Engrossed Version",
+        "",
+        "ocd-bill/4774ae54-b8ea-4122-ae92-ca5989858d55",
+        "{}",
+        ""
+      ],
+      [
+        "e0348a79-587a-4209-8a83-f295c8ae475f",
+        "HOUSE - Amended by JUD - passed",
+        "",
+        "ocd-bill/4774ae54-b8ea-4122-ae92-ca5989858d55",
+        "{}",
+        "amendment"
+      ],
+      [
+        "da917897-6cbb-437c-949c-02682f53df67",
+        "HOUSE - Floor Amend to Engrossed Bill - Fink - passed",
+        "",
+        "ocd-bill/4774ae54-b8ea-4122-ae92-ca5989858d55",
+        "{}",
+        "amendment"
+      ],
+      [
+        "882c8185-13fb-476b-a52a-76f81c8125bd",
+        "HOUSE - Judiciary",
+        "",
+        "ocd-bill/4774ae54-b8ea-4122-ae92-ca5989858d55",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}
