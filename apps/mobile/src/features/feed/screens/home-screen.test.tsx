@@ -800,10 +800,13 @@ describe('HomeScreenView', () => {
       let root = draw(vm);
       expect(within(root).getByRole('img', { name: BRAND.displayName })).toBeTruthy();
       expect(screen.queryByTestId('shell.app-bar-messages')).toBeNull();
+      if (vm === fixtures.homeOfficesMine)
+        expect(screen.getByTestId('feed.explore').getAttribute('href')).toBe('/explore');
       for (const viewport of [MEDIUM, EXPANDED]) {
         setViewport(viewport[0], viewport[1]);
         root = draw(vm);
         expect(within(root).queryByRole('img', { name: BRAND.displayName })).toBeNull();
+        expect(screen.queryByTestId('feed.explore')).toBeNull();
       }
     }
   });

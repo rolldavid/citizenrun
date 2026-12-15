@@ -1,0 +1,13 @@
+{
+  "url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=osceola&election=18",
+  "fetchedAt": "2026-12-14T20:04:11.000Z",
+  "sha256": "f1e9207d834d9974ec1e5f533f6b38ce0601dff9efe1735e09e73f6e2b2a1601",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "30b205346b46980aa929802545a8c97b5dce10d5aff01c42c2b75ae4c8c90a95",
+  "transformations": [
+    "columns Address1, City, State and Zip overwritten with 123 Fixture St, Testville, ZZ and 00000 in every kept row; Address2 emptied",
+    "column email overwritten with fixture@example.test in every kept row",
+    "columns phone1 and phone2 overwritten with 555-0100 where the list gave a value, left empty where it gave none",
+    "fields quoted only where needed, and CRLF line ends converted to LF"
+  ]
+}

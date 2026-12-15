@@ -305,6 +305,7 @@ describe('pipeline-records workflow', () => {
       'daily',
       'lobbying',
       'dispatch',
+      'hand-off',
       'notice-list',
       'promote',
     ]);
@@ -459,6 +460,7 @@ describe('pipeline-records workflow', () => {
       'records-bundle',
       'records-states',
       'records-committees',
+      'records-congress',
     ]);
     expect(asMap(inputs.draw, 'draw').options).toEqual([
       '',
@@ -485,6 +487,8 @@ describe('pipeline-records workflow', () => {
     expect(script).toContain("scope_pattern='^((US|[A-Z]{2})(,(US|[A-Z]{2}))*)?$'");
     expect(script.indexOf('scope_pattern')).toBeLessThan(script.indexOf('args=('));
     expect(script).toContain('*) echo "unknown command"; exit 1 ;;');
+    // A dispatch of records-congress runs the capped backfill alone, with no scope.
+    expect(script).toContain('args=(records-congress) ;;');
     // Every run goes through the checked argument list, once per listed scope or once.
     expect(script.match(/pnpm run pipeline "\$\{args\[@\]\}"/g)).toHaveLength(2);
     expect(script.match(/pnpm /g)).toHaveLength(2);
@@ -946,7 +950,19 @@ describe('pipeline-records workflow', () => {
   });
 
   it('the label calls stay where they were: ai-submit daily at 13:47 and ai-collect hourly', () => {
-    expect(crons(AI_SUBMIT)).toEqual(['47 13 * * *']);
+    expect(crons(AI_SUBMIT)).toContain('47 13 * * *');
     expect(crons(AI_COLLECT)).toEqual(['17 * * * *']);
+    // The labels queue goes out in the daily run alone; the other hours send only the open-window
+    // entries (PIPE-extract-on-change).
+    const labelSteps = (id: string) =>
+      steps(job(AI_SUBMIT, id)).filter((step) => runOf(step).includes('ai-submit --kind label'));
+    expect(condition(job(AI_SUBMIT, 'ai-submit'))).toContain(
+      "github.event.schedule == '47 13 * * *'",
+    );
+    expect(labelSteps('ai-submit')).toHaveLength(1);
+    for (const id of Object.keys(jobs(AI_SUBMIT))) {
+      if (id === 'ai-submit') continue;
+      expect(labelSteps(id), id).toEqual([]);
+    }
   });
 });

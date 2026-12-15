@@ -1,4 +1,4 @@
-// PIPE-records-bundle with executive action labels (DL-S18), on the storage harness: each scope's
+// PIPE-records-bundle with executive action labels, on the storage harness: each scope's
 // part of `executive_action_labels` beside its actions, the rule label of a part read directly,
 // and records_gate_14's pipeline side refusing a label whose family is not a family of its issue.
 import { createHash } from 'node:crypto';

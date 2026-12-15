@@ -11,7 +11,7 @@
 import { Readable } from 'node:stream';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
-import { readXlsxSheets } from '../../lib/xlsx.ts';
+import { XlsxFormatError, readXlsxSheets } from '../../lib/xlsx.ts';
 import type { XlsxValue } from '../../lib/xlsx.ts';
 import { cleanRows, countsOf, directoryRow, fetchBody, readFailure, words } from './types.ts';
 import type {
@@ -98,6 +98,7 @@ const HEADERS = {
   board: 'board: selection and term',
   method: 'election method',
 } as const;
+/** The header is looked for in the first rows of each sheet. */
 const HEADER_SEARCH_ROWS = 10;
 
 type Columns = { readonly [K in keyof typeof HEADERS]: number };
@@ -157,7 +158,11 @@ function boardOf(written: string): { from: string; termYears: number; staggered:
   return { from: match[1] ?? '', termYears: Number(match[2]), staggered: match[3] === 'S' };
 }
 
-/** The workbook's rows: a unit row, the board's row and the mayor's row for each municipality. */
+/**
+ * The workbook's rows: a unit row, the board's row and the mayor's row for each municipality. The
+ * table is the sheet whose header, in its first rows, names every column the reader reads; the
+ * archive workbook streams a summary sheet before it, and its header is the sheet's third row.
+ */
 export async function parseFormsWorkbook(
   bytes: Uint8Array,
   source: { readonly sourceUrl: string; readonly readOn: string; readonly asOf: string | null },
@@ -165,12 +170,15 @@ export async function parseFormsWorkbook(
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   let columns: Columns | null = null;
+  let table: string | null = null;
   for await (const row of readXlsxSheets(Readable.from([Buffer.from(bytes)]), {})) {
     if (columns === null) {
-      if (row.rowNumber > HEADER_SEARCH_ROWS) break;
+      if (row.rowNumber > HEADER_SEARCH_ROWS) continue;
       columns = headerColumns(row.values);
+      if (columns !== null) table = row.sheet;
       continue;
     }
+    if (row.sheet !== table) break;
     const at = (key: keyof Columns): string => cellText(row.values[(columns as Columns)[key]]);
     const written = at('city');
     if (written === '') continue;
@@ -241,7 +249,10 @@ export async function parseFormsWorkbook(
   return { rows, unread };
 }
 
-/** Reads the archive page, then the newest workbook it links, through the fetcher. */
+/**
+ * Reads the archive page, then the newest workbook it links, through the fetcher. A workbook the
+ * parser cannot read as the forms table is `format`, so the state's other readers still run.
+ */
 export async function readNorthCarolinaForms(ctx: RunContext): Promise<DirectoryRead> {
   const key = NC_SOG_FORMS.key;
   const page = await fetchBody(ctx, NC_SOG_ARCHIVE_PAGE, {
@@ -258,11 +269,18 @@ export async function readNorthCarolinaForms(ctx: RunContext): Promise<Directory
     state: 'NC',
   });
   if (file.kind !== 'ok') return readFailure(key, file);
-  const parsed = await parseFormsWorkbook(file.bytes, {
-    sourceUrl: file.finalUrl,
-    readOn: ctx.today,
-    asOf: found.asOf,
-  });
+  let parsed: { rows: DirectoryRow[]; unread: string[] };
+  try {
+    parsed = await parseFormsWorkbook(file.bytes, {
+      sourceUrl: file.finalUrl,
+      readOn: ctx.today,
+      asOf: found.asOf,
+    });
+  } catch (error) {
+    if (!(error instanceof NcFormsFileError) && !(error instanceof XlsxFormatError)) throw error;
+    ctx.log.warn('local.directory_format', { directory: key, errorClass: error.name });
+    return { kind: 'format', directory: key, url: file.finalUrl };
+  }
   const clean = cleanRows(parsed.rows);
   return {
     kind: 'ok',

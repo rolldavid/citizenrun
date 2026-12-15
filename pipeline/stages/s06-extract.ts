@@ -1,23 +1,40 @@
 // Stage 6's extract output (PIPE-crawl-extract, PIPE-second-pass, PIPE-confidence): office facts,
-// deadline notices and roster names built from the findings files of the state's current text
-// units, those the `units` file of `s06-crawl` lists. Rebuilt by every collect run.
+// deadline notices, roster names and notice candidates built from the findings files of the
+// state's current text units, those the `units` file of `s06-crawl` lists, and the conflicts of its
+// page values with the earlier stages' values. Rebuilt by every collect run.
 import { ACT_ON_FIELDS, HOLDER_DETAIL_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
+import { looksPersonal } from '@citizenrun/shared';
 import { readPageIndex } from '../crawlers/page-index.ts';
 import { OFFICE_COLUMN } from '../extract/canonical.ts';
+import {
+  conflictRows,
+  officeSeats,
+  readOfficeInputs,
+  referenceEvidence,
+  writeExtractConflicts,
+} from '../extract/conflicts.ts';
+import type { OfficeSeats } from '../extract/conflicts.ts';
 import { readFindings } from '../extract/findings-file.ts';
 import type { Finding, FindingsFile } from '../extract/findings-file.ts';
 import { holderDetailColumns, holderDetails } from '../extract/holder-details.ts';
 import { readLocalFindings } from '../extract/local-findings-file.ts';
 import type { LocalFindingsFile } from '../extract/local-findings-file.ts';
 import {
+  CandidateFindingRowSchema,
   HolderRowSchema,
   NoticeRowSchema,
   S06_CRAWL_FILES,
   S06_EXTRACT_FILES,
   UnitRowSchema,
 } from '../extract/stage6-files.ts';
-import type { HolderRow, NoticeRow, PageIndexRow, UnitRow } from '../extract/stage6-files.ts';
+import type {
+  CandidateFindingRow,
+  HolderRow,
+  NoticeRow,
+  PageIndexRow,
+  UnitRow,
+} from '../extract/stage6-files.ts';
 import { canonicalJson } from '../lib/confidence.ts';
 import type { EvidenceKind } from '../lib/confidence.ts';
 import { FactSchema } from '../lib/facts.ts';
@@ -37,12 +54,15 @@ export type ExtractInput = {
   readonly findingsB: ReadonlyMap<string, FindingsFile>;
   /** By unit_sha256: the local model's files, which stand in for pass B (D-287). */
   readonly findingsL: ReadonlyMap<string, LocalFindingsFile>;
+  /** By office slug: the seat counts the vacancy rule reads (stages 2 and 4). */
+  readonly offices: ReadonlyMap<string, OfficeSeats>;
 };
 
 export type ExtractOutputs = {
   readonly facts: readonly Fact[];
   readonly notices: readonly NoticeRow[];
   readonly holders: readonly HolderRow[];
+  readonly candidates: readonly CandidateFindingRow[];
   readonly counts: Record<string, number>;
   readonly unitsExtracted: number;
   readonly unitsQueued: number;
@@ -53,6 +73,12 @@ const DATE_FIELDS: ReadonlySet<ExtractionField> = new Set<ExtractionField>([
   'filing_opens',
   'filing_closes',
   'filing_closes_time',
+]);
+
+/** The two fields that become nothing from one pass: a vacancy and a candidate's name (7.2). */
+const TWO_PASS_ONLY: ReadonlySet<ExtractionField> = new Set<ExtractionField>([
+  'vacant_seats',
+  'candidate_name',
 ]);
 
 /** The blocking check of a units file the crawl is still writing. */
@@ -106,9 +132,10 @@ function secondValues(
 
 /**
  * The kept values of one unit's pass A file by ref id: a field with two values on the page is
- * dropped, except `holder_name`, whose names are each kept; an act-on field is compared with
- * pass B and the local model (PIPE-second-pass's table). Agreement is `page_two_pass`, Medium
- * however many passes agree (D-073).
+ * dropped, except `holder_name` and `candidate_name`, whose names are each kept; an act-on field
+ * is compared with pass B and the local model (PIPE-second-pass's table). Agreement is
+ * `page_two_pass`, Medium however many passes agree (D-073). A candidate's name agrees when a
+ * second pass gives that name; a name no second pass gives stays `page`.
  */
 function keptByRef(
   a: FindingsFile,
@@ -148,6 +175,22 @@ function keptByRef(
           value: finding.value,
           quote: finding.quote,
           kind: finding.scanned ? 'scanned' : 'page',
+        });
+      }
+      continue;
+    }
+    if (first.field === 'candidate_name') {
+      // A notice names one candidate per finding: each name is compared on its own.
+      const values = second?.get(`${refKey.get(first.ref) ?? ''}|${first.field}`);
+      for (const finding of distinct.values()) {
+        let kind: EvidenceKind = 'page';
+        if (finding.scanned) kind = 'scanned';
+        else if (values?.has(canonicalJson(finding.value)) === true) kind = 'page_two_pass';
+        add(finding.ref, {
+          field: finding.field,
+          value: finding.value,
+          quote: finding.quote,
+          kind,
         });
       }
       continue;
@@ -199,12 +242,44 @@ function payKind(kept: readonly Kept[]): { readonly value: string; readonly from
   return null;
 }
 
-/** Facts, notices and holders of one state's units and findings (PIPE-crawl-extract outputs). */
+/**
+ * 7.2's vacancy rule: a two-pass value v is the office's `vacant_seats_up_next` = min(v,
+ * `seats_up_next`) only when `seats_up_next` is known and the office has one seat or elects every
+ * seat next; otherwise null (counted `vacancy_unplaced`, written nowhere).
+ */
+function placedVacancy(vacant: number, office: OfficeSeats | undefined): number | null {
+  if (office === undefined || office.seats_up_next === null) return null;
+  if (office.seats !== 1 && office.seats_up_next !== office.seats) return null;
+  return Math.min(vacant, office.seats_up_next);
+}
+
+/** One row per office, name and page: two text units of one page that name a candidate are one row. */
+function uniqueCandidates(rows: CandidateFindingRow[]): CandidateFindingRow[] {
+  rows.sort(
+    (x, y) =>
+      byString(x.office_slug, y.office_slug) ||
+      byString(x.name, y.name) ||
+      byString(x.page_url, y.page_url),
+  );
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    const key = JSON.stringify([row.office_slug, row.name, row.page_url]);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/**
+ * Facts, notices, holders and candidates of one state's units and findings (PIPE-crawl-extract
+ * outputs).
+ */
 export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
   const counts: Record<string, number> = {};
   const facts: Fact[] = [];
   const notices: NoticeRow[] = [];
   const holders: HolderRow[] = [];
+  const candidates: CandidateFindingRow[] = [];
   const extracted = new Set<string>();
   const queued = new Set<string>();
 
@@ -261,6 +336,44 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
       }
       const electionDate = kept.find((k) => k.field === 'election_date')?.value;
       for (const item of kept) {
+        if (TWO_PASS_ONLY.has(item.field) && item.kind !== 'page_two_pass') {
+          bump(counts, 'single_pass_dropped');
+          continue;
+        }
+        if (item.field === 'vacant_seats') {
+          const placed =
+            typeof item.value === 'number'
+              ? placedVacancy(item.value, input.offices.get(ref.key))
+              : null;
+          if (placed === null) {
+            bump(counts, 'vacancy_unplaced');
+            continue;
+          }
+          facts.push({
+            table: 'offices',
+            key: ref.key,
+            field: 'vacant_seats_up_next',
+            value: placed,
+            evidence: { ...evidence(item), value: placed },
+            origin: 's06-extract',
+          });
+          continue;
+        }
+        if (item.field === 'candidate_name') {
+          if (typeof item.value !== 'string') continue;
+          candidates.push({
+            office_slug: ref.key,
+            name: item.value,
+            page_url: unit.url,
+            page_kind: unit.page_kind,
+            page_title: null,
+            // Never a candidate's address: a quote that looks personal is the name alone (D-084).
+            quote: looksPersonal(item.quote) ? item.value : item.quote,
+            evidence: 'page_two_pass',
+            checked_at: checkedAt,
+          });
+          continue;
+        }
         const column = OFFICE_COLUMN[item.field];
         if (column !== undefined) {
           facts.push({
@@ -336,6 +449,7 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
     facts,
     notices,
     holders,
+    candidates: uniqueCandidates(candidates),
     counts,
     unitsExtracted: extracted.size,
     unitsQueued: queued.size,
@@ -427,6 +541,7 @@ export function makeS06Extract(): StageModule {
         }
         throw error;
       }
+      const officeInputs = await readOfficeInputs(ctx, state);
       const built = buildExtractOutputs({
         state,
         units,
@@ -434,7 +549,16 @@ export function makeS06Extract(): StageModule {
         findingsA: await findingsOf(ctx, units, 'A'),
         findingsB: await findingsOf(ctx, units, 'B'),
         findingsL: await localFindingsOf(ctx, units),
+        offices: officeSeats(officeInputs),
       });
+      const conflicts = conflictRows(
+        built.facts,
+        referenceEvidence(officeInputs, built.facts),
+        ctx.now,
+      );
+      if (conflicts.refused > 0) {
+        built.counts['conflict_rows_refused'] = conflicts.refused;
+      }
       const files = [
         await opts.out.writeRows(
           S06_EXTRACT_FILES.facts,
@@ -448,13 +572,23 @@ export function makeS06Extract(): StageModule {
           S06_EXTRACT_FILES.holders,
           built.holders.map((row) => HolderRowSchema.parse(row)),
         ),
+        await opts.out.writeRows(
+          S06_EXTRACT_FILES.candidates,
+          built.candidates.map((row) => CandidateFindingRowSchema.parse(row)),
+        ),
       ];
+      // The state's disagreements replace the last run's (pipeline/lib/conflicts.ts).
+      if (!opts.dryRun) {
+        await writeExtractConflicts(ctx, state, conflicts.rows);
+      }
       const detail = [
         `units_extracted=${String(built.unitsExtracted)}`,
         `units_queued=${String(built.unitsQueued)}`,
         `facts=${String(built.facts.length)}`,
         `notices=${String(built.notices.length)}`,
         `holders=${String(built.holders.length)}`,
+        `candidates=${String(built.candidates.length)}`,
+        `conflicts=${String(conflicts.rows.length)}`,
         ...Object.entries(built.counts)
           .sort((x, y) => byString(x[0], y[0]))
           .map(([name, value]) => `${name}=${String(value)}`),

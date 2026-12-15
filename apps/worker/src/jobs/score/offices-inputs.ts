@@ -72,6 +72,7 @@ const ElectionRowSchema = z.strictObject({
   filing_deadline: IsoDate.nullable(),
   filing_deadline_time: TimeOfDay.nullable(),
   turnout_class: TurnoutClassSchema,
+  elects_outright: z.boolean().nullable(),
   track_id: z.uuid().nullable(),
   closes_on_meta: z.unknown(),
   track_source_url: z.string().nullable(),
@@ -215,6 +216,34 @@ function toHolder(row: z.infer<typeof HolderRowSchema>, now: Date): HolderWithPr
   };
 }
 
+/**
+ * Whether the office's next electing contest set holds a primary that elects outright (D-1016 A3):
+ * of its elections dated `today` or later, the first that elects (a general, or a primary whose
+ * elects_outright is true) is such a primary. A null elects_outright never elects.
+ */
+export function primaryElectsNext(
+  rows: readonly Pick<ElectionRow, 'election_date' | 'kind' | 'elects_outright'>[],
+  today: string,
+): boolean {
+  let first: Pick<ElectionRow, 'election_date' | 'kind' | 'elects_outright'> | null = null;
+  for (const row of rows) {
+    const elects =
+      row.kind === 'general' || (row.kind === 'primary' && row.elects_outright === true);
+    if (!elects || row.election_date < today) {
+      continue;
+    }
+    // On one day, an electing primary comes first.
+    if (
+      first === null ||
+      row.election_date < first.election_date ||
+      (row.election_date === first.election_date && row.kind === 'primary')
+    ) {
+      first = row;
+    }
+  }
+  return first !== null && first.kind === 'primary';
+}
+
 async function readOffices(tx: Tx, afterId: string | null, limit: number): Promise<OfficeRow[]> {
   // index: offices_pkey
   const rows = await tx.execute(
@@ -254,7 +283,7 @@ async function readElections(tx: Tx, ids: readonly string[]): Promise<ElectionRo
                to_char(e.filing_opens, 'YYYY-MM-DD') as filing_opens,
                to_char(e.filing_deadline, 'YYYY-MM-DD') as filing_deadline,
                to_char(e.filing_deadline_time, 'HH24:MI') as filing_deadline_time,
-               e.turnout_class,
+               e.turnout_class, e.elects_outright,
                hp.id as track_id, hp.closes_on_meta, hp.source_url as track_source_url,
                to_char(hp.checked_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
                  as track_checked_at
@@ -345,11 +374,12 @@ export async function loadScoringBatch(
     const electionRows = elections.get(office.id) ?? [];
     const scoringElections = electionRows.map(toElection);
     const zone = office.timezone;
+    const primaryElects = primaryElectsNext(electionRows, localDateTimeIn(zone, args.now).date);
     // scoreOffice picks the same target from the same pure functions.
     const { target } = targetElection(
       scoringElections,
-      decidedIn(office.partisan, office.lean),
-      dominantParty(office.partisan, office.lean),
+      decidedIn(office.partisan, office.lean, primaryElects),
+      dominantParty(office.partisan, office.lean, primaryElects),
       zone,
       args.now,
     );
@@ -394,6 +424,8 @@ export async function loadScoringBatch(
       notarizationCents: template?.notarizationCents ?? null,
       requiredAdsCents: template?.requiredAdsCents ?? null,
       elections: scoringElections,
+      // Absent unless true, like the holder proofs: a key is set only when it says something.
+      ...(primaryElects ? { primaryElects } : {}),
       results: electoral ? [] : (results.get(office.id) ?? []).map(toResult),
       holders: (holders.get(office.id) ?? []).map((row) => toHolder(row, args.now)),
       zone,

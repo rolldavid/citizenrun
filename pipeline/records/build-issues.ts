@@ -1,4 +1,4 @@
-// The issue steps of `records-build` (DL-S18): the inputs of PIPE-records-select rules 6 and 7 and
+// The issue steps of `records-build`: the inputs of PIPE-records-select rules 6 and 7 and
 // each body's selection with them joined (with the text each rule-selected measure is labelled
 // at), the executive orders' `label_a` entries, the executive action labels assembled from the
 // stored findings and the rule file (PIPE-ai-label 5.4 for an executive document;

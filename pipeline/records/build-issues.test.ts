@@ -1,4 +1,4 @@
-// The issue steps of `records-build` (DL-S18): rules 6 and 7 reach the labels queue, an executive
+// The issue steps of `records-build`: rules 6 and 7 reach the labels queue, an executive
 // order is queued once, findings and the rule file give executive action labels, and the labels
 // plan sums what the queue would reserve.
 import { createHash } from 'node:crypto';

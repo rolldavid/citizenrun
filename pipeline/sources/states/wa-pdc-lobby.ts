@@ -7,6 +7,10 @@
 // were a reply to carry them, are never read past the parser. An employer's and an official's
 // filed names stay in memory: the run names an employer only through a reviewed entry and links
 // an official only through a reviewed match. No name is logged.
+//
+// The employers and the sources are read for every year the run asks for, from 2018 (D-1024).
+// L7 starts on WA_LOBBY_L7_FIRST_DAY: no official-employment report is published before it, so the
+// years before it stay "not known yet" and are never asked for.
 import { z } from 'zod';
 import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
@@ -32,6 +36,8 @@ export type WaLobbyDataset = (typeof WA_LOBBY_DATASETS)[number];
 
 /** Rows per page of every query (`$limit`). */
 export const WA_LOBBY_PAGE_ROWS = 1000;
+/** The first day of the L7 reports the Commission publishes (D-1024 ruling 4). */
+export const WA_LOBBY_L7_FIRST_DAY = '2023-11-28';
 /** The fault of a dataset whose column list is not its data/sources.yaml `fields`. */
 export const WA_LOBBY_FIELDS_CHANGED = 'wa_pdc_lobby_fields_changed';
 
@@ -181,10 +187,17 @@ function yearList(years: readonly number[]): string {
   return years.map((year) => String(Math.trunc(year))).join(', ');
 }
 
-function dateRange(column: string, years: readonly number[]): string {
-  const from = Math.min(...years);
+/** The window's years as a range of the column, starting no earlier than `firstDay` when given. */
+function dateRange(column: string, years: readonly number[], firstDay?: string): string {
+  const from = `${String(Math.min(...years))}-01-01`;
   const to = Math.max(...years);
-  return `${column} between '${String(from)}-01-01T00:00:00' and '${String(to)}-12-31T23:59:59'`;
+  const start = firstDay !== undefined && firstDay > from ? firstDay : from;
+  return `${column} between '${start}T00:00:00' and '${String(to)}-12-31T23:59:59'`;
+}
+
+/** True when the window ends before L7's first day, so no L7 report can be in it. */
+function beforeL7(years: readonly number[]): boolean {
+  return `${String(Math.max(...years))}-12-31` < WA_LOBBY_L7_FIRST_DAY;
 }
 
 /** Washington's adapter; one per run (`report()` counts this instance's requests). */
@@ -439,6 +452,7 @@ export function createWaPdcLobbyAdapter(opts: WaLobbyOptions = {}): StateLobbyin
     },
 
     async *officialRecords(ctx, years): AsyncIterable<LobbyOfficialRecord> {
+      if (years.length === 0 || beforeL7(years)) return;
       const wanted = new Set(years);
       const kept: {
         recordId: string;
@@ -451,7 +465,7 @@ export function createWaPdcLobbyAdapter(opts: WaLobbyOptions = {}): StateLobbyin
       }[] = [];
       for await (const raw of rowsOf(ctx, WA_LOBBY_L7, {
         select: L7_COLUMNS,
-        where: dateRange('receipt_date', years),
+        where: dateRange('receipt_date', years, WA_LOBBY_L7_FIRST_DAY),
         order: 'id',
       })) {
         const parsed = L7RowSchema.safeParse(raw);

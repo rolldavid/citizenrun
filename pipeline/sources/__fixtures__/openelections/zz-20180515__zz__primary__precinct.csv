@@ -1,0 +1,11 @@
+county,precinct,office,district,party,candidate,votes,election_day,absentee
+Fixture County,P-01,Registered Voters,,,,1200,,
+Fixture County,P-01,Ballots Cast,,,,640,,
+Fixture County,P-01,State Senate,7,DEM,Fixture Alpha,210,200,10
+Fixture County,P-01,State Senate,7,DEM,Fixture Bravo,150,140,10
+Fixture County,P-01,State Senate,7,DEM,Write-ins,4,4,0
+Fixture County,P-01,State Senate,7,DEM,Over Votes,2,2,0
+Fixture County,P-02,State Senate,07,DEM,Fixture Alpha,,95,5
+Fixture County,P-02,State Senate,07,DEM,Fixture Bravo,"1,20",118,2
+Fixture County,P-02,State Senate,07,DEM,Fixture Bravo,120,118,2
+Fixture County,P-02,State Senate,07,DEM,Fixture Charlie (Write-In),3,3,0

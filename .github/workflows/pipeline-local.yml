@@ -82,6 +82,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      # The judges read unpacks CourtListener's bulk files with the system bzip2
+      # (pipeline/sources/courtlistener.ts), which the Playwright image lacks.
+      - run: apt-get update && apt-get install -y --no-install-recommends bzip2
       - env:
           STATE: ${{ matrix.state }}
           LEGISTAR_BUDGET: ${{ needs.plan.outputs.budget }}

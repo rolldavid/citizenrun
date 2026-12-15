@@ -17,11 +17,16 @@ import {
   SHERIFF_LAFOURCHE,
   SHERIFF_LAFOURCHE_OFFICE,
   VICE_PRESIDENT_OFFICE,
+  executiveFullRows,
   fixtureHolderIndex,
   publishExecutiveFullBundle,
 } from './__fixtures__/executive/full/zz-full.ts';
 import {
   ExecutiveDraftError,
+  HolderJurisdictionRowSchema,
+  HolderOfficeRowSchema,
+  HolderOfficeholderRowSchema,
+  HolderPersonRowSchema,
   FullBundleMissingError,
   buildExecutiveOutput,
   buildHolderIndex,
@@ -425,5 +430,86 @@ describe('buildExecutiveOutput', () => {
     expect(merged.report.dropped).toEqual({ 'agency_type:police': 3 });
     expect(() => mergeExecutiveOutputs('NC', [governors, governors])).toThrow(ExecutiveDraftError);
     expect(() => mergeExecutiveOutputs('US', [governors])).toThrow(ExecutiveDraftError);
+  });
+});
+
+describe('past holders since 2017', () => {
+  // The fixture bundle with a past President's term added as the past-holder rows give it: one row
+  // per term, with its `until`. No row covers the days before 2017-01-20.
+  const PRESIDENT_0 = 'bioguide:Z910010';
+  const withPast = buildHolderIndex({
+    fullVersion: EXECUTIVE_FULL_VERSION,
+    people: [
+      ...executiveFullRows('people'),
+      {
+        source_key: PRESIDENT_0,
+        name: 'Ezra L. Fixture',
+        first_name: 'Ezra',
+        last_name: 'Fixture',
+      },
+    ].map((row) => HolderPersonRowSchema.parse(row)),
+    officeholders: [
+      ...executiveFullRows('officeholders'),
+      {
+        source_key: `${PRESIDENT_OFFICE}|${PRESIDENT_0}|`,
+        office_key: PRESIDENT_OFFICE,
+        person_key: PRESIDENT_0,
+        since: '2017-01-20',
+        until: '2021-01-20',
+      },
+    ].map((row) => HolderOfficeholderRowSchema.parse(row)),
+    offices: executiveFullRows('offices').map((row) => HolderOfficeRowSchema.parse(row)),
+    jurisdictions: executiveFullRows('jurisdictions').map((row) =>
+      HolderJurisdictionRowSchema.parse(row),
+    ),
+  });
+
+  it('attributes an order of 2017 to the past President and one of 2025 to the current one', () => {
+    const output = buildExecutiveOutput(withPast, {
+      scope: 'US',
+      checkedAt: CHECKED_AT,
+      drafts: [
+        draft({ ref: '13780', date: '2017-03-01', namedActor: 'Ezra L. Fixture' }),
+        draft({ ref: '14001', date: '2023-06-01', namedActor: 'Alden Q. Fixture Jr.' }),
+        draft({ ref: '14200', date: '2025-02-01', namedActor: 'Briar T. Fixture' }),
+      ],
+    });
+    const byRef = new Map(output.rows.map((row) => [row.key.split(':').at(-1), row]));
+    expect(byRef.get('13780')).toMatchObject({
+      action_date: '2017-03-01',
+      person_key: PRESIDENT_0,
+      holder_basis: 'term_dates_and_source',
+      holder_conflict: false,
+    });
+    expect(byRef.get('14001')?.person_key).toBe(PRESIDENT_1);
+    expect(byRef.get('14200')).toMatchObject({
+      action_date: '2025-02-01',
+      person_key: PRESIDENT_2,
+      holder_basis: 'term_dates_and_source',
+    });
+    expect(output.report.holder).toMatchObject({ resolved: 3, no_row: 0 });
+    expect(output.queues.holderConflicts).toEqual([]);
+    // Without the past row the 2017 order has no holder: the dates alone decide.
+    expect(resolveHolder(index, PRESIDENT_OFFICE, '2017-03-01', null).reason).toBe('no_row');
+  });
+
+  it('leaves an act before every holder row with no person', () => {
+    expect(resolveHolder(withPast, PRESIDENT_OFFICE, '2017-01-10', null)).toEqual({
+      personKey: null,
+      basis: null,
+      conflict: null,
+      reason: 'no_row',
+    });
+    // The source's name of a President with no row is kept as a conflict and links no one.
+    const output = buildExecutiveOutput(withPast, {
+      scope: 'US',
+      checkedAt: CHECKED_AT,
+      drafts: [draft({ ref: '13764', date: '2017-01-10', namedActor: 'Jun Fixture' })],
+    });
+    expect(output.rows[0]).toMatchObject({ person_key: null, holder_basis: null });
+    expect(output.report.holder.no_row).toBe(1);
+    expect(output.queues.holderConflicts).toMatchObject([
+      { named: 'Jun Fixture', by_dates: null, by_dates_person_key: null },
+    ]);
   });
 });

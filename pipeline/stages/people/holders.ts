@@ -28,10 +28,30 @@ import type { HolderRow } from '../../extract/stage6-files.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import type { PartiesFile, PhotoTermsEntry } from '../../lib/data-files.ts';
 import { normaliseParty } from '../../lib/party.ts';
+import {
+  CONGRESS_TERMS_DATASET,
+  LEGISLATORS_HISTORICAL_URL,
+  LEGISLATORS_YAML_URL,
+  pastTerms,
+} from '../../sources/congress-terms.ts';
+import type {
+  CongressMember,
+  CongressTerm,
+  PastCongressMember,
+} from '../../sources/congress-terms.ts';
 import { officialWebsite } from '../../sources/openstates.ts';
 import type { CommitteeEntry } from '../../sources/openstates-committees.ts';
-import { executiveOfficeType, isCurrentRole } from '../../sources/openstates-executive.ts';
-import type { ExecutiveOfficeType, ExecutivePerson } from '../../sources/openstates-executive.ts';
+import { mapperFor } from '../../sources/openstates-districts/index.ts';
+import {
+  executiveOfficeType,
+  isCurrentRole,
+  pastLegislativeRoles,
+} from '../../sources/openstates-executive.ts';
+import type {
+  ExecutiveOfficeType,
+  ExecutivePerson,
+  PastLegislator,
+} from '../../sources/openstates-executive.ts';
 import type { MunicipalityPerson } from '../../sources/openstates-municipalities.ts';
 import type { WikidataHolder } from '../../sources/wikidata.ts';
 import { wikipediaTitle } from '../../sources/wikimedia.ts';
@@ -69,6 +89,26 @@ export type PeopleInput = {
   readonly jurisdictions?: readonly BJurisdiction[];
   /** Open States legislative committees (`data/<st>/committees/*.yml`) for the state. */
   readonly committees?: readonly CommitteeEntry[];
+  /** The past members of Congress and past state legislators since 2017 (D-1024); absent: none. */
+  readonly history?: HolderHistory;
+};
+
+/** The sources of the past holders of Congress and the legislature (D-1024). */
+export type HolderHistory = {
+  /** The state's two-digit FIPS code, for the GEOIDs of past districts. */
+  readonly stateFips: string;
+  /** `legislators-current.yaml`: a current member's runs before the current one are past. */
+  readonly currentMembers: readonly CongressMember[];
+  /** `legislators-historical.yaml`, as `parsePastCongress` keeps it. */
+  readonly pastMembers: readonly PastCongressMember[];
+  readonly congressCheckedAt: string;
+  /** Open States people with a past legislative role (`loadPastLegislators`). */
+  readonly legislators: readonly PastLegislator[];
+  readonly openStatesCheckedAt: string;
+  /** P8-23, as stage 7 computes it: `${year}|${layer}|${pastGeoid}` -> current district key. */
+  readonly overlap: ReadonlyMap<string, string>;
+  /** The election years whose past layers the overlap was computed for. */
+  readonly overlapYears: readonly number[];
 };
 
 export type HoldersOutput = {
@@ -372,6 +412,267 @@ function officeholder(
 }
 
 /**
+ * The election year whose map a term starting on `start` was elected on: the start's year when it
+ * is an even year's November or December, else the even year before it.
+ */
+export function mapYearOf(start: string): number {
+  const year = Number(start.slice(0, 4));
+  if (year % 2 === 0) {
+    return start.slice(5) >= '11-02' ? year : year - 2;
+  }
+  return year - 1;
+}
+
+/**
+ * The election years of the maps a holding from `since` to `until` was held on: from the map of
+ * its start to the map in force on its last day. A holding that ends between an even year's
+ * election and the end of the next February ends as the successors' terms begin, so its last map
+ * is the one before.
+ */
+export function mapYearsOf(since: string, until: string): readonly number[] {
+  const first = mapYearOf(since);
+  const year = Number(until.slice(0, 4));
+  const day = until.slice(5);
+  const atTurnover = year % 2 === 0 ? day >= '11-02' : day <= '02-29';
+  const last = Math.max(first, mapYearOf(until) - (atTurnover ? 2 : 0));
+  const years: number[] = [];
+  for (let y = first; y <= last; y += 2) {
+    years.push(y);
+  }
+  return years;
+}
+
+const SENATE_CLASS = /-class-([123])$/;
+
+type PastRow = {
+  readonly typeId: 'us-house' | 'us-senate' | 'state-senate' | 'state-house';
+  readonly since: string | null;
+  readonly until: string;
+  readonly office: string | null;
+  readonly sourceUrl: string;
+  readonly quote: string;
+  readonly checkedAt: string;
+};
+
+const PAST_COUNT: Readonly<Record<PastRow['typeId'], string>> = {
+  'us-house': 'past_us_house',
+  'us-senate': 'past_us_senate',
+  'state-senate': 'past_state_senate',
+  'state-house': 'past_state_house',
+};
+
+/** The counts `pastHolders` adds to the stage's counts. */
+export const PAST_COUNTS = [
+  'past_people',
+  'past_us_house',
+  'past_us_senate',
+  'past_state_senate',
+  'past_state_house',
+  'past_no_office',
+  'past_no_start',
+  'past_person_unknown',
+] as const;
+
+function personFromCongress(member: PastCongressMember, parties: PartiesFile): BPerson {
+  const key = `bioguide:${member.bioguide}`;
+  const party = [...member.parties].reverse().find((label) => label !== null) ?? null;
+  return newPerson({
+    key,
+    name: member.name.full,
+    first: member.name.first,
+    middle: member.name.middle,
+    last: member.name.last,
+    suffix: member.name.suffix,
+    party: party === null ? null : normaliseParty(party, parties),
+    dataset: CONGRESS_TERMS_DATASET,
+  });
+}
+
+/**
+ * The past holders of the state's seats in Congress and the legislature since 2017 (D-1024), one
+ * officeholder row per term (a Congress term) or role (an Open States role) with `since` and
+ * `until`, keyed `<office>|<person>|<since>` (R-017). The office is today's office of the seat:
+ * a Senate seat by class; a House or legislative district only when P8-23's two-way 99% overlap
+ * holds on every map the holding was held on. A holding with no office, or with no start date,
+ * gives no row, but its person is kept so their votes and documents are. Adds to `people`.
+ */
+export function pastHolders(
+  input: PeopleInput,
+  history: HolderHistory,
+  people: Map<string, BPerson>,
+): { officeholders: readonly BOfficeholder[]; counts: Record<string, number> } {
+  const counts: Record<string, number> = Object.fromEntries(PAST_COUNTS.map((name) => [name, 0]));
+  const add = (name: string) => {
+    counts[name] = (counts[name] ?? 0) + 1;
+  };
+  const refs = input.officeRefs;
+  const stateKey = `state:${input.state}`;
+  const computed = new Set(history.overlapYears);
+  const senateOffice = (senateClass: 1 | 2 | 3 | null): string | null => {
+    if (senateClass === null) return null;
+    const found = refs.filter(
+      (ref) =>
+        ref.office_type_id === 'us-senate' &&
+        ref.jurisdiction_key === stateKey &&
+        SENATE_CLASS.exec(ref.slug)?.[1] === String(senateClass),
+    );
+    const [only] = found;
+    return only !== undefined && found.length === 1 ? only.slug : null;
+  };
+  const districtOffice = (
+    typeId: PastRow['typeId'],
+    layer: 'cd' | 'sldu' | 'sldl',
+    geoid: string | null,
+    since: string | null,
+    until: string,
+  ): string | null => {
+    if (geoid === null || since === null) return null;
+    const keys = new Set<string | undefined>();
+    for (const year of mapYearsOf(since, until)) {
+      keys.add(
+        computed.has(year) ? history.overlap.get(`${String(year)}|${layer}|${geoid}`) : undefined,
+      );
+    }
+    const [key] = keys;
+    if (key === undefined || keys.size !== 1) return null;
+    const found = refs.filter((ref) => ref.office_type_id === typeId && ref.district_key === key);
+    const [only] = found;
+    return only !== undefined && found.length === 1 ? only.slug : null;
+  };
+  const congressRow = (term: CongressTerm, bioguide: string, url: string): PastRow => {
+    const office =
+      term.type === 'sen'
+        ? senateOffice(term.senateClass)
+        : districtOffice(
+            'us-house',
+            'cd',
+            term.district === null || term.district < 0
+              ? null
+              : `${history.stateFips}${String(term.district).padStart(2, '0')}`,
+            term.start,
+            term.end,
+          );
+    return {
+      typeId: term.type === 'sen' ? 'us-senate' : 'us-house',
+      since: term.start,
+      until: term.end,
+      office,
+      sourceUrl: url,
+      quote: `bioguide ${bioguide}, start ${term.start}, end ${term.end}`,
+      checkedAt: history.congressCheckedAt,
+    };
+  };
+
+  const rows: { personKey: string; row: PastRow }[] = [];
+  for (const member of history.currentMembers) {
+    const terms = pastTerms(member, true).filter((term) => term.state === input.state);
+    if (terms.length === 0) continue;
+    const personKey = `bioguide:${member.bioguide}`;
+    if (!people.has(personKey)) {
+      // A current member is a person of the state they serve today; their name is not in this file.
+      add('past_person_unknown');
+      continue;
+    }
+    for (const term of terms) {
+      rows.push({ personKey, row: congressRow(term, member.bioguide, LEGISLATORS_YAML_URL) });
+    }
+  }
+  for (const member of history.pastMembers) {
+    const terms = pastTerms(member, false).filter((term) => term.state === input.state);
+    if (terms.length === 0) continue;
+    const person = personFromCongress(member, input.parties);
+    if (!people.has(person.source_key)) {
+      people.set(person.source_key, person);
+      add('past_people');
+    }
+    for (const term of terms) {
+      rows.push({
+        personKey: person.source_key,
+        row: congressRow(term, member.bioguide, LEGISLATORS_HISTORICAL_URL),
+      });
+    }
+  }
+  const mapper = mapperFor(input.state, history.stateFips);
+  for (const legislator of history.legislators) {
+    if (legislator.state !== input.state) continue;
+    const roles = pastLegislativeRoles(legislator, input.today);
+    if (roles.length === 0) continue;
+    const person = executivePerson(legislator, input.parties);
+    if (!people.has(person.source_key)) {
+      people.set(person.source_key, person);
+      add('past_people');
+    }
+    const url = `${OPENSTATES_PEOPLE_TREE}/${input.state.toLowerCase()}/${legislator.folder}`;
+    for (const role of roles) {
+      const until = role.endDate;
+      if (until === null) continue;
+      const lower = role.type.trim().toLowerCase() === 'lower';
+      const typeId = lower ? 'state-house' : 'state-senate';
+      const geoid =
+        role.district === undefined ? null : mapper(lower ? 'lower' : 'upper', role.district);
+      rows.push({
+        personKey: person.source_key,
+        row: {
+          typeId,
+          since: role.startDate,
+          until,
+          office: districtOffice(typeId, lower ? 'sldl' : 'sldu', geoid, role.startDate, until),
+          sourceUrl: url,
+          quote: `${legislator.id}, ${role.type} ${role.district ?? ''}, start_date ${role.startDate ?? ''}, end_date ${until}`,
+          checkedAt: history.openStatesCheckedAt,
+        },
+      });
+    }
+  }
+
+  const officeholders: BOfficeholder[] = [];
+  for (const { personKey, row } of rows) {
+    if (row.since === null) {
+      add('past_no_start');
+      continue;
+    }
+    if (row.office === null) {
+      add('past_no_office');
+      continue;
+    }
+    const sourceKey = `${row.office}|${personKey}|${row.since}`;
+    const dates = holderDates(
+      sourceKey,
+      {
+        since: row.since,
+        termEnd: null,
+        sourceUrl: row.sourceUrl,
+        sinceQuote: row.quote,
+        termEndQuote: '',
+        checkedAt: row.checkedAt,
+      },
+      null,
+      input.now,
+    );
+    officeholders.push(
+      BOfficeholderSchema.parse({
+        source_key: sourceKey,
+        office_key: row.office,
+        person_key: personKey,
+        seat_label: null,
+        since: row.since,
+        until: row.until,
+        term_end: null,
+        seat_up_next: null,
+        term_limited: null,
+        not_running: null,
+        cash_on_hand_cents: null,
+        cash_as_of: null,
+        cash_source_url: null,
+        field_meta: dates.field_meta,
+      }),
+    );
+    add(PAST_COUNT[row.typeId]);
+  }
+  return { officeholders, counts };
+}
+
+/**
  * Stage 9's people, aliases, statewide and roster officeholders and photo candidates for one state.
  * Stage 2's people are re-emitted unchanged (their officeholders stay stage 2's); a statewide office
  * with more holders than seats gets none (never a guess); co-op directors and roster people get no
@@ -629,6 +930,20 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
     counts[name] = (counts[name] ?? 0) + value;
   }
 
+  // The past holders since 2017 (D-1024), after the rosters so that no past row is read as a
+  // holder of today's seat.
+  if (input.history !== undefined) {
+    const past = pastHolders(input, input.history, people);
+    for (const row of past.officeholders) {
+      if (!officeholders.has(row.source_key)) {
+        officeholders.set(row.source_key, row);
+      }
+    }
+    for (const [name, value] of Object.entries(past.counts)) {
+      counts[name] = (counts[name] ?? 0) + value;
+    }
+  }
+
   const aliases = new Map<string, BPersonAlias>();
   for (const alias of roster.aliases) {
     aliases.set(alias.source_key, alias);
@@ -637,6 +952,12 @@ export function buildHolders(input: PeopleInput): HoldersOutput {
   for (const exec of input.executives) {
     if ((exec.otherNames?.length ?? 0) > 0) {
       extraNames.set(`openstates:${exec.id}`, [...(exec.otherNames ?? [])]);
+    }
+  }
+  for (const legislator of input.history?.legislators ?? []) {
+    const key = `openstates:${legislator.id}`;
+    if ((legislator.otherNames?.length ?? 0) > 0 && people.has(key) && !extraNames.has(key)) {
+      extraNames.set(key, [...(legislator.otherNames ?? [])]);
     }
   }
   for (const muni of input.municipalities ?? []) {

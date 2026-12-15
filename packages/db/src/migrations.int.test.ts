@@ -9,8 +9,11 @@ import type { SQL } from 'drizzle-orm';
 import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import { CLIENT_ERRORS_RETENTION_DAYS, mediaHashBlocklist, postMedia } from './index.ts';
+import { revertBundle } from './bundle/load.ts';
+import { clearStaging } from './bundle/stage.ts';
 import { runMigrations } from './migrator.ts';
 import {
+  fixtureVersion,
   getTestDb,
   insertClientError,
   insertDataBundle,
@@ -33,7 +36,11 @@ import {
   insertResult,
   insertTileVersion,
   insertUser,
+  loadFixture,
   resetDb,
+  resetStorage,
+  zzBundle,
+  zzGeometry,
 } from './testing/index.ts';
 import { parseStamp } from './testing/names.ts';
 import {
@@ -3729,5 +3736,349 @@ describe('the office body pages migration', () => {
         `${column} ${value}`,
       ).toEqual({ code: CHECK_VIOLATION, constraint: `offices_${column}_check` });
     }
+  });
+});
+
+describe('the elections elects_outright migration', () => {
+  it('adds a nullable boolean the loader writes from a bundle row and leaves null for a row without it', async () => {
+    const db = getTestDb();
+    expect(
+      await rows(sql`select data_type, is_nullable, column_default from information_schema.columns
+        where table_schema = 'public' and table_name = 'elections' and column_name = 'elects_outright'`),
+    ).toEqual([{ data_type: 'boolean', is_nullable: 'YES', column_default: null }]);
+
+    await resetStorage();
+    await clearStaging(db);
+    const files = zzBundle({ today: '2027-01-15' });
+    const elections = files.elections ?? [];
+    const firstOffice = elections[0]?.office_key;
+    expect(firstOffice).toBeDefined();
+    // The first office's primary elects outright and its general does not; every other row is
+    // written as a bundle of an earlier revision writes it, with no elects_outright.
+    for (const election of elections) {
+      if (election.office_key === firstOffice) {
+        election.elects_outright = election.kind === 'primary';
+      }
+    }
+    const { result } = await loadFixture(
+      db,
+      {
+        version: fixtureVersion('2027-01-15T06:00:00Z', 'full'),
+        files,
+        geometry: zzGeometry(),
+      },
+      { now: new Date('2027-01-15T06:00:00Z') },
+    );
+    expect(result.status).toBe('loaded');
+    expect(
+      await rows<{ first: boolean; kind: string; elects_outright: boolean | null; n: number }>(
+        sql`select o.slug = ${String(firstOffice)} as first, e.kind, e.elects_outright, count(*)::int as n
+            from elections e join offices o on o.id = e.office_id
+            group by 1, 2, 3 order by 1 desc, 2, 3`,
+      ),
+    ).toEqual([
+      { first: true, kind: 'general', elects_outright: false, n: 1 },
+      { first: true, kind: 'primary', elects_outright: true, n: 1 },
+      { first: false, kind: 'general', elects_outright: null, n: elections.length / 2 - 1 },
+      { first: false, kind: 'primary', elects_outright: null, n: elections.length / 2 - 1 },
+    ]);
+  });
+});
+
+describe('the jurisdiction employment migration', () => {
+  it('adds the two nullable integer columns, null on an existing row', async () => {
+    expect(
+      await rows<{ name: string; type: string; nullable: string }>(
+        sql`select column_name as name, data_type as type, is_nullable as nullable
+            from information_schema.columns
+            where table_schema = 'public' and table_name = 'jurisdictions'
+              and column_name in ('government_employees_fte', 'government_employees_year')
+            order by column_name`,
+      ),
+    ).toEqual([
+      { name: 'government_employees_fte', type: 'integer', nullable: 'YES' },
+      { name: 'government_employees_year', type: 'integer', nullable: 'YES' },
+    ]);
+    const db = getTestDb();
+    const jurisdiction = await insertJurisdiction(db);
+    expect(
+      await rows<{ fte: number | null; year: number | null }>(
+        sql`select government_employees_fte as fte, government_employees_year as year
+            from jurisdictions where id = ${jurisdiction.id}::uuid`,
+      ),
+    ).toEqual([{ fte: null, year: null }]);
+  });
+});
+
+// T-office_pay_years and B-office_pay_years (D-1024): the table the pay years migration adds, its
+// checks, and the loader's upsert and delete of the rows a full bundle carries.
+describe('the office pay years migration', () => {
+  const MIGRATION = '_add_office_pay_years';
+  const CONSTRAINTS = [
+    'office_pay_years_pkey',
+    'office_pay_years_office_id_fkey',
+    'office_pay_years_year_check',
+    'office_pay_years_period_check',
+    'office_pay_years_amount_check',
+    'office_pay_years_basis_check',
+    'office_pay_years_source_url_check',
+  ];
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const table = `select table_name from information_schema.tables
+                     where table_schema = 'public' and table_name = 'office_pay_years'`;
+      expect((await client.query(table)).rowCount).toBe(0);
+      // The previous code's office pay columns are there and stay as they are.
+      const payColumns = `select column_name from information_schema.columns
+                          where table_schema = 'public' and table_name = 'offices'
+                            and column_name like 'pay%' order by 1`;
+      const before = (await client.query<{ column_name: string }>(payColumns)).rows;
+      expect(before.length).toBeGreaterThan(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      expect((await client.query(table)).rowCount).toBe(1);
+      expect((await client.query<{ column_name: string }>(payColumns)).rows).toEqual(before);
+      const found = await client.query<{ name: string }>(
+        `select conname as name from pg_constraint
+         where conrelid = 'office_pay_years'::regclass order by conname`,
+      );
+      expect(found.rows.map((row) => row.name)).toEqual([...CONSTRAINTS].sort());
+      const key = await client.query<{ column_name: string }>(
+        `select a.attname as column_name
+         from pg_constraint c
+         cross join lateral unnest(c.conkey) with ordinality as k(attnum, n)
+         join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
+         where c.conname = 'office_pay_years_pkey' order by k.n`,
+      );
+      expect(key.rows.map((row) => row.column_name)).toEqual(['office_id', 'year', 'period']);
+      const cascade = await client.query<{ confdeltype: string }>(
+        `select confdeltype from pg_constraint where conname = 'office_pay_years_office_id_fkey'`,
+      );
+      expect(cascade.rows[0]?.confdeltype).toBe('c');
+    } finally {
+      await client.end();
+    }
+  });
+
+  it('every check refuses a bad row', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    type PayYearValues = {
+      year: number;
+      period: string;
+      amount_cents: number;
+      basis: string;
+      source_url: string;
+    };
+    const insert = (values: Partial<PayYearValues>): Promise<unknown> => {
+      const row: PayYearValues = {
+        year: 2018,
+        period: 'year',
+        amount_cents: 1_250_000,
+        basis: 'register',
+        source_url: 'https://example.test/fixture-pay-register',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into office_pay_years
+              (office_id, year, period, amount_cents, basis, source_url, quote, checked_at)
+            values (${office.id}::uuid, ${row.year}, ${row.period}, ${row.amount_cents},
+                    ${row.basis}, ${row.source_url}, 'Fixture Office 12,500.00', now())`,
+      );
+    };
+    const violation = async (attempt: Promise<unknown>): Promise<unknown> => {
+      const caught = await attempt.then(
+        () => null,
+        (error: unknown) => error,
+      );
+      const found = databaseError(caught);
+      return found === null ? null : { code: found.code, constraint: found.constraint };
+    };
+    await insert({});
+    await insert({ year: 2019, amount_cents: 0, basis: 'statute' });
+    await insert({ year: 2019, period: 'meeting', amount_cents: 10_000 });
+    const refused: readonly [Partial<PayYearValues>, string][] = [
+      [{ year: 2020, amount_cents: -1 }, 'office_pay_years_amount_check'],
+      [{ year: 1999 }, 'office_pay_years_year_check'],
+      [{ year: 2101 }, 'office_pay_years_year_check'],
+      [{ year: 2020, period: 'week' }, 'office_pay_years_period_check'],
+      [{ year: 2020, basis: 'estimate' }, 'office_pay_years_basis_check'],
+      [
+        { year: 2020, source_url: 'http://example.test/fixture-pay-register' },
+        'office_pay_years_source_url_check',
+      ],
+    ];
+    for (const [values, constraint] of refused) {
+      expect(await violation(insert(values)), constraint).toEqual({
+        code: CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    expect(await violation(insert({}))).toEqual({
+      code: UNIQUE_VIOLATION,
+      constraint: 'office_pay_years_pkey',
+    });
+    expect(
+      await rows<{ year: number; period: string; amount_cents: number }>(
+        sql`select year, period, amount_cents::int as amount_cents from office_pay_years
+            where office_id = ${office.id}::uuid order by year, period`,
+      ),
+    ).toEqual([
+      { year: 2018, period: 'year', amount_cents: 1_250_000 },
+      { year: 2019, period: 'meeting', amount_cents: 10_000 },
+      { year: 2019, period: 'year', amount_cents: 0 },
+    ]);
+  });
+
+  it('a bundle with 2018 and 2019 loads both, and the next bundle without 2018 deletes it', async () => {
+    const db = getTestDb();
+    await resetDb();
+    await resetStorage();
+    await clearStaging(db);
+    const files = zzBundle({ today: '2027-02-01' });
+    const officeKey = String(files.offices?.[0]?.source_key);
+    const otherKey = String(files.offices?.[1]?.source_key);
+    const payYear = (key: string, year: number, amount: number): Record<string, unknown> => ({
+      source_key: `${key}|${String(year)}|year`,
+      office_key: key,
+      year,
+      period: 'year',
+      amount_cents: amount,
+      basis: 'register',
+      source_url: 'https://example.test/fixture-pay-register',
+      quote: `Fixture Office ${String(year)} ${String(amount / 100)}`,
+      checked_at: '2027-02-01T05:00:00.000Z',
+    });
+    type Stored = { key: string; year: number; amount_cents: number; quote: string };
+    const stored = (): Promise<Stored[]> =>
+      rows<Stored>(
+        sql`select o.source_key as key, p.year, p.amount_cents::int as amount_cents, p.quote
+            from office_pay_years p join offices o on o.id = p.office_id
+            order by o.source_key, p.year`,
+      );
+    type Change = { op: string; year: string | null; before: number | null };
+    const changes = (bundleId: string): Promise<Change[]> =>
+      rows<Change>(
+        sql`select op, row_key ->> 'year' as year, (before ->> 'amount_cents')::int as before
+            from bundle_changes
+            where bundle_id = ${bundleId}::uuid and table_name = 'office_pay_years'
+            order by row_key ->> 'year', op`,
+      );
+    const payColumns = (): Promise<Record<string, unknown>[]> =>
+      rows(
+        sql`select pay_annual_cents, pay_amount_cents, pay_period from offices
+            where source_key = ${officeKey}`,
+      );
+
+    files.office_pay_years = [
+      payYear(officeKey, 2018, 1_200_000),
+      payYear(officeKey, 2019, 1_250_000),
+      payYear(otherKey, 2018, 900_000),
+    ];
+    const first = await loadFixture(db, {
+      version: fixtureVersion('2027-02-01T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(first.result.status).toBe('loaded');
+    const loaded = [
+      { key: officeKey, year: 2018, amount_cents: 1_200_000, quote: 'Fixture Office 2018 12000' },
+      { key: officeKey, year: 2019, amount_cents: 1_250_000, quote: 'Fixture Office 2019 12500' },
+      { key: otherKey, year: 2018, amount_cents: 900_000, quote: 'Fixture Office 2018 9000' },
+    ];
+    expect(await stored()).toEqual(loaded);
+    expect(await changes(first.bundleId)).toEqual([
+      { op: 'insert', year: '2018', before: null },
+      { op: 'insert', year: '2018', before: null },
+      { op: 'insert', year: '2019', before: null },
+    ]);
+    const currentPay = await payColumns();
+
+    // The next bundle drops the first office's 2018 and corrects its 2019; the other office keeps its year.
+    files.office_pay_years = [
+      payYear(officeKey, 2019, 1_300_000),
+      payYear(otherKey, 2018, 900_000),
+    ];
+    const second = await loadFixture(db, {
+      version: fixtureVersion('2027-02-02T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(second.result.status).toBe('loaded');
+    expect(await stored()).toEqual([
+      { key: officeKey, year: 2019, amount_cents: 1_300_000, quote: 'Fixture Office 2019 13000' },
+      { key: otherKey, year: 2018, amount_cents: 900_000, quote: 'Fixture Office 2018 9000' },
+    ]);
+    expect(await changes(second.bundleId)).toEqual([
+      { op: 'delete', year: '2018', before: 1_200_000 },
+      { op: 'update', year: '2019', before: 1_250_000 },
+    ]);
+    // The office's current pay columns are the offices file's alone.
+    expect(await payColumns()).toEqual(currentPay);
+
+    // A bundle without the file leaves the years as they are.
+    delete files.office_pay_years;
+    const third = await loadFixture(db, {
+      version: fixtureVersion('2027-02-03T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(third.result.status).toBe('loaded');
+    expect(await changes(third.bundleId)).toEqual([]);
+    expect((await stored()).map((row) => [row.key, row.year])).toEqual([
+      [officeKey, 2019],
+      [otherKey, 2018],
+    ]);
+
+    // A revert of the third, then the second load puts the deleted year and the earlier amount back.
+    await revertBundle(db, third.bundleId, new Date('2027-02-04T06:00:00Z'));
+    await revertBundle(db, second.bundleId, new Date('2027-02-04T07:00:00Z'));
+    expect(await stored()).toEqual(loaded);
+  });
+
+  it('a pay year whose office the bundle lacks is refused by the references gate', async () => {
+    const db = getTestDb();
+    await resetDb();
+    await resetStorage();
+    await clearStaging(db);
+    const files = zzBundle({ today: '2027-02-01' });
+    files.office_pay_years = [
+      {
+        source_key: 'zz-fixture-no-such-office|2018|year',
+        office_key: 'zz-fixture-no-such-office',
+        year: 2018,
+        period: 'year',
+        amount_cents: 1_200_000,
+        basis: 'statute',
+        source_url: 'https://example.test/fixture-pay-statute',
+        quote: 'Fixture salary 12,000',
+        checked_at: '2027-02-01T05:00:00.000Z',
+      },
+    ];
+    const { result } = await loadFixture(db, {
+      version: fixtureVersion('2027-02-05T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(result.status).toBe('rejected');
+    expect(await rows(sql`select 1 from office_pay_years`)).toEqual([]);
   });
 });

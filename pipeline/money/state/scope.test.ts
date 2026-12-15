@@ -1,18 +1,32 @@
 import { BMoneyPersonCycleSchema, BMoneyScopeSchema } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
+import { laElectionYear, laFilerFileNames } from '../../sources/states/la-ethics.ts';
+import { ncSbeCfProfile } from '../../sources/states/nc-sbe-cf.ts';
+import { txTecProfile } from '../../sources/states/tx-tec.ts';
+import { vaElectionYear } from '../../sources/states/va-elect.ts';
+import { waPdcProfile } from '../../sources/states/wa-pdc.ts';
 import type { BMoneyPersonCycle } from '../types.ts';
 import type { StatePerson } from './inputs.ts';
+import { proposeLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import type { PersonTotals } from './rows.ts';
 import {
   ProfileInvalidError,
+  STATE_MONEY_FIRST_YEAR,
   buildStatePersonCycles,
+  datedCyclesSince,
   stateFinanceLinks,
   stateScopeRow,
   windowDates,
   windowsFor,
 } from './scope.ts';
-import type { Chamber, StateScopeEntry, StateWindowRule } from './types.ts';
+import type {
+  Chamber,
+  StateAdapterProfile,
+  StateFiler,
+  StateScopeEntry,
+  StateWindowRule,
+} from './types.ts';
 
 function link(personKey: string, filerId: string, cycle: number): UsedLink {
   return {
@@ -465,5 +479,116 @@ describe('state person cycles, finance links and the scope row', () => {
       campaign_group: null,
       fec_candidate_id: null,
     });
+  });
+});
+
+describe('the state money floor', () => {
+  const holder = (chamber: Chamber, district: number | null): StatePerson => ({
+    personKey: 'openstates:ocd-person/zz-floor-1',
+    role: 'officeholder',
+    name: 'Jane Fixture',
+    firstName: 'Jane',
+    lastName: 'Fixture',
+    officeKey: 'zz-floor-seat',
+    chamber,
+    district,
+    raceKey: null,
+    electionKey: null,
+    electionYear: null,
+  });
+  const firstCycle = (
+    profile: StateAdapterProfile,
+    rule: StateWindowRule,
+    filers: readonly StateFiler[],
+    person: StatePerson,
+    today: string,
+  ): number | null => {
+    const cycles = proposeLinks({
+      persons: [person],
+      filers,
+      profile,
+      rule,
+      pairs: new Set(),
+      today,
+    })
+      .proposals.map((p) => p.cycle)
+      .filter((cycle): cycle is number => cycle !== null);
+    return cycles.length === 0 ? null : Math.min(...cycles);
+  };
+
+  it('the floor is 2018, and the two-year cycles since it run from 2018 to the last one given', () => {
+    expect(STATE_MONEY_FIRST_YEAR).toBe(2018);
+    expect(datedCyclesSince(2026)).toEqual([2018, 2020, 2022, 2024, 2026]);
+    expect(datedCyclesSince(2018)).toEqual([2018]);
+    expect(datedCyclesSince(2016)).toEqual([]);
+    expect(() => datedCyclesSince(2025)).toThrow(RangeError);
+  });
+
+  it("each adapter's first year is 2018", () => {
+    // WA: every campaign since 2018 for the seat held; a 2016 campaign is never matched.
+    const wa = (filerId: string, year: number): StateFiler => ({
+      filerId,
+      officeText: 'STATE REPRESENTATIVE',
+      district: '7',
+      candidateName: 'Jane Fixture',
+      electionYear: year,
+    });
+    const waFilers = [wa('W2016', 2016), wa('W2018', 2018), wa('W2022', 2022)];
+    expect(
+      firstCycle(waPdcProfile, 'latest_campaign', waFilers, holder('house', 7), '2026-12-14'),
+    ).toBe(2018);
+    expect(
+      firstCycle(
+        waPdcProfile,
+        'latest_campaign',
+        [wa('W2016', 2016)],
+        holder('house', 7),
+        '2026-12-14',
+      ),
+    ).toBeNull();
+
+    // TX and NC: a seat held reads every two-year period since 2018, in any year of the run.
+    const tx: StateFiler = {
+      filerId: '00012345',
+      officeText: 'STATEREP',
+      district: '7',
+      candidateName: 'Fixture, Jane',
+      electionYear: null,
+    };
+    expect(firstCycle(txTecProfile, 'two_year_dated', [tx], holder('house', 7), '2026-12-14')).toBe(
+      2018,
+    );
+    expect(firstCycle(txTecProfile, 'two_year_dated', [tx], holder('house', 7), '2030-03-01')).toBe(
+      2018,
+    );
+    const nc: StateFiler = {
+      filerId: 'STA-ZZ0001-C-001',
+      officeText: 'N.C. HOUSE',
+      district: null,
+      candidateName: 'Jane Fixture',
+      electionYear: null,
+    };
+    expect(
+      firstCycle(ncSbeCfProfile, 'two_year_dated', [nc], holder('house', 7), '2026-12-14'),
+    ).toBe(2018);
+
+    // VA: a committee's election year is searched down to 2018, not six years back.
+    expect(vaElectionYear('house', ['2018-06-30'], '2030-12-14')).toBe(2019);
+    expect(vaElectionYear('senate', ['2019-10-26'], '2026-12-14')).toBe(2019);
+    expect(vaElectionYear('house', ['2017-06-30'], '2026-12-14')).toBeNull();
+
+    // LA: an election year is searched down to 2018, not eight years back, and every range file
+    // from the Board's first (2020) is read; none before it is asked for.
+    expect(laElectionYear(new Set([2016]), '2031-11-16')).toBe(2019);
+    expect(laElectionYear(new Set([2014]), '2031-11-16')).toBeNull();
+    expect(laFilerFileNames('2026-11-16')).toEqual([
+      'Contributions_2020_to_2023.csv',
+      'Contributions_2024_to_2027.csv',
+    ]);
+    expect(laFilerFileNames('2031-01-05')).toEqual([
+      'Contributions_2020_to_2023.csv',
+      'Contributions_2024_to_2027.csv',
+      'Contributions_2028_to_2031.csv',
+    ]);
   });
 });

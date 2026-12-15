@@ -5,6 +5,7 @@ import type { HeadModule } from './types';
 export const head: HeadModule = {
   ThemeColor: () => null,
   Title: () => null,
+  CoveredView: () => null,
   ModalLayer: () => null,
 };
 

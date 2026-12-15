@@ -83,6 +83,7 @@ const SHARED = {
   onSwipePlace: nothing,
   onHoverOffice: nothing,
   onCoveredHeightChange: nothing,
+  closeLabel: 'Whole map',
   onClose: nothing,
 } as const satisfies Omit<MapSheetProps, 'testID'>;
 

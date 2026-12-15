@@ -6,8 +6,17 @@ import { describe, expect, it } from 'vitest';
 import { readMedslLocalRows } from '../sources/medsl-local.ts';
 import { readMedslRows } from '../sources/medsl.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
-import { adultsByOffice, overAdults, scanPrecincts } from './s07-results.ts';
+import type { StateRules } from '@citizenrun/rules';
+import { officeRef } from '../bundle/testing/rows.ts';
+import {
+  adultsByOffice,
+  archivedCertificationOf,
+  makeS07Results,
+  overAdults,
+  scanPrecincts,
+} from './s07-results.ts';
 import type { PrecinctVerdict } from './s07-results.ts';
+import { hasHistoryMode } from './s03-contests.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
 
@@ -243,5 +252,66 @@ describe('the voting-age guard', () => {
     expect(
       overAdults({ office_key: 'nj-us-representative-district-7', total_votes: null }, adults),
     ).toBe(false);
+  });
+});
+
+describe('archivedCertificationOf (amendment A1)', () => {
+  const SCHEDULED = officeRef('zz-fixture-county-commission', {
+    schedule: 'fixture-schedule',
+    track_set: 'fixture-tracks',
+  });
+  const UNSCHEDULED = officeRef('zz-fixture-placeholder');
+
+  /** Made-up rules: a certification date for 2022 on, no rule served before 2022. */
+  function rules(validFrom = '2022-01-01'): StateRules {
+    const partial: Pick<StateRules, 'certificationDate'> = {
+      certificationDate({ contest }) {
+        if (contest.date < '2022-01-01') throw new RangeError('no rules for that year');
+        return {
+          value: `${contest.date.slice(0, 4)}-12-01`,
+          citation: {
+            citation: 'Fixture Code 1-1',
+            sourceUrl: 'https://example.test/code',
+            quote: 'The canvass is certified by the first of December.',
+            validFrom,
+            validTo: null,
+          },
+        };
+      },
+    };
+    return partial as StateRules;
+  }
+
+  const contest = (officeSlug: string, date: string) => ({
+    officeSlug,
+    date,
+    kind: 'general' as const,
+    party: null,
+  });
+
+  it("the rules module's date for a year it serves", () => {
+    const of = archivedCertificationOf('ZZ', [SCHEDULED], rules());
+    expect(of(contest(SCHEDULED.slug, '2022-11-08'))).toBe('2022-12-01');
+  });
+
+  it('null for a year the module does not serve, or a rule not yet in force', () => {
+    const served = archivedCertificationOf('ZZ', [SCHEDULED], rules());
+    expect(served(contest(SCHEDULED.slug, '2018-11-06'))).toBeNull();
+    const later = archivedCertificationOf('ZZ', [SCHEDULED], rules('2024-01-01'));
+    expect(later(contest(SCHEDULED.slug, '2022-11-08'))).toBeNull();
+  });
+
+  it('null with no module, no office reference, or an office with no schedule', () => {
+    const none = archivedCertificationOf('ZZ', [SCHEDULED], null);
+    expect(none(contest(SCHEDULED.slug, '2022-11-08'))).toBeNull();
+    const of = archivedCertificationOf('ZZ', [SCHEDULED, UNSCHEDULED], rules());
+    expect(of(contest('zz-unknown', '2022-11-08'))).toBeNull();
+    expect(of(contest(UNSCHEDULED.slug, '2022-11-08'))).toBeNull();
+  });
+
+  it('the results stage has a history mode', () => {
+    const stage = makeS07Results({ withScratchDb: () => Promise.reject(new Error('unused')) });
+    expect(hasHistoryMode(stage)).toBe(true);
+    expect(stage.withFrom(2018).id).toBe('s07-results');
   });
 });

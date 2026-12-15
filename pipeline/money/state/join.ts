@@ -6,6 +6,7 @@ import { nameKey, parseName } from '@citizenrun/shared';
 import { nameTokens } from '../inputs.ts';
 import { cycleOfDate } from '../period.ts';
 import type { StatePerson } from './inputs.ts';
+import { STATE_MONEY_FIRST_YEAR, datedCyclesSince } from './scope.ts';
 import type {
   Chamber,
   JoinTier,
@@ -250,6 +251,8 @@ export function proposeLinks(input: {
       };
     });
   const datedCycle = input.rule === 'two_year_dated' ? cycleOfDate(input.today) : null;
+  // A seat held under the dated rule reads every two-year period since the floor (D-1024).
+  const datedCycles = datedCycle === null ? [] : datedCyclesSince(datedCycle);
   const currentYear = Number(input.today.slice(0, 4));
   const proposal = (
     person: StatePerson,
@@ -257,10 +260,11 @@ export function proposeLinks(input: {
     tier: JoinTier,
     outcome: LinkProposal['outcome'],
     rule: LinkProposal['evidence']['givenNameRule'],
+    cycle: number | null = view.filer.electionYear ?? datedCycle,
   ): LinkProposal => ({
     personKey: person.personKey,
     filerId: view.filer.filerId,
-    cycle: view.filer.electionYear ?? datedCycle,
+    cycle,
     tier,
     outcome,
     evidence: {
@@ -278,11 +282,15 @@ export function proposeLinks(input: {
   for (const person of input.persons) {
     // A filed candidate is matched only to a campaign of the filing's year, or one with no year.
     const yearRestricted = person.role === 'candidate' && person.electionYear !== null;
+    // A campaign of an election before the floor is never matched (D-1024).
+    const sinceFloor = views.filter(
+      (v) => v.filer.electionYear === null || v.filer.electionYear >= STATE_MONEY_FIRST_YEAR,
+    );
     const eligible = yearRestricted
-      ? views.filter(
+      ? sinceFloor.filter(
           (v) => v.filer.electionYear === null || v.filer.electionYear === person.electionYear,
         )
-      : views;
+      : sinceFloor;
     // The campaign for the seat now held is never one for a later election: a committee
     // registered early for a later year is left out of every tier but the unique one (D-1011).
     const held = yearRestricted
@@ -318,18 +326,30 @@ export function proposeLinks(input: {
         continue;
       }
       decided = true;
-      // Each person's latest campaign: the greatest election year not after this year, null lowest.
-      const latest = matched.reduce<number | null>(
-        (max, view) =>
-          nullableNumberOrder(view.filer.electionYear, max) > 0 ? view.filer.electionYear : max,
-        matched[0]?.filer.electionYear ?? null,
-      );
-      const kept = matched.filter((view) => view.filer.electionYear === latest);
+      // Every campaign of the person since the floor, each election year its own (D-1024); a filer
+      // with no year counts only when no matched campaign has one.
+      const dated = matched.some((view) => view.filer.electionYear !== null);
+      const kept = matched.filter((view) => (view.filer.electionYear !== null) === dated);
+      const perYear = new Map<number | null, number>();
+      for (const view of kept) {
+        perYear.set(view.filer.electionYear, (perYear.get(view.filer.electionYear) ?? 0) + 1);
+      }
       for (const view of kept) {
         const rule = givenNameRule(person.firstName, view.variants, pairs);
         const outcome =
-          kept.length > 1 ? 'ambiguous' : rule === 'none' ? 'given_name_disagrees' : 'proposed';
-        proposals.push(proposal(person, view, tier, outcome, rule));
+          (perYear.get(view.filer.electionYear) ?? 0) > 1
+            ? 'ambiguous'
+            : rule === 'none'
+              ? 'given_name_disagrees'
+              : 'proposed';
+        // A dated filer with no year for a seat held is proposed for every period since the floor.
+        const cycles: readonly (number | null)[] =
+          view.filer.electionYear === null && datedCycle !== null && !yearRestricted
+            ? datedCycles
+            : [view.filer.electionYear ?? datedCycle];
+        for (const cycle of cycles) {
+          proposals.push(proposal(person, view, tier, outcome, rule, cycle));
+        }
       }
       break;
     }
@@ -339,18 +359,27 @@ export function proposeLinks(input: {
   }
 
   // One filer, one person: a filer that is the single proposal of two persons is ambiguous for both.
+  // Outside the unique tier a person's proposals are counted per cycle, one campaign each.
+  const personOf = (p: LinkProposal): string =>
+    p.tier === 'name_office_district_unique'
+      ? JSON.stringify([p.personKey])
+      : JSON.stringify([p.personKey, p.cycle]);
+  const filerOf = (p: LinkProposal): string =>
+    p.tier === 'name_office_district_unique'
+      ? JSON.stringify([p.filerId])
+      : JSON.stringify([p.filerId, p.cycle]);
   const single = new Map<string, number>();
   const perPerson = new Map<string, number>();
   for (const p of proposals) {
-    perPerson.set(p.personKey, (perPerson.get(p.personKey) ?? 0) + 1);
+    perPerson.set(personOf(p), (perPerson.get(personOf(p)) ?? 0) + 1);
   }
   for (const p of proposals) {
-    if (perPerson.get(p.personKey) === 1) {
-      single.set(p.filerId, (single.get(p.filerId) ?? 0) + 1);
+    if (perPerson.get(personOf(p)) === 1) {
+      single.set(filerOf(p), (single.get(filerOf(p)) ?? 0) + 1);
     }
   }
   const out = proposals.map((p) =>
-    perPerson.get(p.personKey) === 1 && (single.get(p.filerId) ?? 0) > 1
+    perPerson.get(personOf(p)) === 1 && (single.get(filerOf(p)) ?? 0) > 1
       ? { ...p, outcome: 'ambiguous' as const }
       : p,
   );

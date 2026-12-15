@@ -220,24 +220,19 @@ describe('loadEnv', () => {
     expect(message).not.toContain(value);
   });
 
-  it('AI_BUDGET_USD parses 42 and 41.5', () => {
+  it('AI_BUDGET_USD parses 500, 72, 42 and 41.5', () => {
     const { log } = captureLogger();
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: '500' }, log).AI_BUDGET_USD).toBe(500);
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: '72' }, log).AI_BUDGET_USD).toBe(72);
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: '73' }, log).AI_BUDGET_USD).toBe(73);
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '42' }, log).AI_BUDGET_USD).toBe(42);
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '41.5' }, log).AI_BUDGET_USD).toBe(41.5);
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '0.01' }, log).AI_BUDGET_USD).toBe(0.01);
   });
 
-  it('AI_BUDGET_USD above the pipeline share fails naming the variable', () => {
+  it('AI_BUDGET_USD above the pipeline share of 500 fails naming the variable', () => {
     const { log } = captureLogger();
-    const share = AI_SHARE_USD.pipeline;
-    for (const value of [
-      String(share + 1),
-      `${String(share)}.01`,
-      '1000',
-      '4.123',
-      '-1',
-      'forty',
-    ]) {
+    for (const value of ['500.01', '501', '1000', '4.123', '-1', 'forty']) {
       const message = envErrorMessage(() => loadEnv({ ...BASE, AI_BUDGET_USD: value }, log));
       expect(message).toContain('AI_BUDGET_USD');
       expect(message).not.toContain(value);
@@ -252,12 +247,14 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '' }, log).AI_BUDGET_USD).toBeNull();
   });
 
-  it('AI_LABELS_BUDGET_USD parses 5 and 0 and 14.5 and 15 and 99.99', () => {
+  it('AI_LABELS_BUDGET_USD parses 5 and 0 and 14.5 and 15 and 29.5 and 30 and 99.99', () => {
     const { log } = captureLogger();
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '5' }, log).AI_LABELS_BUDGET_USD).toBe(5);
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '0' }, log).AI_LABELS_BUDGET_USD).toBe(0);
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '14.5' }, log).AI_LABELS_BUDGET_USD).toBe(14.5);
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '15' }, log).AI_LABELS_BUDGET_USD).toBe(15);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '29.5' }, log).AI_LABELS_BUDGET_USD).toBe(29.5);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '30' }, log).AI_LABELS_BUDGET_USD).toBe(30);
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '99.99' }, log).AI_LABELS_BUDGET_USD).toBe(
       99.99,
     );

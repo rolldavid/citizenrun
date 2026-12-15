@@ -1141,7 +1141,47 @@ export function presentBudget(
 // ---------------------------------------------------------------------------------------------------
 // Blocks 10 and 11: who holds it, and the board
 
-export type HoldersProps = { rows: PersonRowProps[]; none: string | null };
+type Holder = OfficeReadyData['officeholders'][number]['holder'];
+type HolderRow = { person: PersonRowProps; term: SourceLinkProps | null };
+export type HoldersProps = { rows: HolderRow[]; none: string | null };
+
+/** Keep the term attached to the particular seat. A term never comes from the next election. */
+function holderTerm(
+  holder: Holder,
+  t: TFunction,
+  ctx: CardContext,
+  page: OfficePageActions,
+): { date: string; source: SourceLinkProps } | null {
+  const { termEnd, fieldMeta } = holder;
+  const proof = fieldMeta.termEnd;
+  if (
+    termEnd === null ||
+    proof === undefined ||
+    proof.stale ||
+    proof.conflict !== null ||
+    proof.derived !== undefined ||
+    proof.confidence === 'low' ||
+    sourceDomain(proof.sourceUrl) === null ||
+    (holder.since !== null && termEnd < holder.since)
+  )
+    return null;
+  const date = formatDate(termEnd, ctx.locale, 'medium');
+  const label = t('office:holder.termSource', { name: holder.person.name, date });
+  const sources = presentSources({ termEnd: proof }, [{ field: 'termEnd', label }], t, ctx);
+  const [source] = sources;
+  if (source === undefined) return null;
+  return {
+    date,
+    source: {
+      confidence: source.confidence,
+      text: source.line,
+      onPress: () => {
+        page.openSources(t('office:holder.termTitle'), sources);
+      },
+      testID: `${OFFICE_TEST_IDS.sourceLink}-term-${holder.person.id}`,
+    },
+  };
+}
 
 /** Every holder as the same row, in the order sent. */
 export function presentHolders(
@@ -1149,9 +1189,10 @@ export function presentHolders(
   officeholders: OfficeReadyData['officeholders'],
   t: TFunction,
   ctx: CardContext,
+  page: OfficePageActions,
 ): HoldersProps {
-  const rows = officeholders.map(({ holder, entry }) =>
-    presentPersonRow(
+  const rows = officeholders.map(({ holder, entry }) => {
+    const row = presentPersonRow(
       {
         kind: 'holder',
         entry,
@@ -1162,8 +1203,16 @@ export function presentHolders(
       },
       t,
       ctx,
-    ),
-  );
+    );
+    const term = holderTerm(holder, t, ctx, page);
+    const detail = row.line ?? t('office:holder.current');
+    const base =
+      holder.seatLabel && holder.since !== null
+        ? t('office:holder.seatSince', { seat: holder.seatLabel, since: detail })
+        : detail;
+    const line = term === null ? base : t('office:holder.term', { holder: base, date: term.date });
+    return { person: { ...row, line }, term: term?.source ?? null };
+  });
   return { rows, none: rows.length === 0 ? t('office:holder.none') : null };
 }
 

@@ -15,7 +15,7 @@ import {
   BUNDLE_SCHEMA_REVISION,
 } from '@citizenrun/shared';
 import type { BExecutiveActionLabel } from '@citizenrun/shared';
-import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R23 } from '@citizenrun/shared/kinds';
+import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R25 } from '@citizenrun/shared/kinds';
 import type {
   BIssueFamily,
   BMeasureLabel,
@@ -191,7 +191,7 @@ async function freeVersion(ctx: RunContext): Promise<string> {
 type ScopeOutput = NonNullable<Awaited<ReturnType<typeof readScopeOutput>>> & { scope: string };
 
 function loadOrder(name: RecordsLoadFileName): number {
-  return RECORDS_FILES_R23.indexOf(name);
+  return RECORDS_FILES_R25.indexOf(name);
 }
 
 /** The committee and attendance rows of every scope, and what the committees outputs add to the inputs. */
@@ -302,7 +302,7 @@ async function copyScopeReports(
 
 /**
  * One scope's executive actions in the bundle: its part of `executive_actions`, its part of
- * `executive_action_labels` (DL-S18) and its queues.
+ * `executive_action_labels` and its queues.
  */
 type ExecutivePart = Omit<ScopeExecutive, 'labels'> & {
   readonly scope: string;
@@ -311,7 +311,7 @@ type ExecutivePart = Omit<ScopeExecutive, 'labels'> & {
 
 /** The bundle file of the executive actions (DL-S17), one part per scope. */
 const EXECUTIVE_FILE = 'executive_actions';
-/** The bundle file of the executive action labels (DL-S18), one part per scope with its actions. */
+/** The bundle file of the executive action labels, one part per scope with its actions. */
 const EXECUTIVE_LABELS_FILE = 'executive_action_labels';
 const GATE_12 = 'records_gate_12';
 const GATE_14 = 'records_gate_14';
@@ -500,7 +500,7 @@ export function executiveGate(
 }
 
 /**
- * records_gate_14, its pipeline side (DL-S18): every executive action label parses with
+ * records_gate_14, its pipeline side: every executive action label parses with
  * B-executive_action_labels (its shape check, a family of its own issue, a rule label on a 287(g)
  * agreement and a pass label on an executive order), its action is an action of its own part, and
  * its family, when set, is a family of the bundle with the label's issue. No direction exists to

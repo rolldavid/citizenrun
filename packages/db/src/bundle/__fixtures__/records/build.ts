@@ -7,7 +7,7 @@ import {
   EXECUTIVE_LABELS_REVISION,
   RECORDS_FILES_R18,
   RECORDS_FILES_R19,
-  RECORDS_FILES_R23,
+  RECORDS_FILES_R25,
   RECORDS_FILE_PART,
   RECORDS_SERVICE_REVISION,
 } from '@citizenrun/shared/kinds';
@@ -732,14 +732,14 @@ export function buildRecordsFixture(
     opts.bodies ?? (rows.record_bodies ?? []).map((entry) => String(entry.row.source_key));
   const measureParts = [
     ...new Set(
-      RECORDS_FILES_R23.filter((file) => RECORDS_FILE_PART[file] === 'measure').flatMap((file) =>
+      RECORDS_FILES_R25.filter((file) => RECORDS_FILE_PART[file] === 'measure').flatMap((file) =>
         (rows[file] ?? []).map((entry) => entry.part),
       ),
     ),
   ].sort();
   const scopeParts = [
     ...new Set(
-      RECORDS_FILES_R23.filter((file) => RECORDS_FILE_PART[file] === 'scope').flatMap((file) =>
+      RECORDS_FILES_R25.filter((file) => RECORDS_FILE_PART[file] === 'scope').flatMap((file) =>
         (rows[file] ?? []).map((entry) => entry.part),
       ),
     ),
@@ -749,7 +749,7 @@ export function buildRecordsFixture(
   const entries: KindManifest['files'] = [];
   const revisionFiles =
     revision >= EXECUTIVE_LABELS_REVISION
-      ? RECORDS_FILES_R23
+      ? RECORDS_FILES_R25
       : revision >= RECORDS_SERVICE_REVISION
         ? RECORDS_FILES_R19
         : RECORDS_FILES_R18;

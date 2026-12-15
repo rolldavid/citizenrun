@@ -8,6 +8,7 @@ import {
   ACT_ON_FIELDS,
   EXTRACTION_FIELDS,
   HOLDER_DETAIL_FIELDS,
+  PROMPT_VERSIONS,
   SECOND_PASS_FIELDS,
   extractPromptVersionFor,
   extractionUserText,
@@ -20,7 +21,9 @@ import {
 import { EXTRACT_V1_INSTRUCTIONS } from './prompts/extract-v1.ts';
 import { EXTRACT_V2_INSTRUCTIONS } from './prompts/extract-v2.ts';
 import { EXTRACT_V3_INSTRUCTIONS } from './prompts/extract-v3.ts';
+import { EXTRACT_V4_INSTRUCTIONS } from './prompts/extract-v4.ts';
 import { SECOND_PASS_V1_INSTRUCTIONS } from './prompts/second-pass-v1.ts';
+import { SECOND_PASS_V2_INSTRUCTIONS } from './prompts/second-pass-v2.ts';
 import { PromptTooLargeError } from './tokens.ts';
 
 const USAGE: AiUsage = {
@@ -72,19 +75,46 @@ describe('the fixed blocks', () => {
       'If the document does not state a value for a line, write the line with nothing after the colon.',
     ]);
   });
+
+  it('extract-v4 is the v3 block with the candidates line after the several-offices line', () => {
+    const lines = EXTRACT_V4_INSTRUCTIONS.split('\n');
+    const v3 = EXTRACT_V3_INSTRUCTIONS.split('\n');
+    const at = v3.indexOf(
+      'If the text gives a value for several offices, report it once for each office it applies to.',
+    );
+    expect(at).toBe(7);
+    expect(lines).toEqual([
+      ...v3.slice(0, at + 1),
+      'If the text names several candidates or several vacant seats for one office, report each candidate as its own finding.',
+      ...v3.slice(at + 1),
+      "candidate_name: a candidate's full name as the text writes it, one finding per candidate",
+    ]);
+  });
+
+  it('second-pass-v2 is the v1 block with the candidates line after its fourth line', () => {
+    const v1 = SECOND_PASS_V1_INSTRUCTIONS.split('\n');
+    expect(SECOND_PASS_V2_INSTRUCTIONS.split('\n')).toEqual([
+      ...v1.slice(0, 4),
+      'For a line that asks for candidate names, write one line per candidate the document names, each with its citation.',
+      ...v1.slice(4),
+    ]);
+    expect(PROMPT_VERSIONS).toEqual({ A: 'extract-v4', B: 'second-pass-v2' });
+  });
 });
 
 describe('allowedFieldKeys', () => {
   it('contest refs carry only the date fields', () => {
     const keys = allowedFieldKeys(REFS, EXTRACTION_FIELDS);
-    expect(keys.filter((k) => k.startsWith('o1.'))).toHaveLength(22);
+    expect(keys.filter((k) => k.startsWith('o1.'))).toHaveLength(23);
     expect(keys.filter((k) => k.startsWith('c1.'))).toEqual([
       'c1.election_date',
       'c1.filing_opens',
       'c1.filing_closes',
       'c1.filing_closes_time',
     ]);
-    expect(keys).toHaveLength(26);
+    expect(keys).toHaveLength(27);
+    expect(keys).toContain('o1.candidate_name');
+    expect(keys).not.toContain('c1.candidate_name');
     expect(keys).toContain('o1.vacant_seats');
     expect(keys).not.toContain('c1.vacant_seats');
     expect(keys).toContain('o1.holder_seat');
@@ -210,7 +240,14 @@ describe('prompt versions', () => {
   const OFFICE: ExtractionPage = {
     ...PAGE,
     refs: [REFS[0] as ExtractionRef],
-    fields: ['seats', 'holder_name', 'vacant_seats', 'holder_seat', 'holder_term_end'],
+    fields: [
+      'seats',
+      'holder_name',
+      'vacant_seats',
+      'holder_seat',
+      'holder_term_end',
+      'candidate_name',
+    ],
   };
 
   /** The `<ref>.<field>` keys the request's schema allows. */
@@ -221,12 +258,34 @@ describe('prompt versions', () => {
     return schema.properties.findings.items.properties.field.enum;
   }
 
-  it("notice and roster requests are extract-v3's and list vacant_seats and the holder fields", () => {
-    for (const kind of ['notice', 'roster'] as const) {
+  it('the v2 prompts are sent', () => {
+    const page: ExtractionPage = { ...OFFICE, promptVersion: extractPromptVersionFor('notice') };
+    expect(extractPromptVersionFor('notice')).toBe('extract-v4');
+    const request = buildExtractionRequest(page);
+    expect(request.system).toBe(EXTRACT_V4_INSTRUCTIONS);
+    expect(request.system).toContain(
+      '\nIf the text names several candidates or several vacant seats for one office, report each candidate as its own finding.\n',
+    );
+    const keys = schemaKeys(page) as string[];
+    expect(keys).toContain('o1.vacant_seats');
+    expect(keys).toContain('o1.candidate_name');
+    expect(extractionUserText(page)).toContain(
+      "\no1.candidate_name: a candidate's full name as the text writes it, one finding per candidate\n",
+    );
+    const second = buildSecondPassRequest(
+      { ...OFFICE, content: { kind: 'text', text: 'Candidates: Fixture Person One.' } },
+      ['o1.candidate_name'],
+    );
+    expect(second.system).toBe(SECOND_PASS_V2_INSTRUCTIONS);
+  });
+
+  it("roster requests are extract-v3's and list vacant_seats and the holder fields, not candidates", () => {
+    for (const kind of ['roster'] as const) {
       const page: ExtractionPage = { ...OFFICE, promptVersion: extractPromptVersionFor(kind) };
       expect(extractPromptVersionFor(kind)).toBe('extract-v3');
       const request = buildExtractionRequest(page);
       expect(request.system).toBe(EXTRACT_V3_INSTRUCTIONS);
+      expect(extractionUserText(page)).not.toContain('candidate_name');
       expect(schemaKeys(page)).toEqual([
         'o1.seats',
         'o1.holder_name',
@@ -277,8 +336,8 @@ describe('prompt versions', () => {
     const page: ExtractionPage = {
       ...PAGE,
       refs: [REFS[1] as ExtractionRef],
-      fields: ['election_date', 'vacant_seats', 'holder_seat', 'holder_term_end'],
-      promptVersion: 'extract-v3',
+      fields: ['election_date', 'vacant_seats', 'holder_seat', 'holder_term_end', 'candidate_name'],
+      promptVersion: 'extract-v4',
     };
     expect(schemaKeys(page)).toEqual(['c1.election_date']);
   });
@@ -286,6 +345,9 @@ describe('prompt versions', () => {
 
 describe('the second-pass fields', () => {
   it('pass B re-reads the act-on fields and the two holder fields, and nothing else', () => {
+    // The vacancy and the candidate's name are starred: both are re-read by pass B.
+    expect(SECOND_PASS_FIELDS.has('vacant_seats')).toBe(true);
+    expect(SECOND_PASS_FIELDS.has('candidate_name')).toBe(true);
     expect([...HOLDER_DETAIL_FIELDS]).toEqual(['holder_seat', 'holder_term_end']);
     expect(EXTRACTION_FIELDS.filter((field) => SECOND_PASS_FIELDS.has(field))).toEqual(
       EXTRACTION_FIELDS.filter(
@@ -340,7 +402,7 @@ describe('buildSecondPassRequest', () => {
       content: { kind: 'text' as const, text: 'The annual salary is $52,941.' },
     };
     const request = buildSecondPassRequest(page, ['o1.pay_amount', 'c1.filing_closes']);
-    expect(request.system).toBe(SECOND_PASS_V1_INSTRUCTIONS);
+    expect(request.system).toBe(SECOND_PASS_V2_INSTRUCTIONS);
     expect(request.outputSchema).toBeNull();
     expect(request.maxTokens).toBe(2_500);
     expect(request.content[0]).toEqual({

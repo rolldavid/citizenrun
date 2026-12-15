@@ -1,10 +1,11 @@
 // Pass A's prompt version per text unit, from the kind of the crawl's pages that hold it
-// (`extract-v3` on notice and roster pages, `extract-v1` on every other), and the check that sends
-// a roster text whose holders were read under an earlier version through pass A once more (D-1017).
+// (`extract-v4` on notice pages, `extract-v3` on roster pages, `extract-v1` on every other), and
+// the check that sends a notice text, or a roster text whose holders were read, under an earlier
+// version through pass A once more (D-1017; 7.2).
 import {
   EXTRACT_PROMPT_VERSION,
   EXTRACT_PROMPT_VERSIONS,
-  EXTRACT_V3_PROMPT_VERSION,
+  EXTRACT_V4_PROMPT_VERSION,
   extractPromptVersionFor,
 } from '@citizenrun/ai';
 import type { ExtractPromptVersion } from '@citizenrun/ai';
@@ -31,7 +32,7 @@ function latest(
 
 /**
  * The prompt version of each unit of a state's crawl `units` file, by unit hash: the latest that
- * any page holding the unit is asked with, so a unit on a notice or roster page is `extract-v3`.
+ * any page holding the unit is asked with, so a unit on a notice page is `extract-v4`.
  * Kept per bucket, state and file hash, so a run reads each units file once and a new crawl output
  * is read again.
  */
@@ -90,8 +91,8 @@ async function unitVersions(
 
 /**
  * Pass A's prompt version for an entry, from the kind of the crawl's current pages that hold its
- * text: `extract-v3` for a notice or roster page, else `extract-v1`. A text the state's units
- * file does not list, or a units file being replaced, keeps `extract-v1`.
+ * text: `extract-v4` for a notice page, `extract-v3` for a roster page, else `extract-v1`. A text
+ * the state's units file does not list, or a units file being replaced, keeps `extract-v1`.
  */
 export async function promptVersionForEntry(
   bucket: DataBucket,
@@ -110,25 +111,38 @@ const PassAFileSchema = z.object({
   findings: z.array(z.object({ field: z.string() })),
 });
 
+/** The position of a recorded prompt version, or -1 for one this code does not know. */
+function versionIndex(version: string): number {
+  return (EXTRACT_PROMPT_VERSIONS as readonly string[]).indexOf(version);
+}
+
 /**
- * True when a pass A findings file kept a holder name under an earlier prompt version than
- * `extract-v3`, and its text is now asked with `extract-v3` (a notice or roster page): the text is
- * extracted once more, so its holders' seats and term ends are asked (D-1017). The new file carries
- * `extract-v3`, so this happens once. A file this check cannot read is left as it is.
+ * True when a pass A findings file was made under an earlier prompt version than its text is
+ * asked with now, and either the text is now asked with `extract-v4` (a notice page, whose model
+ * answered: 7.2, the new fields matter there) or the file kept a holder name (a roster page, whose
+ * holders' seats and term ends are asked; D-1017). The text is extracted once more; the new file
+ * carries the current version, so this happens once. A file this check cannot read, or whose
+ * version it does not know, is left as it is.
  */
-export async function holderFindingsStale(bucket: DataBucket, file: unknown): Promise<boolean> {
+export async function passAFindingsStale(bucket: DataBucket, file: unknown): Promise<boolean> {
   const parsed = PassAFileSchema.safeParse(file);
   if (!parsed.success) {
     return false;
   }
   const a = parsed.data;
-  if (
-    a.status !== 'ok' ||
-    a.prompt_version === EXTRACT_V3_PROMPT_VERSION ||
-    !a.findings.some((finding) => finding.field === 'holder_name')
-  ) {
+  const recorded = versionIndex(a.prompt_version);
+  if (recorded === -1 || (a.status !== 'ok' && a.status !== 'no_value')) {
     return false;
   }
   const now = await promptVersionForEntry(bucket, { text_sha256: a.text_sha256, state: a.state });
-  return now === EXTRACT_V3_PROMPT_VERSION;
+  if (recorded >= versionIndex(now)) {
+    return false;
+  }
+  return (
+    now === EXTRACT_V4_PROMPT_VERSION ||
+    (a.status === 'ok' && a.findings.some((finding) => finding.field === 'holder_name'))
+  );
 }
+
+/** The name the queue's merge calls the check by. */
+export const holderFindingsStale = passAFindingsStale;

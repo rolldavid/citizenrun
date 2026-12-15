@@ -403,7 +403,8 @@ describe('MapSheet', () => {
     // The grabber is a button that says what it does.
     const grabber = part(testID, 'grabber');
     expect(grabber.getAttribute('role')).toBe('button');
-    expect(grabber.getAttribute('aria-label')).toBe('Close');
+    expect(grabber.getAttribute('aria-label')).toBe('Expand offices');
+    expect(part(testID, 'close').getAttribute('aria-label')).toBe('Whole map');
     // A row is one link to its office, and its name is the text it prints.
     const [first] = rows(testID);
     if (first === undefined) {
@@ -432,7 +433,7 @@ describe('MapSheet', () => {
     draw(STATES.half, EXPANDED);
     const close = part(STATES.half.testID, 'close');
     expect(close.getAttribute('role')).toBe('button');
-    expect(close.getAttribute('aria-label')).toBe('Close');
+    expect(close.getAttribute('aria-label')).toBe('Whole map');
 
     // Loading is one busy bar a row, named.
     draw(STATES.loading, EXPANDED);
@@ -460,6 +461,7 @@ describe('MapSheet', () => {
       `${testID}-handle`,
       `${testID}-grabber`,
       `${testID}-header`,
+      `${testID}-close`,
       `${testID}-list`,
       `${testID}-first`,
       ...STATES.half.offices.map((office) => `${testID}-${office.id}`),
@@ -571,9 +573,9 @@ describe('MapSheet', () => {
     const flag = within(first).getByText('5 days to file');
     const date = within(first).getByText('closes Fri, Nov 20');
     expect(flag.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    // The title wraps; the line is cut at one.
+    // Both the title and the pay line wrap.
     const line = within(first).getByText(officeAt(0).line);
-    expect(window.getComputedStyle(line).whiteSpace).toBe('nowrap');
+    expect(window.getComputedStyle(line).whiteSpace).not.toBe('nowrap');
     expect(window.getComputedStyle(within(first).getByText(officeAt(0).title)).whiteSpace).not.toBe(
       'nowrap',
     );
@@ -633,7 +635,7 @@ describe('MapSheet', () => {
           }
           expect(result.style.color, name).toBe(written(color[theme].textSecondary));
           // The line is cut at one; the result wraps, so a figure is never cut with an ellipsis.
-          expect(window.getComputedStyle(line).whiteSpace, name).toBe('nowrap');
+          expect(window.getComputedStyle(line).whiteSpace, name).not.toBe('nowrap');
           expect(window.getComputedStyle(result).whiteSpace, name).not.toBe('nowrap');
           expect(result.style.webkitLineClamp, name).toBe('');
           // The row is still one link, named by the text it prints.
@@ -671,6 +673,36 @@ describe('MapSheet', () => {
       expect(screen.getByTestId(ALL[state].testID).textContent, state).not.toMatch(
         /Won by|unopposed|unofficial/,
       );
+    }
+  });
+
+  it('expands the list and returns to the map without requiring a drag', async () => {
+    const { testID } = STATES.half;
+    await open(STATES.half);
+    fireEvent.click(part(testID, 'grabber'));
+    await land();
+    expect(topOf(testID)).toBe(0);
+    expect(part(testID, 'grabber').getAttribute('aria-label')).toBe('Show map');
+    expect(part(testID, 'grabber').getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(part(testID, 'grabber'));
+    await land();
+    expect(topOf(testID)).toBe(BOX / 2);
+    expect(part(testID, 'grabber').getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('shows the return action and closes on Escape from inside either layout', async () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      const onClose = vi.fn();
+      const fixture = { ...STATES.longTitles, onClose };
+      if (viewport === COMPACT) await open(fixture, viewport, { textScale: 1.3 });
+      else draw(fixture, viewport);
+      const button = part(fixture.testID, 'close');
+      expect(button.textContent).toContain('Whole map');
+      const first = part(fixture.testID, fixture.offices[0].id);
+      fireEvent.keyDown(first, { key: 'Escape', ctrlKey: true });
+      expect(onClose).not.toHaveBeenCalled();
+      fireEvent.keyDown(first, { key: 'Escape' });
+      expect(onClose).toHaveBeenCalledTimes(1);
     }
   });
 
@@ -772,7 +804,7 @@ describe('MapSheet', () => {
     for (const viewport of [COMPACT, MEDIUM]) {
       await open(STATES.half, viewport);
       expect(screen.queryByTestId(`${testID}-grabber`), String(viewport[0])).not.toBeNull();
-      expect(screen.queryByTestId(`${testID}-close`), String(viewport[0])).toBeNull();
+      expect(screen.queryByTestId(`${testID}-close`), String(viewport[0])).not.toBeNull();
       expect(screen.queryByTestId(`${testID}-sheet`), String(viewport[0])).not.toBeNull();
     }
     draw(STATES.half, EXPANDED);
@@ -832,7 +864,7 @@ describe('MapSheet', () => {
     await open({ ...STATES.full, onCoveredHeightChange, onClose }, COMPACT, reducedMotion);
     expect(onCoveredHeightChange.mock.calls).toEqual([[BOX]]);
 
-    // The grabber closes: the sheet goes under its box, reports nothing covered, then closes.
+    // The close button dismisses the selection: the sheet goes under its box, reports nothing covered, then closes.
     cleanup();
     onCoveredHeightChange.mockClear();
     const closing = await open(
@@ -841,7 +873,7 @@ describe('MapSheet', () => {
       reducedMotion,
     );
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(part(STATES.half.testID, 'grabber'));
+    fireEvent.click(part(STATES.half.testID, 'close'));
     await land();
     expect(topOf(STATES.half.testID)).toBe(BOX);
     expect(onCoveredHeightChange.mock.calls).toEqual([[BOX / 2], [0]]);

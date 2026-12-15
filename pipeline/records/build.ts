@@ -4,7 +4,7 @@
 // reviewed earlier-office links (PIPE-prior-office), the known people, the members, the audit file
 // and label promotion, the stage, the claims, the composition and the rows that go out; then the
 // state's local bodies (PIPE-records-legistar steps 3 to 5); then the executive orders' entries
-// and the executive action labels (DL-S18); then the reports, the review queues and the stage
+// and the executive action labels; then the reports, the review queues and the stage
 // output. Selection joins rules 6 and 7 (sponsored-only and executive-action measures) after rules
 // 1 to 5. Every byte read is a stage output, a records state object (the executive orders' texts by
 // URL), a cached text, a stored finding or a repository file: this stage makes no request, and a
@@ -452,7 +452,7 @@ export async function runRecordsBuild(
     votesByBody.set(body, list);
   }
   const keptSponsors = ingest.sponsors.filter((sponsor) => knownPerson(people, sponsor.person_key));
-  // Rules 6 and 7's inputs (DL-S18): the copied executive output, the current members, the sponsors.
+  // Rules 6 and 7's inputs: the copied executive output, the current members, the sponsors.
   const executive = await readScopeExecutive(ctx, scope);
   const ruleInputs = selectionInputs({
     scope,
@@ -848,7 +848,7 @@ export async function runRecordsBuild(
   linkCounts.moved += local.priorOffice.moved;
   for (const counts of local.bodies) bodyCounts.push({ ...counts });
 
-  // The executive orders' pass A entries and the executive action labels (DL-S18).
+  // The executive orders' pass A entries and the executive action labels.
   const documents = await enqueueExecutiveDocuments(
     ctx,
     scope,
@@ -905,8 +905,7 @@ export async function runRecordsBuild(
     queues: { personMatches: local.personMatches, priorOffice: priorOfficeQueue },
   };
 
-  // 4. Write, with the executive actions copied and their measures carried (DL-S17), and their
-  // labels (DL-S18).
+  // 4. Write, with the executive actions copied, their measures carried and their labels.
   const carried = executiveMeasures(executive, (key) => {
     const source = measuresByKey.get(key);
     return source === undefined ? null : bundleMeasure(source);

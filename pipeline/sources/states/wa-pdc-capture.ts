@@ -20,13 +20,13 @@ import { loadEnv } from '../../env.ts';
 import { createDataBucket, dataBucketConfig } from '../../lib/bucket.ts';
 import { createRunContext } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import { writeFixture } from '../../testing/money-fixtures.ts';
 import {
   FILER_SELECT,
   IE_SELECT,
   ORG_SELECT,
   SUM_SELECT,
-  WA_FILER_LOOKBACK_YEARS,
   WA_PDC_CONTRIBUTIONS,
   WA_PDC_IE,
   WA_PDC_METADATA,
@@ -614,7 +614,7 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
   written.push(await write(ctx, out, 'codes.json', codes.bytes, codes, null));
 
   // The filers of two districts, unchanged.
-  const fromYear = Number.parseInt(ctx.today.slice(0, 4), 10) - WA_FILER_LOOKBACK_YEARS;
+  const fromYear = STATE_MONEY_FIRST_YEAR;
   const filers = await streamRaw(
     ctx,
     contributionsQuery({

@@ -350,7 +350,7 @@ export const ClerkCheckRowSchema = z.strictObject({
 export type ClerkCheckRow = z.infer<typeof ClerkCheckRowSchema>;
 
 export const CongressCountRowSchema = z.strictObject({
-  congress: z.int().min(118).max(200),
+  congress: z.int().min(115).max(200),
   chamber: z.enum(['house', 'senate']),
   roll_calls: z.int().min(0),
 });

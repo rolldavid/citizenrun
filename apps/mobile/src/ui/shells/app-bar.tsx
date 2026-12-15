@@ -20,6 +20,8 @@ import { useBreakpoint } from './use-breakpoint';
 export type AppBarProps =
   | {
       variant: 'home';
+      /** One compact action beside the wordmark when the message shortcut is absent. */
+      discovery?: ReactNode;
       unreadMessages: number;
       /** Not read yet. */
       messagesHref?: string;
@@ -90,7 +92,7 @@ function barHeight(onHero: boolean, top: number): ViewStyle {
 }
 
 /** The bar of Home at compact: the lockup at the gutter and the way to Messages. It scrolls away with the page. */
-function HomeBar({ unreadMessages, onOpenMessages }: HomeBarProps): JSX.Element | null {
+function HomeBar({ unreadMessages, onOpenMessages, discovery }: HomeBarProps): JSX.Element | null {
   const theme = useTheme();
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
@@ -112,7 +114,9 @@ function HomeBar({ unreadMessages, onOpenMessages }: HomeBarProps): JSX.Element 
       ]}
     >
       <Lockup form="full" capHeight={size.wordmarkCap.appBar} />
-      {onOpenMessages === null ? null : (
+      {onOpenMessages === null ? (
+        discovery
+      ) : (
         <IconButton
           icon="messages"
           {...(onHero ? { variant: 'glass' as const } : {})}

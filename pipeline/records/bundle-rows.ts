@@ -150,8 +150,8 @@ export type ScopeReports = {
 
 /**
  * The scope's executive actions as `records-build` copied them from the newest complete
- * `s13-records-executive` output (DL-S17 A3): the rows, the two queues and the report; and the
- * labels the build assembled for them (DL-S18), absent in an output written before them.
+ * `s13-records-executive` output: the rows, the two queues and the report; and the labels the
+ * build assembled for them, absent in an output written before them.
  */
 export type ScopeExecutive = {
   readonly rows: readonly ExecutiveRow[];
@@ -163,7 +163,7 @@ export type ScopeExecutive = {
 
 /** The executive files of a scope output: the rows file's name, then the three JSON files. */
 export const EXECUTIVE_ACTIONS_FILE = 'executive_actions';
-/** The executive action labels of a scope output (DL-S18), written with the actions. */
+/** The executive action labels of a scope output, written with the actions. */
 export const EXECUTIVE_LABELS_FILE = 'executive_action_labels';
 export const SCOPE_EXECUTIVE_FILES = {
   holderConflicts: 'executive-holder-conflicts.json',

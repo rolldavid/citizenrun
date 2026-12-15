@@ -27,6 +27,7 @@ import {
   BZipCentroidSchema,
   BundleManifestSchema,
   BundlePointerSchema,
+  personSlug,
 } from '@citizenrun/shared';
 import type {
   BElection,
@@ -367,6 +368,7 @@ describe('the bundle writer', () => {
     expect(stopped?.parsed).toMatchObject({
       reason: 'checks_failed',
       failed: ['referential_integrity'],
+      checks: [{ check: 'referential_integrity', count: 1, kinds: { 'offices.district_key': 1 } }],
     });
     expect(stopped?.raw).not.toContain('tiger:county:99999');
   });
@@ -508,12 +510,55 @@ describe('the bundle writer', () => {
       'offices',
       new Map([['state:ZZ|another-office|state:ZZ', taken]]),
     );
-    const result = await runBundle(ctx, NO_RERUN, deps);
+    const { lines, log } = captureLogger();
+    const result = await runBundle({ ...ctx, log }, NO_RERUN, deps);
     expect(result).toEqual({ status: 'stopped', reason: 'checks_failed', failed: ['slug_unique'] });
     await expectNothingPublished(bucket);
     expect([...(await loadSlugRegistry(bucket, 'offices')).keys()]).toEqual([
       'state:ZZ|another-office|state:ZZ',
     ]);
+    // The stopped line counts the failures by slug kind and never names a slug.
+    const stopped = lines.find((line) => line.parsed['event'] === 'bundle.stopped');
+    expect(stopped?.parsed).toMatchObject({
+      reason: 'checks_failed',
+      failed: ['slug_unique'],
+      checks: [{ check: 'slug_unique', count: 1, kinds: { 'offices.taken': 1 } }],
+    });
+    expect(stopped?.raw).not.toContain(taken);
+  });
+
+  it('a registered person whose source adds a middle initial keeps its slug', async () => {
+    const { bucket, deps } = await setup();
+    const first = await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    expect(first.status).toBe('published');
+    const registered = (await loadSlugRegistry(bucket, 'people')).get('bioguide:Z000001');
+    expect(registered).toBeDefined();
+    // The key stays (it is frozen on the first and last name); the name a stage writes now makes
+    // another slug, as a roster page that adds a middle initial does.
+    const ctx = await context(bucket, T2);
+    const rename = (rows: Record<string, unknown>[]) =>
+      rows.map((row) =>
+        row['source_key'] === 'bioguide:Z000001'
+          ? {
+              ...row,
+              name: 'Fixture Q. Person',
+              middle_name: 'Q.',
+              slug: personSlug('Fixture Q. Person', 'bioguide:Z000001'),
+            }
+          : row,
+      );
+    await rewriteStageOutput(ctx, 's02-known', 'ZZ', { people: rename });
+    await rewriteStageOutput(ctx, 's09-people', 'ZZ', { people: rename });
+    const { lines, log } = captureLogger();
+    const second = await runBundle({ ...ctx, log }, NO_RERUN, deps);
+    expect(second).toMatchObject({ status: 'published', fullVersion: '20261126T160001Z-full' });
+    const people = await bundleRows(bucket, '20261126T160001Z-full', 'people', BPersonSchema);
+    const renamed = people.find((p) => p.source_key === 'bioguide:Z000001');
+    expect(renamed?.name).toBe('Fixture Q. Person');
+    expect(renamed?.slug).toBe(registered);
+    expect((await loadSlugRegistry(bucket, 'people')).get('bioguide:Z000001')).toBe(registered);
+    const kept = lines.find((line) => line.parsed['event'] === 'bundle.person_slugs_kept');
+    expect(kept?.parsed).toMatchObject({ kept: 1 });
   });
 
   it('a geometry bundle is written only on change', async () => {
@@ -825,8 +870,12 @@ async function setupR1(): Promise<{ bucket: DataBucket; deps: BundleDeps; stages
   const results = [
     // Its source_key is the election's: election_key is set to it.
     fixtureResult(office.slug, election.election_date, { kind: election.kind }),
-    // A past result: no election of the bundle, so election_key is null whatever the stage wrote.
-    fixtureResult(office.slug, '2022-11-08', { election_key: 'zz-stale-election-key' }),
+    // An uncertified past result: it gives no election row (a certified one since 2018 would), and
+    // the bundle has no election of its key, so election_key is null whatever the stage wrote.
+    fixtureResult(office.slug, '2022-11-08', {
+      election_key: 'zz-stale-election-key',
+      certified: false,
+    }),
     // An office that is not in the bundle: left out and counted.
     fixtureResult('zz-fixture-retired-office', '2022-11-08'),
   ];
@@ -1326,7 +1375,7 @@ describe('the bundle writer at revision 2', () => {
     const { bucket, deps } = await setupR2();
     await runBundle(await context(bucket, T1), NO_RERUN, deps);
     expect((await manifestOf(bucket, R2)).schema_revision).toBe(2);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(23);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(25);
   });
 
   it('a loader at revision 1 refuses with loader_too_old', async () => {

@@ -2712,3 +2712,113 @@ describe('loadBundle with body pages', () => {
     }
   });
 });
+
+// The full-time equivalent employment of a government (Census ASPEP): fixture rows only; the
+// count, the line and the link are made up.
+const EMPLOYEES_PROOF = {
+  source_url: 'https://www2.census.example.test/apes/2018_individual_unit_files.zip',
+  quote:
+    '99100100100000   000       288 R     1337894 R        16 R        9389 R       846 R       293',
+  confidence: 'medium',
+  checked_at: '2027-01-15T00:00:00.000Z',
+};
+
+type Employees = {
+  government_employees_fte: number | null;
+  government_employees_year: number | null;
+  field_meta: Record<string, unknown>;
+};
+
+async function employeesOf(name: string): Promise<Employees> {
+  return only(
+    await query<Employees>(
+      sql`select government_employees_fte, government_employees_year, field_meta
+          from jurisdictions where name = ${name}`,
+    ),
+  );
+}
+
+function alderOf(files: FixtureRows): Record<string, unknown> {
+  const alder = rowsOf(files, 'jurisdictions').find((row) => row.name === 'Fixture Alder County');
+  if (alder === undefined) {
+    throw new Error('No Alder County.');
+  }
+  return alder;
+}
+
+/** The ZZ bundle with Alder County's full-time equivalent employment at `fte`, with its proof. */
+function employeesBundle(fte: number): FixtureRows {
+  const files = zzBundle({ today: TODAY });
+  const alder = alderOf(files);
+  alder.government_employees_fte = fte;
+  alder.government_employees_year = 2018;
+  alder.field_meta = {
+    ...(alder.field_meta as Record<string, unknown>),
+    government_employees_fte: EMPLOYEES_PROOF,
+  };
+  return files;
+}
+
+describe('loadBundle with government employment', () => {
+  it('a jurisdiction loads its full-time equivalent employment, its year and its proof', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, input(0, employeesBundle(293)), { now: NOW });
+    expect(result.status).toBe('loaded');
+    expect(await employeesOf('Fixture Alder County')).toMatchObject({
+      government_employees_fte: 293,
+      government_employees_year: 2018,
+      field_meta: { government_employees_fte: EMPLOYEES_PROOF },
+    });
+    // A row of an earlier revision has neither field and loads null.
+    expect(await employeesOf('Fixture Birch County')).toMatchObject({
+      government_employees_fte: null,
+      government_employees_year: null,
+    });
+    const again = await loadFixture(db, input(1, employeesBundle(293)), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+  });
+
+  it('a changed count is updated, recorded and reverted', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, employeesBundle(293)), { now: NOW });
+    const { bundleId, result } = await loadFixture(db, input(1, employeesBundle(301)), {
+      now: LATER,
+    });
+    expect(result.status).toBe('loaded');
+    expect((await employeesOf('Fixture Alder County')).government_employees_fte).toBe(301);
+    const updates = (await changesOf(bundleId)).filter(
+      (change) => change.table_name === 'jurisdictions',
+    );
+    expect(updates).toHaveLength(1);
+    expect(updates[0]?.before).toMatchObject({
+      government_employees_fte: 293,
+      government_employees_year: 2018,
+    });
+    await revertBundle(db, bundleId, THIRD);
+    expect((await employeesOf('Fixture Alder County')).government_employees_fte).toBe(293);
+  });
+
+  it('a count without its year or its proof rejects the bundle', async () => {
+    const db = getTestDb();
+    const cases: ((row: Record<string, unknown>) => void)[] = [
+      (row) => {
+        row.government_employees_year = null;
+      },
+      (row) => {
+        row.field_meta = {};
+      },
+      (row) => {
+        row.government_employees_fte = -3;
+      },
+    ];
+    for (const [index, change] of cases.entries()) {
+      const files = employeesBundle(293);
+      change(alderOf(files));
+      const { result } = await loadFixture(db, input(index, files), { now: NOW });
+      expect(result.status, `case ${String(index)}`).toBe('rejected');
+      expect(result.stats.gates.find((gate) => gate.name === 'schema_valid')?.passed).toBe(false);
+      expect(await count('jurisdictions')).toBe(0);
+    }
+  });
+});

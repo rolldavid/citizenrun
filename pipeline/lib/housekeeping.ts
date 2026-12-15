@@ -22,11 +22,34 @@ import { NdjsonLineError, readNdjsonGz } from './ndjson.ts';
 import { repoRoot } from './paths.ts';
 import type { RunContext } from './runner.ts';
 import { appendAll } from './arrays.ts';
+import { PAY_REGISTERS } from '../sources/pay/index.ts';
+import { CA_GCC_RAW_DATASET } from '../sources/state-payrolls.ts';
+import { YEAR_EDITION_DATASETS as PAST_LAYER_DATASETS } from '../sources/tiger-past.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Raw snapshots and unreferenced cache objects are kept 400 days (D-327). */
 const KEEP_DAYS = 400;
 const KEEP_EDITIONS = 2;
+/** The edition of a dataset whose editions are data years: the year it holds. */
+const YEAR_EDITION = /^\d{4}$/;
+
+/**
+ * The datasets whose edition is the data year it holds, each year edition of which is kept
+ * (D-1024): the past boundary layers and plans an election year reads, every pay register whose
+ * register id is its dataset id, and the hand-seeded California raw export that several registers
+ * read.
+ */
+export function yearEditionDatasets(): ReadonlySet<string> {
+  return new Set([
+    ...PAST_LAYER_DATASETS,
+    ...PAY_REGISTERS.map((register) => register.id),
+    CA_GCC_RAW_DATASET,
+  ]);
+}
+/** The edition record beside a dataset edition's files (`EDITION_RECORD_FILE` of sources/dataset.ts). */
+export const EDITION_RECORD = '_edition.json';
+/** The one field housekeeping reads of an edition record: `true` for an edition `datasets seed` stored. */
+const SeededRecordSchema = z.looseObject({ seeded: z.boolean() });
 const AI_BATCH_DAYS = 60;
 const AI_LEDGER_MONTHS = 24;
 /** Raw `.fec` filings are deleted by the run that parsed them; this is the backstop. */
@@ -291,6 +314,26 @@ async function listAll(bucket: DataBucket, prefix: string): Promise<ObjectInfo[]
   return all;
 }
 
+/**
+ * True when the edition's record says `datasets seed` stored it (`seeded: true`), or when a record is
+ * there but cannot be read: a file the owner saved by hand cannot be fetched again, so an edition
+ * that may be one is kept. An edition with no record is not seeded.
+ */
+async function seededEdition(bucket: DataBucket, id: string, edition: string): Promise<boolean> {
+  const bytes = await bucket.getBytes(
+    `${bucketKeys.datasetsRoot()}${id}/${edition}/${EDITION_RECORD}`,
+  );
+  if (bytes === null) {
+    return false;
+  }
+  try {
+    const parsed = SeededRecordSchema.safeParse(JSON.parse(Buffer.from(bytes).toString('utf8')));
+    return !parsed.success || parsed.data.seeded;
+  } catch {
+    return true;
+  }
+}
+
 function utcDay(date: string): number {
   return Date.parse(`${date}T00:00:00.000Z`);
 }
@@ -462,7 +505,10 @@ function expiredPages(
  * Deletes what has outlived its retention (PIPE-housekeeping): `raw/filings/` objects whose key
  * date is more than 400 days before today (the key's date, never LastModified, since the home
  * copy rewrites LastModified); `cache/raw/` and `cache/text/` objects older than 400 days that no
- * page index references; dataset editions beyond the two greatest; AI batches whose manifest is
+ * page index references; dataset editions beyond the two greatest, but never a four-digit year
+ * edition of a dataset whose editions are data years (`yearEditionDatasets`, D-1024), whose other
+ * editions are kept two by the same rule, and never one `datasets seed` stored (its edition record
+ * says `seeded: true`); AI batches whose manifest is
  * more than 60 days old; AI ledger months before the month 24 months back, every file of the month
  * folder included; `raw/fec-filings/` objects whose LastModified is more than 7 days before `now`;
  * `funding-private/txn/` objects of a cycle not in `money_scopes.cycles` of the last published
@@ -487,7 +533,7 @@ export async function housekeeping(
   bucket: DataBucket,
   now: Date,
   log: Logger,
-  opts: { readonly funding?: FundingFiles } = {},
+  opts: { readonly funding?: FundingFiles; readonly yearEditions?: ReadonlySet<string> } = {},
 ): Promise<HousekeepingReport> {
   const todayText = now.toISOString().slice(0, 10);
   const today = utcDay(todayText);
@@ -534,12 +580,22 @@ export async function housekeeping(
     keys.push(info.key);
   }
   const datasets: string[] = [];
-  for (const byEdition of editions.values()) {
-    const names = [...byEdition.keys()].sort(byteOrder);
+  const yearKeyed = opts.yearEditions ?? yearEditionDatasets();
+  let seededKept = 0;
+  for (const [id, byEdition] of editions) {
+    // A data year's edition is the only copy of that year: every one is kept.
+    const names = [...byEdition.keys()]
+      .filter((edition) => !(yearKeyed.has(id) && YEAR_EDITION.test(edition)))
+      .sort(byteOrder);
     for (const edition of names.slice(0, Math.max(0, names.length - KEEP_EDITIONS))) {
+      if (await seededEdition(bucket, id, edition)) {
+        seededKept += 1;
+        continue;
+      }
       appendAll(datasets, byEdition.get(edition) ?? []);
     }
   }
+  log.info('housekeeping.seeded_editions_kept', { kept: seededKept });
 
   const batchObjects = await listAll(bucket, bucketKeys.aiBatchesPrefix());
   const oldBatches = new Set(

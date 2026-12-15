@@ -18,14 +18,20 @@ import {
 import type { BOfficeholder, BPerson, BPersonAlias, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { ConflictRow } from '../../lib/conflicts.ts';
+import { pastHoldingQuote, wikidataItemUrl } from '../../sources/wikidata.ts';
 import type { LocalPositionHolder } from '../../sources/wikidata-local.ts';
 import { isNonMemberRecord, isVacancyRecord, matchRecord } from './match.ts';
 import type { LocalOffice } from './match.ts';
 import type { LocalPhotoRequest } from './photos.ts';
 import type { StoredRecord } from './state.ts';
 
-/** A record ended within this many days gives a past holder (a resignation or a finished term). */
-export const PAST_HOLDER_DAYS = 400;
+export { wikidataItemUrl };
+
+/**
+ * A record that ended on or after this day gives a past holder (a resignation or a finished term),
+ * the history floor of a local body (D-1024).
+ */
+export const PAST_HOLDER_FLOOR = '2018-01-01';
 const MS_PER_DAY = 86_400_000;
 
 /** One `vacancies.ndjson.gz` row: a seat a current office record states is vacant (the vacancy rules read it). */
@@ -101,16 +107,14 @@ export const LOCAL_HOLDER_COUNTS = [
   'holders_both',
   'holder_conflict',
   'past_holders',
+  'past_holders_wikidata',
+  'past_holders_both',
+  'past_holder_conflict',
   'seat_unknown',
   'no_office',
   'vacancy_statements',
   'non_member',
 ] as const;
-
-/** The item page of a Wikidata entity. */
-export function wikidataItemUrl(qid: string): string {
-  return `https://www.wikidata.org/wiki/${qid}`;
-}
 
 function dayNumber(date: string): number {
   return Date.parse(`${date}T00:00:00.000Z`) / MS_PER_DAY;
@@ -126,13 +130,27 @@ export function isCurrentRecord(
   );
 }
 
-/** Ended before today, within the last 400 days. */
+/** Ended before today, on or after the history floor (`PAST_HOLDER_FLOOR`). */
 export function isRecentlyEnded(record: Pick<StoredRecord, 'end'>, today: string): boolean {
-  return (
-    record.end !== null &&
-    record.end < today &&
-    dayNumber(today) - dayNumber(record.end) <= PAST_HOLDER_DAYS
+  return record.end !== null && record.end < today && record.end >= PAST_HOLDER_FLOOR;
+}
+
+/**
+ * Whether two holdings of one office share at least half of the shorter one's days: then they
+ * are one holding as two sources give it, not a predecessor and a successor whose dates touch.
+ */
+export function sameTenure(
+  a: { readonly since: string; readonly until: string },
+  b: { readonly since: string; readonly until: string },
+): boolean {
+  const shared =
+    Math.min(dayNumber(a.until), dayNumber(b.until)) -
+    Math.max(dayNumber(a.since), dayNumber(b.since));
+  const shorter = Math.min(
+    dayNumber(a.until) - dayNumber(a.since),
+    dayNumber(b.until) - dayNumber(b.since),
   );
+  return shared >= 0 && 2 * shared >= shorter;
 }
 
 /** The record's line as the reply writes it: `<full name>, <title>, <start> to <end>`. */
@@ -185,11 +203,13 @@ type Holding = {
 /**
  * The holders, vacancy statements and conflicts of one jurisdiction (PIPE-local-bodies steps 4 to 6). Records are
  * the main body's: a current matched record gives a holder (`since` its start, `term_end` its end),
- * a record ended within 400 days a past holder (`until` its end), a vacant record a vacancy
- * statement. A Wikidata holder of a mayor or county executive office is the holder when no current
- * record holds that office; when one does, the same name key gives one high holder with both
- * sources, a different one keeps the Legistar holder at medium with the Wikidata name in
- * `field_meta.person.conflict`.
+ * a record ended on or after 2018-01-01 a past holder (`until` its end; D-1024), a vacant record a
+ * vacancy statement. A past record still matches only today's offices. A current Wikidata holder
+ * of a mayor or county executive office is the holder when no current record holds that office;
+ * when one does, the same name key gives one high holder with both sources, a different one keeps
+ * the Legistar holder at medium with the Wikidata name in `field_meta.person.conflict`. A past
+ * Wikidata holding (ended since 2017 and before today) is checked the same way against the Legistar
+ * holdings of its office and tenure (`sameTenure`), and with none gives a past holder of its own.
  */
 export function localHolders(input: LocalHoldersInput): LocalHoldersOutput {
   const counts: Record<string, number> = Object.fromEntries(
@@ -307,6 +327,9 @@ export function localHolders(input: LocalHoldersInput): LocalHoldersOutput {
   const photos = new Map<string, LocalPhotoRequest>();
   const wikidataAt = input.wikidataCheckedAt ?? input.checkedAt;
   for (const { officeKey, holder } of input.wikidata) {
+    if (holder.end !== null) {
+      continue;
+    }
     const itemUrl = wikidataItemUrl(holder.personQid);
     const current = [...holders.values()].filter(
       ({ row }) => row.office_key === officeKey && row.until === null,
@@ -446,6 +469,149 @@ export function localHolders(input: LocalHoldersInput): LocalHoldersOutput {
         source_url: own.source_url ?? itemUrl,
       });
     }
+  }
+
+  // Past Wikidata holdings (D-1024), after the current ones: a Legistar holding of the same office
+  // and tenure with the same name is raised to high with the item as its second source, one with
+  // another name keeps the Legistar holder and records the Wikidata name as a conflict, and with no
+  // such holding the statement gives a past holder of its own.
+  for (const { officeKey, holder } of input.wikidata) {
+    const { start: since, end: until } = holder;
+    if (until === null) {
+      continue;
+    }
+    if (since === null || until >= input.today || until < since) {
+      continue;
+    }
+    const itemUrl = wikidataItemUrl(holder.personQid);
+    const quote = pastHoldingQuote({ ...holder, start: since, end: until });
+    const tenure = { since, until };
+    const overlapping = [...holders.values()].filter(
+      ({ row }) =>
+        row.office_key === officeKey &&
+        row.person_key.startsWith('legistar:') &&
+        row.since !== null &&
+        sameTenure(tenure, { since: row.since, until: row.until ?? input.today }),
+    );
+    const parts = parseName(holder.label, 'first_last');
+    const wikidataName = nameKey(parts.first, parts.last);
+    const agreeing = overlapping.filter(({ row }) => {
+      const person = people.get(row.person_key);
+      return (
+        person !== undefined &&
+        wikidataName !== null &&
+        nameKey(person.first_name ?? null, person.last_name ?? null) === wikidataName
+      );
+    });
+    if (agreeing.length > 0) {
+      for (const holding of agreeing) {
+        const own = holding.row.field_meta['person'];
+        if (own === undefined || own.second_source_url !== undefined) {
+          continue;
+        }
+        holding.row = {
+          ...holding.row,
+          field_meta: {
+            ...holding.row.field_meta,
+            person: { ...own, confidence: 'high', second_source_url: itemUrl },
+          },
+        };
+        bump('past_holders_both');
+      }
+      continue;
+    }
+    if (overlapping.length > 0) {
+      for (const holding of overlapping) {
+        const own = holding.row.field_meta['person'];
+        const known = own?.conflict ?? [];
+        if (own === undefined || known.length >= 5 || known.some((c) => c.source_url === itemUrl)) {
+          continue;
+        }
+        holding.row = {
+          ...holding.row,
+          field_meta: {
+            ...holding.row.field_meta,
+            person: {
+              ...own,
+              conflict: [
+                ...known,
+                { value: holder.label, source_url: itemUrl, quote, checked_at: wikidataAt },
+              ],
+            },
+          },
+        };
+        bump('past_holder_conflict');
+        conflicts.push({
+          table: 'officeholders',
+          row_key: holding.row.source_key,
+          field: 'person',
+          chosen: {
+            value: holding.row.person_key,
+            source_url: own.source_url,
+            checked_at: own.checked_at,
+          },
+          others: [
+            {
+              value: `wikidata:${holder.personQid}`,
+              source_url: itemUrl,
+              quote,
+              checked_at: wikidataAt,
+            },
+          ],
+        });
+        review.push({
+          office_key: officeKey,
+          officeholder_key: holding.row.source_key,
+          legistar_person_key: holding.row.person_key,
+          legistar_name: people.get(holding.row.person_key)?.name ?? holding.record.personName,
+          wikidata_qid: holder.personQid,
+          wikidata_label: holder.label,
+          wikidata_url: itemUrl,
+          source_url: own.source_url ?? itemUrl,
+        });
+      }
+      continue;
+    }
+    const personKey = `wikidata:${holder.personQid}`;
+    const key = `${officeKey}|${personKey}|${since}`;
+    if (holders.has(key)) {
+      continue;
+    }
+    if (!people.has(personKey)) {
+      people.set(personKey, newPerson(personKey, holder.label, null, null, 'wikidata'));
+    }
+    const meta: Record<string, FieldMetaRow> = {
+      person: proof(itemUrl, quote, wikidataAt),
+      since: proof(itemUrl, quote, wikidataAt),
+    };
+    holders.set(key, {
+      row: BOfficeholderSchema.parse({
+        source_key: key,
+        office_key: officeKey,
+        person_key: personKey,
+        seat_label: null,
+        since,
+        until,
+        term_end: null,
+        seat_up_next: null,
+        term_limited: null,
+        not_running: null,
+        cash_on_hand_cents: null,
+        cash_as_of: null,
+        cash_source_url: null,
+        field_meta: meta,
+      }),
+      record: {
+        recordId: '0',
+        personId: '0',
+        personName: holder.label,
+        title: null,
+        memberType: null,
+        start: since,
+        end: until,
+      },
+    });
+    bump('past_holders_wikidata');
   }
 
   const officeholders = sortByKey(

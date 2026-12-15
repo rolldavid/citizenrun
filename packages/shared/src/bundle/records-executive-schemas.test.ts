@@ -12,7 +12,7 @@ import {
   RECORDS_FILES_R16,
   RECORDS_FILES_R18,
   RECORDS_FILES_R19,
-  RECORDS_FILES_R23,
+  RECORDS_FILES_R25,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
 } from './records-schemas.ts';
@@ -341,9 +341,9 @@ describe('BExecutiveActionLabelSchema', () => {
   });
 });
 
-describe('the revision 23 records files', () => {
+describe('the revision 25 records files', () => {
   it('are revision 19 then executive_action_labels, cut by scope', () => {
-    expect([...RECORDS_FILES_R23]).toEqual([...RECORDS_FILES_R19, 'executive_action_labels']);
+    expect([...RECORDS_FILES_R25]).toEqual([...RECORDS_FILES_R19, 'executive_action_labels']);
     expect(RECORDS_FILE_PART.executive_action_labels).toBe('scope');
     expect(RECORDS_ROW_SCHEMAS.executive_action_labels).toBe(BExecutiveActionLabelSchema);
     expect(EXECUTIVE_LABELS_REVISION).toBe(BUNDLE_SCHEMA_REVISION);

@@ -1,0 +1,10 @@
+{
+  "state": "CO",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2024],
+  "groups": 170,
+  "years": {"2024":{"groups":170,"placed":0}},
+  "unplaced": {"local":{"no_rule":81},"ballot":{"no_rule":89}},
+  "families": [],
+  "units": []
+}

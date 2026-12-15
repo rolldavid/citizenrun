@@ -1,0 +1,429 @@
+{
+  "status": "OK",
+  "data": {
+    "latestVersion": {
+      "releaseTime": "2026-09-18T17:38:31Z",
+      "versionNumber": 5,
+      "versionMinorNumber": 0,
+      "files": [
+        {
+          "dataFile": {
+            "id": 14240723,
+            "filename": "2022-ar-local-precinct-general.zip",
+            "md5": "92cba039a8dbc1ff10c9e3f59aaf71bb"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 14249794,
+            "filename": "2022-az-local-precinct-general.tab",
+            "originalFileName": "2022-az-local-precinct-general.csv",
+            "md5": "6f2cecb3d4623b5883b9c2ed02db7b70"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 13996909,
+            "filename": "2022-id-local-precinct-general.tab",
+            "originalFileName": "2022-id-local-precinct-general.csv",
+            "md5": "027901dfe140080f1044f637faa7573b"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855180,
+            "filename": "2022-in-local-precinct-general.tab",
+            "originalFileName": "2022-in-local-precinct-general.csv",
+            "md5": "6a644f213d7e88b9cfb34c3031e4d0b6"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 14249804,
+            "filename": "2022-md-local-precinct-general.tab",
+            "originalFileName": "2022-md-local-precinct-general.csv",
+            "md5": "3db66a1bfe9512855f81f6baa02bc7ea"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 14248930,
+            "filename": "2022-mi-local-precinct-general.zip",
+            "md5": "927ea07afa21cd73d17ec70471e4ad26"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 13996910,
+            "filename": "2022-nd-local-precinct-general.tab",
+            "originalFileName": "2022-nd-local-precinct-general.csv",
+            "md5": "76a051a50215fd21d3974a43ec02c06c"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855160,
+            "filename": "2022-wa-local-precinct-general.tab",
+            "originalFileName": "2022-wa-local-precinct-general.csv",
+            "md5": "48edfa15e8a83cce96282cc21f59358d"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855159,
+            "filename": "ak22_cleaned.tab",
+            "originalFileName": "ak22_cleaned.csv",
+            "md5": "54d3c0f6c26bb8907639697a71f87fce"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855153,
+            "filename": "al22_cleaned.tab",
+            "originalFileName": "al22_cleaned.csv",
+            "md5": "0286db8dd7a056908890270bd38ff42e"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855141,
+            "filename": "CA_2022_final.csv",
+            "md5": "efe33e2d6dc4e46d2c23c2bd23d534af"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855132,
+            "filename": "codebook.md",
+            "md5": "264a7699b4ebb58b9c72d7e8024797dd"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855131,
+            "filename": "colorado_cleaned.tab",
+            "originalFileName": "colorado_cleaned.csv",
+            "md5": "41d301ea4ce2396c4764af58a14477b2"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855136,
+            "filename": "ct22_cleaned.tab",
+            "originalFileName": "ct22_cleaned.csv",
+            "md5": "47a37bee5e6aea629d92dcc63bc5fde0"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855175,
+            "filename": "dc22_cleaned.tab",
+            "originalFileName": "dc22_cleaned.csv",
+            "md5": "d432b5575aa19d9016528f7663a690ce"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855156,
+            "filename": "de22_cleaned.tab",
+            "originalFileName": "de22_cleaned.csv",
+            "md5": "9b5fec71a11ee858f7358638fc314f1e"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855171,
+            "filename": "fl22_cleaned.tab",
+            "originalFileName": "fl22_cleaned.csv",
+            "md5": "91c4b6d40115bb08fec43ac89674e205"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855164,
+            "filename": "ga22_cleaned.tab",
+            "originalFileName": "ga22_cleaned.csv",
+            "md5": "caec1ca619bf73166d26246fb8951412"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855177,
+            "filename": "HI-cleaned.tab",
+            "originalFileName": "HI-cleaned.csv",
+            "md5": "d98748710b0ccddeb731f97b77e0a461"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855151,
+            "filename": "IA_cleaned.tab",
+            "originalFileName": "IA_cleaned.csv",
+            "md5": "ce3bca2d2883e796da9b5e5e6a3e5d4d"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855148,
+            "filename": "il22_cleaned.csv",
+            "md5": "1d16e6be157d935fcc68d4206949c022"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855161,
+            "filename": "ks22_cleaned.tab",
+            "originalFileName": "ks22_cleaned.csv",
+            "md5": "560aafd7e75efa31bb59cd921124d755"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855135,
+            "filename": "ky22_cleaned.tab",
+            "originalFileName": "ky22_cleaned.csv",
+            "md5": "ea73e1c8c1b2c4b503f59bc253629f63"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855157,
+            "filename": "louisiana_20240306.csv",
+            "md5": "ded51996b982f2376e37e43350fea4b8"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855170,
+            "filename": "ma22_cleaned.tab",
+            "originalFileName": "ma22_cleaned.csv",
+            "md5": "5166620bdcb48b99b84bc2db7cd237ff"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855138,
+            "filename": "me_final.tab",
+            "originalFileName": "me_final.csv",
+            "md5": "834190314ebdcfb334d411901dc34aa7"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855150,
+            "filename": "mn22_cleaned.tab",
+            "originalFileName": "mn22_cleaned.csv",
+            "md5": "2dab7d44c11f707078b9b52fc46285e6"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855176,
+            "filename": "mo22_cleaned.tab",
+            "originalFileName": "mo22_cleaned.csv",
+            "md5": "44f57bc2ff1dd75d067c6895578a5c7e"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855162,
+            "filename": "ms_cleaned22.tab",
+            "originalFileName": "ms_cleaned22.csv",
+            "md5": "a98459b9e1d9a07308f32558535c2c39"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855149,
+            "filename": "mt22.tab",
+            "originalFileName": "mt22.csv",
+            "md5": "a390d585de532bddef22b7c29cc0a6eb"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855142,
+            "filename": "NC-cleaned-final3.tab",
+            "originalFileName": "NC-cleaned-final3.csv",
+            "md5": "33409b0278ce341261d212e8289a8a0b"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855155,
+            "filename": "ne22_cleaned.tab",
+            "originalFileName": "ne22_cleaned.csv",
+            "md5": "0d25421d42aa536c74a21dcc0f3deef5"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855179,
+            "filename": "nh22_cleaned.tab",
+            "originalFileName": "nh22_cleaned.csv",
+            "md5": "5593c3558df0983813ba090ec68b5973"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855173,
+            "filename": "nj22_cleaned.tab",
+            "originalFileName": "nj22_cleaned.csv",
+            "md5": "474fbc554327cd55a0295f9a55d3572a"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855137,
+            "filename": "nm22_cleaned.tab",
+            "originalFileName": "nm22_cleaned.csv",
+            "md5": "9b501044f2ee243c3058e5413ba6dfcd"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855182,
+            "filename": "NV-cleaned-final.tab",
+            "originalFileName": "NV-cleaned-final.csv",
+            "md5": "da3540ad639eac0e36e8b320e9a21287"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855145,
+            "filename": "ny22_cleaned.tab",
+            "originalFileName": "ny22_cleaned.csv",
+            "md5": "a3e415fdd3ccae25a91576c4304a02f8"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855174,
+            "filename": "oh22_cleaned.tab",
+            "originalFileName": "oh22_cleaned.csv",
+            "md5": "8e57f85b6f927fdef71d92a10e648b1a"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855147,
+            "filename": "ok22_cleaned.tab",
+            "originalFileName": "ok22_cleaned.csv",
+            "md5": "70e1f8422a709d5e13e630a57f411d8a"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855146,
+            "filename": "or22_clean.tab",
+            "originalFileName": "or22_clean.csv",
+            "md5": "68f4353b01b35dd8ee2418e7e3745e9b"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855169,
+            "filename": "pa22_cleaned.tab",
+            "originalFileName": "pa22_cleaned.csv",
+            "md5": "6396775eac145f69b0a54f169331cdf2"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855144,
+            "filename": "README.md",
+            "md5": "80d9db588dbf7fa2ebc1a00cd34c50d7"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855163,
+            "filename": "RI-cleaned.tab",
+            "originalFileName": "RI-cleaned.csv",
+            "md5": "74c07966d7d8761999a9ae4b2b13cdc0"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855168,
+            "filename": "sd22_cleaned.tab",
+            "originalFileName": "sd22_cleaned.csv",
+            "md5": "7b4673322ae03abffb094538d50dbcd2"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855139,
+            "filename": "south_carolina_cleaned.tab",
+            "originalFileName": "south_carolina_cleaned.csv",
+            "md5": "958e3b2a6808a23685de283c4e2fb1d1"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855152,
+            "filename": "tn22_cleaned.tab",
+            "originalFileName": "tn22_cleaned.csv",
+            "md5": "7c755dc09439db1f7902ed65f783ebcb"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855154,
+            "filename": "TX-cleaned.tab",
+            "originalFileName": "TX-cleaned.csv",
+            "md5": "8dc4208e8b21b6af1a3427ea9ce7b605"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855134,
+            "filename": "UT-cleaned.tab",
+            "originalFileName": "UT-cleaned.csv",
+            "md5": "8dee9850951526b34998cae37cf4a3bc"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855178,
+            "filename": "va22_cleaned.tab",
+            "originalFileName": "va22_cleaned.csv",
+            "md5": "b8eaf4347d21345ff447d153322886c5"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855166,
+            "filename": "vt22_cleaned.tab",
+            "originalFileName": "vt22_cleaned.csv",
+            "md5": "f5029b27db5e8491b0515a462b3ac889"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855181,
+            "filename": "wi22_cleaned.tab",
+            "originalFileName": "wi22_cleaned.csv",
+            "md5": "54bd821d9969c67dcc6c04084d78eb83"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855172,
+            "filename": "wv_2022_cleaned.tab",
+            "originalFileName": "wv_2022_cleaned.csv",
+            "md5": "b80166f4dcfa8072df52b05575cd35c3"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 10855165,
+            "filename": "WY-cleaned.tab",
+            "originalFileName": "WY-cleaned.csv",
+            "md5": "20fdc939cc9fac9b18f92ba45694bd5e"
+          }
+        }
+      ]
+    }
+  }
+}

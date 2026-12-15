@@ -223,6 +223,9 @@ function countInQuote(value: number, quote: string): boolean {
   return word !== undefined && new RegExp(String.raw`\b${word}\b`, 'iu').test(quote);
 }
 
+/** A word that states a vacancy (PIPE-grounding step 3, `vacant_seats`). */
+const VACANCY_WORD = /vacan|unfilled|open seat/u;
+
 /** A word (a pattern) starting at a word boundary, case-insensitive. */
 function hasWord(quote: string, pattern: string): boolean {
   return new RegExp(String.raw`\b${pattern}`, 'iu').test(quote);
@@ -291,7 +294,11 @@ export function valueInQuote(
       return typeof value === 'string' && timeMentions(quote).has(value);
     case 'integer':
     case 'number':
-      return typeof value === 'number' && countInQuote(value, quote);
+      if (typeof value !== 'number' || !countInQuote(value, quote)) {
+        return false;
+      }
+      // A vacancy count also needs a word that states the vacancy.
+      return field !== 'vacant_seats' || VACANCY_WORD.test(tightKey(quote));
     case 'pay_period': {
       const words = typeof value === 'string' ? PAY_PERIOD_WORDS[value] : undefined;
       return words !== undefined && hasAnyWord(quote, words);

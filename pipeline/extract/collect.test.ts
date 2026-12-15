@@ -29,12 +29,22 @@ import {
 } from './batch-files.ts';
 import { RESULT_INVALID, runCollect } from './collect.ts';
 import type { CollectDeps } from './collect.ts';
-import { readFindings } from './findings-file.ts';
+import { readFindings, writeFindings } from './findings-file.ts';
 import { readLedgerObjects } from './ledger.ts';
 import { customIdFor, requestForEntry } from './prompts.ts';
-import { readQueue, writeQueue } from './queue.ts';
+import { readQueue, writeIncoming, writeQueue } from './queue.ts';
 import type { QueueEntry } from './queue.ts';
-import { FIXTURE_NOW, fixtureContext, storedEntry } from './queue.fixtures.ts';
+import {
+  FIXTURE_NOW,
+  FIXTURE_URL,
+  fixtureContext,
+  fixtureFindingsFile,
+  storedEntry,
+} from './queue.fixtures.ts';
+import { S06_CRAWL_FILES, UnitRowSchema } from './stage6-files.ts';
+import type { UnitRow } from './stage6-files.ts';
+import { runStage } from '../lib/runner.ts';
+import type { StageModule } from '../lib/runner.ts';
 import {
   FixtureLabels,
   QUOTE_DIRECTION,
@@ -718,6 +728,68 @@ describe('collect', () => {
     expect(writes.indexOf(`putBytes ${bucketKeys.aiBatchResults(batchId)}`)).toBeLessThan(
       writes.indexOf(`putJson ${bucketKeys.findings(entry.text_sha256, 'A')}`),
     );
+  });
+});
+
+/** The crawl's units file of ZZ, one unit per entry with the page kind given. */
+async function writeUnits(
+  bucket: DataBucket,
+  units: readonly (readonly [QueueEntry, UnitRow['page_kind']])[],
+): Promise<void> {
+  const rows: UnitRow[] = units.map(([entry, kind], i) => ({
+    unit_sha256: entry.text_sha256,
+    page_text_sha256: entry.text_sha256,
+    url: `${FIXTURE_URL}/${String(i)}`,
+    jurisdiction_key: 'census:000001',
+    page_kind: kind,
+    content: 'text',
+    part: 1,
+    parts: 1,
+  }));
+  const crawl: StageModule = {
+    id: 's06-crawl',
+    milestone: 3,
+    blockingChecks: [],
+    states: () => Promise.resolve(['ZZ']),
+    async run(_ctx, _state, opts) {
+      const file = await opts.out.writeRows(
+        S06_CRAWL_FILES.units,
+        rows.map((row) => UnitRowSchema.parse(row)),
+      );
+      return { files: [file], checks: [], datasets: {} };
+    },
+  };
+  const ctx = fixtureContext(bucket, { runId: 'crawl-1' });
+  expect((await runStage(crawl, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+}
+
+describe('re-extraction under the current prompt version', () => {
+  it('old-version notices are queued again', async () => {
+    const bucket = createMemoryBucket();
+    const notice = await storedEntry(bucket, 'Notice of election. Candidates: Fixture Person One.');
+    const site = await storedEntry(bucket, PAGE);
+    await writeUnits(bucket, [
+      [notice, 'notice'],
+      [site, 'site'],
+    ]);
+    // Both texts have pass A findings from `extract-v1`.
+    await writeFindings(bucket, fixtureFindingsFile(notice));
+    await writeFindings(bucket, fixtureFindingsFile(site));
+    await writeIncoming(bucket, 'ZZ', 'crawl-2', [notice, site]);
+    const ai = fakeAi();
+    expect((await runCollect(collectCtx(bucket), collectDeps(ai))).exitCode).toBe(0);
+    // The notice text is sent again under `extract-v4`; the site page is not.
+    expect((await readQueue(bucket)).map((entry) => [entry.text_sha256, entry.pass])).toEqual([
+      [notice.text_sha256, 'A'],
+    ]);
+    // Once: a file of the current version is current.
+    await writeQueue(bucket, []);
+    await writeFindings(bucket, { ...fixtureFindingsFile(notice), prompt_version: 'extract-v4' });
+    await writeIncoming(bucket, 'ZZ', 'crawl-3', [notice, site]);
+    expect(
+      (await runCollect(collectCtx(bucket, { runId: 'collect-2' }), collectDeps(ai))).exitCode,
+    ).toBe(0);
+    expect(await readQueue(bucket)).toEqual([]);
   });
 });
 

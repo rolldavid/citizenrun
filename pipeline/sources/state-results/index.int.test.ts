@@ -15,8 +15,13 @@ import { captureLogger } from '../../testing/capture-log.ts';
 import { parseContextFromFile } from '../../testing/filings.ts';
 import { getTestBucket, resetStorage } from '../../testing/setup.ts';
 import { loadSources } from '../../lib/data-files.ts';
-import { CLARITY_ELECTIONS_FILE, loadClarityElections } from './clarity.ts';
-import { CLARITY_COUNTY_STATES, STATE_RESULTS_SOURCES, runStateResults } from './index.ts';
+import { CLARITY_ELECTIONS_FILE, isClaritySite, loadClarityElections } from './clarity.ts';
+import {
+  CLARITY_COUNTY_STATES,
+  ENHANCED_VOTING_STATES,
+  STATE_RESULTS_SOURCES,
+  runStateResults,
+} from './index.ts';
 import {
   ExportSidecarSchema,
   ListingFileSchema,
@@ -135,7 +140,7 @@ async function storeFixtureAs(
   downloadedOn: string,
 ): Promise<void> {
   const compact = date.replaceAll('-', '');
-  const key = exportKey('nc-enrs', date, downloadedOn, `results_pct_${compact}.zip`);
+  const key = exportKey(ncEnrs, date, downloadedOn, `results_pct_${compact}.zip`);
   const written = await bucket.putBytes(key, FIXTURE_ZIP, 'application/zip');
   await bucket.putJson(
     `${key}.json`,
@@ -208,27 +213,30 @@ describe('runStateResults', () => {
     const outcome = await runStateResults(run1.ctx, 'NC', {
       parseContext: parseContext(),
       certificationByElectionKey: certificationMap(),
+      history: { fromYear: 2014 },
     });
     expect(first.requests.filter((r) => r.kind === 'fetch')).toHaveLength(1);
+    // The listed archive and the state's own past election (outside the due window) since 2014.
     expect(first.requests.filter((r) => r.kind === 'download').map((r) => r.req.url)).toEqual(
-      history.map(
+      [...history, ELECTION].map(
         (d) =>
           `https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/${d.replaceAll('-', '_')}/results_pct_${d.replaceAll('-', '')}.zip`,
       ),
     );
-    expect(outcome.coverage).toMatchObject({ status: 'loaded', dates: 3 });
+    expect(outcome.coverage).toMatchObject({ status: 'loaded', dates: 4 });
     expect(outcome.datasets).toEqual({
       'nc-enrs': {
-        edition: '2022-11-08',
+        edition: ELECTION,
         downloaded_on: '2026-01-15',
         source_url:
-          'https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2022_11_08/results_pct_20221108.zip',
+          'https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip',
       },
     });
     const second = fakeFetcher(bucket, { listing: listingXml(history) });
     await runStateResults(runOf(bucket, second, now).ctx, 'NC', {
       parseContext: parseContext(),
       certificationByElectionKey: certificationMap(),
+      history: { fromYear: 2014 },
     });
     expect(second.requests).toEqual([]);
   });
@@ -350,29 +358,70 @@ describe('runStateResults', () => {
     }
     // Every source id of the stage is registered in some state.
     expect([...new Set(registered.map(({ source }) => source.id))].sort()).toEqual([
+      'ak-doe-results',
+      'al-sos-results',
+      'ar-sos-results',
+      'az-sos-results',
+      'ca-county-results',
+      'ca-sos-results',
       'clarity-enr',
       'co-sos-results',
+      'ct-sots-results',
+      'dc-boe-certified-results',
+      'de-sos-results',
+      'enhanced-voting',
       'fl-dos-results',
+      'hi-oe-results',
+      'ia-sos-results',
+      'ks-sos-results',
       'la-results',
+      'md-sbe-results',
+      'md-sbe-results-dem',
+      'md-sbe-results-np',
+      'md-sbe-results-rep',
+      'me-sos-results',
+      'mi-sos-results',
       'mn-sos-results',
+      'mo-sos-results',
+      'mt-results',
       'nc-enrs',
+      'nd-sos-results',
       'ne-sos-results',
+      'nh-sos-results',
+      'nm-sos-results',
+      'nv-sos-results',
+      'ny-sboe-results',
       'oh-sos-results',
+      'ok-sos-results',
       'pa-dos-results',
+      'ri-boe-results',
+      'tn-sos-results',
+      'tx-sos-results',
       'va-results',
+      'vt-sos-results',
       'wa-results',
       'wi-wec-results',
+      'wy-sos-results',
     ]);
   });
 
   it('the county Clarity source is registered for every state data/clarity-elections.yaml lists, after the statewide one', async () => {
+    const elections = await loadClarityElections();
     const listed = [
       ...new Set(
-        (await loadClarityElections())
-          .filter((entry) => entry.county_fips !== null)
+        elections
+          .filter((entry) => entry.county_fips !== null && isClaritySite(entry.site_url))
           .map((entry) => entry.state),
       ),
     ].sort();
+    // The Enhanced Voting source is registered for every state the file lists a site of.
+    expect([...ENHANCED_VOTING_STATES].sort()).toEqual(
+      [
+        ...new Set(
+          elections.filter((entry) => !isClaritySite(entry.site_url)).map((entry) => entry.state),
+        ),
+      ].sort(),
+    );
     expect([...CLARITY_COUNTY_STATES].sort(), CLARITY_ELECTIONS_FILE).toEqual(listed);
     for (const [state, list] of Object.entries(STATE_RESULTS_SOURCES)) {
       const ids = list.map((source) => source.id);
@@ -380,7 +429,13 @@ describe('runStateResults', () => {
       expect(county === -1, state).toBe(
         !(CLARITY_COUNTY_STATES as readonly string[]).includes(state),
       );
-      if (county !== -1) expect(county, state).toBe(ids.length - 1);
+      // After every statewide source; only the Enhanced Voting sites follow it.
+      if (county !== -1) {
+        expect(
+          ids.slice(county + 1).every((id) => id === 'enhanced-voting'),
+          state,
+        ).toBe(true);
+      }
     }
     expect(STATE_RESULTS_SOURCES.PA?.map((source) => source.id)).toEqual([
       'pa-dos-results',
@@ -393,7 +448,12 @@ describe('runStateResults', () => {
     const zip = new Uint8Array(
       readFileSync(join(FIXTURES, 'clarity/allegheny-detailxml-2024-11-05-cut.zip')),
     );
-    const key = exportKey('clarity-enr', '2024-11-05', '2024-11-06', '42003-122424-detailxml.zip');
+    const key = exportKey(
+      { id: 'clarity-enr', state: 'PA' },
+      '2024-11-05',
+      '2024-11-06',
+      '42003-122424-detailxml.zip',
+    );
     const written = await bucket.putBytes(key, zip, 'application/zip');
     await bucket.putJson(
       `${key}.json`,

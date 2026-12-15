@@ -6,7 +6,7 @@ import {
   MeasurePartSchema,
   RECORDS_FILES_R18,
   RECORDS_FILES_R19,
-  RECORDS_FILES_R23,
+  RECORDS_FILES_R25,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
   RECORDS_SERVICE_REVISION,
@@ -90,7 +90,7 @@ const CIVIC_FILES: Readonly<Partial<Record<RecordsLoadFileName, CivicTable>>> = 
  */
 export function recordsFilesOf(revision: number): readonly RecordsLoadFileName[] {
   if (revision >= EXECUTIVE_LABELS_REVISION) {
-    return RECORDS_FILES_R23;
+    return RECORDS_FILES_R25;
   }
   return revision >= RECORDS_SERVICE_REVISION ? RECORDS_FILES_R19 : RECORDS_FILES_R18;
 }
@@ -99,7 +99,7 @@ const filesOfPart = (
   files: readonly RecordsLoadFileName[],
   part: 'body' | 'measure' | 'scope',
 ): RecordsLoadFileName[] => files.filter((file) => RECORDS_FILE_PART[file] === part);
-const MEASURE_FILES = filesOfPart(RECORDS_FILES_R23, 'measure');
+const MEASURE_FILES = filesOfPart(RECORDS_FILES_R25, 'measure');
 /** The scope files that come together in a part: a scope's committees and their seats. The executive actions' scope parts stand alone. */
 const COMMITTEE_SCOPE_FILES: readonly RecordsLoadFileName[] = [
   'record_committees',
@@ -251,7 +251,7 @@ export type ChosenFile = {
 };
 
 export type RecordsPartChoice = {
-  /** The files to stage, in RECORDS_FILES_R23 order and then by part. */
+  /** The files to stage, in RECORDS_FILES_R25 order and then by part. */
   readonly files: readonly ChosenFile[];
   /** `<file>/<part>` of every staged file. */
   readonly stagedParts: ReadonlySet<string>;
@@ -626,7 +626,7 @@ async function duplicateKeys(db: Db, bundleId: string): Promise<RecordsGateFailu
   );
 }
 
-/** Stages every chosen file, in RECORDS_FILES_R23 order; a file the manifest does not list leaves its table untouched. */
+/** Stages every chosen file, in RECORDS_FILES_R25 order; a file the manifest does not list leaves its table untouched. */
 export async function stageRecordsFiles(
   db: Db,
   reader: KindBundleReader,

@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.cdn.sos.ca.gov/sov/2021-recall/sov/csv-candidates.csv",
+  "fetchedAt": "2026-12-14T15:05:43.000Z",
+  "sha256": "11ce6469b9ff1ca703537119e9b4862889377e411501be1c77122b287515722d",
+  "contentType": "text/csv",
+  "originalSha256": "730dc2c25c4fb0fa46491167a617dcd8fed6428dcad1459c30b175c0374603e6",
+  "transformations": [
+    "kept the header and the 108 of 3132 rows whose column 4 is Alameda or Alpine",
+    "CRLF line ends converted to LF"
+  ]
+}

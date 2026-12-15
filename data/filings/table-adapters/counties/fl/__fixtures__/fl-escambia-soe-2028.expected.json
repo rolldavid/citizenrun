@@ -1,0 +1,30 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-escambia-soe-2028|2028-11-07|county commissioner, district 5|Joshua Stephens Roberson",
+      "election_kind": "general",
+      "row": {
+        "name": "Joshua Stephens Roberson",
+        "first_name": "Joshua",
+        "middle_name": "Stephens",
+        "last_name": "Roberson",
+        "suffix": null,
+        "office_text": "County Commissioner, District 5",
+        "district_text": "5",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=escambia&election=30"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "NPA"
+  ],
+  "statusLabels": [
+    "Prefiled"
+  ]
+}

@@ -753,12 +753,12 @@ export const RECORDS_FILES_R19 = [
 ] as const;
 /** The first revision of the committee and attendance files; a bundle below it has none of them. */
 export const RECORDS_SERVICE_REVISION = 19;
-/** The files of a revision 23 records bundle, in load order: revision 19's and the executive action labels, after their actions. */
-export const RECORDS_FILES_R23 = [...RECORDS_FILES_R19, 'executive_action_labels'] as const;
+/** The files of a revision 25 records bundle, in load order: revision 19's and the executive action labels, after their actions. */
+export const RECORDS_FILES_R25 = [...RECORDS_FILES_R19, 'executive_action_labels'] as const;
 /** The first revision of the executive action labels file; a bundle below it has none. */
-export const EXECUTIVE_LABELS_REVISION = 23;
+export const EXECUTIVE_LABELS_REVISION = 25;
 /** Any file a records bundle may carry and the loader stages; a file a lower revision lacks leaves its table untouched. */
-export type RecordsLoadFileName = (typeof RECORDS_FILES_R23)[number];
+export type RecordsLoadFileName = (typeof RECORDS_FILES_R25)[number];
 /** The files the pipeline's records writer composes: every file but the executive actions and their labels, which the bundle adds itself. */
 export type RecordsBundleFileName = Exclude<
   RecordsLoadFileName,

@@ -231,7 +231,7 @@ export async function bodyLabelWork(i: {
   readonly versionsByKey: ReadonlyMap<string, VersionRow>;
   /**
    * PIPE-records-select rules 6 and 7: the text each selected measure with no voted version is
-   * labelled at (DL-S18); a measure with a voted version keeps its voted versions.
+   * labelled at; a measure with a voted version keeps its voted versions.
    */
   readonly ruleVersions?: ReadonlyMap<string, RuleVersion>;
   readonly screenKeywords: ScreenKeywordsFile | null;

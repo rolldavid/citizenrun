@@ -299,6 +299,7 @@ export function presentSheet(
     caution: t('common:confirmBeforeFiling'),
     onSwipePlace: sheet.onSwipePlace,
     onHoverOffice: sheet.onHoverOffice,
+    closeLabel: t('explore:map.showWholeMap'),
     onClose: sheet.onClose,
   };
 }

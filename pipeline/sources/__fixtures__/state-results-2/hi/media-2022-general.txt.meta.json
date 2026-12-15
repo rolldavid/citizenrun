@@ -1,0 +1,10 @@
+{
+  "url": "https://files.hawaii.gov/elections/files/results/2022/general/media.txt",
+  "fetchedAt": "2026-12-14T15:28:00.000Z",
+  "sha256": "500bf6ccd22d85bed0d870b9c7d996f12ca6102de5603b310ca400f6b2876efb",
+  "contentType": "text/plain; charset=UTF-8",
+  "originalSha256": "47d6776f69f0377b613d87d4190039e2f95c9efd0e0df2b07f46b97c1fda2e19",
+  "transformations": [
+    "kept the two header lines and every row of contest 135 (Mayor), unchanged and in file order, in the file's UTF-16 encoding"
+  ]
+}
