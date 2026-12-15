@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { size } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { avatarInitials } from './avatar';
@@ -306,13 +306,17 @@ describe('PersonRow', () => {
           expect(holder.style.flexGrow, name).not.toBe('1');
           expect(holder.style.flexShrink, name).toBe('1');
           expect(line.style.flexWrap, name).toBe('wrap');
-          // Still after the name, on the name's line or under it, and still cut at a full line.
+          // Still after the name, on the name's line or under it, and held to no number of lines:
+          // with larger text the handle is never cut with an ellipsis.
           const title = within(frameOf(draw(fixture, { textScale: scale }))).getByText(
             fixture.name ?? '',
           );
           const handle = within(frameOf(draw(fixture, { textScale: scale }))).getByText(written);
           expect(precedes(title, handle), name).toBe(true);
-          expect(window.getComputedStyle(handle).textOverflow, name).toBe('ellipsis');
+          const drawn = window.getComputedStyle(handle);
+          expect(drawn.textOverflow, name).not.toBe('ellipsis');
+          expect(drawn.whiteSpace, name).not.toBe('nowrap');
+          expect(drawn.webkitLineClamp, name).toBeFalsy();
         }
       }
       // With no action, and in a wider window, larger text keeps the handle whole as well: at 130%
@@ -334,6 +338,89 @@ describe('PersonRow', () => {
       const [rest, restWide] = titleLine(draw(STATES.account), '@renee.castillo');
       expect(rest.style.flexBasis).toBe('0%');
       expect(['', 'nowrap']).toContain(restWide.style.flexWrap);
+    } finally {
+      restore();
+    }
+  });
+
+  it('on a narrow screen with larger text the action stands under the words and the handle is whole', () => {
+    const restore = viewportNow();
+    /** The id of the button a fixture carries as its action. */
+    const actionId = (fixture: PersonRowProps): string =>
+      (fixture.action as ReactElement<{ testID: string }>).props.testID;
+    const crowdedStates = [
+      'withAction',
+      'tagAndAction',
+      'account',
+      'accountFollowing',
+      'accountWithLine',
+      'accountBlocked',
+      'accountLongHandle',
+    ] as const;
+    try {
+      // The narrowest phone at 130% text: beside the button the words had a column a few letters
+      // wide, where a handle was cut and a word broke in two.
+      setViewport(360, 740);
+      for (const state of crowdedStates) {
+        const fixture = ALL[state];
+        const row = draw(fixture, { textScale: 1.3 });
+        const frame = frameOf(row);
+        const action = within(frame).getByTestId(actionId(fixture));
+        const title = within(frame).getByText(fixture.name ?? '');
+        const handle = within(frame).getByText(`@${fixture.handle ?? ''}`);
+        // The row is its words, then the button under them: two parts, one above the other.
+        expect(frame.style.flexDirection, state).toBe('column');
+        expect(frame.style.alignItems, state).toBe('stretch');
+        expect(frame.children, state).toHaveLength(2);
+        const [words, under] = [...frame.children] as [HTMLElement, HTMLElement];
+        // The words have the row's whole measure: the button takes no width off them.
+        expect(words.contains(title), state).toBe(true);
+        expect(words.contains(handle), state).toBe(true);
+        if (fixture.line !== null) {
+          expect(words.contains(within(frame).getByText(fixture.line)), state).toBe(true);
+        }
+        expect(words.contains(action), state).toBe(false);
+        expect(words.style.flexBasis, state).not.toBe('0%');
+        // The button under them, at the row's end, 8 points down.
+        expect(under.contains(action), state).toBe(true);
+        expect(under.style.flexDirection, state).toBe('row');
+        expect(under.style.justifyContent, state).toBe('flex-end');
+        expect(under.style.marginTop, state).toBe(`${String(space.x2)}px`);
+        // A link still never holds its button.
+        if (fixture.href !== null) {
+          expect(row.contains(action), state).toBe(false);
+        }
+        // Neither the name nor the handle is held to a number of lines or cut with an ellipsis.
+        for (const text of [title, handle]) {
+          const drawn = window.getComputedStyle(text);
+          expect(drawn.textOverflow, state).not.toBe('ellipsis');
+          expect(drawn.whiteSpace, state).not.toBe('nowrap');
+          expect(drawn.webkitLineClamp, state).toBeFalsy();
+        }
+      }
+      // The same phone at the size the type roles are drawn at keeps the button beside the words,
+      // and cuts the handle at one line.
+      const beside = (frame: HTMLElement, fixture: PersonRowProps): void => {
+        const action = within(frame).getByTestId(actionId(fixture));
+        expect(frame.style.flexDirection, fixture.testID).toBe('row');
+        expect(frame.style.alignItems, fixture.testID).toBe('center');
+        const tail = frame.lastElementChild as HTMLElement;
+        expect(tail.contains(action), fixture.testID).toBe(true);
+        expect(tail.style.marginLeft, fixture.testID).toBe(`${String(space.x3)}px`);
+        expect(tail.style.marginTop, fixture.testID).toBe('');
+      };
+      for (const state of crowdedStates) {
+        const fixture = ALL[state];
+        const frame = frameOf(draw(fixture));
+        beside(frame, fixture);
+        const handle = within(frame).getByText(`@${fixture.handle ?? ''}`);
+        expect(window.getComputedStyle(handle).textOverflow, state).toBe('ellipsis');
+      }
+      // A wider phone keeps the button beside the words with larger text too.
+      setViewport(430, 932);
+      for (const state of crowdedStates) {
+        beside(frameOf(draw(ALL[state], { textScale: 1.3 })), ALL[state]);
+      }
     } finally {
       restore();
     }

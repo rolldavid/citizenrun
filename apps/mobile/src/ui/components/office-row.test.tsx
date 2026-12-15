@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { renderWithProviders } from '@/test/render';
+import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, size } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { OfficeRow } from './office-row';
@@ -113,6 +113,18 @@ function chevrons(frame: HTMLElement): Element[] {
   return [...frame.querySelectorAll('path')].filter(
     (path) => path.getAttribute('d') === CHEVRON_RIGHT,
   );
+}
+
+/** The window's size as the page reads it now, and a way back to it. */
+function viewportNow(): () => void {
+  const root = document.documentElement;
+  const [width, height] = [root.clientWidth, root.clientHeight];
+  const [innerWidth, innerHeight] = [window.innerWidth, window.innerHeight];
+  return () => {
+    setViewport(width, height);
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: innerWidth });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: innerHeight });
+  };
 }
 
 /** The office tile a row leads with: the rounded square of the tile's size. */
@@ -415,6 +427,66 @@ describe('OfficeRow', () => {
 
     // Neither: a chevron.
     expect(chevrons(frameOf(draw(STATES.known)))).toHaveLength(1);
+  });
+
+  it('on a narrow screen with larger text the action stands under the words', () => {
+    const restore = viewportNow();
+    const fixture = STATES.withAction;
+    const followId = 'gallery.office-row-with-action-follow';
+    try {
+      // The narrowest phone at 130% text: beside the button the title had a column so narrow
+      // that a word broke in two.
+      setViewport(360, 740);
+      const link = draw(fixture, { textScale: 1.3 });
+      const frame = frameOf(link);
+      const follow = within(frame).getByTestId(followId);
+      const title = within(frame).getByText(fixture.title);
+      // The row is its words, then the button under them: two parts, one above the other.
+      expect(frame.style.flexDirection).toBe('column');
+      expect(frame.style.alignItems).toBe('stretch');
+      expect(frame.children).toHaveLength(2);
+      const [words, under] = [...frame.children] as [HTMLElement, HTMLElement];
+      // The tile, the title, the line and the date have the row's whole measure.
+      expect(words.contains(link)).toBe(true);
+      expect(words.contains(title)).toBe(true);
+      expect(words.contains(within(frame).getByText(fixture.line))).toBe(true);
+      expect(words.contains(within(frame).getByText(fixture.deadline))).toBe(true);
+      expect(words.contains(follow)).toBe(false);
+      expect(words.style.flexBasis).not.toBe('0%');
+      // The button under them, at the row's end, 8 points down, and still outside the link.
+      expect(under.contains(follow)).toBe(true);
+      expect(under.style.flexDirection).toBe('row');
+      expect(under.style.justifyContent).toBe('flex-end');
+      expect(under.style.marginTop).toBe(`${String(space.x2)}px`);
+      expect(link.contains(follow)).toBe(false);
+      // The title is held to no number of lines and is never cut with an ellipsis.
+      const drawn = window.getComputedStyle(title);
+      expect(title.style.webkitLineClamp).toBe('');
+      expect(drawn.textOverflow).not.toBe('ellipsis');
+      expect(drawn.whiteSpace).not.toBe('nowrap');
+      // Pressing the button does not open the row.
+      const opened = vi.fn();
+      link.addEventListener('click', opened);
+      fireEvent.click(follow);
+      expect(opened).not.toHaveBeenCalled();
+
+      // The same phone at the size the type roles are drawn at, and a wider phone with larger
+      // text, keep the button beside the words.
+      const beside = (scale: number): void => {
+        const row = frameOf(draw(fixture, { textScale: scale }));
+        const tail = row.lastElementChild as HTMLElement;
+        expect(row.style.flexDirection, String(scale)).toBe('row');
+        expect(row.style.alignItems, String(scale)).toBe('center');
+        expect(tail.contains(within(row).getByTestId(followId)), String(scale)).toBe(true);
+        expect(tail.style.marginLeft, String(scale)).toBe(`${String(space.x3)}px`);
+        expect(tail.style.marginTop, String(scale)).toBe('');
+      };
+      beside(1);
+      setViewport(430, 932);
+      beside(1.3);
+    } finally {
+      restore();
+    }
   });
 
   it('unknown in words', () => {

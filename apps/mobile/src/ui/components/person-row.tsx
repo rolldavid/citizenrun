@@ -40,8 +40,8 @@ const TAGGED_LINE: ViewStyle = {
 const LINE: ViewStyle = { flexShrink: 1 };
 // The handle takes the room the name leaves, and is cut short before the name is.
 const HANDLE: ViewStyle = { flex: 1, minWidth: 0 };
-// Where an action crowds the words, the handle keeps its own width: it stays beside the name when
-// the line holds it whole and goes under the name when it does not, and is cut only at a full line.
+// Where an action crowds the words, and with larger text, the handle keeps its own width: it stays
+// beside the name when the line holds it whole and goes under the name when it does not.
 const HANDLE_WHOLE: ViewStyle = { flexShrink: 1, minWidth: 0 };
 
 /** A handle as it is written. */
@@ -52,8 +52,9 @@ const AT = '@';
  * handle after it as it is written, or the handle alone for an account with no name, a caption line, and at the right the action, else the tag, else a chevron on a
  * link. With both a tag and an action the tag moves in front of the line. The line is never cut:
  * it wraps and the row grows with it, at any text size, and a tag at the right goes under the words
- * where the row cannot hold both. Every person gets the same row: no adjective, no party color, no
- * different look for a holder and a challenger.
+ * where the row cannot hold both. With larger text the handle is never cut either, and on a narrow
+ * screen the action stands under the words. Every person gets the same row: no adjective, no party
+ * color, no different look for a holder and a challenger.
  */
 export function PersonRow({
   image,
@@ -69,9 +70,11 @@ export function PersonRow({
   const written = handle === null ? null : AT + handle;
   const tagInLine = mark !== null && action !== null;
   const crowded = useCrowdedBeside(action !== null);
-  // With larger text the handle is kept whole too, beside an action or not.
+  // With larger text the handle is kept whole too, beside an action or not, and is never cut: a
+  // handle longer than a full line takes a second one.
   const larger = useLargerText();
   const whole = crowded || larger;
+  const handleCut = larger ? {} : { numberOfLines: 1 };
 
   // Word spaces keep the printed parts apart in the page's text, so it reads as the row's name does.
   const subtitle: ReactNode = tagInLine ? (
@@ -134,7 +137,7 @@ export function PersonRow({
               titleSuffix: (
                 <View style={whole ? HANDLE_WHOLE : HANDLE}>
                   <WordSpace />
-                  <Text role="meta" tone="secondary" numberOfLines={1}>
+                  <Text role="meta" tone="secondary" {...handleCut}>
                     {written}
                   </Text>
                 </View>
