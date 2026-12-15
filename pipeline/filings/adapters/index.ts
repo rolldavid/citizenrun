@@ -12,6 +12,8 @@ import { dcBoeGeneral } from './dc-boe-general/adapter.ts';
 import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
+import { kySos } from './ky-sos/adapter.ts';
+import { kySosStatewide } from './ky-sos-statewide/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
 import { mdSbeLocal } from './md-sbe-local/adapter.ts';
 import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
@@ -45,6 +47,8 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   fecAdapter,
   fecF2Adapter,
   idSos,
+  kySos,
+  kySosStatewide,
   laSos,
   mdSbeLocal,
   mdSbeStatewide,

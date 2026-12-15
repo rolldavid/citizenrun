@@ -28,7 +28,7 @@ const LD_ZIP_MODIFIED = 'Tue, 08 Dec 2026 06:01:47 GMT';
 /** The latest half-year and quarter the stored lists name. */
 const LC_ZIP = 'https://disclosurespreview.house.gov/data/LC/2026_YearEnd_XML.zip';
 const LD_ZIP = 'https://disclosurespreview.house.gov/data/LD/2026_4thQuarter_XML.zip';
-const PERSON_VALUES = ['Fixture Lobbyist', '123 Fixture St', 'Testville'];
+const PERSON_VALUES = ['Fixture Lobbyist', 'Fixture Prefix', '123 Fixture St', 'Testville'];
 
 beforeEach(async () => {
   await resetStorage();

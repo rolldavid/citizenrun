@@ -15,23 +15,39 @@ import { z } from 'zod';
 import { StaggerGroupSchema } from '../../templates/schema.ts';
 
 /**
- * The cycle a certified regular general result gives an office (D-923, D-942 O-A): elected in the
- * years `first + k × every`, `citation` the result in the rules' Citation shape. `result_key` is
- * that result's source key, the derived mark's input, and `checked_at` its `checked_at`.
+ * The cycle an office is elected on when no rule cites its years (D-923, D-942 O-A, D-1016 A2):
+ * elected in the years `first + k × every`, `citation` its source in the rules' Citation shape.
+ * `basis` says where it comes from: a certified anchoring result (`result`, the default when
+ * absent), whose source key is `result_key`, or a cited county or body election page of
+ * `data/local-cycles/<st>.yaml` (`page`), whose `result_key` is null. `checked_at` is the result's
+ * `checked_at`, or the time the page's quote was grounded. `date_schedule` is set only for an office
+ * with no schedule whose anchoring results fall on a date the rules give other than November's
+ * election day: the schedule whose dates its elections take; absent or null, November's.
  */
-export const DerivedCycleRowSchema = z.strictObject({
-  first: z.int().min(1789).max(2200),
-  every: z.int().min(1).max(15),
-  citation: z.strictObject({
-    citation: z.string().min(1).max(300),
-    sourceUrl: SafeUrlSchema,
-    quote: z.string().min(1).max(2000),
-    validFrom: IsoDateSchema,
-    validTo: IsoDateSchema.nullable(),
-  }),
-  result_key: SourceKeySchema,
-  checked_at: IsoInstantSchema.nullable(),
-});
+export const DerivedCycleRowSchema = z
+  .strictObject({
+    first: z.int().min(1789).max(2200),
+    every: z.int().min(1).max(15),
+    citation: z.strictObject({
+      citation: z.string().min(1).max(300),
+      sourceUrl: SafeUrlSchema,
+      quote: z.string().min(1).max(2000),
+      validFrom: IsoDateSchema,
+      validTo: IsoDateSchema.nullable(),
+    }),
+    result_key: SourceKeySchema.nullable(),
+    checked_at: IsoInstantSchema.nullable(),
+    basis: z.enum(['result', 'page']).optional(),
+    date_schedule: z
+      .string()
+      .regex(/^[a-z0-9_]+$/)
+      .nullable()
+      .optional(),
+  })
+  .refine(
+    (row) => (row.basis === 'page') === (row.result_key === null),
+    'a result cycle names its result and a page cycle none',
+  );
 export type DerivedCycleRow = z.infer<typeof DerivedCycleRowSchema>;
 
 export const OfficeRefRowSchema = z.strictObject({
@@ -82,8 +98,8 @@ export const OfficeRefRowSchema = z.strictObject({
   pay_range: z.strictObject({ min_cents: z.int().min(0), max_cents: z.int().min(0) }).nullable(),
   template_seats: z.int().min(1).nullable(), // a grounded template seat count, for the plausibility rule on seat counts
   population: z.int().min(0).nullable(),
-  // Set by stage 4 from stage 7's results (D-942 O-A); absent in a row written before it or by
-  // another stage, which reads as null.
+  // Set by stage 4 from stage 7's results or a cited election page (D-942 O-A, D-1016 A2); absent
+  // in a row written before it or by another stage, which reads as null.
   derived_cycle: DerivedCycleRowSchema.nullable().optional(),
   // D-993 item 1: the template entry's `elected_in_part`; absent: not elected in part.
   elected_in_part: z.literal(true).optional(),

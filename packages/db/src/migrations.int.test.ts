@@ -9,8 +9,10 @@ import type { SQL } from 'drizzle-orm';
 import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import { CLIENT_ERRORS_RETENTION_DAYS, mediaHashBlocklist, postMedia } from './index.ts';
+import { clearStaging } from './bundle/stage.ts';
 import { runMigrations } from './migrator.ts';
 import {
+  fixtureVersion,
   getTestDb,
   insertClientError,
   insertDataBundle,
@@ -32,7 +34,11 @@ import {
   insertResult,
   insertTileVersion,
   insertUser,
+  loadFixture,
   resetDb,
+  resetStorage,
+  zzBundle,
+  zzGeometry,
 } from './testing/index.ts';
 import { parseStamp } from './testing/names.ts';
 import {
@@ -3575,6 +3581,52 @@ describe('the office body pages migration', () => {
         `${column} ${value}`,
       ).toEqual({ code: CHECK_VIOLATION, constraint: `offices_${column}_check` });
     }
+  });
+});
+
+describe('the elections elects_outright migration', () => {
+  it('adds a nullable boolean the loader writes from a bundle row and leaves null for a row without it', async () => {
+    const db = getTestDb();
+    expect(
+      await rows(sql`select data_type, is_nullable, column_default from information_schema.columns
+        where table_schema = 'public' and table_name = 'elections' and column_name = 'elects_outright'`),
+    ).toEqual([{ data_type: 'boolean', is_nullable: 'YES', column_default: null }]);
+
+    await resetStorage();
+    await clearStaging(db);
+    const files = zzBundle({ today: '2027-01-15' });
+    const elections = files.elections ?? [];
+    const firstOffice = elections[0]?.office_key;
+    expect(firstOffice).toBeDefined();
+    // The first office's primary elects outright and its general does not; every other row is
+    // written as a bundle of an earlier revision writes it, with no elects_outright.
+    for (const election of elections) {
+      if (election.office_key === firstOffice) {
+        election.elects_outright = election.kind === 'primary';
+      }
+    }
+    const { result } = await loadFixture(
+      db,
+      {
+        version: fixtureVersion('2027-01-15T06:00:00Z', 'full'),
+        files,
+        geometry: zzGeometry(),
+      },
+      { now: new Date('2027-01-15T06:00:00Z') },
+    );
+    expect(result.status).toBe('loaded');
+    expect(
+      await rows<{ first: boolean; kind: string; elects_outright: boolean | null; n: number }>(
+        sql`select o.slug = ${String(firstOffice)} as first, e.kind, e.elects_outright, count(*)::int as n
+            from elections e join offices o on o.id = e.office_id
+            group by 1, 2, 3 order by 1 desc, 2, 3`,
+      ),
+    ).toEqual([
+      { first: true, kind: 'general', elects_outright: false, n: 1 },
+      { first: true, kind: 'primary', elects_outright: true, n: 1 },
+      { first: false, kind: 'general', elects_outright: null, n: elections.length / 2 - 1 },
+      { first: false, kind: 'primary', elects_outright: null, n: elections.length / 2 - 1 },
+    ]);
   });
 });
 

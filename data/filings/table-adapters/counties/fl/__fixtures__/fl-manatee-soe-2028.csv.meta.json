@@ -1,0 +1,13 @@
+{
+  "url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=manatee&election=223",
+  "fetchedAt": "2026-12-14T20:03:56.000Z",
+  "sha256": "c18ff4324d51fbe830bd231c95f52a83fc7f5ae07f216f18798a9ff8012dea20",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "84e604517b97397edbcf42cc76dae138e76b985e737b9af8db65087246073624",
+  "transformations": [
+    "columns Address1, City, State and Zip overwritten with 123 Fixture St, Testville, ZZ and 00000 in every kept row; Address2 emptied",
+    "column email overwritten with fixture@example.test in every kept row",
+    "columns phone1 and phone2 overwritten with 555-0100 where the list gave a value, left empty where it gave none",
+    "fields quoted only where needed, and CRLF line ends converted to LF"
+  ]
+}

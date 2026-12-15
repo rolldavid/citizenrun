@@ -275,6 +275,7 @@ describe('house-lda reports', () => {
     for (const value of [
       'Fixture Lobbyist',
       'Lobbyist',
+      'Fixture Prefix',
       '123 Fixture St',
       'Testville',
       'Fixture Lobbying Firm',

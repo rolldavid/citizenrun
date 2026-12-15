@@ -1,0 +1,69 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-pasco-soe-2028|2028-11-07|sheriff|Angelo Musicaro",
+      "election_kind": "general",
+      "row": {
+        "name": "Angelo Musicaro",
+        "first_name": "Angelo",
+        "middle_name": null,
+        "last_name": "Musicaro",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=40"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-2028|2028-11-07|sheriff|Kayla N. Hobson",
+      "election_kind": "general",
+      "row": {
+        "name": "Kayla N. Hobson",
+        "first_name": "Kayla",
+        "middle_name": "N.",
+        "last_name": "Hobson",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=40"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-2028|2028-11-07|county commissioner district 3|Janine M. Duffy",
+      "election_kind": "general",
+      "row": {
+        "name": "Janine M. Duffy",
+        "first_name": "Janine",
+        "middle_name": "M.",
+        "last_name": "Duffy",
+        "suffix": null,
+        "office_text": "County Commissioner District 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=40"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "REP"
+  ],
+  "statusLabels": [
+    "Prefiled",
+    "Withdrawn"
+  ]
+}

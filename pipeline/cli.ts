@@ -150,15 +150,18 @@ import { DataFileError } from './lib/yaml.ts';
 import { seedDataset } from './stages/base/datasets-seed.ts';
 import { measureLocalCoverage } from './stages/contests/measure.ts';
 import { MedslHeaderError } from './sources/medsl.ts';
+import { rekeySharedExports } from './sources/state-results/rekey.ts';
 import { s01Base } from './stages/s01-base.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
 import { checkTemplates, s03Templates } from './stages/s03-templates.ts';
 import type { S03Deps } from './stages/s03-templates.ts';
-import { CONTESTS_CHECK, s03Contests } from './stages/s03-contests.ts';
+import { CONTESTS_CHECK, hasHistoryMode, s03Contests } from './stages/s03-contests.ts';
 import { s03Pay } from './stages/s03-pay.ts';
 import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
+import { checkLocalCycles, readLocalCycles } from './stages/expand/local-cycles.ts';
+import type { LocalCycleRow } from './stages/expand/local-cycles.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
 import { s05FinanceReports } from './stages/s05-finance-reports.ts';
 import { s08CampaignLinks } from './campaign/stage.ts';
@@ -497,6 +500,25 @@ function pipelineVersion(): string {
 
 const PART = 'part';
 const RESULTS_PARTS: readonly ResultsPart[] = ['medsl', 'state', 'all'];
+/** `contests --from <year>` and `results --from <year>`: history mode from 1 January of the year. */
+const FROM = 'from';
+const FROM_YEAR = /^(?:19|20)\d{2}$/u;
+
+/**
+ * The `--from` year of `contests` or `results`: null when it is not given, undefined when it is
+ * not a year from 1900 to 2099.
+ */
+function fromYearOf(args: ParsedArgs): number | null | undefined {
+  const value = args.flags.get(FROM);
+  if (value === undefined) return null;
+  return FROM_YEAR.test(value) ? Number(value) : undefined;
+}
+
+/** The stage in history mode from `fromYear`, or null when the stage has none. */
+function historyStage(module: StageModule, fromYear: number | null): StageModule | null {
+  if (fromYear === null) return module;
+  return hasHistoryMode(module) ? module.withFrom(fromYear) : null;
+}
 /** The commands that take `--part`: `results` (its parts) and `spike-labels` (its own). */
 const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
 
@@ -504,9 +526,11 @@ const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
  * runs only for the states with a results source (runResults). `--plan-out` writes the states and
  * each one's mode for this hour's run of the results workflow (PIPE-wf-results, D-945).
+ * `--from <year>` is history mode: every archived election from 1 January of the year on is also
+ * asked for, and every MEDSL year and stored export is read, so the output only grows.
  */
 function resultsCommand(module: StageModule): Command {
-  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all]`;
+  const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>]`;
   return {
     name: 'results',
     usage,
@@ -514,9 +538,14 @@ function resultsCommand(module: StageModule): Command {
     async run(ctx, args) {
       const part = args.flags.get(PART) ?? 'all';
       const known = RESULTS_PARTS.find((value) => value === part);
+      const fromYear = fromYearOf(args);
+      const stage = fromYear === undefined ? null : historyStage(module, fromYear);
       if (
-        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== PART) ||
-        known === undefined
+        [...args.flags.keys()].some(
+          (flag) => flag !== PLAN_OUT && flag !== PART && flag !== FROM,
+        ) ||
+        known === undefined ||
+        stage === null
       ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
@@ -531,7 +560,7 @@ function resultsCommand(module: StageModule): Command {
         writeFileSync(planOut, `${JSON.stringify({ states, modes })}\n`);
         return 0;
       }
-      const { exitCode, summaries } = await runResults(module, ctx, args.states ?? 'all', {
+      const { exitCode, summaries } = await runResults(stage, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
         part: known,
       });
@@ -1337,12 +1366,13 @@ const contestsMeasureCommand: Command = {
   },
 };
 
-const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run]';
+const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run] [--from <year>]';
 
 /**
  * `contests` (PIPE-contest-inventory): the stage over `--state`, one line per state with its status
  * and its counts (`groups`, `placed` and one per reason). MEDSL's years are opened through the
- * fetcher, as `results` opens them.
+ * fetcher, as `results` opens them. `--from <year>` is accepted for the history command and reads
+ * what a run without it reads: every MEDSL year and stored export.
  */
 function contestsCommand(module: StageModule): Command {
   return {
@@ -1351,19 +1381,27 @@ function contestsCommand(module: StageModule): Command {
     needsFetcher: () => true,
     beforeEnv(args) {
       const { states } = args;
-      if (args.flags.size > 0 || states === null || (states !== 'all' && states.includes('US'))) {
+      const fromYear = fromYearOf(args);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== FROM) ||
+        fromYear === undefined ||
+        historyStage(module, fromYear) === null ||
+        states === null ||
+        (states !== 'all' && states.includes('US'))
+      ) {
         console.error(`usage: pnpm run pipeline ${CONTESTS_USAGE}`);
         return Promise.resolve(2);
       }
       return Promise.resolve(null);
     },
     async run(ctx, args) {
+      const stage = historyStage(module, fromYearOf(args) ?? null) ?? module;
       // The counts each state's run reports, kept to print beside its status.
       const details = new Map<string, string>();
       const counted: StageModule = {
-        ...module,
+        ...stage,
         async run(runCtx, state, opts) {
-          const result = await module.run(runCtx, state, opts);
+          const result = await stage.run(runCtx, state, opts);
           const check = result.checks.find((c) => c.name === CONTESTS_CHECK);
           if (check !== undefined) {
             details.set(state, check.detail);
@@ -2213,6 +2251,114 @@ const templatesRegroundCommand: Command = {
       `states=${String(regrounded)} skipped=${String(results.length - regrounded)} ${regroundLine(total)} listed=${String(listed)}`,
     );
     return 0;
+  },
+};
+
+const LOCAL_CYCLES = 'local-cycles';
+const LOCAL_CYCLES_USAGE = 'local-cycles [--check] --state <ST,ST|all> [--dry-run]';
+
+/** The states `local-cycles` reads, in order; null when `--state` is missing or names US. */
+function localCycleStates(args: ParsedArgs): readonly string[] | null {
+  const { states } = args;
+  if (states === null) {
+    return null;
+  }
+  if (states === 'all') {
+    return PIPELINE_STATES.map((row) => row.code);
+  }
+  return states.includes('US') ? null : states;
+}
+
+/**
+ * Each state's rows of `data/local-cycles/<st>.yaml` that has a file, validated; null (with every
+ * problem printed) when any file is invalid.
+ */
+async function localCycleFiles(
+  states: readonly string[],
+): Promise<readonly { readonly state: string; readonly rows: readonly LocalCycleRow[] }[] | null> {
+  const files: { state: string; rows: readonly LocalCycleRow[] }[] = [];
+  let valid = true;
+  for (const state of states) {
+    try {
+      const rows = await readLocalCycles(state);
+      if (rows.length > 0) {
+        files.push({ state, rows });
+      }
+    } catch (error) {
+      if (!(error instanceof DataFileError)) {
+        throw error;
+      }
+      for (const problem of error.problems) {
+        console.error(problem);
+      }
+      valid = false;
+    }
+  }
+  return valid ? files : null;
+}
+
+/**
+ * `local-cycles` (D-1016 A2): validates the cited cycles of `data/local-cycles/<st>.yaml` for the
+ * states, one line per state with a file. With `--check`, also grounds each row's quote against
+ * its page fetched through the fetcher (PIPE-grounding) and records the marks stage 4 reads: one
+ * line per state, one per row whose page holds no quote (`failed`) and one per row whose page could
+ * not be fetched (`unchecked`, never a failure). Exit 1 when a file is invalid or a row failed.
+ */
+const localCyclesCommand: Command = {
+  name: LOCAL_CYCLES,
+  usage: LOCAL_CYCLES_USAGE,
+  description:
+    'validate the cited cycles of data/local-cycles/<st>.yaml; with --check, ground each quote against its page through the fetcher',
+  needsFetcher: (args) => args.flags.has(CHECK),
+  async beforeEnv(args) {
+    const states = localCycleStates(args);
+    if (states === null || [...args.flags.keys()].some((flag) => flag !== CHECK)) {
+      console.error(`usage: pnpm run pipeline ${LOCAL_CYCLES_USAGE}`);
+      return 2;
+    }
+    const files = await localCycleFiles(states);
+    if (files === null) {
+      return 1;
+    }
+    if (args.flags.has(CHECK) && files.length > 0) {
+      return null;
+    }
+    // With no file there is nothing to ground: no environment, bucket or fetcher is needed.
+    let rows = 0;
+    for (const file of files) {
+      rows += file.rows.length;
+      console.log(`local-cycles state=${file.state} rows=${String(file.rows.length)}`);
+    }
+    console.log(`local-cycles states=${String(files.length)} rows=${String(rows)} valid`);
+    return 0;
+  },
+  async run(ctx, args) {
+    const states = localCycleStates(args);
+    const files = states === null ? null : await localCycleFiles(states);
+    if (files === null) {
+      return 1;
+    }
+    const total = { rows: 0, grounded: 0, failed: 0, unchecked: 0 };
+    for (const { state, rows } of files) {
+      const result = await checkLocalCycles(ctx, state, rows);
+      console.log(
+        `local-cycles state=${state} rows=${String(result.rows)} grounded=${String(result.grounded)} failed=${String(result.failed.length)} unchecked=${String(result.unchecked.length)}`,
+      );
+      for (const { key, reason } of result.failed) {
+        console.log(`local-cycles state=${state} failed ${key} ${reason}`);
+      }
+      for (const { key, reason } of result.unchecked) {
+        console.log(`local-cycles state=${state} unchecked ${key} ${reason}`);
+      }
+      total.rows += result.rows;
+      total.grounded += result.grounded;
+      total.failed += result.failed.length;
+      total.unchecked += result.unchecked.length;
+    }
+    console.log(
+      `local-cycles states=${String(files.length)} rows=${String(total.rows)} grounded=${String(total.grounded)} failed=${String(total.failed)} unchecked=${String(total.unchecked)}`,
+    );
+    return total.failed === 0 ? 0 : 1;
   },
 };
 
@@ -4421,6 +4567,16 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       },
     },
     {
+      // One time: the shared results sources' stored exports move under their states' keys.
+      name: 'results-rekey',
+      usage: 'results-rekey [--dry-run]',
+      needsFetcher: () => false,
+      async run(ctx) {
+        const { left } = await rekeySharedExports(ctx.bucket, ctx.log);
+        return left > 0 ? 1 : 0;
+      },
+    },
+    {
       name: 'home-copy',
       usage: 'home-copy [--dry-run]',
       needsFetcher: () => false,
@@ -4593,6 +4749,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     payDiscoverCommand,
     payCommand(),
     templatesRegroundCommand,
+    localCyclesCommand,
     secondPassCommand,
     legistarDiscoverCommand(),
     ownerSavesLoadCommand,
@@ -5494,8 +5651,9 @@ export async function main(
     throw error;
   }
   const name = args.command.join(' ');
-  if (check.on && (name === FRESHNESS || name === RECORDS_AUDIT)) {
-    // `freshness --check` and `records-audit --check` read the switch as their flag `check`.
+  if (check.on && (name === FRESHNESS || name === RECORDS_AUDIT || name === LOCAL_CYCLES)) {
+    // `freshness --check`, `records-audit --check` and `local-cycles --check` read the switch as
+    // their flag `check`.
     args = { ...args, flags: new Map([...args.flags, [CHECK, SWITCH_ON]]) };
   } else if (check.on) {
     if (name !== 'templates' || args.states !== null || args.dryRun || args.flags.size > 0) {

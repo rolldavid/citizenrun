@@ -675,6 +675,36 @@ describe('IL deadline rules: the cases of the state', () => {
     });
   });
 
+  it('the general primary elects the precinct committeepersons outright', async () => {
+    // 10 ILCS 5/7-8(b): "The one having the highest number of votes shall be such precinct
+    // committeeperson of such party for such precinct."
+    await eachZone(() => {
+      const committeeperson = fixtureOffice('IL', PRECINCT_COMMITTEEPERSON, 'committeeperson');
+      for (const year of [2026, 2028]) {
+        const contests = ilRules.contests({ office: committeeperson, year });
+        expect(contests.map((c) => [c.kind, c.party, c.electsOutright])).toEqual([
+          ['primary', 'democratic', true],
+          ['primary', 'republican', true],
+        ]);
+      }
+      // A partisan county office's general primary only nominates.
+      const countyOffice = fixtureOffice(
+        'IL',
+        { ...PRECINCT_COMMITTEEPERSON, schedule: 'il_general', jurisdictionKind: 'county' },
+        'county',
+      );
+      expect(
+        ilRules
+          .contests({ office: countyOffice, year: 2026 })
+          .map((c) => [c.kind, c.electsOutright]),
+      ).toEqual([
+        ['primary', false],
+        ['primary', false],
+        ['general', false],
+      ]);
+    });
+  });
+
   it('judicial retention is on the general election ballot alone', async () => {
     await eachZone(() => {
       const judge = fixtureOffice('IL', RETAINED_CIRCUIT_JUDGE, 'retention');

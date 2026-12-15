@@ -1,0 +1,50 @@
+form_id: or-sel-110
+sha256: 1aacad1754a39ddd095e895f1f771f5f4e6dc70086fde00a7e6ea621dfbe5c5e
+flatten: true
+rows_per_sheet: null
+# The candidate's and the party officer's signatures and dates, the officer's printed name, and the
+# notary block of the Candidate Nomination Certificate.
+never_fill:
+  - Candidate Signature
+  - Date
+  - Signature of Minor Political Party Officer
+  - Officer Date
+  - Minor Political Officer
+  - Subscribed and sworn to or affirmed before me on this
+  - day of
+  - Year
+  - Minor Political Party Officers Name
+  - Notary Public of Oregon
+fields:
+  - {
+      pdf_name: Filing for Office of District Position or County,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Office Information, the office sought (the first line).',
+    }
+  - {
+      pdf_name: 'District, Position or County',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Office Information, the district, position number or county of the office.',
+    }
+  - {
+      pdf_name: How you would like your name to appear on the ballotRow1,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Candidate Information, the name as it should appear on the ballot.',
+    }
+  - {
+      pdf_name: Residence Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Residence address, the street address box; city, state, zip and county have their own boxes.',
+    }

@@ -1,0 +1,11 @@
+{
+  "url": "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/NT66Z3",
+  "fetchedAt": "2026-12-14T15:00:54.000Z",
+  "sha256": "678a50d1a289adb58f00f02719b2ab219ec9ec12fa8bbf81df940098e729609d",
+  "contentType": "application/json",
+  "originalSha256": "10a88652eae514ae20f6083127b91f6bb5e92baca4c7628350beb1da5f3835e6",
+  "transformations": [
+    "the Dataverse dataset metadata of the 2020 by-state release",
+    "kept status, the dataset and version guestbookId, releaseTime, versionNumber, versionMinorNumber and each file's id, filename, originalFileName and md5"
+  ]
+}

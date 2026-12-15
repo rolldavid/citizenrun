@@ -1,0 +1,17 @@
+{
+  "state": "NM",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 464,
+  "years": {"2022":{"groups":247,"placed":64},"2024":{"groups":217,"placed":35}},
+  "unplaced": {"local":{"no_rule":133},"ballot":{"no_rule":196},"state":{"no_rule":26},"court_district":{"no_rule":10}},
+  "families": [
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY ASSESSOR","district_text":null,"jurisdiction_text":"BERNALILLO","county_fips":"35001","class":"local","groups":34,"key":"NM|census:208788|county-assessor|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY SHERIFF","district_text":null,"jurisdiction_text":"BERNALILLO","county_fips":"35001","class":"local","groups":34,"key":"NM|census:208788|sheriff|all"},
+    {"source":"medsl","year":2022,"kind":"general","office_text":"COUNTY TREASURER","district_text":null,"jurisdiction_text":"LINCOLN","county_fips":"35027","class":"local","groups":31,"key":"NM|census:170368|county-treasurer|all"}
+  ],
+  "units": [
+    {"key":"census:170368","kind":"county","name":"Lincoln County","county_geoids":["35027"],"active":true},
+    {"key":"census:208788","kind":"county","name":"Bernalillo County","county_geoids":["35001"],"active":true}
+  ]
+}

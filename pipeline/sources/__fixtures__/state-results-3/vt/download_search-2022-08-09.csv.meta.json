@@ -1,0 +1,11 @@
+{
+  "url": "https://vt2.elstats.civera.com/api/download_search.csv?search=%7B%22global%22%3A%7B%22events%22%3A%5B322%5D%7D%2C%22ballotQuestions%22%3A%7B%22text%22%3A%22%22%2C%22types%22%3A%5B%5D%2C%22number%22%3A%22%22%2C%22divisions%22%3A%5B%5D%7D%2C%22contests%22%3A%7B%22candidates%22%3A%5B%5D%2C%22divisions%22%3A%5B%5D%2C%22offices%22%3A%5B%5D%7D%2C%22specialElectionsOnly%22%3Afalse%2C%22voterStats%22%3Afalse%2C%22stages%22%3A%5B%5D%7D",
+  "fetchedAt": "2026-12-14T16:50:00.000Z",
+  "sha256": "cd5fd2f345ec671adf601794be551b5b648bd0ea7b0d4d900000afa65baf1b78",
+  "contentType": "text/csv",
+  "originalSha256": "aa6fa00d55b02b6a93666ec3cb62b757823763466865a6ca46db9076510d27a5",
+  "transformations": [
+    "kept the header line and every line of contests 160213 (State Senate, Grand Isle, Democratic)",
+    "and 160199 (State Senate, Chittenden Central, Progressive), unchanged and in file order"
+  ]
+}

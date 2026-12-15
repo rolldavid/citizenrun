@@ -562,7 +562,10 @@ function committeeContests(schedule: string, year: number): ContestOut[] {
   if (schedule === 'oh_committee_gubernatorial' && isPresidentialYear(year)) {
     return [];
   }
-  return primaryContests(year);
+  // The primary elects the committee members outright (D-329): they "shall be elected for terms of
+  // either two or four years, as determined by party rules, by direct vote at the primary held in an
+  // even-numbered year" (R.C. 3517.03).
+  return primaryContests(year).map((primary) => ({ ...primary, electsOutright: true }));
 }
 
 /**

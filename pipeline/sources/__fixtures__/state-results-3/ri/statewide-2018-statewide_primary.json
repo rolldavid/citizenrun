@@ -1,0 +1,42 @@
+{ "election_name" : "Statewide Primary", "election_date" : "September 12, 2018", "last_updated" : "September 18, 2018 04:00 PM", "precinct_count" : "416", "precincts_reporting" : "415", "contests" : [
+  { "name" : "Senator in Congress", "contest_number" : "301", "contest_party_designation" : "DEM", "precinct_count" : "416", "precincts_reporting" : "415", "total_votes" : "116087", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Sheldon Whitehouse*", "party_code" : "DEM", "votes" : "89140" }, 
+    { "name" : "Patricia J. Fontes", "party_code" : "DEM", "votes" : "26947" } ] },
+  { "name" : "Representative in Congress District 1", "contest_number" : "302", "contest_party_designation" : "DEM", "precinct_count" : "202", "precincts_reporting" : "201", "total_votes" : "61236", "votes_allowed" : "1", "candidates" : [
+    { "name" : "David N. Cicilline*", "party_code" : "DEM", "votes" : "47762" }, 
+    { "name" : "Christopher Young", "party_code" : "DEM", "votes" : "13474" } ] },
+  { "name" : "Representative in Congress District 2", "contest_number" : "303", "contest_party_designation" : "DEM", "precinct_count" : "214", "precincts_reporting" : "214", "total_votes" : "44634", "votes_allowed" : "1", "candidates" : [
+    { "name" : "James R. Langevin*", "party_code" : "DEM", "votes" : "44634" } ] },
+  { "name" : "Governor", "contest_number" : "304", "contest_party_designation" : "DEM", "precinct_count" : "416", "precincts_reporting" : "415", "total_votes" : "117875", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Gina M. Raimondo*", "party_code" : "DEM", "votes" : "67370" }, 
+    { "name" : "Matthew A. Brown", "party_code" : "DEM", "votes" : "39518" }, 
+    { "name" : "Spencer E. Dickinson", "party_code" : "DEM", "votes" : "10987" } ] },
+  { "name" : "Lieutenant Governor", "contest_number" : "305", "contest_party_designation" : "DEM", "precinct_count" : "416", "precincts_reporting" : "415", "total_votes" : "113500", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Daniel J. McKee*", "party_code" : "DEM", "votes" : "57983" }, 
+    { "name" : "J. Aaron Regunberg", "party_code" : "DEM", "votes" : "55517" } ] },
+  { "name" : "Secretary of State", "contest_number" : "306", "contest_party_designation" : "DEM", "precinct_count" : "416", "precincts_reporting" : "415", "total_votes" : "95644", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Nellie M. Gorbea*", "party_code" : "DEM", "votes" : "95644" } ] },
+  { "name" : "Attorney General", "contest_number" : "307", "contest_party_designation" : "DEM", "precinct_count" : "416", "precincts_reporting" : "415", "total_votes" : "91784", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Peter F. Neronha*", "party_code" : "DEM", "votes" : "91784" } ] },
+  { "name" : "General Treasurer", "contest_number" : "308", "contest_party_designation" : "DEM", "precinct_count" : "416", "precincts_reporting" : "415", "total_votes" : "94494", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Seth Magaziner*", "party_code" : "DEM", "votes" : "94494" } ] },
+  { "name" : "Senator in Congress", "contest_number" : "483", "contest_party_designation" : "REP", "precinct_count" : "416", "precincts_reporting" : "410", "total_votes" : "30265", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Robert G. Flanders, Jr.*", "party_code" : "REP", "votes" : "26543" }, 
+    { "name" : "Roque &quot;Rocky&quot;  De La Fuente", "party_code" : "REP", "votes" : "3722" } ] },
+  { "name" : "Representative in Congress District 1", "contest_number" : "484", "contest_party_designation" : "REP", "precinct_count" : "202", "precincts_reporting" : "200", "total_votes" : "9667", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Patrick J. Donovan", "party_code" : "REP", "votes" : "7574" }, 
+    { "name" : "Frederick Wysocki", "party_code" : "REP", "votes" : "2093" } ] },
+  { "name" : "Representative in Congress District 2", "contest_number" : "485", "contest_party_designation" : "REP", "precinct_count" : "214", "precincts_reporting" : "210", "total_votes" : "15398", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Salvatore G. Caiozzo*", "party_code" : "REP", "votes" : "15398" } ] },
+  { "name" : "Governor", "contest_number" : "486", "contest_party_designation" : "REP", "precinct_count" : "416", "precincts_reporting" : "410", "total_votes" : "33087", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Allan W. Fung*", "party_code" : "REP", "votes" : "18661" }, 
+    { "name" : "Patricia L. Morgan", "party_code" : "REP", "votes" : "13267" }, 
+    { "name" : "Giovanni Feroce", "party_code" : "REP", "votes" : "1159" } ] },
+  { "name" : "Lieutenant Governor", "contest_number" : "487", "contest_party_designation" : "REP", "precinct_count" : "416", "precincts_reporting" : "408", "total_votes" : "25388", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Paul E. Pence", "party_code" : "REP", "votes" : "25388" } ] },
+  { "name" : "Secretary of State", "contest_number" : "488", "contest_party_designation" : "REP", "precinct_count" : "416", "precincts_reporting" : "408", "total_votes" : "25081", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Pat V. Cortellessa*", "party_code" : "REP", "votes" : "25081" } ] },
+  { "name" : "General Treasurer", "contest_number" : "489", "contest_party_designation" : "REP", "precinct_count" : "416", "precincts_reporting" : "406", "total_votes" : "25694", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Michael G. Riley*", "party_code" : "REP", "votes" : "25694" }
+  ]}
+]}

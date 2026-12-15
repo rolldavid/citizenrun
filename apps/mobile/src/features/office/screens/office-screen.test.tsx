@@ -796,6 +796,11 @@ describe('OfficeScreenView', () => {
       ),
     ).toBe(true);
     // What the estimate assumes, one sentence each.
+    const estimate = screen.getByTestId('office.estimate-details');
+    expect(estimate.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByTestId('office.effort-assumption-filing_fee')).toBeNull();
+    fireEvent.click(estimate);
+    expect(estimate.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByTestId('office.effort-assumption-conversations_per_vote').textContent).toBe(
       '3 conversations for each vote needed',
     );
@@ -1002,13 +1007,15 @@ describe('OfficeScreenView', () => {
     draw(fixtures.officeReady);
     expect(screen.queryByTestId('office.sources-sheet')).toBeNull();
     const rows = screen.getAllByTestId(/^office\.sources-open-\d+$/u);
+    expect(rows).toHaveLength(1);
+    expect(nameOf(screen.getByTestId('office.sources-open-1'))).toBe('View all 3 sources');
     fireEvent.click(screen.getByTestId('office.sources-open-1'));
     const sheet = screen.getByTestId('office.sources-sheet');
     expect(within(sheet).getByRole('heading', { name: 'Sources' })).toBeTruthy();
     expect(sheet.textContent.split(CAUTION)).toHaveLength(2);
     // One external link per source, and the app fetches none of them.
     const links = within(sheet).getAllByRole('link');
-    expect(links).toHaveLength(rows.length);
+    expect(links).toHaveLength(3);
     for (const link of links) {
       expect(link.getAttribute('href')).toMatch(/^https:\/\/wrencounty\.example\//u);
     }

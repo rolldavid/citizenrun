@@ -1,0 +1,13 @@
+{
+  "url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=okaloosa&election=219",
+  "fetchedAt": "2026-12-14T20:04:05.000Z",
+  "sha256": "7c1b4d19bc7f9a767696280262e96055cb47ae13214b82cf588163803c58cc1c",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "1d7290532a26be08d90a82f9317a4aa7df5f92cb48cdda6e7cb41c38f03d869d",
+  "transformations": [
+    "columns Address1, City, State and Zip overwritten with 123 Fixture St, Testville, ZZ and 00000 in every kept row; Address2 emptied",
+    "column email overwritten with fixture@example.test in every kept row",
+    "columns phone1 and phone2 overwritten with 555-0100 where the list gave a value, left empty where it gave none",
+    "fields quoted only where needed, and CRLF line ends converted to LF"
+  ]
+}

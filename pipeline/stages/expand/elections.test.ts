@@ -1,4 +1,4 @@
-import { cycleOf, inCycle, novemberElectionDay } from '@citizenrun/rules';
+import { cycleOf, inCycle, novemberElectionDay, rulesFor } from '@citizenrun/rules';
 import type { ContestOut, StateRules } from '@citizenrun/rules';
 import { describe, expect, it } from 'vitest';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
@@ -382,5 +382,79 @@ describe('buildElections with a result-derived cycle', () => {
     });
     expect(stage5.tracks).toEqual([]);
     expect(stage5.counts['ref_unscheduled']).toBe(1);
+  });
+});
+
+describe('buildElections with a cycle on a date the rules give (D-1016 A2)', () => {
+  const TX = rulesFor('TX');
+  if (TX === null) {
+    throw new Error('the Texas module is registered');
+  }
+  const COUNCIL = ref('zz-fixture-city-council-place-2', {
+    origin: 's04-expand',
+    template_key: null,
+    office_type_id: 'city-council',
+    jurisdiction_key: 'census:990002',
+    jurisdiction_kind: 'city',
+    district_key: 'tiger:place:9900002',
+    county_geoid: '99001',
+    partisan: false,
+    schedule: null,
+    track_set: null,
+    term_years: null,
+  });
+  const URL = 'https://example.test/tx/results/2025-may';
+  const cycle = (first: number, every: number, dateSchedule: string | null): DerivedCycleRow => ({
+    first,
+    every,
+    citation: {
+      citation: `Certified results, ${String(first)}-05-03 general`,
+      sourceUrl: URL,
+      quote: 'Fixture Winner 900',
+      validFrom: `${String(first)}-05-03`,
+      validTo: null,
+    },
+    result_key: `zz-fixture-city-council-place-2|${String(first)}-05-03|general|`,
+    checked_at: '2026-06-01T00:00:00.000Z',
+    basis: 'result',
+    date_schedule: dateSchedule,
+  });
+  const run = (derived: DerivedCycleRow) =>
+    buildElections({
+      refs: [{ ref: { ...COUNCIL, derived_cycle: derived }, statewide: false }],
+      rules: TX,
+      state: 'TX',
+      today: TODAY,
+      now: NOW,
+      newestRetrievedOn: null,
+    });
+
+  it("an office with no schedule takes its cycle years' uniform May dates, marked derived", () => {
+    const anchored = cycle(2025, 2, 'tx_uniform_may');
+    const out = run(anchored);
+    expect(out.elections.map((e) => [e.election_date, e.kind, e.party])).toEqual([
+      ['2027-05-01', 'general', null],
+      ['2029-05-05', 'general', null],
+    ]);
+    expect(out.derivedElections).toBe(2);
+    expect(out.derivedCycleDateUnknown).toBe(0);
+    expect(out.elections[0]?.field_meta['election_date']).toMatchObject({
+      source_url: URL,
+      quote: null,
+      confidence: 'low',
+      derived: { rule: 'result_cycle', inputs: [anchored.result_key] },
+    });
+    expect(out.elections[0]?.field_meta['election_date']?.rule_citation).toBeTypeOf('string');
+    // With no date schedule the cycle's years take November's election day.
+    expect(run(cycle(2025, 2, null)).elections.map((e) => e.election_date)).toEqual([
+      '2027-11-02',
+      '2029-11-06',
+    ]);
+  });
+
+  it('a schedule that dates no contest leaves the cycle counted', () => {
+    const out = run(cycle(2025, 2, 'tx_no_public_election'));
+    expect(out.elections).toEqual([]);
+    expect(out.derivedCycleDateUnknown).toBe(1);
   });
 });

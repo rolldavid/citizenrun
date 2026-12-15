@@ -212,6 +212,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['party', 'text'],
     ['turnout_class', 'text'],
     ['deadline_conflict', 'jsonb'],
+    ['elects_outright', 'bool'],
     ['field_meta', 'jsonb'],
     ['retired_at', 'timestamptz'],
   ),

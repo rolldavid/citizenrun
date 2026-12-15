@@ -22,7 +22,7 @@ import type {
   ElectionKind,
   TurnoutClass,
 } from '@citizenrun/shared';
-import { classifyTurnout } from '@citizenrun/rules';
+import { classifyTurnout, rulesFor } from '@citizenrun/rules';
 import { z } from 'zod';
 import { loadParseContext } from '../filings/context.ts';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -72,7 +72,11 @@ import {
   runStateResults,
 } from '../sources/state-results/index.ts';
 import { listStoredExports, readTallies } from '../sources/state-results/store.ts';
-import type { InventoryResolveContext, ResultsState } from '../sources/state-results/index.ts';
+import type {
+  ArchivedContest,
+  InventoryResolveContext,
+  ResultsState,
+} from '../sources/state-results/index.ts';
 import { loadPastLayer, pastDataset } from '../sources/tiger-past.ts';
 import type { PastLayer } from '../sources/tiger-past.ts';
 import {
@@ -108,6 +112,7 @@ import { computeOverlap } from './s07-results-overlap.ts';
 import { inventoryOffices, localOfficeLookup } from './s07-results-local.ts';
 import type { LocalMapContext, LocalOffice, LocalUnmapped } from './s07-results-local.ts';
 import { ContestsInputMissing, DEFAULT_S03_CONTESTS_DEPS } from './s03-contests.ts';
+import type { HistoryStageModule } from './s03-contests.ts';
 import { loadLocalContestRules } from './contests/rules.ts';
 import type { LocalContestRule } from './contests/rules.ts';
 import type { UnitIndexEntry } from './contests/resolve.ts';
@@ -123,7 +128,12 @@ import type { ArchivesRead, ElectorConflictRow, PopularContest } from './s07-res
 import type { CurrentShape, PastShape } from './s07-results-overlap.ts';
 import { CERTIFICATION_FILE, CertificationRowSchema } from './deadlines/certification.ts';
 import { loadStateElections } from './shared/elections-io.ts';
-import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
+import {
+  OFFICE_REFS_FILE,
+  OfficeRefRowSchema,
+  OfficeRefUnscheduled,
+  toRulesOfficeRef,
+} from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
@@ -159,6 +169,12 @@ export type S07ResultsDeps = {
   readonly loadLocalRules?: () => Promise<readonly LocalContestRule[]>;
   /** The state's units for the inventory resolver; stage 1's jurisdictions and the Census listing by default. */
   readonly loadUnits?: (ctx: RunContext, state: string) => Promise<readonly UnitIndexEntry[]>;
+  /**
+   * History mode (`results --from <year>`): the state part also asks for every archived election
+   * from 1 January of the year on. The run still reads every MEDSL year and every stored export,
+   * so the state's output gains the new elections and keeps every older row.
+   */
+  readonly fromYear?: number;
 };
 
 /**
@@ -183,8 +199,9 @@ export const UnmappedRowSchema = z.strictObject({
   source_key: z.string().min(1).max(4500),
   year: z.int().min(1900).max(2100),
   dataverse: text(40),
-  // A ballot question's text is its office string; MEDSL writes some at over 500 characters.
-  office: text(4000),
+  // A ballot question's text is its office string; MEDSL writes some at over 500 characters. Some
+  // files write rows with a blank office (Indiana's 2018), which no office map entry names.
+  office: z.union([z.literal(''), text(4000)]),
   district: z.string().max(400),
   reason: z.enum([
     'office_string',
@@ -791,7 +808,7 @@ function yearDetail(source: MedslYearSource): string {
 }
 
 /** Stage 7's results step with the scratch database `deps.withScratchDb` gives. */
-export function makeS07Results(deps: S07ResultsDeps): StageModule {
+export function makeS07Results(deps: S07ResultsDeps): HistoryStageModule {
   return {
     id: 's07-results',
     milestone: 3,
@@ -805,6 +822,44 @@ export function makeS07Results(deps: S07ResultsDeps): StageModule {
     async run(ctx, state, opts): Promise<StageResult> {
       return runPart(ctx, state, opts, deps);
     },
+    withFrom(fromYear: number): StageModule {
+      return makeS07Results({ ...deps, fromYear });
+    },
+  };
+}
+
+/**
+ * Amendment A1's rule date for an archived contest: the certification date the state's rules
+ * module computes for the office's contest, or null when the state has no module, the office no
+ * schedule, or the module serves no rule for that year (a RangeError, or a rule whose citation is
+ * not in force on the date).
+ */
+export function archivedCertificationOf(
+  state: string,
+  refs: readonly OfficeRefRow[],
+  rules = rulesFor(state),
+): (contest: ArchivedContest) => string | null {
+  const bySlug = new Map<string, OfficeRefRow>();
+  for (const ref of refs) {
+    if (!bySlug.has(ref.slug)) bySlug.set(ref.slug, ref);
+  }
+  return (contest) => {
+    const ref = bySlug.get(contest.officeSlug);
+    if (rules === null || ref === undefined) return null;
+    let computed: ReturnType<NonNullable<typeof rules>['certificationDate']>;
+    try {
+      computed = rules.certificationDate({
+        office: toRulesOfficeRef(ref, state),
+        contest: { date: contest.date, kind: contest.kind, party: contest.party },
+      });
+    } catch (error) {
+      if (error instanceof OfficeRefUnscheduled || error instanceof RangeError) return null;
+      throw error;
+    }
+    if (computed === null) return null;
+    const { validFrom, validTo } = computed.citation;
+    if (contest.date < validFrom || (validTo !== null && contest.date > validTo)) return null;
+    return computed.value;
   };
 }
 
@@ -1081,6 +1136,7 @@ async function statePart(
   state: ResultsState,
   deps: S07ResultsDeps,
   inventory: InventoryResolveContext,
+  refs: readonly OfficeRefRow[],
 ): Promise<
   | { kind: 'failed'; check: Check }
   | { kind: 'rows'; rows: readonly BResult[]; checks: Check[]; datasets: Datasets }
@@ -1101,6 +1157,8 @@ async function statePart(
       parseContext: await loadParseContext(ctx, state, ctx.today),
       certificationByElectionKey: certification,
       inventory,
+      archivedCertification: archivedCertificationOf(state, refs),
+      ...(deps.fromYear === undefined ? {} : { history: { fromYear: deps.fromYear } }),
     });
     await (deps.readNewestExport ?? readNewestExport)(ctx, state);
     return {
@@ -1110,6 +1168,8 @@ async function statePart(
         outcome.check,
         // One check per source of the state (`results_export:<ST>:<source id>`).
         ...(outcome.checks ?? []),
+        // One check per year read (`results_export:<ST>:<YYYY>`, A1's counts).
+        ...(outcome.yearChecks ?? []),
         { name: `${RESULTS_EXPORT_FORMAT_CHECK}:${state}`, passed: true, detail: 'read' },
       ],
       datasets: { ...outcome.datasets },
@@ -1176,6 +1236,7 @@ async function runPart(
       state,
       deps,
       await localContext(ctx, state, offices, deps),
+      offices.refs,
     );
     if (exported.kind === 'failed') {
       return { files: [], checks: [...keptChecks, exported.check], datasets: keptDatasets };
@@ -1215,7 +1276,7 @@ async function runPart(
     );
   }
   // `all`: MEDSL first, then the state part on the fresh MEDSL rows.
-  const exported = await statePart(ctx, state, deps, local);
+  const exported = await statePart(ctx, state, deps, local, offices.refs);
   if (exported.kind === 'failed') {
     return { files: [], checks: [...fresh.checks, exported.check], datasets: fresh.datasets };
   }
@@ -1336,6 +1397,8 @@ async function medslPart(
   const datasets: Record<string, { edition: string; downloaded_on: string; source_url: string }> =
     {};
   const sources = new Map<MedslYear, MedslYearSource>();
+  // Every year, in history mode too: its first year bounds what the state part asks for, never
+  // which years the output holds.
   for (const year of MEDSL_YEARS) {
     const source = await loadMedslYear(ctx, year, state);
     sources.set(year, source);

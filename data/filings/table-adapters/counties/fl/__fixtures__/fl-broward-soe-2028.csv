@@ -1,0 +1,7 @@
+Name,Address1,Address2,City,State,Zip,email,phone1,phone2,party,office,status
+Charles Whatley,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,REP,Sheriff,Filed
+Martin &#34;Marty&#34; Kiar,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,Property Appraiser,Filed
+Christine Hunschofsky,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,"County Commission, Dist. 3",Filed
+Greg Ross,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,"County Commission, Dist. 5",Filed
+Alexandra P Davis,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,,,DEM,"County Commission, Dist. 7",
+Marlon D. Bolton,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,"County Commission, Dist. 9",Filed
