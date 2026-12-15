@@ -1,0 +1,13 @@
+{
+  "url": "https://doi.org/10.7910/DVN/NYTPDU",
+  "fetchedAt": "2026-12-01T06:03:27.000Z",
+  "sha256": "92e260609b0dbfa5f4739920f80e057064e796fa44e82fa90b7d84284c71bae0",
+  "contentType": "text/csv",
+  "originalSha256": "ac80b493884e7f584b67bef797b953c39f4686d9e27708c0245d62931da33b28",
+  "transformations": [
+    "2024-ma-precinct-general.csv of the release, edition 2026-05-01",
+    "kept every STATE HOUSE row of 10TH WORCESTER, 11TH PLYMOUTH and BARNSTABLE, DUKES AND NANTUCKET",
+    "dropped the columns county_name, jurisdiction_name, state, state_fips, state_cen and state_ic",
+    "a field is quoted only where it holds a comma or a quote"
+  ]
+}
