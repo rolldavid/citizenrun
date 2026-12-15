@@ -1,0 +1,37 @@
+{
+  "head": { "vars": ["item", "fips", "county", "nces", "site"] },
+  "results": {
+    "bindings": [
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999200001" },
+        "fips": { "type": "literal", "value": "9900001" },
+        "site": { "type": "uri", "value": "https://www.fixtureville.example.test/" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999200002" },
+        "fips": { "type": "literal", "value": "9900002" },
+        "site": { "type": "uri", "value": "https://first.fixture-town.example.test/" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999200002" },
+        "fips": { "type": "literal", "value": "9900002" },
+        "site": { "type": "uri", "value": "https://second.fixture-town.example.test/" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999200003" },
+        "county": { "type": "literal", "value": "99001" },
+        "site": { "type": "uri", "value": "https://www.kent-fixture.example.test/" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999200004" },
+        "nces": { "type": "literal", "value": "9900010" },
+        "site": { "type": "uri", "value": "https://schools.fixtureville.example.test/" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999200005" },
+        "fips": { "type": "literal", "value": "99-00003" },
+        "site": { "type": "uri", "value": "https://www.fixture-borough.example.test/" }
+      }
+    ]
+  }
+}

@@ -254,6 +254,25 @@ describe('runStage', () => {
     expect(dry.dryRunCounts().get('stage-out')?.objects).toBe(2);
   });
 
+  it('a part reaches the stage, and no part is passed when none is asked for', async () => {
+    const { ctx, bucket } = await context();
+    const seen: (string | undefined)[] = [];
+    const stage = fixtureStage({});
+    const recording: StageModule = {
+      ...stage,
+      run(runCtx, state, opts) {
+        seen.push(opts.part);
+        return stage.run(runCtx, state, opts);
+      },
+    };
+    expect(
+      (await runStage(recording, ctx, ['ZZ'], { dryRun: false, part: 'websites' })).exitCode,
+    ).toBe(0);
+    expect((await runStage(recording, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    expect(seen).toEqual(['websites', undefined]);
+    expect(await verifyStageOutput(bucket, 's01-base', 'ZZ')).toBe(true);
+  });
+
   it('log lines carry counts, never rows', async () => {
     const { ctx, lines } = await context();
     await runStage(fixtureStage({ throwFor: 'YY' }), ctx, 'all', { dryRun: false });
