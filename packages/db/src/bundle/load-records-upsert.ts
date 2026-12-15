@@ -276,6 +276,9 @@ function specs(c: RecordsUpsertContext): Partial<Record<RecordsBundleFileName, U
         text('not_counted_reason'),
         text('source_url'),
         instant('checked_at'),
+        // A row of a revision before ROLL_CALL_SOURCE_REVISION carries neither field: structured, no quote.
+        fixed('read_from', sql`coalesce(${field('read_from')}, 'structured')`),
+        text('source_quote'),
       ],
       from: fromStaged(b, 'roll_calls'),
     },
