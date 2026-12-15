@@ -5,17 +5,20 @@ import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { Button } from '@/ui/components/button';
 import { ChecklistStep } from '@/ui/components/checklist-step';
 import type { ChecklistStepProps } from '@/ui/components/checklist-step';
+import { DeadlineLine } from '@/ui/components/deadline-line';
 import { GroupCard } from '@/ui/components/group-card';
 import { Link } from '@/ui/components/link';
 import { ListRow } from '@/ui/components/list-row';
+import { Notice } from '@/ui/components/notice';
 import { Progress } from '@/ui/components/progress';
 import { RowIcon } from '@/ui/components/row-icon';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
-import { sourceDomain } from '@/ui/present';
+import { deadlineConflictText, sourceDomain } from '@/ui/present';
 import { space } from '@/ui/tokens';
 
 import { FormRow } from './paperwork-block';
@@ -28,6 +31,8 @@ const DETENTS = ['content', 'full'] as const;
 
 const PART: ViewStyle = { marginTop: space.x3 };
 const CHECKLIST_PROGRESS: ViewStyle = { marginBottom: space.x3 };
+const FILTER: ViewStyle = { alignSelf: 'flex-end', marginTop: space.x1 };
+const SUMMARY: ViewStyle = { gap: space.x2, marginBottom: space.x3 };
 const NOTE: ViewStyle = { marginTop: space.x4, gap: space.x1, alignItems: 'flex-start' };
 const FORMS: ViewStyle = { marginTop: space.x6 };
 const CAUTION: ViewStyle = { marginTop: space.x6 };
@@ -134,7 +139,23 @@ export function StepsBlock(props: StepsProps): JSX.Element {
   const { data, t, ctx, writable } = props;
   const scroller = useSheetScroll();
   const { steps, done, current, sheet, open, close } = props.checklist;
+  const [hideDone, setHideDone] = useState(false);
+  // Keep original step numbers even when previous steps are out of view.
+  const canFilter = done > 0 && done < steps.length;
+  const visible = steps
+    .map((step, index) => ({ step, number: index + 1 }))
+    .filter(({ step }) => !canFilter || !hideDone || !step.done);
   const shown = sheet === null ? undefined : steps.find((step) => step.id === sheet.id);
+  const deadline = shown === undefined ? null : stepDeadline(shown, t, ctx);
+  const amount = shown !== undefined && shown === current ? amountOf(shown, props) : null;
+  const conflictFor = (step: RunPlanStep) =>
+    data.plan.deadlineConflict?.find((entry) => entry.field === step.deadlineSource?.field);
+  const disputed = shown === undefined ? undefined : conflictFor(shown);
+  const conflict =
+    disputed === undefined
+      ? null
+      : (deadlineConflictText([disputed], shown?.deadline?.timezone ?? null, t, ctx, 'step') ??
+        t('run:steps.conflicting'));
   const forms =
     shown === undefined || typeof data.forms === 'string'
       ? []
@@ -160,13 +181,26 @@ export function StepsBlock(props: StepsProps): JSX.Element {
               done={done}
               label={t('run:steps.progress', { done, total: steps.length })}
             />
+            {canFilter ? (
+              <View style={FILTER}>
+                <Button
+                  size="sm"
+                  variant="quiet"
+                  label={hideDone ? t('run:steps.showDone') : t('run:steps.hideDone')}
+                  onPress={() => {
+                    setHideDone((value) => !value);
+                  }}
+                  testID="run.filter-steps"
+                />
+              </View>
+            ) : null}
           </View>
         )}
-        {steps.map((step, index) => (
+        {visible.map(({ step, number }, index) => (
           <ChecklistStep
             key={step.id}
             title={stepTitle(step.id, t)}
-            number={index + 1}
+            number={number}
             done={step.done}
             current={step === current}
             onToggle={() => {
@@ -174,14 +208,21 @@ export function StepsBlock(props: StepsProps): JSX.Element {
                 data.onToggleStep(step.id, !step.done);
               }
             }}
-            deadline={stepDeadline(step, t, ctx)}
+            deadline={
+              conflictFor(step) === undefined
+                ? stepDeadline(step, t, ctx)
+                : {
+                    text: t('run:steps.conflicting'),
+                    flagLabel: null,
+                  }
+            }
             amount={amountOf(step, props)}
             href={null}
             onOpen={() => {
               open(step.id);
             }}
             partTestIDs={{ deadline: 'run.step-deadline' }}
-            last={index === steps.length - 1}
+            last={index === visible.length - 1}
             testID={stepTestId(step.id)}
           />
         ))}
@@ -200,6 +241,23 @@ export function StepsBlock(props: StepsProps): JSX.Element {
             keyboardShouldPersistTaps="handled"
             onFocus={passFocusOn}
           >
+            {conflict === null && deadline === null && amount === null ? null : (
+              <View style={SUMMARY}>
+                {conflict !== null ? (
+                  <Notice kind="warning" text={conflict} testID="run.step-conflict" />
+                ) : deadline === null ? null : (
+                  <DeadlineLine variant="row" {...deadline} testID="run.step-due" />
+                )}
+                {amount === null ? null : (
+                  <View>
+                    <Progress kind="amount" {...amount} current={true} />
+                    <Text role="caption" tone="secondary" hidden={true} testID="run.step-amount">
+                      {amount.label}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            )}
             <Text role="body">{stepBody(shown.id, t)}</Text>
             {shown.deadlineSource === null ? null : (
               <View style={PART}>

@@ -68,6 +68,9 @@ export const run = {
     },
   },
   steps: {
+    conflicting: 'Sources disagree on the date',
+    hideDone: 'Hide completed',
+    showDone: 'Show completed',
     next: 'Next step · {{done}} of {{total}} done',
     progress: '{{done}} of {{total}} done',
     due: 'due {{date}}',
@@ -173,6 +176,8 @@ export const run = {
     },
   },
   training: {
+    more: 'More training options',
+    less: 'Fewer training options',
     line: '{{scope}} · {{cost}}',
   },
   public: {

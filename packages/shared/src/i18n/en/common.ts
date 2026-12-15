@@ -48,6 +48,11 @@ export const common = {
       'Two sources give different dates: {{computed}} under {{citation}}, and {{scraped}} from {{domain}}. The earlier date is shown.',
     conflictNoCitation:
       'Two sources give different dates: {{computed}} by the rule, and {{scraped}} from {{domain}}. The earlier date is shown.',
+    stepConflict:
+      'Two sources give different dates. The rule in {{citation}} gives {{computed}}. {{domain}} lists {{scraped}}.',
+    stepConflictNoCitation:
+      'Two sources give different dates. The rule gives {{computed}}. {{domain}} lists {{scraped}}.',
+    stepConflictPlain: 'Two sources give different dates, {{computed}} and {{scraped}}.',
     conflictPlain:
       'Two sources give different dates: {{computed}} and {{scraped}}. The earlier date is shown.',
   },
