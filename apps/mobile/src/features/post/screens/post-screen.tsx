@@ -14,6 +14,7 @@ import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { Skeleton } from '@/ui/components/skeleton';
+import { useFocusBackOnLeave } from '@/ui/focus-back';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
@@ -163,6 +164,9 @@ export function PostScreenView({ vm }: { vm: PostViewModel }): JSX.Element {
 export function PostScreen({ id }: { id: string }): JSX.Element {
   const { t } = useTranslation(POST_NAMESPACES);
   const vm = usePostViewModel({ id });
+  // Closing the dialog, or going back from the page, gives the focus back to the cell or the link
+  // the post was opened from.
+  useFocusBackOnLeave();
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('post:title') })}</head.Title>
