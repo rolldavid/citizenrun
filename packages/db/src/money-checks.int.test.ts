@@ -912,7 +912,7 @@ describe('the donor category tables', () => {
       categorySplit: split,
     });
     const rows = await db.execute<{ scope: string; category_split: unknown }>(
-      sql`select scope, category_split from money_scopes order by scope`,
+      sql`select scope, category_split from money_scopes order by scope collate "C"`,
       'objects',
     );
     expect(rows).toEqual([
@@ -1050,7 +1050,10 @@ describe('the donor category tables', () => {
       insert({ person: p, sourceUrl: 'http://www.fec.gov/' }),
       'money_category_breakdowns_source_url_check',
     );
-    await expectCheck(insert({ person: p, scope: 'zz' }), 'money_category_breakdowns_scope_check');
+    await expectCheck(
+      insert({ person: p, scope: 'zz', sourceKey: 'cat|fixture|scope' }),
+      'money_category_breakdowns_scope_check',
+    );
     await expectCheck(
       insert({ person: p, givers: 'parties', sourceKey: 'cat|fixture|givers' }),
       'money_category_breakdowns_givers_check',
