@@ -1,5 +1,7 @@
 // The source registers and override files under data/ (PIPE-data-registers): one strict schema and
 // one loader each.
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   BSearchSynonymSchema,
@@ -42,7 +44,9 @@ import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
 import { waveJurisdictions } from './waves.ts';
-import { DataFileError, readYamlFile } from './yaml.ts';
+import { fragmentFileName } from '../templates/fragments.ts';
+import { isTemplateFolder, listTemplateFiles } from '../templates/load.ts';
+import { DataFileError, parseYamlWith, readYamlFile } from './yaml.ts';
 
 const HostnameSchema = z
   .string()
@@ -1435,6 +1439,111 @@ export async function loadElectoralVotes(dir: string = dataDir()): Promise<Elect
   const file = await readYamlFile(join(dir, ELECTORAL_VOTES_FILE), ElectoralVotesFileSchema);
   refuseProblems(ELECTORAL_VOTES_FILE, checkElectoralVotes(file));
   return deepFreeze(file);
+}
+
+// --- data/precinct-rollout.yaml (PIPE-data-registers, PIPE-precincts) ---
+
+/** The states admitted to precinct party seats, in rollout order (PIPE-bundle-writer's precinct ramp). */
+export const PrecinctRolloutSchema = z
+  .array(z.strictObject({ state: StateCodeSchema }))
+  .max(PIPELINE_STATES.length)
+  .superRefine((rows, ctx) => {
+    const seen = new Set<string>();
+    rows.forEach((row, i) => {
+      if (seen.has(row.state)) {
+        ctx.addIssue({ code: 'custom', path: [i, 'state'], message: 'the state is listed twice' });
+      }
+      seen.add(row.state);
+    });
+  });
+export type PrecinctRolloutRow = z.infer<typeof PrecinctRolloutSchema>[number];
+
+const PRECINCT_ROLLOUT_FILE = 'precinct-rollout.yaml';
+
+/** The two party committee fields that make a state a precinct-seat state (D-318). */
+const PrecinctSeatFieldsSchema = z.looseObject({
+  party_committee: z
+    .looseObject({
+      selection: z.looseObject({ value: z.unknown() }).nullish(),
+      unit: z.unknown(),
+    })
+    .nullish(),
+});
+
+/**
+ * The text that holds a template's `party_committee`: a template file, or the `party` fragment of a
+ * template folder, the one fragment that may carry the key; null for a folder without that fragment.
+ */
+async function partyCommitteeText(path: string): Promise<string | null> {
+  if (!(await isTemplateFolder(path))) {
+    return readFile(path, 'utf8');
+  }
+  const fragment = join(path, fragmentFileName('party'));
+  return existsSync(fragment) ? readFile(fragment, 'utf8') : null;
+}
+
+/**
+ * Of `states`, those whose template under `templatesDir` elects party committee seats by precinct
+ * on the primary ballot (`party_committee.selection` `primary_ballot`, `unit` `precinct`). A state
+ * with no template is not one. Only the templates of `states` are read.
+ */
+export async function precinctSeatStates(
+  templatesDir: string,
+  states: readonly string[],
+): Promise<ReadonlySet<string>> {
+  const wanted = new Set(states);
+  const out = new Set<string>();
+  for (const file of await listTemplateFiles(templatesDir)) {
+    if (!wanted.has(file.state)) {
+      continue;
+    }
+    const text = await partyCommitteeText(file.path);
+    if (text === null) {
+      continue;
+    }
+    const committee = parseYamlWith(
+      text,
+      `data/templates/${file.state.toLowerCase()}`,
+      PrecinctSeatFieldsSchema,
+    ).party_committee;
+    if (committee?.selection?.value === 'primary_ballot' && committee.unit === 'precinct') {
+      out.add(file.state);
+    }
+  }
+  return out;
+}
+
+/** Every row whose state is not a precinct-seat state, as problems; empty when valid. */
+export function checkPrecinctRollout(
+  rows: readonly PrecinctRolloutRow[],
+  precinctStates: ReadonlySet<string>,
+): readonly string[] {
+  const problems: string[] = [];
+  rows.forEach((row, i) => {
+    if (!precinctStates.has(row.state)) {
+      problems.push(
+        `[${String(i)}] (${row.state}): the state's template does not elect precinct committee seats on the primary ballot`,
+      );
+    }
+  });
+  return problems;
+}
+
+/**
+ * The rollout, validated by its schema and against the templates of its states (PIPE-precincts);
+ * throws DataFileError.
+ */
+export async function loadPrecinctRollout(
+  dir: string = dataDir(),
+  templatesDir: string = join(dir, 'templates'),
+): Promise<readonly PrecinctRolloutRow[]> {
+  const rows = await readYamlFile(join(dir, PRECINCT_ROLLOUT_FILE), PrecinctRolloutSchema);
+  const precinctStates = await precinctSeatStates(
+    templatesDir,
+    rows.map((row) => row.state),
+  );
+  refuseProblems(PRECINCT_ROLLOUT_FILE, checkPrecinctRollout(rows, precinctStates));
+  return deepFreeze(rows);
 }
 
 // --- data/funding/ (DATA-funding-*) ---

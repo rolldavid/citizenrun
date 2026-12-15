@@ -11,6 +11,7 @@ import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
 import {
   DATA_FILE_LOADERS,
   PartiesFileSchema,
+  PrecinctRolloutSchema,
   RegistryEntrySchema,
   REGISTER_FILES,
   SnapshotSourcesFileSchema,
@@ -32,6 +33,7 @@ import {
   loadMedslOfficeMap,
   loadParties,
   loadPhotoTerms,
+  loadPrecinctRollout,
   loadPowerPhrases,
   loadPowers,
   loadRegistries,
@@ -43,6 +45,7 @@ import {
   loadUnitOverrides,
   isReadSource,
   loadWaveDates,
+  precinctSeatStates,
   sourceHostRules,
   validateDataFiles,
   Form3lThresholdsFileSchema,
@@ -2758,5 +2761,100 @@ describe('the audits file name of a local body', () => {
         );
       },
     );
+  });
+});
+
+describe('data/precinct-rollout.yaml', () => {
+  /** A fixture template file holding only the two party committee fields the rollout reads. */
+  const template = (state: string, selection: string, unit: string): string =>
+    `schema_version: 1\nstate: '${state}'\nparty_committee:\n  selection:\n    value: '${selection}'\n  unit: '${unit}'\n`;
+
+  /** The problems loadPrecinctRollout reports for this rollout text over fixture templates. */
+  async function rolloutProblems(text: string): Promise<readonly string[]> {
+    const dir = await mkdtemp(join(tmpdir(), 'pipeline-rollout-'));
+    try {
+      await mkdir(join(dir, 'templates'));
+      await writeFile(
+        join(dir, 'templates', 'zz.yaml'),
+        template('ZZ', 'primary_ballot', 'precinct'),
+      );
+      await writeFile(join(dir, 'templates', 'zy.yaml'), template('ZY', 'caucus', 'precinct'));
+      await writeFile(
+        join(dir, 'templates', 'zx.yaml'),
+        template('ZX', 'primary_ballot', 'county'),
+      );
+      // A template folder: party_committee is read from its party fragment.
+      await mkdir(join(dir, 'templates', 'zv'));
+      await writeFile(
+        join(dir, 'templates', 'zv', 'state.yaml'),
+        "schema_version: 1\nstate: 'ZV'\n",
+      );
+      await writeFile(
+        join(dir, 'templates', 'zv', 'party.yaml'),
+        template('ZV', 'primary_ballot', 'precinct'),
+      );
+      // A template folder with no party fragment, and a template file with no party committee.
+      await mkdir(join(dir, 'templates', 'zu'));
+      await writeFile(
+        join(dir, 'templates', 'zu', 'state.yaml'),
+        "schema_version: 1\nstate: 'ZU'\n",
+      );
+      await writeFile(
+        join(dir, 'templates', 'zt.yaml'),
+        "schema_version: 1\nstate: 'ZT'\nparty_committee: null\n",
+      );
+      await writeFile(join(dir, 'precinct-rollout.yaml'), text);
+      await loadPrecinctRollout(dir);
+    } catch (error) {
+      if (error instanceof DataFileError) {
+        return error.problems;
+      }
+      throw error;
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+    return [];
+  }
+
+  it('the rollout parses', async () => {
+    const rows = await loadPrecinctRollout();
+    expect(rows.length).toBeGreaterThan(0);
+    const states = rows.map((row) => row.state);
+    expect(new Set(states).size).toBe(states.length);
+    // Every listed state elects precinct committee seats on the primary ballot in its template.
+    const precinct = await precinctSeatStates(join(dataDir(), 'templates'), states);
+    expect([...precinct].sort()).toEqual([...states].sort());
+    expect(await rolloutProblems('- state: ZZ\n- state: ZV\n')).toEqual([]);
+  });
+
+  it('a duplicate state fails', async () => {
+    expect(() =>
+      parseYamlWith('- state: WA\n- state: WA\n', 'data/fixture.yaml', PrecinctRolloutSchema),
+    ).toThrow(DataFileError);
+    const problems = await rolloutProblems('- state: ZZ\n- state: ZZ\n');
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('[1].state');
+    expect(problems[0]).toContain('the state is listed twice');
+    expect(await rolloutProblems('- state: zz\n')).not.toEqual([]);
+    expect(await rolloutProblems('- state: ZZ\n  order: 1\n')).not.toEqual([]);
+  });
+
+  it('a state without primary-ballot precinct seats fails', async () => {
+    const problems = await rolloutProblems(
+      '- state: ZZ\n- state: ZY\n- state: ZX\n- state: ZW\n- state: ZU\n- state: ZT\n',
+    );
+    // ZY elects by caucus, ZX by county, ZW has no template, ZU's folder has no party fragment and
+    // ZT no party committee; ZZ is a precinct state.
+    expect(problems).toEqual(
+      ['ZY', 'ZX', 'ZW', 'ZU', 'ZT'].map(
+        (state, i) =>
+          `data/precinct-rollout.yaml: [${String(i + 1)}] (${state}): the state's template does not elect precinct committee seats on the primary ballot`,
+      ),
+    );
+    // The committed templates: Colorado elects its precinct committeepersons at caucuses and
+    // Alabama its committees by county, so neither is a precinct state; Washington is one.
+    expect([
+      ...(await precinctSeatStates(join(dataDir(), 'templates'), ['CO', 'AL', 'WA'])),
+    ]).toEqual(['WA']);
   });
 });
