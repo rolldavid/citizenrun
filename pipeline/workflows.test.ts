@@ -1852,25 +1852,27 @@ describe('pipeline-results.yml', () => {
   it('permissions are read-only and the concurrency group is the file name', () => {
     expect(results.permissions).toEqual({ contents: 'read' });
     // check-workflows requires the group to be the workflow's name, the file name without `.yml`,
-    // for every schedule; a dispatch of results for named states has a group of its own list.
+    // for every schedule; a dispatch of results or history for named states has a group of its
+    // own list.
     expect(results.name).toBe('pipeline-results');
     expect(results.concurrency).toEqual({
       group:
-        "${{ (github.event_name == 'workflow_dispatch' && inputs.command == 'results' && inputs.states != 'all' && inputs.states != '') && format('pipeline-results-{0}', inputs.states) || 'pipeline-results' }}",
+        "${{ (github.event_name == 'workflow_dispatch' && (inputs.command == 'results' || inputs.command == 'history') && inputs.states != 'all' && inputs.states != '') && format('pipeline-results-{0}', inputs.states) || 'pipeline-results' }}",
       'cancel-in-progress': false,
     });
-    // The results job holds its state's group, so no two runs read one state's exports at once.
+    // The results and history jobs hold the same group of their state, so no two runs, of either
+    // command, read or write one state's exports and output at once.
     for (const [id, entry] of Object.entries(results.jobs)) {
       expect(entry.permissions, id).toBeUndefined();
       expect(entry.concurrency, id).toEqual(
-        id === 'results'
+        id === 'results' || id === 'history'
           ? { group: 'pipeline-results-state-${{ matrix.state }}', 'cancel-in-progress': false }
           : undefined,
       );
     }
   });
 
-  it('only a dispatch of results for named states leaves the serial group', () => {
+  it('only a dispatch of results or history for named states leaves the serial group', () => {
     const group = (event: { name: string; command: string; states: string }) =>
       groupOf((results.concurrency as { group: unknown }).group, { schedule: '', ...event });
     expect(group({ name: 'schedule', command: '', states: '' })).toBe('pipeline-results');
@@ -1878,10 +1880,19 @@ describe('pipeline-results.yml', () => {
     expect(group({ name: 'workflow_dispatch', command: 'results', states: 'CA,NV' })).toBe(
       'pipeline-results-CA,NV',
     );
-    for (const states of ['all', '']) {
-      expect(group({ name: 'workflow_dispatch', command: 'results', states }), states).toBe(
-        'pipeline-results',
-      );
+    expect(group({ name: 'workflow_dispatch', command: 'history', states: 'NC,VA' })).toBe(
+      'pipeline-results-NC,VA',
+    );
+    // A dispatch of results and one of history for the same list share its group.
+    expect(group({ name: 'workflow_dispatch', command: 'history', states: 'CA' })).toBe(
+      group({ name: 'workflow_dispatch', command: 'results', states: 'CA' }),
+    );
+    for (const command of ['results', 'history']) {
+      for (const states of ['all', '']) {
+        expect(group({ name: 'workflow_dispatch', command, states }), `${command} ${states}`).toBe(
+          'pipeline-results',
+        );
+      }
     }
     // The money job's FEC key keeps one hourly budget, so every command that runs it stays serial.
     for (const command of ['all', 'money', 'spike-fec-selftest']) {
@@ -2200,14 +2211,18 @@ describe('the history command of pipeline-results.yml (D-1017)', () => {
     }
   });
 
-  it('is a matrix of the planned states, one at a time, that does not stop at a failed state', () => {
-    expect(job(results, 'history').strategy).toEqual({
+  it('is a matrix of the planned states, at most 20 at once, that does not stop at a failed state', () => {
+    // D-1025: the dispatcher keeps every run's state jobs of the workflow at 20 or fewer, the bound
+    // for the results hosts several states share. The results matrix has the same strategy.
+    const strategy = {
       matrix: { include: '${{ fromJSON(needs.plan.outputs.matrix) }}' },
-      // States share results hosts across runners, and the fetcher spaces requests to a host
-      // only within one runner, so one state runs at a time.
-      'max-parallel': 1,
+      'max-parallel': 20,
       'fail-fast': false,
-    });
+    };
+    expect(job(results, 'history').strategy).toEqual(strategy);
+    expect(job(results, 'results').strategy).toEqual(strategy);
+    // Each history job holds its state's group, the one the results job holds.
+    expect(job(results, 'history').concurrency).toEqual(job(results, 'results').concurrency);
     expect(job(results, 'history').env).toEqual({
       ...DATA_ENV,
       STATES: "${{ inputs.states || 'all' }}",
