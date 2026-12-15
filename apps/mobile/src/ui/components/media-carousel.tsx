@@ -298,8 +298,14 @@ export function MediaCarousel({
       {many ? (
         <ScrollView
           ref={scroller}
-          // The ring a browser draws round a stop the keyboard reached takes the focus color.
-          style={[FILL, { outlineColor: theme.color.focusRing, outlineWidth: rule.focus }]}
+          // The ring round a stop the keyboard reached takes the focus color. Only while the pager
+          // has the focus: a phone draws an outline that has a width whether or not it has focus.
+          style={[
+            FILL,
+            pagerIsStop && focus.page
+              ? { outlineColor: theme.color.focusRing, outlineWidth: rule.focus }
+              : null,
+          ]}
           horizontal={true}
           pagingEnabled={true}
           decelerationRate="fast"

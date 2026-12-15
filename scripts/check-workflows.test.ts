@@ -2,7 +2,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  CLOSED_TEST_PROFILE,
+  EAS_DISPATCH_PROFILES,
+  EAS_JSON_FILE,
+  EAS_WORKFLOW_FILE,
+  PERF_WORKFLOW_FILE,
   checkActionText,
+  checkEasProfiles,
+  checkPerfDispatch,
   checkWorkflowText,
   cronMinutes,
   workflowFiles,
@@ -404,5 +411,296 @@ describe('the repository', () => {
       ...actions.flatMap((file) => checkActionText(file, readFileSync(join(root, file), 'utf8'))),
     ];
     expect(violations).toEqual([]);
+  });
+});
+
+const GUARD_STEP = [
+  '      - name: Closed-test builds are Android only',
+  "        if: inputs.profile == 'closed-test'",
+  '        env:',
+  '          PLATFORM: ${{ inputs.platform }}',
+  '        run: test "$PLATFORM" = android || { echo "closed-test builds Android only"; exit 1; }',
+];
+
+/** An eas.yml with the given profile options, and the Android-only guard unless `guard` is false. */
+function easWorkflow(options: readonly string[] = EAS_DISPATCH_PROFILES, guard = true): string {
+  return [
+    'name: eas',
+    'on:',
+    '  workflow_dispatch:',
+    '    inputs:',
+    '      profile:',
+    '        type: choice',
+    `        options: [${options.join(', ')}]`,
+    '      platform:',
+    '        type: choice',
+    '        options: [ios, android, all]',
+    'permissions:',
+    '  contents: read',
+    'jobs:',
+    '  build:',
+    '    runs-on: ubuntu-24.04',
+    '    timeout-minutes: 20',
+    '    steps:',
+    CHECKOUT,
+    ...(guard ? GUARD_STEP : []),
+    '      - name: Start the EAS build',
+    '        run: eas build --profile "$PROFILE" --platform "$PLATFORM" --non-interactive --no-wait',
+    '',
+  ].join('\n');
+}
+
+type Profiles = Record<string, Record<string, unknown>>;
+
+/** The build profiles of an eas.json, with closed-test as the contract writes it. */
+function easProfiles(): Profiles {
+  return {
+    base: { node: '24.22.3', pnpm: '12.21.0' },
+    development: {
+      extends: 'base',
+      developmentClient: true,
+      distribution: 'internal',
+      channel: 'development',
+      environment: 'development',
+      env: { APP_VARIANT: 'development' },
+    },
+    'development-simulator': { extends: 'development', ios: { simulator: true } },
+    preview: {
+      extends: 'base',
+      distribution: 'internal',
+      channel: 'preview',
+      environment: 'preview',
+      env: { APP_VARIANT: 'staging' },
+      android: { buildType: 'apk' },
+    },
+    e2e: {
+      extends: 'base',
+      withoutCredentials: true,
+      env: { APP_VARIANT: 'development' },
+      ios: { simulator: true },
+      android: { buildType: 'apk' },
+    },
+    production: {
+      extends: 'base',
+      channel: 'production',
+      environment: 'production',
+      autoIncrement: true,
+      env: { APP_VARIANT: 'production' },
+    },
+    'closed-test': {
+      extends: 'base',
+      channel: 'closed-test',
+      environment: 'production',
+      autoIncrement: true,
+      env: { APP_VARIANT: 'production', API_VARIANT: 'staging' },
+      android: { buildType: 'app-bundle' },
+    },
+  };
+}
+
+function easJson(change: (profiles: Profiles) => void = () => undefined): string {
+  const profiles = easProfiles();
+  change(profiles);
+  return JSON.stringify({
+    cli: { version: '>= 27.0.0', appVersionSource: 'remote' },
+    build: profiles,
+    submit: { production: {} },
+  });
+}
+
+function closedTest(profiles: Profiles): Record<string, unknown> {
+  const profile = profiles['closed-test'];
+  if (profile === undefined) {
+    throw new Error('the fixture has no closed-test profile');
+  }
+  return profile;
+}
+
+describe('checkEasProfiles', () => {
+  it('eas profiles match the build profiles', () => {
+    expect(checkEasProfiles(easWorkflow(), easJson())).toEqual([]);
+    // The fixture's closed-test profile is the exported contract block.
+    expect(closedTest(easProfiles())).toEqual(CLOSED_TEST_PROFILE);
+  });
+
+  it('a missing closed-test option fails', () => {
+    const violations = checkEasProfiles(
+      easWorkflow(['development', 'preview', 'production']),
+      easJson(),
+    );
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toMatchObject({ file: EAS_WORKFLOW_FILE, rule: 'eas-profiles' });
+  });
+
+  it('options in another order fail', () => {
+    const violations = checkEasProfiles(
+      easWorkflow(['preview', 'development', 'production', 'closed-test']),
+      easJson(),
+    );
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toMatchObject({ file: EAS_WORKFLOW_FILE, rule: 'eas-profiles' });
+  });
+
+  it('an option with no profile fails', () => {
+    const violations = checkEasProfiles(
+      easWorkflow(),
+      easJson((profiles) => {
+        delete profiles['closed-test'];
+      }),
+    );
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toMatchObject({ file: EAS_JSON_FILE, rule: 'eas-profiles' });
+    expect(violations[0]?.message).toContain('closed-test');
+  });
+
+  it('a closed-test profile unlike the contract fails', () => {
+    const cases: [string, (profile: Record<string, unknown>) => void][] = [
+      [
+        'channel',
+        (profile) => {
+          profile.channel = 'preview';
+        },
+      ],
+      [
+        'env.API_VARIANT',
+        (profile) => {
+          profile.env = { APP_VARIANT: 'production' };
+        },
+      ],
+      [
+        'android.buildType',
+        (profile) => {
+          profile.android = { buildType: 'apk' };
+        },
+      ],
+      [
+        'ios',
+        (profile) => {
+          profile.ios = { simulator: true };
+        },
+      ],
+      [
+        'autoIncrement',
+        (profile) => {
+          delete profile.autoIncrement;
+        },
+      ],
+    ];
+    for (const [path, change] of cases) {
+      const violations = checkEasProfiles(
+        easWorkflow(),
+        easJson((profiles) => {
+          change(closedTest(profiles));
+        }),
+      );
+      expect(violations, path).toHaveLength(1);
+      expect(violations[0], path).toMatchObject({ file: EAS_JSON_FILE, rule: 'eas-profiles' });
+      expect(violations[0]?.message, path).toMatch(new RegExp(`at ${path.replace('.', '\\.')}$`));
+    }
+  });
+
+  it('names no value of another profile', () => {
+    const violations = checkEasProfiles(
+      easWorkflow(),
+      easJson((profiles) => {
+        closedTest(profiles).env = { APP_VARIANT: 'staging' };
+      }),
+    );
+    expect(violations).toHaveLength(1);
+    expect(violations[0]?.message).not.toContain('staging');
+  });
+
+  it('the Android-only guard is required', () => {
+    const violations = checkEasProfiles(easWorkflow(EAS_DISPATCH_PROFILES, false), easJson());
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toMatchObject({ file: EAS_WORKFLOW_FILE, rule: 'eas-profiles' });
+  });
+
+  it('a guard without an if naming closed-test does not count', () => {
+    const unguarded = easWorkflow().replace("        if: inputs.profile == 'closed-test'\n", '');
+    expect(unguarded).not.toContain("if: inputs.profile == 'closed-test'");
+    expect(rules(checkEasProfiles(unguarded, easJson()))).toEqual(['eas-profiles']);
+  });
+
+  it('invalid JSON is a violation', () => {
+    let violations: Violation[] = [];
+    expect(() => {
+      violations = checkEasProfiles(easWorkflow(), '{');
+    }).not.toThrow();
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toMatchObject({ file: EAS_JSON_FILE, rule: 'eas-profiles' });
+    expect(violations[0]?.message).toMatch(/^does not parse: ./);
+  });
+
+  it("the repository's files pass", () => {
+    const root = repoRoot();
+    expect(
+      checkEasProfiles(
+        readFileSync(join(root, EAS_WORKFLOW_FILE), 'utf8'),
+        readFileSync(join(root, EAS_JSON_FILE), 'utf8'),
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('checkPerfDispatch', () => {
+  const perf = (run: string, milestone: string, mediaIf: string): string =>
+    [
+      'on:',
+      '  workflow_dispatch:',
+      '    inputs:',
+      '      run:',
+      '        type: choice',
+      run,
+      '      milestone:',
+      '        type: string',
+      milestone,
+      '      media:',
+      '        type: boolean',
+      '        default: false',
+      'jobs:',
+      '  media:',
+      `    if: ${mediaIf}`,
+      '',
+    ].join('\n');
+  const RUN_OK =
+    '        options: [none, api, api-address, tiles]\n        default: none\n        required: false';
+  const MILESTONE_OK = "        default: ''\n        required: false";
+  const MEDIA_OK = "vars.RAILWAY_STAGING_READY == 'true' && inputs.media && inputs.run == 'none'";
+
+  it('each measurement can be dispatched alone', () => {
+    expect(checkPerfDispatch(perf(RUN_OK, MILESTONE_OK, MEDIA_OK))).toEqual([]);
+  });
+
+  it('a required input fails, because a media dispatch would be refused', () => {
+    const violations = checkPerfDispatch(
+      perf(
+        '        options: [api, api-address, tiles]\n        required: true',
+        '        required: true',
+        MEDIA_OK,
+      ),
+    );
+    expect(violations.map((v) => v.message)).toEqual([
+      'workflow_dispatch input run is required, so no job can be dispatched without it',
+      'workflow_dispatch input milestone is required, so no job can be dispatched without it',
+      'workflow_dispatch input run must offer none and default to it',
+    ]);
+    expect(
+      violations.every((v) => v.file === PERF_WORKFLOW_FILE && v.rule === 'perf-dispatch'),
+    ).toBe(true);
+  });
+
+  it('a media job that can run beside another measurement fails', () => {
+    const violations = checkPerfDispatch(
+      perf(RUN_OK, MILESTONE_OK, "vars.RAILWAY_STAGING_READY == 'true' && inputs.media"),
+    );
+    expect(violations.map((v) => v.message)).toEqual([
+      "job media must run only while inputs.run == 'none'",
+    ]);
+  });
+
+  it("the repository's perf.yml passes", () => {
+    const text = readFileSync(join(repoRoot(), PERF_WORKFLOW_FILE), 'utf8');
+    expect(checkPerfDispatch(text)).toEqual([]);
   });
 });
