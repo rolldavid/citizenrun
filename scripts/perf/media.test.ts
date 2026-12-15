@@ -167,7 +167,7 @@ describe('parseMediaArgs', () => {
     for (const emails of [
       'seed_user_01@example.test',
       'load_51@example.test',
-      'someone@elsewhere.test',
+      'someone@example.test',
       'load_41@example.test,load_41@example.test',
       Array.from({ length: 11 }, (_, i) => `load_${String(10 + i)}@example.test`).join(','),
     ]) {
