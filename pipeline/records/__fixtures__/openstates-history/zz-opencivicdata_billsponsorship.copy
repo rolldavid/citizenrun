@@ -1,0 +1,10 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_billsponsorship (bill_id, "primary", classification, person_id, entity_type) FROM stdin;
+ocd-bill/00000000-0000-4000-8000-0000000000b2	t	primary	ocd-person/00000000-0000-4000-8000-0000000000a1	person
+ocd-bill/00000000-0000-4000-8000-0000000000b2	f	cosponsor	ocd-person/00000000-0000-4000-8000-0000000000a3	person
+ocd-bill/00000000-0000-4000-8000-0000000000b3	t	primary	ocd-person/00000000-0000-4000-8000-0000000000a2	person
+ocd-bill/00000000-0000-4000-8000-0000000000b4	f	cosponsor		organization
+\.

@@ -1,0 +1,135 @@
+# Iowa's official candidate forms (PIPE-forms, D-334): the Secretary of State's affidavit of candidacy, nomination
+# petitions and convention certificates, at the addresses the Secretary of State's election pages link. The
+# Secretary of State's host refuses automated requests, so every entry is link only until the owner seeds the file.
+# The Ethics and Campaign Disclosure Board takes the statement of organization only electronically and publishes no
+# form file.
+- id: ia-affidavit-of-candidacy
+  kind: declaration
+  title: Affidavit of Candidacy
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - us-senate
+    - us-house
+    - state-senate
+    - state-house
+    - county-commission
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - county-row-other
+    - mayor
+    - city-council
+    - school-board
+    - community-college-board
+    - soil-water-conservation-board
+    - hospital-district-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.iowa.gov/sites/default/files/2026-01/Affidavit%20of%20Candidacy%201-2026%20fillable.pdf
+  field_map: null
+- id: ia-nomination-petition-primary
+  kind: petition
+  title: Nomination Petition for Primary Election
+  office_types: &partisan
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - us-senate
+    - us-house
+    - state-senate
+    - state-house
+    - county-commission
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.iowa.gov/elections/pdf/candidates/nompetprim.pdf
+  field_map: null
+- id: ia-nomination-petition-partisan
+  kind: petition
+  title: Nomination Petition for Partisan Office
+  office_types:
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - us-senate
+    - us-house
+    - state-senate
+    - state-house
+    - county-commission
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - district-attorney
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.iowa.gov/elections/pdf/candidates/nompetpartisan.pdf
+  field_map: null
+- id: ia-nomination-petition-governor
+  kind: petition
+  title: Nomination Petition for Governor and Lieutenant Governor
+  office_types:
+    - governor
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.iowa.gov/elections/pdf/candidates/nompetgovernor.pdf
+  field_map: null
+- id: ia-nomination-petition-president
+  kind: petition
+  title: Nomination Petition for President and Vice President
+  office_types:
+    - us-president
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.iowa.gov/elections/pdf/candidates/NomPetPresVP.pdf
+  field_map: null
+- id: ia-nomination-petition-nonpartisan
+  kind: petition
+  title: Nomination Petition for Non-Partisan Office
+  office_types:
+    - mayor
+    - city-council
+    - school-board
+    - soil-water-conservation-board
+    - hospital-district-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.iowa.gov/elections/pdf/candidates/nompetnonpartisan.pdf
+  field_map: null
+- id: ia-nomination-petition-community-college
+  kind: petition
+  title: Nomination Petition for Community College Trustee
+  office_types:
+    - community-college-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.iowa.gov/elections/pdf/candidates/ccnompet.pdf
+  field_map: null
+- id: ia-convention-certificate-party
+  kind: other
+  title: Political Party Convention Certificate of Nomination
+  office_types: *partisan
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.iowa.gov/elections/pdf/candidates/convnompolparty.pdf
+  field_map: null
+- id: ia-convention-certificate-nppo
+  kind: other
+  title: Non-Party Political Organization Convention - Certificate of Nomination
+  office_types: *partisan
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.iowa.gov/elections/pdf/candidates/convnomnppo.pdf
+  field_map: null

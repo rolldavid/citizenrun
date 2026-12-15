@@ -1,0 +1,186 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:11:59.934011+00",
+      "2026-06-17 00:11:59.93405+00",
+      "{}",
+      "ocd-vote/c6797b8c-56be-4a33-92ef-44a0218b9c57",
+      "1294-H",
+      "House/ concurs with Senate amendment",
+      "{passage}",
+      "2026-03-05T19:15:55+00:00",
+      "pass",
+      "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "afc3b635-d604-46dd-afc8-b2c877f7d7a9",
+        "yes",
+        "57",
+        "ocd-vote/c6797b8c-56be-4a33-92ef-44a0218b9c57"
+      ],
+      [
+        "79df7723-4953-472d-bc2d-ee3008689d34",
+        "no",
+        "8",
+        "ocd-vote/c6797b8c-56be-4a33-92ef-44a0218b9c57"
+      ],
+      [
+        "449a8030-94ca-4c5d-8929-96fde59505f5",
+        "other",
+        "10",
+        "ocd-vote/c6797b8c-56be-4a33-92ef-44a0218b9c57"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-11 19:31:33.807003+00",
+      "2026-10-27 13:39:20.589174+00",
+      "{}",
+      "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+      "HB 540",
+      "Judicial Transparency and Information Access Amendments",
+      "{bill}",
+      "{Courts,\"Electronic Databases\",\"Government Operations (State Issues)\",\"Government Records\",Judges,\"Judicial Administration\",\"Judicial Operations\"}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2026-02-11T14:20:18+00:00",
+      "2026-03-25T15:21:00+00:00",
+      "Governor Signed",
+      "2026-03-06T00:10:53+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"78A-2-208\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-2-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-2-301.5\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-302\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-2-208\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-2-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-2-301.5\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-2-302\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-2-208\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-2-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"78A-2-301.5\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fc8f8caf-050b-462e-8910-712c1508b94f",
+        "Introduced",
+        "",
+        "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+        "{}",
+        ""
+      ],
+      [
+        "25c84a85-3487-4625-9271-9a4d03698e27",
+        "Comparison to Original Bill",
+        "",
+        "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+        "{}",
+        ""
+      ],
+      [
+        "c8b49ded-ba9a-4a70-8e9c-9a7bd60662da",
+        "Substitute #1",
+        "",
+        "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+        "{}",
+        ""
+      ],
+      [
+        "c1443178-b2de-4ab3-9092-f6db1c6a92fc",
+        "Enrolled",
+        "",
+        "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+        "{}",
+        ""
+      ],
+      [
+        "89a0d734-dd7a-407a-9ae6-527fa276e810",
+        "Amended 3/4/2026 19:03:105",
+        "",
+        "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+        "{}",
+        ""
+      ],
+      [
+        "61e47816-1c50-4c99-978b-a6f19b8b5e3d",
+        "Amended Excerpts 3/4/2026 19:03:105",
+        "",
+        "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+        "{}",
+        ""
+      ],
+      [
+        "6e925021-9d00-4b33-8fab-4e3bb01b229a",
+        "Comparison to Sub #1",
+        "",
+        "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+        "{}",
+        ""
+      ],
+      [
+        "87389da6-9920-49fc-8ed5-a770509d7a82",
+        "Senate Amendment 1",
+        "",
+        "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+        "{}",
+        ""
+      ],
+      [
+        "6a74da65-9e2c-4949-8d54-78cbbcfaf2de",
+        "Substitute #2",
+        "",
+        "ocd-bill/953359c7-45d2-416c-923f-8d23a65f1dc6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

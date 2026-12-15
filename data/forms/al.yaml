@@ -1,0 +1,35 @@
+# Alabama's official candidate forms (PIPE-forms, D-334): the Secretary of State's own files, as its
+# Candidate Resources page links them. A party's candidate files the declaration of candidacy with
+# the party, on the party's own form, and a municipal candidate files the statement of candidacy with
+# the municipal clerk; neither is a form of the State. The principal campaign committee is appointed
+# through the Secretary of State's electronic filing system, which prints the form after the online
+# registration, so there is no blank form to list.
+- id: al-independent-candidate-petition
+  kind: petition
+  title: Alabama Ballot Access Petition for Independent Candidates
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - utility-commission
+    - state-senate
+    - state-house
+    - us-senate
+    - us-house
+    - state-education-board
+    - state-appellate-judge
+    - trial-judge
+    - district-attorney
+    - county-commission
+    - sheriff
+    - county-assessor
+    - county-treasurer
+    - county-row-other
+    - school-board
+    - school-superintendent
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/Independent%20Candidate%20Petition%20Form_0.pdf
+  field_map: null

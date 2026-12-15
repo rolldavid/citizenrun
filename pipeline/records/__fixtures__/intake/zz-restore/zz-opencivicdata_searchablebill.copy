@@ -1,0 +1,12 @@
+--
+-- PostgreSQL database dump
+--
+
+SET client_encoding = 'UTF8';
+
+COPY public.opencivicdata_searchablebill (id, search_vector, all_titles, raw_text, is_error, created_at, bill_id, version_link_id) FROM stdin;
+1		A fixture bill on parks	Fixture bill text about parks.	f	2026-11-01 00:00:00+00	ocd-bill/00000000-0000-4000-9000-000000000001	\N
+7		A fixture bill of 2020	Fixture bill text of 2020.	f	2026-11-01 00:00:00+00	ocd-bill/00000000-0000-4000-9000-000000000007	\N
+8		A fixture bill of the second state	Fixture bill text of the second state.	f	2026-11-01 00:00:00+00	ocd-bill/00000000-0000-4000-9000-000000000008	\N
+\.
+

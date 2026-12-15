@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-12 06:39:11.270793+00",
+      "2026-11-19 09:50:48.25551+00",
+      "{}",
+      "ocd-vote/240a60dc-3468-4d3d-b8f2-2538f2de32d9",
+      "Senate Vote #33 - 2025-2026 Regular Session",
+      "LOCAL CONSENT CALENDAR",
+      "{passage}",
+      "2025-02-11",
+      "pass",
+      "ocd-bill/00a67a79-8e31-4037-a3c6-710f8ac75fd3",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SB 70 in 2025_26#2025-02-11#Senate Vote #33 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0d9c8c52-55e5-4080-a1d4-a41507a99a2c",
+        "yes",
+        "49",
+        "ocd-vote/240a60dc-3468-4d3d-b8f2-2538f2de32d9"
+      ],
+      [
+        "7ccb1148-4f44-47d2-bcb1-24582383318a",
+        "no",
+        "0",
+        "ocd-vote/240a60dc-3468-4d3d-b8f2-2538f2de32d9"
+      ],
+      [
+        "2eb017b6-d641-4fd7-9fe3-7b924911843d",
+        "other",
+        "7",
+        "ocd-vote/240a60dc-3468-4d3d-b8f2-2538f2de32d9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-04 06:26:13.074836+00",
+      "2026-11-19 09:45:19.28888+00",
+      "{\"guid\": 69759}",
+      "ocd-bill/00a67a79-8e31-4037-a3c6-710f8ac75fd3",
+      "SB 70",
+      "\"Conyers Community Improvement Districts Act\"; enact",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-02-03",
+      "2025-05-13",
+      "Effective Date",
+      "2025-03-04",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 244\", \"effective\": null, \"publication\": \"Acts of Georgia, 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d55149e9-d7c0-404e-8c5a-19af8f2780c6",
+        "SB 70/AP*",
+        "",
+        "ocd-bill/00a67a79-8e31-4037-a3c6-710f8ac75fd3",
+        "{\"_version_id\": 5, \"_internal_document_id\": 235301}",
+        ""
+      ],
+      [
+        "94012bf7-4d54-4905-bc89-bca50f572940",
+        "As passed Senate",
+        "",
+        "ocd-bill/00a67a79-8e31-4037-a3c6-710f8ac75fd3",
+        "{\"_version_id\": 4, \"_internal_document_id\": 232016}",
+        ""
+      ],
+      [
+        "fbc31333-1e78-40f5-9a21-d36230419262",
+        "As introduced LC 44 2889",
+        "",
+        "ocd-bill/00a67a79-8e31-4037-a3c6-710f8ac75fd3",
+        "{\"_version_id\": 3, \"_internal_document_id\": 230903}",
+        ""
+      ],
+      [
+        "5ae861d3-f7d5-42f5-8fba-c6dda28c0e57",
+        "SB 70 Local Ad",
+        "",
+        "ocd-bill/00a67a79-8e31-4037-a3c6-710f8ac75fd3",
+        "{\"_version_id\": 2, \"_internal_document_id\": 230934}",
+        ""
+      ]
+    ]
+  }
+}

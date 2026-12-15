@@ -55,6 +55,11 @@ party_committee:
         quote: 'Ward and town committee members shall hold office for a period of four years ending on the thirtieth day following the day on which the presidential primaries are next held and until their successors shall have organized.'
         citation: 'M.G.L. c. 52, § 2'
       term_limit_terms: null
+      # No term_start (O-D): a member's four years end "on the thirtieth day following the day on
+      # which the presidential primaries are next held" (c. 52, s. 2), and the committee organizes
+      # within ten days after the thirtieth day next following the election (c. 52, s. 4). The day
+      # counts from the primary, which no month-and-day rule states.
+      term_start: null
       schedule: 'ma_party_presidential_primary'
       track_set: 'ma_party_ward_town_committee'
       partisan:
@@ -67,6 +72,11 @@ party_committee:
       pay_range: null
       benefits: null
       eligibility:
+        - kind: 'residency'
+          value: 'lives in the ward or town; a member who moves out of it ceases to be a member at the end of that calendar year'
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section2'
+          quote: 'If any member changes his residence from the ward or town in which he was elected during the said four years, he shall cease to be a member at the end of the calendar year during which said residence is changed.'
+          citation: 'M.G.L. c. 52, § 2'
         - kind: 'party_member'
           value: 'enrolled in the party by the ninetieth day before the last day to file the papers with the state secretary, or newly registered and enrolled in the party, and not enrolled in another party during the preceding year'
           source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section2'

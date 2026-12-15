@@ -1,0 +1,1027 @@
+// Washington Public Disclosure Commission campaign finance (PIPE-money-state-wa): the `wa-pdc` state
+// funding adapter. It lists the legislative campaigns of `kv7h-kjye`, reads their organisational
+// contributions by name and every individual's money only as server-side sums, and reads the
+// independent spending of `67cp-h962` with each sponsor's own position. It never requests an
+// individual's name, address, phone, email, occupation or employer, and never stores a response:
+// every request is streamed through the fetcher and parsed in memory (INV-75, INV-86).
+import type { Readable } from 'node:stream';
+import { loadSources } from '../../lib/data-files.ts';
+import type { StreamResult } from '../../lib/fetch/types.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { AmountFormatError, parseCents } from '../../money/amounts.ts';
+import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
+import type {
+  AdapterReport,
+  Chamber,
+  ContributorCategory,
+  StateAdapterEntry,
+  StateAdapterProfile,
+  StateContributionRow,
+  StateFiler,
+  StateMoneyAdapter,
+  StateSpendingRow,
+  StateWindow,
+} from '../../money/state/types.ts';
+
+export const SOURCE_IDS = ['wa-pdc-contributions', 'wa-pdc-ie'] as const;
+
+export const WA_PDC_CONTRIBUTIONS = 'https://data.wa.gov/resource/kv7h-kjye.json';
+export const WA_PDC_IE = 'https://data.wa.gov/resource/67cp-h962.json';
+export const WA_PDC_METADATA = (datasetId: 'kv7h-kjye' | '67cp-h962'): string =>
+  `https://data.wa.gov/api/views/${datasetId}.json`;
+
+/** The PDC's page of one campaign finance report. */
+export function waPdcReportUrl(reportNumber: string): string {
+  return `https://my.pdc.wa.gov/public/registrations/campaign-finance-report/${encodeURIComponent(reportNumber)}`;
+}
+
+/**
+ * Every row of the spending dataset comes from a C-6 report, whose receipt is the PDC's document
+ * `C6-<report number>`, the form of the dataset's own `url` column; a spending row's report id
+ * carries the prefix so the profile links it there and never to a contribution report's page.
+ */
+export const WA_PDC_C6_PREFIX = 'C6-';
+
+/** The PDC's copy of one C-6 report, by its prefixed report id. */
+export function waPdcC6DocumentUrl(reportId: string): string {
+  return `https://my.pdc.wa.gov/public/document?repno=${encodeURIComponent(reportId)}`;
+}
+
+/** SoQL `$limit` per request. */
+export const SOCRATA_PAGE_ROWS = 50_000;
+/** Committee ids per `$where ... in(...)`. */
+export const FILER_ID_CHUNK = 50;
+export const WA_RESPONSE_MAX_BYTES = 64 * 1024 * 1024;
+
+const CONTRIBUTIONS_ID = 'kv7h-kjye';
+const IE_ID = '67cp-h962';
+const CONTRIBUTIONS_DATASET = 'wa-pdc-contributions';
+const IE_DATASET = 'wa-pdc-ie';
+
+const COMMITTEE_ID = /^[0-9]{1,12}$/u;
+const REPORT_NUMBER = /^[0-9]{1,12}$/u;
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/u;
+const YEAR = /^[0-9]{4}$/u;
+
+// ---------------------------------------------------------------------------------------------
+// The columns each query names. Nothing else is ever requested.
+
+/** The filer query (one row per campaign group). */
+export const FILER_SELECT = [
+  'committee_id',
+  'filer_id',
+  'filer_name',
+  'office',
+  'legislative_district',
+  'election_year',
+  'count(id) AS row_count',
+] as const;
+const FILER_GROUP = 'committee_id,filer_id,filer_name,office,legislative_district,election_year';
+const FILER_WHERE_COLUMNS = ['type', 'office', 'election_year'] as const;
+
+/** The named organisational query. */
+export const ORG_SELECT = [
+  'id',
+  'report_number',
+  'origin',
+  'committee_id',
+  'election_year',
+  'amount',
+  'receipt_date',
+  'code',
+  'contributor_category',
+  'contributor_name',
+] as const;
+
+/** The individuals' query: server-side sums, no row and no name. */
+export const SUM_SELECT = [
+  'committee_id',
+  'code',
+  'contributor_category',
+  'sum(amount) AS amount_sum',
+  'count(id) AS row_count',
+  'max(receipt_date) AS last_date',
+  'max(report_number) AS last_report',
+] as const;
+
+/** The spending query. */
+export const IE_SELECT = [
+  'id',
+  'report_number',
+  'report_type',
+  'report_date',
+  'election_year',
+  'sponsor_name',
+  'candidate_committee_id',
+  'candidate_filer_id',
+  'portion_of_amount',
+  'for_or_against',
+] as const;
+const IE_WHERE_COLUMNS = ['candidate_office_type'] as const;
+
+/** The dataset column a select item reads: `sum(amount) AS amount_sum` reads `amount`. */
+function columnOf(item: string): string {
+  const inner = /^[a-z_]+\(([a-z_]+)\)/u.exec(item);
+  return inner?.[1] ?? item.split(' ')[0] ?? item;
+}
+
+/** Every column of each dataset this adapter names in a query. */
+export const WA_PDC_COLUMNS: Readonly<Record<'kv7h-kjye' | '67cp-h962', readonly string[]>> = {
+  [CONTRIBUTIONS_ID]: [
+    ...new Set(
+      [...FILER_SELECT, ...FILER_WHERE_COLUMNS, ...ORG_SELECT, ...SUM_SELECT].map(columnOf),
+    ),
+  ],
+  [IE_ID]: [...new Set([...IE_SELECT, ...IE_WHERE_COLUMNS].map(columnOf))],
+};
+
+// ---------------------------------------------------------------------------------------------
+// Errors
+
+/** A column this adapter selects is missing from the dataset's metadata or its recorded fields. */
+export class DatasetFieldsChanged extends Error {
+  override readonly name = 'DatasetFieldsChanged';
+  readonly reason = 'dataset_fields_changed';
+  readonly datasetId: string;
+  readonly column: string;
+
+  constructor(datasetId: string, column: string) {
+    super(`dataset_fields_changed: ${datasetId} lacks ${column}`);
+    this.datasetId = datasetId;
+    this.column = column;
+  }
+}
+
+export type WaPdcFailure =
+  | 'window_rule_unsupported'
+  | 'response_too_large'
+  | 'response_invalid'
+  | 'request_failed'
+  | 'amount_format'
+  | 'filer_id_invalid';
+
+/** The adapter cannot go on; the run fails the state. The message names the reason, never a value. */
+export class WaPdcError extends Error {
+  override readonly name = 'WaPdcError';
+
+  readonly reason: WaPdcFailure;
+
+  constructor(reason: WaPdcFailure, detail = '') {
+    super(detail === '' ? reason : `${reason}: ${detail}`);
+    this.reason = reason;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The profile
+
+const CHAMBERS: Readonly<Record<string, Chamber>> = {
+  'STATE REPRESENTATIVE': 'house',
+  'STATE SENATOR': 'senate',
+};
+
+const CLASSES: Readonly<Record<string, ContributorCategory>> = {
+  'Business|Organization': 'organisation',
+  'Political Action Committee|Organization': 'organisation',
+  'Union|Organization': 'organisation',
+  'Other|Organization': 'organisation',
+  '|Organization': 'organisation',
+  'Business|': 'organisation',
+  'Political Action Committee|': 'organisation',
+  'Union|': 'organisation',
+  'Other|': 'organisation',
+  'Party|Organization': 'party_caucus',
+  'Caucus|Organization': 'party_caucus',
+  'Party|': 'party_caucus',
+  'Caucus|': 'party_caucus',
+  'Individual|Individual': 'individual',
+  'Other|Individual': 'individual',
+  'Low-cost Fundraiser|Individual': 'individual',
+  'Anonymous|Individual': 'individual',
+  'Individual|': 'individual',
+  'Anonymous|': 'individual',
+  '|Individual': 'individual',
+  '|': 'individual',
+  'Self|Individual': 'self',
+  'Self|': 'self',
+};
+
+export const waPdcProfile: StateAdapterProfile = {
+  classes: CLASSES,
+  tiers: ['chamber_district_family'],
+  chamberOf(officeText) {
+    return officeText === null ? null : (CHAMBERS[officeText.trim().toUpperCase()] ?? null);
+  },
+  termYears: null,
+  duplicateRule: 'none',
+  reportUrl(reportId) {
+    return reportId.startsWith(WA_PDC_C6_PREFIX)
+      ? waPdcC6DocumentUrl(reportId)
+      : waPdcReportUrl(reportId);
+  },
+  nameFormat: 'first_last',
+  stateNameTokens: ['WASHINGTON', 'WASH', 'WA'],
+  datasets: [CONTRIBUTIONS_DATASET, IE_DATASET],
+};
+
+// ---------------------------------------------------------------------------------------------
+// Pure helpers
+
+/** `<base>?<params>`, every value encoded by URLSearchParams. */
+export function buildSoqlUrl(base: string, params: Readonly<Record<string, string>>): string {
+  return `${base}?${new URLSearchParams(params).toString()}`;
+}
+
+/** A SoQL list of committee ids, each checked first; a year enters a query only as an integer. */
+function committeeList(ids: readonly string[]): string {
+  for (const id of ids) {
+    if (!COMMITTEE_ID.test(id)) {
+      throw new WaPdcError('filer_id_invalid');
+    }
+  }
+  return ids.map((id) => `'${id}'`).join(',');
+}
+
+function yearLiteral(year: number): string {
+  if (!Number.isInteger(year) || year < 1000 || year > 9999) {
+    throw new WaPdcError('response_invalid', 'year');
+  }
+  return String(year);
+}
+
+function text(row: Record<string, unknown>, key: string): string | null {
+  const value = row[key];
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed === '' ? null : trimmed;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+  return null;
+}
+
+function asRecord(row: unknown): Record<string, unknown> | null {
+  return typeof row === 'object' && row !== null && !Array.isArray(row)
+    ? (row as Record<string, unknown>)
+    : null;
+}
+
+function yearOf(value: string | null): number | null {
+  return value !== null && YEAR.test(value) ? Number.parseInt(value, 10) : null;
+}
+
+/** The first ten characters of a floating timestamp, when they are a real calendar date. */
+function dateOf(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+  const head = value.slice(0, 10);
+  const match = ISO_DATE.exec(head);
+  if (match === null) {
+    return null;
+  }
+  const month = Number.parseInt(match[2] ?? '', 10);
+  const day = Number.parseInt(match[3] ?? '', 10);
+  const year = Number.parseInt(match[1] ?? '', 10);
+  const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return month >= 1 && month <= 12 && day >= 1 && day <= days ? head : null;
+}
+
+function reportOf(value: string | null): string | null {
+  return value !== null && REPORT_NUMBER.test(value) ? value : null;
+}
+
+function centsOf(value: string | null): number | null {
+  if (value === null) {
+    return null;
+  }
+  try {
+    return parseCents(value);
+  } catch (error) {
+    if (error instanceof AmountFormatError) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+/** `<code>|<contributor_category>`, an empty part for a missing field. */
+function classOf(row: Record<string, unknown>): string {
+  return `${text(row, 'code') ?? ''}|${text(row, 'contributor_category') ?? ''}`;
+}
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Report numbers compared as numbers: the longer is greater, then byte order. */
+function reportOrder(a: string, b: string): number {
+  return a.length === b.length ? byteOrder(a, b) : a.length - b.length;
+}
+
+function bump(counts: Record<string, number>, reason: string): void {
+  counts[reason] = (counts[reason] ?? 0) + 1;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Parsers
+
+type FilerGroup = {
+  readonly filer: StateFiler;
+  readonly pdcFilerId: string | null;
+  readonly rowCount: number;
+};
+
+/** True when `a` is the group that names its committee: most rows, then the greater election year, then the name in byte order. */
+function wins(a: FilerGroup, b: FilerGroup): boolean {
+  if (a.rowCount !== b.rowCount) {
+    return a.rowCount > b.rowCount;
+  }
+  const ya = a.filer.electionYear ?? 0;
+  const yb = b.filer.electionYear ?? 0;
+  if (ya !== yb) {
+    return ya > yb;
+  }
+  return byteOrder(a.filer.candidateName, b.filer.candidateName) < 0;
+}
+
+/** The filer groups as one filer per committee id; rows with no valid committee id, name or year are dropped. */
+export function parseFilerRows(rows: readonly unknown[]): {
+  filers: StateFiler[];
+  pdcIds: ReadonlyMap<string, { pdcFilerId: string; electionYear: number }>;
+  variants: number;
+  dropped: number;
+} {
+  const best = new Map<string, FilerGroup>();
+  let variants = 0;
+  let dropped = 0;
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    const committeeId = row === null ? null : text(row, 'committee_id');
+    const candidateName = row === null ? null : text(row, 'filer_name');
+    const electionYear = row === null ? null : yearOf(text(row, 'election_year'));
+    const rowCount = row === null ? null : text(row, 'row_count');
+    if (
+      row === null ||
+      committeeId === null ||
+      !COMMITTEE_ID.test(committeeId) ||
+      candidateName === null ||
+      electionYear === null
+    ) {
+      dropped += 1;
+      continue;
+    }
+    const group: FilerGroup = {
+      filer: {
+        filerId: committeeId,
+        officeText: text(row, 'office'),
+        district: text(row, 'legislative_district'),
+        candidateName,
+        electionYear,
+      },
+      pdcFilerId: text(row, 'filer_id'),
+      rowCount: rowCount !== null && /^[0-9]{1,12}$/u.test(rowCount) ? Number(rowCount) : 0,
+    };
+    const known = best.get(committeeId);
+    if (known === undefined) {
+      best.set(committeeId, group);
+      continue;
+    }
+    variants += 1;
+    if (wins(group, known)) {
+      best.set(committeeId, group);
+    }
+  }
+  const ordered = [...best.values()].sort((a, b) => byteOrder(a.filer.filerId, b.filer.filerId));
+  const pdcIds = new Map<string, { pdcFilerId: string; electionYear: number }>();
+  for (const group of ordered) {
+    if (group.pdcFilerId !== null && group.filer.electionYear !== null) {
+      pdcIds.set(group.filer.filerId, {
+        pdcFilerId: group.pdcFilerId,
+        electionYear: group.filer.electionYear,
+      });
+    }
+  }
+  return { filers: ordered.map((group) => group.filer), pdcIds, variants, dropped };
+}
+
+export type IndividualTotal = {
+  readonly filerId: string;
+  readonly contributorClass: string;
+  readonly cents: number;
+  readonly rows: number;
+  readonly lastDate: string;
+  readonly lastReport: string;
+};
+
+/** True for a row the source marks as an organisation's; any other row never yields a name. */
+function isOrganisationRow(row: Record<string, unknown>): boolean {
+  return text(row, 'contributor_category') === 'Organization';
+}
+
+/**
+ * One page of the named query. Only the listed fields of a row are read; an organisation's row
+ * yields its name, an individual's row (possible only in a full-row response) is added to a total
+ * by filer and class in memory and yields no name.
+ */
+export function parseContributionPage(rows: readonly unknown[]): {
+  named: StateContributionRow[];
+  individualTotals: ReadonlyMap<string, IndividualTotal>;
+  dropped: Record<string, number>;
+} {
+  const named: StateContributionRow[] = [];
+  const totals = new Map<string, IndividualTotal>();
+  const dropped: Record<string, number> = {};
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    const filerId = row === null ? null : text(row, 'committee_id');
+    if (row === null || filerId === null || !COMMITTEE_ID.test(filerId)) {
+      bump(dropped, 'row_invalid');
+      continue;
+    }
+    const amountCents = centsOf(text(row, 'amount'));
+    const date = dateOf(text(row, 'receipt_date'));
+    const reportId = reportOf(text(row, 'report_number'));
+    if (amountCents === null || date === null || reportId === null) {
+      bump(dropped, 'row_invalid');
+      continue;
+    }
+    const contributorClass = classOf(row);
+    if (isOrganisationRow(row)) {
+      named.push({
+        filerId,
+        reportId,
+        date,
+        amountCents,
+        contributorClass,
+        organisationName: text(row, 'contributor_name'),
+      });
+      continue;
+    }
+    const key = `${filerId}|${contributorClass}`;
+    const known = totals.get(key);
+    if (known === undefined) {
+      totals.set(key, {
+        filerId,
+        contributorClass,
+        cents: amountCents,
+        rows: 1,
+        lastDate: date,
+        lastReport: reportId,
+      });
+    } else {
+      totals.set(key, {
+        ...known,
+        cents: known.cents + amountCents,
+        rows: known.rows + 1,
+        lastDate: date > known.lastDate ? date : known.lastDate,
+        lastReport: reportOrder(reportId, known.lastReport) > 0 ? reportId : known.lastReport,
+      });
+    }
+  }
+  return { named, individualTotals: totals, dropped };
+}
+
+/** A server sum: a decimal string with at most two decimals once trailing zeros are removed. */
+function sumCents(value: string): number {
+  const match = /^([+-]?\d+)(?:\.(\d*))?$/u.exec(value.trim());
+  if (match === null) {
+    throw new WaPdcError('amount_format');
+  }
+  const fraction = (match[2] ?? '').replace(/0+$/u, '');
+  if (fraction.length > 2) {
+    throw new WaPdcError('amount_format');
+  }
+  try {
+    return parseCents(fraction === '' ? (match[1] ?? '') : `${match[1] ?? ''}.${fraction}`);
+  } catch (error) {
+    if (error instanceof AmountFormatError) {
+      throw new WaPdcError('amount_format');
+    }
+    throw error;
+  }
+}
+
+/** The individuals' server sums, one total row per group with no name; three decimals throw amount_format. */
+export function parseIndividualSums(rows: readonly unknown[]): {
+  totals: StateContributionRow[];
+  dropped: Record<string, number>;
+} {
+  const totals: StateContributionRow[] = [];
+  const dropped: Record<string, number> = {};
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    const filerId = row === null ? null : text(row, 'committee_id');
+    const sum = row === null ? null : text(row, 'amount_sum');
+    if (row === null || filerId === null || !COMMITTEE_ID.test(filerId) || sum === null) {
+      bump(dropped, 'row_invalid');
+      continue;
+    }
+    const amountCents = sumCents(sum);
+    const date = dateOf(text(row, 'last_date'));
+    const reportId = reportOf(text(row, 'last_report'));
+    if (date === null || reportId === null) {
+      bump(dropped, 'row_invalid');
+      continue;
+    }
+    totals.push({
+      filerId,
+      reportId,
+      date,
+      amountCents,
+      contributorClass: classOf(row),
+      organisationName: null,
+    });
+  }
+  return { totals, dropped };
+}
+
+const IE_TYPES: ReadonlySet<string> = new Set([
+  'Independent Expenditure',
+  'Independent Expenditure Ad',
+  'Electioneering Communication',
+]);
+
+const POSITIONS: Readonly<Record<string, StateSpendingRow['position']>> = {
+  For: 'support',
+  Against: 'oppose',
+};
+
+/** The spending rows with their campaign, the sponsor's position and the attributed amount. */
+export function parseSpendingRows(
+  rows: readonly unknown[],
+  campaignOf: (row: {
+    committeeId: string | null;
+    pdcFilerId: string | null;
+    electionYear: number;
+  }) => string | null,
+): { spending: StateSpendingRow[]; dropped: Record<string, number> } {
+  const spending: StateSpendingRow[] = [];
+  const dropped: Record<string, number> = {};
+  for (const raw of rows) {
+    const row = asRecord(raw);
+    const electionYear = row === null ? null : yearOf(text(row, 'election_year'));
+    if (row === null || electionYear === null) {
+      bump(dropped, 'row_invalid');
+      continue;
+    }
+    const reportType = text(row, 'report_type');
+    if (reportType === null || !IE_TYPES.has(reportType)) {
+      bump(dropped, 'ie_type_other');
+      continue;
+    }
+    const filerId = campaignOf({
+      committeeId: text(row, 'candidate_committee_id'),
+      pdcFilerId: text(row, 'candidate_filer_id'),
+      electionYear,
+    });
+    if (filerId === null) {
+      bump(dropped, 'ie_unjoined');
+      continue;
+    }
+    const forOrAgainst = text(row, 'for_or_against');
+    const position = forOrAgainst === null ? undefined : POSITIONS[forOrAgainst];
+    if (position === undefined) {
+      bump(dropped, 'ie_position_unknown');
+      continue;
+    }
+    const portion = text(row, 'portion_of_amount');
+    if (portion === null) {
+      bump(dropped, 'ie_amount_missing');
+      continue;
+    }
+    const amountCents = centsOf(portion);
+    const reportId = reportOf(text(row, 'report_number'));
+    const reportDate = text(row, 'report_date');
+    const date = dateOf(reportDate);
+    if (amountCents === null || reportId === null || (reportDate !== null && date === null)) {
+      bump(dropped, 'row_invalid');
+      continue;
+    }
+    const sponsor = text(row, 'sponsor_name');
+    if (sponsor === null) {
+      bump(dropped, 'ie_sponsor_missing');
+      continue;
+    }
+    spending.push({
+      filerId,
+      sponsor,
+      position,
+      amountCents,
+      reportId: `${WA_PDC_C6_PREFIX}${reportId}`,
+      date,
+    });
+  }
+  return { spending, dropped };
+}
+
+/**
+ * The campaign of a spending row: its candidate committee id when the row has one, otherwise the
+ * one committee whose PDC filer id and election year equal the row's; none, or two, is null.
+ */
+export function spendingCampaignOf(
+  pdcIds: ReadonlyMap<string, { pdcFilerId: string; electionYear: number }>,
+): (row: {
+  committeeId: string | null;
+  pdcFilerId: string | null;
+  electionYear: number;
+}) => string | null {
+  const byFiler = new Map<string, string[]>();
+  for (const [committeeId, { pdcFilerId, electionYear }] of pdcIds) {
+    const key = `${pdcFilerId}|${String(electionYear)}`;
+    const list = byFiler.get(key);
+    if (list === undefined) {
+      byFiler.set(key, [committeeId]);
+    } else {
+      list.push(committeeId);
+    }
+  }
+  return (row) => {
+    if (row.committeeId !== null) {
+      return COMMITTEE_ID.test(row.committeeId) ? row.committeeId : null;
+    }
+    if (row.pdcFilerId === null) {
+      return null;
+    }
+    const found = byFiler.get(`${row.pdcFilerId}|${String(row.electionYear)}`) ?? [];
+    return found.length === 1 ? (found[0] ?? null) : null;
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Fetching
+
+/** The UTC date of an HTTP date header; null when absent or unreadable. */
+function headerDate(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+  const at = new Date(value);
+  return Number.isNaN(at.getTime()) ? null : at.toISOString().slice(0, 10);
+}
+
+async function readCapped(body: Readable): Promise<Buffer | null> {
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+  for await (const chunk of body) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
+    bytes += buffer.length;
+    if (bytes > WA_RESPONSE_MAX_BYTES) {
+      body.destroy();
+      return null;
+    }
+    chunks.push(buffer);
+  }
+  return Buffer.concat(chunks);
+}
+
+function refused(result: Exclude<StreamResult, { kind: 'streamed' }>): WaPdcError {
+  const why =
+    result.kind === 'disallowed'
+      ? result.reason
+      : result.kind === 'error'
+        ? result.reason
+        : result.kind;
+  return new WaPdcError(
+    result.kind === 'error' && result.reason === 'too_large'
+      ? 'response_too_large'
+      : 'request_failed',
+    why,
+  );
+}
+
+/** Streams one request and parses its JSON; nothing is cached or written. */
+export async function streamJson(
+  ctx: RunContext,
+  url: string,
+): Promise<{ json: unknown; lastModified: string | null }> {
+  const got: { json: unknown; lastModified: string | null; tooLarge: boolean; bad: boolean } = {
+    json: undefined,
+    lastModified: null,
+    tooLarge: false,
+    bad: false,
+  };
+  const result = await ctx.fetcher.stream({ url, class: 'api' }, async (body, meta) => {
+    got.lastModified = meta.lastModified;
+    const bytes = await readCapped(body);
+    if (bytes === null) {
+      got.tooLarge = true;
+      return 'abort';
+    }
+    try {
+      got.json = JSON.parse(bytes.toString('utf8')) as unknown;
+    } catch {
+      got.bad = true;
+    }
+    return 'done';
+  });
+  if (got.tooLarge) {
+    throw new WaPdcError('response_too_large');
+  }
+  if (result.kind !== 'streamed') {
+    throw refused(result);
+  }
+  if (result.status < 200 || result.status > 299) {
+    throw new WaPdcError('request_failed', `status ${String(result.status)}`);
+  }
+  if (got.bad || got.json === undefined) {
+    throw new WaPdcError('response_invalid', 'not JSON');
+  }
+  return { json: got.json, lastModified: got.lastModified };
+}
+
+/** The recorded `fields` list of a dataset, or null when its entry has none. */
+export type RecordedFields = Readonly<Record<string, readonly string[] | null>>;
+
+async function recordedFieldsFromRegister(): Promise<RecordedFields> {
+  const sources = await loadSources();
+  const out: Record<string, readonly string[] | null> = {};
+  for (const id of SOURCE_IDS) {
+    out[id] = sources.find((entry) => entry.id === id)?.fields ?? null;
+  }
+  return out;
+}
+
+export type WaPdcAdapterOptions = {
+  /** The `fields` lists of data/sources.yaml; read from the register when absent. */
+  readonly recordedFields?: () => Promise<RecordedFields>;
+};
+
+type WaPdcAdapter = StateMoneyAdapter & {
+  report(): AdapterReport;
+  spending(ctx: RunContext, window: StateWindow): AsyncIterable<StateSpendingRow>;
+};
+
+/** One fresh `wa-pdc` adapter: it remembers its field check, its filers and its counts. */
+export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdapter {
+  const loadFields = options.recordedFields ?? recordedFieldsFromRegister;
+  let fieldsChecked: Promise<void> | null = null;
+  let pdcIds: ReadonlyMap<string, { pdcFilerId: string; electionYear: number }> | null = null;
+  let today: string | null = null;
+  const editions: Record<string, string | null | undefined> = {};
+  const dropped: Record<string, number> = {};
+  let rowsRead = 0;
+  let requests = 0;
+
+  const addDropped = (counts: Readonly<Record<string, number>>): void => {
+    for (const [reason, count] of Object.entries(counts)) {
+      dropped[reason] = (dropped[reason] ?? 0) + count;
+    }
+  };
+
+  const request = async (ctx: RunContext, url: string, dataset: string | null) => {
+    today = ctx.today;
+    requests += 1;
+    const answer = await streamJson(ctx, url);
+    if (dataset !== null && editions[dataset] === undefined) {
+      editions[dataset] = headerDate(answer.lastModified);
+    }
+    return answer.json;
+  };
+
+  /** 08's field check: every column named is in the metadata and in the recorded field list. */
+  const checkFields = async (ctx: RunContext): Promise<void> => {
+    const recorded = await loadFields();
+    for (const [datasetId, dataset] of [
+      [CONTRIBUTIONS_ID, CONTRIBUTIONS_DATASET],
+      [IE_ID, IE_DATASET],
+    ] as const) {
+      const json = asRecord(await request(ctx, WA_PDC_METADATA(datasetId), null));
+      const columns = json?.['columns'];
+      if (!Array.isArray(columns)) {
+        throw new WaPdcError('response_invalid', `${datasetId} metadata`);
+      }
+      const present = new Set(
+        columns
+          .map((column) => asRecord(column)?.['fieldName'])
+          .filter((name): name is string => typeof name === 'string'),
+      );
+      const listed = recorded[dataset] ?? null;
+      if (listed === null) {
+        dropped['fields_unrecorded'] = (dropped['fields_unrecorded'] ?? 0) + 1;
+      }
+      const listedSet = listed === null ? null : new Set(listed);
+      for (const column of WA_PDC_COLUMNS[datasetId]) {
+        if (!present.has(column) || (listedSet !== null && !listedSet.has(column))) {
+          throw new DatasetFieldsChanged(datasetId, column);
+        }
+      }
+    }
+  };
+
+  const ensureFields = (ctx: RunContext): Promise<void> => {
+    fieldsChecked ??= checkFields(ctx);
+    return fieldsChecked;
+  };
+
+  /** Every page of a query: a page of exactly SOCRATA_PAGE_ROWS rows asks for the next. */
+  async function* pages(
+    ctx: RunContext,
+    base: string,
+    params: Readonly<Record<string, string>>,
+    dataset: string,
+  ): AsyncIterable<unknown[]> {
+    for (let offset = 0; ; offset += SOCRATA_PAGE_ROWS) {
+      const json = await request(
+        ctx,
+        buildSoqlUrl(base, {
+          ...params,
+          $limit: String(SOCRATA_PAGE_ROWS),
+          $offset: String(offset),
+        }),
+        dataset,
+      );
+      if (!Array.isArray(json)) {
+        throw new WaPdcError('response_invalid', 'not a row set');
+      }
+      rowsRead += json.length;
+      yield json;
+      if (json.length < SOCRATA_PAGE_ROWS) {
+        return;
+      }
+    }
+  }
+
+  /**
+   * Every legislative campaign since the state money floor (D-1024), each its own committee and
+   * window. data.wa.gov keeps a rolling ten years, so the oldest years leave it as it rolls.
+   */
+  const readFilers = async (ctx: RunContext): Promise<StateFiler[]> => {
+    await ensureFields(ctx);
+    const rows: unknown[] = [];
+    for await (const page of pages(
+      ctx,
+      WA_PDC_CONTRIBUTIONS,
+      {
+        $select: FILER_SELECT.join(','),
+        $where: `type='Candidate' AND office in('STATE REPRESENTATIVE','STATE SENATOR') AND election_year >= ${yearLiteral(STATE_MONEY_FIRST_YEAR)}`,
+        $group: FILER_GROUP,
+        $order: 'committee_id,filer_name',
+      },
+      CONTRIBUTIONS_DATASET,
+    )) {
+      for (const row of page) rows.push(row);
+    }
+    const parsed = parseFilerRows(rows);
+    if (parsed.dropped > 0) {
+      dropped['filer_invalid'] = (dropped['filer_invalid'] ?? 0) + parsed.dropped;
+    }
+    ctx.log.info('wa_pdc.filers', {
+      filers: parsed.filers.length,
+      variants: parsed.variants,
+      dropped: parsed.dropped,
+    });
+    pdcIds = parsed.pdcIds;
+    return parsed.filers;
+  };
+
+  const latestCampaign = (window: StateWindow): void => {
+    if (window.rule !== 'latest_campaign') {
+      throw new WaPdcError('window_rule_unsupported');
+    }
+  };
+
+  const adapter: WaPdcAdapter = {
+    id: 'wa-pdc',
+    state: 'WA',
+
+    async *filers(ctx) {
+      yield* await readFilers(ctx);
+    },
+
+    async *contributions(ctx, window) {
+      latestCampaign(window);
+      await ensureFields(ctx);
+      const cycle = yearLiteral(window.cycle);
+      for (let at = 0; at < window.filerIds.length; at += FILER_ID_CHUNK) {
+        const ids = committeeList(window.filerIds.slice(at, at + FILER_ID_CHUNK));
+        const named: StateContributionRow[] = [];
+        const inMemory = new Map<string, IndividualTotal>();
+        for await (const page of pages(
+          ctx,
+          WA_PDC_CONTRIBUTIONS,
+          {
+            $select: ORG_SELECT.join(','),
+            $where: `election_year=${cycle} AND committee_id in(${ids}) AND contributor_category='Organization'`,
+            $order: 'id',
+          },
+          CONTRIBUTIONS_DATASET,
+        )) {
+          const parsed = parseContributionPage(page);
+          addDropped(parsed.dropped);
+          for (const row of parsed.named) named.push(row);
+          for (const [key, total] of parsed.individualTotals) {
+            const known = inMemory.get(key);
+            inMemory.set(
+              key,
+              known === undefined
+                ? total
+                : {
+                    ...known,
+                    cents: known.cents + total.cents,
+                    rows: known.rows + total.rows,
+                    lastDate: total.lastDate > known.lastDate ? total.lastDate : known.lastDate,
+                    lastReport:
+                      reportOrder(total.lastReport, known.lastReport) > 0
+                        ? total.lastReport
+                        : known.lastReport,
+                  },
+            );
+          }
+        }
+        const sums: StateContributionRow[] = [];
+        for await (const page of pages(
+          ctx,
+          WA_PDC_CONTRIBUTIONS,
+          {
+            $select: SUM_SELECT.join(','),
+            $where: `election_year=${cycle} AND committee_id in(${ids}) AND (contributor_category='Individual' OR contributor_category IS NULL)`,
+            $group: 'committee_id,code,contributor_category',
+            $order: 'committee_id,code',
+          },
+          CONTRIBUTIONS_DATASET,
+        )) {
+          const parsed = parseIndividualSums(page);
+          addDropped(parsed.dropped);
+          for (const row of parsed.totals) sums.push(row);
+        }
+        yield* named;
+        for (const total of inMemory.values()) {
+          yield {
+            filerId: total.filerId,
+            reportId: total.lastReport,
+            date: total.lastDate,
+            amountCents: total.cents,
+            contributorClass: total.contributorClass,
+            organisationName: null,
+          };
+        }
+        yield* sums;
+      }
+    },
+
+    async *spending(ctx, window) {
+      latestCampaign(window);
+      if (pdcIds === null) {
+        await readFilers(ctx);
+      }
+      const campaignOf = spendingCampaignOf(pdcIds ?? new Map());
+      const wanted = new Set(window.filerIds);
+      for await (const page of pages(
+        ctx,
+        WA_PDC_IE,
+        {
+          $select: IE_SELECT.join(','),
+          $where: `election_year=${yearLiteral(window.cycle)} AND candidate_office_type='Legislative'`,
+          $order: 'id',
+        },
+        IE_DATASET,
+      )) {
+        const parsed = parseSpendingRows(page, campaignOf);
+        addDropped(parsed.dropped);
+        for (const row of parsed.spending) {
+          if (wanted.has(row.filerId)) {
+            yield row;
+          }
+        }
+      }
+    },
+
+    report() {
+      const datasets: Record<
+        string,
+        { edition: string; downloaded_on: string; source_url: string }
+      > = {};
+      if (today !== null) {
+        for (const [dataset, url] of [
+          [CONTRIBUTIONS_DATASET, WA_PDC_CONTRIBUTIONS],
+          [IE_DATASET, WA_PDC_IE],
+        ] as const) {
+          const edition = editions[dataset];
+          if (edition === undefined && dataset === IE_DATASET) {
+            continue;
+          }
+          datasets[dataset] = { edition: edition ?? today, downloaded_on: today, source_url: url };
+        }
+      }
+      return {
+        datasets,
+        rowsRead,
+        requests,
+        duplicatesRemoved: 0,
+        rowsDropped: Object.entries(dropped)
+          .sort(([a], [b]) => byteOrder(a, b))
+          .map(([reason, count]) => ({ reason, count })),
+      };
+    },
+  };
+  return adapter;
+}
+
+export const waPdcEntry: StateAdapterEntry = {
+  id: 'wa-pdc',
+  state: 'WA',
+  profile: waPdcProfile,
+  create: () => createWaPdcAdapter(),
+};

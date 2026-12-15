@@ -1,0 +1,48 @@
+# South Carolina's official candidate forms (PIPE-forms, D-334): the State Election Commission's own
+# files, as its Candidate Information page links them. Write-in candidates file no form. Campaign
+# committees and candidates file with the State Ethics Commission only through its electronic filing
+# system, which has no form to list.
+- id: sc-statement-of-intention-party-pledge
+  kind: declaration
+  title: Statement of Intention of Candidacy/Party Pledge Form (SICPP)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://scvotes.gov/wp-content/uploads/2024/03/SEC-FRM-1009-202312-Statement-of-Intention-of-Candidacy-Pledge-1.pdf
+  field_map: data/forms/sc/sc-statement-of-intention-party-pledge.fieldmap.yaml
+- id: sc-statement-of-intention-nonpartisan
+  kind: declaration
+  title: Statement of Intention of Candidacy Form – Nonpartisan
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://scvotes.gov/wp-content/uploads/2025/08/SEC-FRM-6210-202508-Statement-of-Intention-of-Candidacy-Nonpartisan.pdf
+  field_map: data/forms/sc/sc-statement-of-intention-nonpartisan.fieldmap.yaml
+- id: sc-petition
+  kind: petition
+  title: Petition Form
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://scvotes.gov/wp-content/uploads/2022/08/SEC-FRM-1000-200910-Petition-Form.pdf
+  field_map: data/forms/sc/sc-petition.fieldmap.yaml
+- id: sc-sheriff-filing-affidavit
+  kind: other
+  title: Filing Affidavit (Sheriff)
+  office_types:
+    - sheriff
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://scvotes.gov/wp-content/uploads/2022/08/SEC-FRM-1011-201906-Sheriff-Filing-Affidavit.pdf
+  field_map: data/forms/sc/sc-sheriff-filing-affidavit.fieldmap.yaml
+# The coroner's affidavit: no office type is the coroner's alone, so it is listed for the county row
+# offices the coroner is filed under, its title naming the office.
+- id: sc-coroner-filing-affidavit
+  kind: other
+  title: Filing Affidavit (Coroner)
+  office_types:
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://scvotes.gov/wp-content/uploads/2022/08/SEC-FRM-1012-201801-Coroner-Filing-Affidavit.pdf
+  field_map: data/forms/sc/sc-coroner-filing-affidavit.fieldmap.yaml

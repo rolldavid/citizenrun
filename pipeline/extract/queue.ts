@@ -1,5 +1,6 @@
 // The AI queue (PIPE-ai-runner "Queue", D-285): one entry per text unit and pass. The crawl writes
 // per-state incoming files; only the AI commands merge them into the queue, so it has one writer.
+// `ai-submit` also merges the entries of the daily crawl's change events (PIPE-extract-on-change).
 import {
   EXTRACTION_FIELDS,
   FIELD_FORMATS,
@@ -21,6 +22,7 @@ import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
+import { holderFindingsStale } from './unit-versions.ts';
 
 export const QueueRefSchema = z.strictObject({
   ref: z.string().regex(/^[oc]\d{1,3}$/),
@@ -29,6 +31,10 @@ export const QueueRefSchema = z.strictObject({
   label: text(300),
 });
 export type QueueRef = z.infer<typeof QueueRefSchema>;
+
+/** The kinds of page stage 6 extracts; an entry built from a change event names its page's. */
+export const QUEUE_PAGE_KINDS = ['site', 'notice', 'calendar', 'roster'] as const;
+export type QueuePageKind = (typeof QUEUE_PAGE_KINDS)[number];
 
 export const QueueEntrySchema = z.strictObject({
   text_sha256: z.string().regex(/^[0-9a-f]{64}$/),
@@ -43,6 +49,8 @@ export const QueueEntrySchema = z.strictObject({
   est_input_tokens: z.int().min(1).max(PROMPT_TOKEN_LIMIT),
   enqueued_at: IsoInstantSchema,
   content: z.enum(['text', 'pdf']),
+  // The page kind the entry was built for (PIPE-extract-on-change); absent on the crawl's entries.
+  page_kind: z.enum(QUEUE_PAGE_KINDS).optional(),
   resubmit: z.literal(true).optional(),
   not_before: IsoDateSchema.optional(),
 });
@@ -159,6 +167,18 @@ function addedChars(
   return chars;
 }
 
+/** Of two page kinds, the one the urgent submission looks for first; absent when neither is set. */
+const PAGE_KIND_RANK: readonly QueuePageKind[] = ['notice', 'calendar', 'roster', 'site'];
+
+function unionPageKind(
+  a: QueuePageKind | undefined,
+  b: QueuePageKind | undefined,
+): QueuePageKind | undefined {
+  if (a === undefined) return b;
+  if (b === undefined) return a;
+  return PAGE_KIND_RANK.indexOf(a) <= PAGE_KIND_RANK.indexOf(b) ? a : b;
+}
+
 /**
  * Combines two entries of one text and pass (PIPE-ai-runner "Queue"): pass A takes the union of
  * jurisdictions, refs (renumbered) and fields; pass B keeps the newer entry.
@@ -172,6 +192,7 @@ export function unionEntries(a: QueueEntry, b: QueueEntry): QueueEntry {
   if (a.pass === 'B') {
     return newer;
   }
+  const pageKind = unionPageKind(a.page_kind, b.page_kind);
   const refsByKey = new Map<string, QueueRef>();
   for (const ref of [...older.refs, ...newer.refs]) {
     refsByKey.set(ref.key, ref);
@@ -207,6 +228,7 @@ export function unionEntries(a: QueueEntry, b: QueueEntry): QueueEntry {
     est_input_tokens: estimate,
     enqueued_at: newer.enqueued_at,
     content: a.content,
+    ...(pageKind === undefined ? {} : { page_kind: pageKind }),
     ...(resubmit ? { resubmit: true as const } : {}),
     ...(notBefore === undefined ? {} : { not_before: notBefore }),
   };
@@ -325,13 +347,21 @@ export async function writeIncoming(
   }
 }
 
-/** True when the text and pass already have a findings file (D-285 rule 2). */
+/**
+ * True when the text and pass already have a current findings file (D-285 rule 2). A pass A file
+ * that kept a holder name under a prompt version before `extract-v3`, for a text now asked with
+ * `extract-v3`, is not current: the text is extracted once more (D-1017).
+ */
 export async function findingsExist(
   bucket: DataBucket,
   textSha256: string,
   pass: 'A' | 'B',
 ): Promise<boolean> {
-  return (await bucket.head(bucketKeys.findings(textSha256, pass))) !== null;
+  if (pass === 'B') {
+    return (await bucket.head(bucketKeys.findings(textSha256, pass))) !== null;
+  }
+  const file = await bucket.getJson(bucketKeys.findings(textSha256, pass), z.unknown());
+  return file !== null && !(await holderFindingsStale(bucket, file));
 }
 
 export type MergeCounts = {
@@ -340,14 +370,62 @@ export type MergeCounts = {
   readonly skippedDone: number;
 };
 
+const OPEN_MARKER_SUFFIX = '.json';
+
+/** What the in-flight check reads of a page manifest; a label manifest does not parse. */
+const InFlightManifestSchema = z.object({
+  purpose: z.enum(['extract', 'calibration']),
+  items: z.array(z.object({ text_sha256: z.string(), pass: z.enum(['A', 'B']) })),
+});
+
 /**
- * The incoming files merged into the queue in memory: the merged queue, the keys read and the
- * counts. Nothing is written; `mergeIncoming` writes and deletes.
+ * The queue keys of every entry in a batch that is open or pending (its manifest written, its
+ * results not yet collected). A change event read again on a later run never resubmits a text
+ * whose request is still in flight.
+ */
+export async function inFlightKeys(bucket: DataBucket): Promise<ReadonlySet<string>> {
+  const manifests: string[] = [];
+  const openPrefix = bucketKeys.aiBatchOpenPrefix();
+  for await (const info of bucket.list(openPrefix)) {
+    const name = info.key.slice(openPrefix.length);
+    if (name.endsWith(OPEN_MARKER_SUFFIX) && !name.includes('/')) {
+      manifests.push(bucketKeys.aiBatchManifest(name.slice(0, -OPEN_MARKER_SUFFIX.length)));
+    }
+  }
+  for await (const info of bucket.list(bucketKeys.aiBatchPendingPrefix())) {
+    if (info.key.endsWith(OPEN_MARKER_SUFFIX)) {
+      manifests.push(info.key);
+    }
+  }
+  const keys = new Set<string>();
+  for (const key of manifests.sort(byString)) {
+    const parsed = InFlightManifestSchema.safeParse(await bucket.getJson(key, z.unknown()));
+    if (!parsed.success) continue;
+    for (const item of parsed.data.items) {
+      keys.add(queueKey(item));
+    }
+  }
+  return keys;
+}
+
+/**
+ * The incoming files, and the entries built from the daily crawl's change events, merged into the
+ * queue in memory: the merged queue, the keys read and the counts. Both sources are merged alike:
+ * an entry whose text and pass have current findings is skipped, any other is combined with the
+ * queued entry of its key (PIPE-extract-on-change). A change entry whose request is in flight is
+ * also skipped. Nothing is written; `mergeIncoming` writes and deletes.
  */
 export async function mergedQueue(
   bucket: DataBucket,
   log: Logger,
-): Promise<{ readonly queue: QueueEntry[]; readonly keys: readonly string[] } & MergeCounts> {
+  changes: readonly QueueEntry[] = [],
+): Promise<
+  {
+    readonly queue: QueueEntry[];
+    readonly keys: readonly string[];
+    readonly changesMerged: number;
+  } & MergeCounts
+> {
   const listed: string[] = [];
   for await (const info of bucket.list(bucketKeys.aiQueueIncomingPrefix())) {
     if (info.key.endsWith(INCOMING_SUFFIX)) {
@@ -364,6 +442,35 @@ export async function mergedQueue(
   let skippedDone = 0;
   let refused = 0;
   const mismatches: QueueUnionMismatchSample[] = [];
+  /** One entry of either source into the queue; true when it was added or combined. */
+  const mergeOne = async (entry: QueueEntry): Promise<boolean> => {
+    if (await findingsExist(bucket, entry.text_sha256, entry.pass)) {
+      skippedDone += 1;
+      return false;
+    }
+    const id = queueKey(entry);
+    const existing = byKey.get(id);
+    if (existing === undefined) {
+      byKey.set(id, entry);
+      merged += 1;
+      return true;
+    }
+    const combined = combineEntries(existing, entry);
+    if (combined.kind === 'union') {
+      byKey.set(id, combined.entry);
+      merged += 1;
+      return true;
+    }
+    if (combined.kind === 'refused') {
+      // A union past the schema's bounds (jurisdictions or refs) keeps the queued entry.
+      refused += 1;
+    } else {
+      // One text in two states (or as text and as PDF) keeps the queued entry; one bad pair
+      // never stops the merge.
+      mismatches.push(combined.sample);
+    }
+    return false;
+  };
   for (const key of listed) {
     // A key the crawl replaced between the list and the read is skipped.
     const entries = await readEntries(bucket, key);
@@ -372,48 +479,54 @@ export async function mergedQueue(
     }
     keys.push(key);
     for (const entry of entries) {
-      if (await findingsExist(bucket, entry.text_sha256, entry.pass)) {
-        skippedDone += 1;
+      await mergeOne(entry);
+    }
+  }
+  let changesMerged = 0;
+  if (changes.length > 0) {
+    const inFlight = await inFlightKeys(bucket);
+    let skippedInFlight = 0;
+    for (const entry of changes) {
+      if (inFlight.has(queueKey(entry))) {
+        skippedInFlight += 1;
         continue;
       }
-      const id = queueKey(entry);
-      const existing = byKey.get(id);
-      if (existing === undefined) {
-        byKey.set(id, entry);
-        merged += 1;
-        continue;
-      }
-      const combined = combineEntries(existing, entry);
-      if (combined.kind === 'union') {
-        byKey.set(id, combined.entry);
-        merged += 1;
-      } else if (combined.kind === 'refused') {
-        // A union past the schema's bounds (jurisdictions or refs) keeps the queued entry.
-        refused += 1;
-      } else {
-        // One text in two states (or as text and as PDF) keeps the queued entry; one bad pair
-        // never stops the merge.
-        mismatches.push(combined.sample);
+      if (await mergeOne(QueueEntrySchema.parse(entry))) {
+        changesMerged += 1;
       }
     }
+    log.info('ai_queue.changes_merged', {
+      entries: changes.length,
+      merged: changesMerged,
+      skippedInFlight,
+    });
   }
   if (refused > 0) {
     log.warn('ai_queue.union_refused', { entries: refused });
   }
   logUnionMismatches(log, 'merge', mismatches);
-  return { queue: [...byKey.values()], keys, files: keys.length, merged, skippedDone };
+  return {
+    queue: [...byKey.values()],
+    keys,
+    files: keys.length,
+    merged,
+    skippedDone,
+    changesMerged,
+  };
 }
 
 /**
- * Run first by every AI command, never by the crawl: merges the incoming files, writes the queue,
- * then deletes the files read. A crash between the write and the delete repeats an idempotent union.
+ * Run first by every AI command, never by the crawl: merges the incoming files (and, for
+ * `ai-submit`, the change entries), writes the queue, then deletes the files read. A crash between
+ * the write and the delete repeats an idempotent union.
  */
 export async function mergeIncoming(
   bucket: DataBucket,
   log: Logger,
+  changes: readonly QueueEntry[] = [],
 ): Promise<{ readonly files: number; readonly merged: number; readonly skippedDone: number }> {
-  const result = await mergedQueue(bucket, log);
-  if (result.keys.length > 0) {
+  const result = await mergedQueue(bucket, log, changes);
+  if (result.keys.length > 0 || result.changesMerged > 0) {
     await writeQueue(bucket, result.queue);
     await bucket.delete(result.keys);
   }

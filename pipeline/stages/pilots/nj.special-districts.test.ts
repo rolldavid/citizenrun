@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { njRules } from '@citizenrun/rules/states/nj';
 import { njSpecialDistrictsPart } from '@citizenrun/rules/states/nj/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -24,6 +25,7 @@ import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './har
 import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'nj', 'special-districts.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'nj');
 const FIXTURE = join(
   repoRoot(),
   'pipeline',
@@ -327,5 +329,125 @@ describe('New Jersey special districts', () => {
       ['2029-02-17', 'general'],
     ]);
     expect(electionsOf(run, officeOf('130972', 'special-district-other').slug)).toEqual([]);
+  });
+});
+
+// The statute pass on the merged template (D-942): the powers of the elected boards of fire
+// commissioners from the Fire District Law (N.J.S.A. 40A:14-70 et seq.), on the Division of Local
+// Government Services' copy. Every other block of the family is appointed and writes no office, and
+// an unclassified district takes the placeholder, which has no national defaults.
+describe('New Jersey statute pass, special-district', () => {
+  const FIRE_LAW =
+    'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF';
+  const LEVY_QUOTE =
+    'is voted affirmatively upon by a majority of the legal voters voting in the election, the budget shall be considered finally adopted, and the board of fire commissioners shall certify the amount to be raised by taxation to support the district budget to the assessor of the municipality';
+  const STAFF_QUOTE =
+    'The commissioners shall, by resolution, appoint persons to, determine the terms of, fix the compensation for, and prescribe the powers, functions and duties of all paid positions so established.';
+  const FIRE_POWERS = [
+    {
+      power: 'property-tax-levy',
+      relevance: 2,
+      source_url: FIRE_LAW,
+      quote: LEVY_QUOTE,
+      citation: 'N.J.S.A. 40A:14-78.5(a)',
+    },
+    {
+      power: 'public-employee-bargaining',
+      relevance: 3,
+      source_url: FIRE_LAW,
+      quote: STAFF_QUOTE,
+      citation: 'N.J.S.A. 40A:14-81.1(a)',
+    },
+  ];
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: njRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function fireEntry() {
+    const block = merged.template.template.special_districts.find((b) => b.key === 'fire-district');
+    const found = block?.offices.find((o) => o.key === 'fire-district-commissioners');
+    if (found === undefined) {
+      throw new Error('no fire-district-commissioners entry in the merged template');
+    }
+    return found;
+  }
+
+  function mergedOffices(pid6: string) {
+    return officesOf(merged, `census:${pid6}`);
+  }
+
+  function powerRows(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    expect(fireEntry().powers).toEqual(FIRE_POWERS);
+    const [wall, ...rest] = mergedOffices('152402'); // Wall Township Fire District 1
+    expect(rest).toEqual([]);
+    expect([wall?.title, wall?.office_type_id, wall?.placeholder]).toEqual([
+      'Wall Township Fire District 1 Board of Fire Commissioners',
+      'fire-district-board',
+      false,
+    ]);
+    // One row a power id, in power id order; `fire-district-board` has no national defaults, so the
+    // statute's two powers are the office's only rows.
+    expect(powerRows(wall?.slug ?? '')).toEqual([
+      ['property-tax-levy', 2, LEVY_QUOTE, FIRE_LAW],
+      ['public-employee-bargaining', 3, STAFF_QUOTE, FIRE_LAW],
+    ]);
+  });
+
+  it('an appointed or unclassified district carries no powers', () => {
+    // Utilities authorities (40:14B-4(a)), a soil conservation district (4:24-18) and a sewerage
+    // authority (40:14A-4(b)) are appointed: no office, so no rows.
+    for (const pid6 of ['130979', '225402', '130969', '130978']) {
+      expect(mergedOffices(pid6), pid6).toEqual([]);
+    }
+    // No enabling act was read for these, and `special-district-other` has no defaults (D-319).
+    for (const pid6 of ['130972', '192769']) {
+      const [office, ...rest] = mergedOffices(pid6);
+      expect(rest, pid6).toEqual([]);
+      expect([office?.office_type_id, office?.placeholder], pid6).toEqual([
+        'special-district-other',
+        true,
+      ]);
+      expect(powerRows(office?.slug ?? ''), pid6).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // A February district's terms are fixed by when they expire, at noon on the first Tuesday in
+    // March (40A:14-70(c)(2)); the statute states a beginning only for a district that votes at the
+    // general election (noon on the first Tuesday in December, 40A:14-70(d)(3)), a local exception
+    // (D-330). The entry, on the February schedule, has no term start.
+    expect(fireEntry().term_start).toBeNull();
+    expect(fireEntry().schedule).toBe('nj_district_fire');
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 40A:14-88: each board fixes its members' compensation, subject to review by the municipal
+    // governing body, with no amount and no ceiling in the statute: pay is the body's, so no pay
+    // column is set and no maximum is written.
+    expect(fireEntry().pay).toEqual({ local: true });
+    expect(fireEntry().pay_range).toBeNull();
+    const [wall] = mergedOffices('152402');
+    expect([
+      wall?.pay_kind,
+      wall?.pay_amount_cents,
+      wall?.pay_period,
+      wall?.pay_annual_cents,
+      wall?.pay_max_cents,
+      wall?.pay_max_period,
+    ]).toEqual([null, null, null, null, null, null]);
   });
 });

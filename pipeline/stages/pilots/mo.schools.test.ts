@@ -8,11 +8,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { moRules } from '@citizenrun/rules/states/mo';
 import { moSchoolsPart } from '@citizenrun/rules/states/mo/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { PowerEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -407,5 +408,279 @@ describe('MO school and education boards', () => {
     expect(
       officeTitled(metro, 'Francis Howell R-III School District Board of Education').term_years,
     ).toBe(4);
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/mo/ composed from every family's
+// fragment, expanded with the registered module over this family's saved units. Every expected
+// value is written by hand from the fragment and the cited sections.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'mo');
+const RSMO = 'https://revisor.mo.gov/main/OneSection.aspx?section=';
+
+type PowerRow = readonly [string, number, string | null, string | null];
+
+/** RSMo 99.820.2(1): the school boards appoint two members of a TIF commission, which advises. */
+const TIF_POWER: PowerRow = [
+  'school-tax-abatements',
+  1,
+  `${RSMO}99.820`,
+  'In all municipalities two members shall be appointed by the school boards whose districts are included within the redevelopment plan or redevelopment area.',
+];
+
+/** Every board of a seven-director or urban district: RSMo 171.011, 164.011, 168.201, 165.051. */
+const DISTRICT_POWERS: readonly PowerRow[] = [
+  [
+    'school-governance',
+    3,
+    `${RSMO}171.011`,
+    'The school board of each school district in the state may make all needful rules and regulations for the organization, grading and government in the school district.',
+  ],
+  [
+    'property-tax-levy',
+    2,
+    `${RSMO}164.011`,
+    'The school board of each district annually shall prepare an estimate of the amount of money to be raised by taxation for the ensuing school year, the rate required to produce the amount, and the rate necessary to sustain the school or schools of the district for the ensuing school year, to meet principal and interest payments on the bonded debt of the district and to provide the funds to meet other legitimate district purposes.',
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    `${RSMO}168.201`,
+    'The board of education in all districts except metropolitan districts may employ and contract with a superintendent for a term not to exceed three years from the time of making the contract, and may employ such other servants and agents as it deems necessary, and prescribe their powers, duties, compensation and term of office or employment which shall not exceed three years.',
+  ],
+  TIF_POWER,
+  [
+    'public-fund-investment',
+    3,
+    `${RSMO}165.051`,
+    "If any school district has money in the teachers', incidental, capital projects or debt service fund not needed within a reasonable period of time for the purpose for which the money was received, the school board in the district, if it deems it advisable, may invest the funds in either open time deposits or certificates of deposit",
+  ],
+];
+
+/** The metropolitan district's board (St. Louis City): RSMo 162.621.1. */
+const ST_LOUIS_CITY_POWERS: readonly PowerRow[] = [
+  [
+    'school-governance',
+    3,
+    `${RSMO}162.621`,
+    'The board of education shall have general and supervising control, government and management of the public schools and public school property of the district in the city and shall exercise generally all powers in the administration of the public school system therein.',
+  ],
+  ['property-tax-levy', 2, `${RSMO}162.621`, 'Levy taxes authorized by law for school purposes;'],
+  [
+    'public-employee-bargaining',
+    2,
+    `${RSMO}162.621`,
+    'It shall appoint the officers, agents and employees it deems necessary and proper and fix their compensation.',
+  ],
+  TIF_POWER,
+  ['public-fund-investment', 3, `${RSMO}162.621`, 'Invest the funds of the district;'],
+];
+
+/** The special school district's board of not more than 100,000 persons: RSMo 162.855, 162.875. */
+const SPECIAL_POWERS: readonly PowerRow[] = [
+  [
+    'school-governance',
+    3,
+    `${RSMO}162.855`,
+    'Establish and operate programs for the education of handicapped and severely handicapped children residing in the district subject to rules and regulations of the state board of education',
+  ],
+  [
+    'property-tax-levy',
+    2,
+    `${RSMO}162.875`,
+    'may sue and be sued, levy and collect taxes within the limitations of the Constitution of Missouri',
+  ],
+];
+
+/** Community college trustees: RSMo 178.770.2 and 178.860. */
+const TRUSTEE_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    2,
+    `${RSMO}178.770`,
+    'may sue and be sued, levy and collect taxes within the limitations of sections 178.770 to 178.890',
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    `${RSMO}178.860`,
+    'The board of trustees shall appoint the employees of the community college, define and assign their powers and duties and fix their compensation.',
+  ],
+];
+
+const SEVEN_DIRECTOR_KEYS = [
+  'board-of-education',
+  'board-of-education-kansas-city-at-large',
+  'board-of-education-kansas-city-subdistrict',
+  'board-of-education-independence',
+  'board-of-education-st-charles-county',
+] as const;
+
+function byPowerId(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+describe('Missouri statute pass, school', () => {
+  let mergedMetro: PilotRun;
+  let mergedPemiscot: PilotRun;
+
+  beforeAll(async () => {
+    mergedMetro = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: moRules,
+      units: await loadPilotUnits(join(FIXTURES, 'metro')),
+      today: TODAY,
+      now: NOW,
+    });
+    mergedPemiscot = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: moRules,
+      units: await loadPilotUnits(join(FIXTURES, 'pemiscot')),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(ownerKey: string, key: string) {
+    const entry = templateOfficeEntries(mergedMetro.template.template).find(
+      (e) => e.ownerKey === ownerKey && e.entry.key === key,
+    )?.entry;
+    if (entry === undefined) {
+      throw new Error(`no entry ${ownerKey}/${key}`);
+    }
+    return entry;
+  }
+
+  function entryPowers(entry: { readonly powers: readonly PowerEntry[] }): PowerRow[] {
+    return entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote]);
+  }
+
+  function powerRows(run: PilotRun, title: string): PowerRow[] {
+    const slug = officeTitled(run, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort(byPowerId);
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const key of SEVEN_DIRECTOR_KEYS) {
+      expect(entryPowers(mergedEntry('school-district', key)), key).toEqual(DISTRICT_POWERS);
+    }
+    expect(entryPowers(mergedEntry('school-district', 'board-of-education-st-louis-city'))).toEqual(
+      ST_LOUIS_CITY_POWERS,
+    );
+    expect(
+      entryPowers(mergedEntry('special-school-district', 'special-board-of-education')),
+    ).toEqual(SPECIAL_POWERS);
+    for (const key of ['board-of-trustees', 'board-of-trustees-subdistricts']) {
+      expect(entryPowers(mergedEntry('community-college-district', key)), key).toEqual(
+        TRUSTEE_POWERS,
+      );
+    }
+    // The expansion writes them with their quotes and sources, in place of the type's defaults.
+    for (const title of [
+      "Lee's Summit R-VII School District Board of Education",
+      'Francis Howell R-III School District Board of Education',
+      'Independence 30 School District Board of Education',
+      'Kansas City 33 School District Board of Education (At Large)',
+      'Kansas City 33 School District Board of Education Subdistrict 3',
+    ]) {
+      expect(powerRows(mergedMetro, title), title).toEqual([...DISTRICT_POWERS].sort(byPowerId));
+    }
+    expect(
+      powerRows(mergedMetro, 'St. Louis City School District Board of Education Subdistrict 7'),
+    ).toEqual([...ST_LOUIS_CITY_POWERS].sort(byPowerId));
+    expect(powerRows(mergedMetro, 'St Charles Co Cmty College Board of Trustees')).toEqual(
+      [...TRUSTEE_POWERS].sort(byPowerId),
+    );
+    expect(
+      powerRows(mergedPemiscot, 'Pemiscot County R-III School District Board of Education'),
+    ).toEqual([...DISTRICT_POWERS].sort(byPowerId));
+    expect(powerRows(mergedPemiscot, 'Pemiscot Co Special Sch Dist Board of Education')).toEqual(
+      [...SPECIAL_POWERS].sort(byPowerId),
+    );
+  });
+
+  it('placeholder boards carry no power rows', () => {
+    // The two subdistrict-plan community colleges (the placeholder entry, PIPE-expand step 2) and
+    // the special school district of St. Louis County (no entry applies, step 3).
+    for (const title of [
+      'Metropolitan Community Colleges Board of Trustees',
+      'St.louis Community College Board of Trustees',
+      'St Louis Co Special Sch Dt',
+    ]) {
+      expect(officeTitled(mergedMetro, title).placeholder, title).toBe(true);
+      expect(powerRows(mergedMetro, title), title).toEqual([]);
+    }
+  });
+
+  it('no school term start is fixed by the law', () => {
+    // Directors qualify by oath at the board's meeting within fourteen days of the election
+    // (RSMo 162.301.1); St. Louis City's members assume their duties "at the first regular meeting
+    // of the board of education after their election" (162.601.5); trustees qualify by oath
+    // (178.830). None names a calendar day, so no entry of this family has a term start.
+    const own = templateOfficeEntries(mergedMetro.template.template).filter((e) =>
+      ['school-district', 'community-college-district', 'special-school-district'].includes(
+        e.ownerKey,
+      ),
+    );
+    expect(own).toHaveLength(9);
+    for (const { entry } of own) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // RSMo 162.581.3: "No compensation shall be paid to the members of the board" of the
+    // metropolitan district; no section read fixes the pay of another board or a ceiling (O-C).
+    expect(mergedEntry('school-district', 'board-of-education-st-louis-city').pay).toMatchObject({
+      kind: 'none',
+      amount_cents: 0,
+      period: 'year',
+      source_url: `${RSMO}162.581`,
+      citation: 'RSMo 162.581.3',
+    });
+    const stLouis = officeTitled(
+      mergedMetro,
+      'St. Louis City School District Board of Education Subdistrict 1',
+    );
+    expect([
+      stLouis.pay_kind,
+      stLouis.pay_amount_cents,
+      stLouis.pay_period,
+      stLouis.pay_annual_cents,
+      stLouis.pay_max_cents,
+      stLouis.pay_max_period,
+    ]).toEqual(['none', 0, 'year', 0, null, null]);
+    for (const key of SEVEN_DIRECTOR_KEYS) {
+      expect(mergedEntry('school-district', key).pay, key).toBeNull();
+    }
+    expect(mergedEntry('community-college-district', 'board-of-trustees').pay).toBeNull();
+    expect(mergedEntry('special-school-district', 'special-board-of-education').pay).toBeNull();
+    for (const title of [
+      "Lee's Summit R-VII School District Board of Education",
+      'St Charles Co Cmty College Board of Trustees',
+    ]) {
+      const office = officeTitled(mergedMetro, title);
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_max_cents, office.pay_max_period],
+        title,
+      ).toEqual([null, null, null, null]);
+    }
+  });
+
+  it('Missouri elects no superintendent, regent or state board', () => {
+    // The State Board of Education and the curators are appointed by the governor (Const. art. IX,
+    // secs. 2(a), 9(a)); the commissioner is appointed by the board (art. IX, sec. 2(b)); district
+    // superintendents are employed by their boards (RSMo 168.201, 168.211).
+    const types = ['school-superintendent', 'university-regent', 'state-education-board'];
+    expect(
+      templateOfficeEntries(mergedMetro.template.template)
+        .filter((e) => types.includes(e.entry.office_type))
+        .map((e) => e.entry.key),
+    ).toEqual([]);
+    for (const run of [mergedMetro, mergedPemiscot]) {
+      expect(run.expand.offices.filter((o) => types.includes(o.office_type_id))).toEqual([]);
+    }
   });
 });

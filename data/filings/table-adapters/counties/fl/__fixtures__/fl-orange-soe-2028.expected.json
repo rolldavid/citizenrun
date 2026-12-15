@@ -1,0 +1,222 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|clerk of the courts|Emily Bonilla",
+      "election_kind": "general",
+      "row": {
+        "name": "Emily Bonilla",
+        "first_name": "Emily",
+        "middle_name": null,
+        "last_name": "Bonilla",
+        "suffix": null,
+        "office_text": "Clerk of the Courts",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    },
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|clerk of the courts|Maribel Gomez Cordero",
+      "election_kind": "general",
+      "row": {
+        "name": "Maribel Gomez Cordero",
+        "first_name": "Maribel",
+        "middle_name": "Gomez",
+        "last_name": "Cordero",
+        "suffix": null,
+        "office_text": "Clerk of the Courts",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    },
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|clerk of the courts|Roberta Walton Johnson",
+      "election_kind": "general",
+      "row": {
+        "name": "Roberta Walton Johnson",
+        "first_name": "Roberta",
+        "middle_name": "Walton",
+        "last_name": "Johnson",
+        "suffix": null,
+        "office_text": "Clerk of the Courts",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    },
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|sheriff|Bill Moore",
+      "election_kind": "general",
+      "row": {
+        "name": "Bill Moore",
+        "first_name": "Bill",
+        "middle_name": null,
+        "last_name": "Moore",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    },
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|sheriff|Shuantae Bellamy",
+      "election_kind": "general",
+      "row": {
+        "name": "Shuantae Bellamy",
+        "first_name": "Shuantae",
+        "middle_name": null,
+        "last_name": "Bellamy",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    },
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|county commissioner district 3|Gus Martinez",
+      "election_kind": "general",
+      "row": {
+        "name": "Gus Martinez",
+        "first_name": "Gus",
+        "middle_name": null,
+        "last_name": "Martinez",
+        "suffix": null,
+        "office_text": "County Commissioner District 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    },
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|county commissioner district 3|Linda Stewart",
+      "election_kind": "general",
+      "row": {
+        "name": "Linda Stewart",
+        "first_name": "Linda",
+        "middle_name": null,
+        "last_name": "Stewart",
+        "suffix": null,
+        "office_text": "County Commissioner District 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    },
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|county commissioner district 3|Marthaly Irizarry",
+      "election_kind": "general",
+      "row": {
+        "name": "Marthaly Irizarry",
+        "first_name": "Marthaly",
+        "middle_name": null,
+        "last_name": "Irizarry",
+        "suffix": null,
+        "office_text": "County Commissioner District 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    },
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|county commissioner district 3|Randy Ross",
+      "election_kind": "general",
+      "row": {
+        "name": "Randy Ross",
+        "first_name": "Randy",
+        "middle_name": null,
+        "last_name": "Ross",
+        "suffix": null,
+        "office_text": "County Commissioner District 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    },
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|county commissioner district 3|Stephanie Ziglar",
+      "election_kind": "general",
+      "row": {
+        "name": "Stephanie Ziglar",
+        "first_name": "Stephanie",
+        "middle_name": null,
+        "last_name": "Ziglar",
+        "suffix": null,
+        "office_text": "County Commissioner District 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    },
+    {
+      "filing_key": "FL|fl-orange-soe-2028|2028-11-07|county commissioner district 3|Walker J Smith IV",
+      "election_kind": "general",
+      "row": {
+        "name": "Walker J Smith IV",
+        "first_name": "Walker",
+        "middle_name": "J",
+        "last_name": "Smith",
+        "suffix": "iv",
+        "office_text": "County Commissioner District 3",
+        "district_text": "3",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=orange&election=106"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "DEM"
+  ],
+  "statusLabels": [
+    "Filed",
+    "Redesignated",
+    "Withdrawn"
+  ]
+}

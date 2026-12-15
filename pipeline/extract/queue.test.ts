@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { writeManifest, writeOpenMarker } from './batch-files.ts';
 import { writeFindings } from './findings-file.ts';
 import {
   QueueEntrySchema,
@@ -9,7 +10,9 @@ import {
   combineEntries,
   compareQueue,
   findingsExist,
+  inFlightKeys,
   mergeIncoming,
+  mergedQueue,
   queueKey,
   readQueue,
   unionEntries,
@@ -315,5 +318,132 @@ describe('merge', () => {
       writeQueue(bucket, [fixtureEntry({ est_input_tokens: 60_001 })]),
     ).rejects.toThrow();
     expect(bucket.keys()).toEqual([]);
+  });
+});
+
+describe('change entries in the merge', () => {
+  const office = boardRef('o1', 'fixture-b', 'Fixture B board, Fixture County, 3 seats');
+  const contest = {
+    ref: 'c1',
+    kind: 'contest' as const,
+    key: 'contest|2026-11-03|general|independent|jur:census:000001',
+    label: '2026-11-03 general, independent filers',
+  };
+
+  it('change events and incoming files merge alike', async () => {
+    const bucket = createMemoryBucket();
+    // The crawl's incoming entry and the change entry of one unit: one queue entry, A's union.
+    const crawled = fixtureEntry({
+      text_sha256: HASH_A,
+      refs: [office],
+      fields: ['seats'],
+      urgency_days: 12,
+      enqueued_at: '2026-11-18T10:00:00.000Z',
+    });
+    const changed = fixtureEntry({
+      text_sha256: HASH_A,
+      refs: [office, { ...contest, ref: 'c1' }],
+      fields: ['seats', 'filing_closes'],
+      urgency_days: 0,
+      enqueued_at: '2026-11-19T10:00:00.000Z',
+      page_kind: 'notice',
+    });
+    await writeIncoming(bucket, 'ZZ', 'run-1', [crawled]);
+    const { log, lines } = captureLogger();
+    expect(await mergeIncoming(bucket, log, [changed])).toEqual({
+      files: 1,
+      merged: 2,
+      skippedDone: 0,
+    });
+    const queue = await readQueue(bucket);
+    expect(queue).toEqual([unionEntries(crawled, changed)]);
+    expect(queue[0]).toMatchObject({
+      refs: [office, contest],
+      fields: ['seats', 'filing_closes'],
+      urgency_days: 0,
+      page_kind: 'notice',
+    });
+    expect(
+      lines.find((line) => line.parsed.event === 'ai_queue.changes_merged')?.parsed,
+    ).toMatchObject({ entries: 1, merged: 1, skippedInFlight: 0 });
+    // The same change entry merged again changes nothing, with or without an incoming file.
+    await mergeIncoming(bucket, quietLog(), [changed]);
+    expect(await readQueue(bucket)).toEqual(queue);
+  });
+
+  it('a change entry alone writes the queue; one with current findings is skipped', async () => {
+    const bucket = createMemoryBucket();
+    const fresh = fixtureEntry({ text_sha256: HASH_B, page_kind: 'site' });
+    const done = fixtureEntry({ text_sha256: HASH_C, page_kind: 'site' });
+    await writeFindings(bucket, fixtureFindingsFile(done));
+    expect(await mergeIncoming(bucket, quietLog(), [fresh, done])).toEqual({
+      files: 0,
+      merged: 1,
+      skippedDone: 1,
+    });
+    expect(await readQueue(bucket)).toEqual([fresh]);
+  });
+
+  it('a change entry whose request is in flight is not merged again', async () => {
+    const bucket = createMemoryBucket();
+    const sent = fixtureEntry({ text_sha256: HASH_D, page_kind: 'notice' });
+    const pending = fixtureEntry({ text_sha256: HASH_E, page_kind: 'notice' });
+    const manifest = (entry: QueueEntry, batchId: string | null) => ({
+      run_id: 'submit-1',
+      created_at: '2026-11-20T13:47:00.000Z',
+      purpose: 'extract' as const,
+      model: 'claude-haiku-5-5',
+      prompt_versions: { A: 'extract-v1' as const, B: 'second-pass-v1' as const },
+      batch_id: batchId,
+      items: [
+        {
+          custom_id: `${entry.text_sha256.slice(0, 40)}A`,
+          text_sha256: entry.text_sha256,
+          pass: 'A' as const,
+          refs: entry.refs,
+          fields: entry.fields,
+          entry,
+          reserved_micro_usd: 900,
+        },
+      ],
+    });
+    await writeManifest(
+      bucket,
+      bucketKeys.aiBatchManifest('msgbatch_open_1'),
+      manifest(sent, 'msgbatch_open_1'),
+    );
+    await writeOpenMarker(bucket, {
+      batch_id: 'msgbatch_open_1',
+      created_at: '2026-11-20T13:47:00.000Z',
+      purpose: 'extract',
+      items: 1,
+    });
+    await writeManifest(
+      bucket,
+      bucketKeys.aiBatchPendingManifest('submit-2', 1),
+      manifest(pending, null),
+    );
+    expect([...(await inFlightKeys(bucket))].sort()).toEqual([queueKey(sent), queueKey(pending)]);
+    const fresh = fixtureEntry({ text_sha256: HASH_A, page_kind: 'notice' });
+    const { log, lines } = captureLogger();
+    const result = await mergedQueue(bucket, log, [sent, pending, fresh]);
+    expect(result.queue).toEqual([fresh]);
+    expect(result.changesMerged).toBe(1);
+    expect(
+      lines.find((line) => line.parsed.event === 'ai_queue.changes_merged')?.parsed,
+    ).toMatchObject({ entries: 3, merged: 1, skippedInFlight: 2 });
+  });
+
+  it('a union keeps the page kind the urgent run looks for first', () => {
+    const site = fixtureEntry({ text_sha256: HASH_A, page_kind: 'site' });
+    const notice = fixtureEntry({ text_sha256: HASH_A, page_kind: 'notice' });
+    const calendar = fixtureEntry({ text_sha256: HASH_A, page_kind: 'calendar' });
+    const none = fixtureEntry({ text_sha256: HASH_A });
+    expect(unionEntries(site, notice).page_kind).toBe('notice');
+    expect(unionEntries(calendar, site).page_kind).toBe('calendar');
+    expect(unionEntries(notice, calendar).page_kind).toBe('notice');
+    expect(unionEntries(none, site).page_kind).toBe('site');
+    expect('page_kind' in unionEntries(none, none)).toBe(false);
+    expect(QueueEntrySchema.safeParse({ ...site, page_kind: 'statute' }).success).toBe(false);
   });
 });

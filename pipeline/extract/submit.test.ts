@@ -1,6 +1,8 @@
-// The kind dispatch of `ai-submit --kind label` (PIPE-ai-label): the own-words request from a
-// queue entry, the family versions in the manifest, the rubric gate (D-784) after the no_key skip,
-// and the records label source over ingest outputs, against FakeAi and an in-memory bucket.
+// The kind dispatch of `ai-submit --kind label` (PIPE-ai-label): the own-words and tag requests
+// from queue entries, the family versions in the manifest, the rubric gate (D-784) after the
+// no_key skip, and the records label source over ingest outputs, against FakeAi and an in-memory
+// bucket.
+import { SCREEN_ISSUE_LINES, tagDocument, tagOnlyFixedBlock } from '@citizenrun/ai';
 import type { AiRequest } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import { storeText } from '../crawlers/text-store.ts';
@@ -13,6 +15,8 @@ import type { StageModule } from '../lib/runner.ts';
 import { writeRecordsRows } from '../records/io.ts';
 import type { RecordsIngestStage } from '../records/io.ts';
 import {
+  FIXTURE_LOCAL_BODY,
+  FIXTURE_MATTER,
   FIXTURE_RUBRIC,
   FIXTURE_VOCABULARY,
   FixtureLabels,
@@ -328,6 +332,158 @@ describe('ai-submit --kind label dispatch', () => {
     expect(missing).toBeNull();
     expect(source.held.size).toBe(0);
     expect(source.vocabulary.issues).toHaveLength(19);
+  });
+});
+
+describe('ai-submit --kind label and tag_only', () => {
+  it('a tag entry becomes a tag request from the cached document', async () => {
+    const bucket = createMemoryBucket();
+    const sha = await storeText(bucket, tagDocument(FIXTURE_MATTER));
+    await writeLabelQueue(bucket, [labelEntry('tag_only', sha)]);
+    const ai = fakeAi();
+    ai.scriptTagOnly(sha, { kind: 'tags', tags: [] });
+    const ctx = labelContext(bucket);
+    const source = await recordsLabelSource(ctx);
+    const report = await runLabelSubmit(ctx, {
+      ...submitDeps(new FixtureLabels(), ai),
+      resolve: source.resolve,
+      vocabulary: source.vocabulary,
+    });
+    expect(report.batches).toHaveLength(1);
+    const [request] = ai.requests;
+    expect(request?.kind).toBe('tag_only');
+    expect(request?.key).toBe(`T${sha.slice(0, 40)}`);
+    expect(userText(request?.request as AiRequest)).toBe(
+      `<matter><title>${FIXTURE_MATTER.title}</title><text>${FIXTURE_MATTER.text}</text></matter>`,
+    );
+    expect(request?.request.system).toBe(tagOnlyFixedBlock(SCREEN_ISSUE_LINES));
+    expect(request?.request).toMatchObject({
+      maxTokens: 1000,
+      thinking: 'disabled',
+      cacheSystem: false,
+    });
+    expect(JSON.stringify(request?.params)).not.toContain('cache_control');
+    const schema = request?.request.outputSchema as {
+      properties: { tags: { items: { properties: { issue: { enum: string[] } } } } };
+    };
+    expect(schema.properties.tags.items.properties.issue.enum).toEqual(
+      SCREEN_ISSUE_LINES.map((line) => line.issue),
+    );
+    expect(await readLabelQueue(bucket)).toEqual([]);
+  });
+
+  it('a missing document is dropped and counted', async () => {
+    const bucket = createMemoryBucket();
+    const missing = labelEntry('tag_only', 'f'.repeat(64));
+    await writeLabelQueue(bucket, [missing]);
+    const ai = fakeAi();
+    const { log, lines } = captureLogger();
+    const ctx = labelContext(bucket, { log });
+    const source = await recordsLabelSource(ctx);
+    const report = await runLabelSubmit(ctx, {
+      ...submitDeps(new FixtureLabels(), ai),
+      resolve: source.resolve,
+      vocabulary: source.vocabulary,
+    });
+    expect(report).toMatchObject({ reserved: 0, batches: [], dropped: 1, exitCode: 0 });
+    expect(ai.requests).toEqual([]);
+    expect(await readLabelQueue(bucket)).toEqual([]);
+    expect(lines.find((line) => line.parsed.event === 'label_submit.done')?.parsed).toMatchObject({
+      textMissing: 1,
+      tagTextMissing: 1,
+    });
+  });
+
+  it('the manifest item records tag_only with its version key and body', async () => {
+    const bucket = createMemoryBucket();
+    const labels = new FixtureLabels();
+    const sha = await labels.addMatter(bucket);
+    const entry = labelEntry('tag_only', sha);
+    await writeLabelQueue(bucket, [entry]);
+    const ai = fakeAi();
+    ai.scriptTagOnly(sha, { kind: 'tags', tags: [] });
+    const report = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
+    const manifest = await bucket.getJson(
+      bucketKeys.aiBatchManifest(report.batches[0] ?? ''),
+      LabelManifestSchema,
+    );
+    expect(manifest?.items).toHaveLength(1);
+    expect(manifest?.items[0]).toMatchObject({
+      custom_id: `T${sha.slice(0, 40)}`,
+      kind: 'tag_only',
+      text_sha256: sha,
+      version_key: entry.version_key,
+      body: FIXTURE_LOCAL_BODY,
+      items: null,
+      attempt: 1,
+      entry,
+    });
+    expect(manifest?.items[0]).not.toHaveProperty('family_versions');
+    // Reserved on the labels line.
+    const reserves = (await readLedgerObjects(bucket, '2026-11'))
+      .flatMap((object) => object.entries)
+      .filter((e) => e.kind === 'reserve');
+    expect(reserves.map((e) => [e.custom_id, e.line])).toEqual([
+      [`T${sha.slice(0, 40)}`, 'labels'],
+    ]);
+  });
+
+  it('with an incomplete rubric a tag entry is still submitted', async () => {
+    const bucket = createMemoryBucket();
+    const labels = new FixtureLabels();
+    const ai = fakeAi();
+    const { entries } = await mixedQueue(bucket, labels, ai);
+    const tagSha = await labels.addMatter(bucket);
+    await writeLabelQueue(bucket, [...entries, labelEntry('tag_only', tagSha)]);
+    ai.scriptTagOnly(tagSha, { kind: 'tags', tags: [] });
+    const { log, lines } = captureLogger();
+    const report = await runLabelSubmit(
+      labelContext(bucket, { log }),
+      submitDeps(labels, ai, { rubric: rubricOf([]) }),
+    );
+    expect(report.exitCode).toBe(0);
+    expect(ai.requests.map((r) => r.kind)).toEqual(['issue_screen', 'own_words', 'tag_only']);
+    expect((await readLabelQueue(bucket)).map((e) => e.kind)).toEqual(['label_a']);
+    expect(lines.find((line) => line.parsed.event === 'ai.skipped')?.parsed).toMatchObject({
+      reason: 'rubric_incomplete',
+      held: 1,
+    });
+  });
+
+  it('without the key a queued tag entry is left untouched', async () => {
+    const bucket = createMemoryBucket();
+    const labels = new FixtureLabels();
+    const sha = await labels.addMatter(bucket);
+    await writeLabelQueue(bucket, [labelEntry('tag_only', sha)]);
+    const queueBefore = await bucket.getBytes(bucketKeys.labelsQueue());
+    const keysBefore = bucket.keys();
+    const ai = fakeAi();
+    const { log, lines } = captureLogger();
+    const ctx = labelContext(bucket, { log });
+    lines.length = 0;
+    const [submit] = aiCommands({
+      aiFor: () => ai,
+      labels: () =>
+        Promise.resolve({
+          resolve: labels.resolve,
+          vocabulary: FIXTURE_VOCABULARY,
+          held: new Set(),
+        }),
+    });
+    const exit = await submit?.run(
+      { ...ctx, env: { ...ctx.env, ANTHROPIC_API_KEY: null } },
+      parseArgs(['ai-submit', '--kind', 'label']),
+      null,
+    );
+    expect(exit).toBe(0);
+    expect(lines.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ event: 'ai.skipped', reason: 'no_key' }),
+    ]);
+    expect(ai.requests).toEqual([]);
+    expect(bucket.keys()).toEqual(keysBefore);
+    const queueAfter = await bucket.getBytes(bucketKeys.labelsQueue());
+    expect(queueBefore).not.toBeNull();
+    expect(Buffer.from(queueAfter ?? []).equals(Buffer.from(queueBefore ?? []))).toBe(true);
   });
 });
 

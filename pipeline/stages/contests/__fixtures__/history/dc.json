@@ -1,0 +1,10 @@
+{
+  "state": "DC",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 705,
+  "years": {"2022":{"groups":358,"placed":0},"2024":{"groups":347,"placed":0}},
+  "unplaced": {"local":{"no_rule":352},"state":{"no_rule":7},"ballot":{"no_rule":346}},
+  "families": [],
+  "units": []
+}

@@ -1,0 +1,34 @@
+form_id: ga-declaration-of-intention-local
+sha256: 9b14b6383682025ff3c56cc4a6edec2987639a306be047c168975715c6c0f8b0
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - Signature of Candidate
+  - Date
+  - Todays Date
+  - Filer ID
+fields:
+  - {
+      pdf_name: '1',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: "Section 2, the candidate's full name.",
+    }
+  - {
+      pdf_name: 2_2,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "Section 2, the candidate's address; city, state and ZIP have their own line, left for the candidate.",
+    }
+  - {
+      pdf_name: Name of Office Sought or Held,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Section 3; the form asks for the office, district, post or judicial seat.',
+    }

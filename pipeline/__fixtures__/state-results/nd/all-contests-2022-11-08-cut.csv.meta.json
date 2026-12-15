@@ -1,0 +1,12 @@
+{
+  "url": "https://results.sos.nd.gov/ResultsExport.aspx?eid=vxUYQ0lrpP4.",
+  "fetchedAt": "2026-12-15T01:54:58.000Z",
+  "sha256": "2af28e76d873ab96ed598c6ad0379181158f509d3620c4dd2fef77cfa0962f78",
+  "contentType": "application/text",
+  "originalSha256": "82aa63589d2957489fc25fd1ef21f39cb635fd6669aa4c47d19662902e52a768",
+  "transformations": [
+    "the CSV the export page gives for the format CSV and the control All Contests (attachment All Contests.csv)",
+    "cut to the header and the 44 rows of 17 of its contests (by contest name and area); every kept line unchanged",
+    "CRLF line ends converted to LF"
+  ]
+}

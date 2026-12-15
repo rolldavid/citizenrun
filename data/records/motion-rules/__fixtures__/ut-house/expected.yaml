@@ -1,0 +1,57 @@
+# DATA-records-motion-rules fixtures: what the rules give on each saved record.
+openstates_ocd-vote_02adb7e7-8153-4c1d-b33b-d8b5d4c25cdf.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_0316783e-fb79-4b81-9193-28b330ec7cf8.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_03faf46f-8581-4dd0-b437-1a86367e51dd.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_0e852eb8-6c11-4501-b94d-bae75ccd347a.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested
+openstates_ocd-vote_3b4cd586-013b-4542-a826-ae9e79d55417.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_46836c81-c4c8-4941-bd24-7e7432a2236d.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_7187f7ee-d278-40a4-b50e-5a4cc2f8bd47.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+openstates_ocd-vote_74d28351-4c69-4c74-ab0f-20938acdba4c.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_8a9957a6-ca3b-4fed-975f-fd8653d3d72a.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_8c87c633-d5f8-4ca9-9bd9-ed95a8609899.json:
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_a82f76ea-f6ba-4ff7-89b4-ad6f450df585.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_c309e41a-1118-4052-a9e6-9197b746140c.json:
+  kind: committee
+  yes_relation: none
+  not_counted_reason: motion_kind
+openstates_ocd-vote_c6797b8c-56be-4a33-92ef-44a0218b9c57.json:
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+openstates_ocd-vote_f3edc76e-16b3-4064-b35e-40032f581869.json:
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind

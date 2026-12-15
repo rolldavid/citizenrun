@@ -1,0 +1,145 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-miami-dade-soe-2028|2028-11-07|school board district 01|Erhabor Ighodaro",
+      "election_kind": "general",
+      "row": {
+        "name": "Erhabor Ighodaro",
+        "first_name": "Erhabor",
+        "middle_name": null,
+        "last_name": "Ighodaro",
+        "suffix": null,
+        "office_text": "School Board District 01",
+        "district_text": "01",
+        "jurisdiction_text": null,
+        "party": "independent",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=miamidade&election=31"
+      }
+    },
+    {
+      "filing_key": "FL|fl-miami-dade-soe-2028|2028-11-07|county commission district 03|Paola Vazquez del Mercado",
+      "election_kind": "general",
+      "row": {
+        "name": "Paola Vazquez del Mercado",
+        "first_name": "Paola",
+        "middle_name": "Vazquez",
+        "last_name": "del Mercado",
+        "suffix": null,
+        "office_text": "County Commission District 03",
+        "district_text": "03",
+        "jurisdiction_text": null,
+        "party": "independent",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=miamidade&election=31"
+      }
+    },
+    {
+      "filing_key": "FL|fl-miami-dade-soe-2028|2028-11-07|county commission district 05|David Richardson",
+      "election_kind": "general",
+      "row": {
+        "name": "David Richardson",
+        "first_name": "David",
+        "middle_name": null,
+        "last_name": "Richardson",
+        "suffix": null,
+        "office_text": "County Commission District 05",
+        "district_text": "05",
+        "jurisdiction_text": null,
+        "party": "independent",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=miamidade&election=31"
+      }
+    },
+    {
+      "filing_key": "FL|fl-miami-dade-soe-2028|2028-11-07|county commission district 05|Joe Sanchez",
+      "election_kind": "general",
+      "row": {
+        "name": "Joe Sanchez",
+        "first_name": "Joe",
+        "middle_name": null,
+        "last_name": "Sanchez",
+        "suffix": null,
+        "office_text": "County Commission District 05",
+        "district_text": "05",
+        "jurisdiction_text": null,
+        "party": "independent",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=miamidade&election=31"
+      }
+    },
+    {
+      "filing_key": "FL|fl-miami-dade-soe-2028|2028-11-07|county commission district 05|Tony J. Diaz",
+      "election_kind": "general",
+      "row": {
+        "name": "Tony J. Diaz",
+        "first_name": "Tony",
+        "middle_name": "J.",
+        "last_name": "Diaz",
+        "suffix": null,
+        "office_text": "County Commission District 05",
+        "district_text": "05",
+        "jurisdiction_text": null,
+        "party": "independent",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=miamidade&election=31"
+      }
+    },
+    {
+      "filing_key": "FL|fl-miami-dade-soe-2028|2028-11-07|county commission district 11|Marco A. Insua",
+      "election_kind": "general",
+      "row": {
+        "name": "Marco A. Insua",
+        "first_name": "Marco",
+        "middle_name": "A.",
+        "last_name": "Insua",
+        "suffix": null,
+        "office_text": "County Commission District 11",
+        "district_text": "11",
+        "jurisdiction_text": null,
+        "party": "independent",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=miamidade&election=31"
+      }
+    },
+    {
+      "filing_key": "FL|fl-miami-dade-soe-2028|2028-11-07|county commission district 13|Jesus Tundidor",
+      "election_kind": "general",
+      "row": {
+        "name": "Jesus Tundidor",
+        "first_name": "Jesus",
+        "middle_name": null,
+        "last_name": "Tundidor",
+        "suffix": null,
+        "office_text": "County Commission District 13",
+        "district_text": "13",
+        "jurisdiction_text": null,
+        "party": "independent",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=miamidade&election=31"
+      }
+    }
+  ],
+  "errors": 1,
+  "partyLabels": [
+    "NOP"
+  ],
+  "statusLabels": [
+    "Redesignated",
+    "Withdrawn"
+  ]
+}

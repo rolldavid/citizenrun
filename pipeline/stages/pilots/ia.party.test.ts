@@ -6,12 +6,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { iaRules } from '@citizenrun/rules/states/ia';
 import { iaPartyPart } from '@citizenrun/rules/states/ia/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -255,5 +257,101 @@ describe('Iowa party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+describe('Iowa statute pass, party', () => {
+  const SECTION_43_90 = `${CODE}43.90.pdf`;
+  const DELEGATE_QUOTE =
+    'Delegates shall be persons who are or will by the date of the next general election become eligible electors and who are residents of the precinct.';
+  /** The delegates' rows of § 43.90, as the fragment writes them. */
+  const DELEGATE_ROWS = [
+    {
+      kind: 'registered_voter',
+      value: 'an eligible elector, or one by the date of the next general election',
+      source_url: SECTION_43_90,
+      quote: DELEGATE_QUOTE,
+      citation: 'Iowa Code § 43.90',
+    },
+    {
+      kind: 'residency',
+      value: 'resident of the precinct',
+      source_url: SECTION_43_90,
+      quote: DELEGATE_QUOTE,
+      citation: 'Iowa Code § 43.90',
+    },
+  ];
+  let merged: PilotRun;
+  let mergedScratch: string;
+
+  beforeAll(async () => {
+    mergedScratch = await mkdtemp(join(tmpdir(), 'ia-party-statute-'));
+    const templatePath = join(mergedScratch, 'ia.yaml');
+    await writeFile(
+      templatePath,
+      await readTemplateFile(join(repoRoot(), 'data', 'templates', 'ia')),
+    );
+    merged = await runPilotExpansion({
+      templatePath,
+      rules: iaRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  afterAll(async () => {
+    await rm(mergedScratch, { recursive: true, force: true });
+  });
+
+  it('party offices carry their statute fields', () => {
+    const offices = merged.template.template.party_committee.offices;
+    expect(offices.map((o) => o.key)).toEqual([
+      'precinct-committee-member',
+      'county-convention-delegate',
+    ]);
+    // § 43.99 leaves a member's term start to party rules and states no qualification; § 43.94's
+    // start is the day after a caucus the parties date (§ 43.4(1)), so neither entry has a term
+    // start, and only the delegates carry § 43.90's rows.
+    expect(offices.map((o) => [o.key, o.term_start, o.term_years?.value, o.eligibility])).toEqual([
+      ['precinct-committee-member', null, 2, []],
+      ['county-convention-delegate', null, 2, DELEGATE_ROWS],
+    ]);
+    for (const office of offices) {
+      expect(office.job_restrictions, office.key).toEqual([]);
+    }
+    // The merged template carries the fragment's block unchanged.
+    expect(asWritten(merged.template.template.party_committee)).toEqual(
+      asWritten(fragment.template.party_committee),
+    );
+
+    let seen = 0;
+    for (const [geoid, county] of COUNTIES) {
+      for (const party of PARTIES) {
+        const key = `party:IA:${geoid}:${party}`;
+        const byTitle = new Map(officesOf(merged, key).map((o) => [o.title, o]));
+        const name = `${county} ${party === 'democratic' ? 'Democratic' : 'Republican'} Party`;
+        const member = byTitle.get(`${name} Precinct Committee Member`);
+        const delegate = byTitle.get(`${name} Delegate to the County Convention`);
+        expect([member?.term_years, delegate?.term_years], key).toEqual([2, 2]);
+        // The entry's own rows reach each office, in the expansion's kind order (residency first);
+        // no § 43.90 row reaches a committee member.
+        const own = (office: typeof member) =>
+          (office?.eligibility ?? [])
+            .filter((e) => e.source_url === SECTION_43_90)
+            .map((e) => [e.kind, e.value, e.quote]);
+        expect(own(member), key).toEqual([]);
+        expect(own(delegate), key).toEqual([
+          ['residency', 'resident of the precinct', DELEGATE_QUOTE],
+          [
+            'registered_voter',
+            'an eligible elector, or one by the date of the next general election',
+            DELEGATE_QUOTE,
+          ],
+        ]);
+        seen += 2;
+      }
+    }
+    expect(seen).toBe(8);
   });
 });

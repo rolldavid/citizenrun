@@ -1,0 +1,347 @@
+// The state funding registry (PIPE-money-state "Order") against the repository's data files: the
+// five adapters in order, their datasets' register entries, their profiles against the scope
+// entries of data/funding/scopes.yaml, and the refusals before any request. This is the one test
+// that reads the repository's scope entries; the adapters' own tests use a fixture scope.
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { hostAllowed } from '@citizenrun/shared/record';
+import { afterEach, describe, expect, it } from 'vitest';
+import { loadFundingFiles, loadSources } from '../../lib/data-files.ts';
+import type { DataBucket } from '../../lib/bucket.ts';
+import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
+import { repoRoot } from '../../lib/paths.ts';
+import { createRunContext } from '../../lib/runner.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { laEthicsEntry, laReportUrl } from '../../sources/states/la-ethics.ts';
+import { ncFilerPageUrl, ncSbeCfEntry } from '../../sources/states/nc-sbe-cf.ts';
+import { txTecEntry } from '../../sources/states/tx-tec.ts';
+import { vaElectEntry, vaReportUrl } from '../../sources/states/va-elect.ts';
+import { waPdcEntry } from '../../sources/states/wa-pdc.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { BUILD_ENV } from '../build-testing.ts';
+import { fakeRepo } from './__fixtures__/fake/zz-fake-adapter.ts';
+import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
+import { runMoneyStateDraft } from './draft.ts';
+import type { StatePerson } from './inputs.ts';
+import { runMoneyState } from './run.ts';
+import { buildStatePersonCycles, stateScopeRow } from './scope.ts';
+import type { StateScopeEntry, StateWindowRule } from './types.ts';
+
+// The registered states with no entry in data/funding/scopes.yaml, ascending; [] when none.
+const STATES_AWAITING_SCOPE_ENTRY: readonly string[] = ['LA'];
+
+const REGISTERED = ['WA', 'TX', 'VA', 'NC', 'LA'] as const;
+
+/** The window rule each adapter's contributions accept. */
+const RULE_OF: Readonly<Record<(typeof REGISTERED)[number], StateWindowRule>> = {
+  WA: 'latest_campaign',
+  TX: 'two_year_dated',
+  VA: 'election_cycle_by_chamber',
+  NC: 'two_year_dated',
+  LA: 'election_cycle_by_chamber',
+};
+
+const CATEGORIES = new Set(['organisation', 'party_caucus', 'individual', 'self']);
+const NOW = new Date('2026-12-14T12:00:00.000Z');
+
+function scopeEntries(): Map<string, StateScopeEntry> {
+  const entries = new Map<string, StateScopeEntry>();
+  for (const scope of loadFundingFiles(repoRoot()).scopes) {
+    if (scope.scope !== 'federal') {
+      entries.set(scope.scope, scope);
+    }
+  }
+  return entries;
+}
+
+/** A fetcher that records every call and answers none. */
+function recordingFetcher(): Fetcher & { calls: FetchRequest[] } {
+  const calls: FetchRequest[] = [];
+  const refuse = (req: FetchRequest) => {
+    calls.push(req);
+    return Promise.reject(new Error('a refused state makes no request'));
+  };
+  return { calls, fetch: refuse, download: refuse, stream: refuse };
+}
+
+/** The bucket with every method call recorded. */
+function recordingBucket(inner: DataBucket): { bucket: DataBucket; calls: string[] } {
+  const calls: string[] = [];
+  const proxy = new Proxy(inner, {
+    get(target, property, receiver) {
+      const value: unknown = Reflect.get(target, property, receiver);
+      if (typeof value !== 'function') {
+        return value;
+      }
+      return (...args: unknown[]) => {
+        calls.push(String(property));
+        return (value as (...a: unknown[]) => unknown).apply(target, args);
+      };
+    },
+  });
+  return { bucket: proxy, calls };
+}
+
+function context(): {
+  ctx: RunContext;
+  fetcher: Fetcher & { calls: FetchRequest[] };
+  bucketCalls: string[];
+  lines: { raw: string; parsed: Record<string, unknown> }[];
+} {
+  const { log, lines } = captureLogger();
+  const fetcher = recordingFetcher();
+  const recorded = recordingBucket(createMemoryBucket());
+  const ctx = createRunContext({
+    env: { ...BUILD_ENV, PIPELINE_RUN_ID: 'fixture-state-registry' },
+    now: NOW,
+    bucket: recorded.bucket,
+    fetcher,
+    log,
+  });
+  return { ctx, fetcher, bucketCalls: recorded.calls, lines };
+}
+
+const temporary: string[] = [];
+
+afterEach(() => {
+  for (const dir of temporary.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+describe('the state funding registry', () => {
+  it('the registry holds wa-pdc, tx-tec, va-elect, nc-sbe-cf and la-ethics in that order, with states WA, TX, VA, NC and LA', () => {
+    expect(STATE_ADAPTERS).toEqual([
+      waPdcEntry,
+      txTecEntry,
+      vaElectEntry,
+      ncSbeCfEntry,
+      laEthicsEntry,
+    ]);
+    expect(STATE_ADAPTERS.map((entry) => entry.id)).toEqual([
+      'wa-pdc',
+      'tx-tec',
+      'va-elect',
+      'nc-sbe-cf',
+      'la-ethics',
+    ]);
+    expect(STATE_ADAPTERS.map((entry) => entry.state)).toEqual([...REGISTERED]);
+  });
+
+  it('stateAdapterFor returns each entry by its state and null for a state with no adapter', () => {
+    for (const entry of STATE_ADAPTERS) {
+      expect(stateAdapterFor(entry.state)).toBe(entry);
+    }
+    expect(stateAdapterFor('ZZ')).toBeNull();
+    expect(stateAdapterFor('CA')).toBeNull();
+  });
+
+  it("each profile's datasets have a data/sources.yaml entry, none link_only; an entry without `forbidden` has terms_url, terms_read_on and attribution; an entry with `forbidden: true` is accepted only when its notes begin `refused on `", async () => {
+    const sources = await loadSources();
+    for (const entry of STATE_ADAPTERS) {
+      expect(entry.profile.datasets.length, entry.id).toBeGreaterThan(0);
+      for (const id of entry.profile.datasets) {
+        const source = sources.find((candidate) => candidate.id === id);
+        expect(source, `${entry.id}: ${id}`).toBeDefined();
+        if (source === undefined) continue;
+        expect(source.link_only, `${entry.id}: ${id} link_only`).toBeUndefined();
+        if (source.forbidden) {
+          expect(source.notes ?? '', `${entry.id}: ${id} notes`).toMatch(/^refused on /);
+        } else {
+          expect(source.terms_url, `${entry.id}: ${id} terms_url`).not.toBeNull();
+          expect(source.terms_read_on, `${entry.id}: ${id} terms_read_on`).not.toBeNull();
+          expect(source.attribution, `${entry.id}: ${id} attribution`).not.toBeNull();
+        }
+      }
+    }
+  });
+
+  it('the registered states without a scopes.yaml entry are exactly STATES_AWAITING_SCOPE_ENTRY', () => {
+    const entries = scopeEntries();
+    const without = STATE_ADAPTERS.map((entry) => entry.state)
+      .filter((state) => !entries.has(state))
+      .sort();
+    expect(without).toEqual([...STATES_AWAITING_SCOPE_ENTRY]);
+    expect([...STATES_AWAITING_SCOPE_ENTRY]).toEqual([...STATES_AWAITING_SCOPE_ENTRY].sort());
+  });
+
+  it("each registered state with an entry: its profile has termYears exactly when the entry's window_rule is election_cycle_by_chamber, and the window_rule is the one its adapter accepts", () => {
+    const entries = scopeEntries();
+    for (const entry of STATE_ADAPTERS) {
+      const state = entry.state as (typeof REGISTERED)[number]; // REGISTERED lists every registered state, as the first case proves
+      const expected = RULE_OF[state];
+      expect(entry.profile.termYears !== null, state).toBe(
+        expected === 'election_cycle_by_chamber',
+      );
+      const scope = entries.get(state);
+      if (scope === undefined) {
+        expect(STATES_AWAITING_SCOPE_ENTRY, state).toContain(state);
+        continue;
+      }
+      expect(scope.window_rule, state).toBe(expected);
+      expect(entry.profile.termYears !== null, state).toBe(
+        scope.window_rule === 'election_cycle_by_chamber',
+      );
+    }
+    expect(vaElectEntry.profile.termYears).not.toBeNull();
+    expect(laEthicsEntry.profile.termYears).not.toBeNull();
+    expect(txTecEntry.profile.termYears).toBeNull();
+    expect(ncSbeCfEntry.profile.termYears).toBeNull();
+    expect(waPdcEntry.profile.termYears).toBeNull();
+  });
+
+  it('only la-ethics has the tier name_office_district_unique, and it has no other tier', () => {
+    expect(laEthicsEntry.profile.tiers).toEqual(['name_office_district_unique']);
+    for (const entry of STATE_ADAPTERS.filter((candidate) => candidate !== laEthicsEntry)) {
+      expect(entry.profile.tiers.length, entry.id).toBeGreaterThan(0);
+      expect(entry.profile.tiers, entry.id).not.toContain('name_office_district_unique');
+    }
+  });
+
+  it("report links are on a host of their scope's official_hosts", () => {
+    const entries = scopeEntries();
+    expect(txTecEntry.profile.reportUrl('1', '00000001')).toBeNull();
+    expect(txTecEntry.profile.reportUrl('101059177', '00069367')).toBeNull();
+    const tx = entries.get('TX');
+    if (tx !== undefined) {
+      expect(hostAllowed(tx.state_site_url, tx.official_hosts)).toBe(true);
+    }
+    const samples: readonly [string, string | null][] = [
+      ['VA', vaReportUrl('1')],
+      ['NC', ncFilerPageUrl('STA-FIXT01-C-001', 1)],
+      ['LA', laReportUrl('1')],
+    ];
+    for (const [state, link] of samples) {
+      expect(link, state).not.toBeNull();
+      const scope = entries.get(state);
+      if (scope === undefined) {
+        expect(STATES_AWAITING_SCOPE_ENTRY, state).toContain(state);
+        continue;
+      }
+      expect(hostAllowed(link ?? '', scope.official_hosts), state).toBe(true);
+    }
+  });
+
+  it('the LA entry says totals are as filed and no other state entry does', () => {
+    const entries = scopeEntries();
+    for (const state of ['TX', 'VA', 'NC']) {
+      const scope = entries.get(state);
+      if (scope !== undefined) {
+        expect(scope.totals_as_filed, state).toBe(false);
+      }
+    }
+    const la = entries.get('LA');
+    if (la === undefined) {
+      expect(STATES_AWAITING_SCOPE_ENTRY).toContain('LA');
+      return;
+    }
+    expect(la.totals_as_filed).toBe(true);
+    const person: StatePerson = {
+      personKey: 'openstates:fixture-1',
+      role: 'officeholder',
+      name: 'Fixture Person',
+      firstName: 'Fixture',
+      lastName: 'Person',
+      officeKey: 'la-house-district-1',
+      chamber: 'house',
+      district: 1,
+      raceKey: null,
+      electionKey: null,
+      electionYear: null,
+    };
+    const { personCycles } = buildStatePersonCycles({
+      state: 'LA',
+      rule: la.window_rule,
+      persons: [person],
+      links: [
+        {
+          personKey: person.personKey,
+          filerId: 'FIXTURE-1',
+          cycle: 2023,
+          method: 'name_match',
+          reviewedOn: null,
+          committeeName: 'Fixture Committee',
+        },
+      ],
+      termYears: laEthicsEntry.profile.termYears,
+      totalsOf: () => ({
+        totalCents: 100_000,
+        organisationCents: 60_000,
+        partyCaucusCents: 0,
+        individualCents: 40_000,
+        firstDate: '2023-02-01',
+        lastDate: '2023-06-01',
+        rows: 3,
+      }),
+      partyClassFiled: false,
+      now: NOW.toISOString(),
+    });
+    expect(personCycles.length).toBeGreaterThan(0);
+    const row = stateScopeRow({
+      state: 'LA',
+      entry: la,
+      personCycles: personCycles.slice(0, 1),
+      periods: new Map(),
+      now: NOW.toISOString(),
+    });
+    expect(row?.totals_as_filed).toBe(true);
+  });
+
+  it('every class of every profile maps to organisation, party_caucus, individual or self', () => {
+    for (const entry of STATE_ADAPTERS) {
+      const categories = Object.values(entry.profile.classes);
+      expect(categories.length, entry.id).toBeGreaterThan(0);
+      for (const category of categories) {
+        expect(CATEGORIES.has(category), `${entry.id}: ${category}`).toBe(true);
+      }
+    }
+  });
+
+  it('money-state refuses TX, VA, NC and LA before any request', async () => {
+    const states = [...new Set(['TX', 'VA', 'NC', 'LA', ...STATES_AWAITING_SCOPE_ENTRY])];
+    for (const state of states) {
+      const { ctx, fetcher, bucketCalls, lines } = context();
+      const reason = STATES_AWAITING_SCOPE_ENTRY.includes(state)
+        ? 'no_scope_entry'
+        : 'no_reviewed_table';
+      const result = await runMoneyState(ctx, state, { repoRoot: repoRoot() });
+      expect(result, state).toEqual({ outcome: 'refused', reason, result: null });
+      expect(fetcher.calls, state).toEqual([]);
+      expect(bucketCalls, state).toEqual([]);
+      expect(
+        lines.map((line) => line.parsed),
+        state,
+      ).toEqual([expect.objectContaining({ event: 'money_state.refused', state, reason })]);
+    }
+  });
+
+  it('a registered adapter whose state has no scope entry is refused with no_scope_entry by the run and by the draft', async () => {
+    const deps = { repoRoot: fakeRepo(), adapters: [txTecEntry] };
+    expect(loadFundingFiles(deps.repoRoot).scopes.map((scope) => scope.scope)).not.toContain('TX');
+
+    const run = context();
+    expect(await runMoneyState(run.ctx, 'TX', deps)).toEqual({
+      outcome: 'refused',
+      reason: 'no_scope_entry',
+      result: null,
+    });
+    expect(run.fetcher.calls).toEqual([]);
+
+    const draft = context();
+    const out = mkdtempSync(join(tmpdir(), 'state-draft-refused-'));
+    temporary.push(out);
+    const code = await runMoneyStateDraft(draft.ctx, 'TX', out, deps);
+    expect(code).not.toBe(0);
+    expect(draft.lines.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({
+        event: 'money_state.refused',
+        state: 'TX',
+        reason: 'no_scope_entry',
+      }),
+    ]);
+    expect(readdirSync(out)).toEqual([]);
+    expect(draft.fetcher.calls).toEqual([]);
+  });
+});

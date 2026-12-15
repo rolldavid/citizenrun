@@ -1,5 +1,5 @@
 // Stage 13's Congress ingest, `s13-records-congress` (PIPE-records-congress steps 1 to 6): every
-// roll call and member vote of both chambers from the 118th Congress on, from Voteview, checked
+// roll call and member vote of both chambers from the 115th Congress on, from Voteview, checked
 // against the House Clerk's files and, when it answers, the Senate's; the measures, versions,
 // recorded votes and sponsors from GovInfo; the records method's classification, version map and
 // selection; and the voted texts of the selected measures in the text cache. Logs carry counts and
@@ -99,10 +99,16 @@ const SCOPE = 'US';
 const BODIES = ['us-house', 'us-senate'] as const;
 type CongressBody = (typeof BODIES)[number];
 
-/** The window's start when a body's `window_from` is not known yet. */
-export const DEFAULT_WINDOW_FROM = '2023-01-01';
+/** The window's start when a body's `window_from` is not known yet: the 115th Congress's first day. */
+export const DEFAULT_WINDOW_FROM = '2017-01-03';
 /** A Clerk-checked roll call older than this is reused from the last good output. */
 export const RECHECK_DAYS = 14;
+/**
+ * The most cross-check requests per chamber in one run, newest roll calls first (D-1024). At the
+ * two-second pace both chambers' checks take at most 2 x 1,000 x 2 s, about 67 minutes, under the
+ * 90 minutes a nightly run allows them; the rest wait for the next run.
+ */
+export const CONGRESS_NEW_CHECKS_PER_RUN = 1000;
 
 const MOTION_MAX = 1000;
 const QUESTION_MAX = 300;
@@ -123,7 +129,9 @@ const COUNT_NAMES = [
   'clerk_disagreements',
   'clerk_missing_member',
   'clerk_parse_error',
+  'clerk_pending',
   'senate_lis_ok',
+  'senate_lis_pending',
   'senate_parse_error',
   'lis_unmapped',
   'measures',
@@ -384,8 +392,15 @@ function failedCheck(name: string, detail: string): StageResult {
  * PIPE-records-select) as a parameter. The version maps and selections of `us-house` and
  * `us-senate` are written by `afterCommit`, after `_meta.json`.
  */
-export function createRecordsCongressStage(method: RecordsMethod): StageModule {
+export function createRecordsCongressStage(
+  method: RecordsMethod,
+  options: { readonly newChecksPerRun?: number } = {},
+): StageModule {
   const pending = new Map<string, MethodState>();
+  const checksPerRun = options.newChecksPerRun ?? CONGRESS_NEW_CHECKS_PER_RUN;
+  if (!Number.isSafeInteger(checksPerRun) || checksPerRun < 0) {
+    throw new RangeError('newChecksPerRun must be a whole number of 0 or more');
+  }
 
   async function run(ctx: RunContext, state: string, opts: StageOptions): Promise<StageResult> {
     pending.delete(state);
@@ -469,9 +484,12 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
     }
 
     // The Clerk's cross-check of every House roll call.
-    const clerkChecks = await crossCheckHouse(ctx, working, previous, parties, counts, now);
+    const clerkChecks = await crossCheckHouse(ctx, working, previous, parties, counts, {
+      now,
+      cap: checksPerRun,
+    });
     const fallbacks = new Set<RecordsIngestReport['fallbacks'][number]>();
-    if (clerkChecks.some((row) => row.status === 'deferred')) fallbacks.add('clerk_deferred');
+    if (counts.get('clerk_deferred', 'us-house') > 0) fallbacks.add('clerk_deferred');
 
     // The Senate.
     const senate = await crossCheckSenate(
@@ -480,6 +498,7 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
       previous,
       legislators.bioguideByLis,
       counts,
+      checksPerRun,
     );
     if (senate.status !== 'ok') fallbacks.add('senate_voteview_only');
     for (const item of working.values()) {
@@ -977,15 +996,98 @@ function congressCountRows(
   return rows;
 }
 
-/** The Clerk's file for every House roll call, reusing old checks. */
+/** A roll call to cross-check, by the fields that order it. */
+export type CheckCandidate = {
+  readonly key: string;
+  readonly date: string;
+  readonly congress: number;
+  readonly session: number;
+  readonly number: number;
+};
+
+/** Which roll calls reuse their last check, which are checked this run and which wait. */
+export type CrossCheckPlan<T> = {
+  readonly reuse: readonly T[];
+  /** Newest first: by vote date, then Congress, session and roll number, all descending. */
+  readonly fetch: readonly T[];
+  /** The roll calls past the cap, newest first; a later run checks them (D-1024). */
+  readonly pending: readonly T[];
+};
+
+function newestFirst(a: CheckCandidate, b: CheckCandidate): number {
+  if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+  if (a.congress !== b.congress) return b.congress - a.congress;
+  if (a.session !== b.session) return b.session - a.session;
+  if (a.number !== b.number) return b.number - a.number;
+  return a.key < b.key ? 1 : a.key > b.key ? -1 : 0;
+}
+
+/**
+ * Splits a chamber's roll calls: those `reusable` says keep their last check; the rest, newest
+ * first, of which the first `cap` are checked this run and the others wait for a later one.
+ */
+export function planCrossChecks<T extends CheckCandidate>(
+  items: readonly T[],
+  reusable: (item: T) => boolean,
+  cap: number,
+): CrossCheckPlan<T> {
+  if (!Number.isSafeInteger(cap) || cap < 0) {
+    throw new RangeError('the cap must be a whole number of 0 or more');
+  }
+  const reuse: T[] = [];
+  const rest: T[] = [];
+  for (const item of items) {
+    if (reusable(item)) reuse.push(item);
+    else rest.push(item);
+  }
+  rest.sort(newestFirst);
+  return { reuse, fetch: rest.slice(0, cap), pending: rest.slice(cap) };
+}
+
+function candidate(item: Working): CheckCandidate & { readonly item: Working } {
+  return {
+    key: item.row.source_key,
+    date: item.row.vote_date,
+    congress: item.congress,
+    session: item.session,
+    number: item.number,
+    item,
+  };
+}
+
+/** One line with the roll calls left for a later run, by Congress; counts only. */
+function logPending(
+  ctx: RunContext,
+  body: CongressBody,
+  pending: readonly { readonly congress: number }[],
+): void {
+  if (pending.length === 0) return;
+  const byCongress: Record<string, number> = {};
+  for (const item of pending) {
+    const name = `c${String(item.congress)}`;
+    byCongress[name] = (byCongress[name] ?? 0) + 1;
+  }
+  ctx.log.info('records.cross_checks_pending', {
+    chamber: body === 'us-house' ? 'house' : 'senate',
+    pending: pending.length,
+    ...byCongress,
+  });
+}
+
+/**
+ * The Clerk's file for each House roll call, reusing old checks; at most `cap` requests, newest
+ * roll calls first. A roll call past the cap is written `deferred` with no fetch time, as one the
+ * host deferred is, and counted `clerk_pending`.
+ */
 async function crossCheckHouse(
   ctx: RunContext,
   working: Map<string, Working>,
   previous: Previous,
   parties: PartiesFile,
   counts: BodyCounts,
-  now: string,
+  run: { readonly now: string; readonly cap: number },
 ): Promise<ClerkCheckRow[]> {
+  const { now } = run;
   const house = byKey(
     [...working.values()].filter((item) => item.body === 'us-house'),
     (item) => item.row.source_key,
@@ -1003,20 +1105,42 @@ async function crossCheckHouse(
     }
   }
   const previousVotes = await readPreviousVotes(ctx, reusable);
+  const plan = planCrossChecks(
+    house.map(candidate),
+    ({ key }) =>
+      reusable.has(key) &&
+      previous.clerkChecks.has(key) &&
+      previous.rollCalls.has(key) &&
+      previousVotes.has(key),
+    run.cap,
+  );
   const checks: ClerkCheckRow[] = [];
-  let stopped: 'refused' | 'deferred' | null = null;
-  for (const item of house) {
+  for (const { item } of plan.reuse) {
     const key = item.row.source_key;
     const check = previous.clerkChecks.get(key);
     const before = previous.rollCalls.get(key);
     const votes = previousVotes.get(key);
-    if (reusable.has(key) && check !== undefined && before !== undefined && votes !== undefined) {
-      item.row = ingestFields(before);
-      item.votes = votes;
-      checks.push(check);
-      counts.add('clerk_ok', item.body);
-      continue;
-    }
+    if (check === undefined || before === undefined || votes === undefined) continue;
+    item.row = ingestFields(before);
+    item.votes = votes;
+    checks.push(check);
+    counts.add('clerk_ok', item.body);
+  }
+  for (const { item } of plan.pending) {
+    checks.push({
+      roll_call_key: item.row.source_key,
+      status: 'deferred',
+      xml_sha256: null,
+      disagreements: 0,
+      missing_members: 0,
+      fetched_at: null,
+    });
+    counts.add('clerk_pending', item.body);
+  }
+  logPending(ctx, 'us-house', plan.pending);
+  let stopped: 'refused' | 'deferred' | null = null;
+  for (const { item } of plan.fetch) {
+    const key = item.row.source_key;
     const base = { roll_call_key: key, xml_sha256: null, disagreements: 0, missing_members: 0 };
     if (stopped !== null) {
       checks.push({ ...base, status: stopped, fetched_at: null });
@@ -1124,13 +1248,18 @@ function newestSenateKey(working: ReadonlyMap<string, Working>): string | null {
   return best === null ? null : best.row.source_key;
 }
 
-/** The Senate probe, then each Senate roll call's file when the probe answered. */
+/**
+ * The Senate probe, then, when it answered, each Senate roll call's file: old checks reused, at
+ * most `cap` requests, newest roll calls first; the rest are counted `senate_lis_pending` and stay
+ * Voteview's until a later run checks them.
+ */
 async function crossCheckSenate(
   ctx: RunContext,
   working: Map<string, Working>,
   previous: Previous,
   bioguideByLis: ReadonlyMap<string, string>,
   counts: BodyCounts,
+  cap: number,
 ): Promise<SenateProbe | { status: 'not_tried'; httpStatus: null; xmlSha256: null }> {
   const newest = newestSenateKey(working);
   if (newest === null) {
@@ -1156,17 +1285,24 @@ async function crossCheckSenate(
     }
   }
   const previousVotes = await readPreviousVotes(ctx, reusable);
+  const plan = planCrossChecks(
+    senate.map(candidate),
+    ({ key }) => reusable.has(key) && previous.rollCalls.has(key) && previousVotes.has(key),
+    cap,
+  );
+  for (const { item } of plan.reuse) {
+    const before = previous.rollCalls.get(item.row.source_key);
+    const votes = previousVotes.get(item.row.source_key);
+    if (before === undefined || votes === undefined) continue;
+    item.row = ingestFields(before);
+    item.votes = votes;
+    counts.add('senate_lis_ok', item.body);
+  }
+  counts.add('senate_lis_pending', 'us-senate', plan.pending.length);
+  logPending(ctx, 'us-senate', plan.pending);
   let refused = false;
-  for (const item of senate) {
+  for (const { item } of plan.fetch) {
     const key = item.row.source_key;
-    const before = previous.rollCalls.get(key);
-    const votes = previousVotes.get(key);
-    if (reusable.has(key) && before !== undefined && votes !== undefined) {
-      item.row = ingestFields(before);
-      item.votes = votes;
-      counts.add('senate_lis_ok', item.body);
-      continue;
-    }
     if (refused) continue;
     let fetched;
     try {

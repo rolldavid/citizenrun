@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-28 10:23:48.984337+00",
+      "2026-11-19 09:52:03.486215+00",
+      "{}",
+      "ocd-vote/0a97bc2a-af28-49d4-a4d0-a62263859503",
+      "Senate Vote #835 - 2025-2026 Regular Session",
+      "MOTION TO TABLE REMAINING LEGISLATION ON THE RULES CALENDAR",
+      "{}",
+      "2026-03-27",
+      "pass",
+      "ocd-bill/26fcece6-3f73-49bc-a1b9-9ce52bb62d1c",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "HB 1230 in 2025_26#2026-03-27#Senate Vote #835 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "94f7e63a-d292-4346-ba7c-140b6f499849",
+        "yes",
+        "26",
+        "ocd-vote/0a97bc2a-af28-49d4-a4d0-a62263859503"
+      ],
+      [
+        "0653896d-97dc-4a07-93de-e073f70f9a52",
+        "no",
+        "22",
+        "ocd-vote/0a97bc2a-af28-49d4-a4d0-a62263859503"
+      ],
+      [
+        "bdae8bc5-2778-43fb-a22d-851b6c92a40b",
+        "other",
+        "6",
+        "ocd-vote/0a97bc2a-af28-49d4-a4d0-a62263859503"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-07 07:46:53.221371+00",
+      "2026-11-19 08:43:11.820267+00",
+      "{\"guid\": 72951}",
+      "ocd-bill/26fcece6-3f73-49bc-a1b9-9ce52bb62d1c",
+      "HB 1230",
+      "Aviation; prohibit operation of unmanned aircraft systems over a place of incarceration",
+      "{bill}",
+      "{AVIATION,\"PENAL INSTITUTIONS\"}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2026-02-06",
+      "2026-07-01",
+      "Effective Date",
+      "2026-03-27",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 388\", \"effective\": null, \"publication\": \"Acts of Georgia, 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "19eff4b3-9254-4694-bb30-ff094bf33b6e",
+        "HB 1230/AP*",
+        "",
+        "ocd-bill/26fcece6-3f73-49bc-a1b9-9ce52bb62d1c",
+        "{\"_version_id\": 6, \"_internal_document_id\": 248116}",
+        ""
+      ],
+      [
+        "901deb2e-3961-40b3-a6eb-0c1904612a95",
+        "LC 64 0073S/hcs",
+        "",
+        "ocd-bill/26fcece6-3f73-49bc-a1b9-9ce52bb62d1c",
+        "{\"_version_id\": 5, \"_internal_document_id\": 244938}",
+        ""
+      ],
+      [
+        "da00fd75-d121-444d-8401-5cc1ec091adf",
+        "LC 64 0073S/hs",
+        "",
+        "ocd-bill/26fcece6-3f73-49bc-a1b9-9ce52bb62d1c",
+        "{\"_version_id\": 4, \"_internal_document_id\": 243661}",
+        ""
+      ],
+      [
+        "171892da-ee1f-47ed-ad32-afc8fea43abe",
+        "LC 39 4917/a",
+        "",
+        "ocd-bill/26fcece6-3f73-49bc-a1b9-9ce52bb62d1c",
+        "{\"_version_id\": 2, \"_internal_document_id\": 241852}",
+        ""
+      ]
+    ]
+  }
+}

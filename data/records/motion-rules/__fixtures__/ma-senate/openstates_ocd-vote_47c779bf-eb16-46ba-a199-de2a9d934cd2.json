@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:12:39.76698+00",
+      "2026-10-27 00:12:39.767001+00",
+      "{}",
+      "ocd-vote/47c779bf-eb16-46ba-a199-de2a9d934cd2",
+      "186",
+      "Adoption of the resolutions",
+      "{}",
+      "2026-05-28",
+      "pass",
+      "ocd-bill/43eed931-9883-47fb-8268-065d94f13fbc",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "63420016-dce4-403b-82a8-d1e06891645a",
+        "yes",
+        "33",
+        "ocd-vote/47c779bf-eb16-46ba-a199-de2a9d934cd2"
+      ],
+      [
+        "0f0efa74-6c18-4300-aef0-45a5b34929cd",
+        "no",
+        "6",
+        "ocd-vote/47c779bf-eb16-46ba-a199-de2a9d934cd2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-05-04 23:39:27.697165+00",
+      "2026-11-20 11:37:08.736802+00",
+      "{}",
+      "ocd-bill/43eed931-9883-47fb-8268-065d94f13fbc",
+      "H 5501",
+      "An Act making appropriations for the fiscal year 2027 for the maintenance of the departments, boards, commissions, institutions, and certain activities of the commonwealth, for interest, sinking fund, and serial bond requirements, and for certain permanent improvements",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2026-04-29",
+      "2026-07-01",
+      "Reported, in part, by H5555",
+      "2026-05-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8ee169e3-47b4-42d9-80c8-39cdad3552b0",
+        "Bill Text",
+        "",
+        "ocd-bill/43eed931-9883-47fb-8268-065d94f13fbc",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

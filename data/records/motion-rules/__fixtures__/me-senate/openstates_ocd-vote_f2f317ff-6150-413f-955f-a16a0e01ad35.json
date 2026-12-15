@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-21 05:11:57.558804+00",
+      "2024-03-08 00:22:39.235831+00",
+      "{}",
+      "ocd-vote/f2f317ff-6150-413f-955f-a16a0e01ad35",
+      "",
+      "PASSAGE TO BE ENGROSSED",
+      "{passage}",
+      "2023-04-20",
+      "pass",
+      "ocd-bill/c696d8f9-53bd-48bb-b522-f736544c5337",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280086993&chamber=Senate&serialnumber=97"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "af3ac236-cfef-4c59-9760-10e8c9e33e8c",
+        "yes",
+        "30",
+        "ocd-vote/f2f317ff-6150-413f-955f-a16a0e01ad35"
+      ],
+      [
+        "45919deb-23f6-4d84-b333-48a402500bfc",
+        "no",
+        "0",
+        "ocd-vote/f2f317ff-6150-413f-955f-a16a0e01ad35"
+      ],
+      [
+        "7a40012c-5dcf-4801-929c-dbbfcde4a23f",
+        "other",
+        "5",
+        "ocd-vote/f2f317ff-6150-413f-955f-a16a0e01ad35"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-06 17:28:25.048029+00",
+      "2024-10-03 06:38:01.198549+00",
+      "{\"ld_number\": \"LD 1050\"}",
+      "ocd-bill/c696d8f9-53bd-48bb-b522-f736544c5337",
+      "LD 1050",
+      "Resolve, Directing The Department Of Labor To Request A Federal Waiver To Allow Presumptive Work Eligibility For Asylum Seekers",
+      "{bill}",
+      "{\"ASYLUM SEEKERS WORK PERMITS\",\"LABOR DEPARTMENT\",POWERS}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-03-07",
+      "2023-05-11",
+      "Signed by Governor",
+      "2023-05-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "90a7f6c0-e0d6-49f0-beef-8527cb23c95d",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/c696d8f9-53bd-48bb-b522-f736544c5337",
+        "{}",
+        ""
+      ],
+      [
+        "54204d59-7a63-4ddf-88af-f191f20d0aa7",
+        "Final Disposition",
+        "",
+        "ocd-bill/c696d8f9-53bd-48bb-b522-f736544c5337",
+        "{}",
+        ""
+      ],
+      [
+        "c806f848-de16-4583-a5fd-e327290cea00",
+        "Chaptered Law",
+        "",
+        "ocd-bill/c696d8f9-53bd-48bb-b522-f736544c5337",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

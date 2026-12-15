@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-leon-soe-2028|2028-11-07|tallahassee city commission - seat 2|James Randolph Rackley",
+      "election_kind": "general",
+      "row": {
+        "name": "James Randolph Rackley",
+        "first_name": "James",
+        "middle_name": "Randolph",
+        "last_name": "Rackley",
+        "suffix": null,
+        "office_text": "Tallahassee City Commission - Seat 2",
+        "district_text": "2",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=leon&election=26"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [],
+  "statusLabels": [
+    "Filed"
+  ]
+}

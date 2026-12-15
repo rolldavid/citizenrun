@@ -94,7 +94,15 @@ const DOT: ViewStyle = {
   borderRadius: radius.full,
 };
 // The part of a row that is a link while its action is a target of its own.
-const LINK_PART: ViewStyle = { flex: 1, minWidth: 0 };
+// Reserve a leading tile and a readable name. When both targets cannot fit the action
+// moves to the next line, still separate from the link.
+const WITH_ACTION: ViewStyle = { flexWrap: 'wrap', justifyContent: 'flex-end', rowGap: space.x1 };
+const LINK_PART: ViewStyle = {
+  flexBasis: size.target * 4,
+  flexGrow: 1,
+  flexShrink: 1,
+  minWidth: 0,
+};
 const LINK_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 // Where a button beside the words would leave them a column too narrow to keep a word whole, the
 // row is its words, then the button under them.
@@ -348,7 +356,7 @@ function ListRowParts({
     // The link holds the leading element, the words and the dot; the action is its sibling, so a
     // press on one never reaches the other.
     return (
-      <View style={[outer, groundOf(false, false)]}>
+      <View style={[outer, under ? null : WITH_ACTION, groundOf(false, false)]}>
         <View style={under ? null : LINK_PART}>
           <Pressable
             role="link"

@@ -217,12 +217,14 @@ export type StateInputs = {
   readonly lean?: { readonly meta: StageMeta | null; readonly facts: readonly Fact[] };
   /**
    * Stage 7's registered voters from the newest complete `s07-registration` output, with its
-   * counters (PIPE-registration); none without one.
+   * counters (PIPE-registration), and its facts: party committee offices' `electorate` from
+   * the state's registration by party (R-037); none without one.
    */
   readonly registration?: {
     readonly meta: StageMeta | null;
     readonly district_registrations: readonly BDistrictRegistration[];
     readonly coverage: readonly CoverageRow[];
+    readonly facts?: readonly Fact[];
   };
   /** Stage 12's forms from the newest complete `s12-forms` output; none without one. */
   readonly forms?: { readonly meta: StageMeta | null; readonly forms: readonly BForm[] };
@@ -502,6 +504,7 @@ async function readState(
         BDistrictRegistrationSchema,
       ),
       coverage: await registration.rows('coverage', CoverageRowSchema),
+      facts: await registration.rows('facts', FactSchema),
     },
     forms: { meta: forms.meta, forms: await forms.rows('forms', BFormSchema) },
     financeReports: {

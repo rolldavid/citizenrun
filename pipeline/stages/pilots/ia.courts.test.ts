@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { iaRules } from '@citizenrun/rules/states/ia';
 import { iaCourtsPart } from '@citizenrun/rules/states/ia/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -208,13 +213,134 @@ describe('Iowa courts family', () => {
       derivedCycle: null,
     };
     expect(rules.contests({ office, year: 2026 }).map((c) => [c.date, c.kind, c.party])).toEqual([
-      ['2026-11-03', 'general', null],
+      ['2026-11-03', 'retention', null],
     ]);
     expect(rules.contests({ office, year: 2027 })).toEqual([]);
     expect(
       rules
-        .filingTracks({ office, contest: { date: '2026-11-03', kind: 'general', party: null } })
+        .filingTracks({ office, contest: { date: '2026-11-03', kind: 'retention', party: null } })
         .map((t) => [t.track, t.opensOn, t.closesOn.value, t.fee, t.closesTime]),
     ).toEqual([['incumbent', null, '2026-07-22', null, null]]);
+  });
+});
+
+describe('Iowa statute pass, court', () => {
+  // The merged template (data/templates/ia/) with the registered module, over the family's capture.
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    const folder = join(repoRoot(), 'data', 'templates', 'ia');
+    template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(folder)));
+    merged = await runPilotExpansion({
+      templatePath: folder,
+      rules: iaRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  const CODE_46 = 'https://www.legis.iowa.gov/docs/code/46.pdf';
+  const APPELLATE = ['Justice of the Iowa Supreme Court', 'Judge of the Iowa Court of Appeals'];
+
+  function courtEntries() {
+    return template.statewide.filter((e) => COURT_TYPES.has(e.office_type));
+  }
+
+  function office(title: string) {
+    const found = officesOf(merged, STATE_KEY).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No id covers appellate review (602.4102(1), 602.5103(1)) or rule-making (602.4201(1)), and
+    // the appellate type has no national default: no rows, and no entry lists a power.
+    for (const title of APPELLATE) {
+      const slug = office(title).slug;
+      expect(
+        merged.expand.officePowers.filter((p) => p.office_key === slug),
+        title,
+      ).toEqual([]);
+    }
+    expect(courtEntries().map((e) => [e.key, e.powers])).toEqual([
+      ['supreme-court-justice', []],
+      ['court-of-appeals-judge', []],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // 46.16(1)(a): an appointed justice or judge serves until January 1 following the judicial
+    // election after the first year, so a retained term begins on January 1 after the election.
+    for (const e of courtEntries()) {
+      expect(e.term_start?.value, e.key).toEqual({
+        month: 1,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 1,
+      });
+      expect([e.term_start?.citation, e.term_start?.source_url], e.key).toEqual([
+        'Iowa Code § 46.16(1)(a)',
+        CODE_46,
+      ]);
+    }
+    // The merged template expands both courts with the retained terms of 46.16(1)(b).
+    expect(APPELLATE.map((title) => [office(title).seats, office(title).term_years])).toEqual([
+      [7, 8],
+      [9, 6],
+    ]);
+  });
+
+  it('no trial court sits on a county union until its judgeships are counted', () => {
+    // 602.6201(3) and 602.6301(1) leave the number of judges of each judicial election district to
+    // the supreme court's formula, and no official source in reach states it: no district court
+    // entry, no court county set, and no court office on Polk (5C) or Johnson (6) County.
+    expect(template.county_sets.filter((s) => s.id.startsWith('court-'))).toEqual([]);
+    expect(courtEntries().filter((e) => e.office_type === 'trial-judge')).toEqual([]);
+    expect(
+      [...officesOf(merged, POLK), ...officesOf(merged, JOHNSON)].filter((o) =>
+        COURT_TYPES.has(o.office_type_id),
+      ),
+    ).toEqual([]);
+  });
+
+  it('the registered rules give the courts a retention question and no seat a year', () => {
+    const ref = {
+      state: 'IA',
+      templateKey: 'court-of-appeals-judge',
+      officeTypeId: 'state-appellate-judge',
+      jurisdictionKind: 'state' as const,
+      countyGeoid: null,
+      partisan: false,
+      schedule: 'ia_court_retention',
+      trackSet: 'ia_court_retention',
+      staggerGroup: null,
+      termYears: 6,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: null,
+    };
+    expect(
+      iaRules
+        .contests({ office: ref, year: 2026 })
+        .map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+    ).toEqual([['2026-11-03', 'retention', null, false]]);
+    expect(iaRules.contests({ office: ref, year: 2027 })).toEqual([]);
+    expect(
+      iaRules
+        .filingTracks({
+          office: ref,
+          contest: { date: '2026-11-03', kind: 'retention', party: null },
+        })
+        .map((t) => [t.track, t.closesOn.value]),
+    ).toEqual([['incumbent', '2026-07-22']]);
+    // Still no seat's year from the sources (D-923): no election in the expansion.
+    for (const title of APPELLATE) {
+      expect(electionsOf(merged, office(title).slug), title).toEqual([]);
+    }
   });
 });

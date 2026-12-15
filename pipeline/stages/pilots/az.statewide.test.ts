@@ -7,14 +7,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { azRules } from '@citizenrun/rules/states/az';
 import { azHolidays } from '@citizenrun/rules/states/az/holidays';
 import { azStatewidePart } from '@citizenrun/rules/states/az/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -291,5 +296,191 @@ describe('AZ statewide family', () => {
     ]);
     // The running mate files nothing of its own.
     expect(deadlines('Lieutenant Governor of Arizona', 'general', null)).toEqual([]);
+  });
+});
+
+describe('Arizona statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'az');
+  const ARS = (path: string) => `https://www.azleg.gov/ars/${path}.htm`;
+  const CONST = (path: string) => `https://www.azleg.gov/const/${path}.htm`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: azRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(title: string): string {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return only.slug;
+  }
+
+  function powerRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const slug = slugOf(title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('A.R.S. 40-360.07(A)');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The veto (art. 5, sec. 7), the approval of the election procedures manual (16-452(B)) and
+    // the appointment of the insurance director (20-141(A)), the Industrial Commission
+    // (23-101(B)), five of the Oil and Gas Conservation Commission (27-514(B)), the ASRS board
+    // (38-713(A)) and the State Land Commissioner (37-131(B)).
+    expect(powerRows('Governor of Arizona').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-rules-enforcement', 2, ARS('16/00452')],
+      ['insurance-rate-review', 1, ARS('20/00141')],
+      ['labor-law-enforcement', 1, ARS('23/00101')],
+      ['oil-gas-permits', 1, ARS('27/00514')],
+      ['pension-investment', 1, ARS('38/00713')],
+      ['state-land-leasing', 1, ARS('37/00131')],
+      ['state-legislation', 2, CONST('5/7')],
+    ]);
+    // The chief state election officer, beside the counties that conduct elections (16-142(A)),
+    // who prescribes the election rules in a manual the Governor and the Attorney General approve
+    // (16-452(A), (B)).
+    expect(powerRows('Arizona Secretary of State').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-administration', 2, ARS('16/00142')],
+      ['election-rules-enforcement', 2, ARS('16/00452')],
+    ]);
+    // Enforces the election title in state elections, beside the filing officers (16-1021).
+    expect(powerRows('Arizona Attorney General').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-rules-enforcement', 2, ARS('16/01021')],
+    ]);
+    // Invests the trust and treasury monies (35-313(A)).
+    expect(powerRows('Arizona State Treasurer').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['public-fund-investment', 3, ARS('35/00313')],
+    ]);
+    // Rates and classifications (art. 15, sec. 3), rates, rules and contracts by order (40-203) and
+    // the approval of every plant or line's certificate (40-360.07(A)).
+    expect(powerRows('Arizona Corporation Commissioner').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['large-load-contracts', 3, ARS('40/00203')],
+      ['utility-rates', 3, CONST('15/3')],
+      ['utility-resource-plans', 3, ARS('40/00360-07')],
+    ]);
+    // Each row carries its entry's quote and source.
+    for (const [title, key] of [
+      ['Governor of Arizona', 'governor'],
+      ['Arizona Secretary of State', 'secretary-of-state'],
+      ['Arizona Attorney General', 'attorney-general'],
+      ['Arizona State Treasurer', 'state-treasurer'],
+      ['Arizona Corporation Commissioner', 'corporation-commission'],
+    ] as const) {
+      expect(powerRows(title), key).toEqual(asRows(entry(key).powers));
+    }
+    expect(
+      powerRows('Arizona Corporation Commissioner').find((r) => r[0] === 'utility-rates')?.[3],
+    ).toBe(
+      'The corporation commission shall have full power to, and shall, prescribe just and reasonable classifications to be used and just and reasonable rates and charges to be made and collected, by public service corporations within the state for service rendered therein',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No section read gives the Lieutenant Governor or the Mine Inspector a power an id names, and
+    // their type (statewide-executive-other) has no national default, so they have no power rows.
+    for (const [title, key] of [
+      ['Lieutenant Governor of Arizona', 'lieutenant-governor'],
+      ['Arizona State Mine Inspector', 'state-mine-inspector'],
+    ] as const) {
+      expect(entry(key).powers, key).toEqual([]);
+      const slug = slugOf(title);
+      expect(
+        merged.expand.officePowers.filter((p) => p.office_key === slug),
+        key,
+      ).toEqual([]);
+    }
+    // The chambers keep their national defaults: the Constitution gives them no power an id names
+    // beyond lawmaking.
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. 4, pt. 2, sec. 2 (citizenship, age, three years in the state and one in the county);
+    // art. 7, sec. 15 (a qualified elector, the state's common row); art. 4, pt. 2, secs. 4 and 5
+    // (no other public office of profit or trust; no other office or public employment during the
+    // term).
+    const expected = [
+      ['min_age', '25'],
+      [
+        'residency',
+        'resident of Arizona for three years and of the county for one year before the election',
+      ],
+      ['registered_voter', 'qualified elector of the political division in which elected'],
+      [
+        'outside_employment_ban',
+        'may not hold a public office of profit or trust under the United States or Arizona, except in the state militia, as notary public, justice of the peace, United States commissioner or fourth-class postmaster',
+      ],
+      [
+        'outside_employment_ban',
+        'during the term, may not hold another office or other employment of Arizona or of a county, city or town, except school trustee or public school teacher',
+      ],
+      ['other', 'United States citizen at the time of the election'],
+    ];
+    for (const type of ['state-senate', 'state-house']) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+        ]),
+        type,
+      ).toEqual(expected);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Art. 5, sec. 1(A): the executive officers hold office for four years beginning on the first
+    // Monday of January after the general election, so the 2026 winners take office on
+    // 4 January 2027.
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'secretary-of-state',
+      'attorney-general',
+      'state-treasurer',
+    ]) {
+      const rule = entry(key).term_start;
+      expect(rule?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect(rule?.citation, key).toBe('Ariz. Const. art. 5, sec. 1(A)');
+      expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-04');
+    }
+    // No section read states when a legislator's, the Mine Inspector's or a commissioner's term
+    // begins (art. 4, pt. 2, secs. 3 and 21; 41-1101; art. 19; art. 15, sec. 1), so none has one.
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    expect(entry('state-mine-inspector').term_start).toBeNull();
+    expect(entry('corporation-commission').term_start).toBeNull();
   });
 });

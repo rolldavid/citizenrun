@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-14 06:12:47.992868+00",
+      "2024-12-13 08:17:50.430418+00",
+      "{}",
+      "ocd-vote/60ed0403-3308-409f-9381-b2c3e7cc0f34",
+      "",
+      "Adopt CofC Report",
+      "{passage}",
+      "2024-06-13T16:02:00-04:00",
+      "fail",
+      "ocd-bill/f99c380a-83e5-4a49-9a2c-8d134c6e8ca7",
+      null,
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2024H284"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f00a0080-0626-4fa1-9f33-619d1f0c3a1b",
+        "yes",
+        "168",
+        "ocd-vote/60ed0403-3308-409f-9381-b2c3e7cc0f34"
+      ],
+      [
+        "7dcb5e9b-79c4-449d-ae87-6139f577502b",
+        "no",
+        "185",
+        "ocd-vote/60ed0403-3308-409f-9381-b2c3e7cc0f34"
+      ],
+      [
+        "9b3180db-296b-4e5d-863b-31284ba49709",
+        "other",
+        "40",
+        "ocd-vote/60ed0403-3308-409f-9381-b2c3e7cc0f34"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-16 04:02:02.418112+00",
+      "2024-12-04 06:06:32.423326+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/f99c380a-83e5-4a49-9a2c-8d134c6e8ca7",
+      "HB 1665",
+      "relative to student eligibility for education freedom accounts and the scholarship organization's costs of administering the program, extending phase-out grants for education freedom accounts, and revising the definitions of average daily membership in attendance and average daily membership in residence.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "2023-12-15",
+      "2024-06-13",
+      "Conference Committee Report 2024-2307c: Failed, RC 168-185 06/13/2024  HJ 16  P. 34",
+      "2024-05-22",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ad71a5a7-8026-4f36-9ef0-c9b99d96b183",
+        "latest version",
+        "",
+        "ocd-bill/f99c380a-83e5-4a49-9a2c-8d134c6e8ca7",
+        "{}",
+        ""
+      ],
+      [
+        "67a573cb-b996-4253-b074-48dde5d77730",
+        "Amendment #2024-1809s",
+        "",
+        "ocd-bill/f99c380a-83e5-4a49-9a2c-8d134c6e8ca7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

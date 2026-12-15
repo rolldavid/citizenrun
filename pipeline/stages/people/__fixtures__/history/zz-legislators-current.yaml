@@ -1,0 +1,44 @@
+# A fixture in the layout of congress-legislators' legislators-current.yaml, for the fixture state
+# ZZ. Every person, id and date here is made up.
+- id:
+    bioguide: Z000001
+  name:
+    first: Fixture
+    last: Senator
+  terms:
+    - type: sen
+      start: '2015-01-06'
+      end: '2021-01-03'
+      state: ZZ
+      class: 2
+      party: Democrat
+    - type: sen
+      start: '2021-01-03'
+      end: '2027-01-03'
+      state: ZZ
+      class: 2
+      party: Democrat
+- id:
+    bioguide: Z000201
+  name:
+    first: Fixture
+    last: Mover
+  terms:
+    - type: rep
+      start: '2017-01-03'
+      end: '2019-01-03'
+      state: ZZ
+      district: 1
+      party: Republican
+    - type: rep
+      start: '2019-01-03'
+      end: '2021-01-03'
+      state: ZZ
+      district: 1
+      party: Republican
+    - type: sen
+      start: '2021-01-03'
+      end: '2027-01-03'
+      state: ZZ
+      class: 3
+      party: Republican

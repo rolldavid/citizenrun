@@ -8,12 +8,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { maRules } from '@citizenrun/rules/states/ma';
 import { maHolidays } from '@citizenrun/rules/states/ma/holidays';
 import { maStatewidePart } from '@citizenrun/rules/states/ma/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
@@ -95,6 +98,32 @@ const PRIM_T =
   "Pension Reserves Investment Management Board, member elected by the members of the teachers' retirement system";
 const PRIM_S =
   "Pension Reserves Investment Management Board, member elected by the members of the state employees' retirement system";
+
+// The constitution's rules for the chambers' members, in the merged order (job restrictions, then
+// `other`): amend. art. VIII, pt. 2, c. 6, art. II, amend. art. LXV, and the bribery clause of
+// pt. 2, c. 6, art. II.
+const OUTSIDE_JUDGE_OR_FEDERAL =
+  'a judge of a Massachusetts court (the court of sessions excepted) or a holder of a federal office (postmasters excepted) may not hold the office at the same time';
+const NO_OTHER_OFFICE =
+  'may hold no other Massachusetts office except those the constitution allows, and no office, pension or salary from any other state or government';
+const CHAMBER_RULES: readonly (readonly [string, string])[] = [
+  [
+    'outside_employment_ban',
+    'a judge of a Massachusetts court (the court of sessions excepted) or a holder of a federal office (postmasters excepted) may not at the same time have a seat',
+  ],
+  [
+    'outside_employment_ban',
+    'a justice of the Supreme Judicial Court, the Secretary, the Attorney General, the Solicitor General, the Treasurer and Receiver-General, a judge or register of probate, a sheriff, a register of deeds, the clerks the article names or a customs officer may not at the same time have a seat',
+  ],
+  [
+    'outside_employment_ban',
+    'may not, during the term, be appointed to an office created, or whose pay was increased, during the term, nor be paid extra for a recess committee or commission',
+  ],
+  [
+    'other',
+    'not convicted, in due course of law, of bribery or corruption in obtaining an election or appointment',
+  ],
+];
 
 describe('MA statewide family', () => {
   it('the fragment checks alone', async () => {
@@ -294,7 +323,7 @@ describe('MA statewide family', () => {
         null,
         ['A:all:2022+2'],
         { n: 1, weekday: 'wed' },
-        ['residency'],
+        ['residency', 'other'],
       ],
       [
         'state-house',
@@ -303,7 +332,7 @@ describe('MA statewide family', () => {
         null,
         ['A:all:2022+2'],
         { n: 1, weekday: 'wed' },
-        ['residency'],
+        ['residency', 'other'],
       ],
     ]);
   });
@@ -351,8 +380,11 @@ describe('MA statewide family', () => {
     );
     // Pt. 2, c. 2, § 1, art. II: seven years an inhabitant; art. XVII: five years for the
     // Secretary, Treasurer, Auditor and Attorney General.
+    // The statute pass adds the incompatible offices of amend. art. VIII and pt. 2, c. 6, art. II.
     expect(office('Governor of Massachusetts').eligibility?.map((e) => [e.kind, e.value])).toEqual([
       ['residency', 'an inhabitant of Massachusetts for the seven years before the election'],
+      ['outside_employment_ban', OUTSIDE_JUDGE_OR_FEDERAL],
+      ['outside_employment_ban', NO_OTHER_OFFICE],
     ]);
     expect(office('State Auditor of Massachusetts').eligibility?.map((e) => e.value)).toEqual([
       'an inhabitant of Massachusetts for the five years before the election',
@@ -375,7 +407,8 @@ describe('MA statewide family', () => {
   });
 
   it('legislative offices take their chamber eligibility', () => {
-    // Art. CI, §§ 1 and 2.
+    // Art. CI, §§ 1 and 2; the statute pass adds the constitution's incompatible offices and the
+    // bribery disqualification (CHAMBER_RULES).
     expect(
       chamberEligibility(run.template, 'state-senate', 'state:MA|state-senate')?.map((e) => [
         e.kind,
@@ -386,13 +419,17 @@ describe('MA statewide family', () => {
         'residency',
         'an inhabitant of Massachusetts for the five years before the election, and of the district when elected',
       ],
+      ...CHAMBER_RULES,
     ]);
     expect(
       chamberEligibility(run.template, 'state-house', 'state:MA|state-house')?.map((e) => [
         e.kind,
         e.value,
       ]),
-    ).toEqual([['residency', 'an inhabitant of the district for the year before the election']]);
+    ).toEqual([
+      ['residency', 'an inhabitant of the district for the year before the election'],
+      ...CHAMBER_RULES,
+    ]);
   });
 
   it('elections follow the schedules', () => {
@@ -459,5 +496,200 @@ describe('MA statewide family', () => {
         t.closes_time,
       ]),
     ).toEqual([['independent', '2026-07-28', '2026-08-25', '17:00']]);
+  });
+});
+
+describe('Massachusetts statute pass, statewide', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'ma');
+  const CONSTITUTION = 'https://malegislature.gov/Laws/Constitution';
+  const LAWS = 'https://malegislature.gov/Laws/GeneralLaws/';
+  const PRIM = `${LAWS}PartI/TitleIV/Chapter32/Section23`;
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder, read as the pipeline reads it.
+    expect((await readTemplateFile(MERGED)).length).toBeGreaterThan(0);
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: maRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffices(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found.length, title).toBeGreaterThan(0);
+    return found;
+  }
+
+  /** Each office's rows as [power id, relevance, source URL], in the expansion's power-id order. */
+  function powerRows(title: string) {
+    return mergedOffices(title).map((o) =>
+      merged.expand.officePowers
+        .filter((p) => p.office_key === o.slug)
+        .map((p) => [p.power_id, p.relevance, p.source_url]),
+    );
+  }
+
+  function statewideEntry(key: string) {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function chamber(type: 'state-senate' | 'state-house') {
+    const found = merged.template.template.legislature.find((c) => c.office_type === type);
+    if (found === undefined) {
+      throw new Error(`no chamber ${type}`);
+    }
+    return found;
+  }
+
+  // Written by hand from the fragment: the judicial nominations (pt. 2, c. 2, § 1, art. IX), the
+  // certification of the state election with the council (c. 54, § 116), the Commissioner of
+  // Insurance (c. 26, § 6), the seat on the PRIM board (c. 32, § 23(2A)(a)), the nine appointed
+  // members of the Board of Elementary and Secondary Education (c. 15, § 1E) and the veto (pt. 2,
+  // c. 1, § 1, art. II), ordered by power id.
+  const GOVERNOR = [
+    ['bail-and-sentencing', 1, CONSTITUTION],
+    ['election-administration', 2, `${LAWS}PartI/TitleVIII/Chapter54/Section116`],
+    ['insurance-rate-review', 1, `${LAWS}PartI/TitleII/Chapter26/Section6`],
+    ['pension-investment', 2, PRIM],
+    ['state-education-policy', 1, `${LAWS}PartI/TitleII/Chapter15/Section1E`],
+    ['state-legislation', 2, CONSTITUTION],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    const [governor] = mergedOffices('Governor of Massachusetts');
+    const rows = merged.expand.officePowers.filter((p) => p.office_key === governor?.slug);
+    expect(rows.map((p) => [p.power_id, p.relevance, p.source_url])).toEqual(GOVERNOR);
+    const written = new Map(statewideEntry('governor').powers.map((p) => [p.power, p]));
+    expect(written.size).toBe(GOVERNOR.length);
+    for (const row of rows) {
+      expect(row.quote, row.power_id).toBe(written.get(row.power_id)?.quote);
+      expect(row.quote?.length ?? 0, row.power_id).toBeGreaterThan(0);
+    }
+    expect(rows.find((p) => p.power_id === 'state-legislation')?.quote).toBe(
+      'No bill or resolve of the senate or house of representatives shall become a law, and have force as such, until it shall have been laid before the governor for his revisal; and if he, upon such revision, approve thereof, he shall signify his approbation by signing the same.',
+    );
+    expect(rows.find((p) => p.power_id === 'insurance-rate-review')?.quote).toBe(
+      'Upon the expiration of the term of office of a commissioner, his successor shall be appointed by the governor for a term coterminous with that of the governor, and shall serve at the pleasure of the governor.',
+    );
+  });
+
+  it('every statewide office of the pass carries its statute powers', () => {
+    // C. 12, § 10 and c. 149, § 2 (the Attorney General); c. 54, §§ 40 and 25B(i) (the
+    // Secretary); c. 32, § 23(2A)(a) and c. 29, § 38 (the Treasurer); pt. 2, c. 2, § 1, art. IX
+    // and c. 54, § 115 (the councillors); c. 32, § 23(2A)(a) (the retirement and PRIM boards).
+    expect(powerRows('Attorney General of Massachusetts')).toEqual([
+      [
+        ['charging-decisions', 2, `${LAWS}PartI/TitleII/Chapter12/Section10`],
+        ['labor-law-enforcement', 2, `${LAWS}PartI/TitleXXI/Chapter149/Section2`],
+      ],
+    ]);
+    expect(powerRows('Secretary of the Commonwealth of Massachusetts')).toEqual([
+      [
+        ['election-administration', 2, `${LAWS}PartI/TitleVIII/Chapter54/Section40`],
+        ['election-rules-enforcement', 2, `${LAWS}PartI/TitleVIII/Chapter54/Section25B`],
+      ],
+    ]);
+    expect(powerRows('Treasurer and Receiver-General of Massachusetts')).toEqual([
+      [
+        ['pension-investment', 2, PRIM],
+        ['public-fund-investment', 3, `${LAWS}PartI/TitleIII/Chapter29/Section38`],
+      ],
+    ]);
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      expect(powerRows(`Governor's Councillor, District ${String(n)}`)).toEqual([
+        [
+          ['bail-and-sentencing', 1, CONSTITUTION],
+          ['election-administration', 2, `${LAWS}PartI/TitleVIII/Chapter54/Section115`],
+        ],
+      ]);
+    }
+    expect(powerRows(PRIM_T)).toEqual([[['pension-investment', 3, PRIM]]]);
+    expect(powerRows(PRIM_S)).toEqual([[['pension-investment', 3, PRIM]]]);
+    expect(powerRows(SRB)).toEqual([[['pension-investment', 2, PRIM]]]);
+    expect(powerRows(TRB)).toEqual([[['pension-investment', 2, PRIM]]]);
+    // The councillors' grant is the whole sentence of art. IX; the Governor's quote stops at the
+    // nomination, so no quote is shared between the two bodies.
+    const councilQuote = statewideEntry('governors-council').powers[0]?.quote ?? '';
+    const governorQuote = statewideEntry('governor').powers[0]?.quote ?? '';
+    expect(councilQuote).toContain('by and with the advice and consent of the council');
+    expect(governorQuote).not.toBe(councilQuote);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Lieutenant Governor and the State Auditor have no power the pass could name by an id,
+    // and their type has no default: no rows.
+    expect(powerRows('Lieutenant Governor of Massachusetts')).toEqual([[]]);
+    expect(powerRows('State Auditor of Massachusetts')).toEqual([[]]);
+    expect(statewideEntry('lieutenant-governor').powers).toEqual([]);
+    expect(statewideEntry('state-auditor').powers).toEqual([]);
+    // The chambers keep their defaults: the constitution gives them no power beyond lawmaking
+    // that an id names.
+    expect(chamber('state-senate').powers).toEqual([]);
+    expect(chamber('state-house').powers).toEqual([]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    expect(
+      chamberEligibility(merged.template, 'state-senate', `${STATE}|state-senate`)?.map((e) => [
+        e.kind,
+        e.value,
+      ]),
+    ).toEqual([
+      [
+        'residency',
+        'an inhabitant of Massachusetts for the five years before the election, and of the district when elected',
+      ],
+      ...CHAMBER_RULES,
+    ]);
+    expect(
+      chamberEligibility(merged.template, 'state-house', `${STATE}|state-house`)?.map((e) => [
+        e.kind,
+        e.value,
+      ]),
+    ).toEqual([
+      ['residency', 'an inhabitant of the district for the year before the election'],
+      ...CHAMBER_RULES,
+    ]);
+    for (const type of ['state-senate', 'state-house'] as const) {
+      const rules = [...chamber(type).eligibility, ...chamber(type).job_restrictions];
+      expect(new Set(rules.map((rule) => rule.source_url)), type).toEqual(new Set([CONSTITUTION]));
+    }
+    expect(chamber('state-house').job_restrictions[2]?.citation).toBe(
+      'Mass. Const. amend. art. LXV',
+    );
+  });
+
+  it('terms start as the law says', () => {
+    // Amend. art. LXXXII (art. LXIV, § 1): the members' terms "begin with the first Wednesday in
+    // January succeeding their election", the Secretary's, Treasurer's, Auditor's and Attorney
+    // General's "with the third Wednesday in January succeeding their election". 1 January 2027
+    // is a Friday.
+    const senate = chamber('state-senate').term_start;
+    expect(senate?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'wed' },
+      year_offset: 1,
+    });
+    expect(chamber('state-house').term_start?.value).toEqual(senate?.value);
+    expect(senate ? termStartDate(senate.value, 2026) : null).toBe('2027-01-06');
+    const secretary = statewideEntry('secretary-of-the-commonwealth').term_start;
+    expect(secretary?.citation).toBe('Mass. Const. amend. art. LXXXII (art. LXIV, § 1)');
+    expect(secretary ? termStartDate(secretary.value, 2026) : null).toBe('2027-01-20');
+    // The Governor's, the Lieutenant Governor's and the councillors' terms begin "at noon on the
+    // Thursday next following the first Wednesday in January": the second Thursday when
+    // 1 January is a Thursday (8 January 2037, for the councillors elected in 2036), so no rule
+    // of the schema states it and none is written.
+    for (const key of ['governor', 'lieutenant-governor', 'governors-council']) {
+      expect(statewideEntry(key).term_start, key).toBeNull();
+    }
   });
 });

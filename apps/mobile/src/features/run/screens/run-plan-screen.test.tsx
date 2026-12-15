@@ -291,6 +291,53 @@ describe('RunPlanScreenView', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('filters the checklist locally without changing progress or the active step', () => {
+    const onToggleStep = vi.fn();
+    draw(planWith(fixtures.runPlanSoon, { onToggleStep }));
+    const toggle = screen.getByTestId('run.filter-steps');
+    const active = screen.getByTestId('run.step-collect-signatures');
+    const label = nameOf(active);
+    fireEvent.click(toggle);
+    expect(screen.queryByTestId('run.step-check-eligibility')).toBeNull();
+    expect(nameOf(screen.getByTestId('run.step-collect-signatures'))).toBe(label);
+    expect(screen.getByTestId('run.steps-progress').textContent).toBe('1 of 6 done');
+    fireEvent.click(toggle);
+    expect(screen.getByTestId('run.step-check-eligibility')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('run.next-step'));
+    expect(screen.getByTestId('run.step-amount').textContent).toContain('61 of 85');
+    expect(onToggleStep).not.toHaveBeenCalled();
+    const { plan } = planOf(fixtures.runPlanOpen);
+    for (const done of [true, false]) {
+      draw(
+        planWith(fixtures.runPlanOpen, {
+          plan: { ...plan, steps: plan.steps.map((item) => ({ ...item, done })) },
+        }),
+      );
+      expect(screen.queryByTestId('run.filter-steps')).toBeNull();
+      expect(screen.getByTestId('run.step-check-eligibility')).toBeTruthy();
+    }
+  });
+
+  it('shows competing dates in the affected step without presenting a single due date', () => {
+    draw(fixtures.runPlanConflict);
+    expect(nameOf(screen.getByTestId('run.step-file-paperwork'))).toContain(
+      'Sources disagree on the date',
+    );
+    expect(nameOf(screen.getByTestId('run.step-collect-signatures'))).not.toContain(
+      'Sources disagree',
+    );
+    fireEvent.click(screen.getByTestId('run.step-file-paperwork'));
+    expect(screen.getByTestId('run.step-conflict').textContent).toContain(
+      'Two sources give different dates',
+    );
+    expect(screen.getByTestId('run.step-conflict').textContent).not.toContain(
+      'earlier date is shown',
+    );
+    expect(screen.queryByTestId('run.step-due')).toBeNull();
+    expect(screen.getByTestId('run.step-source')).toBeTruthy();
+    expect(screen.getByTestId('run.step-sheet').textContent).toContain(CAUTION);
+  });
+
   it('steps and their sheets', () => {
     const onToggleStep = vi.fn();
     const onOpenSource = vi.fn();
@@ -310,6 +357,9 @@ describe('RunPlanScreenView', () => {
     const sheet = screen.getByTestId('run.step-sheet');
     expect(within(sheet).getByRole('heading', { name: 'File your paperwork' })).toBeTruthy();
     expect(within(sheet).getByText(english('run:steps.filePaperwork.body'))).toBeTruthy();
+    const due = within(sheet).getByTestId('run.step-due');
+    expect(due.textContent).toContain('5 days to file');
+    expect(due.textContent).toContain('due ');
     const source = within(sheet).getByTestId('run.step-source');
     expect(nameOf(source)).toContain('example.test');
     expect(nameOf(source)).toMatch(/High confidence|Medium confidence|Low confidence/u);
@@ -1051,6 +1101,44 @@ describe('RunPlanScreenView', () => {
     expect(screen.queryByTestId('run.cost-notices')).toBeNull();
     expect(screen.getByText('Campaign funds can pay for childcare.')).toBeTruthy();
     expect(screen.getByText('ZZ Fixture Code 1-1')).toBeTruthy();
+  });
+
+  it('keeps fees and citations visible while estimates and longer training lists open on demand', () => {
+    const { plan } = planOf(fixtures.runPlanOpen);
+    const onOpenSource = vi.fn();
+    const first = plan.trainingLinks[0];
+    if (first === undefined) throw new Error('missing training fixture');
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        onOpenSource,
+        plan: {
+          ...plan,
+          costToRun: {
+            ...plan.costToRun,
+            effort: {
+              hours: 120,
+              costCents: 150000,
+              assumptions: [{ key: 'paperwork_hours', value: 12, unit: 'hours' }],
+            },
+          },
+          trainingLinks: [first, { ...first, name: 'Second' }, { ...first, name: 'Third' }],
+        },
+      }),
+    );
+    const details = screen.getByTestId('run.estimate-details');
+    expect(screen.queryByText('12 hours of filing and paperwork')).toBeNull();
+    expect(screen.getByTestId('run.cost-fee').textContent).toContain('$25');
+    expect(screen.getByText('ZZ Fixture Code 1-1')).toBeTruthy();
+    fireEvent.click(details);
+    expect(screen.getByText('12 hours of filing and paperwork')).toBeTruthy();
+    fireEvent.click(details);
+    expect(screen.queryByText('12 hours of filing and paperwork')).toBeNull();
+    expect(screen.getByTestId('run.training-1')).toBeTruthy();
+    expect(screen.queryByTestId('run.training-2')).toBeNull();
+    fireEvent.click(screen.getByTestId('run.training-more'));
+    expect(onOpenSource).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId('run.training-2'));
+    expect(onOpenSource).toHaveBeenCalledWith(first.url);
   });
 
   it('training only with links', () => {

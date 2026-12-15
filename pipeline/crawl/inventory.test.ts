@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { harness } from '../crawlers/discover.fixtures.ts';
 import { BucketKeyError } from '../lib/bucket.ts';
+import { writeStageOutput } from '../testing/filings.ts';
 import { fixtureUnit } from './__fixtures__/inventory/zz-units.ts';
-import { assembleInventory, crawlSitesKey, siteIdentity } from './inventory.ts';
+import {
+  assembleInventory,
+  buildInventory,
+  crawlSitesKey,
+  readInventory,
+  siteIdentity,
+} from './inventory.ts';
 import type { InventoryRegisters } from './inventory.ts';
 import { loadCrawlRegistries } from './registry-schema.ts';
-import type { CategorisedEntry } from './registry-schema.ts';
+import type { CategorisedEntry, GoverningBodyRow } from './registry-schema.ts';
 import { loadTemplatePages } from './template-pages.ts';
 import type { TemplatePage } from './template-pages.ts';
 
@@ -300,4 +308,169 @@ describe('template pages', () => {
       expect(counts.templatePages).toBe(cited.length);
     }
   }, 60_000);
+});
+
+describe('governing bodies', () => {
+  const C = 'https://www.fixture-county.example.gov';
+  const COUNTY_BODY: GoverningBodyRow = {
+    unit_key: 'census:000001',
+    office_type_ids: ['county-commission'],
+    name: 'Board of Commissioners',
+    site: `${C}/`,
+    platform: 'civicplus',
+    pages: [
+      { url: `${C}/170/Board-of-Commissioners`, page_kind: 'site', role: 'home' },
+      { url: `${C}/171/Commissioners`, page_kind: 'roster', role: 'members' },
+      {
+        url: 'https://fixturecounty.legistar.com/Calendar.aspx',
+        page_kind: 'site',
+        role: 'meetings',
+      },
+    ],
+    found_via: 'unit_website',
+    read_on: '2026-12-14',
+    terms: { url: null, read_on: '2026-12-14', decision: 'no_terms_found' },
+  };
+  const D = 'https://fixturevalleywater.example.org';
+  const DISTRICT_BODY: GoverningBodyRow = {
+    unit_key: 'census:000004',
+    office_type_ids: ['water-district-board'],
+    name: 'Board of Directors',
+    site: `${D}/`,
+    platform: 'wordpress',
+    pages: [{ url: `${D}/board-of-directors/`, page_kind: 'site', role: 'home' }],
+    found_via: 'state_directory',
+    read_on: '2026-12-14',
+    terms: { url: null, read_on: '2026-12-14', decision: 'no_terms_found' },
+  };
+  const DISTRICT = fixtureUnit({
+    source_key: 'census:000004',
+    kind: 'special_district',
+    name: 'Fixture Valley Water District',
+    population: null,
+  });
+
+  it('joins a body on its unit site to that site, the unit keeping its key', () => {
+    const { sites, counts } = assembleInventory('NC', [COUNTY], registers(), [COUNTY_BODY]);
+    expect(sites).toEqual([
+      {
+        site_key: 'census:000001',
+        state: 'NC',
+        category: 'unit',
+        name: 'Fixture County',
+        site: `${C}/`,
+        host: 'www.fixture-county.example.gov',
+        pages: [
+          { url: `${C}/`, page_kind: 'site' },
+          { url: `${C}/170/Board-of-Commissioners`, page_kind: 'site' },
+          { url: `${C}/171/Commissioners`, page_kind: 'roster' },
+          { url: 'https://fixturecounty.legistar.com/Calendar.aspx', page_kind: 'site' },
+        ],
+        listed_by: UNIT_LIST,
+        population: 52_000,
+        also: ['governing_body:census:000001'],
+      },
+    ]);
+    expect(counts).toMatchObject({ governingBodies: 1, sites: 1, merged: 1 });
+    expect(counts.byCategory).toMatchObject({ unit: 1, governing_body: 0 });
+  });
+
+  it('lists a body on a site of its own as a governing_body site', () => {
+    const { sites, counts } = assembleInventory('NC', [DISTRICT], registers(), [DISTRICT_BODY]);
+    expect(sites).toEqual([
+      {
+        site_key: 'governing_body:census:000004',
+        state: 'NC',
+        category: 'governing_body',
+        name: 'Board of Directors',
+        site: `${D}/`,
+        host: 'fixturevalleywater.example.org',
+        pages: [
+          { url: `${D}/`, page_kind: 'site' },
+          { url: `${D}/board-of-directors/`, page_kind: 'site' },
+        ],
+        listed_by: UNIT_LIST,
+        population: null,
+        also: [],
+      },
+    ]);
+    expect(counts.byCategory.governing_body).toBe(1);
+  });
+
+  it('puts a verified entry in place of its unit discovered body, and adds one discovery missed', () => {
+    const corrected = {
+      ...COUNTY_BODY,
+      state: 'NC',
+      site: 'https://commissioners.fixture-county.example.gov/',
+      pages: [
+        {
+          url: 'https://commissioners.fixture-county.example.gov/members',
+          page_kind: 'roster' as const,
+          role: 'members' as const,
+        },
+      ],
+      found_via: 'registry' as const,
+    };
+    const added = { ...DISTRICT_BODY, state: 'NC' };
+    const elsewhere = { ...DISTRICT_BODY, unit_key: 'census:000009', state: 'VA' };
+    const { sites, counts } = assembleInventory(
+      'NC',
+      [COUNTY, DISTRICT],
+      registers({ governingBodies: [corrected, added, elsewhere] }),
+      [COUNTY_BODY],
+    );
+    expect(
+      sites.map((site) => [site.site_key, site.category, site.pages.map((p) => p.url)]),
+    ).toEqual([
+      ['census:000001', 'unit', [`${C}/`]],
+      [
+        'governing_body:census:000001',
+        'governing_body',
+        [
+          'https://commissioners.fixture-county.example.gov/',
+          'https://commissioners.fixture-county.example.gov/members',
+        ],
+      ],
+      ['governing_body:census:000004', 'governing_body', [`${D}/`, `${D}/board-of-directors/`]],
+    ]);
+    expect(counts.governingBodies).toBe(2);
+  });
+
+  it('leaves out body pages on an excluded or refused host, and a body site on one', () => {
+    const { sites, counts } = assembleInventory(
+      'NC',
+      [COUNTY, DISTRICT],
+      registers({
+        excludedHosts: new Set(['fixturecounty.legistar.com']),
+        refusedHosts: new Set(['fixturevalleywater.example.org']),
+      }),
+      [COUNTY_BODY, DISTRICT_BODY],
+    );
+    expect(sites.map((site) => site.site_key)).toEqual(['census:000001']);
+    expect(sites[0]?.pages.map((p) => p.url)).not.toContain(
+      'https://fixturecounty.legistar.com/Calendar.aspx',
+    );
+    expect(counts.droppedRefused).toBe(1);
+  });
+
+  it('lists no body in the national inventory', () => {
+    const { sites, counts } = assembleInventory('US', [], registers(), [COUNTY_BODY]);
+    expect(sites).toEqual([]);
+    expect(counts.governingBodies).toBe(0);
+  });
+
+  it('reads the discovered bodies of the state from body discovery output', async () => {
+    const { ctx, bucket } = harness({}, new Date('2026-12-14T12:00:00.000Z'));
+    await writeStageOutput(bucket, 's01-base', 'NC', { jurisdictions: [COUNTY, DISTRICT] });
+    await writeStageOutput(bucket, 's09-bodies', 'NC', { bodies: [COUNTY_BODY, DISTRICT_BODY] });
+    const counts = await buildInventory(ctx, 'NC', registers());
+    expect(counts).toMatchObject({ governingBodies: 2, sites: 2 });
+    expect((await readInventory(bucket, 'NC'))?.map((site) => site.site_key)).toEqual([
+      'census:000001',
+      'governing_body:census:000004',
+    ]);
+    // A state body discovery has not reached has no body yet.
+    await writeStageOutput(bucket, 's01-base', 'VA', { jurisdictions: [] });
+    expect((await buildInventory(ctx, 'VA', registers())).governingBodies).toBe(0);
+  });
 });

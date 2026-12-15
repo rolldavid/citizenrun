@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:33:25.529517+00",
+      "2026-10-30 23:33:25.529533+00",
+      "{}",
+      "ocd-vote/41f12687-29c2-447e-9900-8ed8cd45124b",
+      "",
+      "Motion to Read a Third Time and Pass - Adopted Roll Call 165",
+      "{}",
+      "2026-01-27",
+      "pass",
+      "ocd-bill/1f251d90-18a7-4018-8441-07477829f086",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "HB41#lower#165"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c71878a5-01a6-4285-b263-d78190cc043a",
+        "yes",
+        "73",
+        "ocd-vote/41f12687-29c2-447e-9900-8ed8cd45124b"
+      ],
+      [
+        "b9a1f3dc-0335-4a35-ab79-99b00615b355",
+        "no",
+        "6",
+        "ocd-vote/41f12687-29c2-447e-9900-8ed8cd45124b"
+      ],
+      [
+        "3520ba61-39b7-415a-a7f1-4faa27e95644",
+        "abstain",
+        "17",
+        "ocd-vote/41f12687-29c2-447e-9900-8ed8cd45124b"
+      ],
+      [
+        "2e7ca209-de40-4682-aa37-107aecf62d3f",
+        "not voting",
+        "8",
+        "ocd-vote/41f12687-29c2-447e-9900-8ed8cd45124b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-08-28 20:03:09.020323+00",
+      "2026-09-09 22:35:18.141223+00",
+      "{\"AL_BILL_ID\": \"22164013\"}",
+      "ocd-bill/1f251d90-18a7-4018-8441-07477829f086",
+      "HB 41",
+      "Crimes and offenses; rape in the first degree, sodomy in the first degree, and sexual torture, penalties further provided for",
+      "{bill}",
+      "{\"Crimes & Offenses\"}",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2025-08-28T04:00:00+00:00",
+      "2026-02-12T05:00:00+00:00",
+      "Enacted",
+      "2026-02-05T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "95f02457-c103-4bb3-88c0-47e9bf14fa53",
+        "Introduced",
+        "",
+        "ocd-bill/1f251d90-18a7-4018-8441-07477829f086",
+        "{}",
+        ""
+      ],
+      [
+        "1844830c-6a22-4f37-9dcd-1138276eb747",
+        "Enrolled",
+        "",
+        "ocd-bill/1f251d90-18a7-4018-8441-07477829f086",
+        "{}",
+        ""
+      ],
+      [
+        "cd143deb-974a-47a7-bb4f-a2642223b870",
+        "Simpson motion to Table - Adopted Roll Call 164",
+        "",
+        "ocd-bill/1f251d90-18a7-4018-8441-07477829f086",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

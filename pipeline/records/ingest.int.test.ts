@@ -25,7 +25,7 @@ import { rangeHandler } from '../sources/openstates-dump/testing-dump.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
-import { congressBucket, savedText } from './congress.fixtures.ts';
+import { congressBucket, savedText, storeEmptyPastCongresses } from './congress.fixtures.ts';
 import { recordsIngestStages } from './ingest.ts';
 import { readPreviousReport, readRecordsRows } from './io.ts';
 import type { RecordsIngestStage } from './io.ts';
@@ -246,6 +246,7 @@ beforeAll(async () => {
   home = recording((await getTestBucket('data')).bucket);
   // The Congress datasets, laid out as the stage's earlier runs left them in the home.
   const memory = await congressBucket();
+  await storeEmptyPastCongresses(memory);
   for (const key of memory.keys()) await home.bucket.copyFrom(memory, key);
 
   const { log } = captureLogger();

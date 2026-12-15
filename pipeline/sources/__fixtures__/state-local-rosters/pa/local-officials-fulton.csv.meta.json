@@ -1,0 +1,12 @@
+{
+  "url": "https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=LocalOfficial_Excel",
+  "fetchedAt": "2026-12-14T17:10:00.000Z",
+  "sha256": "be34396bf67ab93b776f39eb348c52c0a4fec9faab283b87c7039ed030180329",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "0cf0b878d04c3fe0d8d006fa3865563c46e3c4a81c5e69a60db863f40c0d5d13",
+  "transformations": [
+    "the CSV export of the report for Fulton County, cut to five of its units",
+    "street addresses, post office boxes, cities, ZIP codes, phones, faxes and emails replaced with example values",
+    "the SEX column emptied; line endings CRLF made LF"
+  ]
+}

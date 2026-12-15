@@ -1,0 +1,10 @@
+{
+  "state": "MO",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 155,
+  "years": {"2022":{"groups":25,"placed":0},"2024":{"groups":130,"placed":0}},
+  "unplaced": {"court_district":{"no_rule":155}},
+  "families": [],
+  "units": []
+}

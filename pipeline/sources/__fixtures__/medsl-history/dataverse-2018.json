@@ -1,0 +1,431 @@
+{
+  "status": "OK",
+  "data": {
+    "latestVersion": {
+      "releaseTime": "2022-11-03T16:54:04Z",
+      "versionNumber": 1,
+      "versionMinorNumber": 1,
+      "guestbookId": 458,
+      "files": [
+        {
+          "dataFile": {
+            "id": 6692597,
+            "filename": "2018-ak-precinct-general.tab",
+            "originalFileName": "2018-ak-precinct-general.csv",
+            "md5": "490b8f4fe24d42baeb350e88f37cd9ed"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692618,
+            "filename": "2018-al-precinct-general.tab",
+            "originalFileName": "2018-al-precinct-general.csv",
+            "md5": "c660c91c23f520284524fb6bf5e8fb61"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692577,
+            "filename": "2018-ar-precinct-general.tab",
+            "originalFileName": "2018-ar-precinct-general.csv",
+            "md5": "305d4a2e3de0283e1d2db018041edf81"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692600,
+            "filename": "2018-az-precinct-general.tab",
+            "originalFileName": "2018-az-precinct-general.csv",
+            "md5": "66d5f1891ddcc64bbb7bcd645e01dd1d"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692574,
+            "filename": "2018-ca-precinct-general.csv",
+            "md5": "44cee3371632181207cc1c3071cdf4a0"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692590,
+            "filename": "2018-co-precinct-general.tab",
+            "originalFileName": "2018-co-precinct-general.csv",
+            "md5": "9364b657233d4da531dbd4096b27b32b"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692619,
+            "filename": "2018-ct-precinct-general.tab",
+            "originalFileName": "2018-ct-precinct-general.csv",
+            "md5": "00abcc868c09efb7decb5d5175c0d407"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692620,
+            "filename": "2018-dc-precinct-general.tab",
+            "originalFileName": "2018-dc-precinct-general.csv",
+            "md5": "55f5319c792a745e2a55ae678971673e"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692613,
+            "filename": "2018-de-precinct-general.tab",
+            "originalFileName": "2018-de-precinct-general.csv",
+            "md5": "930732e07c8051e3daa35d8a656064e0"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692583,
+            "filename": "2018-fl-precinct-general.csv",
+            "md5": "40d0ae300a5845eb5f92d271a3636329"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692609,
+            "filename": "2018-ga-precinct-general.tab",
+            "originalFileName": "2018-ga-precinct-general.csv",
+            "md5": "65e1603333938361d4d5da34fa6baa48"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692622,
+            "filename": "2018-hi-precinct-general.tab",
+            "originalFileName": "2018-hi-precinct-general.csv",
+            "md5": "5667900fde1b01979866d0ceaa7e82b3"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692582,
+            "filename": "2018-ia-precinct-general.tab",
+            "originalFileName": "2018-ia-precinct-general.csv",
+            "md5": "518d07fcfc954ca77ae0baf045f739db"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692594,
+            "filename": "2018-id-precinct-general.tab",
+            "originalFileName": "2018-id-precinct-general.csv",
+            "md5": "fe8aa7e2806f5df615738710c0da3ea0"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692614,
+            "filename": "2018-il-precinct-general.csv",
+            "md5": "10ccbf4ec3ad16c649fd9bd656127ab9"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692610,
+            "filename": "2018-in-precinct-general.tab",
+            "originalFileName": "2018-in-precinct-general.csv",
+            "md5": "f068724c7d7c8fc45fa04231875bc4f2"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692586,
+            "filename": "2018-ks-precinct-general.tab",
+            "originalFileName": "2018-ks-precinct-general.csv",
+            "md5": "ae8a4e6d2315a7da6f99d4b796744f9d"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692612,
+            "filename": "2018-ky-precinct-general.tab",
+            "originalFileName": "2018-ky-precinct-general.csv",
+            "md5": "f7be9f5cd966d5d6cb59baacdb57edd2"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692596,
+            "filename": "2018-la-precinct-general.tab",
+            "originalFileName": "2018-la-precinct-general.csv",
+            "md5": "dffc69be14238fd503fd0c8aad0777b7"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692605,
+            "filename": "2018-ma-precinct-general.tab",
+            "originalFileName": "2018-ma-precinct-general.csv",
+            "md5": "3f547f74e647f859f37b514935080b26"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692615,
+            "filename": "2018-md-precinct-general.tab",
+            "originalFileName": "2018-md-precinct-general.csv",
+            "md5": "b9007e0caf578c51eeb64d39c1fc2842"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692572,
+            "filename": "2018-me-precinct-general.tab",
+            "originalFileName": "2018-me-precinct-general.csv",
+            "md5": "c08ad28ddebc192e2a1fc2fd9fdc62a0"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692593,
+            "filename": "2018-mi-precinct-general.tab",
+            "originalFileName": "2018-mi-precinct-general.csv",
+            "md5": "cc495368d17d570e5bda08a5dfe8955c"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692608,
+            "filename": "2018-mn-precinct-general.tab",
+            "originalFileName": "2018-mn-precinct-general.csv",
+            "md5": "b4d2d90d435be1e05880664d2583c9a2"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692584,
+            "filename": "2018-mo-precinct-general.tab",
+            "originalFileName": "2018-mo-precinct-general.csv",
+            "md5": "e0e3cf7d5baab86ab206049f40e64703"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692579,
+            "filename": "2018-ms-precinct-general.tab",
+            "originalFileName": "2018-ms-precinct-general.csv",
+            "md5": "a3183867bbec492052994d97c6b38128"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692592,
+            "filename": "2018-mt-precinct-general.tab",
+            "originalFileName": "2018-mt-precinct-general.csv",
+            "md5": "e490cb0b3180dae04a434dc1f20cd53a"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692617,
+            "filename": "2018-nc-precinct-general.csv",
+            "md5": "fac2ad7bff4dabe93bd4302c1cfbdae0"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692575,
+            "filename": "2018-nd-precinct-general.tab",
+            "originalFileName": "2018-nd-precinct-general.csv",
+            "md5": "2ead4f1c544454853bf5cf4b392b299c"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692601,
+            "filename": "2018-ne-precinct-general.tab",
+            "originalFileName": "2018-ne-precinct-general.csv",
+            "md5": "87969da5e17fc3120c6023804aa597e3"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692607,
+            "filename": "2018-nh-precinct-general.tab",
+            "originalFileName": "2018-nh-precinct-general.csv",
+            "md5": "d940c8e3b927be4b00ed2bd6965c2dc7"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692604,
+            "filename": "2018-nj-precinct-general.tab",
+            "originalFileName": "2018-nj-precinct-general.csv",
+            "md5": "9ecd352ba7d89721eac61008d75159ca"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692595,
+            "filename": "2018-nm-precinct-general.tab",
+            "originalFileName": "2018-nm-precinct-general.csv",
+            "md5": "1c3b659526b0be0c4966a546f7423e48"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692621,
+            "filename": "2018-nv-precinct-general.tab",
+            "originalFileName": "2018-nv-precinct-general.csv",
+            "md5": "04dc3f2c6d4898be9896d0953aa9175b"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692578,
+            "filename": "2018-ny-precinct-general.tab",
+            "originalFileName": "2018-ny-precinct-general.csv",
+            "md5": "6b4b50bed8a4490c0c0807de87325ce4"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692599,
+            "filename": "2018-oh-precinct-general.tab",
+            "originalFileName": "2018-oh-precinct-general.csv",
+            "md5": "8de5eb7c2a75df994a8d2325724bb934"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692585,
+            "filename": "2018-ok-precinct-general.tab",
+            "originalFileName": "2018-ok-precinct-general.csv",
+            "md5": "5e7a25c6ba4554e6ad5fdb9070a934de"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692598,
+            "filename": "2018-or-precinct-general.tab",
+            "originalFileName": "2018-or-precinct-general.csv",
+            "md5": "5b245133e9efbc4c7f3dd961b336bd5e"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692580,
+            "filename": "2018-pa-precinct-general.tab",
+            "originalFileName": "2018-pa-precinct-general.csv",
+            "md5": "23d0d267065de7f80f213b9a7dd56580"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692588,
+            "filename": "2018-ri-precinct-general.tab",
+            "originalFileName": "2018-ri-precinct-general.csv",
+            "md5": "4eadbf194c7414fd5bf9b2d304061590"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692581,
+            "filename": "2018-sc-precinct-general.tab",
+            "originalFileName": "2018-sc-precinct-general.csv",
+            "md5": "e03a5b0e176d5b9c7f7a75cae0046729"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692573,
+            "filename": "2018-sd-precinct-general.tab",
+            "originalFileName": "2018-sd-precinct-general.csv",
+            "md5": "1602a7f68d54183fadc946b042a16fc4"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692576,
+            "filename": "2018-tn-precinct-general.tab",
+            "originalFileName": "2018-tn-precinct-general.csv",
+            "md5": "b43fa8f8f26f043b6df26d5d073b020f"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692616,
+            "filename": "2018-tx-precinct-general.csv",
+            "md5": "c8be9f21dbde46f2fdf8f3ee6e7f0457"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692602,
+            "filename": "2018-ut-precinct-general.tab",
+            "originalFileName": "2018-ut-precinct-general.csv",
+            "md5": "ec2435e4ad22aa805ec0442b3a89bcbe"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692611,
+            "filename": "2018-va-precinct-general.tab",
+            "originalFileName": "2018-va-precinct-general.csv",
+            "md5": "d91a46a6e3ca1af5ddf7283370011e51"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692606,
+            "filename": "2018-vt-precinct-general.tab",
+            "originalFileName": "2018-vt-precinct-general.csv",
+            "md5": "6c4d552c8c27867df55ce56ded785042"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692591,
+            "filename": "2018-wa-precinct-general.tab",
+            "originalFileName": "2018-wa-precinct-general.csv",
+            "md5": "c66f2ca0f05aefe69e920788d6a27e69"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692589,
+            "filename": "2018-wi-precinct-general.tab",
+            "originalFileName": "2018-wi-precinct-general.csv",
+            "md5": "5ba99506fc63d195ccd2abc30023311b"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692603,
+            "filename": "2018-wv-precinct-general.tab",
+            "originalFileName": "2018-wv-precinct-general.csv",
+            "md5": "483c1002f149548cac3cb61d9c74f2d7"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6692587,
+            "filename": "2018-wy-precinct-general.tab",
+            "originalFileName": "2018-wy-precinct-general.csv",
+            "md5": "b4fde3bc532f4338e12a6938bb6ece7b"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6693152,
+            "filename": "codebook.md",
+            "md5": "dcad87c960af4681a9c7d35256674374"
+          }
+        },
+        {
+          "dataFile": {
+            "id": 6693151,
+            "filename": "README.md",
+            "md5": "4d714b1c6fc72b644cac10c964b88726"
+          }
+        }
+      ]
+    },
+    "guestbookId": 458
+  }
+}

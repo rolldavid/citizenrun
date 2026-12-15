@@ -6,9 +6,10 @@ import {
   BPersonAliasSchema,
   BPersonSchema,
   looksPersonal,
-  nameKey,
+  nameKeyReadings,
   parseName,
   personSlug,
+  sourceKeyName,
 } from '@citizenrun/shared';
 import type {
   BOffice,
@@ -72,18 +73,24 @@ export function winnerQuote(winner: Winner): string {
   return `${winner.name} ${String(winner.votes)}`;
 }
 
+/** The name part of a winner's person source key (frozen, D-1016); null when it names nobody. */
 function winnerKey(winner: Winner): string | null {
   const parts = parseName(winner.name, 'auto');
-  return nameKey(parts.first, parts.last);
+  return sourceKeyName(parts.first, parts.last);
 }
 
-function personKeyOf(person: BPerson | undefined): string | null {
-  if (person === undefined) return null;
+/** The name keys a winner's name can be read as (a two-part surname with or without its hyphen). */
+function winnerReadings(winner: Winner): readonly string[] {
+  return nameKeyReadings(parseName(winner.name, 'auto'));
+}
+
+function personReadings(person: BPerson | undefined): readonly string[] {
+  if (person === undefined) return [];
   const parts =
     person.first_name === null && person.last_name === null
       ? parseName(person.name, 'auto')
-      : { first: person.first_name, last: person.last_name };
-  return nameKey(parts.first, parts.last);
+      : { first: person.first_name, middle: person.middle_name, last: person.last_name };
+  return nameKeyReadings(parts);
 }
 
 function collapse(value: string): string {
@@ -239,11 +246,11 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
     const chosen = older[0];
     if (chosen === undefined) continue;
     const held = new Set(
-      sourced.map((holder) => personKeyOf(input.people.get(holder.person_key))).filter(Boolean),
+      sourced.flatMap((holder) => personReadings(input.people.get(holder.person_key))),
     );
     const others = winners.filter((winner) => {
-      const key = winnerKey(winner);
-      return key !== null && !held.has(key);
+      const readings = winnerReadings(winner);
+      return readings.length > 0 && !readings.some((key) => held.has(key));
     });
     if (others.length === 0) continue;
     bump(counts, 'holder_conflict');

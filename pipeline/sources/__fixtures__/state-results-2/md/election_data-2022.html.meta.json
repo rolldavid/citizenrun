@@ -1,0 +1,10 @@
+{
+  "url": "https://elections.maryland.gov/elections/archive/2022/election_data/index.html",
+  "fetchedAt": "2026-12-14T15:00:00.000Z",
+  "sha256": "ce02ebf0f54cf3350a3f6395b6bde530423a89a1cbe8c48acbd6cf209dbc7a78",
+  "contentType": "text/html",
+  "originalSha256": "63fe339ef7cf061dd6a9331ae6b75edaec03a0302afdfd8ccac448b083cfd857",
+  "transformations": [
+    "kept the title and every link to a .csv file, unchanged and in page order, in a bare document"
+  ]
+}

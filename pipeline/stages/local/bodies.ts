@@ -1,0 +1,714 @@
+// The facts of the governing bodies' own pages (D-1016 ruling 3; D-1017 B1, B2, B4): the members
+// with their seats, term dates and member pages, the meeting times, regular hours, pay, benefits
+// and next pay change the pages state, and the body's page and contact page links. Code reads the
+// pages stage 6 fetched (their raw bodies, by the state's page index); a page code did not read is
+// extracted by stage 6's AI passes instead. Every value carries its page URL, its quote and the
+// page's `checked_at`. A member is placed on an office only by a seat label that names exactly one
+// of the body's offices, or on an at-large body's one office; any other member is listed, never
+// placed by guess. No contact detail reaches a row (D-084). The readers are pure; the two loaders
+// read the bucket.
+import { load } from 'cheerio';
+import {
+  IsoInstantSchema,
+  SafeUrlSchema,
+  SlugSchema,
+  SourceKeySchema,
+  looksPersonal,
+  nameKey,
+  text,
+} from '@citizenrun/shared';
+import type { BOffice } from '@citizenrun/shared';
+import { z } from 'zod';
+import {
+  BODIES_FILE,
+  BODIES_STAGE,
+  GoverningBodyRowSchema,
+  loadGoverningBodies,
+} from '../../crawl/registry-schema.ts';
+import type {
+  GoverningBodyEntry,
+  GoverningBodyRole,
+  GoverningBodyRow,
+} from '../../crawl/registry-schema.ts';
+import { rawBodyKey } from '../../crawlers/discover.ts';
+import { readPageIndex } from '../../crawlers/page-index.ts';
+import {
+  AT_LARGE_LABEL,
+  MEMBER_FAMILIES,
+  readBodyPage,
+  readByCode,
+  seatKey,
+  seatLabelOf,
+} from '../../crawlers/parsers/bodies/index.ts';
+import type { BodyFinding, BodyMember, BodyPageRead } from '../../crawlers/parsers/bodies/index.ts';
+import { decodeHtml } from '../../crawlers/text-decode.ts';
+import { OFFICE_COLUMN } from '../../extract/canonical.ts';
+import type { Evidence } from '../../lib/confidence.ts';
+import { canonicalJson } from '../../lib/confidence.ts';
+import type { Fact } from '../../lib/facts.ts';
+import { checkHours, checkPay } from '../../lib/plausibility.ts';
+import type { RunContext, StageId } from '../../lib/runner.ts';
+import { loadStageRows } from '../shared/stage-io.ts';
+import { officeLabel } from './match.ts';
+
+/** The stage the facts are written by unless the caller names another. */
+export const BODY_FACTS_ORIGIN: StageId = 's09-local';
+
+/** The seat office type of a mayor and of a county executive (PIPE-local-bodies step 3). */
+const ROLE_OFFICE_TYPES = { mayor: 'mayor', executive: 'county-executive' } as const;
+
+/** `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, as precise as the page writes it. */
+const WrittenDateSchema = z
+  .string()
+  .regex(/^\d{4}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?$/);
+
+/** One member a body page names, placed on one office of the body. */
+export const BodyMemberRowSchema = z.strictObject({
+  office_key: SlugSchema,
+  unit_key: SourceKeySchema,
+  name: text(200),
+  first_name: text(100).nullable(),
+  middle_name: text(100).nullable(),
+  last_name: text(100).nullable(),
+  suffix: z.enum(['jr', 'sr', 'ii', 'iii', 'iv', 'v', 'vi']).nullable(),
+  nickname: text(100).nullable(),
+  role: z.enum(['member', 'mayor', 'executive']),
+  title: text(200).nullable(),
+  seat_label: text(60).nullable(),
+  /** The term's start as written (B4 `since`). */
+  since: WrittenDateSchema.nullable(),
+  term_end: WrittenDateSchema.nullable(),
+  /** The member's own page on the body's site, for `people.website` (B4). */
+  member_page: SafeUrlSchema.nullable(),
+  source_url: SafeUrlSchema,
+  quote: text(2000),
+  /** The text stating `since` and `term_end`; null when neither is stated. */
+  term_quote: text(2000).nullable(),
+  family: z.enum(MEMBER_FAMILIES),
+  checked_at: IsoInstantSchema,
+});
+export type BodyMemberRow = z.infer<typeof BodyMemberRowSchema>;
+
+/** Why a member was listed and not placed. */
+export const LISTED_REASONS = ['seat_unknown', 'no_office', 'over_seats'] as const;
+export type ListedReason = (typeof LISTED_REASONS)[number];
+
+/** One member a body page names that no office takes unambiguously: counted and listed. */
+export const ListedMemberRowSchema = z.strictObject({
+  unit_key: SourceKeySchema,
+  name: text(200),
+  title: text(200).nullable(),
+  seat_label: text(60).nullable(),
+  reason: z.enum(LISTED_REASONS),
+  source_url: SafeUrlSchema,
+  checked_at: IsoInstantSchema,
+});
+export type ListedMemberRow = z.infer<typeof ListedMemberRowSchema>;
+
+/** An office as the body facts read it. */
+export type BodyOffice = {
+  readonly slug: string;
+  readonly jurisdictionKey: string;
+  readonly officeTypeId: string;
+  readonly seats: number;
+  /** The seat label of its title (`District 3`, `Division 2`, `At Large`) or of its ward key; null for none. */
+  readonly label: string | null;
+};
+
+/** The office as the body facts read it. */
+export function bodyOfficeOf(
+  office: Pick<
+    BOffice,
+    'slug' | 'jurisdiction_key' | 'office_type_id' | 'seats' | 'title' | 'district_key'
+  >,
+): BodyOffice {
+  return {
+    slug: office.slug,
+    jurisdictionKey: office.jurisdiction_key,
+    officeTypeId: office.office_type_id,
+    seats: office.seats,
+    label: seatLabelOf(office.title) ?? officeLabel(office.title, office.district_key),
+  };
+}
+
+/** A body page's stored HTML and when it was last checked. */
+export type StoredBodyPage = {
+  readonly url: string;
+  readonly html: string;
+  readonly checkedAt: string;
+};
+
+export type BodyFactsInput = {
+  readonly bodies: readonly GoverningBodyRow[];
+  /** The state's offices. */
+  readonly offices: readonly BodyOffice[];
+  /** The stored pages by URL: the bodies' pages and their sites' home pages. */
+  readonly pages: ReadonlyMap<string, StoredBodyPage>;
+  /** `YYYY-MM-DD`. */
+  readonly today: string;
+  readonly origin?: StageId;
+};
+
+export type BodyFactsOutput = {
+  readonly facts: readonly Fact[];
+  readonly members: readonly BodyMemberRow[];
+  readonly listed: readonly ListedMemberRow[];
+  /** Registered pages that were fetched but that code did not read: stage 6 extracts them. */
+  readonly unread: readonly string[];
+  readonly counts: Readonly<Record<string, number>>;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Placement
+
+export type Placement =
+  | { readonly slug: string; readonly seat: string | null }
+  | { readonly listed: Exclude<ListedReason, 'over_seats'> };
+
+/**
+ * The office a member holds (B4): the mayor or county executive the one office of that type in the
+ * unit; a member with a seat label the one body office whose label is that seat (`At Large` the
+ * body's one office without a label); a member with none the body's office when it is its only
+ * one and has no label (an at-large body). Anything else is listed.
+ */
+export function placeMember(
+  member: Pick<BodyMember, 'role' | 'seat'>,
+  bodyOffices: readonly BodyOffice[],
+  unitOffices: readonly BodyOffice[],
+): Placement {
+  const role = member.role;
+  if (role !== 'member') {
+    const held = unitOffices.filter((o) => o.officeTypeId === ROLE_OFFICE_TYPES[role]);
+    const [only] = held;
+    if (only === undefined) return { listed: 'no_office' };
+    return held.length === 1 ? { slug: only.slug, seat: null } : { listed: 'seat_unknown' };
+  }
+  const [first] = bodyOffices;
+  if (first === undefined) return { listed: 'no_office' };
+  if (member.seat === null) {
+    return bodyOffices.length === 1 && (first.label === null || seatKey(first.label) === 'at-large')
+      ? { slug: first.slug, seat: null }
+      : { listed: 'seat_unknown' };
+  }
+  const wanted = seatKey(member.seat);
+  if (wanted === null) return { listed: 'seat_unknown' };
+  const found =
+    wanted === 'at-large'
+      ? bodyOffices.filter((o) => o.label === null || seatKey(o.label) === 'at-large')
+      : bodyOffices.filter((o) => o.label !== null && seatKey(o.label) === wanted);
+  const [match] = found;
+  return found.length === 1 && match !== undefined
+    ? { slug: match.slug, seat: member.seat === AT_LARGE_LABEL ? AT_LARGE_LABEL : member.seat }
+    : { listed: 'seat_unknown' };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Links to the body's page and its contact page
+
+/** A URL as links are compared: no fragment, no trailing slash on a path. */
+function linkIdentity(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    parsed.hash = '';
+    if (parsed.protocol === 'http:') parsed.protocol = 'https:';
+    if (parsed.pathname.length > 1) parsed.pathname = parsed.pathname.replace(/\/+$/, '');
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
+const LINK_TEXT_MAX = 300;
+
+function oneLine(s: string): string {
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+/** The text of the first link on the page to `target`, or null. */
+export function linkTextTo(page: StoredBodyPage, target: string): string | null {
+  const want = linkIdentity(target);
+  if (want === null) return null;
+  const $ = load(page.html);
+  let found: string | null = null;
+  $('a[href]').each((_, el) => {
+    if (found !== null) return;
+    const href = ($(el).attr('href') ?? '').trim();
+    // A link to a place on the same page (`#`) or a script names no page.
+    if (href === '' || href.startsWith('#') || /^(?:javascript|mailto|tel):/i.test(href)) return;
+    let absolute: string;
+    try {
+      absolute = new URL(href, page.url).href;
+    } catch {
+      return;
+    }
+    if (linkIdentity(absolute) !== want) return;
+    const label = oneLine($(el).text()) || oneLine($(el).attr('title') ?? '');
+    if (label !== '' && label.length <= LINK_TEXT_MAX && !looksPersonal(label)) found = label;
+  });
+  return found;
+}
+
+/** The page's own heading, else its title: the name it gives itself. */
+function headingOf(page: StoredBodyPage): string | null {
+  const $ = load(page.html);
+  const heading = oneLine($('main h1, h1').first().text()) || oneLine($('title').first().text());
+  return heading === '' || heading.length > LINK_TEXT_MAX || looksPersonal(heading)
+    ? null
+    : heading;
+}
+
+type LinkProof = {
+  readonly sourceUrl: string;
+  readonly quote: string;
+  readonly checkedAt: string;
+  /** True when no page links to the target and the quote is the target's own heading. */
+  readonly fromHeading: boolean;
+};
+
+/**
+ * The proof of a link to `target` (B2): the first other page of the body, then the site's home
+ * page, then the target itself, that links to it, with the link text as quote. When none does, the
+ * target's own heading on the target page.
+ */
+export function linkProof(
+  target: string,
+  candidates: readonly StoredBodyPage[],
+  targetPage: StoredBodyPage | undefined,
+): LinkProof | null {
+  const ordered = [
+    ...candidates.filter((p) => p.url !== target),
+    ...candidates.filter((p) => p.url === target),
+  ];
+  for (const page of ordered) {
+    const quote = linkTextTo(page, target);
+    if (quote !== null) {
+      return { sourceUrl: page.url, quote, checkedAt: page.checkedAt, fromHeading: false };
+    }
+  }
+  if (targetPage === undefined) return null;
+  const heading = headingOf(targetPage);
+  return heading === null
+    ? null
+    : {
+        sourceUrl: targetPage.url,
+        quote: heading,
+        checkedAt: targetPage.checkedAt,
+        fromHeading: true,
+      };
+}
+
+// ---------------------------------------------------------------------------------------------
+// The facts of all bodies
+
+/** `pay_kind` from the stated pay and its quote (7.2): derived, never asked. */
+export function payKindOf(
+  cents: number,
+  period: string,
+  quote: string,
+): 'per_meeting' | 'none' | 'salary' | 'stipend' | null {
+  if (period === 'meeting') return 'per_meeting';
+  if (cents === 0) return 'none';
+  if (/salary/i.test(quote)) return 'salary';
+  if (/stipend/i.test(quote)) return 'stipend';
+  return null;
+}
+
+function byString(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** True when a date written at any precision lies before `today` at that precision. */
+function before(written: string, today: string): boolean {
+  return written < today.slice(0, written.length);
+}
+
+/** True when a date written at any precision lies after `today` at that precision. */
+function after(written: string, today: string): boolean {
+  return written > today.slice(0, written.length);
+}
+
+function memberKey(member: BodyMember): string {
+  return nameKey(member.name.first, member.name.last) ?? member.name.full.toLowerCase();
+}
+
+/** How much a reading of a member states: the one stating more is kept. */
+function richness(member: BodyMember): number {
+  return (
+    (member.seat === null ? 0 : 4) +
+    (member.termEnd === null ? 0 : 2) +
+    (member.termStart === null ? 0 : 1) +
+    (member.memberPage === null ? 0 : 1)
+  );
+}
+
+const ROLE_ORDER: readonly GoverningBodyRole[] = [
+  'members',
+  'home',
+  'meetings',
+  'compensation',
+  'contact',
+];
+
+class FactSink {
+  readonly facts: Fact[] = [];
+  readonly seen = new Set<string>();
+  readonly origin: StageId;
+
+  constructor(origin: StageId) {
+    this.origin = origin;
+  }
+
+  add(
+    office: string,
+    field: string,
+    value: Fact['value'],
+    evidence: Omit<Evidence, 'kind' | 'value' | 'rule_citation'>,
+  ) {
+    const key = [office, field, canonicalJson(value), evidence.source_url, evidence.quote].join(
+      '|',
+    );
+    if (this.seen.has(key)) return;
+    this.seen.add(key);
+    this.facts.push({
+      table: 'offices',
+      key: office,
+      field,
+      value,
+      evidence: { kind: 'page', value, rule_citation: null, ...evidence },
+      origin: this.origin,
+    });
+  }
+}
+
+function asFactValue(value: BodyFinding['value']): Fact['value'] {
+  return Array.isArray(value) ? [...(value as readonly string[])] : (value as Fact['value']);
+}
+
+/**
+ * Every body's facts, members and listed members, and the pages code did not read. Pages are read
+ * in the order members, home, meetings, compensation, contact; a member read on two pages keeps the
+ * reading that states more. A member whose term ended before today, or starts after it, is not a
+ * current member and is counted only.
+ */
+export function bodyFacts(input: BodyFactsInput): BodyFactsOutput {
+  const sink = new FactSink(input.origin ?? BODY_FACTS_ORIGIN);
+  const members: BodyMemberRow[] = [];
+  const listed: ListedMemberRow[] = [];
+  const unread: string[] = [];
+  const counts: Record<string, number> = {};
+  const bump = (name: string, by = 1) => {
+    counts[name] = (counts[name] ?? 0) + by;
+  };
+  const officesByUnit = new Map<string, BodyOffice[]>();
+  for (const office of input.offices) {
+    const list = officesByUnit.get(office.jurisdictionKey) ?? [];
+    list.push(office);
+    officesByUnit.set(office.jurisdictionKey, list);
+  }
+
+  for (const body of [...input.bodies].sort((a, b) => byString(a.unit_key, b.unit_key))) {
+    bump('bodies');
+    const unitOffices = officesByUnit.get(body.unit_key) ?? [];
+    const types = new Set(body.office_type_ids);
+    const bodyOffices = unitOffices
+      .filter((o) => types.has(o.officeTypeId))
+      .sort((a, b) => byString(a.slug, b.slug));
+    const mayorOffices = unitOffices.filter((o) => o.officeTypeId === ROLE_OFFICE_TYPES.mayor);
+    if (bodyOffices.length === 0) bump('bodies_no_offices');
+
+    const pages = [...body.pages].sort(
+      (a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role),
+    );
+    const reads: { read: BodyPageRead; stored: StoredBodyPage }[] = [];
+    for (const page of pages) {
+      const stored = input.pages.get(page.url);
+      if (stored === undefined) {
+        bump('pages_not_fetched');
+        continue;
+      }
+      const read = readBodyPage({
+        url: page.url,
+        html: stored.html,
+        role: page.role,
+        today: input.today,
+      });
+      for (const [name, n] of Object.entries(read.counts)) bump(name, n);
+      bump('pages_read');
+      if (readByCode(read)) bump('pages_code');
+      else {
+        bump('pages_unread');
+        unread.push(page.url);
+      }
+      reads.push({ read, stored });
+    }
+
+    // Members, one reading per person.
+    const chosen = new Map<string, { member: BodyMember; stored: StoredBodyPage }>();
+    for (const { read, stored } of reads) {
+      for (const member of read.members) {
+        bump('members_read');
+        const key = memberKey(member);
+        const earlier = chosen.get(key);
+        if (earlier === undefined || richness(member) > richness(earlier.member)) {
+          chosen.set(key, { member, stored });
+        }
+      }
+    }
+    const placed = new Map<string, BodyMemberRow[]>();
+    for (const { member, stored } of chosen.values()) {
+      if (
+        (member.termEnd !== null && before(member.termEnd, input.today)) ||
+        (member.termStart !== null && after(member.termStart, input.today))
+      ) {
+        bump('members_not_current');
+        continue;
+      }
+      const placement = placeMember(member, bodyOffices, unitOffices);
+      if ('listed' in placement) {
+        listed.push(listedRow(body.unit_key, member, stored, placement.listed));
+        continue;
+      }
+      const row = BodyMemberRowSchema.parse({
+        office_key: placement.slug,
+        unit_key: body.unit_key,
+        name: member.name.full,
+        first_name: member.name.first,
+        middle_name: member.name.middle,
+        last_name: member.name.last,
+        suffix: member.name.suffix,
+        nickname: member.name.nickname,
+        role: member.role,
+        title: member.title,
+        seat_label: placement.seat,
+        since: member.termStart,
+        term_end: member.termEnd,
+        member_page: member.memberPage,
+        source_url: stored.url,
+        quote: member.quote,
+        term_quote: member.termQuote,
+        family: member.family,
+        checked_at: stored.checkedAt,
+      });
+      const list = placed.get(row.office_key) ?? [];
+      list.push(row);
+      placed.set(row.office_key, list);
+    }
+    for (const [slug, rows] of placed) {
+      const seats = unitOffices.find((o) => o.slug === slug)?.seats ?? 1;
+      if (rows.length <= seats) {
+        members.push(...rows);
+        continue;
+      }
+      for (const row of rows) {
+        listed.push(
+          ListedMemberRowSchema.parse({
+            unit_key: row.unit_key,
+            name: row.name,
+            title: row.title,
+            seat_label: row.seat_label,
+            reason: 'over_seats',
+            source_url: row.source_url,
+            checked_at: row.checked_at,
+          }),
+        );
+      }
+    }
+
+    // Stated facts.
+    for (const { read, stored } of reads) {
+      addFindings(sink, read.findings, stored, { members: bodyOffices, mayor: mayorOffices }, bump);
+    }
+
+    // The body's page and its contact page (B2).
+    const storedPages = reads.map((r) => r.stored);
+    const site = input.pages.get(body.site);
+    const candidates = site === undefined ? storedPages : [...storedPages, site];
+    const homePage =
+      body.pages.find((p) => p.role === 'home') ?? body.pages.find((p) => p.role === 'members');
+    const contactPage = body.pages.find((p) => p.role === 'contact');
+    for (const [column, page] of [
+      ['body_page_url', homePage],
+      ['contact_url', contactPage],
+    ] as const) {
+      if (page === undefined || bodyOffices.length === 0) continue;
+      const proof = linkProof(page.url, candidates, input.pages.get(page.url));
+      if (proof === null) {
+        bump(`${column}_no_proof`);
+        continue;
+      }
+      if (proof.fromHeading) bump(`${column}_heading_quote`);
+      bump(column);
+      for (const office of bodyOffices) {
+        sink.add(office.slug, column, page.url, {
+          source_url: proof.sourceUrl,
+          quote: proof.quote,
+          checked_at: proof.checkedAt,
+        });
+      }
+    }
+  }
+
+  return {
+    facts: sink.facts,
+    members: members.sort(
+      (a, b) => byString(a.office_key, b.office_key) || byString(a.name, b.name),
+    ),
+    listed,
+    unread,
+    counts,
+  };
+}
+
+function listedRow(
+  unitKey: string,
+  member: BodyMember,
+  stored: StoredBodyPage,
+  reason: ListedReason,
+): ListedMemberRow {
+  return ListedMemberRowSchema.parse({
+    unit_key: unitKey,
+    name: member.name.full,
+    title: member.title,
+    seat_label: member.seat,
+    reason,
+    source_url: stored.url,
+    checked_at: stored.checkedAt,
+  });
+}
+
+/** The page's grounded findings as office facts, after the plausibility checks (PIPE-plausibility). */
+function addFindings(
+  sink: FactSink,
+  findings: readonly BodyFinding[],
+  stored: StoredBodyPage,
+  targets: { readonly members: readonly BodyOffice[]; readonly mayor: readonly BodyOffice[] },
+  bump: (name: string, by?: number) => void,
+): void {
+  const proof = { source_url: stored.url, checked_at: stored.checkedAt };
+  const groups = new Map<number, BodyFinding[]>();
+  for (const finding of findings) {
+    const offices = targets[finding.target];
+    if (offices.length === 0) {
+      bump(`${finding.field}_no_office`);
+      continue;
+    }
+    if (finding.group !== null) {
+      const list = groups.get(finding.group) ?? [];
+      list.push(finding);
+      groups.set(finding.group, list);
+      continue;
+    }
+    if (finding.field === 'hours_per_week' && typeof finding.value === 'number') {
+      if (checkHours(finding.value) !== null) {
+        bump('hours_implausible');
+        continue;
+      }
+    }
+    const column = OFFICE_COLUMN[finding.field] ?? finding.field;
+    bump(`fact_${column}`);
+    for (const office of offices) {
+      sink.add(office.slug, column, asFactValue(finding.value), { ...proof, quote: finding.quote });
+    }
+  }
+  for (const group of groups.values()) {
+    const [first] = group;
+    if (first === undefined) continue;
+    const valueOf = (field: string): BodyFinding['value'] | null =>
+      group.find((f) => f.field === field)?.value ?? null;
+    const amount = valueOf('pay_amount');
+    const period = valueOf('pay_period');
+    const annual = valueOf('pay_annual');
+    if (
+      typeof amount !== 'number' ||
+      (period !== 'year' && period !== 'month' && period !== 'meeting')
+    ) {
+      continue;
+    }
+    if (
+      checkPay(
+        {
+          pay_amount_cents: amount,
+          pay_period: period,
+          pay_annual_cents: typeof annual === 'number' ? annual : null,
+        },
+        null,
+      ) !== null
+    ) {
+      bump('pay_implausible');
+      continue;
+    }
+    bump('fact_pay');
+    const kind = payKindOf(amount, period, first.quote);
+    for (const office of targets[first.target]) {
+      const evidence = { ...proof, quote: first.quote };
+      sink.add(office.slug, 'pay_amount_cents', amount, evidence);
+      sink.add(office.slug, 'pay_period', period, evidence);
+      if (typeof annual === 'number') sink.add(office.slug, 'pay_annual_cents', annual, evidence);
+      if (kind !== null) sink.add(office.slug, 'pay_kind', kind, evidence);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Loaders
+
+/**
+ * The state's governing bodies: the discovered bodies of `s09-bodies`, each replaced by the
+ * verified entry of `governing-bodies.yaml` for its unit, and the entries for units discovery did
+ * not list. By unit key.
+ */
+export async function loadStateBodies(
+  ctx: RunContext,
+  state: string,
+  entries?: readonly GoverningBodyEntry[],
+): Promise<readonly GoverningBodyRow[]> {
+  const discovered =
+    (await loadStageRows(ctx, BODIES_STAGE, state, BODIES_FILE, GoverningBodyRowSchema)) ?? [];
+  const byUnit = new Map(discovered.map((body) => [body.unit_key, body]));
+  for (const entry of entries ?? (await loadGoverningBodies())) {
+    if (entry.state !== state) continue;
+    // The entry less its `state` and `notes`: the strict row schema refuses both.
+    const row = GoverningBodyRowSchema.parse(
+      Object.fromEntries(
+        Object.entries(entry).filter(([key]) => key !== 'state' && key !== 'notes'),
+      ),
+    );
+    byUnit.set(row.unit_key, row);
+  }
+  return [...byUnit.values()].sort((a, b) => byString(a.unit_key, b.unit_key));
+}
+
+/**
+ * The stored HTML of the bodies' pages and of their sites' home pages that the state's page index
+ * holds with a raw body, by URL, with the row's `checked_at`.
+ */
+export async function readBodyPages(
+  ctx: RunContext,
+  state: string,
+  bodies: readonly GoverningBodyRow[],
+): Promise<ReadonlyMap<string, StoredBodyPage>> {
+  const index = await readPageIndex(ctx.bucket, state);
+  const urls = new Set<string>();
+  for (const body of bodies) {
+    urls.add(body.site);
+    for (const page of body.pages) urls.add(page.url);
+  }
+  const out = new Map<string, StoredBodyPage>();
+  for (const url of [...urls].sort(byString)) {
+    const row = index.get(url);
+    if (
+      row === undefined ||
+      row.kind !== 'html' ||
+      row.raw_sha256 === null ||
+      row.checked_at === null
+    ) {
+      continue;
+    }
+    const key = await rawBodyKey(ctx.bucket, row.raw_sha256, 'html');
+    const bytes = key === null ? null : await ctx.bucket.getBytes(key);
+    if (key === null || bytes === null) continue;
+    const contentType = (await ctx.bucket.head(key))?.contentType ?? null;
+    out.set(url, { url, html: decodeHtml(bytes, contentType), checkedAt: row.checked_at });
+  }
+  return out;
+}

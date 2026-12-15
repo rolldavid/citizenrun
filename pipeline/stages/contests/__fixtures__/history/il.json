@@ -1,0 +1,10 @@
+{
+  "state": "IL",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 1814,
+  "years": {"2022":{"groups":704,"placed":0},"2024":{"groups":1110,"placed":0}},
+  "unplaced": {"ballot":{"no_rule":643},"local":{"no_rule":229},"state":{"no_rule":249},"court_district":{"no_rule":693}},
+  "families": [],
+  "units": []
+}

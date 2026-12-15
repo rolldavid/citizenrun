@@ -3,7 +3,11 @@
 // network or file. Every body-specific value is data in data/records/bodies.yaml (INV-76).
 import { BRecordBodySchema } from '@citizenrun/shared/kinds';
 import type { BRecordBody } from '@citizenrun/shared/kinds';
-import type { RecordsAuditsFile, RecordsBodyEntry } from '../lib/data-files.ts';
+import type {
+  LegistarClientsFile,
+  RecordsAuditsFile,
+  RecordsBodyEntry,
+} from '../lib/data-files.ts';
 
 type AuditRun = RecordsAuditsFile['runs'][number];
 type Stage = BRecordBody['stage'];
@@ -61,7 +65,8 @@ export type BodyRowInput = {
   readonly asymmetry: BRecordBody['asymmetry'];
   readonly motionRules: {
     readonly rows: readonly MotionRuleRow[];
-    readonly version: string;
+    /** Null for a local body, which has no motion-rule file. */
+    readonly version: string | null;
   } | null;
   readonly previous: {
     readonly listedOn: string | null;
@@ -119,12 +124,18 @@ export function auditState(file: RecordsAuditsFile | null): AuditState {
 }
 
 /**
- * Coverage for the whole window: an entry that is not `votes` keeps its own; otherwise what the
- * adapter wrote decides, and a missing or empty output is `no_vote_data`, never stale rows.
+ * Coverage for the whole window: an entry that is not `votes` keeps its own (a `documents_only`
+ * body keeps its `minutes_url` through recordBodyRow); otherwise what the adapter wrote decides: a
+ * missing output is `no_vote_data` (`adapter_output_missing`), a local adapter's failure is
+ * `no_vote_data` with its reason passed through (PC12B-52), and an output with no roll call with a
+ * member vote is `no_vote_data` (`no_member_votes`); never stale rows.
  */
 export function bodyCoverage(
   entry: RecordsBodyEntry,
-  adapter: { readonly rollCallsWithMemberVotes: number } | null,
+  adapter: {
+    readonly rollCallsWithMemberVotes: number;
+    readonly failure?: { readonly reason: string } | null;
+  } | null,
 ): BodyCoverage {
   if (entry.coverage !== 'votes') {
     return { coverage: entry.coverage, reason: entry.coverage_reason };
@@ -132,10 +143,50 @@ export function bodyCoverage(
   if (adapter === null) {
     return { coverage: 'no_vote_data', reason: 'adapter_output_missing' };
   }
+  if (adapter.failure !== undefined && adapter.failure !== null) {
+    return { coverage: 'no_vote_data', reason: adapter.failure.reason };
+  }
   if (adapter.rollCallsWithMemberVotes === 0) {
     return { coverage: 'no_vote_data', reason: 'no_member_votes' };
   }
   return { coverage: 'votes', reason: null };
+}
+
+/** The longest example a motion-rule row keeps (MotionRuleRowSchema) and the examples a row lists. */
+const EXAMPLE_MAX = 300;
+const EXAMPLES_PER_ROW = 10;
+
+/**
+ * A local body's published rule table (PIPE-motion-rules): a `passage` row whose
+ * examples are the first ten action names of its client's `action_rules`, and an `unknown` row,
+ * neither counted (L-19), with no version: a local body has no motion-rule file.
+ */
+export function localMotionRuleSummary(client: LegistarClientsFile[number]): {
+  rows: MotionRuleRow[];
+  version: null;
+} {
+  const examples = client.action_rules
+    .slice(0, EXAMPLES_PER_ROW)
+    .map((rule) => Array.from(rule.action_name).slice(0, EXAMPLE_MAX).join(''));
+  return {
+    rows: [
+      {
+        kind: 'passage',
+        yes_relation: 'for_measure',
+        counted: false,
+        fast_track_statute: null,
+        examples,
+      },
+      {
+        kind: 'unknown',
+        yes_relation: 'none',
+        counted: false,
+        fast_track_statute: null,
+        examples: [],
+      },
+    ],
+    version: null,
+  };
 }
 
 /** True when more than half of the body's members pass the completeness check (PC12B-34). */

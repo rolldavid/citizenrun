@@ -601,18 +601,46 @@ export const BoundarySourceSchema = z.strictObject({
 });
 export type BoundarySource = z.infer<typeof BoundarySourceSchema>;
 
-export const RegistryEntrySchema = z.strictObject({
-  state: StateCodeSchema,
-  name: text(200),
-  url: SafeUrlSchema,
-  publisher: text(200),
-  licence_text: text(2000),
-  retrieved_on: IsoDateSchema,
-  provides: z
-    .array(z.enum(['boundaries', 'election_calendar', 'rosters', 'district_list']))
-    .min(1)
-    .max(4),
-});
+/**
+ * The boundary layer a registry row publishes, loaded by PIPE-registry-boundaries (D-321): the
+ * layer's URL and format, the fields that give each feature its name, id and type, and the type
+ * values kept (every feature when both are null).
+ */
+export const RegistryBoundarySchema = z
+  .strictObject({
+    url: SafeUrlSchema,
+    format: z.enum(['geojson', 'shapefile']),
+    name_field: text(100),
+    id_field: text(100),
+    type_field: text(100).nullable(),
+    type_values: z.array(text(200)).min(1).max(200).nullable(),
+    licence_text: text(2000),
+    retrieved_on: IsoDateSchema,
+  })
+  .refine((boundary) => (boundary.type_field === null) === (boundary.type_values === null), {
+    message: 'type_field and type_values are both set or both null',
+    path: ['type_values'],
+  });
+export type RegistryBoundary = z.infer<typeof RegistryBoundarySchema>;
+
+export const RegistryEntrySchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    name: text(200),
+    url: SafeUrlSchema,
+    publisher: text(200),
+    licence_text: text(2000),
+    retrieved_on: IsoDateSchema,
+    provides: z
+      .array(z.enum(['boundaries', 'election_calendar', 'rosters', 'district_list']))
+      .min(1)
+      .max(4),
+    boundary: RegistryBoundarySchema.optional(),
+  })
+  .refine((entry) => entry.boundary === undefined || entry.provides.includes('boundaries'), {
+    message: 'a row with a boundary block provides boundaries',
+    path: ['provides'],
+  });
 export type RegistryEntry = z.infer<typeof RegistryEntrySchema>;
 
 export const CoopEinOverrideSchema = z.strictObject({
@@ -1462,6 +1490,7 @@ export {
   LABEL_OVERRIDE_REASONS,
   LabelOverridesFileSchema,
   LegistarClientsFileSchema,
+  LegistarExecutiveActionsSchema,
   LocalSalienceFileSchema,
   MotionRulesFileSchema,
   OwnWordsSourcesFileSchema,
@@ -1490,6 +1519,7 @@ export type {
   LabelOverrideEntry,
   LabelOverridesFile,
   LegistarClientsFile,
+  LegistarExecutiveActions,
   LoadedRecordsFiles,
   LocalSalienceFile,
   MotionRulesFile,

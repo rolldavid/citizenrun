@@ -74,6 +74,35 @@ describe('office reference rows', () => {
     ).toBe(false);
   });
 
+  it('carry a page cycle with no result, and a result cycle with its result (D-1016 A2)', () => {
+    const page = {
+      ...CYCLE,
+      citation: {
+        ...CYCLE.citation,
+        citation: 'Election page, read 2026-12-14',
+        sourceUrl: 'https://example.test/zz/elections',
+        quote: 'Districts 1 and 3 are elected in 2028.',
+        validFrom: '2026-12-14',
+      },
+      result_key: null,
+      basis: 'page' as const,
+    };
+    const parse = (cycle: unknown) =>
+      OfficeRefRowSchema.safeParse({ ...ROW, derived_cycle: cycle }).success;
+    expect(parse(page)).toBe(true);
+    expect(parse({ ...page, result_key: CYCLE.result_key })).toBe(false);
+    expect(parse({ ...CYCLE, result_key: null })).toBe(false);
+    expect(parse({ ...CYCLE, basis: 'result', date_schedule: 'zz_uniform_may' })).toBe(true);
+    expect(parse({ ...CYCLE, date_schedule: null })).toBe(true);
+    expect(parse({ ...CYCLE, date_schedule: 'Not A Schedule' })).toBe(false);
+    // The rules read a page cycle as they read a result cycle.
+    expect(toRulesOfficeRef({ ...ROW, derived_cycle: page }, 'ZZ').derivedCycle).toEqual({
+      first: 2024,
+      every: 4,
+      citation: page.citation,
+    });
+  });
+
   it('give the rules the cycle and its citation, and none without one', () => {
     expect(toRulesOfficeRef(ROW, 'ZZ').derivedCycle).toBeNull();
     expect(toRulesOfficeRef({ ...ROW, derived_cycle: null }, 'ZZ').derivedCycle).toBeNull();

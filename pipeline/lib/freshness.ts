@@ -117,6 +117,7 @@ const META_STAGES = [
   's07-results',
   's07-money',
   's07-registration',
+  's07-lobbying-state',
   's08-filings',
   's09-people',
   's09-local',

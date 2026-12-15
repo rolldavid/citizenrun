@@ -56,7 +56,7 @@ const FIXTURE_DATASET: SocrataPayrollDataset = {
   rate_kind: 'rate',
   period: 'year',
   year_column: 'year',
-  year_value: 2026,
+  year_values: [2026],
   positions: [
     { position: 'Council Member', office_type_id: 'city-council', title_contains: null },
     { position: 'Mayor', office_type_id: 'mayor', title_contains: null },
@@ -143,7 +143,7 @@ describe('the payroll request', () => {
   });
 
   it('asks for no year without a year column', () => {
-    const dataset = { ...FIXTURE_DATASET, year_column: null, year_value: null };
+    const dataset = { ...FIXTURE_DATASET, year_column: null, year_values: null };
     const url = new URL(payrollUrl(dataset));
     expect(url.searchParams.get('$select')).toBe('job_title,annual_rate');
     expect(url.searchParams.get('$where')).toBe(
@@ -155,7 +155,9 @@ describe('the payroll request', () => {
     expect(() => selectedColumns({ ...FIXTURE_DATASET, title_column: 'job_title,name' })).toThrow(
       SocrataPayrollError,
     );
-    expect(() => payrollUrl({ ...FIXTURE_DATASET, year_value: null })).toThrow(SocrataPayrollError);
+    expect(() => payrollUrl({ ...FIXTURE_DATASET, year_values: null })).toThrow(
+      SocrataPayrollError,
+    );
   });
 
   it('writes a text literal with its quotes doubled', () => {
@@ -327,6 +329,88 @@ describe('fetching and reading a dataset', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+
+  /** A fixture answer of one council member's rate in `year`. */
+  function yearAnswer(year: number, rate: string): { body: string; etag: string } {
+    return {
+      body: JSON.stringify([
+        { job_title: 'Council Member', annual_rate: rate, year: String(year) },
+      ]),
+      etag: `"y${String(year)}"`,
+    };
+  }
+
+  it('requests each listed year as its own edition and reads every stored year', async () => {
+    const dataset = { ...FIXTURE_DATASET, year_values: [2018, 2019, 2020] };
+    const bucket = createMemoryBucket();
+    const fetcher = downloadFetcher(bucket, [
+      yearAnswer(2018, '10000'),
+      yearAnswer(2019, '11000'),
+      yearAnswer(2020, '12000'),
+    ]);
+    const ctx = context(bucket, fetcher);
+    expect(await datasetRegister(dataset).fetch(ctx)).toMatchObject({ edition: '2020' });
+    expect(fetcher.requests.map((req) => req.url)).toEqual([
+      payrollUrl(dataset, 2018),
+      payrollUrl(dataset, 2019),
+      payrollUrl(dataset, 2020),
+    ]);
+    expect(new URL(payrollUrl(dataset, 2018)).searchParams.get('$where')).toContain(
+      "year::text = '2018'",
+    );
+    expect(payrollUrl(dataset)).toBe(payrollUrl(dataset, 2020));
+    const records = await datasetRecords(ctx, dataset, zzUnits());
+    expect(records.map((record) => [record.year, record.rate?.amount_cents])).toEqual([
+      [2018, 1_000_000],
+      [2019, 1_100_000],
+      [2020, 1_200_000],
+    ]);
+  });
+
+  it('writes no row for a year the list skips, even with an answer of that year stored', async () => {
+    const all = { ...FIXTURE_DATASET, year_values: [2018, 2019, 2020] };
+    const bucket = createMemoryBucket();
+    // An earlier list read 2019: its answer stays in the bucket.
+    await datasetRegister(all).fetch(
+      context(
+        bucket,
+        downloadFetcher(bucket, [
+          yearAnswer(2018, '10000'),
+          yearAnswer(2019, '11000'),
+          yearAnswer(2020, '12000'),
+        ]),
+      ),
+    );
+    expect(await bucket.getBytes(bucketKeys.dataset(all.id, '2019', ANSWER_FILE))).not.toBeNull();
+
+    const skipping = { ...FIXTURE_DATASET, year_values: [2018, 2020] };
+    const fetcher = downloadFetcher(bucket, [
+      { kind: 'not_modified', finalUrl: payrollUrl(skipping, 2018) },
+      { kind: 'not_modified', finalUrl: payrollUrl(skipping, 2020) },
+    ]);
+    const ctx = context(bucket, fetcher);
+    expect(await datasetRegister(skipping).fetch(ctx)).toMatchObject({ edition: '2020' });
+    expect(fetcher.requests.map((req) => req.url)).toEqual([
+      payrollUrl(skipping, 2018),
+      payrollUrl(skipping, 2020),
+    ]);
+    const records = await datasetRecords(ctx, skipping, zzUnits());
+    expect(records.map((record) => record.year)).toEqual([2018, 2020]);
+    expect(() => payrollUrl(skipping, 2019)).toThrow(/year_not_listed/);
+  });
+
+  it('gives the newest year stored when the newest request fails', async () => {
+    const dataset = { ...FIXTURE_DATASET, year_values: [2018, 2019] };
+    const bucket = createMemoryBucket();
+    const fetcher = downloadFetcher(bucket, [
+      yearAnswer(2018, '10000'),
+      { kind: 'challenge', status: 403 },
+    ]);
+    const ctx = context(bucket, fetcher);
+    expect(await datasetRegister(dataset).fetch(ctx)).toMatchObject({ edition: '2018' });
+    const records = await datasetRecords(ctx, dataset, zzUnits());
+    expect(records.map((record) => record.year)).toEqual([2018]);
   });
 });
 

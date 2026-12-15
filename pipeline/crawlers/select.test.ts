@@ -6,7 +6,12 @@ import type { HostParser } from './parsers/index.ts';
 import {
   KEYWORD_RULE,
   MAX_SELECTED_PER_JURISDICTION,
+  NOTICE_RULE,
+  ROSTER_RULE,
+  isNoticePage,
+  isRosterPage,
   keywordMatches,
+  pageKindOf,
   pageScore,
   selectPages,
   splitByParser,
@@ -20,26 +25,43 @@ function page(url: string, extra: Partial<FetchedPage> = {}): FetchedPage {
 }
 
 describe('selection', () => {
-  it("the keyword rule is D-285's", () => {
+  it('the keyword rule finds pay, schedules, benefits, vacancies, rosters and notices', () => {
     expect(KEYWORD_RULE.source).toBe(
-      'salary|compensation|stipend|per meeting|regular meeting|filing|candidate|clerk',
+      'salary|compensation|stipend|per meeting|regular meeting|meeting schedule|meeting calendar|benefits|vacanc|roster|elected officials|council members|board members|commissioners|trustees|filing|candidate|clerk|sample ballot|notice of election|qualified candidates|certified candidates',
     );
     expect(KEYWORD_RULE.flags).toBe('gi');
+    expect(NOTICE_RULE.source).toBe(
+      'filing|candidate|sample ballot|notice of election|qualified candidates|certified candidates',
+    );
+    expect(ROSTER_RULE.source).toBe(
+      'roster|elected officials|council members|board members|commissioners|trustees',
+    );
     for (const word of [
       'salary',
       'compensation',
       'stipend',
       'per meeting',
       'regular meeting',
+      'meeting schedule',
+      'meeting calendar',
+      'benefits',
+      'vacancy',
+      'roster',
+      'elected officials',
+      'board members',
+      'commissioners',
+      'trustees',
       'filing',
-      'candidate',
       'clerk',
+      'sample ballot',
+      'notice of election',
     ]) {
       expect(keywordMatches(`the ${word} page`)).toBe(1);
     }
     // Case-insensitive; the exact rule matches `salary`, not the plural `salaries`.
-    expect(keywordMatches('Salary of elected officials')).toBe(1);
-    expect(keywordMatches('Salaries of elected officials')).toBe(0);
+    expect(keywordMatches('Salary of the mayor')).toBe(1);
+    expect(keywordMatches('Salaries of the mayor')).toBe(0);
+    expect(keywordMatches('Salary of elected officials')).toBe(2);
     expect(keywordMatches('CLERK')).toBe(1);
     expect(keywordMatches('the next meeting')).toBe(0);
     // The global flag never carries state between calls.
@@ -93,6 +115,60 @@ describe('selection', () => {
     // The home page is selected when its own title matches.
     const home = page('https://f.test/', { depth: 0, title: 'Clerk of Court' });
     expect(selectPages([home]).map((s) => s.page.url)).toEqual(['https://f.test/']);
+  });
+
+  it('sample ballots are notices', () => {
+    const ballot = page('https://f.test/elections/2027', { anchor: '2027 Sample Ballot' });
+    const [chosen] = selectPages([ballot, page('https://f.test/about', { anchor: 'About' })]);
+    expect(chosen?.page.url).toBe('https://f.test/elections/2027');
+    expect(chosen?.notice).toBe(true);
+    expect(chosen?.kind).toBe('notice');
+    expect(chosen?.reason).toBe('notice:1');
+    expect(pageKindOf(chosen?.reason ?? '')).toBe('notice');
+    for (const anchor of ['Notice of Election', 'Qualified Candidates', 'Certified candidates']) {
+      expect(isNoticePage({ url: 'https://f.test/x', anchor, title: null })).toBe(true);
+    }
+  });
+
+  it('rosters are found', () => {
+    const [roster] = selectPages([page('https://f.test/x', { anchor: 'Board Members' })]);
+    expect(roster?.kind).toBe('roster');
+    expect(roster?.notice).toBe(false);
+    expect(roster?.reason).toBe('roster:1');
+    expect(pageKindOf(roster?.reason ?? '')).toBe('roster');
+    const [schedule] = selectPages([
+      page('https://f.test/y', { anchor: 'Board meeting schedule' }),
+    ]);
+    expect(schedule?.kind).toBe('site');
+    expect(schedule?.reason).toBe('keyword:1');
+    expect(pageKindOf(schedule?.reason ?? '')).toBe('site');
+    // A notice word wins over a roster word.
+    const both = { url: 'https://f.test/trustees', anchor: 'Candidate filing', title: null };
+    expect(isRosterPage(both)).toBe(false);
+    expect(isNoticePage(both)).toBe(true);
+    expect(isRosterPage({ url: 'https://f.test/x', anchor: '', title: 'Elected Officials' })).toBe(
+      true,
+    );
+  });
+
+  it('limits are unchanged', () => {
+    const pages = Array.from({ length: 40 }, (_, i) =>
+      page(`https://f.test/${String(i).padStart(2, '0')}`, {
+        anchor: i % 2 === 0 ? 'Council members' : 'Sample ballot',
+      }),
+    );
+    expect(MAX_SELECTED_PER_JURISDICTION).toBe(6);
+    expect(selectPages(pages)).toHaveLength(6);
+  });
+
+  it('the page kind of each index reason', () => {
+    expect(pageKindOf('keyword:3')).toBe('site');
+    expect(pageKindOf('notice:2')).toBe('notice');
+    expect(pageKindOf('roster:1')).toBe('roster');
+    expect(pageKindOf('calendar_page')).toBe('calendar');
+    expect(pageKindOf('roster_url')).toBe('roster');
+    expect(pageKindOf('not_selected')).toBeNull();
+    expect(pageKindOf('body:members')).toBeNull();
   });
 
   it('a filing or candidate page is a notice page', () => {

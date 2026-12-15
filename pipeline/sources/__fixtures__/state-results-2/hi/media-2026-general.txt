@@ -1,0 +1,219 @@
+Column1	Column2	Column3	Column4	Column5	Column6	Column7	Column8	Column9	Column10	Column11	Column12	Column13	Column14	Column15	Column16
+#FormatVersion 1															
+"#""Precinct_Name"""	Split_Name	precinct_splitId	Reg_voters	Ballots	Reporting	Contest_id	Contest_title	Contest_party	Choice_id	Candidate_name	Choice_party	Candidate_Type	Mail votes	In-Person votes	
+01-01		1	6555	3046	1	43	Governor and Lieutenant Governor		1	"(R) CORDERY, Gary
+For GOVERNOR
+ANTHONY, Daniel
+For LIEUTENANT GOVERNOR"		C	651	0	
+01-01		1	6555	3046	1	43	Governor and Lieutenant Governor		2	"(D) GREEN, Josh
+For GOVERNOR
+KAWAKAMI, Derek S.K.
+For LIEUTENANT GOVERNOR"		C	2357	0	
+01-01		1	6555	3046	1	38	Question #1		2	YES		C	1963	0	
+01-01		1	6555	3046	1	38	Question #1		1	NO		C	877	0	
+01-02		2	4506	1965	1	43	Governor and Lieutenant Governor		1	"(R) CORDERY, Gary
+For GOVERNOR
+ANTHONY, Daniel
+For LIEUTENANT GOVERNOR"		C	376	0	
+01-02		2	4506	1965	1	43	Governor and Lieutenant Governor		2	"(D) GREEN, Josh
+For GOVERNOR
+KAWAKAMI, Derek S.K.
+For LIEUTENANT GOVERNOR"		C	1566	0	
+01-02		2	4506	1965	1	38	Question #1		2	YES		C	1195	0	
+01-02		2	4506	1965	1	38	Question #1		1	NO		C	611	0	
+01-03		3	5790	3035	1	43	Governor and Lieutenant Governor		1	"(R) CORDERY, Gary
+For GOVERNOR
+ANTHONY, Daniel
+For LIEUTENANT GOVERNOR"		C	561	0	
+01-03		3	5790	3035	1	43	Governor and Lieutenant Governor		2	"(D) GREEN, Josh
+For GOVERNOR
+KAWAKAMI, Derek S.K.
+For LIEUTENANT GOVERNOR"		C	2415	0	
+01-03		3	5790	3035	1	38	Question #1		2	YES		C	1865	0	
+01-03		3	5790	3035	1	38	Question #1		1	NO		C	938	0	
+01-04		4	0	0	1	43	Governor and Lieutenant Governor		1	"(R) CORDERY, Gary
+For GOVERNOR
+ANTHONY, Daniel
+For LIEUTENANT GOVERNOR"		C	0	0	
+01-04		4	0	0	1	43	Governor and Lieutenant Governor		2	"(D) GREEN, Josh
+For GOVERNOR
+KAWAKAMI, Derek S.K.
+For LIEUTENANT GOVERNOR"		C	0	0	
+01-04		4	0	0	1	38	Question #1		2	YES		C	0	0	
+01-04		4	0	0	1	38	Question #1		1	NO		C	0	0	
+09-01		51	3953	1444	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	805	0	
+09-01		51	3953	1444	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	618	0	
+09-02		52	4207	1724	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	918	0	
+09-02		52	4207	1724	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	778	0	
+09-03		53	3071	1151	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	622	0	
+09-03		53	3071	1151	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	513	0	
+09-04		54	3573	1174	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	655	0	
+09-04		54	3573	1174	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	499	0	
+09-05		263	1404	636	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	363	0	
+09-05		263	1404	636	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	264	0	
+10-01		55	1611	672	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	395	0	
+10-01		55	1611	672	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	261	0	
+10-02		56	1269	664	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	356	0	
+10-02		56	1269	664	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	299	0	
+10-03		57	6365	3289	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	1769	0	
+10-03		57	6365	3289	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	1460	0	
+10-04		58	2839	1051	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	691	0	
+10-04		58	2839	1051	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	337	0	
+10-05		59	4079	1646	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	1030	0	
+10-05		59	4079	1646	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	593	0	
+10-06		254	1609	659	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	391	0	
+10-06		254	1609	659	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	258	0	
+10-07		262	2844	1128	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	619	0	
+10-07		262	2844	1128	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	479	0	
+11-01		60	5272	2348	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	995	0	
+11-01		60	5272	2348	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	1264	0	
+11-02		61	4477	1787	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	799	0	
+11-02		61	4477	1787	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	917	0	
+11-03		62	8003	2725	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	1243	0	
+11-03		62	8003	2725	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	1414	0	
+11-04		63	3622	1337	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	673	0	
+11-04		63	3622	1337	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	629	0	
+12-01		64	4366	1939	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	1154	0	
+12-01		64	4366	1939	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	728	0	
+12-02		65	3208	1440	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	811	0	
+12-02		65	3208	1440	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	583	0	
+12-03		66	6309	2973	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	1632	0	
+12-03		66	6309	2973	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	1262	0	
+12-04		67	7612	3765	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	2000	0	
+12-04		67	7612	3765	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	1662	0	
+12-05		68	206	78	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	33	0	
+12-05		68	206	78	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	44	0	
+13-01		70	2443	1008	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	553	0	
+13-01		70	2443	1008	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	426	0	
+13-02		71	8781	3581	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	2145	0	
+13-02		71	8781	3581	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	1310	0	
+13-03		72	1663	639	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	459	0	
+13-03		72	1663	639	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	158	0	
+13-04		73	2278	626	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	331	0	
+13-04		73	2278	626	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	264	0	
+13-05		74	622	260	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	157	0	
+13-05		74	622	260	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	89	0	
+13-06		75	2298	833	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	452	0	
+13-06		75	2298	833	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	353	0	
+13-07		76	498	178	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	84	0	
+13-07		76	498	178	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	77	0	
+13-08		77	1304	467	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	285	0	
+13-08		77	1304	467	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	169	0	
+14-01		79	2843	915	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	391	0	
+14-01		79	2843	915	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	501	0	
+14-02		80	2603	693	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	469	0	
+14-02		80	2603	693	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	211	0	
+14-03		81	1975	636	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	477	0	
+14-03		81	1975	636	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	146	0	
+14-04		82	7580	2909	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	1381	0	
+14-04		82	7580	2909	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	1450	0	
+14-05		83	2915	1311	1	3	Mayor		1	"BISSEN, Richard T., Jr."		C	903	0	
+14-05		83	2915	1311	1	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	384	0	
+01-01	VSC	280	0	93	0	43	Governor and Lieutenant Governor		1	"(R) CORDERY, Gary
+For GOVERNOR
+ANTHONY, Daniel
+For LIEUTENANT GOVERNOR"		C	0	46	
+01-01	VSC	280	0	93	0	43	Governor and Lieutenant Governor		2	"(D) GREEN, Josh
+For GOVERNOR
+KAWAKAMI, Derek S.K.
+For LIEUTENANT GOVERNOR"		C	0	46	
+01-01	VSC	280	0	93	0	38	Question #1		2	YES		C	0	44	
+01-01	VSC	280	0	93	0	38	Question #1		1	NO		C	0	45	
+01-02	VSC	281	0	151	0	43	Governor and Lieutenant Governor		1	"(R) CORDERY, Gary
+For GOVERNOR
+ANTHONY, Daniel
+For LIEUTENANT GOVERNOR"		C	0	70	
+01-02	VSC	281	0	151	0	43	Governor and Lieutenant Governor		2	"(D) GREEN, Josh
+For GOVERNOR
+KAWAKAMI, Derek S.K.
+For LIEUTENANT GOVERNOR"		C	0	79	
+01-02	VSC	281	0	151	0	38	Question #1		2	YES		C	0	80	
+01-02	VSC	281	0	151	0	38	Question #1		1	NO		C	0	66	
+01-03	VSC	279	0	110	0	43	Governor and Lieutenant Governor		1	"(R) CORDERY, Gary
+For GOVERNOR
+ANTHONY, Daniel
+For LIEUTENANT GOVERNOR"		C	0	48	
+01-03	VSC	279	0	110	0	43	Governor and Lieutenant Governor		2	"(D) GREEN, Josh
+For GOVERNOR
+KAWAKAMI, Derek S.K.
+For LIEUTENANT GOVERNOR"		C	0	61	
+01-03	VSC	279	0	110	0	38	Question #1		2	YES		C	0	54	
+01-03	VSC	279	0	110	0	38	Question #1		1	NO		C	0	50	
+01-04	VSC	278	0	0	0	43	Governor and Lieutenant Governor		1	"(R) CORDERY, Gary
+For GOVERNOR
+ANTHONY, Daniel
+For LIEUTENANT GOVERNOR"		C	0	0	
+01-04	VSC	278	0	0	0	43	Governor and Lieutenant Governor		2	"(D) GREEN, Josh
+For GOVERNOR
+KAWAKAMI, Derek S.K.
+For LIEUTENANT GOVERNOR"		C	0	0	
+01-04	VSC	278	0	0	0	38	Question #1		2	YES		C	0	0	
+01-04	VSC	278	0	0	0	38	Question #1		1	NO		C	0	0	
+09-01	VSC	507	0	60	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	37	
+09-01	VSC	507	0	60	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	22	
+09-02	VSC	354	0	81	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	39	
+09-02	VSC	354	0	81	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	40	
+09-03	VSC	433	0	65	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	40	
+09-03	VSC	433	0	65	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	23	
+09-04	VSC	344	0	72	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	45	
+09-04	VSC	344	0	72	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	26	
+09-05	VSC	509	0	39	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	18	
+09-05	VSC	509	0	39	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	20	
+10-01	VSC	447	0	46	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	29	
+10-01	VSC	447	0	46	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	17	
+10-02	VSC	499	0	31	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	19	
+10-02	VSC	499	0	31	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	11	
+10-03	VSC	398	0	142	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	80	
+10-03	VSC	398	0	142	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	56	
+10-04	VSC	492	0	78	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	47	
+10-04	VSC	492	0	78	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	30	
+10-05	VSC	342	0	109	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	73	
+10-05	VSC	342	0	109	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	33	
+10-06	VSC	466	0	35	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	24	
+10-06	VSC	466	0	35	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	11	
+10-07	VSC	431	0	81	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	45	
+10-07	VSC	431	0	81	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	32	
+11-01	VSC	440	0	85	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	28	
+11-01	VSC	440	0	85	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	52	
+11-02	VSC	330	0	80	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	38	
+11-02	VSC	330	0	80	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	41	
+11-03	VSC	308	0	160	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	80	
+11-03	VSC	308	0	160	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	75	
+11-04	VSC	334	0	78	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	31	
+11-04	VSC	334	0	78	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	45	
+12-01	VSC	481	0	71	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	40	
+12-01	VSC	481	0	71	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	26	
+12-02	VSC	312	0	52	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	24	
+12-02	VSC	312	0	52	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	26	
+12-03	VSC	346	0	79	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	49	
+12-03	VSC	346	0	79	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	27	
+12-04	VSC	408	0	138	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	83	
+12-04	VSC	408	0	138	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	52	
+12-05	VSC	521	0	6	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	0	
+12-05	VSC	521	0	6	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	5	
+13-01	VSC	373	0	49	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	22	
+13-01	VSC	373	0	49	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	25	
+13-02	VSC	328	0	162	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	89	
+13-02	VSC	328	0	162	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	57	
+13-03	VSC	306	0	14	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	9	
+13-03	VSC	306	0	14	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	4	
+13-04	VSC	322	0	81	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	34	
+13-04	VSC	322	0	81	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	44	
+13-05	VSC	488	0	21	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	16	
+13-05	VSC	488	0	21	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	4	
+13-06	VSC	469	0	118	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	69	
+13-06	VSC	469	0	118	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	45	
+13-07	VSC	460	0	13	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	8	
+13-07	VSC	460	0	13	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	4	
+13-08	VSC	512	0	43	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	33	
+13-08	VSC	512	0	43	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	7	
+14-01	VSC	377	0	155	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	79	
+14-01	VSC	377	0	155	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	70	
+14-02	VSC	333	0	152	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	119	
+14-02	VSC	333	0	152	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	29	
+14-03	VSC	396	0	174	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	146	
+14-03	VSC	396	0	174	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	25	
+14-04	VSC	313	0	294	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	165	
+14-04	VSC	313	0	294	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	121	
+14-05	VSC	286	0	98	0	3	Mayor		1	"BISSEN, Richard T., Jr."		C	0	72	
+14-05	VSC	286	0	98	0	3	Mayor		2	"SUGIMURA, Yuki Lei Kashiwa"		C	0	23	

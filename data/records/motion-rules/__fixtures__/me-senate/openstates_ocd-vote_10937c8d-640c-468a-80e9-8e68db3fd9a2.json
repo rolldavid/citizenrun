@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-04 04:47:59.854964+00",
+      "2024-03-08 00:20:19.621872+00",
+      "{}",
+      "ocd-vote/10937c8d-640c-468a-80e9-8e68db3fd9a2",
+      "",
+      "INSIST/ASK FOR COMMITTEE OF CONFERENCE",
+      "{passage}",
+      "2023-07-06",
+      "fail",
+      "ocd-bill/38e0271b-9121-47b2-a608-e3c69b507cea",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280088097&chamber=Senate&serialnumber=480"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "47d52a71-6ce6-4f05-a420-74b0fc261068",
+        "yes",
+        "13",
+        "ocd-vote/10937c8d-640c-468a-80e9-8e68db3fd9a2"
+      ],
+      [
+        "e7c6f8ac-05b2-4818-a676-a5adc7700c53",
+        "no",
+        "18",
+        "ocd-vote/10937c8d-640c-468a-80e9-8e68db3fd9a2"
+      ],
+      [
+        "b24548cb-8df5-4b1c-9004-7fc4587b0be6",
+        "other",
+        "4",
+        "ocd-vote/10937c8d-640c-468a-80e9-8e68db3fd9a2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-27 18:26:23.711086+00",
+      "2024-02-23 03:44:05.656306+00",
+      "{\"ld_number\": \"LD 1347\"}",
+      "ocd-bill/38e0271b-9121-47b2-a608-e3c69b507cea",
+      "LD 1347",
+      "An Act To Eliminate The Current Net Energy Billing Policy In Maine",
+      "{bill}",
+      "{\"ELECTRIC UTILITIES\",\"NET ENERGY BILLING\",RATES}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-03-28",
+      "2023-07-06",
+      "Placed in Legislative Files (DEAD)",
+      "2023-06-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e7b025fb-90b4-42d9-8ff6-15258c603551",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/38e0271b-9121-47b2-a608-e3c69b507cea",
+        "{}",
+        ""
+      ],
+      [
+        "4ac3f9da-1842-43bc-9b42-51b8a39dab08",
+        "Final Disposition",
+        "",
+        "ocd-bill/38e0271b-9121-47b2-a608-e3c69b507cea",
+        "{}",
+        ""
+      ],
+      [
+        "b9f4ff9f-faab-42bb-aace-cdef317c6668",
+        "Status In Committee",
+        "",
+        "ocd-bill/38e0271b-9121-47b2-a608-e3c69b507cea",
+        "{}",
+        ""
+      ],
+      [
+        "56fc45d5-3b16-4e0e-b51a-c4052fedd44e",
+        "Divided Reports",
+        "",
+        "ocd-bill/38e0271b-9121-47b2-a608-e3c69b507cea",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

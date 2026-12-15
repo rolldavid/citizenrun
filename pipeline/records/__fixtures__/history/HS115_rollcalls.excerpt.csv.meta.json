@@ -1,0 +1,10 @@
+{
+  "url": "https://voteview.com/static/data/out/rollcalls/HS115_rollcalls.csv",
+  "fetchedAt": "2026-12-15T04:36:00.000Z",
+  "sha256": "6f8413d038beb113688b2bdb9c07f6b181166c31f8545f50277c5edf115023b3",
+  "contentType": "application/octet-stream",
+  "originalSha256": "fb1292df74287835f2901eed680a69812d8c3e75aca6dfb18de631d14207e92c",
+  "transformations": [
+    "kept the header line and the rows of House roll call 7 and Senate roll call 179, unchanged"
+  ]
+}

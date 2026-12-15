@@ -1,0 +1,50 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-sarasota-soe-2028|2028-11-07|tax collector|Mike Moran",
+      "election_kind": "general",
+      "row": {
+        "name": "Mike Moran",
+        "first_name": "Mike",
+        "middle_name": null,
+        "last_name": "Moran",
+        "suffix": null,
+        "office_text": "Tax Collector",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=sarasota&election=148"
+      }
+    },
+    {
+      "filing_key": "FL|fl-sarasota-soe-2028|2028-11-07|county commissioner, dist. 5|Erin Halstead",
+      "election_kind": "general",
+      "row": {
+        "name": "Erin Halstead",
+        "first_name": "Erin",
+        "middle_name": null,
+        "last_name": "Halstead",
+        "suffix": null,
+        "office_text": "County Commissioner, Dist. 5",
+        "district_text": "5",
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "withdrawn",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=sarasota&election=148"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "REP"
+  ],
+  "statusLabels": [
+    "Filed",
+    "Withdrawn"
+  ]
+}

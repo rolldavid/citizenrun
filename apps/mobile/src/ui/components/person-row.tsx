@@ -18,6 +18,8 @@ export type PersonRowProps = {
   name: string | null;
   /** In meta after the name; null for a person from public records. */
   handle: string | null;
+  /** Give a named account's full handle a separate line when comparing search matches. */
+  stackHandle?: boolean;
   /** A caption line: an office and place, a filing, a reason. It wraps where it is long. */
   line: string | null;
   /** A status or a party word (PC6A-14). */
@@ -60,6 +62,7 @@ export function PersonRow({
   image,
   name,
   handle,
+  stackHandle = false,
   line,
   tag,
   action,
@@ -77,7 +80,7 @@ export function PersonRow({
   const handleCut = larger ? {} : { numberOfLines: 1 };
 
   // Word spaces keep the printed parts apart in the page's text, so it reads as the row's name does.
-  const subtitle: ReactNode = tagInLine ? (
+  const detail: ReactNode = tagInLine ? (
     <View style={TAGGED_LINE}>
       {/* The space stands at the tag's top, so it is on screen whenever the tag's word is. */}
       <View>
@@ -101,6 +104,18 @@ export function PersonRow({
         {line}
       </Text>
     </>
+  );
+  const stacked = stackHandle && name !== null && written !== null;
+  const subtitle = stacked ? (
+    <>
+      <WordSpace />
+      <Text role="meta" tone="secondary">
+        {written}
+      </Text>
+      {detail}
+    </>
+  ) : (
+    detail
   );
   // The name says everything the row prints, in the order it is drawn: the name or the handle, the
   // handle after a name, then the tag before the line when it shares the line, else after it.
@@ -131,7 +146,7 @@ export function PersonRow({
         // The name is printed beside it.
         leading={<Avatar size="sm" image={image} name={name} handle={handle} decorative={true} />}
         title={name ?? written ?? ''}
-        {...(name === null || written === null
+        {...(stacked || name === null || written === null
           ? {}
           : {
               titleSuffix: (

@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sos.wa.gov/elections/voters/voter-registration/county-elections-offices",
+  "fetchedAt": "2026-12-14T15:06:00.000Z",
+  "sha256": "a26854ca506eceacc64be4e3850ceb7c02f591dbda673744ae04d97ceb82899b",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "5b71f0aed2e276e6b0f4f73a5c707726c5269956bb5b1841e76e863505f3d587",
+  "transformations": [
+    "cut to the offices table, with the rows of Adams, Asotin, King and Kitsap",
+    "the encoded email links replaced with office@example.test and phone numbers with 555 numbers"
+  ]
+}

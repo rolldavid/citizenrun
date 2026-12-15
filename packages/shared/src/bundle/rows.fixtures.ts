@@ -206,6 +206,7 @@ const elections: BElection = {
       },
     },
   ],
+  elects_outright: false,
   field_meta: { election_date: FIXTURE_PROOF },
 };
 

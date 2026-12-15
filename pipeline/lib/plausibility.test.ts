@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   checkAgainstTemplate,
+  checkCandidateName,
   checkDateInRange,
   checkElectionDateInRange,
   checkFee,
@@ -11,7 +12,41 @@ import {
   checkSignatures,
   checkTerm,
   checkTrackDates,
+  checkVacantSeats,
 } from './plausibility.ts';
+
+describe('vacancies and candidate names', () => {
+  it('vacancies within seats', () => {
+    expect(checkVacantSeats(1, 1)).toBeNull();
+    expect(checkVacantSeats(5, 5)).toBeNull();
+    expect(checkVacantSeats(6, 5)).toEqual({
+      check: 'vacant_seats',
+      detail: 'vacant_seats 6 is outside 1 to 5',
+    });
+    expect(checkVacantSeats(0, 5)?.check).toBe('vacant_seats');
+    expect(checkVacantSeats(3, null)).toBeNull();
+    expect(checkVacantSeats(0, null)?.check).toBe('vacant_seats');
+  });
+
+  it('names have two words', () => {
+    expect(checkCandidateName('Jane Q. Doe')).toBeNull();
+    expect(checkCandidateName('Doe')?.check).toBe('candidate_name');
+    expect(checkCandidateName('Al')?.check).toBe('candidate_name');
+    expect(checkCandidateName(`Fixture ${'x'.repeat(113)}`)?.check).toBe('candidate_name');
+    expect(checkCandidateName(`Fixture ${'x'.repeat(112)}`)).toBeNull();
+    // Initials and numbers alone are not a second word.
+    expect(checkCandidateName('Doe 3')?.check).toBe('candidate_name');
+  });
+
+  it('a name with an email is dropped', () => {
+    expect(checkCandidateName('Jane Doe jane@fixture.example')).toEqual({
+      check: 'personal_data',
+      detail: 'the name matches a personal-data pattern',
+    });
+    expect(checkCandidateName('Jane Doe 919-555-0100')?.check).toBe('personal_data');
+    expect(checkCandidateName('Jane Doe, 12 Fixture Lane')?.check).toBe('personal_data');
+  });
+});
 
 const ELECTION = '2027-03-02';
 const NO_DATES = { opens_on: null, closes_on: null, petition_opens: null, petition_due: null };
@@ -114,6 +149,22 @@ describe('checkElectionDateInRange', () => {
   it('non-election dates keep the 5-year rule', () => {
     expect(checkDateInRange('2032-11-02', today)?.check).toBe('date_in_range');
     expect(checkDateInRange('2031-12-02', today)).toBeNull();
+  });
+
+  it('a past election with a certified result has no earliest bound', () => {
+    expect(checkElectionDateInRange('2018-11-06', today, 2, true)).toBeNull();
+    expect(checkElectionDateInRange('2018-11-06', today, 2, false)?.check).toBe('date_in_range');
+    expect(checkElectionDateInRange('2018-11-06', today, 2)?.check).toBe('date_in_range');
+  });
+
+  it('a certified result keeps the latest bound and the calendar check', () => {
+    expect(checkElectionDateInRange('2031-12-03', today, null, true)).toEqual({
+      check: 'date_in_range',
+      detail: '2031-12-03 is outside 2021-12-02 to 2031-12-02',
+    });
+    expect(checkElectionDateInRange('2018-02-30', today, null, true)?.detail).toBe(
+      '2018-02-30 is not a calendar date',
+    );
   });
 });
 

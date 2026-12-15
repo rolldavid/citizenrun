@@ -1,0 +1,626 @@
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { repoRoot } from './lib/repo-root.ts';
+
+// PIPE-wf-money: the weekly build, the state stage and the daily state lobbying run (D-945).
+const MONEY = '.github/workflows/pipeline-money.yml';
+const FILINGS = '.github/workflows/pipeline-filings.yml';
+const WEEKLY = '37 10 * * 1';
+const LOBBYING_DAILY = '47 10 * * *';
+const CHANGED = "steps.lobbying.outputs.changed == 'true'";
+const BUILD_SUCCEEDED = "${{ !cancelled() && steps.build.outcome == 'success' }}";
+const STAGING_READY = "vars.RAILWAY_STAGING_READY == 'true'";
+const PRODUCTION_READY = "vars.RAILWAY_PRODUCTION_READY == 'true'";
+
+type YamlMap = Record<string, unknown>;
+
+function isMap(value: unknown): value is YamlMap {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function asMap(value: unknown, what: string): YamlMap {
+  if (!isMap(value)) {
+    throw new Error(`${what} is not a map`);
+  }
+  return value;
+}
+
+/** Parsed as YAML 1.2, as scripts/check-workflows.ts reads it, so the key `on` stays a string. */
+function workflow(): YamlMap {
+  return asMap(parse(readFileSync(join(repoRoot(), MONEY), 'utf8')) as unknown, MONEY);
+}
+
+function jobs(): Record<string, YamlMap> {
+  const entries = Object.entries(asMap(workflow().jobs, 'jobs'));
+  return Object.fromEntries(entries.map(([id, job]) => [id, asMap(job, `job ${id}`)]));
+}
+
+function job(id: string): YamlMap {
+  const found = jobs()[id];
+  if (found === undefined) {
+    throw new Error(`no job ${id}`);
+  }
+  return found;
+}
+
+function steps(value: YamlMap): YamlMap[] {
+  return Array.isArray(value.steps) ? value.steps.filter(isMap) : [];
+}
+
+function condition(value: YamlMap): string {
+  return typeof value.if === 'string' ? value.if : '';
+}
+
+function runOf(step: YamlMap): string {
+  return typeof step.run === 'string' ? step.run : '';
+}
+
+function usesAction(step: YamlMap, action: string): boolean {
+  return typeof step.uses === 'string' && step.uses.startsWith(`${action}@`);
+}
+
+/** The index of the first step whose command runs `pnpm run pipeline <command>` (any flags). */
+function stepOf(list: readonly YamlMap[], command: string): number {
+  return list.findIndex((step) =>
+    new RegExp(`pnpm (-s )?run pipeline ${command}( |$)`).test(runOf(step)),
+  );
+}
+
+function on(): YamlMap {
+  return asMap(workflow().on, 'on');
+}
+
+function dispatchInputs(): YamlMap {
+  return asMap(asMap(on().workflow_dispatch, 'workflow_dispatch').inputs, 'inputs');
+}
+
+/**
+ * Whether a step runs, as GitHub Actions decides it for these expressions: with no `if`, only
+ * while every earlier step succeeded; `!cancelled()` holds in a run that was not cancelled; a
+ * step's outcome is read from `outcomes`. Only the forms this workflow's steps use are read.
+ */
+function runs(
+  expression: string,
+  state: { failedBefore: boolean; outcomes: Record<string, string>; vars: Record<string, string> },
+  outputs: Record<string, string> = {},
+): boolean {
+  if (expression === '') {
+    return !state.failedBefore;
+  }
+  const inner = /^\$\{\{\s*(.*?)\s*\}\}$/.exec(expression)?.[1];
+  if (inner === undefined) {
+    throw new Error(`not an expression: ${expression}`);
+  }
+  return inner.split('&&').every((part) => {
+    const term = part.trim();
+    if (term === '!cancelled()') {
+      return true;
+    }
+    const outcome = /^steps\.([a-z]+)\.outcome == '([a-z]+)'$/.exec(term);
+    if (outcome?.[1] !== undefined) {
+      return state.outcomes[outcome[1]] === outcome[2];
+    }
+    const variable = /^vars\.([A-Z_]+) == '([a-z]+)'$/.exec(term);
+    if (variable?.[1] !== undefined) {
+      return state.vars[variable[1]] === variable[2];
+    }
+    const output = /^steps\.([a-z]+)\.outputs\.([a-z]+) != ''$/.exec(term);
+    if (output?.[1] !== undefined && output[2] !== undefined) {
+      return (outputs[`${output[1]}.${output[2]}`] ?? '') !== '';
+    }
+    throw new Error(`a term this test does not read: ${term}`);
+  });
+}
+
+function weeklyStep(id: string): YamlMap {
+  const found = steps(job('weekly')).find((step) => step.id === id);
+  if (found === undefined) {
+    throw new Error(`weekly has no step ${id}`);
+  }
+  return found;
+}
+
+function uploadStep(): YamlMap {
+  const found = steps(job('weekly')).find((step) => usesAction(step, 'actions/upload-artifact'));
+  if (found === undefined) {
+    throw new Error('weekly has no upload step');
+  }
+  return found;
+}
+
+describe('pipeline-money workflow', () => {
+  it('the dispatch command offers money-state and a state input, and its run script reads the state only through env and checks it against ^[A-Z]{2}$', () => {
+    const command = asMap(dispatchInputs().command, 'command input');
+    expect(command.options).toContain('money-state');
+    expect(asMap(dispatchInputs().state, 'state input')).toEqual({
+      description:
+        'A state code, for money-state; for money-lobbying, all or a comma list of state codes (WA,NY), empty for all',
+      type: 'string',
+      default: '',
+    });
+    const dispatch = job('dispatch');
+    expect(asMap(dispatch.env, 'dispatch env').STATE).toBe('${{ inputs.state }}');
+    const script = steps(dispatch).map(runOf).join('\n');
+    const branch = /^\s*'money-state'\)\n([\s\S]*?);;/m.exec(script)?.[1] ?? '';
+    expect(branch).toContain(`echo "$STATE" | grep -Eq '^[A-Z]{2}$' || {`);
+    expect(branch).toContain('exit 2');
+    expect(branch).toContain('pnpm run pipeline money-state --state "$STATE"');
+    // The check comes before the command, and the state reaches the shell only as "$STATE".
+    expect(branch.indexOf("'^[A-Z]{2}$'")).toBeLessThan(branch.indexOf('money-state --state'));
+    expect(branch).not.toContain('${{');
+    const allowList = [...script.matchAll(/^\s*'([^']+)'\)/gm)].map((match) => match[1]);
+    expect(allowList).toContain('money-state');
+    expect(condition(dispatch)).toBe(
+      `\${{ github.event_name == 'workflow_dispatch' && ${STAGING_READY} && inputs.command != 'money-notice-list' }}`,
+    );
+  });
+
+  it('the weekly job runs money-state --state all after money-build, then money-lobbying, then money-bundle', () => {
+    const list = steps(job('weekly'));
+    const build = list.findIndex((step) => step.id === 'build');
+    const state = list.findIndex((step) => step.id === 'state');
+    const lobbying = list.findIndex((step) => step.id === 'lobbying');
+    const bundle = list.findIndex((step) => step.id === 'bundle');
+    expect(runOf(list[build] ?? {})).toBe('pnpm run pipeline money-build');
+    expect(list[state]).toEqual({
+      id: 'state',
+      name: 'money-state',
+      run: 'pnpm run pipeline money-state --state all',
+    });
+    expect(runOf(list[bundle] ?? {})).toContain('pnpm run pipeline money-bundle ');
+    expect(build).toBeGreaterThan(-1);
+    expect(state).toBe(build + 1);
+    expect(lobbying).toBe(state + 1);
+    expect(bundle).toBe(lobbying + 1);
+    // No other job runs the state stage on a schedule.
+    for (const id of ['daily', 'lobbying', 'reports-pull', 'promote', 'notice-list']) {
+      expect(JSON.stringify(steps(job(id))), id).not.toContain('money-state');
+    }
+  });
+
+  it('money-bundle runs when money-state fails and money-build succeeded, and does not run when money-build failed', () => {
+    const expression = condition(weeklyStep('bundle'));
+    expect(expression).toBe("${{ !cancelled() && steps.build.outcome == 'success' }}");
+    const vars = { RAILWAY_PRODUCTION_READY: 'true' };
+    expect(
+      runs(expression, {
+        failedBefore: true,
+        outcomes: { build: 'success', state: 'failure' },
+        vars,
+      }),
+    ).toBe(true);
+    expect(
+      runs(expression, {
+        failedBefore: true,
+        outcomes: { build: 'failure', state: 'skipped' },
+        vars,
+      }),
+    ).toBe(false);
+    expect(
+      runs(expression, {
+        failedBefore: true,
+        outcomes: { build: 'skipped', state: 'skipped' },
+        vars,
+      }),
+    ).toBe(false);
+    // The state step itself carries no condition: it runs only after a successful build.
+    expect(condition(weeklyStep('state'))).toBe('');
+  });
+
+  it('the published and upload steps run when money-state fails and money-bundle succeeded, and the upload step keeps both of the earlier conditions', () => {
+    const published = condition(weeklyStep('published'));
+    const upload = condition(uploadStep());
+    expect(published).toBe("${{ !cancelled() && steps.bundle.outcome == 'success' }}");
+    expect(upload).toBe(
+      `\${{ !cancelled() && steps.bundle.outcome == 'success' && ${PRODUCTION_READY} && steps.published.outputs.version != '' }}`,
+    );
+    const stateFailed = {
+      failedBefore: true,
+      outcomes: { build: 'success', state: 'failure', bundle: 'success' },
+      vars: { RAILWAY_PRODUCTION_READY: 'true' },
+    };
+    const version = { 'published.version': '20261204T120000Z-money' };
+    expect(runs(published, stateFailed)).toBe(true);
+    expect(runs(upload, stateFailed, version)).toBe(true);
+    // Both earlier conditions still hold the upload back.
+    expect(runs(upload, stateFailed, {})).toBe(false);
+    expect(
+      runs(upload, { ...stateFailed, vars: { RAILWAY_PRODUCTION_READY: 'false' } }, version),
+    ).toBe(false);
+    // A bundle that failed publishes nothing to promote.
+    const bundleFailed = {
+      ...stateFailed,
+      outcomes: { ...stateFailed.outcomes, bundle: 'failure' },
+    };
+    expect(runs(published, bundleFailed)).toBe(false);
+    expect(runs(upload, bundleFailed, version)).toBe(false);
+    expect(asMap(job('weekly').outputs, 'outputs').version).toBe(
+      '${{ steps.published.outputs.version }}',
+    );
+  });
+
+  it('the four crons, the job names and every Environment condition are those set before the state stage, with the lobbying job', () => {
+    const schedule = Array.isArray(on().schedule) ? (on().schedule as unknown[]) : [];
+    expect(schedule.map((entry) => asMap(entry, 'schedule entry').cron)).toEqual([
+      '37 10 * * 1',
+      '47 10 * * *',
+      '37 11 * * *',
+      '41 12 2 1,4,7,10 *',
+    ]);
+    expect(Object.keys(jobs())).toEqual([
+      'reports-pull',
+      'weekly',
+      'daily',
+      'lobbying',
+      'dispatch',
+      'hand-off',
+      'notice-list',
+      'promote',
+    ]);
+    expect(workflow().permissions).toEqual({ contents: 'read' });
+    expect(workflow().concurrency).toEqual({
+      group: 'pipeline-money',
+      'cancel-in-progress': false,
+    });
+    const environments = Object.fromEntries(
+      Object.entries(jobs()).map(([id, value]) => [id, value.environment]),
+    );
+    expect(environments).toEqual({
+      'reports-pull': 'production',
+      weekly: 'staging',
+      daily: 'staging',
+      lobbying: 'staging',
+      dispatch: 'staging',
+      'hand-off': 'staging',
+      'notice-list': '${{ inputs.environment }}',
+      promote: 'production',
+    });
+    expect(condition(job('reports-pull'))).toBe(
+      `\${{ ${PRODUCTION_READY} && github.event_name == 'schedule' }}`,
+    );
+    expect(condition(job('weekly'))).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && (github.event.schedule == '37 10 * * 1' || github.event.schedule == '41 12 2 1,4,7,10 *') && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(condition(job('daily'))).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && github.event.schedule == '37 11 * * *' && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(condition(job('notice-list'))).toBe(
+      `\${{ github.event_name == 'workflow_dispatch' && inputs.command == 'money-notice-list' && ((inputs.environment == 'staging' && ${STAGING_READY}) || (inputs.environment == 'production' && ${PRODUCTION_READY})) }}`,
+    );
+    expect(condition(job('promote'))).toBe(
+      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.weekly.outputs.version != '' || needs.lobbying.outputs.version != '' || needs.daily.outputs.version != '') }}`,
+    );
+  });
+
+  it('the weekly and dispatch jobs run in the Playwright image pipeline-filings.yml uses, and the daily, reports-pull, hand-off, promote and notice-list jobs declare no container', () => {
+    const filings = asMap(
+      parse(readFileSync(join(repoRoot(), FILINGS), 'utf8')) as unknown,
+      FILINGS,
+    );
+    const image = asMap(asMap(filings.jobs, 'jobs').filings, 'job filings').container;
+    expect(image).toMatch(/^mcr\.microsoft\.com\/playwright:v\d+\.\d+\.\d+-noble$/);
+    expect(job('weekly').container).toBe(image);
+    expect(job('dispatch').container).toBe(image);
+    for (const id of ['daily', 'reports-pull', 'hand-off', 'promote', 'notice-list']) {
+      expect(job(id).container, id).toBeUndefined();
+    }
+  });
+
+  it('no run script interpolates an input', () => {
+    for (const [id, value] of Object.entries(jobs())) {
+      for (const step of steps(value)) {
+        const run = runOf(step);
+        expect(run, id).not.toMatch(/\$\{\{[^}]*\binputs\./);
+        expect(run, id).not.toMatch(/\$\{\{[^}]*github\.event\.inputs/);
+      }
+    }
+  });
+
+  it('no step uploads a path under raw/, funding-private/ or notices-private/, and no new secret is named', () => {
+    for (const value of Object.values(jobs())) {
+      for (const step of steps(value)) {
+        if (usesAction(step, 'actions/upload-artifact')) {
+          const path = String(asMap(step.with, 'with').path);
+          expect(path).not.toMatch(/(^|[/\s'"])(raw|funding-private|notices-private)\//);
+        }
+      }
+    }
+    const secrets = [
+      ...readFileSync(join(repoRoot(), MONEY), 'utf8').matchAll(/secrets\.([A-Z_]+)/g),
+    ].map((match) => match[1]);
+    expect([...new Set(secrets)].sort()).toEqual([
+      'DATA_ACCESS_KEY_ID',
+      'DATA_SECRET_ACCESS_KEY',
+      'FEC_API_KEY',
+    ]);
+  });
+});
+
+const HAND_OFF_RUN =
+  'gh workflow run pipeline-money.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f command=chain -f from="$NEXT" -f dry_run="$DRY_RUN"';
+/** A shell line that runs the GitHub CLI. */
+const GH_CALL = /(?<![\w./$-])gh\s+[a-z]/;
+
+/**
+ * Whether a job condition admits a run, for conditions made only of `<context> == '<value>'` and
+ * `<context> != '<value>'` joined by `&&`; a context missing from `values` reads as ''.
+ */
+function admits(expression: string, values: Record<string, string>): boolean {
+  const inner = /^\$\{\{\s*(.*?)\s*\}\}$/.exec(expression)?.[1];
+  if (inner === undefined) {
+    throw new Error(`not an expression: ${expression}`);
+  }
+  return inner.split('&&').every((part) => {
+    const term = /^([a-z_]+(?:\.[A-Za-z_]+)+) (==|!=) '([^']*)'$/.exec(part.trim());
+    if (term?.[1] === undefined || term[3] === undefined) {
+      throw new Error(`a term this test does not read: ${part.trim()}`);
+    }
+    const equal = (values[term[1]] ?? '') === term[3];
+    return term[2] === '==' ? equal : !equal;
+  });
+}
+
+/** Writes an executable stub that records its arguments, one per line, to `$STUB_CALLS`. */
+function stub(bin: string, name: string, body: readonly string[]): void {
+  writeFileSync(
+    join(bin, name),
+    ['#!/usr/bin/env bash', 'printf "%s\\n" "$@" >> "$STUB_CALLS"', ...body, ''].join('\n'),
+  );
+  chmodSync(join(bin, name), 0o755);
+}
+
+/**
+ * Runs a step's script in bash -eo pipefail as the job's bash shell does, with `pnpm` replaced by
+ * a stub that prints `pnpmLines`, `timeout` by one that runs its command, and `gh` by a recorder:
+ * the exit status, every stub's arguments and what reached $GITHUB_OUTPUT.
+ */
+function runStep(
+  script: string,
+  env: Record<string, string>,
+  pnpmLines: readonly string[] = [],
+): { status: number; calls: string[]; output: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'money-chain-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  const calls = join(dir, 'calls.txt');
+  const output = join(dir, 'github-output.txt');
+  stub(
+    bin,
+    'pnpm',
+    pnpmLines.map((line) => `printf '%s\\n' '${line}'`),
+  );
+  stub(bin, 'timeout', ['shift 2', 'exec "$@"']);
+  stub(bin, 'gh', []);
+  const result = spawnSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
+    env: {
+      PATH: `${bin}:/usr/bin:/bin`,
+      GITHUB_OUTPUT: output,
+      RUNNER_TEMP: dir,
+      STUB_CALLS: calls,
+      ...env,
+    },
+  });
+  return {
+    status: result.status ?? -1,
+    calls: existsSync(calls)
+      ? readFileSync(calls, 'utf8')
+          .split('\n')
+          .filter((arg) => arg !== '')
+      : [],
+    output: existsSync(output) ? readFileSync(output, 'utf8') : '',
+  };
+}
+
+describe('pipeline-money chain hand-off (D-1006)', () => {
+  it('the dispatch job runs no gh and holds no actions: write; it hands its next phase to the hand-off job', () => {
+    const dispatch = job('dispatch');
+    expect(dispatch.container).toBe('mcr.microsoft.com/playwright:v1.65.1-noble');
+    expect(dispatch.permissions).toBeUndefined();
+    expect(dispatch.outputs).toEqual({ next: '${{ steps.run.outputs.next }}' });
+    for (const step of steps(dispatch)) {
+      expect(runOf(step)).not.toMatch(GH_CALL);
+      expect(JSON.stringify(step)).not.toContain('github.token');
+    }
+    // Only the hand-off job raises a permission.
+    for (const [id, value] of Object.entries(jobs())) {
+      if (id === 'hand-off') continue;
+      expect(value.permissions, id).toBeUndefined();
+    }
+  });
+
+  it('the hand-off job runs on the runner, where gh is, with actions: write and only the token it dispatches with', () => {
+    const handOff = job('hand-off');
+    expect(handOff.needs).toBe('dispatch');
+    expect(handOff['runs-on']).toBe('ubuntu-24.04');
+    expect(handOff.container).toBeUndefined();
+    expect(handOff.environment).toBe('staging');
+    expect(handOff['timeout-minutes']).toBe(5);
+    expect(handOff.permissions).toEqual({ contents: 'read', actions: 'write' });
+    expect(handOff.env).toEqual({
+      PIPELINE_HOST_DAILY_CAP: '0',
+      GH_TOKEN: '${{ github.token }}',
+      NEXT: '${{ needs.dispatch.outputs.next }}',
+      DRY_RUN: "${{ inputs.dry_run && 'true' || 'false' }}",
+    });
+    expect(JSON.stringify(handOff)).not.toContain('secrets.');
+    expect(steps(handOff)).toEqual([{ run: HAND_OFF_RUN }]);
+  });
+
+  it('the hand-off runs after a successful chain phase that names a next phase, and never after the build phase', () => {
+    const expression = condition(job('hand-off'));
+    expect(expression).toBe(
+      `\${{ github.event_name == 'workflow_dispatch' && ${STAGING_READY} && inputs.command == 'chain' && needs.dispatch.outputs.next != '' && needs.dispatch.outputs.next != 'done' }}`,
+    );
+    // No status function: GitHub adds success(), so a failed or cancelled phase dispatches nothing.
+    expect(expression).not.toMatch(/always\(|cancelled\(|failure\(|success\(/);
+    const chain = {
+      'github.event_name': 'workflow_dispatch',
+      'vars.RAILWAY_STAGING_READY': 'true',
+      'inputs.command': 'chain',
+    };
+    for (const next of ['bulk', 'raw', 'backfill', 'build']) {
+      expect(admits(expression, { ...chain, 'needs.dispatch.outputs.next': next }), next).toBe(
+        true,
+      );
+    }
+    expect(admits(expression, { ...chain, 'needs.dispatch.outputs.next': 'done' })).toBe(false);
+    expect(admits(expression, chain)).toBe(false);
+    expect(
+      admits(expression, {
+        ...chain,
+        'inputs.command': 'money-raw',
+        'needs.dispatch.outputs.next': 'raw',
+      }),
+    ).toBe(false);
+    expect(
+      admits(expression, {
+        ...chain,
+        'github.event_name': 'schedule',
+        'needs.dispatch.outputs.next': 'raw',
+      }),
+    ).toBe(false);
+  });
+
+  it("each chain phase's next= line reaches the hand-off, which dispatches that phase on the same ref", () => {
+    const run = runOf(steps(job('dispatch')).find((step) => step.id === 'run') ?? {});
+    const done = '{"event":"money.raw_done","stopped":null}';
+    const phases: readonly (readonly [string, string, string[]])[] = [
+      ['conduits', 'bulk', ['money-conduits']],
+      ['bulk', 'raw', ['money-bulk', 'money-links']],
+      ['raw', 'backfill', ['money-raw']],
+      ['backfill', 'build', ['money-raw', '--backfill']],
+      ['build', 'done', ['money-build', 'money-bundle']],
+    ];
+    for (const [from, next, commands] of phases) {
+      const phase = runStep(
+        run,
+        { COMMAND: 'chain', FROM: from, COMMITTEE: '', DRY_RUN: 'false', STATE: '' },
+        [done],
+      );
+      expect(phase.status, from).toBe(0);
+      expect(phase.output, from).toBe(`next=${next}\n`);
+      // The phase ran its own commands and no gh.
+      for (const command of commands) {
+        expect(phase.calls, from).toContain(command);
+      }
+      expect(phase.calls, from).not.toContain('workflow');
+      if (next === 'done') continue;
+      const handOff = runStep(HAND_OFF_RUN, {
+        NEXT: next,
+        DRY_RUN: 'true',
+        GITHUB_REPOSITORY: 'owner/repo',
+        GITHUB_REF_NAME: 'main',
+      });
+      expect(handOff.status, from).toBe(0);
+      expect(handOff.calls, from).toEqual([
+        'workflow',
+        'run',
+        'pipeline-money.yml',
+        '--repo',
+        'owner/repo',
+        '--ref',
+        'main',
+        '-f',
+        'command=chain',
+        '-f',
+        `from=${next}`,
+        '-f',
+        'dry_run=true',
+      ]);
+    }
+  });
+});
+
+describe('pipeline-money.yml and state lobbying', () => {
+  it('the Monday job runs money-lobbying after money-state and before money-bundle', () => {
+    const weekly = job('weekly');
+    expect(condition(weekly)).toContain(`github.event.schedule == '${WEEKLY}'`);
+    const list = steps(weekly);
+    const lobbying = stepOf(list, 'money-lobbying');
+    expect(lobbying).toBeGreaterThan(-1);
+    expect(runOf(list[lobbying] ?? {})).toBe('pnpm run pipeline money-lobbying --state all');
+    // The weekly run reads every reviewed state whether or not a source changed: it waits only
+    // for money-build, as money-bundle does, and a failed money-state does not hold it back.
+    expect(condition(list[lobbying] ?? {})).toBe(BUILD_SUCCEEDED);
+    expect(condition(list[lobbying] ?? {})).not.toContain(CHANGED);
+    expect(lobbying).toBeGreaterThan(stepOf(list, 'money-build'));
+    expect(lobbying).toBeGreaterThan(stepOf(list, 'money-state'));
+    expect(lobbying).toBeLessThan(stepOf(list, 'money-bundle'));
+  });
+
+  it('the daily job runs money-lobbying --if-changed and builds the bundle only on changed=true', () => {
+    const schedule = Array.isArray(on().schedule) ? (on().schedule as unknown[]) : [];
+    const crons = schedule.map((entry) => String(asMap(entry, 'schedule entry').cron));
+    expect(crons).toContain(LOBBYING_DAILY);
+    const lobbying = job('lobbying');
+    expect(condition(lobbying)).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && github.event.schedule == '${LOBBYING_DAILY}' && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(lobbying.environment).toBe('staging');
+    expect(lobbying.needs).toBe('reports-pull');
+    // It declares no container.
+    expect(lobbying.container).toBeUndefined();
+    expect(lobbying['timeout-minutes']).toBeLessThanOrEqual(360);
+    // No other job answers the daily lobbying cron but the ones that need this job.
+    for (const [id, value] of Object.entries(jobs())) {
+      if (id === 'lobbying' || id === 'reports-pull' || id === 'promote') continue;
+      expect(condition(value), id).not.toContain(LOBBYING_DAILY);
+    }
+    const list = steps(lobbying);
+    const test = list.findIndex((step) => step.id === 'lobbying');
+    expect(runOf(list[test] ?? {})).toContain(
+      'pnpm -s run pipeline money-lobbying --state all --if-changed',
+    );
+    expect(runOf(list[test] ?? {})).toContain(
+      `grep -E '^changed=(true|false)$' >> "$GITHUB_OUTPUT"`,
+    );
+    const bundle = stepOf(list, 'money-bundle');
+    expect(bundle).toBeGreaterThan(test);
+    // Every step that builds or downloads waits for changed=true.
+    for (const step of list.slice(test + 1)) {
+      if (runOf(step).includes('money-bundle') || usesAction(step, 'actions/download-artifact')) {
+        expect(condition(step)).toBe(`\${{ !cancelled() && ${CHANGED} }}`);
+      }
+    }
+    expect(runOf(list[bundle] ?? {})).toBe(
+      'pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"',
+    );
+    expect(asMap(lobbying.outputs, 'outputs').version).toBe(
+      '${{ steps.published.outputs.version }}',
+    );
+    // Promote runs only for a published version, which only changed=true can give.
+    const promote = job('promote');
+    expect(promote.needs).toEqual(['weekly', 'lobbying', 'daily']);
+    expect(condition(promote)).toContain("needs.lobbying.outputs.version != ''");
+  });
+
+  it('a dispatch offers money-lobbying with the state input, checked before it is used', () => {
+    expect(asMap(dispatchInputs().command, 'command input').options).toContain('money-lobbying');
+    // One state input serves money-state and money-lobbying; empty means every state here.
+    expect(asMap(dispatchInputs().state, 'state input')).toMatchObject({
+      type: 'string',
+      default: '',
+    });
+    const dispatch = job('dispatch');
+    expect(asMap(dispatch.env, 'env').STATE).toBe('${{ inputs.state }}');
+    const script = steps(dispatch).map(runOf).join('\n');
+    const all = script.indexOf('states="${STATE:-all}"');
+    const check = script.indexOf("grep -Eq '^[A-Z]{2}(,[A-Z]{2})*$'");
+    expect(all).toBeGreaterThan(-1);
+    expect(check).toBeGreaterThan(all);
+    expect(
+      script.indexOf(`'money-lobbying') p money-lobbying --state "$states" ;;`),
+    ).toBeGreaterThan(check);
+  });
+});

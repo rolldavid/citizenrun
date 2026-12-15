@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:31:03.005069+00",
+      "2026-10-30 23:31:03.005096+00",
+      "{}",
+      "ocd-vote/5390fa73-0e0a-47a1-93af-c05121b66ed2",
+      "",
+      "Motion to Read a Third Time and Pass - Adopted Roll Call 1179",
+      "{}",
+      "2026-04-07",
+      "pass",
+      "ocd-bill/3823955a-a488-46f8-a7ed-8328ecb5b95d",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "0",
+      "HB545#upper#1179"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1f70579c-1409-40e6-aee2-e8441f619b8d",
+        "yes",
+        "31",
+        "ocd-vote/5390fa73-0e0a-47a1-93af-c05121b66ed2"
+      ],
+      [
+        "9a31fcc5-d0f6-4998-b1da-ea6a835e3ae6",
+        "no",
+        "1",
+        "ocd-vote/5390fa73-0e0a-47a1-93af-c05121b66ed2"
+      ],
+      [
+        "351764f0-2cf0-4e01-86a2-8bcaf2d24c44",
+        "abstain",
+        "0",
+        "ocd-vote/5390fa73-0e0a-47a1-93af-c05121b66ed2"
+      ],
+      [
+        "c11495b2-6721-4a61-bd1c-93574d1d1fe9",
+        "not voting",
+        "3",
+        "ocd-vote/5390fa73-0e0a-47a1-93af-c05121b66ed2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-04 00:26:52.012036+00",
+      "2026-07-24 22:31:42.156191+00",
+      "{\"AL_BILL_ID\": \"25434251\"}",
+      "ocd-bill/3823955a-a488-46f8-a7ed-8328ecb5b95d",
+      "HB 545",
+      "Legal tender; authorizing the rounding of in-person cash transactions to the nearest five cents",
+      "{bill}",
+      "{\"Consumer Protection\"}",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-03-03T05:00:00+00:00",
+      "2026-04-17T04:00:00+00:00",
+      "Enacted",
+      "2026-04-07T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1969a930-05eb-4f22-86cd-6a0d802bfd8b",
+        "Introduced",
+        "",
+        "ocd-bill/3823955a-a488-46f8-a7ed-8328ecb5b95d",
+        "{}",
+        ""
+      ],
+      [
+        "afc1b81a-0a87-4a65-b116-2c94619b482c",
+        "Engrossed",
+        "",
+        "ocd-bill/3823955a-a488-46f8-a7ed-8328ecb5b95d",
+        "{}",
+        ""
+      ],
+      [
+        "c0183713-7092-4319-8b8a-ef8cfdba7df9",
+        "Enrolled",
+        "",
+        "ocd-bill/3823955a-a488-46f8-a7ed-8328ecb5b95d",
+        "{}",
+        ""
+      ],
+      [
+        "4a276918-738b-4c8a-b656-ab3eaf02a8db",
+        "Hovey motion to Table - Adopted Roll Call 1178",
+        "",
+        "ocd-bill/3823955a-a488-46f8-a7ed-8328ecb5b95d",
+        "{}",
+        ""
+      ],
+      [
+        "74d675e1-fe0a-45c8-958c-77c6e49ff92b",
+        "Motion to Adopt - Adopted Roll Call 1018",
+        "",
+        "ocd-bill/3823955a-a488-46f8-a7ed-8328ecb5b95d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

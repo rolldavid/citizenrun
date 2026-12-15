@@ -1,0 +1,39 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: ut-house
+version: '2026.1'
+rules:
+  - id: ut-house-committee-action
+    match: { question_pattern: '^(House|Senate) Comm - .+$' }
+    kind: committee
+  - id: ut-house-floor-amendment
+    match: { question_pattern: '^(House/ )?floor amendment( failed)?( # \d+)?$' }
+    kind: amendment
+  - id: ut-house-substitute
+    match:
+      {
+        question_pattern: '^(House/ )?(substituted|substitute adoption failed)( from # \d+ to # \d+)?$',
+      }
+    kind: amendment
+  - id: ut-house-motion-to-reconsider
+    match: { question_pattern: '^(House/ )?motion to reconsider$' }
+    kind: procedure
+  - id: ut-house-circled
+    match: { question_pattern: '^(House/ )?circled$' }
+    kind: procedure
+  - id: ut-house-failed-without-motion
+    match: { question_pattern: '^(House/ )?failed$' }
+    kind: procedure
+  - id: ut-house-other-chamber-conference-final-passage
+    match: { question: 'Senate Conference Committee - Final Passage' }
+    kind: procedure
+  - id: ut-house-concurs-with-senate-amendment
+    match: { question_pattern: '^(House/ )?concurs with Senate amendment$' }
+    kind: passage
+  - id: ut-house-conference-final-passage
+    match: { question: 'House Conference Committee - Final Passage' }
+    kind: passage
+  - id: ut-house-third-reading-passage
+    match: { question_pattern: '^(House/ )?passed 3rd reading$' }
+    kind: passage
+default: unknown

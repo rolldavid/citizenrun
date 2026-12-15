@@ -14,20 +14,28 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { billTextUrl, billXmlToText, loadBillText } from './govinfo-text.ts';
 import {
+  BILLSTATUS_ACTION_PATHS,
   BILLSTATUS_PATHS,
   BILLSTATUS_SPONSOR_PATHS,
   BillStatusShapeError,
+  OVERRIDE_PASSAGE,
+  PRESIDENT_ACTIONS,
+  PRESIDENT_STEPS,
   billStatusFileName,
   billStatusZipUrl,
   emptyBillStatusCounts,
+  emptyPresidentActionCounts,
+  loadBillPresidentActions,
   loadBillStatusGroup,
   loadBillStatuses,
   measureIdentifier,
+  parseBillPresidentActions,
   parseBillStatus,
   summaryText,
 } from './govinfo.ts';
 
 const DIR = join(import.meta.dirname, '__fixtures__', 'govinfo');
+const ACTIONS_DIR = join(import.meta.dirname, '__fixtures__', 'govinfo-actions');
 const CONGRESS_DIR = join(import.meta.dirname, '__fixtures__', 'congress');
 
 afterEach(async () => {
@@ -387,5 +395,185 @@ describe('GovInfo for the records stage', () => {
     const none = await loadBillStatusGroup(ctx, 119, 'sres', new Set([5]));
     expect(none).toMatchObject({ edition: null });
     expect(none.counts.missing).toBe(1);
+  });
+});
+
+describe('GovInfo presidential actions', () => {
+  async function actionSample(name: string): Promise<string> {
+    return Buffer.from((await readSavedSample(join(ACTIONS_DIR, name))).bytes).toString('utf8');
+  }
+
+  const SIGNED = 'BILLSTATUS-119hjres35.xml';
+  const VETOED = 'BILLSTATUS-118hjres30.xml';
+  const OVERRIDDEN = 'BILLSTATUS-114s2040.xml';
+
+  it('every saved sample is a whole file from GovInfo with its sidecar', async () => {
+    const names = (await readdir(ACTIONS_DIR)).filter((name) => !name.endsWith('.meta.json'));
+    expect(names.sort()).toEqual([OVERRIDDEN, VETOED, SIGNED]);
+    for (const name of names) {
+      const { meta } = await readSavedSample(join(ACTIONS_DIR, name));
+      expect(meta.url).toMatch(/^https:\/\/www\.govinfo\.gov\/bulkdata\/BILLSTATUS\//);
+      expect(meta.url.endsWith(`/${name}`)).toBe(true);
+      expect(meta.originalSha256).toBeUndefined();
+    }
+  });
+
+  it('each mapped text and step is shown by the saved file it names', async () => {
+    for (const entry of PRESIDENT_ACTIONS) {
+      expect(await actionSample(entry.shownBy)).toContain(`<text>${entry.text}</text>`);
+    }
+    for (const step of PRESIDENT_STEPS) {
+      const texts = [...(await actionSample(step.shownBy)).matchAll(/<text>([^<]*)<\/text>/g)].map(
+        (match) => match[1] ?? '',
+      );
+      expect(texts.some((text) => step.pattern.test(text))).toBe(true);
+    }
+    const overridden = await actionSample(OVERRIDDEN);
+    expect(overridden).toContain('<text>Passed Senate over veto by Yea-Nay Vote.');
+    expect(overridden).toContain('<text>Passed House over veto: ');
+    expect(OVERRIDE_PASSAGE.test('Failed of passage in House over veto On passage')).toBe(false);
+    // No pocket veto and no law become without signature is mapped without a saved file.
+    expect(PRESIDENT_ACTIONS.map((entry) => entry.kind)).toEqual(['bill_signed', 'bill_vetoed']);
+  });
+
+  it('every action path read is in the saved files', async () => {
+    const files = await Promise.all([SIGNED, VETOED, OVERRIDDEN].map(actionSample));
+    for (const path of BILLSTATUS_ACTION_PATHS) {
+      const leaf = path.split('/').pop() ?? '';
+      expect(files.some((xml) => xml.includes(`<${leaf}>`))).toBe(true);
+    }
+  });
+
+  it('a signed bill gives its signature, date and law number', async () => {
+    const counts = emptyPresidentActionCounts();
+    const bill = parseBillPresidentActions(
+      await actionSample(SIGNED),
+      'congress:119:hjres:35',
+      counts,
+    );
+    expect(bill.acts).toEqual([
+      { kind: 'bill_signed', date: '2025-03-14', text: 'Signed by President.' },
+    ]);
+    expect(bill.laws).toEqual(['Public Law 119-2']);
+    expect(bill.identifier).toBe('H.J.Res. 35');
+    expect([bill.congress, bill.type, bill.number]).toEqual([119, 'hjres', 35]);
+    expect(bill.enrolledTextUrl).toBe(
+      'https://www.govinfo.gov/content/pkg/BILLS-119hjres35enr/xml/BILLS-119hjres35enr.xml',
+    );
+    expect(counts).toEqual(emptyPresidentActionCounts());
+  });
+
+  it('a vetoed bill whose override failed gives the veto only', async () => {
+    const counts = emptyPresidentActionCounts();
+    const bill = parseBillPresidentActions(
+      await actionSample(VETOED),
+      'congress:118:hjres:30',
+      counts,
+    );
+    expect(bill.acts).toEqual([
+      { kind: 'bill_vetoed', date: '2023-03-20', text: 'Vetoed by President.' },
+    ]);
+    expect(bill.laws).toEqual([]);
+    expect(bill.title).toContain('Prudence and Loyalty in Selecting Plan Investments');
+    expect(counts).toEqual(emptyPresidentActionCounts());
+  });
+
+  it('a veto overridden is dated on the second chamber and carries the law', async () => {
+    const bill = parseBillPresidentActions(await actionSample(OVERRIDDEN), 'congress:114:s:2040');
+    expect(bill.acts).toEqual([
+      {
+        kind: 'bill_vetoed',
+        date: '2016-09-23',
+        text: 'Vetoed by President. (text of veto message: CR 9/26/2016 S6071-6072)',
+      },
+      {
+        kind: 'veto_overridden',
+        date: '2016-09-28',
+        // Both chambers voted on 2016-09-28; BILLSTATUS lists the House's passage first (newest).
+        text: expect.stringMatching(/^Passed House over veto: Two-thirds of the Members present/),
+      },
+    ]);
+    expect(bill.laws).toEqual(['Public Law 114-222']);
+    expect(bill.title).toBe('Justice Against Sponsors of Terrorism Act');
+  });
+
+  it('an unknown President action text is counted, never mapped', async () => {
+    const xml = await actionSample(SIGNED);
+    const changed = xml.replace(
+      '<text>Signed by President.</text>\n        <type>President</type>',
+      '<text>Pocket Vetoed by President.</text>\n        <type>President</type>',
+    );
+    expect(changed).not.toBe(xml);
+    const counts = emptyPresidentActionCounts();
+    const bill = parseBillPresidentActions(changed, 'congress:119:hjres:35', counts);
+    // The other "Signed by President." item is of type BecameLaw and is not an act of its own.
+    expect(bill.acts).toEqual([]);
+    expect(counts.unknown_president_action).toBe(1);
+  });
+
+  it('a passage over the veto in one chamber only is counted', async () => {
+    const xml = await actionSample(OVERRIDDEN);
+    const changed = xml.replace(
+      '<text>Passed House over veto: ',
+      '<text>Failed of passage in House over veto: ',
+    );
+    expect(changed).not.toBe(xml);
+    const counts = emptyPresidentActionCounts();
+    const bill = parseBillPresidentActions(changed, 'congress:114:s:2040', counts);
+    expect(bill.acts.map((act) => act.kind)).toEqual(['bill_vetoed']);
+    expect(counts.override_one_chamber).toBe(1);
+  });
+
+  it('a file for another measure fails its shape', async () => {
+    expect(() =>
+      parseBillPresidentActions(
+        Buffer.from('<billStatus><bill></bill></billStatus>').toString(),
+        'congress:119:hjres:35',
+      ),
+    ).toThrow(BillStatusShapeError);
+    await expect(
+      actionSample(SIGNED).then((xml) => parseBillPresidentActions(xml, 'congress:119:hjres:36')),
+    ).rejects.toThrow(BillStatusShapeError);
+  });
+
+  it('loadBillPresidentActions reads every entry of the zip and keeps bills with an act', async () => {
+    const vetoed = Buffer.from(await actionSample(VETOED));
+    const zip = storedZip([
+      { name: 'README.txt', data: Buffer.from('not a status file') },
+      { name: billStatusFileName(118, 'hjres', 30), data: vetoed },
+      // A file whose name and contents disagree fails its shape and is counted.
+      { name: billStatusFileName(118, 'hjres', 31), data: vetoed },
+      {
+        name: billStatusFileName(118, 'hjres', 32),
+        data: Buffer.from('<billStatus><bill><type>HJRES</type></bill></billStatus>'),
+      },
+    ]);
+    const bucket = createMemoryBucket();
+    const { fetcher } = await makeFetcher({
+      bucket,
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : url.href === billStatusZipUrl(118, 'hjres')
+            ? {
+                status: 200,
+                headers: {
+                  'content-type': 'application/zip',
+                  'last-modified': 'Sat, 12 Dec 2026 01:00:00 GMT',
+                },
+                body: zip,
+              }
+            : { status: 404, body: 'none' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-13T12:00:00.000Z') });
+    const group = await loadBillPresidentActions(ctx, 118, 'hjres');
+    expect(group.bills.map((bill) => bill.measureKey)).toEqual(['congress:118:hjres:30']);
+    expect(group.edition).toBe('2026-12-12');
+    expect(group.counts.billstatus_shape).toBe(1);
+    const resolutions = await loadBillPresidentActions(ctx, 118, 'hres');
+    expect(resolutions).toEqual({ bills: [], edition: null, counts: expect.any(Object) });
+    const none = await loadBillPresidentActions(ctx, 118, 's');
+    expect(none.bills).toEqual([]);
+    expect(none.edition).toBeNull();
   });
 });

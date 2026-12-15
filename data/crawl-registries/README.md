@@ -11,6 +11,7 @@ file per kind of site:
 | `parties.yaml`              | Party organisations                      |
 | `finance-agencies.yaml`     | Campaign-finance agencies                |
 | `other-public.yaml`         | Other free public sources                |
+| `governing-bodies.yaml`     | Verified local governing bodies          |
 
 Each entry has a `key`, the `state` it serves (`US` for a national site), a `name`, the `site`
 (https only), the `pages` to watch (at most 12, each with its kind), `listed_by` (the

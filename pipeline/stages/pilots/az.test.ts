@@ -15,6 +15,7 @@ import { rulesFor } from '@citizenrun/rules';
 import { azRules } from '@citizenrun/rules/states/az';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -785,5 +786,265 @@ describe('Arizona, the merged template', () => {
         [],
       );
     }
+  });
+});
+
+describe('Arizona statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed, each reading on the merged
+  // expansion over that family's saved units one value the family wrote, worked by hand from its
+  // fragment and the section it quotes.
+  const ARS = (path: string) => `https://www.azleg.gov/ars/${path}.htm`;
+  const CONST = (path: string) => `https://www.azleg.gov/const/${path}.htm`;
+
+  type PowerRow = [string, number, string | null, string | null];
+  type PowerSource = [string, number, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(run: PilotRun, jurisdictionKey: string, title: string): PowerRow[] {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byFirst);
+  }
+
+  function sourcesOf(run: PilotRun, jurisdictionKey: string, title: string): PowerSource[] {
+    return powersOf(run, jurisdictionKey, title).map((r): PowerSource => [r[0], r[1], r[3]]);
+  }
+
+  function payOf(run: PilotRun, jurisdictionKey: string, title: string) {
+    const office = officeByTitle(run, jurisdictionKey, title);
+    return [office.pay_kind, office.pay_amount_cents, office.pay_period, office.pay_max_cents];
+  }
+
+  it("statewide: the Corporation Commission's rates and plans, and the chambers' office bans", () => {
+    const statewide = capture('statewide');
+    // Ariz. Const. art. 15, sec. 3 (rates and classifications); A.R.S. 40-203 (rates, rules and
+    // contracts by order); 40-360.07(A) (the approval of every plant or line's certificate).
+    expect(sourcesOf(statewide, STATE, 'Arizona Corporation Commissioner')).toEqual([
+      ['large-load-contracts', 3, ARS('40/00203')],
+      ['utility-rates', 3, CONST('15/3')],
+      ['utility-resource-plans', 3, ARS('40/00360-07')],
+    ]);
+    expect(powersOf(statewide, STATE, 'Arizona Corporation Commissioner')[1]?.[2]).toBe(
+      'The corporation commission shall have full power to, and shall, prescribe just and reasonable classifications to be used and just and reasonable rates and charges to be made and collected, by public service corporations within the state for service rendered therein',
+    );
+    // A.R.S. 35-313(A): the Treasurer invests the trust and treasury monies, 3.
+    expect(sourcesOf(statewide, STATE, 'Arizona State Treasurer')).toEqual([
+      ['public-fund-investment', 3, ARS('35/00313')],
+    ]);
+    // No section read gives the Lieutenant Governor a power an id names, and the type has no
+    // national default.
+    expect(powersOf(statewide, STATE, 'Lieutenant Governor of Arizona')).toEqual([]);
+    // Art. 4, pt. 2, secs. 4 and 5, on both chambers.
+    for (const chamber of statewide.template.template.legislature) {
+      expect(
+        chamber.job_restrictions.map((r) => [r.kind, r.source_url, r.citation]),
+        chamber.office_type,
+      ).toEqual([
+        ['outside_employment_ban', CONST('4/4.p2'), 'Ariz. Const. art. 4, pt. 2, sec. 4'],
+        ['outside_employment_ban', CONST('4/5.p2'), 'Ariz. Const. art. 4, pt. 2, sec. 5'],
+      ]);
+    }
+  });
+
+  it("counties: a board of equalization below 500,000 persons, and the sheriff's jail", () => {
+    const counties = capture('counties');
+    const board: PowerSource[] = [
+      ['building-energy-codes', 3, ARS('11/00861')],
+      ['election-administration', 2, ARS('11/00251')],
+      ['local-transport-funding', 2, ARS('11/00251')],
+      ['local-wage-labor-standards', 2, ARS('23/00364')],
+      ['police-jail-budget', 2, ARS('11/00251')],
+      ['poll-worker-appointments', 3, ARS('16/00531')],
+      ['property-tax-levy', 3, ARS('11/00251')],
+      ['public-employee-bargaining', 2, ARS('11/00409')],
+      ['public-health-programs', 3, ARS('36/00182')],
+      ['public-hospital-governance', 3, ARS('11/00251')],
+      ['zoning-land-use', 3, ARS('11/00811')],
+    ];
+    // The five-member board spans the 500,000 line of 42-16102, so it carries no assessment
+    // appeals; the three-member board's counties are all below it (42-16102(A)).
+    expect(
+      sourcesOf(counties, MARICOPA, 'Maricopa County Board of Supervisors, District 1'),
+    ).toEqual(board);
+    expect(
+      sourcesOf(counties, GREENLEE, 'Greenlee County Board of Supervisors, District 2'),
+    ).toEqual([['assessment-appeals', 2, ARS('42/16102')], ...board]);
+    // A.R.S. 11-441(A)(5): the sheriff keeps the county jail, 3.
+    expect(powersOf(counties, PINAL, 'Pinal County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        'Take charge of and keep the county jail, including a county jail under the jurisdiction of a county jail district, and the prisoners in the county jail.',
+        ARS('11/00441'),
+      ],
+    ]);
+    // A.R.S. 16-168(A): the recorder prepares the precinct registers, 2.
+    expect(sourcesOf(counties, MARICOPA, 'Maricopa County Recorder')).toEqual([
+      ['election-administration', 2, ARS('16/00168')],
+    ]);
+    // The placeholder board keeps no powers until its size is read (PIPE-expand step 2).
+    expect(powersOf(counties, COCHISE, 'Cochise County Board of Supervisors')).toEqual([]);
+  });
+
+  it("municipal: a charter mayor on the council's powers, and a town's streets", () => {
+    const maricopa = capture('municipal/maricopa');
+    const council: PowerSource[] = [
+      ['building-energy-codes', 2, ARS('9/00276')],
+      ['local-campaign-finance', 2, ARS('16/00978')],
+      ['local-transport-funding', 2, ARS('9/00276')],
+      ['local-wage-labor-standards', 2, ARS('23/00364')],
+      ['police-jail-budget', 2, ARS('9/00240')],
+      ['property-tax-levy', 3, ARS('42/17151')],
+      ['public-employee-bargaining', 2, ARS('9/00239')],
+      ['public-hospital-governance', 2, ARS('9/00242')],
+      ['public-power-governance', 2, ARS('9/00511')],
+      ['water-supply-rates', 3, ARS('9/00511-01')],
+      ['zoning-land-use', 3, ARS('9/00462-01')],
+    ];
+    // Phoenix's Mayor sits on the council that holds the powers; a general-law city's
+    // council on the default entry.
+    expect(sourcesOf(maricopa, PHOENIX, 'Phoenix city Mayor')).toEqual(council);
+    expect(sourcesOf(maricopa, TOLLESON, 'Tolleson city Council')).toEqual(council);
+    // A town: its streets from 9-240(B)(3)(a), and no building code (9-276 is a city's section).
+    const town = council
+      .filter(([id]) => id !== 'building-energy-codes')
+      .map((r): PowerSource =>
+        r[0] === 'local-transport-funding' ? [r[0], r[1], ARS('9/00240')] : r,
+      );
+    expect(sourcesOf(maricopa, GILA_BEND, 'Gila Bend town Council')).toEqual(town);
+    expect(sourcesOf(capture('municipal/greenlee'), DUNCAN, 'Duncan town Council')).toEqual(town);
+    expect(powersOf(maricopa, TOLLESON, 'Tolleson city Council').at(-1)?.[2]).toBe(
+      'Pursuant to this article, the legislative body of any municipality by ordinance, in order to conserve and promote the public health, safety and general welfare, may: 1. Regulate the use of buildings, structures and land as between agriculture, residence, industry, business and other purposes.',
+    );
+  });
+
+  it('schools: the boards, the college levy and the superintendents', () => {
+    const schools = capture('schools');
+    // A.R.S. 15-341(A)(1), 15-991(B) (the levy shared with the county, 2) and 15-502(A); no
+    // school-tax-abatements default; no pay figure (15-342(5) allows reimbursement only).
+    const kyrene = 'Kyrene Elementary District Governing Board';
+    expect(sourcesOf(schools, KYRENE, kyrene)).toEqual([
+      ['property-tax-levy', 2, ARS('15/00991')],
+      ['public-employee-bargaining', 3, ARS('15/00502')],
+      ['school-governance', 3, ARS('15/00341')],
+    ]);
+    expect(payOf(schools, KYRENE, kyrene)).toEqual([null, null, null, null]);
+    // A.R.S. 15-393(A) for both rows of a career technical education board; no levy row.
+    expect(
+      sourcesOf(
+        schools,
+        EVIT,
+        'East Valley Institute of Technology District Governing Board, District 1',
+      ),
+    ).toEqual([
+      ['public-employee-bargaining', 3, ARS('15/00393')],
+      ['school-governance', 3, ARS('15/00393')],
+    ]);
+    // A.R.S. 15-1461.01(A)(4): the college board votes the increased levy, 3.
+    expect(
+      sourcesOf(
+        schools,
+        MARICOPA_CCD,
+        'Maricopa County Community College District Governing Board, At Large',
+      ),
+    ).toEqual([
+      ['property-tax-levy', 3, ARS('15/01461-01')],
+      ['public-employee-bargaining', 3, ARS('15/01444')],
+      ['school-governance', 3, ARS('15/01445')],
+    ]);
+    // Ariz. Const. art. 11, sec. 2; A.R.S. 15-302(A)(8) (special school district elections, 2).
+    expect(sourcesOf(capture('statewide'), STATE, 'Superintendent of Public Instruction')).toEqual([
+      ['state-education-policy', 2, CONST('11/2')],
+    ]);
+    expect(
+      sourcesOf(capture('counties'), MARICOPA, 'Maricopa County School Superintendent'),
+    ).toEqual([['election-administration', 2, ARS('15/00302')]]);
+  });
+
+  it("special districts: the fire board's term, the hospital directors' pay and the levy", () => {
+    const sd = capture('special-districts/units');
+    const fire = 'Chandler (maricopa) County Island Fire District Board';
+    // A.R.S. 48-853(A)(12) (shared with the supervisors, 2) and 48-805(A)(2); 48-852(C): unpaid.
+    expect(sourcesOf(sd, CHANDLER_FIRE, fire)).toEqual([
+      ['property-tax-levy', 2, ARS('48/00853')],
+      ['public-employee-bargaining', 3, ARS('48/00805')],
+    ]);
+    expect(payOf(sd, CHANDLER_FIRE, fire)).toEqual(['none', 0, 'year', null]);
+    // 48-852(E): four years from the first of the month after the November election.
+    const fireEntry = sd.template.template.special_districts.find((s) => s.key === 'fire-district')
+      ?.offices[0];
+    expect(fireEntry?.term_start?.citation).toBe('A.R.S. § 48-852(E)');
+    expect(fireEntry?.term_start ? termStartDate(fireEntry.term_start.value, 2026) : null).toBe(
+      '2026-12-01',
+    );
+    // A.R.S. 48-1907(A)(5) and 48-1914(A); 48-1909: the directors serve without compensation.
+    const hospital = 'Central Yavapai Hospital District Board of Directors';
+    expect(sourcesOf(sd, CENTRAL_YAVAPAI_HOSPITAL, hospital)).toEqual([
+      ['property-tax-levy', 2, ARS('48/01914')],
+      ['public-hospital-governance', 3, ARS('48/01907')],
+    ]);
+    expect(payOf(sd, CENTRAL_YAVAPAI_HOSPITAL, hospital)).toEqual(['none', 0, 'year', null]);
+    // A.R.S. 48-5541(5) and 48-5565(A); 48-5505(3) allows a meeting per diem up to a ceiling, so
+    // no pay figure and no maximum on the office.
+    const health = 'Maricopa County Special Health Care District Board of Directors';
+    expect(sourcesOf(sd, MARICOPA_HEALTH, health)).toEqual([
+      ['property-tax-levy', 2, ARS('48/05565')],
+      ['public-hospital-governance', 3, ARS('48/05541')],
+    ]);
+    expect(payOf(sd, MARICOPA_HEALTH, health)).toEqual([null, null, null, null]);
+    // A placeholder office takes no powers.
+    expect(powersOf(sd, DAISY_MOUNTAIN_FIRE, 'Daisy Mountain Fire District')).toEqual([]);
+  });
+
+  it('courts: felonies and evictions on the superior court, nothing on the appellate bench', () => {
+    const counties = capture('counties');
+    // Ariz. Const. art. 6, sec. 14(4) and (5), on a retained and an elected county's court.
+    for (const [key, title] of [
+      [MARICOPA, 'Judge of the Superior Court, Maricopa County'],
+      [GREENLEE, 'Judge of the Superior Court, Greenlee County'],
+    ] as const) {
+      expect(powersOf(counties, key, title), title).toEqual([
+        [
+          'bail-and-sentencing',
+          3,
+          '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.',
+          CONST('6/14'),
+        ],
+        ['housing-court', 2, '5. Actions of forcible entry and detainer.', CONST('6/14')],
+      ]);
+    }
+    // No id names art. 6, sec. 5's appellate jurisdiction; the justice of the peace placeholder's
+    // office takes no powers.
+    expect(powersOf(counties, STATE, 'Justice, Arizona Supreme Court')).toEqual([]);
+    expect(powersOf(counties, GREENLEE, 'Justice of the Peace, Greenlee County')).toEqual([]);
+    // A.R.S. 22-111: four years from January 1 after the election, waiting on the placeholder
+    // entry for per-precinct entries.
+    const justice = counties.template.template.government_types
+      .find((g) => g.key === 'county')
+      ?.offices.find((o) => o.key === 'justice-of-the-peace-placeholder');
+    expect([justice?.term_years?.value, justice?.term_start?.citation]).toEqual([
+      4,
+      'A.R.S. § 22-111',
+    ]);
+  });
+
+  it('party: the precinct committeeman resides in the precinct', () => {
+    const run = capture('party');
+    const key = 'party:AZ:04011:democratic';
+    const office = officeByTitle(
+      run,
+      key,
+      'Greenlee County Democratic Party Precinct Committeeman',
+    );
+    // A.R.S. 16-821(A) beside 16-822(A)'s party member and registered voter, in place of the
+    // state's common qualified-elector row.
+    expect((office.eligibility ?? []).map((row) => [row.kind, row.source_url])).toEqual([
+      ['residency', ARS('16/00821')],
+      ['registered_voter', ARS('16/00822')],
+      ['party_member', ARS('16/00822')],
+    ]);
+    expect(office.eligibility?.[0]?.value).toBe('a resident of the precinct');
   });
 });

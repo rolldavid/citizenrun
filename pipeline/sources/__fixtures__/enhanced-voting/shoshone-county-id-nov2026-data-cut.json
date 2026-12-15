@@ -1,0 +1,502 @@
+{
+ "jurisdiction": {
+  "id": "01000000-b9e6-e6cc-ab9a-08ddd90f0618",
+  "name": [
+   {
+    "languageId": "en",
+    "text": "Shoshone County"
+   }
+  ],
+  "shortName": "shoshone-county-id"
+ },
+ "election": {
+  "id": "01000000-14c1-2be1-b2e0-08df2634077f",
+  "name": [
+   {
+    "languageId": "en",
+    "text": "General Election - November 3, 2026"
+   }
+  ],
+  "dateText": [
+   {
+    "languageId": "en",
+    "text": "November 3, 2026"
+   }
+  ],
+  "isOfficialResults": false,
+  "electionDate": "2026-11-03",
+  "isPrimary": false,
+  "asOf": "2026-12-04T03:19:59.2709147Z",
+  "publishDate": "2026-12-04T03:22:38.3387448Z"
+ },
+ "localityElections": [],
+ "ballotItems": [
+  {
+   "id": "01000000-f986-6ff8-7622-08df263407f5",
+   "parentId": "01000000-70f4-ca87-27ba-08df23e9954c",
+   "parentJurisdictionName": "id",
+   "publishPublicElectionId": "nov2026",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "United States Senator"
+    }
+   ],
+   "voteFor": [
+    {
+     "languageId": "en",
+     "text": "Vote for 1"
+    }
+   ],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 4519,
+   "underVoteCount": null,
+   "overVoteCount": null,
+   "contestGroupId": "01000000-970b-7da5-13d5-08df2b14e13a",
+   "contestType": "Candidate",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-f986-6ff8-77c8-08df263407f5",
+      "nativeId": "4",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Jim Risch"
+       }
+      ],
+      "voteCount": 2943,
+      "party": {
+       "id": "01000000-f986-6ff8-e6c4-08df263407f2",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Republican"
+        }
+       ],
+       "abbreviation": "REP",
+       "standardName": null,
+       "color": "#ee4345",
+       "textColor": "#ffffff",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": false
+     },
+     {
+      "id": "01000000-f986-6ff8-76c3-08df263407f5",
+      "nativeId": "1",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Todd Achilles"
+       }
+      ],
+      "voteCount": 985,
+      "party": {
+       "id": "01000000-f986-6ff8-e74c-08df263407f2",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Independent"
+        }
+       ],
+       "abbreviation": "IND",
+       "standardName": null,
+       "color": "#66c2a5",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": false
+     },
+     {
+      "id": "01000000-f986-6ff8-7753-08df263407f5",
+      "nativeId": "2",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Natalie M Fleming"
+       }
+      ],
+      "voteCount": 444,
+      "party": {
+       "id": "01000000-f986-6ff8-e74c-08df263407f2",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Independent"
+        }
+       ],
+       "abbreviation": "IND",
+       "standardName": null,
+       "color": "#fc8d62",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": false
+     },
+     {
+      "id": "01000000-f986-6ff8-7791-08df263407f5",
+      "nativeId": "3",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Matt Loesby"
+       }
+      ],
+      "voteCount": 147,
+      "party": {
+       "id": "01000000-f986-6ff8-e66c-08df263407f2",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Libertarian"
+        }
+       ],
+       "abbreviation": "LIB",
+       "standardName": null,
+       "color": "#f1ce63",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": false
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": true,
+   "crossCounties": [
+    "Ada County",
+    "Adams County",
+    "Bannock County",
+    "Bear Lake County",
+    "Benewah County",
+    "Bingham County",
+    "Blaine County",
+    "Boise County",
+    "Bonner County",
+    "Bonneville County",
+    "Boundary County",
+    "Butte County",
+    "Camas County",
+    "Canyon County",
+    "Caribou County",
+    "Cassia County",
+    "Clark County",
+    "Clearwater County",
+    "Custer County",
+    "Elmore County",
+    "Franklin County",
+    "Fremont County",
+    "Gem County",
+    "Gooding County",
+    "Idaho County",
+    "Jefferson County",
+    "Jerome County",
+    "Kootenai County",
+    "Latah County",
+    "Lemhi County",
+    "Lewis County",
+    "Lincoln County",
+    "Madison County",
+    "Minidoka County",
+    "Nez Perce County",
+    "Oneida County",
+    "Owyhee County",
+    "Payette County",
+    "Power County",
+    "Shoshone County",
+    "Teton County",
+    "Twin Falls County",
+    "Valley County",
+    "Washington County"
+   ],
+   "isCloseRace": false,
+   "partyName": null
+  },
+  {
+   "id": "01000000-f986-6ff8-d26d-08df263407f5",
+   "parentId": null,
+   "parentJurisdictionName": "id",
+   "publishPublicElectionId": "nov2026",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "County Commissioner District 2"
+    }
+   ],
+   "voteFor": [
+    {
+     "languageId": "en",
+     "text": "2 Year Term"
+    }
+   ],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 4568,
+   "underVoteCount": null,
+   "overVoteCount": null,
+   "contestGroupId": "01000000-970b-7da5-2e01-08df2b14ef54",
+   "contestType": "Candidate",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-f986-6ff8-d27e-08df263407f5",
+      "nativeId": "1",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Tami Atkins"
+       }
+      ],
+      "voteCount": 2749,
+      "party": {
+       "id": "01000000-f986-6ff8-e6c4-08df263407f2",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Republican"
+        }
+       ],
+       "abbreviation": "REP",
+       "standardName": null,
+       "color": "#ee4345",
+       "textColor": "#ffffff",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": false
+     },
+     {
+      "id": "01000000-f986-6ff8-d2b9-08df263407f5",
+      "nativeId": "2",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Jay L. Huber"
+       }
+      ],
+      "voteCount": 1816,
+      "party": {
+       "id": "01000000-f986-6ff8-e3a1-08df263407f2",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Democratic"
+        }
+       ],
+       "abbreviation": "DEM",
+       "standardName": null,
+       "color": "#10b4e5",
+       "textColor": "#ffffff",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": false
+     },
+     {
+      "id": "01000000-f986-6ff8-d2e5-08df263407f5",
+      "nativeId": "3",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Sabrina Hyndman"
+       }
+      ],
+      "voteCount": 3,
+      "party": {
+       "id": "01000000-f986-6ff8-e74c-08df263407f2",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Independent"
+        }
+       ],
+       "abbreviation": "IND",
+       "standardName": null,
+       "color": "#b3ab95",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": true,
+      "isQualifiedWriteIn": true,
+      "isWinner": false
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": true,
+   "crossCounties": [],
+   "isCloseRace": false,
+   "partyName": "Nonpartisan"
+  },
+  {
+   "id": "01000000-f986-6ff8-d56e-08df263407f5",
+   "parentId": "01000000-d17b-5755-41f6-08df23f5d77d",
+   "parentJurisdictionName": "id",
+   "publishPublicElectionId": "nov2026",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "Idaho Constitutional Amendment: House Joint Resolution 4"
+    }
+   ],
+   "voteFor": [
+    {
+     "languageId": "en",
+     "text": "Requires 50% + 1 vote to pass"
+    }
+   ],
+   "referendum": [
+    {
+     "languageId": "en",
+     "text": "<p>Shall Section 26, Article III of the Constitution of the State of Idaho be amended to provide that only the Idaho Legislature shall have the power and authority to legalize the growing, producing, manufacturing, transporting, selling, delivering, dispensing, administering, prescribing, distributing, possessing, or using of marijuana, narcotics, or other psychoactive substances?</p>"
+    }
+   ],
+   "turnout": null,
+   "voteTotal": 4548,
+   "underVoteCount": null,
+   "overVoteCount": null,
+   "contestGroupId": "01000000-970b-7da5-07b0-08df2b14fc40",
+   "contestType": "BallotMeasure",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-f986-6ff8-d5af-08df263407f5",
+      "nativeId": "2",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "NO"
+       }
+      ],
+      "voteCount": 3042,
+      "party": {
+       "id": "01000000-c796-5eff-a102-08df2dfda268",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "No"
+        }
+       ],
+       "abbreviation": null,
+       "standardName": null,
+       "color": "#dc3545",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": false
+     },
+     {
+      "id": "01000000-f986-6ff8-d581-08df263407f5",
+      "nativeId": "1",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "YES"
+       }
+      ],
+      "voteCount": 1506,
+      "party": {
+       "id": "01000000-c796-5eff-a0d2-08df2dfda268",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Yes"
+        }
+       ],
+       "abbreviation": null,
+       "standardName": null,
+       "color": "#198754",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": null,
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": false
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": true,
+   "crossCounties": [
+    "Ada County",
+    "Adams County",
+    "Bannock County",
+    "Bear Lake County",
+    "Benewah County",
+    "Bingham County",
+    "Blaine County",
+    "Boise County",
+    "Bonner County",
+    "Bonneville County",
+    "Boundary County",
+    "Butte County",
+    "Camas County",
+    "Canyon County",
+    "Caribou County",
+    "Cassia County",
+    "Clark County",
+    "Clearwater County",
+    "Custer County",
+    "Elmore County",
+    "Franklin County",
+    "Fremont County",
+    "Gem County",
+    "Gooding County",
+    "Idaho County",
+    "Jefferson County",
+    "Jerome County",
+    "Kootenai County",
+    "Latah County",
+    "Lemhi County",
+    "Lewis County",
+    "Lincoln County",
+    "Madison County",
+    "Minidoka County",
+    "Nez Perce County",
+    "Oneida County",
+    "Owyhee County",
+    "Payette County",
+    "Power County",
+    "Shoshone County",
+    "Teton County",
+    "Twin Falls County",
+    "Valley County",
+    "Washington County"
+   ],
+   "isCloseRace": false,
+   "partyName": null
+  }
+ ],
+ "precincts": [],
+ "pollingPlaces": [],
+ "statistics": [],
+ "voterRegistration": [],
+ "voterTurnout": [],
+ "ballotItemWithBreakdown": null
+}

@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
@@ -12,13 +14,18 @@ import {
   EXECUTIVE_PATH,
   OPENSTATES_PEOPLE_COMMIT_URL,
   OPENSTATES_PEOPLE_TARBALL,
+  RETIRED_PATH,
   TarFormatError,
   executiveOfficeType,
   isCurrentRole,
+  isLegislativeRole,
   loadExecutives,
+  loadPastLegislators,
   parseExecutive,
+  pastLegislativeRoles,
   readTarGz,
 } from './openstates-executive.ts';
+import type { ExecutivePerson } from './openstates-executive.ts';
 import { DatasetUnavailableError } from './dataset.ts';
 
 const STEIN = 'executive/Josh-Stein-0a494878-c7fd-4a6a-8b82-3eb681e3fe6e.yml';
@@ -121,11 +128,18 @@ describe('parseExecutive', () => {
       startDate: '2025-01-01',
       endDate: '2029-01-01',
     });
-    // An unquoted date is read as the same calendar date.
+    // An unquoted date is read as the same calendar date; a legislative role keeps its district.
     expect(person?.roles).toContainEqual({
       type: 'upper',
       startDate: '2023-01-01',
       endDate: '2025-01-01',
+      district: '42',
+    });
+    expect(person?.roles).toContainEqual({
+      type: 'lower',
+      startDate: null,
+      endDate: '2023-01-01',
+      district: '103',
     });
     // The image is never read (D-313).
     expect(JSON.stringify(person)).not.toContain('LG_Headshot');
@@ -225,5 +239,152 @@ describe('loadExecutives', () => {
     expect(EXECUTIVE_PATH.test(`${ROOT}/data/nc/executive/Josh-Stein.yml`)).toBe(true);
     expect(EXECUTIVE_PATH.test(`${ROOT}/data/nc/legislature/Fixture.yml`)).toBe(false);
     expect(EXECUTIVE_PATH.test(`${ROOT}/data/nc/executive/sub/Fixture.yml`)).toBe(false);
+  });
+});
+
+const RETIRED_FIXTURE = join(
+  import.meta.dirname,
+  '..',
+  'stages',
+  'people',
+  '__fixtures__',
+  'history',
+  'zz-retired-Fixture-Retired-Legislator.yml',
+);
+
+describe('pastLegislativeRoles', () => {
+  const role = (
+    type: string,
+    district: string,
+    startDate: string | null,
+    endDate: string | null,
+  ) => ({
+    type,
+    district,
+    startDate,
+    endDate,
+  });
+  const person = (roles: ExecutivePerson['roles']): ExecutivePerson => ({
+    id: 'ocd-person/00000000-0000-4000-8000-000000000401',
+    state: 'ZZ',
+    name: 'Fixture Person',
+    givenName: null,
+    familyName: null,
+    party: null,
+    roles,
+    links: [],
+    sources: [],
+  });
+
+  it('a state legislator retired in 2020 has each role since the floor', async () => {
+    const retired = parseExecutive(await readFile(RETIRED_FIXTURE, 'utf8'), 'zz');
+    if (retired === null) throw new Error('the fixture does not parse');
+    expect(pastLegislativeRoles(retired, '2026-11-26')).toEqual([
+      { type: 'lower', district: '7', startDate: '2017-01-11', endDate: '2019-01-09' },
+      // An unquoted district number is the same label.
+      { type: 'lower', district: '7', startDate: '2019-01-09', endDate: '2020-12-31' },
+    ]);
+    // The email and offices are dropped at parse.
+    expect(JSON.stringify(retired)).not.toMatch(/example\.test\b.*@|fixture@|Capitol|555-0100/);
+  });
+
+  it("a moved legislator's old chamber is past; the run of the current seat is not", () => {
+    const moved = person([
+      role('lower', '12', '2015-01-07', '2016-12-31'),
+      role('lower', '12', '2017-01-04', '2021-01-06'),
+      role('upper', '3', '2021-01-06', '2023-01-04'),
+      role('upper', '3', '2023-01-04', '2027-01-06'),
+      role('governor', '', '2017-01-01', '2018-01-01'),
+    ]);
+    expect(pastLegislativeRoles(moved, '2026-11-26')).toEqual([
+      role('lower', '12', '2017-01-04', '2021-01-06'),
+    ]);
+  });
+
+  it('a gap of more than 31 days breaks the current run; a role with no start is kept', () => {
+    const returned = person([
+      role('upper', '3', '2017-01-04', '2019-01-02'),
+      role('upper', '3', '2023-01-04', '2027-01-06'),
+      role('lower', '9', null, '2018-06-30'),
+    ]);
+    expect(pastLegislativeRoles(returned, '2026-11-26')).toEqual([
+      role('lower', '9', null, '2018-06-30'),
+      role('upper', '3', '2017-01-04', '2019-01-02'),
+    ]);
+  });
+
+  it('knows the legislative role types and matches only the retired files', () => {
+    expect(['upper', 'lower', 'legislature', ' Upper '].map(isLegislativeRole)).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
+    expect(isLegislativeRole('governor')).toBe(false);
+    expect(RETIRED_PATH.test(`${ROOT}/data/nc/retired/Fixture.yml`)).toBe(true);
+    expect(RETIRED_PATH.test(`${ROOT}/data/nc/legislature/Fixture.yml`)).toBe(false);
+    expect(RETIRED_PATH.test(`${ROOT}/data/nc/retired/sub/Fixture.yml`)).toBe(false);
+  });
+});
+
+describe('loadPastLegislators', () => {
+  it('reads the retired and legislature files of the stored tarball for past legislative roles', async () => {
+    const retired = await readFile(RETIRED_FIXTURE, 'utf8');
+    const current = zzExecutiveYaml({
+      id: '00000000-0000-4000-8000-000000000402',
+      name: 'Fixture Sitting Legislator',
+      given: 'Fixture',
+      family: 'Legislator',
+      role: 'upper',
+      start: '2023-01-04',
+    });
+    const longGone = zzExecutiveYaml({
+      id: '00000000-0000-4000-8000-000000000403',
+      name: 'Fixture Longgone Legislator',
+      given: 'Fixture',
+      family: 'Longgone',
+      role: 'lower',
+      start: '2013-01-09',
+      end: '2016-12-31',
+    });
+    const governor = zzExecutiveYaml({
+      id: '00000000-0000-4000-8000-000000000404',
+      name: 'Fixture Executive Only',
+      given: 'Fixture',
+      family: 'Only',
+      role: 'lower',
+      start: '2015-01-07',
+      end: '2019-01-09',
+    });
+    const bucket = createMemoryBucket();
+    const archive = buildTarGz([
+      { path: `${ROOT}/data/zz/retired/Fixture-Retired-Legislator.yml`, body: retired },
+      { path: `${ROOT}/data/zz/legislature/Fixture-Sitting-Legislator.yml`, body: current },
+      { path: `${ROOT}/data/zz/retired/Fixture-Longgone-Legislator.yml`, body: longGone },
+      // An executive file is not read, whatever its roles.
+      { path: `${ROOT}/data/zz/executive/Fixture-Executive-Only.yml`, body: governor },
+      // Congress's folder is not read: its past members come from congress-legislators.
+      { path: `${ROOT}/data/us/retired/Fixture-Executive-Only.yml`, body: governor },
+      { path: `${ROOT}/data/zz/retired/Broken.yml`, body: 'id: nope\n' },
+    ]);
+    const fetcher = scriptFetcher(bucket, (req) => {
+      if (req.url === OPENSTATES_PEOPLE_COMMIT_URL) {
+        return { body: JSON.stringify({ sha: COMMIT }), contentType: 'application/json' };
+      }
+      return req.url === OPENSTATES_PEOPLE_TARBALL
+        ? { body: archive, contentType: 'application/x-gzip' }
+        : undefined;
+    });
+    const ctx = s09Context(bucket, fetcher);
+    const loaded = await loadPastLegislators(ctx);
+    expect(loaded).toMatchObject({ edition: COMMIT, commit: COMMIT, invalid: 1 });
+    expect(loaded.people.map((p) => [p.id, p.state, p.folder])).toEqual([
+      ['ocd-person/00000000-0000-4000-8000-000000000301', 'ZZ', 'retired'],
+    ]);
+    await loadPastLegislators(ctx);
+    expect(fetcher.requests.map((r) => [r.mode, r.req.url])).toEqual([
+      ['fetch', OPENSTATES_PEOPLE_COMMIT_URL],
+      ['download', OPENSTATES_PEOPLE_TARBALL],
+    ]);
   });
 });

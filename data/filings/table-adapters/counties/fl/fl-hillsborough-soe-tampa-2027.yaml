@@ -1,0 +1,46 @@
+# Hillsborough County Supervisor of Elections: candidates for the City of Tampa in the 3/2/2027 election, as the county's VoterFocus
+# campaign finance site exports them (CSV). Contact columns are listed and never mapped.
+source: fl-hillsborough-soe-tampa-2027
+state: FL
+jurisdiction_key: 'census:161633'
+url: https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=28
+format: csv
+conditional: false
+header:
+  - Name
+  - Address1
+  - Address2
+  - City
+  - State
+  - Zip
+  - email
+  - phone1
+  - phone2
+  - party
+  - office
+  - status
+columns:
+  name: Name
+  party: party
+  office: office
+  status: status
+name_format: first_last
+status_map:
+  'Prefiled': filed
+  'Filed': filed
+  'Qualified': qualified
+  'Unopposed': qualified
+  'Runoff': advanced
+  'Withdrawn': withdrawn
+  'Redesignated': withdrawn
+  'Did not Qualify': disqualified
+contest_rules:
+  - id: mayor
+    office_text: '^mayor, tampa$'
+    office_key: mayor
+    case: { office_text: 'Mayor, Tampa', office_key: mayor }
+  - id: city-council
+    office_text: '^tampa city council, dist\. (?<district>\d+)$'
+    office_key: city-council
+    case: { office_text: 'Tampa City Council, Dist. 1', office_key: city-council }
+election: { from: fixed, date: '2027-03-02', kind: general }

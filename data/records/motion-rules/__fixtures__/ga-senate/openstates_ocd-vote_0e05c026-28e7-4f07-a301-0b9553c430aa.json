@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-29 08:36:14.814965+00",
+      "2026-11-19 09:49:11.554846+00",
+      "{}",
+      "ocd-vote/0e05c026-28e7-4f07-a301-0b9553c430aa",
+      "Senate Vote #335 - 2025-2026 Regular Session",
+      "RECEDE FROM SENATE AMENDMENT",
+      "{}",
+      "2025-03-28",
+      "pass",
+      "ocd-bill/b6b4eb59-36e9-4cd2-91b2-c27aa9f9daa4",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "HB 86 in 2025_26#2025-03-28#Senate Vote #335 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c19161aa-ba51-46ee-8bda-b202ef806611",
+        "yes",
+        "46",
+        "ocd-vote/0e05c026-28e7-4f07-a301-0b9553c430aa"
+      ],
+      [
+        "a80a64c2-dab6-4412-9471-582ec3a37df3",
+        "no",
+        "2",
+        "ocd-vote/0e05c026-28e7-4f07-a301-0b9553c430aa"
+      ],
+      [
+        "696e8686-720a-45c1-a46b-4d89afa8dd59",
+        "other",
+        "8",
+        "ocd-vote/0e05c026-28e7-4f07-a301-0b9553c430aa"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-17 06:11:00.354703+00",
+      "2026-11-19 09:28:36.92442+00",
+      "{\"guid\": 69425}",
+      "ocd-bill/b6b4eb59-36e9-4cd2-91b2-c27aa9f9daa4",
+      "HB 86",
+      "Public officers and employees; calculating and setting the salaries of certain state officials; revise provisions",
+      "{bill}",
+      "{COURTS,\"PUBLIC OFFICERS AND EMPLOYEES\"}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-01-16",
+      "2025-07-01",
+      "Effective Date",
+      "2025-03-27",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 113\", \"effective\": null, \"publication\": \"Acts of Georgia, 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8bb08035-d9ab-4ea2-8c11-2c4963117f3a",
+        "HB 86/AP*",
+        "",
+        "ocd-bill/b6b4eb59-36e9-4cd2-91b2-c27aa9f9daa4",
+        "{\"_version_id\": 5, \"_internal_document_id\": 238097}",
+        ""
+      ],
+      [
+        "5f31e2ca-0fa0-4b1d-af81-00aac38a774b",
+        "LC 47 3171/a",
+        "",
+        "ocd-bill/b6b4eb59-36e9-4cd2-91b2-c27aa9f9daa4",
+        "{\"_version_id\": 4, \"_internal_document_id\": 230091}",
+        ""
+      ],
+      [
+        "0338f13f-03c7-4aa8-bcb7-974c6a174ad3",
+        "Sen Floor Amend 1 AM 33 2107",
+        "",
+        "ocd-bill/b6b4eb59-36e9-4cd2-91b2-c27aa9f9daa4",
+        "{\"_version_id\": 3, \"_internal_document_id\": 237498}",
+        ""
+      ]
+    ]
+  }
+}

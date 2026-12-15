@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-05 03:16:05.562821+00",
+      "2026-10-17 07:30:15.342542+00",
+      "{}",
+      "ocd-vote/ff44e650-e28e-47f8-906e-7e21487e8413",
+      "H-RC 330",
+      "ACC REPORT \"A\" OTP-AM",
+      "{passage}",
+      "2025-06-04",
+      "pass",
+      "ocd-bill/45e37b59-0e04-4e8c-acae-e8a7cb7c0e92",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280096819&chamber=House&serialnumber=330"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5c000bf9-ac3f-422c-ba38-4ff30cc3f5bc",
+        "yes",
+        "79",
+        "ocd-vote/ff44e650-e28e-47f8-906e-7e21487e8413"
+      ],
+      [
+        "58711e84-e053-4b1f-b644-755389d2549e",
+        "no",
+        "61",
+        "ocd-vote/ff44e650-e28e-47f8-906e-7e21487e8413"
+      ],
+      [
+        "398e8c89-19de-4c55-89d9-a2260d095c9c",
+        "other",
+        "11",
+        "ocd-vote/ff44e650-e28e-47f8-906e-7e21487e8413"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-24 19:26:24.174178+00",
+      "2026-10-17 07:02:00.873894+00",
+      "{\"ld_number\": \"LD 739\"}",
+      "ocd-bill/45e37b59-0e04-4e8c-acae-e8a7cb7c0e92",
+      "LD 739",
+      "An Act To Reimburse The City Of Ellsworth For An Access Road To A New Court Facility In Hancock County",
+      "{bill}",
+      "{COURTS,FACILITIES,\"HANCOCK COUNTY\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-02-25",
+      "2026-04-29",
+      "Died in Possession of the Senate when the Legislature adjourned Sine Die and was PLACED IN THE LEGISLATIVE FILES. (DEAD)",
+      "2025-06-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "94122bb3-b569-4a05-8b3a-762ef3ca0fa7",
+        "LD 739 HP 481",
+        "",
+        "ocd-bill/45e37b59-0e04-4e8c-acae-e8a7cb7c0e92",
+        "{}",
+        ""
+      ],
+      [
+        "afcff9b8-4f6c-41b5-931f-83d46ce3266e",
+        "Amendment C-A (H-472)",
+        "",
+        "ocd-bill/45e37b59-0e04-4e8c-acae-e8a7cb7c0e92",
+        "{}",
+        "amendment"
+      ],
+      [
+        "2016b732-e71f-42f3-bb0b-e2d28a84bf34",
+        "Amendment C-B (H-473)",
+        "",
+        "ocd-bill/45e37b59-0e04-4e8c-acae-e8a7cb7c0e92",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

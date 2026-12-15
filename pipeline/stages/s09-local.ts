@@ -3,27 +3,82 @@
 // mayors and county executives from Wikidata `P39`, and their Commons photos (D-333, D-942).
 // One process a day spends at most 700 requests on webapi.legistar.com (D-770); clients
 // are read oldest first, and a client not read today keeps the holders of its stored records.
-import { BOfficeSchema, BPersonSchema } from '@citizenrun/shared';
+// With its roster readers (PIPE-known-bodies step 3; D-1016, D-1017 B4) it also places the state
+// judges, the special-district directors, the state directories' local officials, the governing
+// bodies' members and stage 6's roster holders, merges them with the Legistar and Wikidata holders
+// by PIPE-confidence, and adds the facts the directories, body pages, charters and pension reports
+// state. A roster source is read again when it is due; its stored read is re-matched every day.
+import {
+  BJurisdictionSchema,
+  BOfficeSchema,
+  BOfficeholderSchema,
+  BPersonAliasSchema,
+  BPersonSchema,
+  SafeUrlSchema,
+  looksPersonal,
+  nameKey,
+  parseName,
+  personSlug,
+} from '@citizenrun/shared';
 import type {
+  BJurisdiction,
   BOffice,
   BOfficeholder,
   BPerson,
   BPersonAlias,
+  FieldMetaRow,
   MeetingTime,
   PhotoRecord,
 } from '@citizenrun/shared';
 import { z } from 'zod';
+import { loadBodiesRegisters } from '../crawl/bodies-discover.ts';
+import type { SiteCandidate } from '../crawl/bodies-discover.ts';
+import type { GoverningBodyRow } from '../crawl/registry-schema.ts';
+import { seatLabelOf } from '../crawlers/parsers/bodies/index.ts';
+import { meetingClassesOf } from '../crawlers/parsers/bodies/sentences.ts';
+import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
+import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
+import type { HolderRow } from '../extract/stage6-files.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
 import { loadLegistarDiscovery } from '../lib/data-files-local.ts';
 import type { LegistarDiscovery, LegistarDiscoveryClient } from '../lib/data-files-local.ts';
 import { FactSchema } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
+import { createCorpusLawClient } from '../lib/fetch/recipes/corpus-law.ts';
 import type { FetchRequest, Fetcher } from '../lib/fetch/types.ts';
+import { repoRoot } from '../lib/paths.ts';
 import { readStageMeta } from '../lib/runner.ts';
-import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import type { RunContext, StageId, StageModule, StageResult } from '../lib/runner.ts';
 import { stateByCode } from '../lib/states.ts';
-import { DatasetFileMissingError } from '../sources/dataset.ts';
+import { combineJudges, readAocDirectories } from '../sources/aoc-rosters.ts';
+import {
+  CoopElectionRowSchema,
+  PENSION_SYSTEMS,
+  coopTargets,
+  dueTargets,
+  pensionElectorate,
+  pensionTargets,
+  readElectionTargets,
+} from '../sources/coop-elections.ts';
+import type { CoopElectionRow, CoopSite, PensionEntry } from '../sources/coop-elections.ts';
+import {
+  CharterRecordSchema,
+  charterOfficePatch,
+  hydrateCharters,
+  matchCharterUnit,
+  placeKey,
+  recordsOfState,
+} from '../sources/corpus-charters.ts';
+import type { CharterPassResult, CharterRecord, CharterUnit } from '../sources/corpus-charters.ts';
+import {
+  COURTLISTENER_BULK_ORIGIN,
+  courtListenerJudges,
+  judgeHolderRows,
+  placeJudges,
+} from '../sources/courtlistener.ts';
+import type { JudgeRecord } from '../sources/courtlistener.ts';
+import { DatasetFileMissingError, DatasetUnavailableError } from '../sources/dataset.ts';
 import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import {
   LEGISTAR_HOST,
@@ -36,8 +91,43 @@ import {
   legistarUrl,
 } from '../sources/legistar.ts';
 import type { LegistarEvent, LegistarPerson } from '../sources/legistar.ts';
+import {
+  SdDistrictSchema,
+  SdHeaderError,
+  SdHolderRowSchema,
+  linkSdHolders,
+  loadDolaDistricts,
+  loadSpdpidRoster,
+  sdHolderProof,
+  sdSiteCandidates,
+} from '../sources/sd-rosters.ts';
+import type { SdDistrict, SdHolderRow, SdLink } from '../sources/sd-rosters.ts';
+import { CA_ROSTER, readCaliforniaRoster } from '../sources/state-local-rosters/ca.ts';
+import { FL_DOS, readFloridaDos } from '../sources/state-local-rosters/fl.ts';
+import { MD_MANUAL, readMarylandManual } from '../sources/state-local-rosters/md.ts';
+import { MI_SOS, readMichiganSos } from '../sources/state-local-rosters/mi.ts';
+import { MN_SOS, readMinnesotaSos } from '../sources/state-local-rosters/mn.ts';
+import { NC_SOG_FORMS, readNorthCarolinaForms } from '../sources/state-local-rosters/nc.ts';
+import { NY_DOS_HANDBOOK, readNewYorkHandbook } from '../sources/state-local-rosters/ny.ts';
+import { OH_SOS_BOARDS, readOhioBoards } from '../sources/state-local-rosters/oh.ts';
+import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials } from '../sources/state-local-rosters/pa.ts';
+import type { PaExportSession } from '../sources/state-local-rosters/pa.ts';
+import { readRegistryRosters } from '../sources/state-local-rosters/registries.ts';
+import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
+import { VA_ELECT_SCHEDULES, readVirginiaSchedules } from '../sources/state-local-rosters/va.ts';
+import {
+  WA_MRSC_PROFILES,
+  WA_SOS_COUNTY_OFFICES,
+  readWashingtonCountyOffices,
+  readWashingtonMrsc,
+} from '../sources/state-local-rosters/wa.ts';
+import { WI_WEC_CLERKS, readWisconsinClerks } from '../sources/state-local-rosters/wi.ts';
 import { WikidataQueryError, wikidataLocalHolders } from '../sources/wikidata-local.ts';
 import type { LocalPositionHolder } from '../sources/wikidata-local.ts';
+import { readTemplateOutput } from '../templates/output.ts';
+import type { TemplateOutput } from '../templates/output.ts';
+import { bodyFacts, loadStateBodies, placeMember, readBodyPages } from './local/bodies.ts';
+import type { BodyMemberRow, BodyOffice, StoredBodyPage } from './local/bodies.ts';
 import {
   LOCAL_HOLDER_COUNTS,
   isCurrentRecord,
@@ -65,16 +155,31 @@ import { meetingClasses, meetingTimes } from './local/meetings.ts';
 import { localAssetRows, localPhotos, localPhotosDetail } from './local/photos.ts';
 import type { LocalPhotoRequest } from './local/photos.ts';
 import {
+  DirectoryHolderSchema,
+  SiteCandidatesSchema,
+  StoredDirectoriesSchema,
+  StoredJudgesSchema,
   mergeById,
   readClientState,
+  readRosterState,
   readingOrder,
+  rosterDue,
   storedEvent,
   storedRecord,
   writeClientState,
+  writeRosterState,
 } from './local/state.ts';
-import type { LegistarClientState } from './local/state.ts';
+import type {
+  DirectoryHolder,
+  LegistarClientState,
+  RosterRead,
+  RosterSource,
+  SiteCandidates,
+  StoredJudges,
+} from './local/state.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
+import { loadRelevanceDefaults } from './shared/reference.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
 
@@ -85,6 +190,10 @@ export const S09_LOCAL_FILES = {
   facts: 'facts',
   vacancies: 'vacancies',
   assets: 'assets',
+  /** Stage-internal: the names a roster gives that no office takes unambiguously (never placed by guess). */
+  listedHolders: 'listed_holders',
+  /** Stage-internal: the co-op and pension board calendars and member counts (R-037). */
+  coopElections: 'coop_elections',
 } as const;
 
 /** The process's requests to webapi.legistar.com on its UTC day (D-770). */
@@ -241,6 +350,14 @@ function processRun(ctx: RunContext, budget: number): ProcessRun {
   return run;
 }
 
+/**
+ * Sets the process's Legistar budget for its runs with `ctx` before the first state runs: a share of
+ * the day's 700 when the day's run is split across several processes (D-770).
+ */
+export function presetLocalBudget(ctx: RunContext, budget: number): void {
+  processRun(ctx, budget);
+}
+
 /** The counts of PIPE-local-bodies over every state this process has run with `ctx`; zeros when none has run. */
 export function localRunCounts(
   ctx: RunContext,
@@ -266,7 +383,7 @@ function isMonday(today: string): boolean {
 
 async function rowsOf<T>(
   ctx: RunContext,
-  stage: 's04-expand' | 's02-known' | 's09-local',
+  stage: StageId,
   state: string,
   name: string,
   schema: z.ZodType<T>,
@@ -641,6 +758,1565 @@ function meetingFacts(opts: {
   );
 }
 
+// --- the roster sources (PIPE-known-bodies step 3; D-1016, D-1017 B4) ---
+
+/** Days between two reads of a weekly roster source (D-945). */
+export const ROSTER_REFRESH_DAYS = 7;
+
+/** The office types a judge record can hold. */
+const JUDGE_TYPES: ReadonlySet<string> = new Set(['state-appellate-judge', 'trial-judge']);
+
+/** Where a local holder came from, in the order the merge reads them. */
+export const ROSTER_KINDS = ['directory', 'body_page', 'special_district', 'roster_page'] as const;
+export type RosterKind = (typeof ROSTER_KINDS)[number];
+
+/** A unit's candidate sites the rosters give, for governing-body discovery. */
+export type RosterSiteCandidates = SiteCandidates;
+
+/** The governing bodies of a state and their stored pages. */
+export type StateBodies = {
+  readonly bodies: readonly GoverningBodyRow[];
+  readonly pages: ReadonlyMap<string, StoredBodyPage>;
+};
+
+/** The special districts of a state and their board members, as a roster names them. */
+export type StateDistricts = {
+  readonly districts: readonly SdDistrict[];
+  readonly holders: readonly SdHolderRow[];
+};
+
+/** The inputs a co-op and pension calendar read is planned from. */
+export type ElectionInputs = {
+  readonly coops: readonly CoopSite[];
+  readonly pensions: readonly PensionEntry[];
+};
+
+/**
+ * The roster readers stage 9b calls, each scoped to one state. A stage built without them reads
+ * Legistar and Wikidata only.
+ */
+export type LocalRosterDeps = {
+  readonly judges: (ctx: RunContext, state: string) => Promise<StoredJudges>;
+  readonly directories: (ctx: RunContext, state: string) => Promise<readonly DirectoryRead[]>;
+  readonly specialDistricts: (ctx: RunContext, state: string) => Promise<StateDistricts | null>;
+  readonly bodies: (ctx: RunContext, state: string) => Promise<StateBodies>;
+  readonly charters: (
+    ctx: RunContext,
+    state: string,
+    previous: readonly CharterRecord[],
+  ) => Promise<CharterPassResult>;
+  readonly elections: (
+    ctx: RunContext,
+    state: string,
+    inputs: ElectionInputs,
+    previous: readonly CoopElectionRow[],
+  ) => Promise<readonly CoopElectionRow[]>;
+  readonly refreshDays: number;
+};
+
+/** One listed holder: a name a roster gives that no office takes unambiguously (never placed by guess). */
+export const ListedHolderRowSchema = z.strictObject({
+  source: z.enum([...ROSTER_KINDS, 'judge']),
+  unit_key: z.string().max(600).nullable(),
+  office_key: z.string().max(120).nullable(),
+  name: z.string().min(1).max(300),
+  seat_label: z.string().min(1).max(100).nullable(),
+  reason: z.string().min(1).max(60),
+  source_url: SafeUrlSchema,
+});
+export type ListedHolderRow = z.infer<typeof ListedHolderRowSchema>;
+
+/** A holder a roster names for one office, before the merge (B4). */
+export type RosterHolding = {
+  readonly kind: RosterKind;
+  readonly officeKey: string;
+  readonly name: string;
+  readonly first: string | null;
+  readonly middle: string | null;
+  readonly last: string | null;
+  readonly suffix: string | null;
+  readonly seatLabel: string | null;
+  /** `YYYY-MM-DD` only: a year or month leaves the column null. */
+  readonly since: string | null;
+  readonly termEnd: string | null;
+  readonly proof: FieldMetaRow;
+  readonly sinceProof: FieldMetaRow | null;
+  readonly termEndProof: FieldMetaRow | null;
+  /** The person's own page on the body's host (B4 `people.website`). */
+  readonly website: string | null;
+};
+
+const FULL_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function fullDate(value: string | null | undefined): string | null {
+  return value !== null && value !== undefined && FULL_DATE.test(value) ? value : null;
+}
+
+function medium(sourceUrl: string, quote: string, checkedAt: string): FieldMetaRow {
+  return { source_url: sourceUrl, quote, confidence: 'medium', checked_at: checkedAt };
+}
+
+function hostName(url: string | null): string | null {
+  return url === null ? null : hostOf(url);
+}
+
+function holderNameKey(first: string | null, last: string | null, name: string): string | null {
+  if (first !== null || last !== null) {
+    return nameKey(first, last);
+  }
+  const parts = parseName(name, 'auto');
+  return nameKey(parts.first, parts.last);
+}
+
+/** The person key of a roster holder: the stage 6 roster key, so one person is one row (PIPE-people-photos). */
+export function rosterPersonKey(officeKey: string, key: string): string {
+  return `roster:${officeKey}:${key}`;
+}
+
+// The unit a directory row names.
+
+/** The jurisdiction kinds a directory's unit kind can be. */
+function unitKinds(kind: DirectoryHolder['unit_kind']): readonly BJurisdiction['kind'][] {
+  switch (kind) {
+    case 'county':
+      return ['county'];
+    case 'township':
+      return ['township'];
+    case 'city':
+    case 'town':
+    case 'village':
+    case 'borough':
+    case 'municipality':
+      return ['city', 'township'];
+    case 'school_district':
+      return ['school_district'];
+    case 'special_district':
+      return ['special_district'];
+    case null:
+      return ['county', 'city', 'township'];
+  }
+}
+
+/** The one unit of the state with the row's name and a kind it can be; null when none or several. */
+export function directoryUnit(
+  row: Pick<DirectoryHolder, 'unit_name' | 'unit_kind'>,
+  units: readonly Pick<BJurisdiction, 'source_key' | 'kind' | 'name'>[],
+): string | null {
+  const key = placeKey(row.unit_name);
+  if (key === '') return null;
+  const kinds = unitKinds(row.unit_kind);
+  const found = units.filter((unit) => kinds.includes(unit.kind) && placeKey(unit.name) === key);
+  return found.length === 1 ? (found[0]?.source_key ?? null) : null;
+}
+
+/** A body's name or a member's title: the words of a governing body. */
+const BODY_WORDS =
+  /\b(?:council|supervisors?|commissioners?|county\s+commission|city\s+commission|aldermen|alderpersons?|selectmen|select\s?board|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|board\s+of\s+directors|governing\s+board|freeholders|township\s+committee|town\s+board|village\s+board)\b/i;
+/** Bodies that are not the unit's governing body. */
+const OTHER_BODY_WORDS =
+  /\b(?:elections?|canvass|zoning|planning|appeals|library|health|assessment|equalization|review|ethics|personnel|civil\s+service)\b/i;
+const VICE = /\b(?:vice|deputy)[-\s]+mayor\b|\bmayor\s+pro[-\s]?tem/i;
+
+/** What a directory row's holder holds: the mayor, the county executive, a body seat, or another office. */
+export function directoryRole(
+  row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'>,
+): 'mayor' | 'executive' | 'member' | null {
+  const title = row.office_title ?? '';
+  const body = row.body_name ?? '';
+  if (/\bmayor\b/i.test(title) && !VICE.test(title)) return 'mayor';
+  if (/\bcounty\s+(?:executive|mayor)\b/i.test(title)) return 'executive';
+  const named = `${title} ${body}`;
+  if (OTHER_BODY_WORDS.test(named)) return null;
+  if (BODY_WORDS.test(named) || VICE.test(title)) return 'member';
+  return null;
+}
+
+/** The governing body's office types of a unit kind (DATA-records-bodies; PIPE-expand step 3). */
+function bodyTypes(kind: BJurisdiction['kind'], offices: readonly BodyOffice[]): readonly string[] {
+  switch (kind) {
+    case 'county':
+      return ['county-commission'];
+    case 'city':
+      return ['city-council'];
+    case 'township':
+      return ['township-board'];
+    case 'school_district':
+      return ['school-board', 'community-college-board'];
+    case 'special_district':
+      return [...new Set(offices.map((office) => office.officeTypeId))];
+    case 'state':
+    case 'coop':
+    case 'party':
+    case 'nation':
+      return [];
+  }
+}
+
+export type DirectoryPlacement = {
+  readonly holdings: readonly RosterHolding[];
+  readonly facts: readonly Fact[];
+  readonly listed: readonly ListedHolderRow[];
+  readonly candidates: SiteCandidates;
+  readonly counts: Readonly<Record<string, number>>;
+};
+
+/**
+ * The directory rows of a state on its offices (B4): a holder on the office its title and seat name
+ * unambiguously (placed as a body member page's member would be), and the unit facts a row states
+ * on the body's offices (`body_size`, `term_years`, `meeting_times`; `body_page_url` when the page
+ * is on the unit's own validated host). A unit's site and body page become discovery candidates.
+ */
+export function placeDirectoryRows(input: {
+  readonly rows: readonly DirectoryHolder[];
+  readonly units: readonly BJurisdiction[];
+  readonly offices: readonly BodyOffice[];
+  readonly checkedAt: string;
+  readonly today: string;
+}): DirectoryPlacement {
+  const counts: Record<string, number> = {};
+  const bump = (name: string): void => {
+    counts[name] = (counts[name] ?? 0) + 1;
+  };
+  const unitByKey = new Map(input.units.map((unit) => [unit.source_key, unit]));
+  const officesByUnit = new Map<string, BodyOffice[]>();
+  for (const office of input.offices) {
+    const list = officesByUnit.get(office.jurisdictionKey) ?? [];
+    list.push(office);
+    officesByUnit.set(office.jurisdictionKey, list);
+  }
+  const holdings: RosterHolding[] = [];
+  const facts: Fact[] = [];
+  const listed: ListedHolderRow[] = [];
+  const candidates: Record<string, SiteCandidates[string]> = {};
+  const factSeen = new Set<string>();
+  const addFact = (office: string, field: string, value: Fact['value'], row: DirectoryHolder) => {
+    const key = `${office}|${field}|${JSON.stringify(value)}`;
+    if (factSeen.has(key)) return;
+    factSeen.add(key);
+    facts.push(
+      FactSchema.parse({
+        table: 'offices',
+        key: office,
+        field,
+        value,
+        evidence: {
+          kind: 'page',
+          value,
+          source_url: row.source_url,
+          quote: row.quote,
+          rule_citation: null,
+          checked_at: input.checkedAt,
+        },
+        origin: 's09-local',
+      }),
+    );
+    bump(`fact_${field}`);
+  };
+  for (const row of input.rows) {
+    bump('rows');
+    const unitKey = directoryUnit(row, input.units);
+    if (unitKey === null) {
+      bump('unit_unmatched');
+      if (row.name !== null) {
+        listed.push({
+          source: 'directory',
+          unit_key: null,
+          office_key: null,
+          name: row.name,
+          seat_label: row.seat,
+          reason: 'no_unit',
+          source_url: row.source_url,
+        });
+      }
+      continue;
+    }
+    const unit = unitByKey.get(unitKey);
+    const unitOffices = officesByUnit.get(unitKey) ?? [];
+    const kind = unit?.kind ?? 'city';
+    const types = new Set(bodyTypes(kind, unitOffices));
+    const bodyOffices = unitOffices.filter((office) => types.has(office.officeTypeId));
+    const role = directoryRole(row);
+
+    // Candidate sites for discovery: the unit's site, with the body's page as its members page.
+    const site = row.unit_site ?? null;
+    if (site !== null && /^census:\d{6}$/.test(unitKey)) {
+      const list = candidates[unitKey] ?? [];
+      if (!list.some((candidate) => candidate.url === site) && list.length < 8) {
+        const body = row.body_page;
+        list.push({
+          url: site,
+          found_via: 'state_directory',
+          ...(body !== null && hostName(body) === hostName(site)
+            ? { pages: [{ url: body, role: 'members' as const }] }
+            : {}),
+        });
+      }
+      candidates[unitKey] = list;
+    }
+
+    // The unit's facts, on the body's offices.
+    if (role === 'member' || (row.office_title === null && row.name === null)) {
+      for (const office of bodyOffices) {
+        if (row.body_size !== null) addFact(office.slug, 'body_size', row.body_size, row);
+        if (row.term_years !== null) addFact(office.slug, 'term_years', row.term_years, row);
+        if (row.meeting_schedule !== null) {
+          const classes = meetingClassesOf(row.meeting_schedule);
+          if ('classes' in classes) {
+            addFact(office.slug, 'meeting_times', classes.classes.split(','), row);
+          } else {
+            bump(classes.skip);
+          }
+        }
+        const page = row.body_page;
+        const own = unit?.website ?? null;
+        if (page !== null && own !== null && hostName(page) === hostName(own)) {
+          addFact(office.slug, 'body_page_url', page, row);
+        }
+      }
+    }
+
+    if (row.name === null) continue;
+    bump('holders');
+    if (role === null) {
+      bump('office_not_body');
+      continue;
+    }
+    if (
+      (row.term_end !== null && row.term_end < input.today.slice(0, row.term_end.length)) ||
+      (row.term_start !== null && row.term_start > input.today.slice(0, row.term_start.length))
+    ) {
+      bump('not_current');
+      continue;
+    }
+    const placement = placeMember({ role, seat: row.seat }, bodyOffices, unitOffices);
+    if ('listed' in placement) {
+      bump(placement.listed);
+      listed.push({
+        source: 'directory',
+        unit_key: unitKey,
+        office_key: null,
+        name: row.name,
+        seat_label: row.seat,
+        reason: placement.listed,
+        source_url: row.source_url,
+      });
+      continue;
+    }
+    bump('placed');
+    const proof = medium(row.source_url, row.quote, input.checkedAt);
+    const since = fullDate(row.term_start);
+    const termEnd = fullDate(row.term_end);
+    holdings.push({
+      kind: 'directory',
+      officeKey: placement.slug,
+      name: row.name,
+      first: row.first,
+      middle: row.middle,
+      last: row.last,
+      suffix: row.suffix,
+      seatLabel: placement.seat ?? row.seat,
+      since,
+      termEnd,
+      proof,
+      sinceProof: since === null ? null : proof,
+      termEndProof: termEnd === null ? null : proof,
+      website: null,
+    });
+  }
+  return { holdings, facts, listed, candidates, counts };
+}
+
+/** A directory row as the stored read keeps it: only the fields matching reads. */
+export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
+  const parsed = DirectoryHolderSchema.safeParse({
+    directory: row.directory,
+    unit_name: row.unit.name,
+    unit_kind: row.unit.kind,
+    office_title: row.officeTitle,
+    body_name: row.bodyName,
+    seat: row.seat,
+    name: row.holder?.full ?? null,
+    first: row.holder?.first ?? null,
+    middle: row.holder?.middle ?? null,
+    last: row.holder?.last ?? null,
+    suffix: row.holder?.suffix ?? null,
+    role: row.role,
+    term_start: row.termStart,
+    term_end: row.termEnd,
+    term_years: row.termYears,
+    body_size: row.bodySize,
+    meeting_schedule: row.meetingSchedule,
+    unit_site: row.unitSite,
+    body_page: row.bodyPage,
+    source_url: row.sourceUrl,
+    quote: row.quote,
+    read_on: row.readOn,
+  });
+  return parsed.success ? parsed.data : null;
+}
+
+/** The holdings of the body pages' placed members (B4): seat, full dates and the member's page on the body's host. */
+export function bodyMemberHoldings(members: readonly BodyMemberRow[]): RosterHolding[] {
+  return members.map((member) => {
+    const proof = medium(member.source_url, member.quote, member.checked_at);
+    const termProof =
+      member.term_quote === null
+        ? proof
+        : medium(member.source_url, member.term_quote, member.checked_at);
+    const since = fullDate(member.since);
+    const termEnd = fullDate(member.term_end);
+    const page = member.member_page;
+    return {
+      kind: 'body_page',
+      officeKey: member.office_key,
+      name: member.name,
+      first: member.first_name,
+      middle: member.middle_name,
+      last: member.last_name,
+      suffix: member.suffix,
+      seatLabel: member.seat_label,
+      since,
+      termEnd,
+      proof,
+      sinceProof: since === null ? null : termProof,
+      termEndProof: termEnd === null ? null : termProof,
+      website: page !== null && hostName(page) === hostName(member.source_url) ? page : null,
+    };
+  });
+}
+
+/** The holdings of the special-district directors linked to their offices. */
+export function districtHoldings(links: readonly SdLink[], checkedAt: string): RosterHolding[] {
+  return links.map((link) => {
+    const holder = link.holder;
+    const proof = sdHolderProof(holder, checkedAt);
+    const since = fullDate(holder.term_start);
+    const termEnd = fullDate(holder.term_end);
+    return {
+      kind: 'special_district',
+      officeKey: link.officeSlug,
+      name: holder.full_name,
+      first: holder.first_name,
+      middle: holder.middle_name,
+      last: holder.last_name,
+      suffix: holder.suffix,
+      seatLabel: link.seatLabel,
+      since,
+      termEnd,
+      proof,
+      sinceProof: since === null ? null : proof,
+      termEndProof: termEnd === null ? null : proof,
+      website: null,
+    };
+  });
+}
+
+/**
+ * The holdings of stage 6's roster pages for the state's local offices (B3, B4): the page's seat
+ * and term end where it states them. Scanned rows, offices of a dataset and rosters longer than the
+ * office's seats give none, as in stage 9.
+ */
+export function rosterPageHoldings(
+  rows: readonly HolderRow[],
+  refs: ReadonlyMap<string, OfficeRefRow>,
+): { readonly holdings: readonly RosterHolding[]; readonly counts: Record<string, number> } {
+  const counts: Record<string, number> = { roster_page_ambiguous: 0, roster_page_skipped: 0 };
+  const byOffice = new Map<string, Map<string, HolderRow>>();
+  for (const row of [...rows].sort(
+    (a, b) =>
+      byteOrder(a.office_key, b.office_key) || byteOrder(a.name, b.name) || byteOrder(a.url, b.url),
+  )) {
+    const ref = refs.get(row.office_key);
+    if (
+      ref === undefined ||
+      row.evidence_kind === 'scanned' ||
+      ref.origin !== 's04-expand' ||
+      ref.jurisdiction_kind === 'state' ||
+      looksPersonal(row.name)
+    ) {
+      counts['roster_page_skipped'] = (counts['roster_page_skipped'] ?? 0) + 1;
+      continue;
+    }
+    const key = holderNameKey(null, null, row.name);
+    if (key === null) continue;
+    const names = byOffice.get(row.office_key) ?? new Map<string, HolderRow>();
+    if (!names.has(key)) names.set(key, row);
+    byOffice.set(row.office_key, names);
+  }
+  const holdings: RosterHolding[] = [];
+  for (const [officeKey, names] of byOffice) {
+    if (names.size > (refs.get(officeKey)?.seats ?? 1)) {
+      counts['roster_page_ambiguous'] = (counts['roster_page_ambiguous'] ?? 0) + names.size;
+      continue;
+    }
+    for (const row of names.values()) {
+      const parts = parseName(row.name.trim().replace(/\s+/g, ' '), 'auto');
+      const termEnd = row.term_end === undefined ? null : termEndDate(row.term_end);
+      holdings.push({
+        kind: 'roster_page',
+        officeKey,
+        name: row.name.trim().replace(/\s+/g, ' '),
+        first: parts.first,
+        middle: parts.middle,
+        last: parts.last,
+        suffix: parts.suffix,
+        seatLabel: row.seat_label ?? null,
+        since: null,
+        termEnd,
+        proof: medium(row.url, row.quote, row.checked_at),
+        sinceProof: null,
+        termEndProof:
+          termEnd === null
+            ? null
+            : medium(row.url, row.term_end_quote ?? row.quote, row.checked_at),
+        website: null,
+      });
+    }
+  }
+  return { holdings, counts };
+}
+
+/** A results-derived current holder's name on an office, as a second source (PIPE-confidence). */
+export type DerivedHolder = {
+  readonly officeKey: string;
+  readonly nameKey: string;
+  readonly sourceUrl: string;
+};
+
+export type RosterMergeInput = {
+  readonly people: readonly BPerson[];
+  readonly officeholders: readonly BOfficeholder[];
+  readonly holdings: readonly RosterHolding[];
+  /** Seats by office slug; an office not listed takes one. */
+  readonly seats: ReadonlyMap<string, number>;
+  readonly derived: readonly DerivedHolder[];
+};
+
+export type RosterMergeOutput = {
+  readonly people: readonly BPerson[];
+  readonly officeholders: readonly BOfficeholder[];
+  readonly listed: readonly ListedHolderRow[];
+  readonly counts: Readonly<Record<string, number>>;
+};
+
+/** The proof with no contact value in its quote or address, or null when none can be kept. */
+function contactFreeProof(proof: FieldMetaRow, name: string): FieldMetaRow | null {
+  if (proof.source_url !== null && looksPersonal(proof.source_url)) return null;
+  if (proof.quote === null || !looksPersonal(proof.quote)) return proof;
+  const quote = contactFreeQuote(proof.quote, name);
+  return quote === null ? null : { ...proof, quote };
+}
+
+/**
+ * A holding with no contact value in any string it gives the people and officeholders files
+ * (D-084): a name that holds one refuses the holding; a seat label or member page that does is left
+ * out; a quote keeps only its part before the first contact value, and when that part no longer
+ * names the holder the person's proof refuses the holding and a date's proof drops the date.
+ */
+export function withoutContactData(holding: RosterHolding): RosterHolding | null {
+  const names = [holding.name, holding.first, holding.middle, holding.last, holding.suffix];
+  if (names.some((value) => value !== null && looksPersonal(value))) return null;
+  const proof = contactFreeProof(holding.proof, holding.name);
+  if (proof === null) return null;
+  const sinceProof =
+    holding.sinceProof === null ? null : contactFreeProof(holding.sinceProof, holding.name);
+  const termEndProof =
+    holding.termEndProof === null ? null : contactFreeProof(holding.termEndProof, holding.name);
+  const seatLabel =
+    holding.seatLabel !== null && looksPersonal(holding.seatLabel) ? null : holding.seatLabel;
+  const website =
+    holding.website !== null && looksPersonal(holding.website) ? null : holding.website;
+  if (
+    proof === holding.proof &&
+    sinceProof === holding.sinceProof &&
+    termEndProof === holding.termEndProof &&
+    seatLabel === holding.seatLabel &&
+    website === holding.website
+  ) {
+    return holding;
+  }
+  return {
+    ...holding,
+    seatLabel,
+    since: holding.sinceProof !== null && sinceProof === null ? null : holding.since,
+    termEnd: holding.termEndProof !== null && termEndProof === null ? null : holding.termEnd,
+    proof,
+    sinceProof,
+    termEndProof,
+    website,
+  };
+}
+
+/**
+ * PIPE-confidence over a state's local holders (B4): a roster holding names a current holder of the
+ * same office with the same name key, which a second distinct source raises to high, and fills the
+ * seat, start and term end that holder leaves unknown; a holding no current holder answers to is a
+ * new medium holder under the roster person key. An office whose new holders would pass its seats
+ * keeps none of them (listed `over_seats`). Results-derived holders only confirm. Every holding is
+ * first cleared of contact values (`withoutContactData`); one refused is counted `roster_personal`,
+ * one trimmed `roster_contact_trimmed`.
+ */
+export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
+  const counts: Record<string, number> = {
+    roster_new: 0,
+    roster_confirmed: 0,
+    roster_high: 0,
+    roster_over_seats: 0,
+    derived_confirmed: 0,
+    roster_personal: 0,
+    roster_contact_trimmed: 0,
+  };
+  const bump = (name: string, by = 1): void => {
+    counts[name] = (counts[name] ?? 0) + by;
+  };
+  const people = new Map(input.people.map((person) => [person.source_key, person]));
+  const rows = new Map(input.officeholders.map((row) => [row.source_key, row]));
+  const keyOf = (personKey: string): string | null => {
+    const person = people.get(personKey);
+    return person === undefined
+      ? null
+      : holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+  };
+  const currentOn = (office: string): BOfficeholder[] =>
+    [...rows.values()].filter((row) => row.office_key === office && row.until === null);
+  const added = new Map<string, Map<string, RosterKind>>();
+  const listed: ListedHolderRow[] = [];
+
+  const confirm = (sourceKey: string, url: string, holding: RosterHolding | null): void => {
+    const row = rows.get(sourceKey);
+    if (row === undefined) return;
+    const meta: Record<string, FieldMetaRow> = { ...row.field_meta };
+    const own = meta['person'];
+    if (own !== undefined && own.source_url !== url && own.confidence !== 'high') {
+      meta['person'] = { ...own, confidence: 'high', second_source_url: url };
+      bump('roster_high');
+    }
+    let next: BOfficeholder = { ...row, field_meta: meta };
+    if (holding !== null) {
+      if (next.seat_label === null && holding.seatLabel !== null) {
+        next = { ...next, seat_label: holding.seatLabel };
+      }
+      if (next.term_end === null && holding.termEnd !== null && holding.termEndProof !== null) {
+        next = {
+          ...next,
+          term_end: holding.termEnd,
+          field_meta: { ...next.field_meta, term_end: holding.termEndProof },
+        };
+      }
+      const person = people.get(row.person_key);
+      if (person !== undefined && person.website === null && holding.website !== null) {
+        people.set(person.source_key, { ...person, website: holding.website });
+      }
+    }
+    rows.set(sourceKey, next);
+  };
+
+  for (const found of input.holdings) {
+    const holding = withoutContactData(found);
+    if (holding === null) {
+      bump('roster_personal');
+      continue;
+    }
+    if (holding !== found) bump('roster_contact_trimmed');
+    const key = holderNameKey(holding.first, holding.last, holding.name);
+    if (key === null) continue;
+    const same = currentOn(holding.officeKey).filter((row) => keyOf(row.person_key) === key);
+    if (same.length > 0) {
+      for (const row of same) confirm(row.source_key, holding.proof.source_url ?? '', holding);
+      bump('roster_confirmed');
+      continue;
+    }
+    const personKey = rosterPersonKey(holding.officeKey, key);
+    if (!people.has(personKey)) {
+      people.set(
+        personKey,
+        BPersonSchema.parse({
+          source_key: personKey,
+          slug: personSlug(holding.name, personKey),
+          name: holding.name,
+          first_name: holding.first,
+          middle_name: holding.middle,
+          last_name: holding.last,
+          suffix: holding.suffix,
+          party: null,
+          photo: null,
+          website: holding.website,
+          roster_only: false,
+          origin: { created_by: 'bundle', key: personKey, datasets: ['crawl'] },
+        }),
+      );
+    }
+    const meta: Record<string, FieldMetaRow> = { person: holding.proof };
+    if (holding.since !== null && holding.sinceProof !== null) meta['since'] = holding.sinceProof;
+    if (holding.termEnd !== null && holding.termEndProof !== null) {
+      meta['term_end'] = holding.termEndProof;
+    }
+    const sourceKey = `${holding.officeKey}|${personKey}|${holding.since ?? ''}`;
+    rows.set(
+      sourceKey,
+      BOfficeholderSchema.parse({
+        source_key: sourceKey,
+        office_key: holding.officeKey,
+        person_key: personKey,
+        seat_label: holding.seatLabel,
+        since: holding.since,
+        until: null,
+        term_end: holding.termEnd,
+        seat_up_next: null,
+        term_limited: null,
+        not_running: null,
+        cash_on_hand_cents: null,
+        cash_as_of: null,
+        cash_source_url: null,
+        field_meta: meta,
+      }),
+    );
+    const kinds = added.get(holding.officeKey) ?? new Map<string, RosterKind>();
+    kinds.set(sourceKey, holding.kind);
+    added.set(holding.officeKey, kinds);
+    bump('roster_new');
+  }
+
+  // An office whose new holders pass its seats keeps none of them.
+  for (const [office, keys] of added) {
+    const seats = input.seats.get(office) ?? 1;
+    if (currentOn(office).length <= seats) continue;
+    for (const [key, kind] of keys) {
+      const row = rows.get(key);
+      if (row === undefined) continue;
+      rows.delete(key);
+      bump('roster_over_seats');
+      const person = people.get(row.person_key);
+      const url = row.field_meta['person']?.source_url;
+      if (person !== undefined && url !== undefined && url !== null) {
+        listed.push({
+          source: kind,
+          unit_key: null,
+          office_key: office,
+          name: person.name,
+          seat_label: row.seat_label,
+          reason: 'over_seats',
+          source_url: url,
+        });
+      }
+    }
+  }
+
+  // Results-derived holders confirm a holder of the same name on the office; they never place one.
+  for (const derived of input.derived) {
+    for (const row of currentOn(derived.officeKey)) {
+      if (keyOf(row.person_key) === derived.nameKey) {
+        confirm(row.source_key, derived.sourceUrl, null);
+        bump('derived_confirmed');
+      }
+    }
+  }
+
+  const officeholders = [...rows.values()].sort((a, b) => byteOrder(a.source_key, b.source_key));
+  const used = new Set(officeholders.map((row) => row.person_key));
+  return {
+    people: [...people.values()]
+      .filter((person) => used.has(person.source_key))
+      .sort((a, b) => byteOrder(a.source_key, b.source_key)),
+    officeholders,
+    listed,
+    counts,
+  };
+}
+
+/** The aliases of a person: the name as written and `first last`. */
+function personAliases(person: BPerson): BPersonAlias[] {
+  const out = new Map<string, BPersonAlias>();
+  const first = person.first_name ?? null;
+  const last = person.last_name ?? null;
+  for (const value of [person.name, first !== null && last !== null ? `${first} ${last}` : null]) {
+    const alias = value?.replace(/\s+/g, ' ').trim();
+    if (alias === undefined || alias === '') continue;
+    const sourceKey = `${person.source_key}|${alias}`;
+    if (!out.has(sourceKey)) {
+      out.set(
+        sourceKey,
+        BPersonAliasSchema.parse({ source_key: sourceKey, person_key: person.source_key, alias }),
+      );
+    }
+  }
+  return [...out.values()];
+}
+
+/** The facts a hydrated charter states on its unit's offices: the columns it fills (statute evidence). */
+export function charterFacts(
+  records: readonly CharterRecord[],
+  units: readonly CharterUnit[],
+  offices: readonly BOffice[],
+): { readonly facts: readonly Fact[]; readonly counts: Record<string, number> } {
+  const counts: Record<string, number> = {};
+  const bump = (name: string): void => {
+    counts[name] = (counts[name] ?? 0) + 1;
+  };
+  const facts: Fact[] = [];
+  for (const record of records) {
+    if (record.status !== 'hydrated') continue;
+    const match = matchCharterUnit(record, units);
+    if (match.kind !== 'matched') {
+      bump(`charter_${match.reason}`);
+      continue;
+    }
+    bump('charter_matched');
+    for (const office of offices.filter((row) => row.jurisdiction_key === match.unitKey)) {
+      const patch = charterOfficePatch(office, record);
+      if (patch.action === 'none') continue;
+      bump(`charter_${patch.action}`);
+      for (const [column, value] of Object.entries(patch.set)) {
+        // The seat count and the placeholder mark stay with stage 4, which expands the seats.
+        if (column === 'seats' || column === 'placeholder') {
+          bump('charter_seats_left_to_expand');
+          continue;
+        }
+        const meta = patch.field_meta[column];
+        if (meta === undefined || meta.source_url === null || meta.quote === null) continue;
+        facts.push(
+          FactSchema.parse({
+            table: 'offices',
+            key: office.source_key,
+            field: column,
+            value,
+            evidence: {
+              kind: 'statute',
+              value,
+              source_url: meta.source_url,
+              quote: meta.quote,
+              rule_citation: meta.rule_citation ?? null,
+              checked_at: meta.checked_at,
+            },
+            origin: 's09-local',
+          }),
+        );
+        bump(`charter_fact_${column}`);
+      }
+    }
+  }
+  return { facts, counts };
+}
+
+/** A pension trustee office's `electorate` from its system's annual report (R-037), as facts. */
+export function electorateFacts(
+  rows: readonly CoopElectionRow[],
+  pensions: readonly PensionEntry[],
+  refs: readonly OfficeRefRow[],
+  state: string,
+): { readonly facts: readonly Fact[]; readonly counts: Record<string, number> } {
+  const counts: Record<string, number> = {};
+  const facts: Fact[] = [];
+  for (const entry of pensions) {
+    const system = PENSION_SYSTEMS.find(
+      (candidate) => candidate.state === state && candidate.entries.includes(entry.key),
+    );
+    const targetKey =
+      system === undefined ? `pension:${state}:${entry.key}` : `pension:${state}:${system.key}`;
+    const row = rows.find((candidate) => candidate.target_key === targetKey);
+    if (row === undefined) continue;
+    const result = pensionElectorate(entry, row);
+    if (result.kind === 'none') {
+      counts[`electorate_${result.reason}`] = (counts[`electorate_${result.reason}`] ?? 0) + 1;
+      continue;
+    }
+    for (const ref of refs) {
+      if (ref.template_key !== entry.key || ref.jurisdiction_key !== `state:${state}`) continue;
+      const meta = result.meta;
+      facts.push(
+        FactSchema.parse({
+          table: 'offices',
+          key: ref.slug,
+          field: 'electorate',
+          value: result.electorate,
+          evidence: {
+            kind: 'page',
+            value: result.electorate,
+            source_url: meta.source_url,
+            quote: meta.quote,
+            rule_citation: null,
+            checked_at: meta.checked_at,
+          },
+          origin: 's09-local',
+        }),
+      );
+      counts['electorate'] = (counts['electorate'] ?? 0) + 1;
+    }
+  }
+  return { facts, counts };
+}
+
+// The state's roster run.
+
+type RosterInputs = {
+  readonly refs: readonly OfficeRefRow[];
+  readonly officeRows: readonly BOffice[];
+  readonly people: readonly BPerson[];
+  readonly officeholders: readonly BOfficeholder[];
+};
+
+type RosterOutputs = {
+  readonly people: readonly BPerson[];
+  readonly aliases: readonly BPersonAlias[];
+  readonly officeholders: readonly BOfficeholder[];
+  readonly facts: readonly Fact[];
+  readonly listed: readonly ListedHolderRow[];
+  readonly elections: readonly CoopElectionRow[];
+  readonly counts: Readonly<Record<string, number>>;
+  readonly checks: StageResult['checks'];
+  /** The register ids read, each with the day its stored read was made (PIPE-freshness evidence). */
+  readonly datasets: StageResult['datasets'];
+};
+
+/** The register ids of the roster sources a stage 9b output records as read. */
+export const ROSTER_SOURCE_IDS = {
+  courtListener: 'courtlistener',
+  aoc: 'aoc-rosters',
+  spdpid: 'tx-spdpid',
+  dola: 'co-dola-local-governments',
+  charters: 'corpus-law-charters',
+  coops: 'coop-elections',
+  pensions: 'pension-board-reports',
+} as const;
+
+/** A stored read of `source`, read again first when it is due (and the run may write it). */
+async function refreshed<T>(
+  ctx: RunContext,
+  state: string,
+  source: RosterSource,
+  schema: z.ZodType<T>,
+  due: (stored: RosterRead<T> | null) => boolean,
+  read: (stored: RosterRead<T> | null) => Promise<T | null>,
+  dryRun: boolean,
+): Promise<{ readonly read: RosterRead<T> | null; readonly fresh: boolean }> {
+  const stored = await readRosterState(ctx, state, source, schema);
+  if (!due(stored)) return { read: stored, fresh: false };
+  const payload = await read(stored);
+  if (payload === null) return { read: stored, fresh: false };
+  const next: RosterRead<T> = {
+    state,
+    source,
+    read_on: ctx.today,
+    read_at: ctx.now.toISOString(),
+    payload,
+  };
+  if (!dryRun) await writeRosterState(ctx, next, schema);
+  return { read: next, fresh: true };
+}
+
+function outcomeOf(read: DirectoryRead): string {
+  return read.kind === 'ok' ? (read.refused.length > 0 ? 'ok_partly_refused' : 'ok') : read.kind;
+}
+
+/** The pension entries of a state's template (its statewide entries; PensionEntry). */
+function pensionEntries(template: TemplateOutput | null, state: string): PensionEntry[] {
+  return (template?.template.statewide ?? []).map((entry) => ({
+    state,
+    key: entry.key,
+    title: entry.title,
+    rosterUrl: entry.roster_url,
+  }));
+}
+
+/**
+ * The roster sources of one state on its offices (PIPE-known-bodies step 3, B4): judges, special
+ * districts, state directories, the governing bodies' pages and stage 6's roster pages merged with
+ * the Legistar and Wikidata holders; the facts the directories, body pages, charters and pension
+ * reports state; and the candidate sites for body discovery.
+ */
+async function runRosters(
+  ctx: RunContext,
+  deps: LocalRosterDeps,
+  state: string,
+  input: RosterInputs,
+  dryRun: boolean,
+): Promise<RosterOutputs> {
+  const counts: Record<string, number> = {};
+  const add = (prefix: string, from: Readonly<Record<string, number>>): void => {
+    for (const [name, value] of Object.entries(from)) {
+      const key = `${prefix}${name}`;
+      counts[key] = (counts[key] ?? 0) + value;
+    }
+  };
+  const checks: StageResult['checks'][number][] = [];
+  const datasets: Record<string, StageResult['datasets'][string]> = {};
+  const record = (id: string, read: { read_on: string }, sourceUrl: string, edition?: string) => {
+    datasets[id] = {
+      edition: edition ?? read.read_on,
+      downloaded_on: read.read_on,
+      source_url: sourceUrl,
+    };
+  };
+  const days = deps.refreshDays;
+  const weekly = <T>(stored: RosterRead<T> | null) =>
+    rosterDue(stored?.read_on ?? null, ctx.today, days);
+  const units = (await rowsOf(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)).filter(
+    (unit) => unit.state === state,
+  );
+  const titles = new Map(input.officeRows.map((office) => [office.source_key, office]));
+  const refBySlug = new Map<string, OfficeRefRow>();
+  for (const ref of input.refs) if (!refBySlug.has(ref.slug)) refBySlug.set(ref.slug, ref);
+  const bodyOffices: BodyOffice[] = [...refBySlug.values()].map((ref) => {
+    const title = titles.get(ref.slug)?.title ?? null;
+    return {
+      slug: ref.slug,
+      jurisdictionKey: ref.jurisdiction_key,
+      officeTypeId: ref.office_type_id,
+      seats: ref.seats,
+      label: seatLabelOf(title) ?? officeLabel(title, ref.district_key),
+    };
+  });
+  const seats = new Map(bodyOffices.map((office) => [office.slug, office.seats]));
+  const holdings: RosterHolding[] = [];
+  const facts: Fact[] = [];
+  const listed: ListedHolderRow[] = [];
+  let people = [...input.people];
+  let officeholders = [...input.officeholders];
+
+  // Judges: CourtListener and the court directories, placed by court and seat.
+  const judges = await refreshed(
+    ctx,
+    state,
+    'judges',
+    StoredJudgesSchema,
+    weekly,
+    async () => deps.judges(ctx, state),
+    dryRun,
+  );
+  if (judges.read !== null) {
+    const judicial = bodyOffices
+      .filter((office) => JUDGE_TYPES.has(office.officeTypeId))
+      .map((office) => ({
+        slug: office.slug,
+        officeTypeId: office.officeTypeId,
+        title: titles.get(office.slug)?.title ?? '',
+        label: office.label,
+      }));
+    const placed = placeJudges(judges.read.payload.entries, new Map([[state, judicial]]));
+    add('judges_', placed.counts);
+    for (const skip of placed.skipped) {
+      listed.push({
+        source: 'judge',
+        unit_key: null,
+        office_key: null,
+        name: skip.judge.name,
+        seat_label: skip.judge.seatLabel,
+        reason: skip.reason,
+        source_url: skip.judge.sourceUrl,
+      });
+    }
+    const rows = judgeHolderRows(placed.placed, judges.read.read_at);
+    const known = new Set(officeholders.map((row) => row.source_key));
+    officeholders = [
+      ...officeholders,
+      ...rows.officeholders.filter((row) => !known.has(row.source_key)),
+    ];
+    const knownPeople = new Set(people.map((person) => person.source_key));
+    people = [...people, ...rows.people.filter((person) => !knownPeople.has(person.source_key))];
+    if (judges.read.payload.edition !== null) {
+      record(
+        ROSTER_SOURCE_IDS.courtListener,
+        judges.read,
+        `${COURTLISTENER_BULK_ORIGIN}/`,
+        judges.read.payload.edition,
+      );
+    }
+    if ((judges.read.payload.counts['aoc_read'] ?? 0) > 0) {
+      record(ROSTER_SOURCE_IDS.aoc, judges.read, 'https://supreme.courts.ca.gov/');
+    }
+    checks.push({
+      name: 'judges',
+      passed: true,
+      detail: `edition=${judges.read.payload.edition ?? 'none'} read_on=${judges.read.read_on} placed=${String(placed.counts['placed'] ?? 0)}`,
+    });
+  }
+
+  // Special districts (Texas and Colorado).
+  const districts = await refreshed(
+    ctx,
+    state,
+    'special_districts',
+    StoredDistrictsSchema,
+    weekly,
+    async () => deps.specialDistricts(ctx, state),
+    dryRun,
+  );
+  const candidates: Record<string, SiteCandidates[string]> = {};
+  if (districts.read !== null) {
+    const sdUnits = units
+      .filter((unit) => unit.kind === 'special_district')
+      .map((unit) => ({ key: unit.source_key, name: unit.name, countyGeoid: countyOf(unit) }));
+    const sdOffices = bodyOffices
+      .filter((office) => sdUnits.some((unit) => unit.key === office.jurisdictionKey))
+      .map((office) => ({
+        slug: office.slug,
+        jurisdictionKey: office.jurisdictionKey,
+        officeTypeId: office.officeTypeId,
+        label: office.label,
+      }));
+    const linked = linkSdHolders({
+      districts: districts.read.payload.districts,
+      holders: districts.read.payload.holders,
+      units: sdUnits,
+      offices: sdOffices,
+      today: ctx.today,
+    });
+    add('sd_', linked.counts);
+    for (const source of new Set(districts.read.payload.districts.map((row) => row.source))) {
+      const url =
+        districts.read.payload.districts.find((row) => row.source === source)?.source_url ?? null;
+      if (url !== null) {
+        record(
+          source === 'tx-spdpid' ? ROSTER_SOURCE_IDS.spdpid : ROSTER_SOURCE_IDS.dola,
+          districts.read,
+          url,
+        );
+      }
+    }
+    appendAll(holdings, districtHoldings(linked.links, districts.read.read_at));
+    for (const miss of linked.unmatched) {
+      if (miss.holderName === null) continue;
+      const district = districts.read.payload.districts.find(
+        (row) => row.source === miss.source && row.district_id === miss.districtId,
+      );
+      if (district === undefined) continue;
+      listed.push({
+        source: 'special_district',
+        unit_key: linked.districtUnits.get(`${miss.source}:${miss.districtId}`) ?? null,
+        office_key: null,
+        name: miss.holderName,
+        seat_label: null,
+        reason: miss.reason,
+        source_url: district.source_url,
+      });
+    }
+    for (const candidate of sdSiteCandidates(
+      districts.read.payload.districts,
+      linked.districtUnits,
+    )) {
+      if (candidate.unitKey === null || !/^census:\d{6}$/.test(candidate.unitKey)) continue;
+      const list = candidates[candidate.unitKey] ?? [];
+      if (!list.some((row) => row.url === candidate.site) && list.length < 8) {
+        list.push({ url: candidate.site, found_via: 'state_directory' });
+      }
+      candidates[candidate.unitKey] = list;
+    }
+  }
+
+  // The state directories and the registers' rosters.
+  const directories = await refreshed(
+    ctx,
+    state,
+    'directories',
+    StoredDirectoriesSchema,
+    weekly,
+    async (stored) => {
+      const reads = await deps.directories(ctx, state);
+      const rows: DirectoryHolder[] = [];
+      const outcomes: Record<string, string> = {};
+      let dropped = 0;
+      for (const read of reads) {
+        outcomes[read.directory] = outcomeOf(read);
+        if (read.kind === 'failed') {
+          // A reader that stopped on an unnamed error keeps its last stored rows until it reads again.
+          appendAll(
+            rows,
+            (stored?.payload.rows ?? []).filter((row) => row.directory === read.directory),
+          );
+          continue;
+        }
+        if (read.kind !== 'ok') continue;
+        for (const row of read.rows) {
+          const kept = directoryHolderOf(row);
+          if (kept === null) dropped += 1;
+          else rows.push(kept);
+        }
+      }
+      counts['directory_rows_unkept'] = dropped;
+      return { rows, outcomes };
+    },
+    dryRun,
+  );
+  if (directories.read !== null) {
+    const placed = placeDirectoryRows({
+      rows: directories.read.payload.rows,
+      units,
+      offices: bodyOffices,
+      checkedAt: directories.read.read_at,
+      today: ctx.today,
+    });
+    add('directory_', placed.counts);
+    appendAll(holdings, placed.holdings);
+    appendAll(facts, placed.facts);
+    appendAll(listed, placed.listed);
+    for (const [unit, list] of Object.entries(placed.candidates)) {
+      const known = candidates[unit] ?? [];
+      for (const candidate of list) {
+        if (!known.some((row) => row.url === candidate.url) && known.length < 8)
+          known.push(candidate);
+      }
+      candidates[unit] = known;
+    }
+    for (const [key, outcome] of Object.entries(directories.read.payload.outcomes)) {
+      const url = directories.read.payload.rows.find((row) => row.directory === key)?.source_url;
+      if (outcome.startsWith('ok') && url !== undefined) record(key, directories.read, url);
+    }
+    checks.push({
+      name: 'directories',
+      passed: true,
+      detail: Object.entries(directories.read.payload.outcomes)
+        .sort(([a], [b]) => byteOrder(a, b))
+        .map(([key, outcome]) => `${key}=${outcome}`)
+        .join(' '),
+    });
+  }
+  if (!dryRun && Object.keys(candidates).length > 0) {
+    await writeRosterState(
+      ctx,
+      {
+        state,
+        source: 'site_candidates',
+        read_on: ctx.today,
+        read_at: ctx.now.toISOString(),
+        payload: candidates,
+      },
+      SiteCandidatesSchema,
+    );
+  }
+
+  // The governing bodies' own pages (stored by the daily crawl; no request here).
+  const bodies = await deps.bodies(ctx, state);
+  if (bodies.bodies.length > 0) {
+    const read = bodyFacts({
+      bodies: bodies.bodies,
+      offices: bodyOffices,
+      pages: bodies.pages,
+      today: ctx.today,
+    });
+    add('body_', read.counts);
+    appendAll(facts, read.facts);
+    appendAll(holdings, bodyMemberHoldings(read.members));
+    for (const member of read.listed) {
+      listed.push({
+        source: 'body_page',
+        unit_key: member.unit_key,
+        office_key: null,
+        name: member.name,
+        seat_label: member.seat_label,
+        reason: member.reason,
+        source_url: member.source_url,
+      });
+    }
+  }
+
+  // Stage 6's roster pages.
+  const pages = rosterPageHoldings(
+    await rowsOf(ctx, 's06-extract', state, S06_EXTRACT_FILES.holders, HolderRowSchema),
+    refBySlug,
+  );
+  add('', pages.counts);
+  appendAll(holdings, pages.holdings);
+
+  // Results-derived holders, as second sources only.
+  const derivedPeople = new Map(
+    (await rowsOf(ctx, 's10-derive', state, 'people', BPersonSchema)).map((person) => [
+      person.source_key,
+      person,
+    ]),
+  );
+  const derived: DerivedHolder[] = [];
+  for (const row of await rowsOf(ctx, 's10-derive', state, 'officeholders', BOfficeholderSchema)) {
+    const person = derivedPeople.get(row.person_key);
+    const url = row.field_meta['person']?.source_url ?? null;
+    if (person === undefined || row.until !== null || url === null) continue;
+    const key = holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+    if (key !== null) derived.push({ officeKey: row.office_key, nameKey: key, sourceUrl: url });
+  }
+
+  const merged = mergeRosterHolders({ people, officeholders, holdings, seats, derived });
+  add('', merged.counts);
+  appendAll(listed, merged.listed);
+
+  // Charters (paced: the pass reads only the charters due, within its call budget).
+  const charters = await refreshed(
+    ctx,
+    state,
+    'charters',
+    z.array(CharterRecordSchema),
+    weekly,
+    async (stored) => {
+      const pass = await deps.charters(ctx, state, stored?.payload ?? []);
+      add('charters_', pass.counts);
+      if (pass.stopped !== null) counts[`charters_stopped_${pass.stopped}`] = 1;
+      return [...recordsOfState(pass.records, state)];
+    },
+    dryRun,
+  );
+  if (charters.read !== null) {
+    const charterUnits: CharterUnit[] = units.flatMap((unit) =>
+      unit.kind === 'county' ||
+      unit.kind === 'city' ||
+      unit.kind === 'township' ||
+      unit.kind === 'school_district' ||
+      unit.kind === 'special_district'
+        ? [{ key: unit.source_key, name: unit.name, kind: unit.kind }]
+        : [],
+    );
+    const read = charters.read.payload.find((row) => row.status === 'hydrated');
+    if (read !== undefined)
+      record(ROSTER_SOURCE_IDS.charters, charters.read, 'https://corpuslaw.us/');
+    const stated = charterFacts(charters.read.payload, charterUnits, input.officeRows);
+    add('', stated.counts);
+    appendAll(facts, stated.facts);
+  }
+
+  // Co-op and pension board calendars, and the pension systems' member counts.
+  const template = await readTemplateOutput(ctx, state);
+  const pensions = pensionEntries(template, state);
+  const coops: CoopSite[] = (
+    await rowsOf(ctx, 's02-coops', state, 'jurisdictions', BJurisdictionSchema)
+  )
+    .filter((unit) => unit.kind === 'coop')
+    .map((unit) => ({
+      jurisdictionKey: unit.source_key,
+      name: unit.name,
+      state,
+      website: unit.website,
+    }));
+  const elections = await refreshed(
+    ctx,
+    state,
+    'elections',
+    z.array(CoopElectionRowSchema),
+    weekly,
+    async (stored) => {
+      const previous = stored?.payload ?? [];
+      const fresh = await deps.elections(ctx, state, { coops, pensions }, previous);
+      const byKey = new Map(previous.map((row) => [row.target_key, row]));
+      for (const row of fresh) byKey.set(row.target_key, row);
+      return [...byKey.values()].sort((a, b) => byteOrder(a.target_key, b.target_key));
+    },
+    dryRun,
+  );
+  const electionRows = elections.read?.payload ?? [];
+  if (elections.read !== null) {
+    for (const [kind, id] of [
+      ['coop', ROSTER_SOURCE_IDS.coops],
+      ['pension', ROSTER_SOURCE_IDS.pensions],
+    ] as const) {
+      const site = electionRows.find((row) => row.kind === kind && row.outcome === 'read')?.site;
+      if (site !== undefined && site !== null) record(id, elections.read, site);
+    }
+  }
+  const electorates = electorateFacts(electionRows, pensions, input.refs, state);
+  add('', electorates.counts);
+  appendAll(facts, electorates.facts);
+  counts['election_targets'] = electionRows.length;
+
+  const aliases = merged.people.flatMap(personAliases);
+  return {
+    people: merged.people,
+    aliases,
+    officeholders: merged.officeholders,
+    facts,
+    listed,
+    elections: electionRows,
+    counts,
+    checks,
+    datasets,
+  };
+}
+
+function countyOf(unit: BJurisdiction): string | null {
+  const parent = unit.parent_key;
+  return parent !== null && /^tiger:county:\d{5}$/.test(parent)
+    ? parent.slice('tiger:county:'.length)
+    : null;
+}
+
+/** The stored special districts of a state. */
+export const StoredDistrictsSchema = z.strictObject({
+  districts: z.array(SdDistrictSchema).max(50_000),
+  holders: z.array(SdHolderRowSchema).max(200_000),
+});
+
+// The readers as the command line runs them.
+
+/** A directory's key and its reader, through the fetcher. */
+type DirectoryReader = readonly [
+  directory: string,
+  read: (ctx: RunContext, browser: LocalBrowser | null) => Promise<DirectoryRead>,
+];
+
+/** The directory readers of each state. */
+const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
+  CA: [[CA_ROSTER.key, (ctx) => readCaliforniaRoster(ctx)]],
+  FL: [[FL_DOS.key, () => Promise.resolve(readFloridaDos())]],
+  MD: [[MD_MANUAL.key, (ctx) => readMarylandManual(ctx)]],
+  MI: [[MI_SOS.key, () => Promise.resolve(readMichiganSos())]],
+  MN: [[MN_SOS.key, () => Promise.resolve(readMinnesotaSos())]],
+  NC: [[NC_SOG_FORMS.key, (ctx) => readNorthCarolinaForms(ctx)]],
+  NY: [[NY_DOS_HANDBOOK.key, (ctx) => readNewYorkHandbook(ctx)]],
+  OH: [[OH_SOS_BOARDS.key, (ctx) => readOhioBoards(ctx)]],
+  PA: [
+    [
+      PA_DCED_OFFICIALS.key,
+      (ctx, browser) =>
+        browser === null
+          ? Promise.resolve({ kind: 'deferred', directory: PA_DCED_OFFICIALS.key })
+          : readPennsylvaniaOfficials(ctx, { session: browser }),
+    ],
+  ],
+  VA: [[VA_ELECT_SCHEDULES.key, (ctx) => readVirginiaSchedules(ctx)]],
+  WA: [
+    [WA_SOS_COUNTY_OFFICES.key, (ctx) => readWashingtonCountyOffices(ctx)],
+    [WA_MRSC_PROFILES.key, () => Promise.resolve(readWashingtonMrsc())],
+  ],
+  WI: [[WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)]],
+};
+
+/** The class of an error, for a log line: its name only, never its message. */
+function errorClassOf(error: unknown): string {
+  return error instanceof Error ? error.name.slice(0, 100) : 'UnknownError';
+}
+
+/**
+ * The candidate sites the state directories and special-district rosters gave the state's units at
+ * stage 9b's last run, for governing-body discovery (B1); none before its first.
+ */
+export async function discoveryCandidates(
+  ctx: RunContext,
+  state: string,
+): Promise<ReadonlyMap<string, readonly SiteCandidate[]>> {
+  const stored = await readRosterState(ctx, state, 'site_candidates', SiteCandidatesSchema);
+  return new Map(
+    Object.entries(stored?.payload ?? {}).map(([unit, list]) => [
+      unit,
+      list.map((candidate) => ({
+        url: candidate.url,
+        found_via: candidate.found_via,
+        ...(candidate.pages === undefined ? {} : { pages: candidate.pages }),
+      })),
+    ]),
+  );
+}
+
+/** A browser form session the process opens on first use (PIPE-browser), for the PA export. */
+export type LocalBrowser = () => Promise<PaExportSession>;
+
+const browsers = new WeakMap<RunContext, LocalBrowser>();
+
+/** Gives the process's runs with `ctx` a browser form session (the command opens and closes it). */
+export function presetLocalBrowser(ctx: RunContext, browser: LocalBrowser): void {
+  browsers.set(ctx, browser);
+}
+
+/** The roster readers of the command line, each scoped to one state. */
+export const LOCAL_ROSTERS: LocalRosterDeps = {
+  async judges(ctx, state) {
+    const states = new Set([state]);
+    let courtListener: readonly JudgeRecord[] = [];
+    let edition: string | null = null;
+    const counts: Record<string, number> = {};
+    try {
+      const read = await courtListenerJudges(ctx, states);
+      courtListener = read.judges;
+      edition = read.edition;
+      Object.assign(counts, read.counts);
+    } catch (error) {
+      // Any failure of the CourtListener read (a missing file, a format it cannot read, a failed
+      // decompression) leaves the court directories' judges to stand alone, not the state failed.
+      ctx.log.warn('local.courtlistener_unavailable', { state, errorClass: errorClassOf(error) });
+    }
+    const aoc = await readAocDirectories(ctx, states);
+    const combined = combineJudges(courtListener, aoc.judges, aoc.pages);
+    for (const page of aoc.pages)
+      counts[`aoc_${page.status}`] = (counts[`aoc_${page.status}`] ?? 0) + 1;
+    Object.assign(counts, combined.counts);
+    return StoredJudgesSchema.parse({ entries: combined.entries, counts, edition });
+  },
+  async directories(ctx, state) {
+    const browser = browsers.get(ctx) ?? null;
+    const reads: DirectoryRead[] = [];
+    for (const [directory, read] of DIRECTORY_READERS[state] ?? []) {
+      try {
+        reads.push(await read(ctx, browser));
+      } catch (error) {
+        // One directory's failure is that directory's: the state's other readers still run.
+        ctx.log.warn('local.directory_failed', {
+          state,
+          directory,
+          errorClass: errorClassOf(error),
+        });
+        reads.push({ kind: 'failed', directory });
+      }
+    }
+    const registered = await readRegistryRosters(ctx, { states: [state] });
+    appendAll(reads, registered.reads);
+    return reads;
+  },
+  async specialDistricts(ctx, state) {
+    try {
+      // A row the roster's schema refuses is left out and counted; the state's other rows stand.
+      const skipped = (counts: Readonly<Record<string, number>>): void => {
+        const districts = counts['districts_invalid'] ?? 0;
+        const holders = counts['holders_invalid'] ?? 0;
+        if (districts + holders > 0)
+          ctx.log.warn('local.special_district_rows_invalid', { state, districts, holders });
+      };
+      if (state === 'TX') {
+        const roster = await loadSpdpidRoster(ctx);
+        skipped(roster.counts);
+        return { districts: roster.districts, holders: roster.holders };
+      }
+      if (state === 'CO') {
+        // Colorado's officials sit behind an interactive-use page: read from an owner save only.
+        const listed = await loadDolaDistricts(ctx);
+        skipped(listed.counts);
+        return { districts: listed.districts, holders: [] };
+      }
+    } catch (error) {
+      if (!(error instanceof DatasetUnavailableError) && !(error instanceof SdHeaderError))
+        throw error;
+      ctx.log.warn('local.special_districts_unavailable', { state });
+    }
+    return null;
+  },
+  async bodies(ctx, state) {
+    const bodies = await loadStateBodies(ctx, state);
+    return { bodies, pages: await readBodyPages(ctx, state, bodies) };
+  },
+  async charters(ctx, state, previous) {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    const relevance = Object.fromEntries(
+      [...defaults].map(([type, powers]) => [type, Object.fromEntries(powers)]),
+    );
+    return hydrateCharters({
+      client: createCorpusLawClient({
+        fetcher: ctx.fetcher,
+        bucket: ctx.bucket,
+        env: ctx.env,
+        log: ctx.log,
+      }),
+      states: new Set([state]),
+      previous,
+      now: ctx.now,
+      relevance,
+      log: ctx.log,
+    });
+  },
+  async elections(ctx, state, inputs, previous) {
+    const states = new Set([state]);
+    const pensions = pensionTargets(inputs.pensions, states);
+    const targets = [...coopTargets(inputs.coops, states), ...pensions.targets];
+    const due = dueTargets(targets, previous, ctx.today);
+    const registers = await loadBodiesRegisters();
+    const read = await readElectionTargets(ctx, due, registers, states);
+    return read.rows;
+  },
+  refreshDays: ROSTER_REFRESH_DAYS,
+};
+
 // --- one state ---
 
 export type S09LocalDeps = {
@@ -648,6 +2324,8 @@ export type S09LocalDeps = {
   readonly loadDiscovery: () => Promise<LegistarDiscovery>;
   /** The process's requests to webapi.legistar.com. */
   readonly budget: number;
+  /** The roster readers; without them the stage reads Legistar and Wikidata only. */
+  readonly rosters?: LocalRosterDeps;
 };
 
 const ReviewSchema = z.array(
@@ -935,6 +2613,33 @@ async function runState(
   }
   counts['meeting_times'] = facts.length;
 
+  // The roster sources, merged with the Legistar and Wikidata holders (B4).
+  let rosters: RosterOutputs | null = null;
+  // A state with no office yet (no stage 4 output) has nothing to place a holder on: no source is read.
+  if (deps.rosters !== undefined && refs.length > 0) {
+    rosters = await runRosters(
+      ctx,
+      deps.rosters,
+      state,
+      {
+        refs,
+        officeRows,
+        people: [...people.values()],
+        officeholders: [...officeholders.values()],
+      },
+      opts.dryRun,
+    );
+    people.clear();
+    for (const person of rosters.people) people.set(person.source_key, person);
+    for (const alias of rosters.aliases) {
+      if (!aliases.has(alias.source_key)) aliases.set(alias.source_key, alias);
+    }
+    officeholders.clear();
+    for (const row of rosters.officeholders) officeholders.set(row.source_key, row);
+    appendAll(facts, rosters.facts);
+    Object.assign(datasets, rosters.datasets);
+  }
+
   // Photos (D-942): only for people found through Wikidata or matched to their item.
   const previousPhotos = new Map<string, PhotoRecord>();
   for (const person of previousPeople) {
@@ -990,6 +2695,14 @@ async function runState(
     await opts.out.writeRows(S09_LOCAL_FILES.vacancies, vacancies),
     await opts.out.writeRows(S09_LOCAL_FILES.assets, assets),
   ];
+  if (rosters !== null) {
+    const used = new Set([...officeholders.values()].map((row) => row.person_key));
+    files.push(
+      await opts.out.writeRows(S09_LOCAL_FILES.listedHolders, [...rosters.listed]),
+      await opts.out.writeRows(S09_LOCAL_FILES.coopElections, [...rosters.elections]),
+    );
+    ctx.log.info('local.rosters', { state, ...rosters.counts, people: used.size });
+  }
   const detail = (names: readonly string[]) =>
     names.map((name) => `${name}=${String(counts[name] ?? 0)}`).join(' ');
   return {
@@ -1009,6 +2722,21 @@ async function runState(
         ])} stopped=${run.stop ?? 'no'}`,
       },
       ...checks,
+      ...(rosters === null
+        ? []
+        : [
+            ...rosters.checks,
+            {
+              name: 'rosters',
+              passed: true,
+              detail: Object.entries(rosters.counts)
+                .filter(([, value]) => value !== 0)
+                .sort(([a], [b]) => byteOrder(a, b))
+                .map(([name, value]) => `${name}=${String(value)}`)
+                .join(' ')
+                .slice(0, 2000),
+            },
+          ]),
       { name: 'photos', passed: true, detail: localPhotosDetail(outcomes) },
       {
         name: 'member_types',
@@ -1076,8 +2804,9 @@ export function makeS09Local(deps: S09LocalDeps): StageModule {
   };
 }
 
-/** Stage 9b over data/legistar-discovery.yaml with the 700-request budget. */
+/** Stage 9b over data/legistar-discovery.yaml with the 700-request budget and the roster readers. */
 export const s09Local: StageModule = makeS09Local({
   loadDiscovery: () => loadLegistarDiscovery(),
   budget: LOCAL_REQUEST_BUDGET,
+  rosters: LOCAL_ROSTERS,
 });

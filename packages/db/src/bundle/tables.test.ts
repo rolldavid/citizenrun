@@ -34,6 +34,7 @@ describe('the staged files', () => {
       'campaign_links',
       'legislative_committees',
       'committee_memberships',
+      'office_pay_years',
     ]);
     expect(isFullFile('forms')).toBe(true);
     expect(isFullFile('filings')).toBe(false);
@@ -66,6 +67,27 @@ describe('the staged files', () => {
     };
     expect(ROW_SCHEMAS.district_registrations.safeParse(row).success).toBe(true);
     expect(ROW_SCHEMAS.district_registrations.safeParse({ ...row, active: 101 }).success).toBe(
+      false,
+    );
+  });
+
+  it('stage the pay years after the offices, keyed by office, year and period', () => {
+    expect(isFullFile('office_pay_years')).toBe(true);
+    expect(FULL_FILES.indexOf('office_pay_years')).toBeGreaterThan(FULL_FILES.indexOf('offices'));
+    expect(CIVIC_ID_TABLE.office_pay_years).toBeNull();
+    const row = {
+      source_key: 'fixture-office|2018|year',
+      office_key: 'fixture-office',
+      year: 2018,
+      period: 'year',
+      amount_cents: 1_250_000,
+      basis: 'register',
+      source_url: 'https://example.test/fixture-pay-register',
+      quote: 'Fixture Office 2018 12,500.00',
+      checked_at: '2027-01-15T05:00:00.000Z',
+    };
+    expect(ROW_SCHEMAS.office_pay_years.safeParse(row).success).toBe(true);
+    expect(ROW_SCHEMAS.office_pay_years.safeParse({ ...row, amount_cents: -1 }).success).toBe(
       false,
     );
   });

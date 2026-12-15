@@ -77,7 +77,27 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2608/'
           quote: 'Candidates for members of the board of education in a city school district shall be nominated by petition directed to the board of education and signed by at least one hundred persons qualified to vote at school elections in such district.'
           citation: 'N.Y. Educ. Law § 2608(1)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2503/'
+            quote: 'Shall have in all respects the superintendence, management and control of the educational affairs of the district'
+            citation: 'N.Y. Educ. Law § 2503(3)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
+            quote: 'and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
+            citation: 'N.Y. Real Prop. Tax Law § 485-b(7)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN416/'
+            quote: 'whenever a tax for any of the objects hereinbefore specified shall be legally voted, the board of trustees or board of education shall make out their tax list, and attach their warrant thereto'
+            citation: 'N.Y. Educ. Law § 416(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
+            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay: null
         pay_range: null
         benefits: null
@@ -132,6 +152,15 @@ government_types:
         # is in no source read.
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+          quote: 'The term of office of each member of such board shall be five years, commencing on the first day of July following his election'
+          citation: 'N.Y. Educ. Law § 2502(9-a)(n)'
         schedule: 'ny_school_annual'
         track_set: 'ny_school_rensselaer'
         partisan:
@@ -139,7 +168,27 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
           quote: 'each such candidate shall be required to file a petition containing signatures of at least one hundred registered voters of such district which petition shall not contain any political party or independent body, name or emblem'
           citation: 'N.Y. Educ. Law § 2502(9-a)(c)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2503/'
+            quote: 'Shall have in all respects the superintendence, management and control of the educational affairs of the district'
+            citation: 'N.Y. Educ. Law § 2503(3)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
+            quote: 'and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
+            citation: 'N.Y. Real Prop. Tax Law § 485-b(7)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN416/'
+            quote: 'whenever a tax for any of the objects hereinbefore specified shall be legally voted, the board of trustees or board of education shall make out their tax list, and attach their warrant thereto'
+            citation: 'N.Y. Educ. Law § 416(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
+            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay: null
         pay_range: null
         benefits: null
@@ -188,7 +237,32 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2018/'
           quote: 'In all union free school districts candidates for the office of member of the board of education shall be nominated by petition.'
           citation: 'N.Y. Educ. Law § 2018(a)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN1709/'
+            quote: 'To have in all respects the superintendence, management and control of said union free schools'
+            citation: 'N.Y. Educ. Law § 1709(13)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
+            quote: 'and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
+            citation: 'N.Y. Real Prop. Tax Law § 485-b(7)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN416/'
+            quote: 'whenever a tax for any of the objects hereinbefore specified shall be legally voted, the board of trustees or board of education shall make out their tax list, and attach their warrant thereto'
+            citation: 'N.Y. Educ. Law § 416(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
+            citation: 'N.Y. Civ. Serv. Law § 201(11)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN1723-A/'
+            quote: 'The board of education of any union free school district may authorize the district treasurer or other officer having custody of district moneys to invest moneys of the district in the manner provided by section eleven of the general municipal law.'
+            citation: 'N.Y. Educ. Law § 1723-a'
         pay: null
         pay_range: null
         benefits: null
@@ -223,7 +297,27 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2608/'
           quote: 'Candidates for members of the board of education in a city school district shall be nominated by petition directed to the board of education and signed by at least one hundred persons qualified to vote at school elections in such district.'
           citation: 'N.Y. Educ. Law § 2608(1)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2503/'
+            quote: 'Shall have in all respects the superintendence, management and control of the educational affairs of the district'
+            citation: 'N.Y. Educ. Law § 2503(3)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
+            quote: 'and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
+            citation: 'N.Y. Real Prop. Tax Law § 485-b(7)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN416/'
+            quote: 'whenever a tax for any of the objects hereinbefore specified shall be legally voted, the board of trustees or board of education shall make out their tax list, and attach their warrant thereto'
+            citation: 'N.Y. Educ. Law § 416(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
+            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay: null
         pay_range: null
         benefits: null
@@ -257,7 +351,27 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2018/'
           quote: 'In all common school districts, candidates for the office of member of the board of trustees shall be nominated by petition.'
           citation: 'N.Y. Educ. Law § 2018(c)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN1604/'
+            quote: 'To have in all respects the superintendence, management and control of the educational affairs of the district'
+            citation: 'N.Y. Educ. Law § 1604(30)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B/'
+            quote: 'and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
+            citation: 'N.Y. Real Prop. Tax Law § 485-b(7)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN416/'
+            quote: 'whenever a tax for any of the objects hereinbefore specified shall be legally voted, the board of trustees or board of education shall make out their tax list, and attach their warrant thereto'
+            citation: 'N.Y. Educ. Law § 416(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN1604/'
+            quote: 'to determine the rate of compensation of each teacher'
+            citation: 'N.Y. Educ. Law § 1604(8)'
         pay: null
         pay_range: null
         benefits: null
@@ -304,7 +418,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
           quote: 'No petition shall contain any political party or independent body name or label.'
           citation: 'N.Y. Educ. Law § 2553(10)(d)(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
+            quote: 'The educational affairs in each such city school district shall be under the general management and control of a board of education'
+            citation: 'N.Y. Educ. Law § 2552'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
+            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay: null
         pay_range: null
         benefits: null
@@ -359,7 +483,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
           quote: 'No petition shall contain any political party or independent body name or label.'
           citation: 'N.Y. Educ. Law § 2553(10)(d)(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
+            quote: 'The educational affairs in each such city school district shall be under the general management and control of a board of education'
+            citation: 'N.Y. Educ. Law § 2552'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
+            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay: null
         pay_range: null
         benefits: null
@@ -406,6 +540,15 @@ government_types:
           quote: 'The term of office of each member of such board shall be four years, commencing on the first day of January following his election.'
           citation: 'N.Y. Educ. Law § 2553(9)(e)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+          quote: 'The term of office of each member of such board shall be four years, commencing on the first day of January following his election.'
+          citation: 'N.Y. Educ. Law § 2553(9)(e)'
         schedule: 'ny_school_large_city'
         track_set: 'ny_school_large_city'
         partisan:
@@ -413,7 +556,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
           quote: 'Such elections for such officers shall be governed by the provisions of the election law in the same manner as candidates for office generally to be elected by the voters of the city of Rochester; provided, however, that each such candidate shall be required to file petitions containing at least one thousand signatures.'
           citation: 'N.Y. Educ. Law § 2553(9)(c)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
+            quote: 'The educational affairs in each such city school district shall be under the general management and control of a board of education'
+            citation: 'N.Y. Educ. Law § 2552'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
+            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay: null
         pay_range: null
         benefits: null
@@ -464,7 +617,17 @@ government_types:
         track_set: 'ny_school_large_city'
         # No section read says whether Syracuse's candidates run on party lines.
         partisan: null
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
+            quote: 'The educational affairs in each such city school district shall be under the general management and control of a board of education'
+            citation: 'N.Y. Educ. Law § 2552'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CVS201/'
+            quote: 'The term "legislative body of the government," in the case of school districts, means the board of education, board of trustees or sole trustee, as the case may be.'
+            citation: 'N.Y. Civ. Serv. Law § 201(11)'
         pay: null
         pay_range: null
         benefits: null

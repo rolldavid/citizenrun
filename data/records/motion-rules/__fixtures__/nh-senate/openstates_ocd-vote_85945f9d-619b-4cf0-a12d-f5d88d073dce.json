@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-10-28 02:08:51.896119+00",
+      "2023-12-07 08:11:20.496547+00",
+      "{}",
+      "ocd-vote/85945f9d-619b-4cf0-a12d-f5d88d073dce",
+      "",
+      "VETO MESSAGE - Roll Call Required",
+      "{passage}",
+      "2023-10-26T00:00:00-04:00",
+      "fail",
+      "ocd-bill/750b92b2-a0be-47a8-9a55-6fcb92aa2906",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2023S88"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6bb37101-e039-473c-94d1-24990da260dc",
+        "yes",
+        "1",
+        "ocd-vote/85945f9d-619b-4cf0-a12d-f5d88d073dce"
+      ],
+      [
+        "26153146-8d29-4dbb-852a-792d5af192b4",
+        "no",
+        "22",
+        "ocd-vote/85945f9d-619b-4cf0-a12d-f5d88d073dce"
+      ],
+      [
+        "f803f014-4c22-411a-b4cc-2f7f44fc30df",
+        "other",
+        "1",
+        "ocd-vote/85945f9d-619b-4cf0-a12d-f5d88d073dce"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 08:03:08.032322+00",
+      "2023-11-27 06:06:57.578969+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/750b92b2-a0be-47a8-9a55-6fcb92aa2906",
+      "SB 51",
+      "creating a commission to study charitable gaming and historical horse races and relative to the moratorium on licensed historical horse racing facilities.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-12",
+      "2023-10-26",
+      "Notwithstanding the Governor's Veto, Shall SB 51 Become Law: RC 1Y-22N, Veto Sustained, lacking the necessary two-thirds vote; 10/26/2023;  SJ 21",
+      "2023-05-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "483f03a9-7ceb-42dc-8153-21cd6223190f",
+        "Amendment #2023-0540s",
+        "",
+        "ocd-bill/750b92b2-a0be-47a8-9a55-6fcb92aa2906",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

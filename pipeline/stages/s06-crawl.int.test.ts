@@ -23,6 +23,7 @@ import { fixtureFindingsFile } from '../extract/queue.fixtures.ts';
 import { QueueEntrySchema } from '../extract/queue.ts';
 import type { QueueEntry } from '../extract/queue.ts';
 import { S06_CRAWL_FILES, UnitRowSchema } from '../extract/stage6-files.ts';
+import { promptVersionForEntry } from '../extract/unit-versions.ts';
 import type { UnitRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -264,8 +265,10 @@ describe('stage 6 crawl', () => {
         label: 'State Treasurer, Fixture State, 1 seat',
       },
     ]);
-    expect(roster?.fields).toHaveLength(20);
+    expect(roster?.fields).toHaveLength(23);
     expect(roster?.fields).toContain('vacant_seats');
+    expect(roster?.fields).toContain('holder_seat');
+    expect(roster?.fields).toContain('holder_term_end');
   });
 
   it('jurisdictions are crawled by urgency, then population', async () => {
@@ -314,8 +317,12 @@ describe('stage 6 crawl', () => {
     const { bucket } = await getTestBucket('data');
     await seed(bucket);
     await crawl(bucket, fakeFetcher(bucket, siteAnswers()));
+    // Each text's findings are recorded under the prompt version it is asked with now, as the
+    // collect step records them, so no text is due for another pass (D-1017).
     for (const entry of await incoming(bucket)) {
-      await writeFindings(bucket, fixtureFindingsFile(entry));
+      const file = fixtureFindingsFile(entry);
+      const version = entry.pass === 'A' ? await promptVersionForEntry(bucket, entry) : null;
+      await writeFindings(bucket, version === null ? file : { ...file, prompt_version: version });
     }
     const later = new Date('2026-06-08T06:11:00.000Z');
     const { detail } = await crawl(bucket, fakeFetcher(bucket, siteAnswers()), { now: later });

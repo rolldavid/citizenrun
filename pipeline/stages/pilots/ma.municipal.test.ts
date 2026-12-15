@@ -9,9 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { maRules } from '@citizenrun/rules/states/ma';
 import { maMunicipalPart } from '@citizenrun/rules/states/ma/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -203,6 +206,262 @@ describe('Massachusetts municipal family', () => {
   it('no unit of the family is left without an office', () => {
     for (const key of UNITS) {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
+    }
+  });
+});
+
+// The statute pass (D-942): the city councils of the five charters read and the mayors of Boston
+// and Worcester carry the powers the General Laws and the charters grant them, each with its
+// granting sentence; the town clerk and treasurer carry their own; the tree warden and the
+// moderator hold no power an id names. Boston's charter fixes the day its terms begin. Run on the
+// merged template with the registered module, over this family's saved units. Expected values are
+// written by hand from the fragment and its cited sections.
+type PowerRow = [power: string, relevance: number];
+
+const GENERAL_LAWS = 'https://malegislature.gov/Laws/GeneralLaws/PartI/';
+const BOSTON_CHARTER =
+  'https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf';
+const WORCESTER_CHARTER = 'https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf';
+const MERGED = join(repoRoot(), 'data', 'templates', 'ma');
+
+// c. 40A, § 5 (zoning); c. 40, § 56 (the levy's classes); c. 40, § 59 (tax increment financing);
+// the budget sentence (Boston charter § 48, Worcester charter § 5-2(b), c. 44, § 32); c. 150E, § 1
+// (the council is the "legislative body" that funds a contract's cost items).
+const BOSTON_COUNCIL: readonly PowerRow[] = [
+  ['property-tax-levy', 2],
+  ['tax-abatements', 2],
+  ['police-jail-budget', 2],
+  ['public-employee-bargaining', 2],
+];
+const OTHER_COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 2],
+  ['tax-abatements', 2],
+  ['police-jail-budget', 2],
+  ['public-employee-bargaining', 2],
+];
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'boston-mayor': [
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+    // Charter § 70: the mayor appoints the school committee, which decides.
+    ['school-governance', 1],
+  ],
+  'boston-council-at-large': BOSTON_COUNCIL,
+  'boston-council-district': BOSTON_COUNCIL,
+  // Charter § 4-2(b): the mayor chairs the school committee and votes as any member.
+  'worcester-mayor': [['school-governance', 2]],
+  'worcester-council-at-large': OTHER_COUNCIL,
+  'worcester-council-district': OTHER_COUNCIL,
+  'springfield-council-at-large': OTHER_COUNCIL,
+  'springfield-council-ward': OTHER_COUNCIL,
+  'cambridge-council': OTHER_COUNCIL,
+  'lowell-council-at-large': OTHER_COUNCIL,
+  'lowell-council-district': OTHER_COUNCIL,
+  // c. 51, § 15: the town clerk sits on the board of registrars of voters.
+  'town-clerk': [['election-administration', 2]],
+  // c. 44, § 55: the treasurer invests the revenue cash the town does not need yet.
+  'town-treasurer': [['public-fund-investment', 3]],
+};
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('Massachusetts statute pass, municipal', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: maRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(title);
+    return only;
+  }
+
+  /** An office's power rows, as the expansion writes them. */
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows the entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const found: Record<string, PowerRow[]> = {};
+    for (const type of template.government_types) {
+      for (const o of type.offices) {
+        if (!own.has(o.key) || o.powers.length === 0) continue;
+        found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+        for (const p of o.powers) {
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(
+            p.source_url.startsWith(GENERAL_LAWS) ||
+              p.source_url === BOSTON_CHARTER ||
+              p.source_url === WORCESTER_CHARTER,
+            p.source_url,
+          ).toBe(true);
+        }
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+    // The tree warden keeps the public shade trees and the moderator presides over the meeting: no
+    // id names either power, and `township-officer` has no national default.
+    expect(entry('town-tree-warden').powers).toEqual([]);
+    expect(entry('town-moderator').powers).toEqual([]);
+    // A placeholder office gets no power rows (PIPE-expand step 2), so neither the select board
+    // nor the council each unread city's charter sizes carries any.
+    expect(entry('town-select-board').powers).toEqual([]);
+    expect(entry('city-council').powers).toEqual([]);
+
+    const cases: [string, string, string][] = [
+      [BOSTON_CITY, 'Boston city Mayor', 'boston-mayor'],
+      [BOSTON_CITY, 'Boston city City Council, At Large', 'boston-council-at-large'],
+      [BOSTON_CITY, 'Boston city City Council, District 4', 'boston-council-district'],
+      [NANTUCKET_TOWN, 'Nantucket town Town Clerk', 'town-clerk'],
+      [NANTUCKET_TOWN, 'Nantucket town Town Treasurer', 'town-treasurer'],
+    ];
+    for (const [jurisdiction, title, key] of cases) {
+      expect(powerRows(jurisdiction, title), title).toEqual(entryRows(key));
+      expect(
+        powerRows(jurisdiction, title).map(([power, relevance]) => [power, relevance]),
+        title,
+      ).toEqual(byPower([...(STATUTE_POWERS[key] ?? [])]));
+    }
+    // The quotes the expansion carries are the statutes' and the charter's own words.
+    expect(
+      powerRows(BOSTON_CITY, 'Boston city Mayor').find(([power]) => power === 'school-governance'),
+    ).toEqual([
+      'school-governance',
+      1,
+      'The mayor of Boston shall have the power to appoint the seven members of the school committee subject to the provisions governing the nominating panel',
+      BOSTON_CHARTER,
+    ]);
+    expect(powerRows(NANTUCKET_TOWN, 'Nantucket town Town Treasurer')).toEqual([
+      [
+        'public-fund-investment',
+        3,
+        'A treasurer of a city, town, district or regional school district may invest or deposit the portion of revenue cash as the treasurer shall deem not required to pay expenses until the cash is available',
+        `${GENERAL_LAWS}TitleVII/Chapter44/Section55`,
+      ],
+    ]);
+    // Offices with no quoted power have no rows: the tree warden, the moderator and the two
+    // placeholders.
+    expect(powerRows(NANTUCKET_TOWN, 'Nantucket town Tree Warden')).toEqual([]);
+    expect(powerRows(NANTUCKET_TOWN, 'Nantucket town Moderator')).toEqual([]);
+    expect(powerRows(NANTUCKET_TOWN, 'Nantucket town Select Board')).toEqual([]);
+    expect(powerRows(CHELSEA_CITY, 'Chelsea city City Council')).toEqual([]);
+  });
+
+  it("terms start as the law says: Boston's charter fixes the day", () => {
+    const rule = (key: string) => entry(key).term_start?.value ?? null;
+    // Charter § 9: "the municipal year thereof shall begin on the first Monday in January"; the
+    // mayor holds office "for the four municipal years following the municipal year in which he
+    // is elected" (§ 12), a councillor for the two (§ 14).
+    const firstMondayOfJanuary = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    for (const key of ['boston-mayor', 'boston-council-at-large', 'boston-council-district']) {
+      expect(rule(key), key).toEqual(firstMondayOfJanuary);
+      expect(entry(key).term_start?.source_url, key).toBe(BOSTON_CHARTER);
+    }
+    expect(entry('boston-mayor').term_start?.citation).toBe('Boston City Charter §§ 9, 12');
+    // A mayor elected in November 2025 takes office on Monday 5 January 2026.
+    const boston = entry('boston-mayor').term_start?.value;
+    if (boston === undefined) throw new Error('boston-mayor term_start');
+    expect(termStartDate(boston, 2025)).toBe('2026-01-05');
+    // Worcester's councilors begin "on the first secular day of January" (charter § 2-1(b)), a
+    // day neither a fixed date nor an nth weekday states; a town officer's term begins on the day
+    // after the town's own election, the clerk's on the seventh day (c. 41, § 107); the other
+    // cities' terms are their charters', and chapter 43, § 17 names only the oath day. None is
+    // written.
+    for (const key of [
+      'worcester-mayor',
+      'worcester-council-at-large',
+      'worcester-council-district',
+      'springfield-council-at-large',
+      'springfield-council-ward',
+      'cambridge-council',
+      'lowell-council-at-large',
+      'lowell-council-district',
+      'city-council',
+      'town-select-board',
+      'town-clerk',
+      'town-treasurer',
+      'town-tree-warden',
+      'town-moderator',
+    ]) {
+      expect(rule(key), key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers: the town officers', () => {
+    // c. 41, § 1 elects a town clerk, a town treasurer and a tree warden in every town not
+    // providing otherwise, and c. 39, § 14 the moderator, each on the town's own annual election.
+    for (const key of ['town-clerk', 'town-treasurer', 'town-tree-warden', 'town-moderator']) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set, e.seats.count?.value], key).toEqual([
+        'township-officer',
+        'ma_muni_town_annual',
+        'ma_muni_town_nomination',
+        1,
+      ]);
+    }
+    expect(
+      officesOf(merged, NANTUCKET_TOWN)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [o.title, o.seats, o.placeholder])
+        .sort(),
+    ).toEqual([
+      ['Nantucket town Moderator', 1, false],
+      ['Nantucket town Town Clerk', 1, false],
+      ['Nantucket town Town Treasurer', 1, false],
+      ['Nantucket town Tree Warden', 1, false],
+    ]);
+    // The town fixes its elected officers' pay each year (c. 41, § 108), with no cap: no amount and
+    // no maximum.
+    for (const title of ['Nantucket town Town Clerk', 'Nantucket town Town Treasurer']) {
+      const o = mergedOffice(NANTUCKET_TOWN, title);
+      expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);
     }
   });
 });

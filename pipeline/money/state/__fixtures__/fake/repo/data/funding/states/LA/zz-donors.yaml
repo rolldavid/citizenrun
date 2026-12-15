@@ -1,0 +1,8 @@
+# DATA-funding-state-donors (fixture)
+state: LA
+reviewed_on: 2026-05-01
+donors:
+  - key: state:LA:fixture-energy-council
+    name: Fixture Energy Council
+    spellings: [FIXTURE ENERGY COUNCIL]
+    decided_on: 2026-05-01

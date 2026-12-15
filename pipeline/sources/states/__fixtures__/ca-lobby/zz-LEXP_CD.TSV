@@ -1,0 +1,9 @@
+FILING_ID	AMEND_ID	LINE_ITEM	REC_TYPE	FORM_TYPE	TRAN_ID	RECSUBTYPE	ENTITY_CD	PAYEE_NAML	PAYEE_NAMF	PAYEE_NAMT	PAYEE_NAMS	PAYEE_CITY	PAYEE_ST	PAYEE_ZIP4	CREDCARDCO	BENE_NAME	BENE_POSIT	BENE_AMT	EXPN_DSCR	EXPN_DATE	AMOUNT	MEMO_CODE	MEMO_REFNO	BAKREF_TID
+900001	0	1	LEXP	F635P3C	1	1	OTH	Fixture Employer 17				Testville	ZZ	99999-9999		Fixture Member 5	Assemblymember	1	Fixture lunch	2/3/2025 12:00:00 AM	1			
+900001	1	1	LEXP	F635P3C	1	1	OTH	Fixture Employer 17				Testville	ZZ	99999-9999		Fixture Member 1	Assemblymember	75.25	Fixture lunch	2/3/2025 12:00:00 AM	150.50			
+900001	1	1~2	LEXP	F635P3C	1~2	2	OTH									Fixture Member 2	Senator	75.3						1
+900003	0	LEXP00007	LEXP	F635P3C	LEXP00007	1	OTH	Fixture Employer 17				Testville	ZZ	99999-9999					Fixture lunch	2/3/2025 12:00:00 AM	0			
+900003	0	2~1	LEXP	F635P3C	2~1	2	OTH									Fixture Member 3	Legislative Aide, Asm. Fixture Member 4	See attachment						LEXP00007
+900004	0	1	LEXP	F635P3C	1	1	OTH	Fixture Employer 17				Testville	ZZ	99999-9999		Fixture Member 1	Assemblymember	20.00	Fixture lunch	2/3/2025 12:00:00 AM	20.00			
+900006	0	1	LEXP	F625P3A	1	1	OTH	Fixture Employer 17				Testville	ZZ	99999-9999		Fixture Member 6	Senator	40.00	Fixture lunch	2/3/2025 12:00:00 AM	40.00			
+900001	1	9	LEXP	F635P3C	9	2	OTH	Fixture	broken

@@ -1,0 +1,11 @@
+{
+  "url": "https://supreme.courts.ca.gov/about-court/justices-court",
+  "fetchedAt": "2026-12-14T15:03:45.000Z",
+  "sha256": "4f07df5bea201fb65d01ecc35eb66956dd4134b2ef754f7932cc748b7ce27288",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "74be0b43757a4541617830eb6e36a978ebb617fa1194abf2124a007e59b2705a",
+  "transformations": [
+    "kept the title, the justices submenu and one sentence of the introduction",
+    "added a contact paragraph and two contact links with made-up details"
+  ]
+}

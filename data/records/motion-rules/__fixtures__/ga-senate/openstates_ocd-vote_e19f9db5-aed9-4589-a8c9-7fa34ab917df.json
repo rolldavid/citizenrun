@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-19 08:22:19.875733+00",
+      "2026-11-19 10:00:17.741898+00",
+      "{}",
+      "ocd-vote/e19f9db5-aed9-4589-a8c9-7fa34ab917df",
+      "Senate Vote #555 - 2025-2026 Regular Session",
+      "MOTION FOR THE PREVIOUS QUESTION",
+      "{}",
+      "2026-02-18",
+      "pass",
+      "ocd-bill/338e5786-a35a-4fdd-bcf3-eb1b847689e0",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SB 446 in 2025_26#2026-02-18#Senate Vote #555 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1b129fbe-f602-4b6d-9574-776fd5fc8b81",
+        "yes",
+        "31",
+        "ocd-vote/e19f9db5-aed9-4589-a8c9-7fa34ab917df"
+      ],
+      [
+        "1f7c83a0-0638-4f12-ac26-26c93601e113",
+        "no",
+        "21",
+        "ocd-vote/e19f9db5-aed9-4589-a8c9-7fa34ab917df"
+      ],
+      [
+        "b94e65ee-7fc3-42f1-852e-3a4781a41ff2",
+        "other",
+        "2",
+        "ocd-vote/e19f9db5-aed9-4589-a8c9-7fa34ab917df"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-03 07:28:42.457162+00",
+      "2026-11-19 09:07:42.620535+00",
+      "{\"guid\": 72695}",
+      "ocd-bill/338e5786-a35a-4fdd-bcf3-eb1b847689e0",
+      "SB 446",
+      "Student Scholarship Organizations; State of Georgia to participate in the federal tax credit program for contributions of individuals to scholarship granting organizations; provide",
+      "{bill}",
+      "{EDUCATION,\"REVENUE AND TAXATION\"}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2026-02-02",
+      "2026-03-31",
+      "House Postponed",
+      "2026-02-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6cf01cec-88ad-480f-8c67-ff7a5d3b2d4f",
+        "LC 59 0441S/hss",
+        "",
+        "ocd-bill/338e5786-a35a-4fdd-bcf3-eb1b847689e0",
+        "{\"_version_id\": 5, \"_internal_document_id\": 246793}",
+        ""
+      ],
+      [
+        "1bd8b767-aa5f-4f68-af84-efcb6350b5a5",
+        "As Passed Senate",
+        "",
+        "ocd-bill/338e5786-a35a-4fdd-bcf3-eb1b847689e0",
+        "{\"_version_id\": 3, \"_internal_document_id\": 243077}",
+        ""
+      ],
+      [
+        "fed14a30-217a-490f-b822-54b6cace15c2",
+        "As introduced LC 49 2559",
+        "",
+        "ocd-bill/338e5786-a35a-4fdd-bcf3-eb1b847689e0",
+        "{\"_version_id\": 2, \"_internal_document_id\": 241042}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:37:37.18826+00",
+      "2026-10-30 23:37:37.188276+00",
+      "{}",
+      "ocd-vote/bcbc7871-af98-4150-9c2c-b4b00f4ac7a8",
+      "",
+      "Third Reading in House of Origin",
+      "{}",
+      "2026-03-19",
+      "pass",
+      "ocd-bill/f2d854d4-1654-4f09-a28b-3581bb7a389b",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "HB541#lower#988"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c94119cb-f005-45b0-a025-1934c67829a4",
+        "yes",
+        "69",
+        "ocd-vote/bcbc7871-af98-4150-9c2c-b4b00f4ac7a8"
+      ],
+      [
+        "6f418ce8-de4e-4413-bd2d-2e34579f26ff",
+        "no",
+        "32",
+        "ocd-vote/bcbc7871-af98-4150-9c2c-b4b00f4ac7a8"
+      ],
+      [
+        "54de8b7b-bd98-4060-8a9c-0cef0bfcfdf7",
+        "abstain",
+        "2",
+        "ocd-vote/bcbc7871-af98-4150-9c2c-b4b00f4ac7a8"
+      ],
+      [
+        "75abaeab-7815-4f7f-a3a5-6bb9fc999498",
+        "not voting",
+        "2",
+        "ocd-vote/bcbc7871-af98-4150-9c2c-b4b00f4ac7a8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-03 22:22:57.51484+00",
+      "2026-07-09 22:35:48.967321+00",
+      "{\"AL_BILL_ID\": \"25431803\"}",
+      "ocd-bill/f2d854d4-1654-4f09-a28b-3581bb7a389b",
+      "HB 541",
+      "Primary Elections; require political party registration to vote in primary or primary runoff elections",
+      "{bill}",
+      "{Elections}",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-03-03T05:00:00+00:00",
+      "2026-04-08T04:00:00+00:00",
+      "State Governmental Affairs 1st Amendment (State Governmental Affairs)",
+      "2026-03-19T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0fe64334-33ec-4b27-9fef-3f31a336484e",
+        "State Governmental Affairs 1st Amendment",
+        "",
+        "ocd-bill/f2d854d4-1654-4f09-a28b-3581bb7a389b",
+        "{}",
+        ""
+      ],
+      [
+        "04480391-7ced-4587-8eb9-715bbe2fdae0",
+        "Motion to Adopt - Adopted Roll Call 990",
+        "",
+        "ocd-bill/f2d854d4-1654-4f09-a28b-3581bb7a389b",
+        "{}",
+        ""
+      ],
+      [
+        "4eee7462-dbc6-4d12-8f99-1260b3912f30",
+        "Yarbrough motion to Table - Adopted Roll Call 989",
+        "",
+        "ocd-bill/f2d854d4-1654-4f09-a28b-3581bb7a389b",
+        "{}",
+        ""
+      ],
+      [
+        "754fc897-1c2f-40f9-8927-a2c0764116e3",
+        "Introduced",
+        "",
+        "ocd-bill/f2d854d4-1654-4f09-a28b-3581bb7a389b",
+        "{}",
+        ""
+      ],
+      [
+        "c4a724c3-5ab6-4cda-bdbf-d15c709f4378",
+        "Engrossed",
+        "",
+        "ocd-bill/f2d854d4-1654-4f09-a28b-3581bb7a389b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

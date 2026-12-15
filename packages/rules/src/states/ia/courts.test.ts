@@ -57,7 +57,7 @@ describe('the courts part alone', () => {
 
 const supreme: OfficeRef = fixtureOffice('IA', SUPREME_COURT_JUSTICE, 'supreme court');
 const appeals: OfficeRef = fixtureOffice('IA', COURT_OF_APPEALS_JUDGE, 'court of appeals');
-const GENERAL_2026: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+const GENERAL_2026: ContestRef = { date: '2026-11-03', kind: 'retention', party: null };
 const ALL_TRACKS: (TrackKind | null)[] = [
   'incumbent',
   'party_primary',
@@ -80,7 +80,7 @@ describe('Iowa courts part', () => {
     for (const office of [supreme, appeals]) {
       expect(
         rules.contests({ office, year: 2026 }).map(({ date, kind, party }) => [date, kind, party]),
-      ).toEqual([['2026-11-03', 'general', null]]);
+      ).toEqual([['2026-11-03', 'retention', null]]);
       const tracks = rules.filingTracks({ office, contest: GENERAL_2026 });
       expect(tracks.map((t) => [t.track, t.opensOn, t.closesOn.value])).toEqual([
         ['incumbent', null, '2026-07-22'],
@@ -176,7 +176,7 @@ describe('Iowa courts part', () => {
     // declaration of candidacy (46.20), written as the incumbent's track.
     const [general] = rules.contests({ office: supreme, year: 2026 });
     expect(general?.date).toBe('2026-11-03');
-    expect(general?.kind).toBe('general');
+    expect(general?.kind).toBe('retention');
     expect(general?.dateCitation.citation).toBe('Iowa Code § 39.1');
     const tracks = rules.filingTracks({ office: supreme, contest: GENERAL_2026 });
     expect(tracks.map((t) => t.track)).toEqual(['incumbent']);
@@ -187,7 +187,7 @@ describe('Iowa courts part', () => {
 
   it('no write-in track without a filing rule', () => {
     // Chapter 46 provides no write-in filing for a retention question.
-    for (const contest of [GENERAL_2026, { date: '2030-11-05', kind: 'general', party: null }]) {
+    for (const contest of [GENERAL_2026, { date: '2030-11-05', kind: 'retention', party: null }]) {
       for (const office of [supreme, appeals]) {
         expect(
           rules
@@ -256,7 +256,7 @@ describe('Iowa courts part', () => {
     expect(
       rules.filingTracks({
         office: supreme,
-        contest: { date: '2020-11-03', kind: 'general', party: null },
+        contest: { date: '2020-11-03', kind: 'retention', party: null },
       }),
     ).toEqual([]);
     expect(
@@ -295,5 +295,58 @@ describe('Iowa courts part', () => {
     // The 2028 cycle is not published yet (D-380).
     const text = JSON.stringify(fixtures);
     expect(text).not.toMatch(/2027-|2028-/);
+  });
+});
+
+describe('Iowa courts statute pass', () => {
+  /** The published or statute case of one office's last day in one year. */
+  function closesCase(templateKey: string, year: number) {
+    const found = fixtures
+      .flatMap((f) => f.cases)
+      .find((c) => c.office.templateKey === templateKey && c.contest.date.startsWith(String(year)));
+    if (found === undefined) {
+      throw new Error(`no closing case for ${templateKey} in ${String(year)}`);
+    }
+    return found;
+  }
+
+  it('retention contests are retention', () => {
+    // 46.21: a yes-or-no question on the judicial ballot, held with the general election of each
+    // even year (46.17, 39.1); more yes than no votes keep the judge (46.24(1)), so the contest elects
+    // nobody outright.
+    for (const office of [supreme, appeals]) {
+      for (const year of [2022, 2024, 2026]) {
+        const contests = rules.contests({ office, year });
+        expect(contests.map((c) => [c.kind, c.party, c.electsOutright])).toEqual([
+          ['retention', null, false],
+        ]);
+        const fixture = closesCase(office.templateKey, year);
+        for (const contest of contests) {
+          const ref = { date: contest.date, kind: contest.kind, party: contest.party };
+          expect(ref).toEqual(fixture.contest);
+          expect(
+            rules
+              .filingTracks({ office, contest: ref })
+              .map((t) => ({ track: t.track, closesOn: t.closesOn.value })),
+          ).toEqual(fixture.expect);
+        }
+      }
+    }
+  });
+
+  it('no retention without an anchored year', () => {
+    // No general election is held in an odd year (39.1), so no judicial election (46.17).
+    for (const office of [supreme, appeals]) {
+      for (const year of [2023, 2025, 2027, 2029]) {
+        expect(rules.contests({ office, year }), String(year)).toEqual([]);
+      }
+    }
+  });
+
+  it('a candidates’ general on the same date is not the retention question', () => {
+    const general: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+    for (const office of [supreme, appeals]) {
+      expect(rules.filingTracks({ office, contest: general })).toEqual([]);
+    }
   });
 });

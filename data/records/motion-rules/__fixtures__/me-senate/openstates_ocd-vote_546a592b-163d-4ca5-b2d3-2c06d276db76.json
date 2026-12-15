@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-23 01:05:56.153007+00",
+      "2026-10-17 07:28:50.604836+00",
+      "{}",
+      "ocd-vote/546a592b-163d-4ca5-b2d3-2c06d276db76",
+      "S-RC 219",
+      "SUBSTITUTE JOINT RES FOR COMMITTEE RPT",
+      "{passage}",
+      "2025-05-22",
+      "fail",
+      "ocd-bill/e4f937ea-4fa3-41c4-9007-06451ca1e69d",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280095518&chamber=Senate&serialnumber=219"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "768ac52a-7d5a-4e3f-9052-bc97ea7604c1",
+        "yes",
+        "8",
+        "ocd-vote/546a592b-163d-4ca5-b2d3-2c06d276db76"
+      ],
+      [
+        "a02ff6cc-2536-49bd-9acf-1d2884efdfd1",
+        "no",
+        "25",
+        "ocd-vote/546a592b-163d-4ca5-b2d3-2c06d276db76"
+      ],
+      [
+        "9f3eb6eb-612f-4076-b690-c75c11f7ee57",
+        "other",
+        "2",
+        "ocd-vote/546a592b-163d-4ca5-b2d3-2c06d276db76"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-07 00:26:46.718952+00",
+      "2026-10-17 07:08:05.865689+00",
+      "{}",
+      "ocd-bill/e4f937ea-4fa3-41c4-9007-06451ca1e69d",
+      "SP 10",
+      "Joint Resolution Making Separate Applications To The Congress Of The United States Calling Article V Conventions To Propose Amendments Establishing Term Limits For Members Of Congress And Term Limits For Justices Of The United States Supreme Court",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-01-08",
+      "2025-05-22",
+      "Placed in Legislative Files (DEAD)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3a7fb9ee-a12d-4be8-ac32-f219ed3fbd3b",
+        "LD 0 SP 10",
+        "",
+        "ocd-bill/e4f937ea-4fa3-41c4-9007-06451ca1e69d",
+        "{}",
+        ""
+      ],
+      [
+        "244c0c70-8c5a-4331-bbae-c7485fdd4374",
+        "Amendment C-A (S-119)",
+        "",
+        "ocd-bill/e4f937ea-4fa3-41c4-9007-06451ca1e69d",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

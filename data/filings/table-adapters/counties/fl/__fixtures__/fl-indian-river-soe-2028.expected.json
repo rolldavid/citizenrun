@@ -1,0 +1,50 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-indian-river-soe-2028|2028-11-07|sheriff|Deborah Cooney",
+      "election_kind": "general",
+      "row": {
+        "name": "Deborah Cooney",
+        "first_name": "Deborah",
+        "middle_name": null,
+        "last_name": "Cooney",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=indianriver&election=19"
+      }
+    },
+    {
+      "filing_key": "FL|fl-indian-river-soe-2028|2028-11-07|sheriff|Michael R Dilks",
+      "election_kind": "general",
+      "row": {
+        "name": "Michael R Dilks",
+        "first_name": "Michael",
+        "middle_name": "R",
+        "last_name": "Dilks",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=indianriver&election=19"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "NPA",
+    "REP"
+  ],
+  "statusLabels": [
+    "Filed"
+  ]
+}

@@ -1,17 +1,22 @@
-// Test fixtures of the label flow: a made-up measure and page, their stored texts, a resolver
-// building the four call kinds from them, a rubric with a family for every fixture issue, and
-// queue entries. Nothing here is a real measure, page or person.
+// Test fixtures of the label flow: a made-up measure, page and local matter, their stored texts, a
+// resolver building the five call kinds from them, a rubric with a family for every fixture issue,
+// and queue entries. Nothing here is a real measure, page or person.
 import {
   LABEL_RULES_V1,
+  SCREEN_ISSUE_LINES,
   SCREEN_RULES_V1,
   buildIssueScreenRequest,
   buildLabelARequest,
   buildLabelBRequest,
   buildOwnWordsRequest,
+  buildTagOnlyRequest,
   estimateTokens,
   ownWordsFixedBlock,
+  tagDocument,
+  tagOnlyCustomId,
+  tagOnlyFixedBlock,
 } from '@citizenrun/ai';
-import type { IssueLine, LabelMeasureInput, ScreenItemInput } from '@citizenrun/ai';
+import type { IssueLine, LabelMeasureInput, ScreenItemInput, TagOnlyInput } from '@citizenrun/ai';
 import { storeText, textSha256 } from '../crawlers/text-store.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { RubricFile } from '../lib/data-files-records.ts';
@@ -50,6 +55,20 @@ export const FIXTURE_ISSUE_LINES: readonly IssueLine[] = [
   { id: 'climate', name: 'Fixture issue two' },
 ];
 export const FIXTURE_PAGE_URL = 'https://fixture.example.test/on-the-issues';
+
+/** The made-up local body of the tag fixtures. */
+export const FIXTURE_LOCAL_BODY = 'legistar:fixture-city';
+export const QUOTE_RENT =
+  'No rent for a fixture unit may rise by more than five percent in one year.';
+/** A made-up local matter: its title shares words with its text, as real titles do. */
+export const FIXTURE_MATTER: TagOnlyInput = {
+  title: 'An ordinance limiting rent increases for fixture rental housing',
+  text: [
+    'Section 1. Purpose. This ordinance concerns rent increases for fixture rental housing.',
+    `Section 2. Limit. ${QUOTE_RENT}`,
+    'Section 3. Effective date. This ordinance takes effect thirty days after adoption.',
+  ].join('\n'),
+};
 
 /** A rubric file of `issue` holding the given family names (none: an empty family list). */
 export function fixtureRubricFile(issue: string, names: readonly string[]): RubricFile {
@@ -113,12 +132,16 @@ export function labelEntry(
   overrides: Partial<LabelQueueEntry> = {},
 ): LabelQueueEntry {
   const page = kind === 'own_words';
+  const tag = kind === 'tag_only';
   return {
     kind,
     text_sha256: textSha,
-    body: page ? null : 'us-house',
-    version_key:
-      kind === 'issue_screen' || page ? null : `us-house:fixture-${textSha.slice(0, 8)}:ih`,
+    body: page ? null : tag ? FIXTURE_LOCAL_BODY : 'us-house',
+    version_key: tag
+      ? `${FIXTURE_LOCAL_BODY}:101@t${textSha.slice(0, 12)}`
+      : kind === 'issue_screen' || page
+        ? null
+        : `us-house:fixture-${textSha.slice(0, 8)}:ih`,
     items: null,
     page_url: page ? FIXTURE_PAGE_URL : null,
     last_vote_on: '2026-10-01',
@@ -134,6 +157,14 @@ export class FixtureLabels {
   readonly measures = new Map<string, LabelMeasureInput>();
   readonly screens = new Map<string, readonly ScreenItemInput[]>();
   readonly pages = new Map<string, string>();
+  readonly matters = new Map<string, TagOnlyInput>();
+
+  /** Stores a matter's tag document under `cache/text/` and returns its hash. */
+  async addMatter(bucket: DataBucket, matter: TagOnlyInput = FIXTURE_MATTER): Promise<string> {
+    const sha = await storeText(bucket, tagDocument(matter));
+    this.matters.set(sha, matter);
+    return sha;
+  }
 
   /** Stores a page's text under `cache/text/` and returns its hash. */
   async addPage(bucket: DataBucket, text: string): Promise<string> {
@@ -157,6 +188,15 @@ export class FixtureLabels {
   }
 
   readonly resolve: LabelResolver = (entry, cache) => {
+    if (entry.kind === 'tag_only') {
+      const matter = this.matters.get(entry.text_sha256);
+      if (matter === undefined) return Promise.resolve(null);
+      return Promise.resolve({
+        request: buildTagOnlyRequest(tagOnlyCustomId(entry.text_sha256), matter, SCREEN_ISSUE_LINES)
+          .request,
+        fixedTokens: estimateTokens(tagOnlyFixedBlock(SCREEN_ISSUE_LINES).length),
+      });
+    }
     if (entry.kind === 'own_words') {
       const text = this.pages.get(entry.text_sha256);
       if (text === undefined || entry.page_url === null) return Promise.resolve(null);

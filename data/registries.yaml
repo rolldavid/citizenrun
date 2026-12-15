@@ -1,4 +1,37 @@
-# State registries of special districts, read as a second source.
+# State registries of special districts, read as a second source. A row's `boundary` block names
+# the layer PIPE-registry-boundaries loads (D-321).
+- state: AR
+  name: Fire Districts (FIRE_DISTRICTS)
+  url: https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/59
+  publisher: Arkansas GIS Office
+  licence_text: There are no access and use limitations for this item.
+  retrieved_on: 2026-12-14
+  provides: [boundaries, district_list]
+  boundary:
+    url: https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/59
+    format: geojson
+    name_field: name
+    id_field: fdid_nfirsid
+    type_field: fire_district_type
+    type_values: [FPD]
+    licence_text: There are no access and use limitations for this item.
+    retrieved_on: 2026-12-14
+- state: CA
+  name: California Local Fire Districts
+  url: https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Local_Fire_Districts/FeatureServer/0
+  publisher: California Governor's Office of Emergency Services
+  licence_text: Public. This dataset was updated March, 2025. It has not been fully reviewed for accuracy and is intended to be used for informational purposes only.
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Local_Fire_Districts/FeatureServer/0
+    format: geojson
+    name_field: Name
+    id_field: FDID
+    type_field: null
+    type_values: null
+    licence_text: Public. This dataset was updated March, 2025. It has not been fully reviewed for accuracy and is intended to be used for informational purposes only.
+    retrieved_on: 2026-12-14
 - state: CO
   name: Colorado Special District Mapping Project
   url: https://gis.dola.colorado.gov/CO_SpecialDistrict
@@ -6,6 +39,50 @@
   licence_text: The creator (DOLA) and contributors to this project do not guarantee the accuracy of any information presented, are not liable for any errors or omissions and are not responsible for determining fitness for use, either in this map or in its associated data. This data should not be considered an authoritative source of information.
   retrieved_on: 2026-12-08
   provides: [boundaries, district_list]
+  boundary:
+    url: https://storage.googleapis.com/co-publicdata/dlall.zip
+    format: shapefile
+    name_field: lgname
+    id_field: lgid
+    type_field: lgtypeid
+    type_values:
+      - '6'
+      - '7'
+      - '8'
+      - '9'
+      - '10'
+      - '11'
+      - '12'
+      - '13'
+      - '15'
+      - '16'
+      - '17'
+      - '18'
+      - '19'
+      - '20'
+      - '22'
+      - '23'
+      - '24'
+      - '26'
+      - '28'
+      - '31'
+      - '33'
+      - '35'
+      - '37'
+      - '43'
+      - '45'
+      - '46'
+      - '47'
+      - '51'
+      - '57'
+      - '64'
+      - '69'
+      - '72'
+      - '79'
+      - '81'
+      - '85'
+    licence_text: Currently there is not a single authoritative source for boundary and/or GIS information of these districts ... these boundaries should not be seen as an authoritative source of information
+    retrieved_on: 2026-12-14
 - state: ID
   name: Local Governmental Entity Registry Compliance Report (registry year 2025)
   url: https://transparencyresources.idaho.gov/transparentidaho/documents/sco%20registry%20compliance%20latest%20master%20report.pdf
@@ -20,6 +97,333 @@
   licence_text: No licence stated; published by Minnesota Office of the State Auditor on its own portal
   retrieved_on: 2026-12-06
   provides: [district_list]
+- state: MO
+  name: Public Drinking Water Districts
+  url: https://gis.dnr.mo.gov/host/rest/services/water/PubDrinkingWaterDistricts/MapServer/0
+  publisher: Missouri Department of Natural Resources
+  licence_text: MoDNR, OGI
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gis.dnr.mo.gov/host/rest/services/water/PubDrinkingWaterDistricts/MapServer/0
+    format: geojson
+    name_field: PWSSNAME
+    id_field: PWSSID
+    type_field: null
+    type_values: null
+    licence_text: MoDNR, OGI
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Ambulance Districts (layer 41)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/41
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/41
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Cemetery Districts (layer 42)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/42
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/42
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Drainage Districts (layer 44)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/44
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/44
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Fire Districts (layer 45)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/45
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/45
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Hospital Districts (layer 46)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/46
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/46
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Irrigation Districts (layer 47)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/47
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/47
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Library Districts (layer 48)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/48
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/48
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Mosquito Districts (layer 49)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/49
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/49
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Park Districts (layer 50)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/50
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/50
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Soil Conservation Districts (layer 56)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/56
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/56
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Special Districts (layer 57)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/57
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/57
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Rural Improvement Districts (layer 58)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/58
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/58
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Sewer Districts (layer 59)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/59
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/59
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: MT
+  name: 'MSDI Administrative Boundaries: Water Districts (layer 60)'
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/60
+  publisher: Montana State Library
+  licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/60
+    format: geojson
+    name_field: DistrictName
+    id_field: ID_UK
+    type_field: null
+    type_values: null
+    licence_text: 'The Montana State Library Geographic Information Services provides this product/service for informational purposes only. The Library did not produce it for, nor is it suitable for legal, engineering, or surveying purposes.'
+    retrieved_on: 2026-12-14
+- state: ND
+  name: Rural Water Districts
+  url: https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Rural_Water_Districts/FeatureServer/0
+  publisher: North Dakota State Water Commission
+  licence_text: The North Dakota State Water Commission has compiled this data according to conventional cartographic standards ... is not intended to constitute final or formal publication.
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Rural_Water_Districts/FeatureServer/0
+    format: geojson
+    name_field: NAME
+    id_field: MRI_ID
+    type_field: null
+    type_values: null
+    licence_text: The North Dakota State Water Commission has compiled this data according to conventional cartographic standards ... is not intended to constitute final or formal publication.
+    retrieved_on: 2026-12-14
+- state: NE
+  name: Fire District Response Areas
+  url: https://gis.ne.gov/Enterprise/rest/services/Fire_District_Response_Areas/FeatureServer/0
+  publisher: Nebraska Public Service Commission
+  licence_text: Acknowledgement of the Nebraska Public Service Commission would be appreciated in products derived from this data.
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://gis.ne.gov/Enterprise/rest/services/Fire_District_Response_Areas/FeatureServer/0
+    format: geojson
+    name_field: DsplayName
+    id_field: Agency_ID
+    type_field: null
+    type_values: null
+    licence_text: Acknowledgement of the Nebraska Public Service Commission would be appreciated in products derived from this data.
+    retrieved_on: 2026-12-14
+- state: NM
+  name: New Mexico Soil and Water Conservation Districts
+  url: https://services2.arcgis.com/qXZbWTdPDbTjl7Dy/arcgis/rest/services/NMSWCD/FeatureServer/0
+  publisher: New Mexico Department of Agriculture
+  licence_text: Open Use
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://services2.arcgis.com/qXZbWTdPDbTjl7Dy/arcgis/rest/services/NMSWCD/FeatureServer/0
+    format: geojson
+    name_field: NAME
+    id_field: Abbr
+    type_field: null
+    type_values: null
+    licence_text: Open Use
+    retrieved_on: 2026-12-14
+- state: OR
+  name: Structural Fire Districts (public)
+  url: https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Structural_Fire_Districts_Public/FeatureServer/68
+  publisher: Oregon State Fire Marshal
+  licence_text: These Structural Fire District boundaries are based on data collected from various sources. We recommend verifying any critical information independently.
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Structural_Fire_Districts_Public/FeatureServer/68
+    format: geojson
+    name_field: Agency_Name
+    id_field: FDID_DCIN
+    type_field: Category
+    type_values: [Rural Fire Protection District, County Special District, Water District]
+    licence_text: These Structural Fire District boundaries are based on data collected from various sources. We recommend verifying any critical information independently.
+    retrieved_on: 2026-12-14
+- state: OR
+  name: Soil and Water Conservation District Boundaries
+  url: https://maps.oda.oregon.gov/arcgis/rest/services/Framework/ODA_AdminBnds_SoilWaterConservationDistrictBoundary/MapServer/0
+  publisher: Oregon Department of Agriculture
+  licence_text: Public
+  retrieved_on: 2026-12-14
+  provides: [boundaries]
+  boundary:
+    url: https://maps.oda.oregon.gov/arcgis/rest/services/Framework/ODA_AdminBnds_SoilWaterConservationDistrictBoundary/MapServer/0
+    format: geojson
+    name_field: SWCD_Name
+    id_field: JoinField
+    type_field: null
+    type_values: null
+    licence_text: Public
+    retrieved_on: 2026-12-14
+- state: SC
+  name: South Carolina Special Purpose Districts 2024 Biennial Directory
+  url: https://sos.sc.gov/sites/sos/files/Documents/Mail%20In%20Service/Municipalities/2024%20SPD%20Directory.pdf
+  publisher: South Carolina Secretary of State
+  licence_text: No licence stated; published by South Carolina Secretary of State on its own portal
+  retrieved_on: 2026-12-14
+  provides: [district_list, rosters]
 - state: TX
   name: Special Purpose District Public Information Database
   url: https://spdpid.comptroller.texas.gov/
