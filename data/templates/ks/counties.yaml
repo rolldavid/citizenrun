@@ -33,9 +33,9 @@ government_types:
           district_count: null
           label_pattern: null
         body_size:
-          value: 7
+          value: 1
           source_url: 'https://www.jocogov.org/sites/default/files/files/2021-10/bocc-home-rule-charter.pdf'
-          quote: 'composed of seven members. Six of the districts shall each have one Commissioner elected from its respective district.'
+          quote: "The seventh Commissioner shall be elected at-large and shall serve as the Commission's Chair."
           citation: 'Johnson County Home Rule Charter, § 2.01'
         stagger:
           - group: 'A'
