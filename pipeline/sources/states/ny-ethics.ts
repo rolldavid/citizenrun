@@ -31,8 +31,13 @@ export type { ListingCheck, SeenDocument } from '../house-ethics.ts';
 
 // ---- Shapes the state readers share ------------------------------------------------------------
 
-export type StateEthicsPublisher = 'ny-ethics-enforcement' | 'wv-ethics-decisions';
-export type StateStatementPublisher = 'ny-ethics-fds' | 'wv-ethics-fds';
+export type StateEthicsPublisher =
+  | 'ny-ethics-enforcement'
+  | 'wv-ethics-decisions'
+  | 'sc-ethics-orders'
+  | 'ok-ethics-settlements'
+  | 'nv-ethics-opinions';
+export type StateStatementPublisher = 'ny-ethics-fds' | 'wv-ethics-fds' | 'ky-klec-fds';
 
 /** A state's published final disposition about a named person, as EthicsDocument is for Congress. */
 export type StateEthicsDocument = Omit<EthicsDocument, 'publisher'> & {
