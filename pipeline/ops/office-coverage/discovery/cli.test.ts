@@ -110,7 +110,7 @@ describe('runDiscovery', () => {
     const summary = await runDiscovery(
       {
         out,
-        states: ['WA', 'CA', 'AK'],
+        states: ['WA', 'CA', 'ZZ'],
         asOf: AS_OF,
         units: null,
         expected: null,
@@ -124,6 +124,6 @@ describe('runDiscovery', () => {
     const unmeasured = (await readFile(join(out, 'unmeasured.ndjson'), 'utf8')).trim().split('\n');
     expect(
       unmeasured.map((line) => (JSON.parse(line) as { state: string; reason: string }).reason),
-    ).toEqual(['no_template_and_no_units', 'no_units', 'no_units']);
+    ).toEqual(['no_units', 'no_units', 'no_template_and_no_units']);
   }, 30_000);
 });
