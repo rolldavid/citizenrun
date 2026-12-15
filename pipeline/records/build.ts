@@ -86,6 +86,7 @@ import {
   mergeLabelsQueue,
   orderLabelsQueue,
   readLabelQueue,
+  isMinutesKind,
   relabelPlan,
   tagOnlyEntries,
   writeLabelQueue,
@@ -377,7 +378,9 @@ async function writeQueue(
     relabel,
   );
   if (merged.length === existing.length) return queued;
-  for (const entry of merged.slice(existing.length)) queued[entry.kind] += 1;
+  for (const entry of merged.slice(existing.length)) {
+    if (!isMinutesKind(entry.kind)) queued[entry.kind] += 1;
+  }
   const bodySort = new Map(inputs.bodies.map((body) => [body.key, body.sort]));
   await writeLabelQueue(ctx.bucket, orderLabelsQueue(merged, bodySort));
   return queued;

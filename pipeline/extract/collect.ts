@@ -1,7 +1,8 @@
 // `ai-collect` (PIPE-ai-runner "Collect", D-284): adopt orphan batches, then for every ended batch
 // store its results, write a findings file per item, settle each reservation once in its own month,
 // put failed items back in the queue, queue pass B, rebuild the touched states' `s06-extract`
-// output, and write the ledger with the month total last.
+// output, and write the ledger with the month total last. Label batches settle on the `labels`
+// line and minutes batches on the `minutes` line (D-942 O-Q).
 import { gunzipSync } from 'node:zlib';
 import {
   AI_MODEL,
@@ -52,11 +53,13 @@ import {
 } from './batch-files.ts';
 import type { BatchResultLine, Manifest } from './batch-files.ts';
 import { readFindings, writeFindings } from './findings-file.ts';
+import { collectMinutesItem } from './minutes-collect.ts';
 import type { Finding, FindingsFile } from './findings-file.ts';
 import { keptFindings } from './findings.ts';
 import {
   labelsCapOf,
   ledgerMonth,
+  minutesCapOf,
   readLedgerObjects,
   writeLedgerObject,
   writeMonthTotal,
@@ -620,6 +623,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   const toQueue: QueueEntry[] = [];
   const toLabelQueue: LabelQueueEntry[] = [];
   let labelItems = 0;
+  let minutesItems = 0;
   const processed: string[] = [];
   const touched = new Set<string>();
   let ended = 0;
@@ -671,6 +675,33 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
           collected.settle.usage,
           collected.settle.microUsd,
           'labels',
+        );
+      }
+      processed.push(batchId);
+      continue;
+    }
+
+    if (manifest.purpose === 'minutes') {
+      // The two minutes passes: findings MA and MB, settled on the `minutes` line.
+      for (const item of manifest.items) {
+        items += 1;
+        minutesItems += 1;
+        const result = byCustomId.get(item.custom_id);
+        if (result === undefined) missingResults += 1;
+        const collected = await collectMinutesItem(
+          ctx,
+          manifest,
+          item,
+          result ?? { customId: item.custom_id, type: 'errored', errorType: 'missing' },
+        );
+        appendAll(toLabelQueue, collected.requeue);
+        await ledger.settle(
+          manifest,
+          batchId,
+          item,
+          collected.settle.usage,
+          collected.settle.microUsd,
+          'minutes',
         );
       }
       processed.push(batchId);
@@ -838,7 +869,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     await bucket.delete(markers);
   }
   for (const month of months) {
-    await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log);
+    await writeMonthTotal(bucket, month, ctx.now, labelsCapOf(ctx.env), log, minutesCapOf(ctx.env));
   }
 
   const report: CollectReport = {
@@ -864,6 +895,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
     missingResults,
     textMissing,
     labelItems,
+    minutesItems,
     labelsQueued: labelQueued.added,
     exitCode,
   });

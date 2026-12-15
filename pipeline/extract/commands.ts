@@ -3,7 +3,7 @@
 import { LABEL_CACHE } from '@citizenrun/ai';
 import type { AiClient } from '@citizenrun/ai';
 import type { Command } from '../cli.ts';
-import { EnvError } from '../env.ts';
+import { EnvError, MINUTES_BUDGET_DEFAULT_USD } from '../env.ts';
 import type { PipelineEnv } from '../env.ts';
 import type { ParsedArgs } from '../lib/args.ts';
 import { repoRoot } from '../lib/paths.ts';
@@ -15,6 +15,8 @@ import { s06Extract } from '../stages/s06-extract.ts';
 import { listOpenMarkers } from './batch-files.ts';
 import { MAX_CALIBRATION_PAGES, runCalibrate } from './calibrate.ts';
 import { runCollect } from './collect.ts';
+import { runMinutesSubmit } from './minutes-submit.ts';
+import type { MinutesResolver } from './minutes-submit.ts';
 import { runSubmit } from './submit.ts';
 
 export type AiCommandDeps = { readonly aiFor: (env: PipelineEnv) => AiClient | null };
@@ -29,6 +31,14 @@ export type LabelCommandDeps = {
     vocabulary: LabelSubmitDeps['vocabulary'];
     held: ReadonlySet<string>;
   } | null>;
+};
+
+/**
+ * The minutes source of `ai-submit --kind minutes` (D-942 O-Q): the resolver giving each queued
+ * pass its body's name, meeting date and stored text, or null when no minutes source exists yet.
+ */
+export type MinutesCommandDeps = {
+  minutes: (ctx: RunContext) => Promise<MinutesResolver | null>;
 };
 
 /** Logs `ai.skipped` once and returns true when the key is not set (D-562). */
@@ -84,8 +94,8 @@ function aiSetup(
   return { ai, budgetUsd };
 }
 
-const SUBMIT_USAGE = 'ai-submit [--kind pages|label] [--urgent] [--dry-run]';
-const SUBMIT_KINDS: ReadonlySet<string> = new Set(['pages', 'label']);
+const SUBMIT_USAGE = 'ai-submit [--kind pages|label|minutes] [--urgent] [--dry-run]';
+const SUBMIT_KINDS: ReadonlySet<string> = new Set(['pages', 'label', 'minutes']);
 const SUBMIT_FLAGS: ReadonlySet<string> = new Set(['kind', 'urgent']);
 /** `--urgent` takes no value: the command line hands it on as the flag `urgent` with this value. */
 const URGENT = 'urgent';
@@ -145,8 +155,39 @@ async function runLabelSubmitCommand(
   return report.exitCode;
 }
 
+/**
+ * `ai-submit --kind minutes` (D-942 O-Q): the no_key skip first, before any bucket read; then the
+ * budget, the `minutes` sub-cap (AI_MINUTES_BUDGET_USD, 10 dollars when unset), the minutes
+ * source, and the submit of the queue's minutes passes.
+ */
+async function runMinutesSubmitCommand(
+  ctx: RunContext,
+  deps: AiCommandDeps & Partial<MinutesCommandDeps>,
+): Promise<number> {
+  if (skipWithoutKey(ctx, 'ai-submit --kind minutes')) {
+    return 0;
+  }
+  const setup = aiSetup(ctx, deps);
+  if (setup === 2) {
+    return 2;
+  }
+  const resolve = deps.minutes === undefined ? null : await deps.minutes(ctx);
+  if (resolve === null) {
+    ctx.log.info('minutes_submit.no_source', {});
+    return 0;
+  }
+  const report = await runMinutesSubmit(ctx, {
+    ...setup,
+    minutesBudgetUsd: ctx.env.AI_MINUTES_BUDGET_USD ?? MINUTES_BUDGET_DEFAULT_USD,
+    resolve,
+  });
+  return report.exitCode;
+}
+
 /** `ai-submit`, `ai-calibrate` and `ai-collect`; the command line registers every command this returns. */
-export function aiCommands(deps: AiCommandDeps & Partial<LabelCommandDeps>): readonly Command[] {
+export function aiCommands(
+  deps: AiCommandDeps & Partial<LabelCommandDeps> & Partial<MinutesCommandDeps>,
+): readonly Command[] {
   return [
     {
       name: 'ai-submit',
@@ -166,6 +207,9 @@ export function aiCommands(deps: AiCommandDeps & Partial<LabelCommandDeps>): rea
         const urgent = urgentFlag !== undefined;
         if (kind === 'label') {
           return runLabelSubmitCommand(ctx, deps);
+        }
+        if (kind === 'minutes') {
+          return runMinutesSubmitCommand(ctx, deps);
         }
         if (skipWithoutKey(ctx, urgent ? 'ai-submit --urgent' : 'ai-submit')) {
           return 0;
