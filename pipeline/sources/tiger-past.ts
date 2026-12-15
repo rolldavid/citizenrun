@@ -1,6 +1,9 @@
 // The TIGER congressional and state legislative layers of the vintages the 2018 to 2024 elections
 // used (PIPE-results-money; `tiger-cd-past` and `tiger-sld-past`), found by listing each
 // layer directory of the year and downloaded through the fetcher into `datasets/<id>/<year>/`.
+// Where a state's plan at an election differs from that year's TIGER layer (PLAN_CHANGES), the
+// plan's official shape is read in its place or, with none, the layer is redrawn and P8-23 maps
+// none of its districts.
 import type { Readable } from 'node:stream';
 import mapshaper from 'mapshaper';
 import { multiPolygonToWkb, toHex } from '../lib/wkb.ts';
@@ -17,6 +20,18 @@ import { datasetTempFile, directoryLinks, ensureDatasetFile } from './dataset.ts
 
 export const SOURCE_IDS = ['tiger-cd-past', 'tiger-sld-past'] as const;
 
+/**
+ * The data/sources.yaml ids of the official plan files of PLAN_CHANGES, kept out of SOURCE_IDS
+ * until each has its sources row.
+ */
+export const PLAN_SOURCE_IDS = ['ncleg-district-plans'] as const;
+
+/** Every dataset this module stores; each edition is the election year it serves. */
+export const YEAR_EDITION_DATASETS: readonly string[] = Object.freeze([
+  ...SOURCE_IDS,
+  ...PLAN_SOURCE_IDS,
+]);
+
 export type PastLayer = 'cd' | 'sldu' | 'sldl';
 
 export type PastFeature = {
@@ -26,8 +41,123 @@ export type PastFeature = {
 };
 
 export type PastLayerResult =
-  | { status: 'ok'; features: readonly PastFeature[]; file: string }
-  | { status: 'missing' | 'needs_seed' | 'failed'; detail: string };
+  | {
+      status: 'ok';
+      features: readonly PastFeature[];
+      file: string;
+      /** The dataset and edition the shapes were read from: an official plan's, or the layer's. */
+      dataset?: string;
+      edition?: string;
+    }
+  | { status: 'missing' | 'needs_seed' | 'failed' | 'redrawn'; detail: string };
+
+/** An official plan file read in place of a TIGER layer: a zipped shapefile with its `.prj`. */
+export type OfficialPlan = {
+  readonly dataset: (typeof PLAN_SOURCE_IDS)[number];
+  readonly url: string;
+  /** The page that lists the file and names the election the plan served. */
+  readonly sourceUrl: string;
+  /** The stored file name. */
+  readonly file: string;
+  /** The field that holds the district number. */
+  readonly districtField: string;
+  /** The plan's districts, numbered 1 to this. */
+  readonly districts: number;
+};
+
+/** A state's plan at an election that differs from the TIGER layer of that year. */
+export type PlanChange = {
+  readonly year: number;
+  readonly state: string;
+  readonly stateFips: string;
+  readonly layer: PastLayer;
+  /** What put the plan in force. */
+  readonly basis: string;
+  /** The official shape; null when none is read, so the layer is redrawn. */
+  readonly plan: OfficialPlan | null;
+};
+
+const NCLEG_PLANS = 'https://www.ncleg.gov/Redistricting';
+const NCLEG_FILES = 'https://www.ncleg.gov/Files/GIS/Plans_Main/';
+
+/**
+ * The plans in force at the 2020 general that differ from the layers TIGER2020 holds: its CD
+ * layer is the 116th Congress's (TIGER has no 117th Congress file) and its SLDU and SLDL layers
+ * are the 2018 State Legislative Districts. North Carolina's three 2019 plans are read from the
+ * General Assembly's files. Virginia's House of Delegates (the court's remedial plan of 2019) and
+ * Mississippi's Senate (Joint Resolution 202 of 2019) have no official shape read, so they are
+ * redrawn.
+ */
+export const PLAN_CHANGES: readonly PlanChange[] = Object.freeze([
+  {
+    year: 2020,
+    state: 'NC',
+    stateFips: '37',
+    layer: 'cd',
+    basis: 'nc-sl-2019-249',
+    plan: {
+      dataset: 'ncleg-district-plans',
+      url: `${NCLEG_FILES}Congress_2019/HB1029%203rd%20Edition%20-%20Shapefile.zip`,
+      sourceUrl: NCLEG_PLANS,
+      file: 'congress-sl-2019-249.zip',
+      districtField: 'DISTRICT',
+      districts: 13,
+    },
+  },
+  {
+    year: 2020,
+    state: 'NC',
+    stateFips: '37',
+    layer: 'sldu',
+    basis: 'nc-sl-2019-219',
+    plan: {
+      dataset: 'ncleg-district-plans',
+      url: `${NCLEG_FILES}Senate_2019/Senate%20Consensus%20Nonpartisan%20Map%20v3_Shapefile.zip`,
+      sourceUrl: NCLEG_PLANS,
+      file: 'senate-sl-2019-219.zip',
+      districtField: 'DISTRICT',
+      districts: 50,
+    },
+  },
+  {
+    year: 2020,
+    state: 'NC',
+    stateFips: '37',
+    layer: 'sldl',
+    basis: 'nc-sl-2019-220',
+    plan: {
+      dataset: 'ncleg-district-plans',
+      url: `${NCLEG_FILES}House_2019/HB%201020%20H%20Red%20Comm%20CSBK-25_Shapefile.zip`,
+      sourceUrl: NCLEG_PLANS,
+      file: 'house-sl-2019-220.zip',
+      districtField: 'DISTRICT',
+      districts: 120,
+    },
+  },
+  {
+    year: 2020,
+    state: 'VA',
+    stateFips: '51',
+    layer: 'sldl',
+    basis: 'va-bethune-hill-remedial-2019',
+    plan: null,
+  },
+  { year: 2020, state: 'MS', stateFips: '28', layer: 'sldu', basis: 'ms-jr-202-2019', plan: null },
+]);
+
+/** The plan change of a state's layer at an election, or null when the TIGER layer holds its plan. */
+export function planChangeFor(
+  year: number,
+  layer: PastLayer,
+  stateFips: string,
+  changes: readonly PlanChange[] = PLAN_CHANGES,
+): PlanChange | null {
+  return (
+    changes.find(
+      (change) => change.year === year && change.layer === layer && change.stateFips === stateFips,
+    ) ?? null
+  );
+}
 
 const TIGER_BASE = 'https://www2.census.gov/geo/tiger/';
 const LAYER_DIR: Readonly<Record<PastLayer, string>> = { cd: 'CD', sldu: 'SLDU', sldl: 'SLDL' };
@@ -238,6 +368,126 @@ async function readPastLayer(
   return readGeoJsonLayer(json, { layer, fields: { id: fields.id, name: fields.name } });
 }
 
+/** An official plan file whose districts are not the plan's: one missing, repeated or out of range. */
+export class PlanShapeError extends Error {
+  override readonly name = 'PlanShapeError';
+}
+
+/** The GEOID and district code of a plan's district, as the TIGER layer of its kind writes them. */
+function planIds(
+  stateFips: string,
+  layer: PastLayer,
+  district: number,
+): { geoid: string; code: string } {
+  const code = String(district).padStart(layer === 'cd' ? 2 : 3, '0');
+  return { geoid: `${stateFips}${code}`, code };
+}
+
+/**
+ * An official plan's features, reprojected from the file's own `.prj` to longitude and latitude on
+ * NAD83 as TIGER's are, with the GEOID and code of the TIGER layer of their kind. Throws
+ * PlanShapeError unless the districts are exactly 1 to `plan.districts`, each once.
+ */
+export async function readPlanLayer(
+  zipPath: string,
+  plan: OfficialPlan,
+  layer: PastLayer,
+  stateFips: string,
+): Promise<PastFeature[]> {
+  if (!FIPS.test(stateFips)) {
+    throw new TypeError('a state FIPS code is two digits');
+  }
+  const parts = await shapefileParts(zipPath);
+  if (!parts.has('prj')) {
+    throw new LayerArchiveError('the archive has no .prj file');
+  }
+  const inputs: Record<string, Uint8Array> = {};
+  for (const [part, name] of parts) {
+    inputs[`in.${part}`] = await readAll(await openZipEntry(zipPath, name), null);
+  }
+  const output = await mapshaper.applyCommands(
+    '-i in.shp encoding=utf8 -proj +proj=longlat +datum=NAD83 -o out.json format=geojson',
+    inputs,
+  );
+  const file = output['out.json'];
+  if (file === undefined) {
+    throw new Error('mapshaper wrote no out.json');
+  }
+  const json = JSON.parse(typeof file === 'string' ? file : Buffer.from(file).toString('utf8')) as {
+    features?: { properties?: Record<string, unknown> | null }[];
+  };
+  const seen = new Set<number>();
+  const codes = new Map<string, string>();
+  for (const feature of json.features ?? []) {
+    const raw = feature.properties?.[plan.districtField];
+    const text = typeof raw === 'number' ? String(raw) : typeof raw === 'string' ? raw.trim() : '';
+    const district = /^\d{1,3}$/.test(text) ? Number(text) : Number.NaN;
+    if (!Number.isInteger(district) || district < 1 || district > plan.districts) {
+      throw new PlanShapeError(`a feature has no district from 1 to ${String(plan.districts)}`);
+    }
+    if (seen.has(district)) {
+      throw new PlanShapeError(`district ${String(district)} appears twice`);
+    }
+    seen.add(district);
+    const ids = planIds(stateFips, layer, district);
+    codes.set(ids.geoid, ids.code);
+    feature.properties = { GEOID: ids.geoid, NAMELSAD: `District ${String(district)}` };
+  }
+  if (seen.size !== plan.districts) {
+    throw new PlanShapeError(
+      `the file holds ${String(seen.size)} districts, not ${String(plan.districts)}`,
+    );
+  }
+  const { features } = await readGeoJsonLayer(json, {
+    layer,
+    fields: { id: 'GEOID', name: 'NAMELSAD' },
+  });
+  return features.map((feature) => ({
+    geoid: feature.geoid,
+    code: codes.get(feature.geoid) ?? '',
+    wkbHex: toHex(multiPolygonToWkb(feature.coords)),
+  }));
+}
+
+/** A change's official plan, downloaded through the fetcher into `datasets/<plan dataset>/<year>/`. */
+async function loadPlan(
+  ctx: RunContext,
+  change: PlanChange,
+  plan: OfficialPlan,
+): Promise<PastLayerResult> {
+  const edition = String(change.year);
+  const got = await ensureDatasetFile(ctx, {
+    dataset: plan.dataset,
+    edition,
+    url: plan.url,
+    file: plan.file,
+    sourceUrl: plan.sourceUrl,
+    expectContentType: ZIP_TYPES,
+    maxBytes: PAST_MAX_BYTES,
+  });
+  if (!('key' in got)) {
+    return 'needsSeed' in got
+      ? { status: 'needs_seed', detail: `plan:${plan.file}` }
+      : { status: 'failed', detail: `plan:${got.failed}:${plan.file}` };
+  }
+  const temp = await datasetTempFile(ctx, got.key, '.zip');
+  try {
+    const features = await readPlanLayer(temp.path, plan, change.layer, change.stateFips);
+    return { status: 'ok', file: plan.file, features, dataset: plan.dataset, edition };
+  } catch (error) {
+    if (
+      error instanceof PlanShapeError ||
+      error instanceof LayerArchiveError ||
+      error instanceof LayerFieldError
+    ) {
+      return { status: 'failed', detail: `plan_shape:${plan.file}:${error.message}` };
+    }
+    throw error;
+  } finally {
+    await temp.remove();
+  }
+}
+
 /** The listing page of a year's layer, as text; throws the fetch result's reason. */
 async function listing(ctx: RunContext, url: string): Promise<string> {
   const result = await ctx.fetcher.fetch({ url, class: 'dataset' });
@@ -266,14 +516,21 @@ class PastLayerError extends Error {
 /**
  * The state's features of one past layer: GEOID, district code and the lookup shape as hex WKB,
  * unsimplified. A state with no file in the listing (Nebraska's SLDL; DC has no legislature) is
- * `missing`, which is not an error.
+ * `missing`, which is not an error. A layer of `changes` with no official shape is `redrawn`
+ * before any request; one with a shape is read from the plan's file once the year's TIGER file is
+ * confirmed, since the results stage records that layer's edition for every `ok` layer.
  */
 export async function loadPastLayer(
   ctx: RunContext,
   year: number,
   layer: PastLayer,
   stateFips: string,
+  changes: readonly PlanChange[] = PLAN_CHANGES,
 ): Promise<PastLayerResult> {
+  const change = planChangeFor(year, layer, stateFips, changes);
+  if (change !== null && change.plan === null) {
+    return { status: 'redrawn', detail: change.basis };
+  }
   const dir = pastLayerDir(year, layer);
   let file: string | null;
   try {
@@ -301,6 +558,9 @@ export async function loadPastLayer(
       ? { status: 'needs_seed', detail: file }
       : { status: 'failed', detail: `${got.failed}:${file}` };
   }
+  if (change !== null && change.plan !== null) {
+    return loadPlan(ctx, change, change.plan);
+  }
   const national = file.includes('_us_');
   const temp = await datasetTempFile(ctx, got.key, '.zip');
   try {
@@ -309,6 +569,8 @@ export async function loadPastLayer(
     return {
       status: 'ok',
       file,
+      dataset: pastDataset(layer),
+      edition: String(year),
       features: features.map((feature) => ({
         geoid: feature.geoid,
         code: String(feature.properties[field] ?? ''),
