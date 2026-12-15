@@ -25,7 +25,11 @@ statewide:
         citation: 'Vt. Const. ch. II, § 3'
       district_count: null
       label_pattern: null
-    body_size: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The Supreme Executive power shall be exercised by a Governor, or in the Governor’s absence, a Lieutenant-Governor.'
+      citation: 'Vt. Const. ch. II, § 3'
     stagger:
       - group: 'A'
         seats: 1
@@ -87,7 +91,11 @@ statewide:
         citation: 'Vt. Const. ch. II, § 19'
       district_count: null
       label_pattern: null
-    body_size: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The Lieutenant-Governor shall be President of the Senate, except when exercising the office of Governor'
+      citation: 'Vt. Const. ch. II, § 19'
     stagger:
       - group: 'A'
         seats: 1
@@ -144,7 +152,11 @@ statewide:
         citation: 'Vt. Const. ch. II, § 48'
       district_count: null
       label_pattern: null
-    body_size: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The Secretary of State and the Auditor of Accounts shall be elected by the voters of the State upon the same ticket with the Governor, Lieutenant-Governor and Treasurer'
+      citation: 'Vt. Const. ch. II, § 48'
     stagger:
       - group: 'A'
         seats: 1
@@ -191,7 +203,11 @@ statewide:
         citation: 'Vt. Const. ch. II, § 25'
       district_count: null
       label_pattern: null
-    body_size: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The Treasurer of the State shall, before entering upon the duties of office, give sufficient security to the Secretary of State'
+      citation: 'Vt. Const. ch. II, § 25'
     stagger:
       - group: 'A'
         seats: 1
@@ -243,7 +259,11 @@ statewide:
         citation: 'Vt. Const. ch. II, § 48'
       district_count: null
       label_pattern: null
-    body_size: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The Secretary of State and the Auditor of Accounts shall be elected by the voters of the State upon the same ticket with the Governor, Lieutenant-Governor and Treasurer'
+      citation: 'Vt. Const. ch. II, § 48'
     stagger:
       - group: 'A'
         seats: 1
@@ -290,7 +310,11 @@ statewide:
         citation: '3 V.S.A. § 151'
       district_count: null
       label_pattern: null
-    body_size: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.vermont.gov/statutes/fullchapter/03/007'
+      quote: 'An Attorney General shall be elected at the same time and in the same manner as provided for the election of other State officers.'
+      citation: '3 V.S.A. § 151'
     stagger:
       - group: 'A'
         seats: 1
