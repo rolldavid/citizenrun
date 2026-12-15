@@ -325,8 +325,15 @@ export const SelectionRowSchema = z.strictObject({
       'contested_floor',
       'local_dissent',
       'local_salience',
+      'sponsorship',
+      'executive',
     ])
     .nullable(),
+  /**
+   * PIPE-records-select: the first rule that selected the measure (`vote` for rules 1 to 5, then
+   * rules 6 and 7); absent on a row written before rules 6 and 7, which reads as `vote`.
+   */
+  reason: z.enum(['vote', 'sponsorship', 'executive']).optional(),
   lopsided_only: z.boolean(),
   /** Null at ingest; records-build sets it. */
   screen: z.enum(['not_screened', 'pending', 'keyword', 'model', 'both', 'dropped']).nullable(),

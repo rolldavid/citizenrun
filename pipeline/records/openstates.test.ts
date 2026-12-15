@@ -37,6 +37,7 @@ import {
   writeRestoredTables,
 } from './openstates.fixtures.ts';
 import type { Excerpt } from './openstates.fixtures.ts';
+import { publishFixtureFullBundle } from './own-words.fixtures.ts';
 import {
   DumpCursorSchema,
   RecordsMeasureRowSchema,
@@ -136,6 +137,8 @@ type RunOptions = {
   method?: RecordsMethod;
   restore?: boolean;
   dump?: Uint8Array;
+  /** Writes to the home bucket before the run (a published full bundle). */
+  prepare?: (bucket: MemoryBucket) => Promise<void>;
 };
 
 async function run(opts: RunOptions = {}) {
@@ -144,6 +147,7 @@ async function run(opts: RunOptions = {}) {
   const { log, lines } = captureLogger();
   const dump = opts.dump ?? excerptDump(excerpts);
   const made = await makeFetcher({ handler: rangeHandler({ [dumpUrl('2026-11')]: dump }), log });
+  await opts.prepare?.(made.bucket as MemoryBucket);
   const ctx = fixtureContext({ bucket: made.bucket, fetcher: made.fetcher, now: NOW, log });
   let restore: { dir: string; month: string } | null = null;
   if (opts.restore === true) {
@@ -364,8 +368,116 @@ function rawTextOf(excerpts: Excerpts, bill: string): string {
   return (decodeCopyField(field(texts, line, 'raw_text')) ?? '').normalize('NFC');
 }
 
+/**
+ * Adds a line made from `like` with `changes` set, by column name (a change made by the test,
+ * never saved).
+ */
+function addLike(excerpt: Excerpt, like: string, changes: Readonly<Record<string, string>>): void {
+  const columns =
+    /\(([^)]*)\)/
+      .exec(excerpt.copyStmt)?.[1]
+      ?.split(',')
+      .map((c) => c.trim().replace(/^"|"$/g, '')) ?? [];
+  const fields = like.split('\t');
+  for (const [column, value] of Object.entries(changes)) {
+    const at = columns.indexOf(column);
+    if (at === -1) throw new Error(`no column ${column}`);
+    fields[at] = value;
+  }
+  excerpt.lines.push(fields.join('\t'));
+}
+
+/** A current NC House member of the own-words fixture full bundle, and a person who is none. */
+const NC_MEMBER = 'ocd-person/00000000-0000-4000-8000-000000000004';
+const NOT_MEMBER = 'ocd-person/00000000-0000-4000-8000-0000000000ff';
+const SPONSORED_BILL = 'ocd-bill/00000000-0000-4000-8000-0000000000c1';
+const OTHER_BILL = 'ocd-bill/00000000-0000-4000-8000-0000000000c2';
+
+/** Two made-up NC bills with no vote event: one a current member sponsored, one another person. */
+function addUnvotedBills(excerpts: Excerpts): void {
+  const bills = excerptOf(excerpts, 'opencivicdata_bill');
+  const sponsorships = excerptOf(excerpts, 'opencivicdata_billsponsorship');
+  const texts = excerptOf(excerpts, 'opencivicdata_searchablebill');
+  const bill = bills.lines.find(has(bills, 'id', HB562)) ?? '';
+  const sponsorship = sponsorships.lines[0] ?? '';
+  const text = texts.lines.find(has(texts, 'bill_id', HB562)) ?? '';
+  for (const [n, id, person] of [
+    [1, SPONSORED_BILL, NC_MEMBER],
+    [2, OTHER_BILL, NOT_MEMBER],
+  ] as const) {
+    addLike(bills, bill, {
+      id,
+      identifier: `HB 900${String(n)}`,
+      title: `Fixture Unvoted Act ${String(n)}`,
+      first_action_date: '2026-02-02',
+    });
+    addLike(sponsorships, sponsorship, {
+      id: `00000000-0000-4000-8000-0000000000d${String(n)}`,
+      bill_id: id,
+      primary: 't',
+      person_id: person,
+      entity_type: 'person',
+    });
+    addLike(texts, text, {
+      id: String(900_000 + n),
+      bill_id: id,
+      raw_text: `A fixture text of unvoted bill ${String(n)}.`,
+    });
+  }
+}
+
 // Each first case to read a shared run makes it: a whole stage run over every table.
 describe('s13-records-openstates over the 2026-11 excerpts', { timeout: 120_000 }, () => {
+  it('sponsors read for unvoted measures; texts only for selected ones (rules 6 and 7)', async () => {
+    const { ctx, bucket } = await run({
+      method: selecting(HB562),
+      mutate: addUnvotedBills,
+      prepare: publishFixtureFullBundle,
+    });
+    const measures = await rows(ctx, 'NC', 'measures', RecordsMeasureRowSchema);
+    expect(measures.map((row) => row.source_key)).toContain(`openstates:${SPONSORED_BILL}`);
+    expect(measures.map((row) => row.source_key)).not.toContain(`openstates:${OTHER_BILL}`);
+    const sponsors = await rows(ctx, 'NC', 'measure_sponsors', RecordsSponsorRowSchema);
+    expect(
+      sponsors
+        .filter((row) => row.measure_key === `openstates:${SPONSORED_BILL}`)
+        .map((row) => [row.person_key, row.role]),
+    ).toEqual([[`openstates:${NC_MEMBER}`, 'primary']]);
+    expect(sponsors.some((row) => row.measure_key === `openstates:${OTHER_BILL}`)).toBe(false);
+    // The texts read are the selected bills' only.
+    const cached = bucket.keys().filter((key) => key.startsWith('cache/text/'));
+    expect(cached).toContain(bucketKeys.textCache(sha256Of('A fixture text of unvoted bill 1.')));
+    expect(cached).not.toContain(
+      bucketKeys.textCache(sha256Of('A fixture text of unvoted bill 2.')),
+    );
+    const versions = await rows(ctx, 'NC', 'measure_versions', RecordsVersionRowSchema);
+    expect(versions.map((row) => row.measure_key).sort()).toEqual(
+      [`openstates:${HB562}`, `openstates:${SPONSORED_BILL}`].sort(),
+    );
+    const selection = await rows(ctx, 'NC', 'selection', SelectionRowSchema);
+    expect(selection.find((row) => row.measure_key === `openstates:${SPONSORED_BILL}`)).toEqual({
+      body_key: 'nc-house',
+      measure_key: `openstates:${SPONSORED_BILL}`,
+      selected: true,
+      basis: 'sponsorship',
+      reason: 'sponsorship',
+      lopsided_only: false,
+      screen: null,
+    });
+    const counts = (await report(ctx, 'NC')).counts;
+    expect(counts['selected_sponsorship']).toBe(1);
+    expect(counts['measures_unvoted']).toBe(1);
+    expect(counts['selected_texts']).toBe(2);
+  });
+
+  it('with no published full bundle the unvoted bills are read and none is kept', async () => {
+    const { ctx, lines } = await run({ method: selecting(HB562), mutate: addUnvotedBills });
+    const measures = await rows(ctx, 'NC', 'measures', RecordsMeasureRowSchema);
+    expect(measures.map((row) => row.source_key)).not.toContain(`openstates:${SPONSORED_BILL}`);
+    expect((await report(ctx, 'NC')).counts['current_members_unknown']).toBe(1);
+    expect(JSON.stringify(lines)).toContain('records.current_members_unknown');
+  });
+
   it('writes both states, the state files after _meta.json, and the cursor', async () => {
     const { ctx, result, bucket } = await plain();
     expect(result.exitCode).toBe(0);
