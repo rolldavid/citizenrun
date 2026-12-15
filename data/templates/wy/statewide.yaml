@@ -1,0 +1,465 @@
+schema_version: 1
+state: 'WY'
+calendar_pages:
+  - url: 'https://sos.wyo.gov/Elections/Default.aspx'
+    scope: 'state'
+    notes: "Secretary of State, Election Center: links the election year's information page with its election calendar, key election dates and offices up for election"
+# The major parties whose ballots the 2026 primary had: the Secretary of State's "Total Ballots
+# Cast" summary of the 18 August 2026 primary counts Republican and Democratic ballots
+# (https://sos.wyo.gov/Elections/Docs/2026/Results/Primary/2026_Statewide_Total_Ballots_Cast_Summary.pdf).
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Wyoming'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The executive power shall be vested in a governor, who shall hold his office for the term of four (4) years and until his successor is elected and duly qualified.'
+        citation: 'Wyo. Const. art. 4, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'The executive power shall be vested in a governor, who shall hold his office for the term of four (4) years and until his successor is elected and duly qualified.'
+      citation: 'Wyo. Const. art. 4, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'The executive power shall be vested in a governor, who shall hold his office for the term of four (4) years and until his successor is elected and duly qualified.'
+      citation: 'Wyo. Const. art. 4, § 1'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: 'All state and county officers elected at a general election shall assume their offices on the first Monday in January next following their election.'
+      citation: 'W.S. 22-2-107'
+    schedule: 'wy_statewide'
+    track_set: 'wy_partisan'
+    partisan:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: '(iv) Candidates for governor, secretary of state, state auditor, state treasurer, and superintendent of public instruction;'
+      citation: 'W.S. 22-6-117(a)(iv)'
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'Every bill which has passed the legislature shall, before it becomes a law, be presented to the governor. If he approve, he shall sign it; but if not, he shall return it with his objections to the house in which it originated, which shall enter the objections at large upon the journal and proceed to reconsider it.'
+        citation: 'Wyo. Const. art. 4, § 8'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The governor, secretary of state, state treasurer, state auditor and superintendent of public instruction shall constitute a board of land commissioners, which under direction of the legislature as limited by this constitution, shall have direction, control, leasing and disposal of lands of the state granted, or which may be hereafter granted for the support and benefit of public schools,'
+        citation: 'Wyo. Const. art. 18, § 3'
+    pay:
+      kind: 'salary'
+      amount_cents: 14000000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+      quote: '(i) Governor $140,000.00;'
+      citation: 'W.S. 9-3-101(a)(i)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of governor unless he be a citizen of the United States and a qualified elector of the state, who has attained the age of thirty years, and who has resided 5 years next preceding the election within the state or territory, nor shall he be eligible to any other office during the term for which he was elected.'
+        citation: 'Wyo. Const. art. 4, § 2'
+      - kind: 'residency'
+        value: 'resided in Wyoming for the 5 years before the election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of governor unless he be a citizen of the United States and a qualified elector of the state, who has attained the age of thirty years, and who has resided 5 years next preceding the election within the state or territory, nor shall he be eligible to any other office during the term for which he was elected.'
+        citation: 'Wyo. Const. art. 4, § 2'
+      - kind: 'other'
+        value: 'United States citizen and a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of governor unless he be a citizen of the United States and a qualified elector of the state, who has attained the age of thirty years, and who has resided 5 years next preceding the election within the state or territory, nor shall he be eligible to any other office during the term for which he was elected.'
+        citation: 'Wyo. Const. art. 4, § 2'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'not eligible to any other office during the term for which elected'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of governor unless he be a citizen of the United States and a qualified elector of the state, who has attained the age of thirty years, and who has resided 5 years next preceding the election within the state or territory, nor shall he be eligible to any other office during the term for which he was elected.'
+        citation: 'Wyo. Const. art. 4, § 2'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Wyoming Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+      citation: 'Wyo. Const. art. 4, § 11'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'They shall severally hold their offices at the seat of government, for the term of four (4) years and until their successors are elected and duly qualified.'
+      citation: 'Wyo. Const. art. 4, § 11'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: 'All state and county officers elected at a general election shall assume their offices on the first Monday in January next following their election.'
+      citation: 'W.S. 22-2-107'
+    schedule: 'wy_statewide'
+    track_set: 'wy_partisan'
+    partisan:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: '(iv) Candidates for governor, secretary of state, state auditor, state treasurer, and superintendent of public instruction;'
+      citation: 'W.S. 22-6-117(a)(iv)'
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+        quote: 'The secretary of state is the chief election officer for the state and shall maintain uniformity in the applications and operations of the election laws of Wyoming.'
+        citation: 'W.S. 22-2-103'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The governor, secretary of state, state treasurer, state auditor and superintendent of public instruction shall constitute a board of land commissioners, which under direction of the legislature as limited by this constitution, shall have direction, control, leasing and disposal of lands of the state granted, or which may be hereafter granted for the support and benefit of public schools,'
+        citation: 'Wyo. Const. art. 18, § 3'
+    pay:
+      kind: 'salary'
+      amount_cents: 12500000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+      quote: '(ii) Secretary of state $125,000.00;'
+      citation: 'W.S. 9-3-101(a)(ii)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+      - kind: 'other'
+        value: 'United States citizen with the qualifications of a state elector'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-auditor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Wyoming State Auditor'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+      citation: 'Wyo. Const. art. 4, § 11'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'They shall severally hold their offices at the seat of government, for the term of four (4) years and until their successors are elected and duly qualified.'
+      citation: 'Wyo. Const. art. 4, § 11'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: 'All state and county officers elected at a general election shall assume their offices on the first Monday in January next following their election.'
+      citation: 'W.S. 22-2-107'
+    schedule: 'wy_statewide'
+    track_set: 'wy_partisan'
+    partisan:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: '(iv) Candidates for governor, secretary of state, state auditor, state treasurer, and superintendent of public instruction;'
+      citation: 'W.S. 22-6-117(a)(iv)'
+    powers:
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The governor, secretary of state, state treasurer, state auditor and superintendent of public instruction shall constitute a board of land commissioners, which under direction of the legislature as limited by this constitution, shall have direction, control, leasing and disposal of lands of the state granted, or which may be hereafter granted for the support and benefit of public schools,'
+        citation: 'Wyo. Const. art. 18, § 3'
+    pay:
+      kind: 'salary'
+      amount_cents: 12500000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+      quote: '(iii) State auditor $125,000.00;'
+      citation: 'W.S. 9-3-101(a)(iii)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+      - kind: 'other'
+        value: 'United States citizen with the qualifications of a state elector'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://sao.wyo.gov/'
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Wyoming State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+      citation: 'Wyo. Const. art. 4, § 11'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'They shall severally hold their offices at the seat of government, for the term of four (4) years and until their successors are elected and duly qualified.'
+      citation: 'Wyo. Const. art. 4, § 11'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: 'All state and county officers elected at a general election shall assume their offices on the first Monday in January next following their election.'
+      citation: 'W.S. 22-2-107'
+    schedule: 'wy_statewide'
+    track_set: 'wy_partisan'
+    partisan:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: '(iv) Candidates for governor, secretary of state, state auditor, state treasurer, and superintendent of public instruction;'
+      citation: 'W.S. 22-6-117(a)(iv)'
+    powers:
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The governor, secretary of state, state treasurer, state auditor and superintendent of public instruction shall constitute a board of land commissioners, which under direction of the legislature as limited by this constitution, shall have direction, control, leasing and disposal of lands of the state granted, or which may be hereafter granted for the support and benefit of public schools,'
+        citation: 'Wyo. Const. art. 18, § 3'
+    pay:
+      kind: 'salary'
+      amount_cents: 12500000
+      period: 'year'
+      source_url: 'https://wyoleg.gov/statutes/compress/title09.pdf'
+      quote: '(iv) State treasurer $125,000.00;'
+      citation: 'W.S. 9-3-101(a)(iv)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+      - kind: 'other'
+        value: 'United States citizen with the qualifications of a state elector'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'There shall be chosen by the qualified electors of the state at the times and places of choosing members of the legislature, a secretary of state, auditor, treasurer, and superintendent of public instruction, who shall have attained the age of twenty-five (25) years respectively, shall be citizens of the United States, and shall have the qualifications of state electors.'
+        citation: 'Wyo. Const. art. 4, § 11'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://statetreasurer.wyo.gov/'
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'odd'
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts: 'even'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'Senators shall be elected for the term of four (4) years and representatives for the term of two (2) years.'
+      citation: 'Wyo. Const. art. 3, § 2'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'Members of the senate and house of representatives shall be elected on the day provided by law for the general election of a member of congress, and their term of office shall begin on the first Monday of January thereafter.'
+      citation: 'Wyo. Const. art. 3, § 5'
+    partisan:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: '(vi) Candidates for state senate;'
+      citation: 'W.S. 22-6-117(a)(vi)'
+    pay: null
+    schedule: 'wy_senate'
+    track_set: 'wy_partisan'
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The legislative power shall be vested in a senate and house of representatives, which shall be designated "the legislature of the State of Wyoming."'
+        citation: 'Wyo. Const. art. 3, § 1'
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be a senator who has not attained the age of twenty-five years, or a representative who has not attained the age of twenty-one years, and who is not a citizen of the United States and of this state and who has not, for at least twelve months next preceding his election resided within the county or district in which he was elected.'
+        citation: 'Wyo. Const. art. 3, § 2'
+      - kind: 'residency'
+        value: 'resident of the county or district for the twelve months before the election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be a senator who has not attained the age of twenty-five years, or a representative who has not attained the age of twenty-one years, and who is not a citizen of the United States and of this state and who has not, for at least twelve months next preceding his election resided within the county or district in which he was elected.'
+        citation: 'Wyo. Const. art. 3, § 2'
+      - kind: 'residency'
+        value: 'resident of the legislative district for at least one year before the election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+        quote: '(a) For the purpose of meeting residency requirements of the Wyoming constitution, a person shall not be a candidate for the state legislature from a legislative district unless he has been a resident of that legislative district for at least one (1) year next preceding his election.'
+        citation: 'W.S. 22-5-102(a)'
+      - kind: 'other'
+        value: 'citizen of the United States and of Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be a senator who has not attained the age of twenty-five years, or a representative who has not attained the age of twenty-one years, and who is not a citizen of the United States and of this state and who has not, for at least twelve months next preceding his election resided within the county or district in which he was elected.'
+        citation: 'Wyo. Const. art. 3, § 2'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be appointed to a civil office under the state during the term, nor hold an office under the United States or Wyoming (other than notary public or the militia) while a member'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No senator or representative shall, during the term for which he was elected, be appointed to any civil office under the state, and no member of congress or other person holding an office (except that of notary public or an office in the militia) under the United States or this state, shall be a member of either house during his continuance in office.'
+        citation: 'Wyo. Const. art. 3, § 8'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'Senators shall be elected for the term of four (4) years and representatives for the term of two (2) years.'
+      citation: 'Wyo. Const. art. 3, § 2'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'Members of the senate and house of representatives shall be elected on the day provided by law for the general election of a member of congress, and their term of office shall begin on the first Monday of January thereafter.'
+      citation: 'Wyo. Const. art. 3, § 5'
+    partisan:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: '(vii) Candidates for state house of representatives;'
+      citation: 'W.S. 22-6-117(a)(vii)'
+    pay: null
+    schedule: 'wy_house'
+    track_set: 'wy_partisan'
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'The legislative power shall be vested in a senate and house of representatives, which shall be designated "the legislature of the State of Wyoming."'
+        citation: 'Wyo. Const. art. 3, § 1'
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be a senator who has not attained the age of twenty-five years, or a representative who has not attained the age of twenty-one years, and who is not a citizen of the United States and of this state and who has not, for at least twelve months next preceding his election resided within the county or district in which he was elected.'
+        citation: 'Wyo. Const. art. 3, § 2'
+      - kind: 'residency'
+        value: 'resident of the county or district for the twelve months before the election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be a senator who has not attained the age of twenty-five years, or a representative who has not attained the age of twenty-one years, and who is not a citizen of the United States and of this state and who has not, for at least twelve months next preceding his election resided within the county or district in which he was elected.'
+        citation: 'Wyo. Const. art. 3, § 2'
+      - kind: 'residency'
+        value: 'resident of the legislative district for at least one year before the election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+        quote: '(a) For the purpose of meeting residency requirements of the Wyoming constitution, a person shall not be a candidate for the state legislature from a legislative district unless he has been a resident of that legislative district for at least one (1) year next preceding his election.'
+        citation: 'W.S. 22-5-102(a)'
+      - kind: 'other'
+        value: 'citizen of the United States and of Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be a senator who has not attained the age of twenty-five years, or a representative who has not attained the age of twenty-one years, and who is not a citizen of the United States and of this state and who has not, for at least twelve months next preceding his election resided within the county or district in which he was elected.'
+        citation: 'Wyo. Const. art. 3, § 2'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be appointed to a civil office under the state during the term, nor hold an office under the United States or Wyoming (other than notary public or the militia) while a member'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No senator or representative shall, during the term for which he was elected, be appointed to any civil office under the state, and no member of congress or other person holding an office (except that of notary public or an office in the militia) under the United States or this state, shall be a member of either house during his continuance in office.'
+        citation: 'Wyo. Const. art. 3, § 8'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: '(iii) Representative in congress;'
+      citation: 'W.S. 22-6-117(a)(iii)'
+    schedule: 'wy_primary_general'
+    track_set: 'wy_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+      quote: '(ii) United States senator;'
+      citation: 'W.S. 22-6-117(a)(ii)'
+    schedule: 'wy_primary_general'
+    track_set: 'wy_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'qualified elector'
+    source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+    quote: 'No person except a qualified elector shall be elected or appointed to any civil or military office in the state.'
+    citation: 'Wyo. Const. art. 6, § 15'
