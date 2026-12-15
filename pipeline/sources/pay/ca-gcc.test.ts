@@ -7,7 +7,9 @@ import { bucketKeys } from '../../lib/bucket.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
 import type { FetchRequest, FetchResult, Fetcher } from '../../lib/fetch/types.ts';
 import { storedZip } from '../../lib/zip.fixtures.ts';
+import { groupRegister } from '../../pay/group.ts';
 import type { RegisterRecord } from '../../pay/register.ts';
+import { officePay } from '../../stages/expand/pay.ts';
 import { buildUnitIndex, matchUnit, normalizeUnitName } from '../../pay/units.ts';
 import type { ParsedListingRow } from '../census-gus.ts';
 import { EditionRecordSchema } from '../dataset.ts';
@@ -57,13 +59,19 @@ async function fixtureRecords(mapped: ReadonlySet<string> = NO_MAP): Promise<Reg
 }
 
 /** The fixture zip: the fixture CSV with `padding` more non-elected rows after it. */
-function fixtureZip(padding = 0): Buffer {
+function fixtureZip(padding = 0, councilRate = '7200.00'): Buffer {
   const pad = Array.from(
     { length: padding },
     (_, i) =>
       `2025,City,Fixture City,Fixture Analyst ${String(i)},False,50000.00,90000.00,60000.00,60000.00,0.00,0.00,0.00,0.00,Alameda`,
   );
-  const csv = [HEADER_LINE, ...FIXTURE_LINES, ...pad].join('\n') + '\n';
+  const lines = FIXTURE_LINES.map((line) =>
+    line.replace(
+      'Council Member,True,7200.00,7200.00',
+      `Council Member,True,${councilRate},${councilRate}`,
+    ),
+  );
+  const csv = [HEADER_LINE, ...lines, ...pad].join('\n') + '\n';
   return storedZip([
     { name: 'readme.txt', data: new TextEncoder().encode('fixture') },
     { name: '2025_City.csv', data: new TextEncoder().encode(csv) },
@@ -287,18 +295,10 @@ describe('reading a stored export', () => {
     expect(source.destroyed).toBe(true);
   });
 
-  it('reads the two newest stored years before this one from the bucket, by stream', async () => {
-    const bucket = createMemoryBucket();
-    const getBytes = bucket.getBytes.bind(bucket);
-    const read: string[] = [];
-    const watched: DataBucket = Object.assign(Object.create(bucket) as DataBucket, {
-      getBytes(key: string) {
-        read.push(key);
-        return getBytes(key);
-      },
-    });
-    for (const year of ['2023', '2024', '2025', '2026']) {
-      const zip = fixtureZip();
+  /** Stores the fixture zip as the edition of each year, its council rate the year's own. */
+  async function storeYears(bucket: DataBucket, years: readonly number[]): Promise<void> {
+    for (const year of years.map(String)) {
+      const zip = fixtureZip(0, `${year}.00`);
       const file = `${year}_city.zip`;
       const put = await bucket.putBytes(
         bucketKeys.dataset('ca-gcc', year, file),
@@ -327,14 +327,73 @@ describe('reading a stored export', () => {
         EditionRecordSchema,
       );
     }
+  }
+
+  it('reads every stored year from 2018 to the one before this one from the bucket, by stream', async () => {
+    const bucket = createMemoryBucket();
+    const getBytes = bucket.getBytes.bind(bucket);
+    const read: string[] = [];
+    const watched: DataBucket = Object.assign(Object.create(bucket) as DataBucket, {
+      getBytes(key: string) {
+        read.push(key);
+        return getBytes(key);
+      },
+    });
+    // 2017 is before the first year read, and 2026 is not complete on the run's day.
+    await storeYears(bucket, [2017, 2018, 2019, 2023, 2024, 2025, 2026]);
     const ctx = fixtureContext({ bucket: watched, fetcher: refusingFetcher(), now: NOW });
     const register = makeCaGccRegister({ titleMap: () => Promise.resolve(null) });
     const records = await collect(register.rows(ctx, 'CA', buildUnitIndex([], 'CA')));
-    expect(records.map((record) => record.year)).toEqual([
-      2024, 2024, 2024, 2024, 2025, 2025, 2025, 2025,
-    ]);
+    expect(records.map((record) => record.year)).toEqual(
+      [2018, 2019, 2023, 2024, 2025].flatMap((year) => [year, year, year, year]),
+    );
     expect(records.every((record) => record.source_url === PAGE)).toBe(true);
     expect(read.filter((key) => key.endsWith('.zip'))).toEqual([]);
+  });
+
+  it('gives one office eight years from 2018 to 2025, and its current pay stays 2025', async () => {
+    const bucket = createMemoryBucket();
+    await storeYears(bucket, [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
+    const ctx = fixtureContext({ bucket, fetcher: refusingFetcher(), now: NOW });
+    const register = makeCaGccRegister({ titleMap: () => Promise.resolve(null) });
+    const records = await collect(register.rows(ctx, 'CA', buildUnitIndex([], 'CA')));
+    const council = records
+      .filter((record) => record.position === 'Council Member')
+      .map((record) => ({ ...record, jurisdiction_key: 'census:990002' }));
+    const { rows } = groupRegister(
+      council,
+      [{ position: 'Council Member', office_type_id: 'city-council', title_contains: null }],
+      new Map(),
+      { register: 'ca-gcc', checkedAt: NOW.toISOString() },
+    );
+    const joined = officePay({
+      office: {
+        source_key: 'zz-fixture-city-council',
+        jurisdiction_key: 'census:990002',
+        jurisdiction_kind: 'city',
+        special_district_function: null,
+        unit_name: 'Fixture City',
+        population: null,
+        office_type_id: 'city-council',
+        title: 'Fixture City Council',
+        placeholder: false,
+      },
+      template: [],
+      county: null,
+      inputs: { register: rows, statute: [] },
+      now: NOW,
+    });
+    expect(joined.years.map((year) => [year.year, year.period, year.amount_cents])).toEqual(
+      [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025].map((year) => [year, 'year', year * 100]),
+    );
+    expect(joined.years.every((year) => year.basis === 'register' && year.quote !== '')).toBe(true);
+    expect(joined.years[0]?.quote).toContain('2018');
+    expect(joined.columns).toMatchObject({
+      pay_kind: 'salary',
+      pay_amount_cents: 202_500,
+      pay_period: 'year',
+      pay_annual_cents: 202_500,
+    });
   });
 
   it('fails when no edition is stored, and gives no record outside California', async () => {
@@ -447,7 +506,7 @@ describe('fetching the export', () => {
     ]);
   });
 
-  it('downloads the newest complete year and the year before into their editions', async () => {
+  it('downloads every complete year from 2018 to the newest into their editions', async () => {
     const bucket = createMemoryBucket();
     const fetcher = exportFetcher(bucket, 'html');
     const ctx = fixtureContext({ bucket, fetcher, now: NOW });
@@ -463,9 +522,12 @@ describe('fetching the export', () => {
       ['https://example.test/RawExport/2025_County.zip', 'dataset'],
       ['https://example.test/RawExport/2025_SpecialDistrict.zip', 'dataset'],
       ['https://example.test/RawExport/2024_City.zip', 'dataset'],
+      ['https://example.test/RawExport/2023_City.zip', 'dataset'],
     ]);
     const stored = bucket.keys().filter((key) => key.startsWith('datasets/ca-gcc/'));
     expect(stored).toEqual([
+      'datasets/ca-gcc/2023/2023_city.zip',
+      'datasets/ca-gcc/2023/_edition.json',
       'datasets/ca-gcc/2024/2024_city.zip',
       'datasets/ca-gcc/2024/_edition.json',
       'datasets/ca-gcc/2025/2025_city.zip',

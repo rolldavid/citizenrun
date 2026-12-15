@@ -1,11 +1,11 @@
-// The House Clerk's lobbying disclosure files (PIPE-money-lobbying): the two list files, the
-// latest LD-203 half-year zip and the latest LD-2 quarter zip, each downloaded through the fetcher
-// into `datasets/house-lda/<edition>/<file>` by a conditional request on the newest stored copy,
-// and read entry by entry from the bucket. An individual lobbyist's LD-203 report is skipped as
-// soon as its filer type is read; from an organisation's report only its registrant ids, its
-// name and the PAC names it lists are returned, and from an LD-2 report only the registrant's ids,
-// its name, the filing date and the issue area codes. No lobbyist's name, contact, address,
-// contribution or expense item is read past these parsers (L-41).
+// The House Clerk's lobbying disclosure files (PIPE-money-lobbying): the two list files, and every
+// LD-203 half-year zip and every LD-2 quarter zip they list from HOUSE_LDA_FIRST_YEAR on (D-1024),
+// each downloaded through the fetcher into `datasets/house-lda/<edition>/<file>` by a conditional
+// request on the newest stored copy, and read entry by entry from the bucket. An individual
+// lobbyist's LD-203 report is skipped as soon as its filer type is read; from an organisation's
+// report only its registrant ids, its name and the PAC names it lists are returned, and from an
+// LD-2 report only the registrant's ids, its name, the filing date and the issue area codes. No
+// lobbyist's name, contact, address, contribution or expense item is read past these parsers (L-41).
 import type { Readable } from 'node:stream';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -26,6 +26,9 @@ export const HOUSE_LDA_LISTS = {
   LD: `https://${HOUSE_LDA_HOST}/data/LD/LdSearchPastFilings.json`,
   LC: `https://${HOUSE_LDA_HOST}/data/LC/LcSearchPastFilings.json`,
 } as const;
+
+/** The first year whose LD-2 quarters and LD-203 half-years are read: a fixed floor (D-1024). */
+export const HOUSE_LDA_FIRST_YEAR = 2018;
 
 /** The largest file a download accepts (the LD-2 quarter zips are about 50 MB). */
 export const HOUSE_LDA_MAX_BYTES = 200_000_000;
@@ -57,21 +60,37 @@ export type Ld2Registrant = {
   issueCodes: string[];
 };
 
+/** One zip that was read: its list entry and the edition of the stored copy read. */
+export type HouseLdaZipRead = { entry: HouseLdaListEntry; edition: string };
+
 export type HouseLdaRead = {
+  /**
+   * Every half-year from HOUSE_LDA_FIRST_YEAR that was read: `entry` and `edition` are the newest
+   * half's, `halves` lists each half read, oldest first, and `reports` holds every half's
+   * organisation reports, each with its own year and period. Null when the newest half was not read.
+   */
   ld203: {
     entry: HouseLdaListEntry;
     edition: string;
+    halves: HouseLdaZipRead[];
     reports: Ld203OrgReport[];
     lobbyistReportsSkipped: number;
     otherSkipped: number;
   } | null;
-  /** Keyed `house:<House registrant id>` or `senate:<Senate registrant id>` (`ld2JoinKey`). */
+  /**
+   * `entry`, `edition` and `registrants` are the newest quarter's, whose issue codes the registrant
+   * fields take (12a DATA-funding-lda-registrants); `quarters` holds every quarter from
+   * HOUSE_LDA_FIRST_YEAR that was read, oldest first, the newest among them. Registrants are keyed
+   * `house:<House registrant id>` or `senate:<Senate registrant id>` (`ld2JoinKey`). Null when the
+   * newest quarter was not read.
+   */
   ld2: {
     entry: HouseLdaListEntry;
     edition: string;
     registrants: Map<string, Ld2Registrant>;
+    quarters: (HouseLdaZipRead & { registrants: Map<string, Ld2Registrant> })[];
   } | null;
-  /** For the manifest's datasets block. */
+  /** For the manifest's datasets block: the newest copy read. */
   dataset: { edition: string; downloadedOn: string; sourceUrl: string } | null;
   faults: string[];
 };
@@ -214,6 +233,43 @@ export function latestLd2Quarter(entries: readonly HouseLdaListEntry[]): HouseLd
     }
   }
   return best?.entry ?? null;
+}
+
+/** The LC half-year entries from `firstYear` on, oldest first; a file listed twice counts once. */
+export function ld203Halves(
+  entries: readonly HouseLdaListEntry[],
+  format: HouseLdaFormat,
+  firstYear: number = HOUSE_LDA_FIRST_YEAR,
+): HouseLdaListEntry[] {
+  const halves = [format.periods.midYear, format.periods.yearEnd];
+  const byFile = new Map<string, HouseLdaListEntry>();
+  for (const entry of entries) {
+    if (entry.list === 'LC' && halves.includes(entry.period) && entry.year >= firstYear) {
+      byFile.set(entry.fileName, entry);
+    }
+  }
+  return [...byFile.values()].sort(
+    (a, b) => a.year - b.year || halves.indexOf(a.period) - halves.indexOf(b.period),
+  );
+}
+
+/**
+ * The LD quarter entries from `firstYear` on, oldest first; a registrations zip, or a half-year
+ * zip of the years before quarterly filing, is never chosen, and a file listed twice counts once.
+ */
+export function ld2Quarters(
+  entries: readonly HouseLdaListEntry[],
+  firstYear: number = HOUSE_LDA_FIRST_YEAR,
+): HouseLdaListEntry[] {
+  const byFile = new Map<string, { entry: HouseLdaListEntry; rank: number }>();
+  for (const entry of entries) {
+    const match = entry.list === 'LD' ? QUARTER_FILE.exec(entry.fileName) : null;
+    if (match === null || Number(match[1]) < firstYear) {
+      continue;
+    }
+    byFile.set(entry.fileName, { entry, rank: Number(match[1]) * 10 + Number(match[2]) });
+  }
+  return [...byFile.values()].sort((a, b) => a.rank - b.rank).map((found) => found.entry);
 }
 
 /** The text values at a slash path from the document's root; arrays are followed at every step. */
@@ -619,7 +675,60 @@ async function readList(
   }
 }
 
-/** Reads `house-lda`: the latest LD-203 half-year's organisation reports and the latest LD-2 quarter. */
+type StoredZip = { key: string; edition: string; downloadedOn: string; url: string };
+
+type ZipOf<T> = { entry: HouseLdaListEntry; copy: StoredZip; value: T };
+
+/**
+ * Downloads and reads the zips of one kind, the newest first: when the newest fails, nothing older
+ * is read and null is returned; an older zip that fails is a fault and is left out. Each fault names
+ * the zip's file. The zips read are returned oldest first.
+ */
+async function readZips<T>(
+  ctx: RunContext,
+  kind: 'ld203' | 'ld2',
+  entries: readonly HouseLdaListEntry[],
+  faults: string[],
+  readOne: (entry: HouseLdaListEntry, key: string) => Promise<{ value: T } | { failed: string }>,
+): Promise<ZipOf<T>[] | null> {
+  const newest = entries[entries.length - 1];
+  if (newest === undefined) {
+    return null;
+  }
+  const older: ZipOf<T>[] = [];
+  let latest: ZipOf<T> | null = null;
+  for (const entry of [newest, ...entries.slice(0, -1)]) {
+    const copy = await ensureFile(ctx, entry.url);
+    let read: ZipOf<T> | null = null;
+    if ('failed' in copy) {
+      faults.push(`house_lda_zip_failed:${kind}:${entry.fileName}:${copy.failed}`);
+    } else {
+      const result = await readOne(entry, copy.key);
+      if ('failed' in result) {
+        faults.push(`house_lda_zip_unreadable:${kind}:${entry.fileName}:${result.failed}`);
+      } else {
+        read = { entry, copy, value: result.value };
+      }
+    }
+    if (entry === newest) {
+      if (read === null) {
+        return null;
+      }
+      latest = read;
+    } else if (read !== null) {
+      older.push(read);
+    }
+  }
+  return latest === null ? null : [...older, latest];
+}
+
+const byteOrder = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+/**
+ * Reads `house-lda`: the organisation reports of every LD-203 half-year and the registrants of
+ * every LD-2 quarter from HOUSE_LDA_FIRST_YEAR on (D-1024). A list or a newest zip that fails
+ * leaves its half null; an older zip that fails is a fault and the rest is read.
+ */
 export async function refreshHouseLda(
   ctx: RunContext,
   format: HouseLdaFormat | null = HOUSE_LDA_FORMAT,
@@ -628,98 +737,106 @@ export async function refreshHouseLda(
     return { ld203: null, ld2: null, dataset: null, faults: ['format_unrecorded'] };
   }
   const faults: string[] = [];
-  const copies: { edition: string; downloadedOn: string; url: string }[] = [];
+  const copies: StoredZip[] = [];
+  const halfOrder = [format.periods.midYear, format.periods.yearEnd];
 
   let ld203: HouseLdaRead['ld203'] = null;
   const lc = await readList(ctx, 'LC', format, faults);
-  const lcEntry = lc === null ? null : latestLd203(lc, format);
-  if (lc !== null && lcEntry === null) {
+  const lcEntries = lc === null ? [] : ld203Halves(lc, format);
+  if (lc !== null && lcEntries.length === 0) {
     faults.push('house_lda_no_zip:ld203');
   }
-  if (lcEntry !== null) {
-    const copy = await ensureFile(ctx, lcEntry.url);
-    if ('failed' in copy) {
-      faults.push(`house_lda_zip_failed:ld203:${copy.failed}`);
-    } else {
-      const reports: Ld203OrgReport[] = [];
-      let lobbyistReportsSkipped = 0;
-      let otherSkipped = 0;
-      const failed = await eachXml(ctx, copy.key, (filingId, xml) => {
-        const read = parseLd203Xml(xml, format, {
-          filingId,
-          year: lcEntry.year,
-          period: lcEntry.period,
-        });
-        if (read === 'lobbyist') {
-          lobbyistReportsSkipped += 1;
-        } else if (read === 'other') {
-          otherSkipped += 1;
-        } else {
-          reports.push(read);
-        }
-      });
-      if (failed === null) {
-        reports.sort((a, b) => (a.filingId < b.filingId ? -1 : a.filingId > b.filingId ? 1 : 0));
-        ld203 = {
-          entry: lcEntry,
-          edition: copy.edition,
-          reports,
-          lobbyistReportsSkipped,
-          otherSkipped,
-        };
-        copies.push(copy);
+  const halves = await readZips(ctx, 'ld203', lcEntries, faults, async (entry, key) => {
+    const reports: Ld203OrgReport[] = [];
+    let lobbyist = 0;
+    let other = 0;
+    const failed = await eachXml(ctx, key, (filingId, xml) => {
+      const read = parseLd203Xml(xml, format, { filingId, year: entry.year, period: entry.period });
+      if (read === 'lobbyist') {
+        lobbyist += 1;
+      } else if (read === 'other') {
+        other += 1;
       } else {
-        faults.push(`house_lda_zip_unreadable:ld203:${failed}`);
+        reports.push(read);
       }
+    });
+    return failed === null ? { value: { reports, lobbyist, other } } : { failed };
+  });
+  const newestHalf = halves?.[halves.length - 1];
+  if (halves !== null && newestHalf !== undefined) {
+    const reports = halves.flatMap((half) => half.value.reports);
+    reports.sort(
+      (a, b) =>
+        a.year - b.year ||
+        halfOrder.indexOf(a.period) - halfOrder.indexOf(b.period) ||
+        byteOrder(a.filingId, b.filingId),
+    );
+    ld203 = {
+      entry: newestHalf.entry,
+      edition: newestHalf.copy.edition,
+      halves: halves.map((half) => ({ entry: half.entry, edition: half.copy.edition })),
+      reports,
+      lobbyistReportsSkipped: halves.reduce((sum, half) => sum + half.value.lobbyist, 0),
+      otherSkipped: halves.reduce((sum, half) => sum + half.value.other, 0),
+    };
+    for (const half of halves) {
+      copies.push(half.copy);
     }
-  }
-
-  let ld2: HouseLdaRead['ld2'] = null;
-  const ld = await readList(ctx, 'LD', format, faults);
-  const ldEntry = ld === null ? null : latestLd2Quarter(ld);
-  if (ld !== null && ldEntry === null) {
-    faults.push('house_lda_no_zip:ld2');
-  }
-  if (ldEntry !== null) {
-    const copy = await ensureFile(ctx, ldEntry.url);
-    if ('failed' in copy) {
-      faults.push(`house_lda_zip_failed:ld2:${copy.failed}`);
-    } else {
-      const registrants = new Map<string, Ld2Registrant>();
-      let skipped = 0;
-      const failed = await eachXml(ctx, copy.key, (_filingId, xml) => {
-        const report = parseLd2Xml(xml, format);
-        if (report === null) {
-          skipped += 1;
-        } else {
-          addLd2Report(registrants, report);
-        }
-      });
-      if (failed === null) {
-        ld2 = {
-          entry: ldEntry,
-          edition: copy.edition,
-          registrants: new Map([...registrants].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))),
-        };
-        copies.push(copy);
-        ctx.log.info('house_lda.ld2_read', { registrants: registrants.size, skipped });
-      } else {
-        faults.push(`house_lda_zip_unreadable:ld2:${failed}`);
-      }
-    }
-  }
-
-  const newest = copies.reduce<(typeof copies)[number] | null>(
-    (best, copy) => (best === null || copy.edition > best.edition ? copy : best),
-    null,
-  );
-  if (ld203 !== null) {
     ctx.log.info('house_lda.ld203_read', {
-      organisation_reports: ld203.reports.length,
+      halves: halves.length,
+      organisation_reports: reports.length,
       lobbyist_reports_skipped: ld203.lobbyistReportsSkipped,
       other_skipped: ld203.otherSkipped,
     });
   }
+
+  let ld2: HouseLdaRead['ld2'] = null;
+  const ld = await readList(ctx, 'LD', format, faults);
+  const ldEntries = ld === null ? [] : ld2Quarters(ld);
+  if (ld !== null && ldEntries.length === 0) {
+    faults.push('house_lda_no_zip:ld2');
+  }
+  let skipped = 0;
+  const quarters = await readZips(ctx, 'ld2', ldEntries, faults, async (_entry, key) => {
+    const registrants = new Map<string, Ld2Registrant>();
+    const failed = await eachXml(ctx, key, (_filingId, xml) => {
+      const report = parseLd2Xml(xml, format);
+      if (report === null) {
+        skipped += 1;
+      } else {
+        addLd2Report(registrants, report);
+      }
+    });
+    return failed === null
+      ? { value: new Map([...registrants].sort(([a], [b]) => byteOrder(a, b))) }
+      : { failed };
+  });
+  const newestQuarter = quarters?.[quarters.length - 1];
+  if (quarters !== null && newestQuarter !== undefined) {
+    ld2 = {
+      entry: newestQuarter.entry,
+      edition: newestQuarter.copy.edition,
+      registrants: newestQuarter.value,
+      quarters: quarters.map((quarter) => ({
+        entry: quarter.entry,
+        edition: quarter.copy.edition,
+        registrants: quarter.value,
+      })),
+    };
+    for (const quarter of quarters) {
+      copies.push(quarter.copy);
+    }
+    ctx.log.info('house_lda.ld2_read', {
+      registrants: newestQuarter.value.size,
+      quarters: quarters.length,
+      skipped,
+    });
+  }
+
+  const newest = copies.reduce<StoredZip | null>(
+    (best, copy) => (best === null || copy.edition > best.edition ? copy : best),
+    null,
+  );
   if (faults.length > 0) {
     ctx.log.warn('house_lda.faults', { faults });
   }

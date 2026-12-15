@@ -130,6 +130,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   zip_centroids: 'civic data loaded from public records',
   offices: 'civic data loaded from public records',
   office_powers: 'civic data loaded from public records',
+  office_pay_years: 'civic data loaded from public records',
   office_issues: 'civic data loaded from public records',
   elections: 'civic data loaded from public records',
   filing_tracks: 'civic data loaded from public records',

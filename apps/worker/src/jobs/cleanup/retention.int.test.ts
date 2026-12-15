@@ -173,6 +173,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   district_display: { none: 'replaced by data loads, never by age' },
   zip_centroids: { none: 'replaced by data loads, never by age' },
   office_powers: { none: 'replaced by data loads, never by age' },
+  office_pay_years: { none: 'replaced by data loads, never by age' },
   filing_tracks: { none: 'replaced by data loads, never by age' },
   office_issues: { none: 'rebuilt from office powers by the scoring job' },
   bundle_changes: { rules: ['N8'] },

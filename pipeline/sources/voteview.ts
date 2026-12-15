@@ -166,8 +166,9 @@ function rowsOf(
   });
 }
 
+/** A whole number, written `200` or, as the 115th Congress's members file writes it, `200.0`. */
 function int(value: string | undefined): number {
-  if (value === undefined || !/^\d+$/.test(value)) {
+  if (value === undefined || !/^\d+(?:\.0+)?$/.test(value)) {
     throw new BadRow('not a whole number');
   }
   return Number(value);
@@ -230,10 +231,13 @@ export function currentCongress(today: string): number {
   return year % 2 === 1 && today.slice(5) < '01-03' ? congress - 1 : congress;
 }
 
-/** The Congresses of the records window: 118 through the Congress of `today`. */
+/** The first Congress of the records window, the one in session on 2017-01-03 (D-1024). */
+export const RECORDS_FIRST_CONGRESS = 115;
+
+/** The Congresses of the records window: RECORDS_FIRST_CONGRESS through the Congress of `today`. */
 export function congressesInWindow(today: string): number[] {
   const out: number[] = [];
-  for (let congress = 118; congress <= currentCongress(today); congress += 1) {
+  for (let congress = RECORDS_FIRST_CONGRESS; congress <= currentCongress(today); congress += 1) {
     out.push(congress);
   }
   return out;

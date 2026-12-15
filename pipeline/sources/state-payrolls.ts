@@ -9,7 +9,7 @@
 import type { Readable } from 'node:stream';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
-import { loadTitleMap } from '../pay/data-files.ts';
+import { PAY_FIRST_YEAR, loadTitleMap } from '../pay/data-files.ts';
 import type { TitleMapRow } from '../pay/group.ts';
 import { noRecords } from '../pay/register.ts';
 import type { PayRegister, RegisterEdition, RegisterRecord } from '../pay/register.ts';
@@ -23,8 +23,6 @@ export const SOURCE_IDS = ['ca-gcc-raw-export'] as const;
 export const CA_GCC_RAW_DATASET = 'ca-gcc-raw-export';
 /** The raw export page the files come from: the source a record cites when its file names none. */
 export const CA_GCC_RAW_PAGE_URL = 'https://publicpay.ca.gov/Reports/RawExport.aspx';
-/** The years read: the two newest stored calendar years before the current one. */
-export const CA_GCC_RAW_YEARS_READ = 2;
 
 /** The board office types a special district's rows can be given, each read by its own register. */
 export const SPECIAL_DISTRICT_BOARD_TYPES = [
@@ -205,17 +203,17 @@ const EDITION_KEY = new RegExp(
   `^${bucketKeys.datasetPrefix(CA_GCC_RAW_DATASET)}((?:19|20)[0-9]{2})/_edition\\.json$`,
 );
 
-/** The stored calendar years before `today`'s, newest first, at most CA_GCC_RAW_YEARS_READ. */
+/** The stored calendar years from PAY_FIRST_YEAR to the year before `today`'s, newest first (D-1024). */
 export async function storedRawYears(ctx: RunContext): Promise<readonly number[]> {
   const current = Number(ctx.today.slice(0, 4));
   const years: number[] = [];
   for await (const object of ctx.bucket.list(bucketKeys.datasetPrefix(CA_GCC_RAW_DATASET))) {
     const year = EDITION_KEY.exec(object.key)?.[1];
-    if (year !== undefined && Number(year) < current) {
+    if (year !== undefined && Number(year) >= PAY_FIRST_YEAR && Number(year) < current) {
       years.push(Number(year));
     }
   }
-  return years.sort((a, b) => b - a).slice(0, CA_GCC_RAW_YEARS_READ);
+  return years.sort((a, b) => b - a);
 }
 
 /** Every stored file's records of the years read, by register id. Throws when no year is stored. */

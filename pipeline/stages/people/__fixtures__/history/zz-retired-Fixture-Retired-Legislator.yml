@@ -1,0 +1,33 @@
+id: ocd-person/00000000-0000-4000-8000-000000000301
+name: Fixture Retired Legislator
+given_name: Fixture
+family_name: Legislator
+email: fixture@example.test
+party:
+  - name: Democratic
+roles:
+  - start_date: '2011-01-12'
+    end_date: '2015-01-14'
+    type: lower
+    district: '7'
+    jurisdiction: ocd-jurisdiction/country:us/state:zz/government
+  - start_date: '2017-01-11'
+    end_date: '2019-01-09'
+    type: lower
+    district: '7'
+    jurisdiction: ocd-jurisdiction/country:us/state:zz/government
+  - start_date: '2019-01-09'
+    end_date: '2020-12-31'
+    type: lower
+    district: 7
+    jurisdiction: ocd-jurisdiction/country:us/state:zz/government
+offices:
+  - classification: capitol
+    address: 1 Fixture Capitol
+    voice: 555-0100
+other_names:
+  - name: Fix Legislator
+links:
+  - url: https://example.test/zz/house/7
+sources:
+  - url: https://example.test/zz/house
