@@ -1,15 +1,72 @@
 name: setup
-description: Node, pnpm and the frozen install
+description: Node, pnpm and the frozen install, restored from the dependency cache when it can be
 runs:
   using: composite
   steps:
     - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+    # The dependency cache below holds the pnpm store, so setup-node keeps no cache of its own.
     - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version-file: .nvmrc
-        cache: pnpm
+        package-manager-cache: false
+    # The dependency cache (D-1041): the pnpm store, every node_modules of the workspace and pnpm's
+    # record that this lockfile passed its supply-chain check. The key names the OS, Node, pnpm, the
+    # folders pnpm writes into (a container job's differ), the lockfile and workspace settings, and
+    # then the manifests. A cache of the same lockfile restores whatever the manifests say.
+    - id: deps
+      shell: bash
+      env:
+        LOCK_HASH: ${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', 'patches/**', '.github/actions/setup/action.yml') }}
+        MANIFEST_HASH: ${{ hashFiles('**/package.json', '!**/node_modules/**') }}
+      run: |
+        set -euo pipefail
+        store="$(pnpm store path --silent)"
+        cache_dir="$RUNNER_TEMP/pnpm-cache"
+        place="$(printf '%s\n' "$GITHUB_WORKSPACE" "$store" "$cache_dir" | sha256sum | cut -c1-12)"
+        prefix="deps-v1-$RUNNER_OS-$RUNNER_ARCH-node$(node --version)-pnpm$(pnpm --version)-$place-$LOCK_HASH-"
+        {
+          echo "cache-dir=$cache_dir"
+          echo "key=$prefix$MANIFEST_HASH"
+          echo "restore-key=$prefix"
+          # The workspace globs of pnpm-workspace.yaml, each with its node_modules.
+          echo 'paths<<PATHS'
+          echo "$store"
+          echo "$cache_dir/lockfile-verified.jsonl"
+          echo 'node_modules'
+          echo 'apps/*/node_modules'
+          echo 'packages/*/node_modules'
+          echo 'pipeline/node_modules'
+          echo 'PATHS'
+        } >> "$GITHUB_OUTPUT"
+    - id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.deps.outputs.paths }}
+        key: ${{ steps.deps.outputs.key }}
+        restore-keys: ${{ steps.deps.outputs.restore-key }}
+    # Restored: pnpm links offline from the cached store and checks node_modules against the
+    # lockfile, which takes about a second when nothing differs. A failed offline install falls
+    # back to the registry, so a broken cache costs time but never the run.
     - shell: bash
-      run: pnpm install --frozen-lockfile
+      env:
+        RESTORED: ${{ steps.restore.outputs.cache-matched-key }}
+        PNPM_CACHE_DIR: ${{ steps.deps.outputs.cache-dir }}
+      run: |
+        set -euo pipefail
+        if [ -n "$RESTORED" ]; then
+          if pnpm install --frozen-lockfile --offline --cache-dir "$PNPM_CACHE_DIR"; then
+            exit 0
+          fi
+          echo "::warning::The offline install from the dependency cache failed; installing from the registry."
+        fi
+        pnpm install --frozen-lockfile --cache-dir "$PNPM_CACHE_DIR"
+    # Saved only on a full miss, straight after the install and before any other step can write
+    # into node_modules, and only by ci, which may use no secret.
+    - if: steps.restore.outputs.cache-matched-key == '' && github.workflow == 'ci'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.deps.outputs.paths }}
+        key: ${{ steps.deps.outputs.key }}
     - shell: bash
       run: |
         node --version
