@@ -1,0 +1,14 @@
+{
+  "url": "https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2026-candidate-filing-archives/2026-candidate-list-book.pdf",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "441c94121a326bad52bf272b8553c7b67f73f985c5a858391152593573971121",
+  "contentType": "text/plain",
+  "originalSha256": "934e15ecb759d6798c3a89a372206a34b327a056f9bb870a407f5a54098e2877",
+  "transformations": [
+    "the original is the combined body of the book PDF archived on 2026-11-29 (sha256 c5e56857e341527dba9535d13be7c109ccadebe575f5f71f2000d3467c8ff5fe), its text items read by okSbeTextLayer (unpdf 2.2.2)",
+    "kept the part header and the first 10 rows of the cover page (the title, the filing period and the withdrawal date); dropped the cover's notice and the notice page",
+    "kept 20 of 611 candidate rows in file order, each with the name lines that continue it, and above each the page's office title, the district or county heading and the party label it stands under",
+    "every city of residence cell of a kept candidate row replaced by one cell 252 123 Fixture St, Testville, ZZ 00000",
+    "cell positions, filing numbers, names, headings and party labels kept as read"
+  ]
+}
