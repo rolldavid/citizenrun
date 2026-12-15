@@ -1,0 +1,27 @@
+{
+  "state": "FL",
+  "counties": [
+    "12073",
+    "12077",
+    "12086",
+    "12031"
+  ],
+  "captured_at": "2026-12-15T03:56:09.391Z",
+  "stage1_finished_at": "2026-12-14T05:00:10.620Z",
+  "stage2_finished_at": "2026-12-04T11:38:00.085Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 3,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 12073, 12077, 12086, 12031 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state and the county units 12073, 12077, 12086 with their tiger:county districts, geometry and listing rows; no stage 2 office ref: the courts family writes court offices only.",
+    "Added tiger:county:12031 and its geometry from stage 1: the state's row owns Duval's district (the listing holds only Jacksonville city), and the Duval county court sits on it."
+  ]
+}
