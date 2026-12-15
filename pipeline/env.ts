@@ -6,7 +6,7 @@ import { z } from 'zod';
 export { EnvError };
 
 /** The highest monthly `labels` sub-cap in dollars the schema accepts. */
-export const LABELS_BUDGET_MAX_USD = 30; // D-414; O-42; D-1028
+export const LABELS_BUDGET_MAX_USD = 100; // D-942 O-I
 
 /** Corpus Law's monthly quota of calls per key; the cap leaves the rest to the owner (D-1005). */
 export const CORPUS_LAW_MONTHLY_QUOTA = 1000;
@@ -39,11 +39,7 @@ const postgresUrl = requiredValue.refine((value) => {
   }
 });
 
-/**
- * The pipeline's environment (PIPE-env). It has no database URL and no media, backups or legal
- * bucket (INV-14): the pipeline holds only the keys of its home bucket.
- */
-export const PipelineEnvSchema = z.object({
+const PipelineEnvFields = z.object({
   DATA_BUCKET: requiredValue,
   DATA_ENDPOINT: httpUrl,
   DATA_REGION: requiredValue,
@@ -77,7 +73,7 @@ export const PipelineEnvSchema = z.object({
   // The `labels` sub-cap inside AI_BUDGET_USD, in dollars a month; only the label call kinds need it.
   AI_LABELS_BUDGET_USD: z
     .string()
-    .regex(/^\d{1,2}(\.\d{1,2})?$/)
+    .regex(/^\d{1,3}(\.\d{1,2})?$/)
     .refine((value) => Number(value) <= LABELS_BUDGET_MAX_USD)
     .optional(),
   // D-287: the local second pass's model server on this machine; local runs only, never in CI.
@@ -118,6 +114,25 @@ export const PipelineEnvSchema = z.object({
     .optional(),
   // D-945: the Open States API v3 key, sent only in its X-API-KEY header and never logged.
   OPENSTATES_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
+});
+
+/**
+ * The pipeline's environment (PIPE-env). It has no database URL and no media, backups or legal
+ * bucket (INV-14): the pipeline holds only the keys of its home bucket. The `labels` sub-cap is
+ * never above a set AI_BUDGET_USD (D-942 O-I).
+ */
+export const PipelineEnvSchema = PipelineEnvFields.superRefine((env, ctx) => {
+  if (
+    env.AI_LABELS_BUDGET_USD !== undefined &&
+    env.AI_BUDGET_USD !== undefined &&
+    Number(env.AI_LABELS_BUDGET_USD) > Number(env.AI_BUDGET_USD)
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['AI_LABELS_BUDGET_USD'],
+      message: 'above AI_BUDGET_USD',
+    });
+  }
 });
 
 export type PipelineEnv = Readonly<{
@@ -173,7 +188,8 @@ export type PipelineEnv = Readonly<{
  * bad variable, never a value. While FEC_API_KEY (OI-datagov-key) or ANTHROPIC_API_KEY
  * (OI-anthropic-workspaces) is unset it logs one `env.input_missing` line for it, which names the
  * variable and never holds a value (D-416). AI_BUDGET_USD above the pipeline's share,
- * AI_LABELS_BUDGET_USD above LABELS_BUDGET_MAX_USD and a FEC_API_KEY of DEMO_KEY fail here.
+ * AI_LABELS_BUDGET_USD above LABELS_BUDGET_MAX_USD or above a set AI_BUDGET_USD, and a FEC_API_KEY
+ * of DEMO_KEY fail here.
  * `source` defaults to the process environment, read only here.
  */
 export function loadEnv(

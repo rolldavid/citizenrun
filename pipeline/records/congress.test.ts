@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,6 +28,8 @@ import {
 import type { CheckCandidate } from './congress.ts';
 import type { Answer, CongressFetcher } from './congress.fixtures.ts';
 import {
+  BILLSTATUS_EDITION,
+  billStatusTexts,
   VOTEVIEW_EDITION,
   capturingLog,
   congressBucket,
@@ -37,6 +39,8 @@ import {
   stubMethod,
   voteviewTexts,
 } from './congress.fixtures.ts';
+import { storedZip } from '../lib/zip.fixtures.ts';
+import { publishFixtureFullBundle } from './own-words.fixtures.ts';
 import { cleanText, congressGovUrl, ordinal, shrinkFailures } from './congress-rows.ts';
 import { INGEST_REPORT_FILE } from './io.ts';
 import {
@@ -45,7 +49,9 @@ import {
   RecordsMeasureRowSchema,
   RecordsMemberVoteRowSchema,
   RecordsRollCallRowSchema,
+  RecordsSponsorRowSchema,
   RecordsVersionRowSchema,
+  SelectionRowSchema,
 } from './rows.ts';
 import type { RecordsIngestReport, RecordsRollCallRow } from './rows.ts';
 
@@ -61,6 +67,7 @@ vi.mock('../lib/data-files.ts', async (importOriginal) => {
 });
 
 const SOURCES = join(import.meta.dirname, '..', 'sources', '__fixtures__');
+const SELECT_FIXTURES = join(import.meta.dirname, '__fixtures__', 'select-sponsored');
 const NOW = new Date('2026-12-08T12:00:00.000Z');
 /** A case runs the whole stage over the saved files up to three times. */
 const STAGE_CASE_MS = 60_000;
@@ -727,6 +734,95 @@ describe('the Congress ingest', { timeout: STAGE_CASE_MS }, () => {
     expect(
       again.fetcher.requests.filter((req) => req.url.includes('/bulkdata/BILLS/')),
     ).toHaveLength(0);
+  });
+
+  it('sponsors read for unvoted measures; texts only for selected ones (rules 6 and 7)', async () => {
+    const bucket = await congressBucket();
+    // The past Congresses the ingest reads from 2017, empty, as runCongress stores them for a
+    // bucket of its own.
+    await storeHistoryCongresses(bucket, undefined);
+    // The 119th House bills' zip with two made-up unvoted measures beside the saved files: H.R.
+    // 9001 by a current member (selected), H.R. 9002 by a former one with a current cosponsor.
+    const entries = [...(await billStatusTexts())]
+      .filter(([key]) => key.startsWith('congress:119:hr:') && key !== 'congress:119:hr:1')
+      .map(([key, text]) => ({
+        name: `BILLSTATUS-119hr${key.split(':')[3] ?? ''}.xml`,
+        data: Buffer.from(text),
+      }));
+    for (const n of [9001, 9002]) {
+      entries.push({
+        name: `BILLSTATUS-119hr${String(n)}.xml`,
+        data: readFileSync(join(SELECT_FIXTURES, `zz-BILLSTATUS-119hr${String(n)}.xml`)),
+      });
+    }
+    await bucket.putBytes(
+      bucketKeys.dataset('govinfo-billstatus', BILLSTATUS_EDITION, 'BILLSTATUS-119-hr.zip'),
+      storedZip(entries),
+      'application/zip',
+    );
+    await publishFixtureFullBundle(bucket);
+    const run = await runCongress({
+      bucket,
+      selected: (key) => key === 'congress:119:hr:1834',
+      answers: (a) => {
+        a.set(billTextUrl(119, 2, 'hr', 9001, 'ih'), {
+          body: readFileSync(join(SELECT_FIXTURES, 'zz-BILLS-119hr9001ih.xml'), 'utf8'),
+          contentType: 'text/xml',
+        });
+      },
+    });
+    expect(run.exitCode).toBe(0);
+    const sponsors = await rows(run.bucket, 'measure_sponsors', RecordsSponsorRowSchema);
+    expect(
+      sponsors
+        .filter((row) => row.measure_key === 'congress:119:hr:9001')
+        .map((row) => [row.person_key, row.role]),
+    ).toEqual([
+      ['bioguide:Z900001', 'primary'],
+      ['bioguide:Z900002', 'co'],
+    ]);
+    expect(sponsors.some((row) => row.measure_key === 'congress:119:hr:9002')).toBe(false);
+    const measures = await rows(run.bucket, 'measures', RecordsMeasureRowSchema);
+    expect(measures.find((row) => row.source_key === 'congress:119:hr:9001')).toMatchObject({
+      identifier: 'H.R. 9001',
+      body_key: 'us-house',
+    });
+    expect(measures.some((row) => row.source_key === 'congress:119:hr:9002')).toBe(false);
+    // Texts: the voted selected measure's and the sponsored one's newest, never the other's.
+    const bills = run.fetcher.requests.filter((req) => req.url.includes('/bulkdata/BILLS/'));
+    expect(bills.map((req) => req.url).sort()).toEqual(
+      [billTextUrl(119, 2, 'hr', 1834, 'eh'), billTextUrl(119, 2, 'hr', 9001, 'ih')].sort(),
+    );
+    const versions = await rows(run.bucket, 'measure_versions', RecordsVersionRowSchema);
+    expect(
+      versions.find((row) => row.source_key === 'congress:119:hr:9001@ih')?.text_sha256,
+    ).toMatch(/^[0-9a-f]{64}$/);
+    const selection = await rows(run.bucket, 'selection', SelectionRowSchema);
+    expect(selection.find((row) => row.measure_key === 'congress:119:hr:9001')).toEqual({
+      body_key: 'us-house',
+      measure_key: 'congress:119:hr:9001',
+      selected: true,
+      basis: 'sponsorship',
+      reason: 'sponsorship',
+      lopsided_only: false,
+      screen: null,
+    });
+    expect(selection.find((row) => row.measure_key === 'congress:119:hr:1834')?.reason).toBe(
+      'vote',
+    );
+    const out = await report(run.bucket);
+    expect(out.counts['selected_sponsorship_us_house']).toBe(1);
+    expect(out.counts['measures_unvoted_us_house']).toBe(1);
+    expect(out.counts['selected_executive_us_house']).toBe(0);
+  });
+
+  it('with no published full bundle rule 6 selects nothing, and the run still passes', async () => {
+    const run = await runCongress({ selected: () => false });
+    expect(run.exitCode).toBe(0);
+    expect(run.lines.some((line) => line.includes('records.current_members_unknown'))).toBe(true);
+    const selection = await rows(run.bucket, 'selection', SelectionRowSchema);
+    expect(selection.every((row) => !row.selected)).toBe(true);
+    expect(run.fetcher.requests.some((req) => req.url.includes('/bulkdata/BILLS/'))).toBe(false);
   });
 
   it('logs hold counts only', async () => {

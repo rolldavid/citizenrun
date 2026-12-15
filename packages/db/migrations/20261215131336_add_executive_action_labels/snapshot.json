@@ -1,0 +1,543 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "de1df542-c972-462c-bda8-23501fa2395b",
+  "prevIds": [
+    "9f7a3511-aee4-4e6b-b31a-f112eb914095",
+    "cc7a795d-17b4-47b1-9232-b9d9eb2fb026"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "executive_action_labels"
+      ],
+      "writes": [
+        "s|tbl|public.executive_action_labels",
+        "n|tbl|public.executive_action_labels",
+        "e|tbl|public.executive_action_labels",
+        "n|rel|public.executive_action_labels",
+        "n|type|public.executive_action_labels",
+        "n|rel|public.executive_action_labels_pkey",
+        "n|rel|public.executive_action_labels_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "executive_action_labels",
+        "executive_action_labels_action"
+      ],
+      "writes": [
+        "s|idx|public.executive_action_labels_action",
+        "n|idx|public.executive_action_labels_action",
+        "e|idx|public.executive_action_labels_action",
+        "n|rel|public.executive_action_labels_action"
+      ],
+      "reads": [
+        "n|tbl|public.executive_action_labels",
+        "n|sch|public",
+        "n|col|public.executive_action_labels.executive_action_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "executive_action_labels",
+        "executive_action_labels_issue"
+      ],
+      "writes": [
+        "s|idx|public.executive_action_labels_issue",
+        "n|idx|public.executive_action_labels_issue",
+        "e|idx|public.executive_action_labels_issue",
+        "n|rel|public.executive_action_labels_issue"
+      ],
+      "reads": [
+        "n|tbl|public.executive_action_labels",
+        "n|sch|public",
+        "n|col|public.executive_action_labels.issue_id",
+        "n|col|public.executive_action_labels.executive_action_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "executive_action_labels"
+      ],
+      "writes": [
+        "s|fk|public.executive_action_labels.executive_action_labels_executive_action_id_fkey",
+        "n|fk|public.executive_action_labels.executive_action_labels_executive_action_id_fkey",
+        "e|fk|public.executive_action_labels.executive_action_labels_executive_action_id_fkey",
+        "n|con|public.executive_action_labels.executive_action_labels_executive_action_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.executive_action_labels",
+        "n|sch|public",
+        "n|tbl|public.executive_actions",
+        "n|sch|public",
+        "n|col|public.executive_action_labels.executive_action_id",
+        "n|col|public.executive_actions.id",
+        "e|uniqueness|public.executive_actions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "executive_action_labels"
+      ],
+      "writes": [
+        "s|fk|public.executive_action_labels.executive_action_labels_issue_id_fkey",
+        "n|fk|public.executive_action_labels.executive_action_labels_issue_id_fkey",
+        "e|fk|public.executive_action_labels.executive_action_labels_issue_id_fkey",
+        "n|con|public.executive_action_labels.executive_action_labels_issue_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.executive_action_labels",
+        "n|sch|public",
+        "n|tbl|public.issues",
+        "n|sch|public",
+        "n|col|public.executive_action_labels.issue_id",
+        "n|col|public.issues.id",
+        "e|uniqueness|public.issues.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "executive_action_labels"
+      ],
+      "writes": [
+        "s|fk|public.executive_action_labels.executive_action_labels_family_id_fkey",
+        "n|fk|public.executive_action_labels.executive_action_labels_family_id_fkey",
+        "e|fk|public.executive_action_labels.executive_action_labels_family_id_fkey",
+        "n|con|public.executive_action_labels.executive_action_labels_family_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.executive_action_labels",
+        "n|sch|public",
+        "n|tbl|public.issue_families",
+        "n|sch|public",
+        "n|col|public.executive_action_labels.family_id",
+        "n|col|public.issue_families.id",
+        "e|uniqueness|public.issue_families.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "executive_action_labels",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "issue_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "family_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "quote",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "quote_source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "method",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "rule_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "rubric_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_action",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "executive_action_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_issue",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "issue_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "executive_action_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_executive_action_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "executive_action_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "executive_actions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_issue_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "issue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "issues",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_family_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "family_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "issue_families",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_method_check",
+        "value": "method in ('two_pass', 'tag_only', 'rule')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_quote_source_check",
+        "value": "quote_source in ('text', 'title')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_shape_check",
+        "value": "(method = 'two_pass' and family_id is not null and quote is not null and quote_source = 'text'\n      and rubric_version is not null and model is not null and rule_basis is null)\n    or (method = 'tag_only' and family_id is null and quote is not null and quote_source = 'text'\n      and model is not null and rule_basis is null)\n    or (method = 'rule' and family_id is null and quote is null and quote_source is null\n      and model is null and rule_basis is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_action_labels",
+        "name": "executive_action_labels_rubric_version_check",
+        "value": "rubric_version ~ '^[0-9]{4}\\.[0-9]+$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

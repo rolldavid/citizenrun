@@ -28,7 +28,9 @@ import {
   committeeKeyOf,
   committeeRow,
   dropFile,
+  executiveAgreementRow,
   executiveBillRow,
+  executiveLabelRow,
   executiveOrderRow,
   familyOf,
   familyRow,
@@ -67,6 +69,7 @@ import {
   recordsGate09,
   recordsGate12,
   recordsGate13,
+  recordsGate14,
 } from './records-gates.ts';
 import type { RecordsGateResult } from './records-gates.ts';
 
@@ -1067,5 +1070,197 @@ describe('the gates on rows the schemas refuse, staged directly', () => {
     const stale = await recordsGate02(await stageRecordsDirectly(db, bundleId, extended(false)));
     expect(stale.passed).toBe(false);
     expect(stale.failures).toEqual([{ file: 'position_claims', part: FIXTURE_HOUSE, line: 1 }]);
+  });
+});
+
+describe('records_gate_14', () => {
+  const ORDER = 'exec:ZZ:executive_order:1';
+
+  const order = (number = '1') => ({
+    part: FIXTURE_MEASURE_PART,
+    row: executiveOrderRow({ officeKey: officeSlug, number }),
+  });
+  let officeSlug = '';
+
+  beforeEach(async () => {
+    officeSlug = (await insertOffice(db)).slug;
+  });
+
+  const withLabels = (
+    actions: NonNullable<RecordsFixtureRows['executive_actions']> | undefined,
+    labels: NonNullable<RecordsFixtureRows['executive_action_labels']>,
+  ): RecordsFixtureRows =>
+    withRecordsChange(world, (rows) => {
+      if (actions !== undefined) {
+        rows.executive_actions = actions;
+      }
+      rows.executive_action_labels = labels;
+    });
+
+  const label = (overrides: Record<string, unknown> = {}, familyId: string | null = familyA()) => ({
+    part: FIXTURE_MEASURE_PART,
+    row: executiveLabelRow({ actionKey: ORDER, issueId: world.issueId, familyId }, overrides),
+  });
+
+  it('a label of a staged action loads, and so does a label of a live action whose part is not staged', async () => {
+    await expectLoaded(withLabels([order()], [label()]));
+    const tagged = label({}, null);
+    const { result } = await load({ rows: withLabels([order()], [label(), tagged]) });
+    expect(firstFailedGate(result)).toBeNull();
+    expect(result.stats.parts_loaded).toContain('executive_action_labels/ZZ');
+    expect(result.stats.parts_loaded).not.toContain('executive_actions/ZZ');
+  });
+
+  it('refuses a label whose action is in neither the bundle nor the live rows', async () => {
+    await expectRejected({ rows: withLabels([order('2')], [label()]) }, 'records_gate_14');
+  });
+
+  it('refuses a labels part whose actions part the manifest does not list', async () => {
+    const detail = await expectRejected(
+      {
+        rows: withLabels([order()], [label()]),
+        edit: (fx) => dropFile(fx, 'executive_actions', FIXTURE_MEASURE_PART),
+      },
+      'schema_valid',
+    );
+    expect(detail).toBe(`executive_actions/${FIXTURE_MEASURE_PART}`);
+  });
+
+  it('a rule label on a 287(g) agreement loads', async () => {
+    const agreement = executiveAgreementRow({ officeKey: officeSlug });
+    await expectLoaded(
+      withLabels(
+        [{ part: FIXTURE_MEASURE_PART, row: agreement }],
+        [
+          {
+            part: FIXTURE_MEASURE_PART,
+            row: executiveLabelRow({
+              actionKey: String(agreement.key),
+              issueId: world.issueId,
+              method: 'rule',
+            }),
+          },
+        ],
+      ),
+    );
+  });
+});
+
+describe('records_gate_14 on rows the schema refuses, staged directly', () => {
+  const bundleId = newId();
+
+  afterEach(async () => {
+    await db.execute(
+      sql`delete from staging.money_records_rows where bundle_id = ${bundleId}::uuid`,
+    );
+  });
+
+  it('refuses a rule label with a quote, a pass label on a 287(g) agreement and a family on tag_only', async () => {
+    const office = await insertOffice(db);
+    const order = executiveOrderRow({ officeKey: office.slug });
+    const agreement = executiveAgreementRow({ officeKey: office.slug });
+    const family = familyOf(world.issueId);
+    const actions = [
+      { part: FIXTURE_MEASURE_PART, row: order },
+      { part: FIXTURE_MEASURE_PART, row: agreement },
+    ];
+    const good = [
+      {
+        part: FIXTURE_MEASURE_PART,
+        row: executiveLabelRow({
+          actionKey: String(order.key),
+          issueId: world.issueId,
+          familyId: family,
+        }),
+      },
+      {
+        part: FIXTURE_MEASURE_PART,
+        row: executiveLabelRow({
+          actionKey: String(agreement.key),
+          issueId: world.issueId,
+          method: 'rule',
+        }),
+      },
+    ];
+    const base = baseRecordsRows(world);
+    const passing = await recordsGate14(
+      await stageRecordsDirectly(db, bundleId, {
+        ...base,
+        executive_actions: actions,
+        executive_action_labels: good,
+      }),
+    );
+    expect(passing.passed).toBe(true);
+    const failing = await recordsGate14(
+      await stageRecordsDirectly(db, bundleId, {
+        ...base,
+        executive_actions: actions,
+        executive_action_labels: [
+          { part: FIXTURE_MEASURE_PART, row: { ...good[1]?.row, quote: 'Fixture quote.' } },
+          {
+            part: FIXTURE_MEASURE_PART,
+            row: executiveLabelRow({
+              actionKey: String(agreement.key),
+              issueId: world.issueId,
+              familyId: family,
+            }),
+          },
+          {
+            part: FIXTURE_MEASURE_PART,
+            row: { ...good[0]?.row, method: 'tag_only', rubric_version: null },
+          },
+        ],
+      }),
+    );
+    expect(failing.passed).toBe(false);
+    expect(failing.failures).toEqual([
+      { file: 'executive_action_labels', part: FIXTURE_MEASURE_PART, line: 1 },
+      { file: 'executive_action_labels', part: FIXTURE_MEASURE_PART, line: 2 },
+      { file: 'executive_action_labels', part: FIXTURE_MEASURE_PART, line: 3 },
+    ]);
+  });
+
+  it('refuses a label whose family belongs to another issue', async () => {
+    const office = await insertOffice(db);
+    const order = executiveOrderRow({ officeKey: office.slug });
+    const other = ISSUE_IDS.find((id) => id !== world.issueId) ?? world.issueId;
+    const rows = withRecordsChange(world, (r) => {
+      r.issue_families.push({ part: '', row: familyRow(other, 'c') });
+      r.executive_actions = [{ part: FIXTURE_MEASURE_PART, row: order }];
+    });
+    const own = executiveLabelRow({
+      actionKey: String(order.key),
+      issueId: world.issueId,
+      familyId: familyA(),
+    });
+    const passing = await recordsGate14(
+      await stageRecordsDirectly(db, bundleId, {
+        ...rows,
+        executive_action_labels: [{ part: FIXTURE_MEASURE_PART, row: own }],
+      }),
+    );
+    expect(passing.passed).toBe(true);
+    const failing = await recordsGate14(
+      await stageRecordsDirectly(db, bundleId, {
+        ...rows,
+        executive_action_labels: [
+          { part: FIXTURE_MEASURE_PART, row: own },
+          {
+            part: FIXTURE_MEASURE_PART,
+            row: {
+              ...own,
+              source_key: `${String(order.key)}|${world.issueId}|${familyOf(other, 'c')}`,
+              family_id: familyOf(other, 'c'),
+            },
+          },
+        ],
+      }),
+    );
+    expect(failing.failures).toEqual([
+      { file: 'executive_action_labels', part: FIXTURE_MEASURE_PART, line: 2 },
+    ]);
+    expect(failing.detail).toBe(
+      `1 failing rows: executive_action_labels/${FIXTURE_MEASURE_PART}:2`,
+    );
   });
 });

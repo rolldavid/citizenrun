@@ -1,0 +1,34 @@
+# Made-up DATA-funding-topics entries keyed by state donors: a listing by name, and entries of
+# another state and of a committee, which a WA run leaves alone.
+issue: schools
+decisions:
+  - entity: state:WA:washington-education-association-pac
+    status: listed
+    basis: name
+    term: EDUCATION
+    quote: null
+    quote_url: null
+    read_on: null
+    saved_copy_sha256: null
+    connected_org: null
+    decided_on: '2026-12-01'
+  - entity: state:OR:fixture-other-state-fund
+    status: listed
+    basis: name
+    term: EDUCATION
+    quote: null
+    quote_url: null
+    read_on: null
+    saved_copy_sha256: null
+    connected_org: null
+    decided_on: '2026-12-01'
+  - entity: fec:C99999418
+    status: rejected
+    basis: name
+    term: EDUCATION
+    quote: null
+    quote_url: null
+    read_on: null
+    saved_copy_sha256: null
+    connected_org: null
+    decided_on: '2026-12-01'
