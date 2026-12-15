@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { writeStateEditions } from '../../money/lobbying-state/editions.ts';
+import { lobbyingYears } from '../../money/lobbying-state/run.ts';
 import { streamFetcher, zzMetadata } from '../../money/lobbying-state/testing.ts';
 import type { StreamAnswer } from '../../money/lobbying-state/testing.ts';
 import { LobbyDatasetError } from '../../money/lobbying-state/types.ts';
@@ -15,6 +16,7 @@ import {
   WA_LOBBY_EMPLOYERS,
   WA_LOBBY_FIELDS_CHANGED,
   WA_LOBBY_L7,
+  WA_LOBBY_L7_FIRST_DAY,
   WA_LOBBY_SOURCES,
   createWaPdcLobbyAdapter,
 } from './wa-pdc-lobby.ts';
@@ -313,5 +315,66 @@ describe('Washington lobbying reader', () => {
       [WA_LOBBY_L7]: stored,
     });
     expect(await createWaPdcLobbyAdapter({ sources }).changed(ctx)).toBe(true);
+  });
+});
+
+describe('Washington lobbying from 2018', () => {
+  const FROM_2018 = lobbyingYears('2026-12-14');
+
+  it('employers and sources are asked for every year from 2018, and a 2018 employer year is read', async () => {
+    // The saved 2025 employers reply, its first row filed for 2018 and its second for 2017.
+    const rows = JSON.parse(await saved('employers-2025.json')) as Record<string, unknown>[];
+    const page = JSON.stringify(
+      rows.map((row, i) =>
+        i === 0 ? { ...row, year: '2018' } : i === 1 ? { ...row, year: '2017' } : row,
+      ),
+    );
+    const { ctx, fetcher } = await harness({
+      pages: {
+        'biux-xiwe': { 0: page },
+        '9nnw-c693': { 0: await saved('sources-16180-2025.json') },
+      },
+    });
+    const adapter = createWaPdcLobbyAdapter({ sources, pageRows: 20 });
+    const years = await all(adapter.employerYears(ctx, FROM_2018));
+    expect(years.find((row) => row.employerId === '16201')).toMatchObject({
+      year: 2018,
+      employerNameAsFiled: 'BOEING',
+    });
+    // The 2017 row is outside the window.
+    expect(years.some((row) => row.employerId === '16088')).toBe(false);
+    expect(years).toHaveLength(19);
+    if (adapter.crossCheck === undefined) throw new Error('Washington has a second source');
+    await all(adapter.crossCheck(ctx, FROM_2018));
+    const where = fetcher.requests
+      .map((req) => new URL(req.url))
+      .filter((url) => url.pathname.startsWith('/resource/'))
+      .map((url) => url.searchParams.get('$where'));
+    expect(where).toContain('year in (2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026)');
+    expect(where).toContain(
+      "type = 'Employer' and filing_period between '2018-01-01T00:00:00' and '2026-12-31T23:59:59'",
+    );
+  });
+
+  it('L7 is asked for from its first day, 2023-11-28, and a window before it asks nothing', async () => {
+    expect(WA_LOBBY_L7_FIRST_DAY).toBe('2023-11-28');
+    const { ctx, fetcher } = await harness({
+      pages: { 'ef7g-tyg8': { 0: await madeUp('zz-l7-1.json') } },
+      names: await madeUp('zz-employer-names-1.json'),
+    });
+    await all(createWaPdcLobbyAdapter({ sources }).officialRecords(ctx, FROM_2018));
+    const l7 = fetcher.requests
+      .map((req) => new URL(req.url))
+      .find((url) => url.pathname === '/resource/ef7g-tyg8.json');
+    expect(l7?.searchParams.get('$where')).toBe(
+      "receipt_date between '2023-11-28T00:00:00' and '2026-12-31T23:59:59'",
+    );
+
+    const before = await harness({ pages: {} });
+    const records = await all(
+      createWaPdcLobbyAdapter({ sources }).officialRecords(before.ctx, [2018, 2019, 2020]),
+    );
+    expect(records).toEqual([]);
+    expect(before.fetcher.requests).toEqual([]);
   });
 });
