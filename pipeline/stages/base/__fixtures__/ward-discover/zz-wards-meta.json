@@ -1,0 +1,37 @@
+{
+  "fields": [
+    {
+      "name": "OBJECTID"
+    },
+    {
+      "name": "NAME"
+    },
+    {
+      "name": "DISTRICT"
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "OBJECTID": 1,
+        "NAME": "Council District 1",
+        "DISTRICT": 1
+      }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 2,
+        "NAME": "Council District 2",
+        "DISTRICT": 2
+      }
+    },
+    {
+      "attributes": {
+        "OBJECTID": 3,
+        "NAME": "Council District 3",
+        "DISTRICT": 3
+      }
+    }
+  ],
+  "exceededTransferLimit": false
+}

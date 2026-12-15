@@ -15,6 +15,7 @@ import type { CsvError } from 'csv-parse';
 import { parse as parseSync } from 'csv-parse/sync';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
+import { readInMemory } from '../lib/fetch/recipes/json-export.ts';
 import type { FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
@@ -484,19 +485,49 @@ export function isByStateRelease(dataset: DataverseDataset, codes: ReadonlySet<s
   return byStateCoverage(dataset, codes) !== null;
 }
 
+/** A year's recorded file names by state (PIPE-results-money step 1, D-922 as changed by D-940). */
+export type MedslFileAliases = Readonly<Partial<Record<number, Readonly<Record<string, string>>>>>;
+
+/**
+ * File aliases: the file of a state in a year's release whose name holds no state token, named
+ * where the pick rules of D-922 find none, each recorded with the release's file list and the date
+ * read in `data/sources.yaml`. An alias is used only when every row of the file carries the state's
+ * `state_po`. The 2022 release's file list read on 2026-12-14 names a file the pick rules find for
+ * every state (a state token, the state's whole name or a `local` file of the state), and each of
+ * the eleven files the 2022 run had missed holds rows of its state only, so no year needs one.
+ */
+export const MEDSL_FILE_ALIASES: MedslFileAliases = Object.freeze({});
+
+/** The release file a recorded alias names, by its published or its original name. */
+function aliasFile(
+  release: DataverseDataset,
+  year: number,
+  state: string,
+  aliases: MedslFileAliases,
+): DataverseFile | null {
+  const name = aliases[year]?.[state];
+  if (name === undefined) {
+    return null;
+  }
+  return release.files.find((entry) => entry.name === name || entry.originalName === name) ?? null;
+}
+
 /**
  * The state's file of the year's by-state release, or why there is none (D-922). Of several
  * qualifying datasets the one covering the most states is used; a tie is `not_found` with their
  * DOIs. A file of local returns is read only when the state has no other file. Of several files of
  * the state the one with the shortest name without its extension is taken when exactly one is
- * shortest; otherwise the state is `not_found` with the file names.
+ * shortest; otherwise the state is `not_found` with the file names. When the release has no file
+ * of the state, a file `aliases` names for the year and state is taken and marked `alias`; its rows
+ * are checked when it is read.
  */
 export function pickDataverseFile(
   datasets: readonly DataverseDataset[],
   year: number,
   state: string,
   codes: ReadonlySet<string>,
-): { dataset: DataverseDataset; file: DataverseFile } | { notFound: string } {
+  aliases: MedslFileAliases = MEDSL_FILE_ALIASES,
+): { dataset: DataverseDataset; file: DataverseFile; alias?: true } | { notFound: string } {
   const releases = datasets.flatMap((dataset) => {
     if (!dataset.title.includes(String(year)) || !dataset.title.includes('Precinct')) {
       return [];
@@ -528,7 +559,10 @@ export function pickDataverseFile(
   const picked = files.filter((entry) => stem(entry.name).length === shortest);
   const [file] = picked;
   if (file === undefined) {
-    return { notFound: `no_file:${release.doi}` };
+    const alias = aliasFile(release, year, state, aliases);
+    return alias === null
+      ? { notFound: `no_file:${release.doi}` }
+      : { dataset: release, file: alias, alias: true };
   }
   if (picked.length > 1) {
     return {
@@ -602,7 +636,18 @@ function failureReason(result: Exclude<FetchResult, { kind: 'ok' }>): string {
   }
 }
 
-async function fetchJson<T>(ctx: RunContext, url: string, schema: z.ZodType<T>): Promise<T> {
+/** The largest catalog answer read (the search and a dataset's metadata are tens of kilobytes). */
+const JSON_MAX_BYTES = 20_000_000;
+
+/** A catalog answer's bytes: from the cache, or in a dry run (which writes no cache) read in memory. */
+async function answerBytes(ctx: RunContext, url: string): Promise<Uint8Array> {
+  if (ctx.bucket.dryRun) {
+    const read = await readInMemory(ctx.fetcher, { url, class: 'api' }, JSON_MAX_BYTES);
+    if (read.kind !== 'read') {
+      throw new MedslRequestError(failureReason(read));
+    }
+    return read.bytes;
+  }
   const result = await ctx.fetcher.fetch({ url, class: 'api' });
   if (result.kind !== 'ok') {
     throw new MedslRequestError(failureReason(result));
@@ -611,6 +656,11 @@ async function fetchJson<T>(ctx: RunContext, url: string, schema: z.ZodType<T>):
   if (bytes === null) {
     throw new MedslRequestError('not_cached');
   }
+  return bytes;
+}
+
+async function fetchJson<T>(ctx: RunContext, url: string, schema: z.ZodType<T>): Promise<T> {
+  const bytes = await answerBytes(ctx, url);
   let raw: unknown;
   try {
     raw = JSON.parse(Buffer.from(bytes).toString('utf8'));
@@ -817,18 +867,64 @@ function dataverseCatalog(ctx: RunContext): Promise<readonly DataverseDataset[]>
   return found;
 }
 
+/** True when a row of the file carries another state's `state_po` (an alias is then refused). */
+async function holdsOtherState(
+  lines: () => AsyncIterable<string>,
+  state: string,
+  year: MedslYear,
+): Promise<boolean> {
+  for await (const row of readMedslRows(lines(), state, year)) {
+    if ('skip' in row && row.skip === 'other_state') {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** An alias file is used only when every row carries the state's `state_po`; else `not_found`. */
+async function checkedAlias(
+  source: MedslYearSource,
+  state: string,
+  year: MedslYear,
+  alias: boolean,
+): Promise<MedslYearSource> {
+  if (!alias || source.status !== 'ok') {
+    return source;
+  }
+  return (await holdsOtherState(source.lines, state, year))
+    ? { status: 'not_found', datasetId: source.datasetId, detail: 'alias_other_state' }
+    : source;
+}
+
 async function loadDataverse(
   ctx: RunContext,
   year: MedslYear,
   state: string,
+  aliases: MedslFileAliases,
 ): Promise<MedslYearSource> {
   const datasetId = `medsl-precinct-${String(year)}`;
   // The state asked for is always a code, so a fixture state reads like the others.
   const codes = new Set([...STATE_CODES, state]);
-  const picked = pickDataverseFile(await dataverseCatalog(ctx), year, state, codes);
+  const picked = pickDataverseFile(await dataverseCatalog(ctx), year, state, codes, aliases);
   if ('notFound' in picked) {
     return { status: 'not_found', datasetId, detail: picked.notFound };
   }
+  return checkedAlias(
+    await loadPicked(ctx, year, state, datasetId, picked),
+    state,
+    year,
+    picked.alias === true,
+  );
+}
+
+/** Reads the picked file of the release: a seeded copy, the year's mirror, or a download. */
+async function loadPicked(
+  ctx: RunContext,
+  year: MedslYear,
+  state: string,
+  datasetId: string,
+  picked: { dataset: DataverseDataset; file: DataverseFile },
+): Promise<MedslYearSource> {
   const { dataset, file } = picked;
   const edition = dataset.releaseDate;
   const sourceUrl = `https://doi.org/${dataset.doi.slice('doi:'.length)}`;
@@ -905,16 +1001,18 @@ async function loadDataverse(
 /**
  * Finds, downloads (ensureDatasetFile) and opens the state's file of one year. A request that
  * fails is `failed` with its reason; a body that is not the file, or a file behind a guestbook,
- * is `needs_seed`; a year or state with no file is `not_found`.
+ * is `needs_seed`; a year or state with no file, or an alias file holding another state's rows, is
+ * `not_found`.
  */
 export async function loadMedslYear(
   ctx: RunContext,
   year: MedslYear,
   state: string,
+  aliases: MedslFileAliases = MEDSL_FILE_ALIASES,
 ): Promise<MedslYearSource> {
   const datasetId = `medsl-precinct-${String(year)}`;
   try {
-    return await loadDataverse(ctx, year, state);
+    return await loadDataverse(ctx, year, state, aliases);
   } catch (error) {
     if (error instanceof MedslRequestError) {
       return { status: 'failed', datasetId, detail: error.reason };

@@ -15,10 +15,12 @@ import {
   defaultCliDeps,
   main,
   moneyLobbyingArgs,
+  renderBoundarySources,
 } from './cli.ts';
 import { COLLECT_RECIPES } from './collect/registry.ts';
-import type { BundleOptions, CliDeps, CollectLocalArgs } from './cli.ts';
-import { SourceEntrySchema } from './lib/data-files.ts';
+import type { BundleOptions, CliDeps, CollectLocalArgs, WardsDiscoverOptions } from './cli.ts';
+import { SourceEntrySchema, loadBoundarySources } from './lib/data-files.ts';
+import type { BoundarySource } from './lib/data-files.ts';
 import type { SourceEntry } from './lib/data-files.ts';
 import { loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
@@ -258,6 +260,7 @@ describe('the command line', () => {
         'local-bodies',
         'bodies-discover',
         'results',
+        'wards discover',
         'money',
         'lean',
         'registration',
@@ -436,6 +439,118 @@ describe('the command line', () => {
       vi.useRealTimers();
     }
     expect(stub.runs()).toBe(0);
+  });
+
+  it('results --date parses: the history run reads one past date of the state part', async () => {
+    const dates: string[] = [];
+    const ran: string[] = [];
+    const history = (date: string): StageModule => {
+      dates.push(date);
+      return {
+        id: 's07-results',
+        milestone: 3,
+        blockingChecks: [],
+        states: () => Promise.resolve(['CO', 'TX']),
+        run(_ctx, state, opts: StageOptions) {
+          ran.push(`${state}:${opts.part ?? 'all'}`);
+          return Promise.resolve({ files: [], checks: [], datasets: {} });
+        },
+      };
+    };
+    const stub = stubStage(['CO']);
+    // The data files are checked by their own tests; skipping the check keeps each call quick.
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, results: stub.module },
+      resultsForDate: history,
+      validateDataFiles: () => Promise.resolve(),
+    });
+    bucketCalls.memory = true;
+    const argv = ['results', '--part', 'state', '--date', '2022-11-08', '--state', 'CO'];
+    expect(await main([...argv, '--dry-run'], deps)).toBe(0);
+    expect(dates).toEqual(['2022-11-08']);
+    expect(ran).toEqual(['CO:state']);
+    // The date needs the state part, a real past calendar day, no plan and no --from.
+    for (const bad of [
+      ['results', '--date', '2022-11-08', '--state', 'CO'],
+      ['results', '--part', 'medsl', '--date', '2022-11-08', '--state', 'CO'],
+      ['results', '--part', 'all', '--date', '2022-11-08', '--state', 'CO'],
+      ['results', '--part', 'state', '--date', '2022-02-30', '--state', 'CO'],
+      ['results', '--part', 'state', '--date', '20221108', '--state', 'CO'],
+      ['results', '--part', 'state', '--date', '2999-11-05', '--state', 'CO'],
+      ['results', '--part', 'state', '--date', '2022-11-08', '--plan-out', join(dir, 'p.json')],
+      ['results', '--part', 'state', '--date', '2022-11-08', '--from', '2018', '--state', 'CO'],
+    ]) {
+      expect(await main(bad, deps), bad.join(' ')).toBe(2);
+    }
+    expect(dates).toEqual(['2022-11-08']);
+    expect(stub.runs()).toBe(0);
+    const { deps: helpDeps } = fixtureDeps();
+    expect(await main(['--help'], helpDeps)).toBe(0);
+    expect(printed.join('\n')).toContain('[--date <YYYY-MM-DD> with --part state]');
+  });
+
+  it('wards discover parses its states and dry run, and refuses anything else', async () => {
+    const calls: WardsDiscoverOptions[] = [];
+    // The data files are checked by their own tests; skipping the check keeps each call quick.
+    const { deps } = fixtureDeps({
+      validateDataFiles: () => Promise.resolve(),
+      wardsDiscover: (_ctx, opts) => {
+        calls.push(opts);
+        return Promise.resolve({
+          lines: opts.states.map((state) =>
+            state === 'AZ'
+              ? { state, candidates: 3, accepted: 1, rejected: 2 }
+              : { state, skipped: 'no_base' as const },
+          ),
+          added: opts.dryRun ? 0 : 1,
+        });
+      },
+    });
+    bucketCalls.memory = true;
+    expect(await main(['wards', 'discover', '--state', 'CO,AZ', '--dry-run'], deps)).toBe(0);
+    expect(calls).toEqual([
+      { states: ['AZ', 'CO'], dryRun: true, kinds: ['city', 'county', 'school_district'] },
+    ]);
+    expect(printed).toContain('wards discover AZ: candidates=3 accepted=1 rejected=2');
+    expect(printed).toContain('wards discover CO: skipped no_base');
+    expect(printed).toContain('wards discover: 0 entries added');
+    expect(await main(['wards', 'discover', '--state', 'all'], deps)).toBe(0);
+    const all = calls[1];
+    expect(all?.dryRun).toBe(false);
+    expect(all?.states).toHaveLength(51);
+    expect(all?.states).toContain('DC');
+    expect(all?.states).not.toContain('US');
+    // --kinds narrows the unit kinds, kept in the search order.
+    expect(await main(['wards', 'discover', '--state', 'OH', '--kinds', 'county,city'], deps)).toBe(
+      0,
+    );
+    expect(calls[2]).toEqual({ states: ['OH'], dryRun: false, kinds: ['city', 'county'] });
+    for (const bad of [
+      ['wards', 'discover'],
+      ['wards', 'discover', '--state', 'US'],
+      ['wards', 'discover', '--state', 'CO', '--kinds', 'township'],
+      ['wards', 'discover', '--state', 'CO', '--kinds', 'city,city'],
+      ['wards', 'discover', '--state', 'CO', '--out', 'x'],
+      ['wards', '--state', 'CO'],
+    ]) {
+      expect(await main(bad, deps), bad.join(' ')).toBe(2);
+    }
+    expect(calls).toHaveLength(3);
+  });
+
+  it('data/boundary_sources.yaml is sorted by key, as wards discover writes it', async () => {
+    const entries = await loadBoundarySources();
+    expect(entries.length).toBeGreaterThan(0);
+    const text = await readFile(join(dataDir(), 'boundary_sources.yaml'), 'utf8');
+    expect(renderBoundarySources(entries)).toBe(text);
+    // A later entry is placed by its key, and a key given twice is refused.
+    const [first] = entries;
+    if (first === undefined) throw new Error('no entry');
+    const extra: BoundarySource = { ...first, key: 'aa-fixture-council-districts' };
+    expect(renderBoundarySources([...entries, extra]).split('\n')[1]).toBe(
+      '- key: aa-fixture-council-districts',
+    );
+    expect(() => renderBoundarySources([...entries, first])).toThrow(/twice/);
   });
 
   it('money is registered', async () => {

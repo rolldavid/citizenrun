@@ -1,0 +1,13 @@
+{
+  "url": "https://doi.org/10.7910/DVN/UYQIEP",
+  "fetchedAt": "2026-12-01T06:15:34.000Z",
+  "sha256": "a1c67cd92fff4b81b0ba434dca1943d6451899946c0fdeaa4ba7566af9c6d346",
+  "contentType": "text/csv",
+  "originalSha256": "6d654a383e15d3030fc13e73533bc3d03f26c4b05f914bc42285b1b73731b7e0",
+  "transformations": [
+    "nm22_cleaned.csv of the release, edition 2026-09-18",
+    "kept the first four rows of county 35028 of each STATE question whose office is over 400 characters",
+    "kept the columns the reader reads (with mode, county_fips, jurisdiction_fips and precinct), dropped the rest",
+    "a field is quoted only where it holds a comma or a quote"
+  ]
+}

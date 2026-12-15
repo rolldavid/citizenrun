@@ -45,6 +45,9 @@ import { foldUnitName } from './contests/resolve.ts';
 import type { LocalContestRule } from './contests/rules.ts';
 import { ConflictRowSchema } from '../lib/conflicts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
+import mapshaper from 'mapshaper';
+import { storedZip } from '../lib/zip.fixtures.ts';
+import { readSavedSample } from '../testing/saved-sample.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
 const DATAVERSE = 'https://dataverse.harvard.edu';
@@ -130,17 +133,18 @@ function context(bucket: DataBucket, csv: string, withFile: boolean): RunContext
   return createRunContext({ env: env(testRunId()), now: NOW, bucket, fetcher, log: quietLogger() });
 }
 
-/** Writes a stage's output for ZZ through the runner, as that stage would. */
+/** Writes a stage's output for ZZ (or `state`) through the runner, as that stage would. */
 async function writeStage(
   ctx: RunContext,
   id: StageId,
   files: Readonly<Record<string, readonly Readonly<Record<string, unknown>>[]>>,
+  state = 'ZZ',
 ): Promise<void> {
   const module: StageModule = {
     id,
     milestone: 2,
     blockingChecks: [],
-    states: () => Promise.resolve(['ZZ']),
+    states: () => Promise.resolve([state]),
     async run(_ctx, _state, opts) {
       const written = [];
       for (const [name, rows] of Object.entries(files)) {
@@ -149,18 +153,18 @@ async function writeStage(
       return { files: written, checks: [], datasets: {} };
     },
   };
-  const { exitCode } = await runStage(module, ctx, ['ZZ'], { dryRun: false });
+  const { exitCode } = await runStage(module, ctx, [state], { dryRun: false });
   expect(exitCode).toBe(0);
 }
 
-function ref(slug: string, typeId: string, districtKey: string): OfficeRefRow {
+function ref(slug: string, typeId: string, districtKey: string, state = 'ZZ'): OfficeRefRow {
   return OfficeRefRowSchema.parse({
     slug,
-    identity: `state:ZZ|${typeId}|${districtKey}`,
+    identity: `state:${state}|${typeId}|${districtKey}`,
     origin: 's02-known',
     template_key: null,
     office_type_id: typeId,
-    jurisdiction_key: 'state:ZZ',
+    jurisdiction_key: `state:${state}`,
     jurisdiction_kind: 'state',
     district_key: districtKey,
     county_geoid: null,
@@ -181,10 +185,15 @@ function ref(slug: string, typeId: string, districtKey: string): OfficeRefRow {
   });
 }
 
-function district(key: string, level: 'state' | 'federal', adults: number | null = null) {
+function district(
+  key: string,
+  level: 'state' | 'federal',
+  adults: number | null = null,
+  state = 'ZZ',
+) {
   return BDistrictSchema.parse({
     source_key: key,
-    jurisdiction_key: 'state:ZZ',
+    jurisdiction_key: `state:${state}`,
     name: `Fixture ${key}`,
     level,
     geometry_quality: 'exact',
@@ -417,10 +426,70 @@ describe('s07-results', () => {
       (await rows(bucket, 'coverage', CoverageRowSchema)).map((row) => [row.name, row.value]),
     );
     expect(coverage.get('rows_skipped:mode_breakdown')).toBe(4);
-    // Epsilon's two mode rows add to 290 against a TOTAL of 300: the TOTAL is counted.
-    expect(coverage.get('mode_total_differs')).toBe(1);
+    // Senator One's modes add to the TOTAL of 700, Epsilon's to 290 against a TOTAL of 300: both
+    // are partial breakdowns, and the TOTAL is counted.
+    expect(coverage.get('mode_partial')).toBe(2);
+    expect(coverage.get('mode_conflict')).toBe(0);
     const meta = await readStageMeta(bucket, 's07-results', 'ZZ');
     expect(meta?.checks.find((check) => check.name === 'medsl_years')?.detail).toBe('2024');
+  });
+
+  it('modes above their TOTAL skip that contest only and are listed in the conflicts report', async () => {
+    const { bucket } = await getTestBucket('data');
+    // Senator One's 2024 modes add to 800 against a TOTAL of 700 in P1.
+    const withModes = `${csv.trimEnd()}
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,DEMOCRAT,FALSE,500,1,2024-11-05,SENATE,ELECTION DAY,99001,99001,P1
+2024,GEN,FALSE,ZZ,US SENATE,STATEWIDE,Fixture Senator One,DEMOCRAT,DEMOCRAT,FALSE,300,1,2024-11-05,SENATE,ABSENTEE,99001,99001,P1
+`;
+    const ctx = context(bucket, withModes, true);
+    await seed(ctx);
+    const { exitCode, summaries } = await runStage(stage, ctx, ['ZZ'], { dryRun: false });
+    expect(summaries.map((s) => [s.errorClass, s.failedChecks])).toEqual([[null, []]]);
+    expect(exitCode).toBe(0);
+    const results = await rows(bucket, 'results', BResultSchema);
+    // The year is read; only the 2024 Senate contest is gone, and the 2024 special beside it,
+    // whose seat the regular contest's winner decides, stays unmatched.
+    expect(results.map((row) => row.source_key)).toEqual([
+      'zz-us-senator-class-1|2018-11-06|general|',
+      'zz-us-senator-class-2|2018-11-06|special|',
+    ]);
+    expect(
+      (await rows(bucket, 'unmapped', UnmappedRowSchema)).find(
+        (row) => row.reason === 'senate_special_ambiguous',
+      ),
+    ).toMatchObject({ year: 2024, dataverse: 'SENATE' });
+    const coverage = new Map(
+      (await rows(bucket, 'coverage', CoverageRowSchema)).map((row) => [row.name, row.value]),
+    );
+    expect(coverage.get('mode_conflict')).toBe(1);
+    expect(coverage.get('mode_conflict_contests')).toBe(1);
+    expect(coverage.get('rows_skipped:mode_conflict')).toBeGreaterThan(0);
+    const meta = await readStageMeta(bucket, 's07-results', 'ZZ');
+    expect(meta?.checks.find((check) => check.name === 'medsl_years')?.detail).toBe('2024');
+    const report = await bucket.getStream(bucketKeys.conflictsReport('s07-results', 'ZZ'));
+    if (report === null) throw new Error('no conflicts report');
+    const listed: unknown[] = [];
+    for await (const row of readNdjsonGz(report.body, ConflictRowSchema)) listed.push(row);
+    expect(listed).toEqual([
+      {
+        table: 'results',
+        row_key: '2024|SENATE|US SENATE|STATEWIDE|GEN|false|2024-11-05|99001|99001|P1',
+        field: 'mode_total',
+        chosen: {
+          value: '700',
+          source_url: 'https://doi.org/10.7910/DVN/FIXTURE',
+          checked_at: NOW.toISOString(),
+        },
+        others: [
+          {
+            value: '800',
+            source_url: 'https://doi.org/10.7910/DVN/FIXTURE',
+            quote: null,
+            checked_at: NOW.toISOString(),
+          },
+        ],
+      },
+    ]);
   });
 
   it('a county total beside its precincts is not counted, and a contest with more votes than adults is skipped', async () => {
@@ -1339,5 +1408,168 @@ describe('s07-results US', () => {
       null,
       null,
     ]);
+  });
+});
+
+describe('lettered and named districts', () => {
+  const MA_FIXTURE = join(
+    import.meta.dirname,
+    '..',
+    'sources',
+    '__fixtures__',
+    'medsl-repair',
+    'medsl-2024-ma-state-house-excerpt.csv',
+  );
+  /** The three House districts of the excerpt: GEOID, TIGER name and the fixture office. */
+  const MA_HOUSE = [
+    {
+      geoid: '25006',
+      name: 'Barnstable-Dukes-Nantucket District',
+      slug: 'ma-fixture-house-barnstable-dukes-nantucket',
+    },
+    { geoid: '25121', name: '11th Plymouth District', slug: 'ma-fixture-house-11th-plymouth' },
+    { geoid: '25151', name: '10th Worcester District', slug: 'ma-fixture-house-10th-worcester' },
+  ];
+  const square = (i: number): [number, number][][] => [
+    [
+      [-71 + i, 42],
+      [-70.5 + i, 42],
+      [-70.5 + i, 42.5],
+      [-71 + i, 42.5],
+      [-71 + i, 42],
+    ],
+  ];
+
+  /** The 2024 TIGER SLDL file of the three districts, as the Census serves it. */
+  async function sldlZip(): Promise<Buffer> {
+    const layer = {
+      type: 'FeatureCollection',
+      features: MA_HOUSE.map((d, i) => ({
+        type: 'Feature',
+        properties: { STATEFP: '25', SLDLST: d.geoid.slice(2), GEOID: d.geoid, NAMELSAD: d.name },
+        geometry: { type: 'Polygon', coordinates: square(i) },
+      })),
+    };
+    const shapefile = await mapshaper.applyCommands(
+      '-i layer.json -o tl_2024_25_sldl.shp format=shapefile',
+      { 'layer.json': JSON.stringify(layer) },
+    );
+    return storedZip(
+      Object.entries(shapefile).map(([name, data]) => ({
+        name,
+        data: typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(data),
+      })),
+    );
+  }
+
+  function maScript(body: string, zip: Buffer) {
+    const md5 = createHash('md5').update(body).digest('hex');
+    const sldlDir = 'https://www2.census.gov/geo/tiger/TIGER2024/SLDL/';
+    return (url: string): Answer | undefined => {
+      if (url.startsWith(`${DATAVERSE}/api/search`)) {
+        return json({
+          status: 'OK',
+          data: {
+            items: [{ name: 'Precinct-Level Returns 2024 by Individual State', global_id: DOI }],
+          },
+        });
+      }
+      if (url === `${DATAVERSE}/api/datasets/:persistentId/?persistentId=${DOI}`) {
+        return json({
+          status: 'OK',
+          data: {
+            latestVersion: {
+              releaseTime: '2026-05-01T14:12:59Z',
+              versionNumber: 1,
+              versionMinorNumber: 0,
+              files: [
+                { dataFile: { id: 2, filename: '2024-wa-precinct-general.tab' } },
+                { dataFile: { id: ZZ_FILE_ID, filename: '2024-ma-precinct-general.csv', md5 } },
+              ],
+            },
+          },
+        });
+      }
+      if (url === `${DATAVERSE}/api/access/datafile/${String(ZZ_FILE_ID)}`) {
+        return { kind: 'body', contentType: 'text/csv', body };
+      }
+      if (url === sldlDir) {
+        return {
+          kind: 'body',
+          contentType: 'text/html',
+          body: '<html><body><a href="tl_2024_25_sldl.zip">tl_2024_25_sldl.zip</a></body></html>',
+        };
+      }
+      if (url === `${sldlDir}tl_2024_25_sldl.zip`) {
+        return { kind: 'body', contentType: 'application/zip', body: zip };
+      }
+      if (url.startsWith('https://www2.census.gov/geo/tiger/')) {
+        return {
+          kind: 'body',
+          contentType: 'text/html',
+          body: '<html><body><pre></pre></body></html>',
+        };
+      }
+      return undefined;
+    };
+  }
+
+  it('a lettered state maps its House rows', async () => {
+    const { bucket } = await getTestBucket('data');
+    const body = Buffer.from((await readSavedSample(MA_FIXTURE)).bytes).toString('utf8');
+    const fetcher = scriptedFetcher(bucket as MemoryBucket, maScript(body, await sldlZip()));
+    const ctx = createRunContext({
+      env: env(testRunId()),
+      now: NOW,
+      bucket,
+      fetcher,
+      log: quietLogger(),
+    });
+    await writeStage(
+      ctx,
+      's02-known',
+      {
+        office_refs: MA_HOUSE.map((d) => ref(d.slug, 'state-house', `tiger:sldl:${d.geoid}`, 'MA')),
+      },
+      'MA',
+    );
+    await writeStage(
+      ctx,
+      's01-base',
+      {
+        districts: [
+          district('tiger:state:25', 'state', null, 'MA'),
+          ...MA_HOUSE.map((d) => district(`tiger:sldl:${d.geoid}`, 'state', null, 'MA')),
+        ],
+        geometry: MA_HOUSE.map((d, i) =>
+          BGeometrySchema.parse({
+            source_key: `tiger:sldl:${d.geoid}`,
+            lookup_wkb: toHex(multiPolygonToWkb([square(i)])),
+            display_wkb: null,
+            label_point: null,
+            outline_svg: null,
+            outline_bbox: null,
+            geom_hash: HASH,
+          }),
+        ),
+      },
+      'MA',
+    );
+    const { exitCode, summaries } = await runStage(stage, ctx, ['MA'], { dryRun: false });
+    expect(summaries.map((s) => [s.errorClass, s.failedChecks])).toEqual([[null, []]]);
+    expect(exitCode).toBe(0);
+    const results = await rows(bucket, 'results', BResultSchema, 'MA');
+    expect(results.map((row) => row.source_key)).toEqual([
+      'ma-fixture-house-10th-worcester|2024-11-05|general|',
+      'ma-fixture-house-11th-plymouth|2024-11-05|general|',
+      'ma-fixture-house-barnstable-dukes-nantucket|2024-11-05|general|',
+    ]);
+    expect(results.every((row) => (row.total_votes ?? 0) > 0 && row.certified)).toBe(true);
+    expect(await rows(bucket, 'unmapped', UnmappedRowSchema, 'MA')).toEqual([]);
+    const coverage = new Map(
+      (await rows(bucket, 'coverage', CoverageRowSchema, 'MA')).map((row) => [row.name, row.value]),
+    );
+    expect(coverage.get('unmapped:label')).toBeUndefined();
+    expect(coverage.get('results')).toBe(3);
   });
 });
