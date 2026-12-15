@@ -442,9 +442,11 @@ describe('the command line', () => {
       };
     };
     const stub = stubStage(['CO']);
+    // The data files are checked by their own tests; skipping the check keeps each call quick.
     const { deps } = fixtureDeps({
       stages: { ...defaultCliDeps().stages, results: stub.module },
       resultsForDate: history,
+      validateDataFiles: () => Promise.resolve(),
     });
     bucketCalls.memory = true;
     const argv = ['results', '--part', 'state', '--date', '2022-11-08', '--state', 'CO'];
@@ -472,7 +474,9 @@ describe('the command line', () => {
 
   it('wards discover parses its states and dry run, and refuses anything else', async () => {
     const calls: WardsDiscoverOptions[] = [];
+    // The data files are checked by their own tests; skipping the check keeps each call quick.
     const { deps } = fixtureDeps({
+      validateDataFiles: () => Promise.resolve(),
       wardsDiscover: (_ctx, opts) => {
         calls.push(opts);
         return Promise.resolve({
