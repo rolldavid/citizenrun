@@ -15,6 +15,7 @@ import { runCollect } from './collect.ts';
 import { readFindings, writeFindings } from './findings-file.ts';
 import type { Finding, FindingsFile } from './findings-file.ts';
 import {
+  contactFreeQuote,
   holderDetailColumns,
   holderDetails,
   holderKey,
@@ -438,5 +439,33 @@ describe('the holder fields against FakeAi', () => {
     }
     // A file not yet written is not current, as before.
     expect(await findingsExist(bucket, fixtureEntry().text_sha256, 'A')).toBe(false);
+  });
+});
+
+describe('contactFreeQuote', () => {
+  // Every name, address, number and email below is made up.
+  const name = 'Avery Quill';
+
+  it('keeps a quote that holds no contact value as it is', () => {
+    const quote = 'Town Clerk: Avery Quill (term ends January 4, 2029)';
+    expect(contactFreeQuote(quote, name)).toBe(quote);
+  });
+
+  it('cuts a quote before the first contact value when the part still names the holder', () => {
+    const cases = [
+      'Town Clerk Avery Quill, 12 Fixture Court, Fixtureville',
+      'Town Clerk Avery Quill | P.O. Box 77 | Fixtureville',
+      'Town Clerk Avery Quill (555) 010-0199 clerk@fixture.example.test',
+      'Town Clerk Avery Quill - clerk@fixture.example.test',
+    ];
+    for (const quote of cases) {
+      expect(contactFreeQuote(quote, name), quote).toBe('Town Clerk Avery Quill');
+    }
+  });
+
+  it('gives null when no part before the contact value names the holder', () => {
+    expect(contactFreeQuote('Call 555-010-0199 to reach Avery Quill', name)).toBeNull();
+    expect(contactFreeQuote('Town Clerk: clerk@fixture.example.test', name)).toBeNull();
+    expect(contactFreeQuote('Quill, Avery 555-010-0199', name)).toBeNull();
   });
 });

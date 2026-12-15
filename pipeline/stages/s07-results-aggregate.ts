@@ -243,6 +243,79 @@ export class ContestTally {
   }
 }
 
+// --- modes (PIPE-results-money step 4) ---
+
+/** The mode a file writes a precinct's whole count under. */
+export const TOTAL_MODE = 'TOTAL';
+
+/** One candidate's votes in one precinct of one contest: its TOTAL rows and its rows of every other mode. */
+export type ModeSums = { total: number | null; other: number | null };
+
+/**
+ * How a precinct's modes stand: `one_mode` when it has TOTAL rows or other rows but not both;
+ * `mode_partial` when the other modes sum to at most the TOTAL, so they are a breakdown of it and
+ * the TOTAL alone is counted; `mode_conflict` when they sum to more, so the contest is skipped.
+ */
+export type ModeOutcome = 'one_mode' | 'mode_partial' | 'mode_conflict';
+
+export function modeOutcome(sums: ModeSums): ModeOutcome {
+  if (sums.total === null || sums.other === null) {
+    return 'one_mode';
+  }
+  return sums.other <= sums.total ? 'mode_partial' : 'mode_conflict';
+}
+
+/** The votes a precinct's candidate is counted with: the TOTAL where there is one. */
+export function countedVotes(sums: ModeSums | undefined): number {
+  return sums === undefined ? 0 : (sums.total ?? sums.other ?? 0);
+}
+
+/** A precinct whose other modes sum to more than its TOTAL: the contest, the precinct and both sums. */
+export type ModeConflict = {
+  readonly contest: string;
+  readonly precinct: string;
+  readonly total: number;
+  readonly modes: number;
+};
+
+/**
+ * The mode rule over one file: every precinct and candidate with a TOTAL row and rows of other modes
+ * is judged once. A partial breakdown is counted (`partial`); a breakdown above the TOTAL is listed
+ * (`conflicts`) and its contest skipped, the other contests of the file kept.
+ */
+export class ModeCheck {
+  partial = 0;
+  readonly conflicts: ModeConflict[] = [];
+  private readonly conflicting = new Set<string>();
+
+  /** Judges one precinct's candidate; the outcome as modeOutcome gives it. */
+  judge(contest: string, precinct: string, sums: ModeSums): ModeOutcome {
+    const outcome = modeOutcome(sums);
+    if (outcome === 'mode_partial') {
+      this.partial += 1;
+    } else if (outcome === 'mode_conflict') {
+      this.conflicting.add(contest);
+      this.conflicts.push({
+        contest,
+        precinct,
+        total: sums.total ?? 0,
+        modes: sums.other ?? 0,
+      });
+    }
+    return outcome;
+  }
+
+  /** True when a precinct of the contest has modes above its TOTAL. */
+  skips(contest: string): boolean {
+    return this.conflicting.has(contest);
+  }
+
+  /** How many contests are skipped. */
+  get skippedContests(): number {
+    return this.conflicting.size;
+  }
+}
+
 type Ranked = { name: string; votes: number; party: string | null; writein: boolean };
 
 function byteOrder(a: string, b: string): number {

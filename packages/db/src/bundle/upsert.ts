@@ -335,7 +335,10 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
 }
 
 /** The offices whose children a full child file replaces: staged, retired by this load, or named by a staged child row. */
-function officeParents(bound: Bound, child: 'office_powers' | 'officeholders'): SQL {
+function officeParents(
+  bound: Bound,
+  child: 'office_powers' | 'office_pay_years' | 'officeholders',
+): SQL {
   const { b } = bound;
   // index: bundle_rows_key; bundle_changes_bundle; offices_source_key_key
   return sql`select s.id from staging.bundle_rows s where s.bundle_id = ${b} and s.file = 'offices'
@@ -375,6 +378,44 @@ async function officePowersStep(tx: Tx, bound: Bound): Promise<void> {
         staged as (select s.data ->> 'power_id' as power_id, o.id as office_id
                    from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
                    where s.bundle_id = ${b} and s.file = 'office_powers'),`,
+    ),
+  );
+}
+
+async function officePayYearsStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b } = bound;
+  // B-office_pay_years (D-1024): upsert by office, year and period; a year the full file lacks is
+  // deleted with its office's other rows, like office_powers.
+  // index: bundle_rows_key; offices_source_key_key
+  const source = sql`select ${stagedColumns('office_pay_years', { office_id: sql`o.id` })}
+    from staging.bundle_rows s
+    join offices o on o.source_key = s.data ->> 'office_key'
+    where s.bundle_id = ${b} and s.file = 'office_pay_years'`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'office_pay_years',
+      source,
+      columns: loaderColumnNames('office_pay_years'),
+    }),
+  );
+  // index: office_pay_years_pkey
+  await run(
+    tx,
+    recordDeleted(
+      bound,
+      'office_pay_years',
+      'p',
+      sql`delete from office_pay_years p using par
+          where p.office_id = par.id
+            and not exists (select 1 from staged
+                            where staged.office_id = p.office_id and staged.year = p.year
+                              and staged.period = p.period)`,
+      sql`par as (${officeParents(bound, 'office_pay_years')}),
+        staged as (select o.id as office_id, (s.data ->> 'year')::int as year,
+                          s.data ->> 'period' as period
+                   from staging.bundle_rows s join offices o on o.source_key = s.data ->> 'office_key'
+                   where s.bundle_id = ${b} and s.file = 'office_pay_years'),`,
     ),
   );
 }
@@ -998,6 +1039,9 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   }
   if (has('office_powers')) {
     await officePowersStep(tx, bound);
+  }
+  if (has('office_pay_years')) {
+    await officePayYearsStep(tx, bound);
   }
   if (has('elections')) {
     await electionsStep(tx, bound);

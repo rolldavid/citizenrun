@@ -196,6 +196,27 @@ export async function congressBucket(
   return bucket;
 }
 
+/**
+ * The 115th to 117th Congresses' Voteview files with the header line alone: the records window
+ * starts at the 115th (D-1024), and a run that holds no older roll calls reads each as empty.
+ */
+export async function storeEmptyPastCongresses(bucket: MemoryBucket): Promise<void> {
+  const saved = await voteviewTexts();
+  for (const congress of [115, 116, 117]) {
+    for (const kind of ['rollcalls', 'votes', 'members'] as const) {
+      const header = `${(saved[`HS118_${kind}.csv`] ?? '').split('\n')[0] ?? ''}\n`;
+      await putEdition(
+        bucket,
+        `voteview-${kind}`,
+        VOTEVIEW_EDITION,
+        `HS${String(congress)}_${kind}.csv`,
+        voteviewUrl(kind, congress),
+        Buffer.from(header),
+      );
+    }
+  }
+}
+
 export type Answer =
   { readonly body: string; readonly contentType: string } | Exclude<FetchResult, { kind: 'ok' }>;
 

@@ -173,6 +173,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   district_display: { none: 'replaced by data loads, never by age' },
   zip_centroids: { none: 'replaced by data loads, never by age' },
   office_powers: { none: 'replaced by data loads, never by age' },
+  office_pay_years: { none: 'replaced by data loads, never by age' },
   filing_tracks: { none: 'replaced by data loads, never by age' },
   office_issues: { none: 'rebuilt from office powers by the scoring job' },
   bundle_changes: { rules: ['N8'] },
@@ -223,6 +224,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   person_quotes: { none: 'replaced by each records bundle load' },
   person_documents: { none: 'replaced by each records bundle load' },
   executive_actions: { none: 'replaced by each records bundle load' },
+  executive_action_labels: { none: 'replaced by each records bundle load' },
   person_replies: 'until_account_deleted',
   record_scope_rules: 'permanent',
   // The switches, the removal log and the dispute tables.

@@ -1,0 +1,5 @@
+- id: fixture-orders
+  kind: executive_order
+  issue: policing-justice
+  basis: A fixture statute that fixes the subject of the act.
+  written_on: 2026-12-01

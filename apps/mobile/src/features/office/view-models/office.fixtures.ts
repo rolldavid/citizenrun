@@ -1,3 +1,4 @@
+import { FIXTURE_LIVE_STYLE_URL } from '@/lib/view-models/__fixtures__/district-map';
 import { toPartyLabel } from '@citizenrun/shared';
 import type {
   OfficeCandidateView,
@@ -641,7 +642,7 @@ const officeReadyData: OfficeReadyData = {
     },
   ],
   posts: null,
-  mapRow: { onOpen: noop },
+  where: { district: OFFICE.district, outline: OFFICE.outline, style: null, onOpen: noop },
   fieldReport: FIELD_REPORT_IDLE,
   share: noop,
   shareMenu: fixtureShareMenu(),
@@ -653,10 +654,20 @@ const officeReadyData: OfficeReadyData = {
 };
 
 /** A ready state whose Run slot is what runStateFor answers for its office. */
-function ready(data: OfficeReadyData, stale = false): OfficeViewModel {
+function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewModel {
+  const { outline, district } = data.office;
+  const where = {
+    district,
+    outline,
+    onOpen: outline === null ? null : noop,
+    style:
+      still || stale || outline === null
+        ? null
+        : { styleUrl: FIXTURE_LIVE_STYLE_URL, styleUrlDark: FIXTURE_LIVE_STYLE_URL, sources: [] },
+  };
   return {
     status: 'ready',
-    data: { ...data, actions: { ...data.actions, ...runStateFor(data.office, true) } },
+    data: { ...data, where, actions: { ...data.actions, ...runStateFor(data.office, true) } },
     refreshing: false,
     stale,
   };
@@ -823,8 +834,18 @@ function withReport(report: Partial<OfficeFieldReport>): OfficeViewModel {
 }
 
 const BOARD_HOLDERS = [
-  holder(CAROL_WYNN, '2019-01-01'),
-  holder(ADA_FERREIRA, '2021-01-01'),
+  {
+    ...holder(CAROL_WYNN, '2019-01-01'),
+    seatLabel: 'Seat 1',
+    termEnd: '2027-01-04',
+    fieldMeta: {
+      termEnd: proof(
+        'https://wrencounty.example/board/roster',
+        'Seat 1 runs through January 4, 2027.',
+      ),
+    },
+  },
+  { ...holder(ADA_FERREIRA, '2021-01-01'), seatLabel: 'Seat 2', termEnd: '2029-01-02' },
   holder(BEN_HOLLOWAY, '2023-01-01'),
 ];
 
@@ -910,7 +931,7 @@ export const officeAllUnknown: OfficeViewModel = ready({
     results: [],
   }),
   officeholders: [],
-  mapRow: { onOpen: null },
+  where: { district: OFFICE.district, outline: null, style: null, onOpen: null },
 });
 
 export const officePayNotKnown: OfficeViewModel = ready(
@@ -1368,3 +1389,22 @@ export const officeRecordPointerNoIssues: OfficeViewModel = withRecordPointer({
   ...RECORD_POINTER,
   issuesCounted: null,
 });
+
+export const officeMapStill = ready(officeReadyData, false, true);
+export const officeMapApproximate = ready(
+  withOffice({ district: { ...OFFICE.district, geometryQuality: 'county_approx' } }),
+);
+export const officeMapNoOutline = ready(withOffice({ outline: null }));
+export const officeMapSpecial = ready(
+  withOffice({
+    district: { ...OFFICE.district, level: 'special', name: 'Fixture Wren Water District' },
+  }),
+);
+export const officeMapLongName = ready(
+  withOffice({
+    district: {
+      ...OFFICE.district,
+      name: 'Fixture Wren County Regional Water and Soil Conservation District',
+    },
+  }),
+);

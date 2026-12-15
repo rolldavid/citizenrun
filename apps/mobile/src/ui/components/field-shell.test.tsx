@@ -253,6 +253,19 @@ describe('FieldShell', () => {
     expect(wrapper === null || wrapper.style.opacity === '1').toBe(true);
   });
 
+  it('a waiting line is marked busy and inactive, and a line that waits for nothing is not', () => {
+    const waiting = draw({ helper: 'Checking', pulse: true });
+    const held = within(waiting).getByText('Checking').closest<HTMLElement>('[aria-busy]');
+    expect(held?.getAttribute('aria-busy')).toBe('true');
+    expect(held?.getAttribute('aria-disabled')).toBe('true');
+    // The line still describes the control, and the control itself stays active.
+    expect(lineOf(waiting).contains(held ?? null)).toBe(true);
+    expect(screen.getByTestId(CONTROL).closest('[aria-disabled="true"]')).toBeNull();
+    const still = draw({ helper: HELPER });
+    expect(within(still).getByText(HELPER).closest('[aria-busy]')).toBeNull();
+    expect(within(still).getByText(HELPER).closest('[aria-disabled]')).toBeNull();
+  });
+
   it('a control outside a field fails in development', () => {
     const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     cleanup();

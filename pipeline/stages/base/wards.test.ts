@@ -144,6 +144,33 @@ describe('wards', () => {
     }
   });
 
+  it('loads every registered layer of the state, with no limit of three a state', async () => {
+    const geojson = await readFile(FIXTURE, 'utf8');
+    const places = ['9900001', '9900002', '9900003', '9900004', '9900005'];
+    const entries = places.map((place) => ({
+      ...ENTRY,
+      key: `zz-fixture-wards-${place}`,
+      place_geoid: place,
+      url: `https://gis.example.gov/wards/${place}/query?f=geojson`,
+    }));
+    const { ctx } = scriptedRun((url) =>
+      entries.some((entry) => entry.url === url)
+        ? { kind: 'body', contentType: 'application/geo+json', body: geojson }
+        : undefined,
+    );
+    const result = await buildWardDistricts(ctx, {
+      entries,
+      stateFips: '99',
+      placeOwners: new Map(places.map((place, i) => [place, `census:99000${String(i)}`])),
+      mask: MASK,
+    });
+    expect(result.failures).toEqual([]);
+    expect(new Set(result.districts.map((district) => district.key.split(':')[1]))).toEqual(
+      new Set(places),
+    );
+    expect(result.districts).toHaveLength(places.length * 2);
+  });
+
   it('reads only the layers of places in the state', async () => {
     const elsewhere: BoundarySource = { ...ENTRY, place_geoid: '9899999' };
     const { result, fetcher } = await runWith({}, [elsewhere]);

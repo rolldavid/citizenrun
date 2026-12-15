@@ -1,0 +1,21 @@
+# Made-up reviewed donors of one state's table (organisations only), in the shape rule P reads.
+state: WA
+donors:
+  - key: state:WA:washington-education-association-pac
+    name: Washington Education Association PAC
+    spellings: [WASHINGTON EDUCATION ASSOCIATION PAC, WEA PAC]
+  - key: state:WA:fixture-educational-services
+    name: Fixture Educational Services
+    spellings: [FIXTURE EDUCATIONAL SERVICES LLC]
+  - key: state:WA:fixture-housing-authority-fund
+    name: Fixture Housing Authority Fund
+    spellings: [FIXTURE HOUSING AUTHORITY FUND]
+  - key: state:WA:fixture-jewish-community-council
+    name: Fixture Jewish Community Council
+    spellings: [FIXTURE JEWISH COMMUNITY COUNCIL]
+  - key: state:WA:fixture-own-words-fund
+    name: Fixture Own Words Fund
+    spellings: [FIXTURE OWN WORDS FUND]
+  - key: state:WA:fixture-missing-copy-fund
+    name: Fixture Missing Copy Fund
+    spellings: [FIXTURE MISSING COPY FUND]

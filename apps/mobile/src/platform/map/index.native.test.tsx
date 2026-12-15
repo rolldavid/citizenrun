@@ -154,6 +154,7 @@ function surfaceProps(overrides: Partial<MapSurfaceProps> = {}): MapSurfaceProps
     maxZoom: 16,
     attributionPosition: 'bottom-right',
     attributionCompact: false,
+    focusable: true,
     attributionButton: true,
     webStyle: null,
     onStatus: () => undefined,

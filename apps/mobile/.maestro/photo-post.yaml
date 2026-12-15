@@ -33,7 +33,9 @@ tags:
       - tapOn:
           text: 'Photo taken.*'
           index: 0
-      - tapOn: 'Add'
+      # Android 14's picker names its button with the count of the items chosen ("Add (1)").
+      - tapOn:
+          text: 'Add( \(\d+\))?'
 - runFlow:
     when:
       platform: iOS

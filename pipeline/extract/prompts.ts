@@ -1,7 +1,7 @@
 // The request for a queue entry: the stored text or the cached PDF, sent unchanged (D-286 rule 1),
 // with pass A's extraction prompt or pass B's citation lines (PIPE-second-pass). Pass A's prompt
-// version follows the kind of page the text came from: `extract-v3` on notice and roster
-// pages, `extract-v1` on every other.
+// version follows the kind of page the text came from: `extract-v4` on notice pages, `extract-v3`
+// on roster pages, `extract-v1` on every other; pass B's is `second-pass-v2`.
 import { gunzipSync } from 'node:zlib';
 import { buildExtractionRequest, buildSecondPassRequest } from '@citizenrun/ai';
 import type { AiRequest, ExtractPromptVersion, ExtractionPage } from '@citizenrun/ai';

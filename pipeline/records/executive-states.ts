@@ -19,8 +19,8 @@ import type { HolderIndex } from './executive-holders.ts';
 import type { ExecutiveDraft, ExecutiveKind, ExecutiveOutput } from './executive-types.ts';
 import { billSourceUrl } from './openstates-build.ts';
 
-/** The first day of the governors' window (D-943). */
-export const STATE_EXECUTIVE_SINCE = '2023-01-01';
+/** The first day of the governors' window (D-943; from 2017 by D-1024). */
+export const STATE_EXECUTIVE_SINCE = '2017-01-01';
 
 /** The office type of the acting office. */
 export const GOVERNOR_OFFICE_TYPE = 'governor';

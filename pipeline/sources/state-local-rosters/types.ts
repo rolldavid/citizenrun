@@ -297,7 +297,11 @@ export type DirectoryRead =
   | { readonly kind: 'deferred'; readonly directory: string }
   | { readonly kind: 'fetch_error'; readonly directory: string; readonly url: string }
   /** The start page no longer links what the reader reads. */
-  | { readonly kind: 'not_found'; readonly directory: string; readonly url: string };
+  | { readonly kind: 'not_found'; readonly directory: string; readonly url: string }
+  /** The file the reader fetched is not laid out as the reader reads it. */
+  | { readonly kind: 'format'; readonly directory: string; readonly url: string }
+  /** The reader stopped on an error it does not name; the state's other readers still run. */
+  | { readonly kind: 'failed'; readonly directory: string };
 
 export type FetchFailure =
   | { readonly kind: 'refused'; readonly url: string; readonly status: number | null }

@@ -1,38 +1,61 @@
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ZodType } from 'zod';
 import { bucketKeys, selectionKey, versionMapKey } from '../lib/bucket.ts';
 import type * as DataFiles from '../lib/data-files.ts';
 import type { RecordsBodyEntry } from '../lib/data-files.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
+import { CONGRESS_TERMS_DATASET, LEGISLATORS_HISTORICAL_FILE } from '../sources/congress-terms.ts';
+import { EDITION_RECORD_FILE, EditionRecordSchema } from '../sources/dataset.ts';
 import { billTextUrl } from '../sources/govinfo-text.ts';
 import { clerkUrl } from '../sources/house-clerk.ts';
 import { senateXmlUrl } from '../sources/senate-lis.ts';
+import { voteviewUrl } from '../sources/voteview.ts';
+import type { VoteviewKind } from '../sources/voteview.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
-import { createRecordsCongressStage, readPassed, STAGE_ID } from './congress.ts';
+import {
+  CONGRESS_NEW_CHECKS_PER_RUN,
+  createRecordsCongressStage,
+  planCrossChecks,
+  readPassed,
+  STAGE_ID,
+} from './congress.ts';
+import type { CheckCandidate } from './congress.ts';
+import type { RecordsMethod } from './types.ts';
 import type { Answer, CongressFetcher } from './congress.fixtures.ts';
 import {
+  BILLSTATUS_EDITION,
+  billStatusTexts,
+  VOTEVIEW_EDITION,
   capturingLog,
   congressBucket,
   congressFetcher,
   fixtureBodies,
   savedText,
   stubMethod,
+  voteviewTexts,
 } from './congress.fixtures.ts';
+import { storedZip } from '../lib/zip.fixtures.ts';
+import { publishFixtureFullBundle } from './own-words.fixtures.ts';
 import { cleanText, congressGovUrl, ordinal, shrinkFailures } from './congress-rows.ts';
 import { INGEST_REPORT_FILE } from './io.ts';
 import {
   ClerkCheckRowSchema,
+  DIVISION_TEXTS_MAX,
   RecordsIngestReportSchema,
   RecordsMeasureRowSchema,
   RecordsMemberVoteRowSchema,
   RecordsRollCallRowSchema,
+  RecordsSponsorRowSchema,
   RecordsVersionRowSchema,
+  SelectionRowSchema,
+  VersionMapRowSchema,
 } from './rows.ts';
 import type { RecordsIngestReport, RecordsRollCallRow } from './rows.ts';
 
@@ -48,6 +71,7 @@ vi.mock('../lib/data-files.ts', async (importOriginal) => {
 });
 
 const SOURCES = join(import.meta.dirname, '..', 'sources', '__fixtures__');
+const SELECT_FIXTURES = join(import.meta.dirname, '__fixtures__', 'select-sponsored');
 const NOW = new Date('2026-12-08T12:00:00.000Z');
 /** A case runs the whole stage over the saved files up to three times. */
 const STAGE_CASE_MS = 60_000;
@@ -80,6 +104,89 @@ async function savedAnswers(): Promise<Map<string, Answer>> {
   return answers;
 }
 
+/** The 115th Congress's saved files, the senate file and the past member, from D-1024's history. */
+const HISTORY = join(import.meta.dirname, '__fixtures__', 'history');
+
+async function historyText(name: string): Promise<string> {
+  return Buffer.from((await readSavedSample(join(HISTORY, name))).bytes).toString('utf8');
+}
+
+/** Stores one file of a dataset edition and lists it in the edition's record. */
+async function storeEdition(
+  bucket: MemoryBucket,
+  file: { dataset: string; edition: string; name: string; url: string; text: string },
+): Promise<void> {
+  const bytes = Buffer.from(file.text);
+  await bucket.putBytes(
+    bucketKeys.dataset(file.dataset, file.edition, file.name),
+    bytes,
+    'text/plain',
+  );
+  const recordKey = bucketKeys.dataset(file.dataset, file.edition, EDITION_RECORD_FILE);
+  const existing = await bucket.getJson(recordKey, EditionRecordSchema);
+  const files = (existing?.files ?? []).filter((entry) => entry.name !== file.name);
+  files.push({
+    name: file.name,
+    url: file.url,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    bytes: bytes.byteLength,
+    etag: null,
+    last_modified: 'Sun, 15 Nov 2026 08:00:00 GMT',
+  });
+  files.sort((a, b) => (a.name < b.name ? -1 : 1));
+  await bucket.putJson(
+    recordKey,
+    {
+      dataset: file.dataset,
+      edition: file.edition,
+      downloaded_on: file.edition,
+      source_url: file.url,
+      seeded: false,
+      files,
+    },
+    EditionRecordSchema,
+  );
+}
+
+/**
+ * The 115th to 117th Congresses' Voteview files: the 115th's saved excerpts (changed by `history`)
+ * when `history` is given, else, like the 116th's and 117th's, the header line alone.
+ */
+async function storeHistoryCongresses(
+  bucket: MemoryBucket,
+  history: ((name: string, text: string) => string) | undefined,
+): Promise<void> {
+  const saved = await voteviewTexts();
+  for (const congress of [115, 116, 117]) {
+    for (const kind of ['rollcalls', 'votes', 'members'] as const satisfies VoteviewKind[]) {
+      const name = `HS${String(congress)}_${kind}.csv`;
+      const header = `${(saved[`HS118_${kind}.csv`] ?? '').split('\n')[0] ?? ''}\n`;
+      const text =
+        congress === 115 && history !== undefined
+          ? history(name, await historyText(`HS115_${kind}.excerpt.csv`))
+          : header;
+      await storeEdition(bucket, {
+        dataset: `voteview-${kind}`,
+        edition: VOTEVIEW_EDITION,
+        name,
+        url: voteviewUrl(kind, congress),
+        text,
+      });
+    }
+  }
+}
+
+/** The saved excerpt of `legislators-historical.yaml`, as the people stage stores the file. */
+async function storePastLegislators(bucket: MemoryBucket): Promise<void> {
+  await storeEdition(bucket, {
+    dataset: CONGRESS_TERMS_DATASET,
+    edition: '2026-12-08',
+    name: LEGISLATORS_HISTORICAL_FILE,
+    url: 'https://unitedstates.github.io/congress-legislators/legislators-historical.yaml',
+    text: await historyText('legislators-historical.excerpt.yaml'),
+  });
+}
+
 type Run = {
   exitCode: 0 | 1;
   bucket: MemoryBucket;
@@ -94,7 +201,13 @@ async function runCongress(
     answers?: (answers: Map<string, Answer>) => void;
     fallback?: (url: string) => Answer | undefined;
     voteview?: (name: string, text: string) => string;
+    /** Stores the 115th Congress's saved excerpts, changed by this function. */
+    history?: (name: string, text: string) => string;
+    pastLegislators?: boolean;
+    checksPerRun?: number;
     selected?: (measureKey: string) => boolean;
+    /** The units a version's voted text splits into, by version key; one when absent. */
+    textUnits?: (versionKey: string) => number;
     runId?: string;
   } = {},
 ): Promise<Run> {
@@ -104,6 +217,10 @@ async function runCongress(
   if (opts.bucket !== undefined && opts.voteview !== undefined) {
     await congressBucket({ bucket, voteview: opts.voteview });
   }
+  if (opts.bucket === undefined || opts.history !== undefined) {
+    await storeHistoryCongresses(bucket, opts.history);
+  }
+  if (opts.pastLegislators === true) await storePastLegislators(bucket);
   const answers = await savedAnswers();
   opts.answers?.(answers);
   const fetcher = congressFetcher(bucket, answers, opts.fallback);
@@ -115,7 +232,33 @@ async function runCongress(
     log,
     runId: opts.runId ?? 'congress-run-1',
   });
-  const stage = createRecordsCongressStage(stubMethod(opts.selected));
+  const base = stubMethod(opts.selected);
+  const textUnits = opts.textUnits;
+  const method: RecordsMethod =
+    textUnits === undefined
+      ? base
+      : {
+          ...base,
+          textToLabel: (input) => {
+            const n = input.tier === 'congress' ? textUnits(input.versionKey) : 1;
+            if (n === 1 || input.tier !== 'congress') return base.textToLabel(input);
+            // Made-up division texts, one per division of the version.
+            return {
+              basis: 'capped',
+              units: Array.from({ length: n }, (_, i) => {
+                const text = `DIVISION ${String(i + 1)}—FIXTURE ${input.versionKey}`;
+                const sha256 = createHash('sha256').update(text).digest('hex');
+                return { text, sha256, division: null };
+              }),
+              codeHalf: { mixed: true, quote: null },
+              unitsFromSummary: false,
+            };
+          },
+        };
+  const stage = createRecordsCongressStage(
+    method,
+    opts.checksPerRun === undefined ? {} : { newChecksPerRun: opts.checksPerRun },
+  );
   const { exitCode } = await runStage(stage, ctx, ['US'], { dryRun: false });
   return { exitCode, bucket, fetcher, lines };
 }
@@ -582,6 +725,7 @@ describe('the Congress ingest', { timeout: STAGE_CASE_MS }, () => {
 
   it('state files after meta', async () => {
     const bucket = await congressBucket();
+    await storeHistoryCongresses(bucket, undefined);
     const metaKey = bucketKeys.stageMeta(STAGE_ID, 'US');
     const putJson = bucket.putJson.bind(bucket);
     bucket.putJson = (key, value, schema) =>
@@ -619,6 +763,150 @@ describe('the Congress ingest', { timeout: STAGE_CASE_MS }, () => {
     expect(
       again.fetcher.requests.filter((req) => req.url.includes('/bulkdata/BILLS/')),
     ).toHaveLength(0);
+  });
+
+  it('sponsors read for unvoted measures; texts only for selected ones (rules 6 and 7)', async () => {
+    const bucket = await congressBucket();
+    // The past Congresses the ingest reads from 2017, empty, as runCongress stores them for a
+    // bucket of its own.
+    await storeHistoryCongresses(bucket, undefined);
+    // The 119th House bills' zip with two made-up unvoted measures beside the saved files: H.R.
+    // 9001 by a current member (selected), H.R. 9002 by a former one with a current cosponsor.
+    const entries = [...(await billStatusTexts())]
+      .filter(([key]) => key.startsWith('congress:119:hr:') && key !== 'congress:119:hr:1')
+      .map(([key, text]) => ({
+        name: `BILLSTATUS-119hr${key.split(':')[3] ?? ''}.xml`,
+        data: Buffer.from(text),
+      }));
+    for (const n of [9001, 9002]) {
+      entries.push({
+        name: `BILLSTATUS-119hr${String(n)}.xml`,
+        data: readFileSync(join(SELECT_FIXTURES, `zz-BILLSTATUS-119hr${String(n)}.xml`)),
+      });
+    }
+    await bucket.putBytes(
+      bucketKeys.dataset('govinfo-billstatus', BILLSTATUS_EDITION, 'BILLSTATUS-119-hr.zip'),
+      storedZip(entries),
+      'application/zip',
+    );
+    await publishFixtureFullBundle(bucket);
+    const run = await runCongress({
+      bucket,
+      selected: (key) => key === 'congress:119:hr:1834',
+      answers: (a) => {
+        a.set(billTextUrl(119, 2, 'hr', 9001, 'ih'), {
+          body: readFileSync(join(SELECT_FIXTURES, 'zz-BILLS-119hr9001ih.xml'), 'utf8'),
+          contentType: 'text/xml',
+        });
+      },
+    });
+    expect(run.exitCode).toBe(0);
+    const sponsors = await rows(run.bucket, 'measure_sponsors', RecordsSponsorRowSchema);
+    expect(
+      sponsors
+        .filter((row) => row.measure_key === 'congress:119:hr:9001')
+        .map((row) => [row.person_key, row.role]),
+    ).toEqual([
+      ['bioguide:Z900001', 'primary'],
+      ['bioguide:Z900002', 'co'],
+    ]);
+    expect(sponsors.some((row) => row.measure_key === 'congress:119:hr:9002')).toBe(false);
+    const measures = await rows(run.bucket, 'measures', RecordsMeasureRowSchema);
+    expect(measures.find((row) => row.source_key === 'congress:119:hr:9001')).toMatchObject({
+      identifier: 'H.R. 9001',
+      body_key: 'us-house',
+    });
+    expect(measures.some((row) => row.source_key === 'congress:119:hr:9002')).toBe(false);
+    // Texts: the voted selected measure's and the sponsored one's newest, never the other's.
+    const bills = run.fetcher.requests.filter((req) => req.url.includes('/bulkdata/BILLS/'));
+    expect(bills.map((req) => req.url).sort()).toEqual(
+      [billTextUrl(119, 2, 'hr', 1834, 'eh'), billTextUrl(119, 2, 'hr', 9001, 'ih')].sort(),
+    );
+    const versions = await rows(run.bucket, 'measure_versions', RecordsVersionRowSchema);
+    expect(
+      versions.find((row) => row.source_key === 'congress:119:hr:9001@ih')?.text_sha256,
+    ).toMatch(/^[0-9a-f]{64}$/);
+    const selection = await rows(run.bucket, 'selection', SelectionRowSchema);
+    expect(selection.find((row) => row.measure_key === 'congress:119:hr:9001')).toEqual({
+      body_key: 'us-house',
+      measure_key: 'congress:119:hr:9001',
+      selected: true,
+      basis: 'sponsorship',
+      reason: 'sponsorship',
+      lopsided_only: false,
+      screen: null,
+    });
+    expect(selection.find((row) => row.measure_key === 'congress:119:hr:1834')?.reason).toBe(
+      'vote',
+    );
+    const out = await report(run.bucket);
+    expect(out.counts['selected_sponsorship_us_house']).toBe(1);
+    expect(out.counts['measures_unvoted_us_house']).toBe(1);
+    expect(out.counts['selected_executive_us_house']).toBe(0);
+  });
+
+  it('with no published full bundle rule 6 selects nothing, and the run still passes', async () => {
+    const run = await runCongress({ selected: () => false });
+    expect(run.exitCode).toBe(0);
+    expect(run.lines.some((line) => line.includes('records.current_members_unknown'))).toBe(true);
+    const selection = await rows(run.bucket, 'selection', SelectionRowSchema);
+    expect(selection.every((row) => !row.selected)).toBe(true);
+    expect(run.fetcher.requests.some((req) => req.url.includes('/bulkdata/BILLS/'))).toBe(false);
+  });
+
+  it('a version with more division texts than its row takes fails alone; one with 42 is kept', async () => {
+    const tooMany = 'congress:119:hr:1834@eh';
+    const omnibus = 'congress:119:hr:6500@eh';
+    const run = await runCongress({
+      textUnits: (key) => (key === tooMany ? DIVISION_TEXTS_MAX + 1 : key === omnibus ? 42 : 1),
+    });
+    // The run, its files and the state are written as on any night.
+    expect(run.exitCode).toBe(0);
+    expect(await readStageMeta(run.bucket, STAGE_ID, 'US')).not.toBeNull();
+    const versions = await rows(run.bucket, 'measure_versions', RecordsVersionRowSchema);
+    const kept = versions.find((row) => row.source_key === omnibus);
+    expect(kept?.text_basis).toBe('capped');
+    expect(kept?.division_text_sha256).toHaveLength(42);
+    expect(kept?.text_sha256).toBe(kept?.full_text_sha256);
+    for (const sha of kept?.division_text_sha256 ?? []) {
+      expect(await run.bucket.head(bucketKeys.textCache(sha))).not.toBeNull();
+    }
+    // The refused row keeps no text, as one whose text could not be read, and stores none.
+    const refused = versions.find((row) => row.source_key === tooMany);
+    expect(refused).toMatchObject({
+      text_basis: null,
+      text_sha256: null,
+      full_text_sha256: null,
+      division_text_sha256: [],
+    });
+    const lost = createHash('sha256').update(`DIVISION 1—FIXTURE ${tooMany}`).digest('hex');
+    expect(await run.bucket.head(bucketKeys.textCache(lost))).toBeNull();
+    // Counted and logged by key, with the field and the code, never the text.
+    const out = await report(run.bucket);
+    expect(out.counts['version_invalid_us_house']).toBe(1);
+    expect(out.counts['version_invalid_us_senate']).toBe(0);
+    const line = run.lines.find((l) => l.includes('"records.version_invalid"'));
+    expect(line).toBeDefined();
+    expect(JSON.parse(line ?? '{}')).toMatchObject({
+      versionKey: tooMany,
+      units: DIVISION_TEXTS_MAX + 1,
+      issues: ['division_text_sha256 too_big'],
+    });
+    // The version map carries every division hash of the kept version and none of the refused.
+    const map = gunzipSync(
+      (await run.bucket.getBytes(versionMapKey('us-house'))) ?? new Uint8Array(),
+    )
+      .toString('utf8')
+      .trim()
+      .split('\n')
+      .map((l) => VersionMapRowSchema.parse(JSON.parse(l)));
+    const tied = map.filter((row) => row.version_key === omnibus);
+    expect(tied.length).toBeGreaterThan(0);
+    for (const row of tied) expect(row.division_text_sha256).toEqual(kept?.division_text_sha256);
+    for (const row of map.filter((r) => r.version_key === tooMany)) {
+      expect(row.text_sha256).toBeNull();
+      expect(row.division_text_sha256).toEqual([]);
+    }
   });
 
   it('logs hold counts only', async () => {
@@ -676,5 +964,205 @@ describe('the Congress ingest', { timeout: STAGE_CASE_MS }, () => {
       expect(readPassed(value)).toBe(false);
     }
     expect(readPassed('Point of Order Well Taken')).toBeNull();
+  });
+});
+
+describe('the cross-checks of the 2017 window (D-1024)', { timeout: STAGE_CASE_MS }, () => {
+  /** House roll calls, two a day, given oldest last so the plan must sort them. */
+  function pendingRollCalls(count: number): CheckCandidate[] {
+    const first = Date.parse('2017-01-03T00:00:00.000Z');
+    return Array.from({ length: count }, (_, i) => ({
+      key: `house:115:1:${String(i + 1)}`,
+      date: new Date(first + Math.floor(i / 2) * 86_400_000).toISOString().slice(0, 10),
+      congress: 115,
+      session: 1,
+      number: i + 1,
+    })).reverse();
+  }
+
+  it('with 5,000 checks pending and a cap of 1,000, a run makes 1,000, newest first, and leaves 4,000', () => {
+    const items = pendingRollCalls(5000);
+    const checked = new Set<string>();
+    const first = planCrossChecks(items, (item) => checked.has(item.key), 1000);
+    expect(first.reuse).toHaveLength(0);
+    expect(first.fetch).toHaveLength(1000);
+    expect(first.pending).toHaveLength(4000);
+    expect(first.fetch.map((item) => item.number)).toEqual(
+      Array.from({ length: 1000 }, (_, i) => 5000 - i),
+    );
+    expect(first.pending[0]?.number).toBe(4000);
+    // The next run reuses the checks just made and continues from there.
+    for (const item of first.fetch) checked.add(item.key);
+    const second = planCrossChecks(items, (item) => checked.has(item.key), 1000);
+    expect(second.reuse).toHaveLength(1000);
+    expect(second.fetch.map((item) => item.number)).toEqual(
+      Array.from({ length: 1000 }, (_, i) => 4000 - i),
+    );
+    expect(second.pending).toHaveLength(3000);
+    // Five runs check every roll call once.
+    let runs = 2;
+    let plan = second;
+    while (plan.pending.length > 0) {
+      for (const item of plan.fetch) checked.add(item.key);
+      plan = planCrossChecks(items, (item) => checked.has(item.key), 1000);
+      runs += 1;
+    }
+    expect([runs, plan.fetch.length, plan.reuse.length]).toEqual([5, 1000, 4000]);
+  });
+
+  it('the cap keeps a nightly run of both chambers under 90 minutes at the two-second pace', () => {
+    expect(2 * CONGRESS_NEW_CHECKS_PER_RUN * 2).toBeLessThanOrEqual(90 * 60);
+    expect(() => planCrossChecks([], () => false, -1)).toThrow(RangeError);
+    expect(planCrossChecks(pendingRollCalls(3), () => false, 0).pending).toHaveLength(3);
+  });
+
+  it('a run makes at most the cap of Clerk and Senate checks, newest first, and the next goes on', async () => {
+    // Roll 279's file given the number of the fixture set's newest Senate roll call (the probe).
+    const xml = (await savedText('congress', 'senate_119_2_279.xml')).replace(
+      '<vote_number>279</vote_number>',
+      '<vote_number>228</vote_number>',
+    );
+    const answers = (a: Map<string, Answer>) =>
+      a.set(senateXmlUrl(119, 2, 228), { body: xml, contentType: 'text/xml' });
+    const clerkAsked = (run: Run) =>
+      run.fetcher.requests
+        .map((req) => req.url)
+        .filter((url) => url.startsWith('https://clerk.house.gov/'));
+
+    const first = await runCongress({ checksPerRun: 4, answers });
+    expect(first.exitCode).toBe(0);
+    expect(clerkAsked(first)).toEqual([
+      clerkUrl(119, 2, 323),
+      clerkUrl(119, 2, 286),
+      clerkUrl(119, 2, 14),
+      clerkUrl(119, 2, 11),
+    ]);
+    const senateAsked = new Set(
+      first.fetcher.requests.map((req) => req.url).filter((url) => url.includes('senate.gov')),
+    );
+    expect([...senateAsked].sort()).toEqual(
+      [
+        senateXmlUrl(119, 2, 218),
+        senateXmlUrl(119, 2, 226),
+        senateXmlUrl(119, 2, 227),
+        senateXmlUrl(119, 2, 228),
+      ].sort(),
+    );
+    const out = await report(first.bucket);
+    expect(out.counts['clerk_ok_us_house']).toBe(4);
+    expect(out.counts['clerk_pending_us_house']).toBe(7);
+    expect(out.counts['clerk_deferred_us_house']).toBe(0);
+    // The fixture set's 53 Senate roll calls, less the four checked.
+    expect(out.counts['senate_lis_pending_us_senate']).toBe(49);
+    expect(out.fallbacks).not.toContain('clerk_deferred');
+    expect(first.lines.some((line) => line.includes('records.cross_checks_pending'))).toBe(true);
+    // A roll call whose check has not run is written as an unchecked one is.
+    const checks = await rows(first.bucket, 'clerk_checks', ClerkCheckRowSchema);
+    expect(checks).toHaveLength(11);
+    expect(checks.find((row) => row.roll_call_key === 'house:119:1:346')).toMatchObject({
+      status: 'deferred',
+      fetched_at: null,
+    });
+    expect((await rollCall(first.bucket, 'house:119:1:346')).cross_check).toBe('voteview_only');
+    expect((await rollCall(first.bucket, 'house:119:2:323')).cross_check).toBe('clerk');
+
+    const second = await runCongress({
+      bucket: first.bucket,
+      checksPerRun: 4,
+      answers,
+      runId: 'run-2',
+    });
+    expect(clerkAsked(second)).toEqual([
+      clerkUrl(119, 1, 346),
+      clerkUrl(119, 1, 190),
+      clerkUrl(119, 1, 145),
+      clerkUrl(119, 1, 144),
+    ]);
+    const again = await report(second.bucket);
+    expect(again.counts['clerk_ok_us_house']).toBe(8);
+    expect(again.counts['clerk_pending_us_house']).toBe(3);
+    // Roll 228's check is reused; the three the Senate did not answer are asked again.
+    expect(again.counts['senate_lis_pending_us_senate']).toBe(48);
+    expect((await rollCall(second.bucket, 'house:119:2:323')).cross_check).toBe('clerk');
+    expect((await rollCall(second.bucket, 'house:119:1:346')).cross_check).toBe('clerk');
+
+    const third = await runCongress({ bucket: first.bucket, checksPerRun: 4, runId: 'run-3' });
+    expect(clerkAsked(third)).toEqual([
+      clerkUrl(119, 1, 52),
+      clerkUrl(118, 1, 577),
+      clerkUrl(118, 1, 528),
+    ]);
+    expect((await report(third.bucket)).counts['clerk_pending_us_house']).toBe(0);
+  });
+
+  it("a 2017 roll call of the 115th Congress is read and kept from the body's window", async () => {
+    const run = await runCongress({ history: (_name, text) => text });
+    expect(run.exitCode).toBe(0);
+    const house = await rollCall(run.bucket, 'house:115:1:8');
+    expect(house).toMatchObject({
+      body_key: 'us-house',
+      session: '115-1',
+      vote_date: '2017-01-04',
+      measure_key: 'congress:115:hr:21',
+    });
+    expect((await rollCall(run.bucket, 'senate:115:1:179')).vote_date).toBe('2017-07-28');
+    const votes = await rows(run.bucket, 'member_votes', RecordsMemberVoteRowSchema);
+    const onHouse = votes.filter((row) => row.roll_call_key === 'house:115:1:8');
+    expect(onHouse.filter((row) => row.option === 'yes')).toHaveLength(238);
+    expect(onHouse.filter((row) => row.option === 'no')).toHaveLength(184);
+    // The President's positions are not member votes.
+    const onSenate = votes.filter((row) => row.roll_call_key === 'senate:115:1:179');
+    expect(onSenate).toHaveLength(100);
+    const meta = await readStageMeta(run.bucket, STAGE_ID, 'US');
+    expect(Object.keys(meta?.datasets ?? {})).toEqual(
+      expect.arrayContaining(['voteview-rollcalls:115', 'voteview-votes:117']),
+    );
+    // Every member who voted maps to a person, those not voting included.
+    expect(onHouse).toHaveLength(433);
+
+    // A House window from 2017-01-05 leaves out roll 8 of 2017-01-04.
+    FIXTURE_BODIES = fixtureBodies({ house: '2017-01-05', senate: '2017-01-03' });
+    const later = await runCongress({ history: (_name, text) => text, runId: 'run-2' });
+    const keys = (await rows(later.bucket, 'roll_calls', RecordsRollCallRowSchema)).map(
+      (row) => row.source_key,
+    );
+    expect(keys).not.toContain('house:115:1:8');
+    expect(keys).toContain('senate:115:1:179');
+  });
+
+  it("a former senator's vote maps through the historical LIS id", async () => {
+    const probe = (await savedText('congress', 'senate_119_2_279.xml')).replace(
+      '<vote_number>279</vote_number>',
+      '<vote_number>228</vote_number>',
+    );
+    const vote = await historyText('senate_115_1_179.xml');
+    const answers = (a: Map<string, Answer>) => {
+      a.set(senateXmlUrl(119, 2, 228), { body: probe, contentType: 'text/xml' });
+      a.set(senateXmlUrl(115, 1, 179), { body: vote, contentType: 'text/xml' });
+    };
+    // McCain (S197, bioguide M000303) voted Nay; Voteview's row of his vote is taken out, so his
+    // vote can only come from the Senate's file, through an id the current file does not hold.
+    const withoutVoteview = (name: string, text: string) =>
+      name === 'HS115_votes.csv' ? text.replace(/^115,Senate,179,15039,[^\n]*\n/m, '') : text;
+    expect(vote).toContain('<lis_member_id>S197</lis_member_id>');
+    expect(await savedText('congress', 'legislators-senate-ids.csv')).not.toContain('S197');
+
+    const mapped = await runCongress({ history: withoutVoteview, pastLegislators: true, answers });
+    expect(mapped.exitCode).toBe(0);
+    expect((await rollCall(mapped.bucket, 'senate:115:1:179')).cross_check).toBe('senate_lis');
+    const votes = await rows(mapped.bucket, 'member_votes', RecordsMemberVoteRowSchema);
+    const mccain = (row: { roll_call_key: string; person_key: string }) =>
+      row.roll_call_key === 'senate:115:1:179' && row.person_key === 'bioguide:M000303';
+    expect(votes.find(mccain)?.option).toBe('no');
+
+    const unmapped = await runCongress({ history: withoutVoteview, answers, runId: 'run-2' });
+    const without = await rows(unmapped.bucket, 'member_votes', RecordsMemberVoteRowSchema);
+    expect(without.some(mccain)).toBe(false);
+    const lisUnmapped = async (run: Run) =>
+      (await report(run.bucket)).counts['lis_unmapped_us_senate'] ?? 0;
+    expect(await lisUnmapped(unmapped)).toBe((await lisUnmapped(mapped)) + 1);
+    expect(unmapped.lines.some((line) => line.includes('records.past_legislators_missing'))).toBe(
+      true,
+    );
   });
 });

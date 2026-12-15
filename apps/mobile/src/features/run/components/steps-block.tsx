@@ -1,18 +1,24 @@
 import { formatNumber } from '@citizenrun/shared';
-import type { RunPlanStep } from '@citizenrun/shared';
+import type { RunPlan, RunPlanStep } from '@citizenrun/shared';
 import { useState } from 'react';
 import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { Button } from '@/ui/components/button';
 import { ChecklistStep } from '@/ui/components/checklist-step';
 import type { ChecklistStepProps } from '@/ui/components/checklist-step';
+import { DeadlineLine } from '@/ui/components/deadline-line';
 import { GroupCard } from '@/ui/components/group-card';
 import { Link } from '@/ui/components/link';
+import { ListRow } from '@/ui/components/list-row';
+import { Notice } from '@/ui/components/notice';
+import { Progress } from '@/ui/components/progress';
+import { RowIcon } from '@/ui/components/row-icon';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Sheet } from '@/ui/components/sheet';
 import { Text } from '@/ui/components/text';
-import { sourceDomain } from '@/ui/present';
+import { deadlineConflictText, sourceDomain } from '@/ui/present';
 import { space } from '@/ui/tokens';
 
 import { FormRow } from './paperwork-block';
@@ -24,6 +30,9 @@ import { SheetSource } from './source-row';
 const DETENTS = ['content', 'full'] as const;
 
 const PART: ViewStyle = { marginTop: space.x3 };
+const CHECKLIST_PROGRESS: ViewStyle = { marginBottom: space.x3 };
+const FILTER: ViewStyle = { alignSelf: 'flex-end', marginTop: space.x1 };
+const SUMMARY: ViewStyle = { gap: space.x2, marginBottom: space.x3 };
 const NOTE: ViewStyle = { marginTop: space.x4, gap: space.x1, alignItems: 'flex-start' };
 const FORMS: ViewStyle = { marginTop: space.x6 };
 const CAUTION: ViewStyle = { marginTop: space.x6 };
@@ -57,29 +66,101 @@ function amountOf(
   };
 }
 
+type Checklist = {
+  steps: RunPlanStep[];
+  current: RunPlanStep | undefined;
+  done: number;
+  sheet: { id: string; open: boolean } | null;
+  open: (id: string) => void;
+  close: () => void;
+};
+
+/** The shortcut and the full list share the same step order and one detail sheet. */
+export function useChecklist(plan: RunPlan): Checklist {
+  const [sheet, setSheet] = useState<Checklist['sheet']>(null);
+  const steps = [...plan.steps].sort((a, b) => a.order - b.order);
+  return {
+    steps,
+    current: steps.find((step) => !step.done),
+    done: steps.filter((step) => step.done).length,
+    sheet,
+    open: (id) => {
+      setSheet({ id, open: true });
+    },
+    close: () => {
+      setSheet((current) => (current === null ? null : { ...current, open: false }));
+    },
+  };
+}
+
+type StepsProps = BlockProps & WriteState & { checklist: Checklist };
+
+/** Keep notices and the route chooser first when the next action is uncertain. */
+export function NextStep({ data, t, writable, checklist }: StepsProps): JSX.Element | null {
+  const { plan } = data;
+  const { current, steps, done, open } = checklist;
+  if (
+    !writable ||
+    !current ||
+    current.passed ||
+    plan.filed ||
+    data.saving === 'ballotLine' ||
+    plan.election === null ||
+    plan.deadlineConflict !== null ||
+    (plan.phase !== 'open' && plan.phase !== 'not_open_yet') ||
+    !plan.ballotLineOptions.some((option) => option.line === plan.ballotLine && option.available)
+  ) {
+    return null;
+  }
+  return (
+    <View style={PART}>
+      <ListRow
+        form="floating"
+        leading={<RowIcon name="arrow" />}
+        title={stepTitle(current.id, t)}
+        subtitle={t('run:steps.next', { done, total: steps.length })}
+        trailing={{ kind: 'chevron' }}
+        onPress={() => {
+          open(current.id);
+        }}
+        testID="run.next-step"
+      />
+    </View>
+  );
+}
+
 /**
  * Block 6: the checklist, each step with its date, and the sheet a step opens: what it asks, the
  * date's source, the cited note, its forms and the caution. A step is marked done when the server
  * answers. The step has no disabled form, so while the plan cannot be changed its look stays and
  * its box does nothing; the notice at the top says why.
  */
-export function StepsBlock(props: BlockProps & WriteState): JSX.Element {
+export function StepsBlock(props: StepsProps): JSX.Element {
   const { data, t, ctx, writable } = props;
   const scroller = useSheetScroll();
-  // The step the sheet shows stays while the sheet closes over it.
-  const [sheet, setSheet] = useState<{ id: string; open: boolean } | null>(null);
-  const steps = [...data.plan.steps].sort((a, b) => a.order - b.order);
-  const done = steps.filter((step) => step.done).length;
-  const current = steps.find((step) => !step.done);
+  const { steps, done, current, sheet, open, close } = props.checklist;
+  const [hideDone, setHideDone] = useState(false);
+  // Keep original step numbers even when previous steps are out of view.
+  const canFilter = done > 0 && done < steps.length;
+  const visible = steps
+    .map((step, index) => ({ step, number: index + 1 }))
+    .filter(({ step }) => !canFilter || !hideDone || !step.done);
   const shown = sheet === null ? undefined : steps.find((step) => step.id === sheet.id);
+  const deadline = shown === undefined ? null : stepDeadline(shown, t, ctx);
+  const amount = shown !== undefined && shown === current ? amountOf(shown, props) : null;
+  const conflictFor = (step: RunPlanStep) =>
+    data.plan.deadlineConflict?.find((entry) => entry.field === step.deadlineSource?.field);
+  const disputed = shown === undefined ? undefined : conflictFor(shown);
+  const conflict =
+    disputed === undefined
+      ? null
+      : (deadlineConflictText([disputed], shown?.deadline?.timezone ?? null, t, ctx, 'step') ??
+        t('run:steps.conflicting'));
   const forms =
     shown === undefined || typeof data.forms === 'string'
       ? []
       : data.forms.filter((entry) => shown.formKinds.includes(entry.form.kind));
   const noteDomain = shown?.note == null ? null : sourceDomain(shown.note.sourceUrl);
-  const close = (): void => {
-    setSheet((open) => (open === null ? null : { ...open, open: false }));
-  };
 
   return (
     <View>
@@ -92,11 +173,34 @@ export function StepsBlock(props: BlockProps & WriteState): JSX.Element {
         }
       />
       <GroupCard>
-        {steps.map((step, index) => (
+        {steps.length === 0 ? null : (
+          <View style={CHECKLIST_PROGRESS}>
+            <Progress
+              kind="steps"
+              total={steps.length}
+              done={done}
+              label={t('run:steps.progress', { done, total: steps.length })}
+            />
+            {canFilter ? (
+              <View style={FILTER}>
+                <Button
+                  size="sm"
+                  variant="quiet"
+                  label={hideDone ? t('run:steps.showDone') : t('run:steps.hideDone')}
+                  onPress={() => {
+                    setHideDone((value) => !value);
+                  }}
+                  testID="run.filter-steps"
+                />
+              </View>
+            ) : null}
+          </View>
+        )}
+        {visible.map(({ step, number }, index) => (
           <ChecklistStep
             key={step.id}
             title={stepTitle(step.id, t)}
-            number={index + 1}
+            number={number}
             done={step.done}
             current={step === current}
             onToggle={() => {
@@ -104,14 +208,21 @@ export function StepsBlock(props: BlockProps & WriteState): JSX.Element {
                 data.onToggleStep(step.id, !step.done);
               }
             }}
-            deadline={stepDeadline(step, t, ctx)}
+            deadline={
+              conflictFor(step) === undefined
+                ? stepDeadline(step, t, ctx)
+                : {
+                    text: t('run:steps.conflicting'),
+                    flagLabel: null,
+                  }
+            }
             amount={amountOf(step, props)}
             href={null}
             onOpen={() => {
-              setSheet({ id: step.id, open: true });
+              open(step.id);
             }}
             partTestIDs={{ deadline: 'run.step-deadline' }}
-            last={index === steps.length - 1}
+            last={index === visible.length - 1}
             testID={stepTestId(step.id)}
           />
         ))}
@@ -130,6 +241,23 @@ export function StepsBlock(props: BlockProps & WriteState): JSX.Element {
             keyboardShouldPersistTaps="handled"
             onFocus={passFocusOn}
           >
+            {conflict === null && deadline === null && amount === null ? null : (
+              <View style={SUMMARY}>
+                {conflict !== null ? (
+                  <Notice kind="warning" text={conflict} testID="run.step-conflict" />
+                ) : deadline === null ? null : (
+                  <DeadlineLine variant="row" {...deadline} testID="run.step-due" />
+                )}
+                {amount === null ? null : (
+                  <View>
+                    <Progress kind="amount" {...amount} current={true} />
+                    <Text role="caption" tone="secondary" hidden={true} testID="run.step-amount">
+                      {amount.label}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            )}
             <Text role="body">{stepBody(shown.id, t)}</Text>
             {shown.deadlineSource === null ? null : (
               <View style={PART}>

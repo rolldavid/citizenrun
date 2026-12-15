@@ -1,0 +1,11 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_billversion (bill_id, note, date) FROM stdin;
+ocd-bill/00000000-0000-4000-8000-0000000000b2	Introduced	2017-01-12
+ocd-bill/00000000-0000-4000-8000-0000000000b2	Enrolled	2018-03-02
+ocd-bill/00000000-0000-4000-8000-0000000000b3	Introduced	2023-01-11
+ocd-bill/00000000-0000-4000-8000-0000000000b4	Introduced	\N
+ocd-bill/00000000-0000-4000-8000-0000000000b1	Introduced	2016-01-13
+\.

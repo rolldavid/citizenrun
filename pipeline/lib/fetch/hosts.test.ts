@@ -6,6 +6,7 @@ import type { SourceEntry } from '../data-files.ts';
 import { FetchRequestError, ForbiddenHostError } from './fetcher.ts';
 import {
   API_KEY_VARIABLES,
+  GITHUB_TOKEN_HOSTS,
   BLOCKED_RETRY_MS,
   DOCQUERY_POSTED_PATH,
   HostRegistry,
@@ -17,6 +18,7 @@ import {
   hostIsOrUnder,
   keyRegisteredHosts,
   isForbiddenHost,
+  isSharedStorageHost,
   keyedApiFor,
   keyedApiGapMs,
   queueForLocalFetch,
@@ -108,6 +110,73 @@ describe('blocked hosts are marked, not evaded', () => {
     expect(isForbiddenHost('il.gov', { forbiddenHosts: [], resultsHosts: [], keyedApis: [] })).toBe(
       false,
     );
+  });
+});
+
+describe('shared object storage hosts (7.1 rule 5)', () => {
+  it('names the S3, Cloud Storage and Blob Storage hosts the registers read, and nothing else', () => {
+    for (const host of [
+      's3.amazonaws.com',
+      's3-us-west-2.amazonaws.com',
+      's3.us-west-2.amazonaws.com',
+      's3.dualstack.us-east-1.amazonaws.com',
+      'rigov.s3.amazonaws.com',
+      'wapdc-document-images-prod.s3.us-west-2.amazonaws.com',
+      'com-courtlistener-storage.s3-us-west-2.amazonaws.com',
+      'cg-fixture.s3-us-gov-west-1.amazonaws.com',
+      'S3.AMAZONAWS.COM',
+      'storage.googleapis.com',
+      'fixture-bucket.storage.googleapis.com',
+      'ocpf2.blob.core.windows.net',
+    ]) {
+      expect(isSharedStorageHost(host), host).toBe(true);
+    }
+    for (const host of [
+      'amazonaws.com',
+      'ec2.us-east-1.amazonaws.com',
+      'fixture.execute-api.us-east-1.amazonaws.com',
+      'xs3.amazonaws.com',
+      's3.amazonaws.com.example.test',
+      'googleapis.com',
+      'www.googleapis.com',
+      'blob.core.windows.net',
+      'fixture.web.core.windows.net',
+      'a.example.test',
+    ]) {
+      expect(isSharedStorageHost(host), host).toBe(false);
+    }
+  });
+
+  it('lifts only the first-request 403 marks of storage hosts', async () => {
+    const at = iso(T0);
+    const mark = (reason: 'first_request_403' | 'challenge' | 'repeated_429') => ({
+      status: 'blocked_from_ci' as const,
+      since: at,
+      last_status: 403,
+      last_checked_at: at,
+      reason,
+    });
+    const file = {
+      's3-us-west-2.amazonaws.com': mark('first_request_403'),
+      'fixture-bucket.storage.googleapis.com': mark('first_request_403'),
+      's3.amazonaws.com': mark('challenge'),
+      'ocpf2.blob.core.windows.net': mark('repeated_429'),
+      'a.example.test': mark('first_request_403'),
+    };
+    const bucket = createMemoryBucket();
+    await bucket.putJson(bucketKeys.hosts(), file, HostRegistrySchema);
+    const registry = new HostRegistry(bucket);
+    await registry.load();
+    expect(registry.liftSharedStorageBlocks()).toEqual([
+      'fixture-bucket.storage.googleapis.com',
+      's3-us-west-2.amazonaws.com',
+    ]);
+    expect(registry.blockedHosts()).toEqual([
+      'a.example.test',
+      'ocpf2.blob.core.windows.net',
+      's3.amazonaws.com',
+    ]);
+    expect(registry.liftSharedStorageBlocks()).toEqual([]);
   });
 });
 
@@ -354,7 +423,7 @@ describe('keyed API hosts (D-981)', () => {
   });
 
   it('the Corpus Law key is a keyed API variable registered only for its own host (D-1005)', () => {
-    expect(API_KEY_VARIABLES).toEqual(['FEC_API_KEY', 'CORPUS_LAW_KEY']);
+    expect(API_KEY_VARIABLES).toEqual(['FEC_API_KEY', 'CORPUS_LAW_KEY', 'GITHUB_TOKEN']);
     const withCorpus = {
       ...rules,
       keyedApis: [
@@ -374,6 +443,14 @@ describe('keyed API hosts (D-981)', () => {
       'api.congress.gov',
     ]);
     expect(keyedApiGapMs(960, 2000)).toBe(4167);
+  });
+
+  it("the GitHub token is registered for GitHub's API and raw file hosts only", () => {
+    expect(GITHUB_TOKEN_HOSTS).toEqual(['api.github.com', 'raw.githubusercontent.com']);
+    expect(keyRegisteredHosts('GITHUB_TOKEN', rules)).toEqual([
+      'api.github.com',
+      'raw.githubusercontent.com',
+    ]);
   });
 
   it('keyedApiGapMs spaces starts for 90 percent of the hourly limit, never under the floor', () => {

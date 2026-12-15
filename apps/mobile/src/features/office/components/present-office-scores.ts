@@ -111,6 +111,10 @@ function dealImpact(
   if (headline !== null) {
     return { level: headline.impactLabel, issueName: issueName(headline.issueId, issues, t) };
   }
+  // An empty match on a placeholder cannot tell us what the office controls.
+  if (office.placeholder && office.powers.length === 0 && office.issueRelevance.length === 0) {
+    return null;
+  }
   // Scored for this viewer, and none of their issues is the office's.
   if (office.impactMode === 'personal' && office.impact !== null) {
     return { level: null, issueName: null };
@@ -204,7 +208,7 @@ export function presentDealParts(
 // Block 8: past results
 
 // The columns whose words stand whole: a year with its kind, then a name and a margin said in
-// words. The votes take the room that is left; on a phone the table moves sideways under the year.
+// words. The votes take the room that is left. Narrow screens stack the fields under each year.
 const YEAR_WIDTH = size.target * 3 + space.x3;
 const WORDS_WIDTH = size.target * 3 + space.x6;
 

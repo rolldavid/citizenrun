@@ -18,6 +18,8 @@ export type ModalLayerProps = {
 };
 
 export interface HeadModule {
+  /** Exclude a fully covered, non-modal view from web focus until it is visible again. */
+  CoveredView: ComponentType<Pick<ModalLayerProps, 'target'>>;
   /** Web: keeps the document's `theme-color` meta tag equal to `color`. Phones: renders nothing (D-820). */
   ThemeColor: ComponentType<ThemeColorProps>;
   /** Web: keeps the document's title equal to `children`. Phones: renders nothing (D-821). */

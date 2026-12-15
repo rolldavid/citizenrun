@@ -10,6 +10,11 @@
  * coordinate, however it is separated), and every run shaped like a street address or a post
  * office box becomes `[address]`. Lines are joined and the text is cut to ERROR_MESSAGE_MAX
  * characters. The logger's `redact()` then masks emails, keys and network addresses (CTL-38).
+ *
+ * A zod error's message is its issues as JSON, which the quote mask turns into `[ { [value] } ]`.
+ * Its message is instead each issue's path and code, with the expected type or the size bound
+ * (`path tallies[0].partyText code too_small minimum 1`): never the value, and never a path key
+ * that is not a plain field name.
  */
 export type ErrorDetail = {
   /** The error's own `code` when it is a bare upper-case identifier (`ECONNRESET`, `Z_BUF_ERROR`). */
@@ -96,6 +101,64 @@ function maskQuoted(text: string): string {
   return `${text.slice(0, open)}[value]${close === -1 ? '' : text.slice(close + 1)}`;
 }
 
+// The issues a zod error's line names; the rest are counted.
+const ZOD_ISSUES_SHOWN = 3;
+// A path key a line may name: a field name, which starts lower case (`party_text`, `partyText`).
+// Any other key may be a record's key, which is data, so it is never named.
+const FIELD_NAME = /^[a-z][A-Za-z0-9_]{0,63}$/;
+const WORD = /^[a-z_]{1,40}$/;
+
+function zodIssues(error: Error): readonly unknown[] | null {
+  if (error.name !== 'ZodError') {
+    return null;
+  }
+  const issues: unknown = Reflect.get(error, 'issues');
+  return Array.isArray(issues) ? issues : null;
+}
+
+function issuePath(path: unknown): string {
+  if (!Array.isArray(path) || path.length === 0) {
+    return '(root)';
+  }
+  let out = '';
+  for (const key of path) {
+    if (typeof key === 'number' && Number.isSafeInteger(key)) {
+      out += `[${String(key)}]`;
+    } else {
+      out += `${out === '' ? '' : '.'}${typeof key === 'string' && FIELD_NAME.test(key) ? key : '[key]'}`;
+    }
+  }
+  return out;
+}
+
+function issueLine(issue: unknown): string {
+  if (issue === null || typeof issue !== 'object') {
+    return 'issue';
+  }
+  const field = (name: string): unknown => Reflect.get(issue, name);
+  const code = field('code');
+  const parts = [`path ${issuePath(field('path'))}`];
+  parts.push(`code ${typeof code === 'string' && WORD.test(code) ? code : 'unknown'}`);
+  const expected = field('expected');
+  if (typeof expected === 'string' && WORD.test(expected)) {
+    parts.push(`expected ${expected}`);
+  }
+  for (const bound of ['minimum', 'maximum']) {
+    const value = field(bound);
+    if ((typeof value === 'number' && Number.isSafeInteger(value)) || typeof value === 'bigint') {
+      parts.push(`${bound} ${String(value)}`);
+    }
+  }
+  return parts.join(' ');
+}
+
+/** A zod error's issues as a line may carry them (see the module comment). */
+function zodMessage(issues: readonly unknown[]): string {
+  const shown = issues.slice(0, ZOD_ISSUES_SHOWN).map(issueLine);
+  const more = issues.length - shown.length;
+  return `${shown.join('; ')}${more > 0 ? `; ${String(more)} more` : ''}`;
+}
+
 /** The message of an error as a log line may carry it (see the module comment). */
 export function maskErrorMessage(message: string): string {
   const masked = maskQuoted(message.slice(0, READ_MAX).replace(/\s+/g, ' ').trim())
@@ -115,7 +178,8 @@ export function errorDetail(error: unknown): ErrorDetail {
     return {};
   }
   try {
-    const message: unknown = error.message;
+    const issues = zodIssues(error);
+    const message: unknown = issues === null ? error.message : zodMessage(issues);
     const errorCode = codeOf(error);
     const cause: unknown = error.cause;
     const causeCode = cause instanceof Error ? codeOf(cause) : undefined;

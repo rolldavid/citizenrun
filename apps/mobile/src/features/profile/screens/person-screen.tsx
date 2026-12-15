@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
+import { PersonWhere } from '../components/person-where';
 import { useFundingParts } from '@/features/profile/components/funding-parts';
 import { useRecordParts } from '@/features/profile/components/record-parts';
 import { MenuAnchor } from '@/features/profile/components/menu-anchor';
@@ -22,10 +23,14 @@ import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
-import { ListRow } from '@/ui/components/list-row';
+import { WordSpace } from '@/ui/components/fact-row';
+import { GroupCard } from '@/ui/components/group-card';
+import { RowIcon } from '@/ui/components/row-icon';
+import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { Menu } from '@/ui/components/menu';
 import { Notice } from '@/ui/components/notice';
 import { ProfileHeader } from '@/ui/components/profile-header';
+import { ProfileDetails } from '@/ui/components/profile-details';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
@@ -37,7 +42,15 @@ export type PersonScreenProps = { slug: string };
 
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
 
-const PERSON_NAMESPACES = ['profile', 'funding', 'record', 'common', 'errors', 'post'] as const;
+const PERSON_NAMESPACES = [
+  'profile',
+  'explore',
+  'funding',
+  'record',
+  'common',
+  'errors',
+  'post',
+] as const;
 
 /** The row that leads to a person's Record where the section stands on its own screen. */
 const RECORD_ENTRY_TEST_ID = 'person.record-entry';
@@ -51,10 +64,46 @@ const OVER_POSTS: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x2 };
 const POSTS_HEAD: ViewStyle = { paddingBottom: space.x2 };
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 const UNDER_HEADER: ViewStyle = { paddingTop: space.x4 };
-const SECTION: ViewStyle = { paddingTop: space.x8 };
+const SECTION: ViewStyle = { paddingTop: space.x4 };
 const NONE: ViewStyle = { paddingVertical: space.x3 };
 // The offices held, each a row card.
 const ROWS: ViewStyle = { gap: space.x2 };
+
+/** The full explanation travels with each link, including on narrow screens at large text. */
+function EvidenceEntry({
+  title,
+  subtitle,
+  href,
+  testID,
+  icon,
+}: {
+  title: string;
+  subtitle: string;
+  href: string;
+  testID: string;
+  icon: 'layers' | 'coins';
+}): JSX.Element {
+  return (
+    <RowNameContext.Provider value={`${title}. ${subtitle}`}>
+      <ListRow
+        leading={<RowIcon name={icon} />}
+        title={title}
+        subtitle={
+          <>
+            <WordSpace />
+            <Text role="caption" tone="secondary">
+              {subtitle}
+            </Text>
+          </>
+        }
+        trailing={{ kind: 'chevron' }}
+        href={href}
+        form="floating"
+        testID={testID}
+      />
+    </RowNameContext.Provider>
+  );
+}
 // The loading blocks stand where the header's photo, its lines and the seat rows will.
 const LOADING_HEADER: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: space.x4 };
 const LOADING_LINES: ViewStyle = { flex: 1, minWidth: 0 };
@@ -139,12 +188,11 @@ function PersonRecord({ data }: { data: PersonReadyData }): JSX.Element | null {
   if (soliciting) {
     return (
       <View style={SECTION}>
-        <ListRow
+        <EvidenceEntry
+          icon="layers"
           title={t('record:ui.entry.title')}
           subtitle={t('record:ui.entry.subtitle')}
-          trailing={{ kind: 'chevron' }}
           href={record.href}
-          form="floating"
           testID={RECORD_ENTRY_TEST_ID}
         />
       </View>
@@ -182,12 +230,11 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
   if (soliciting) {
     return (
       <View style={SECTION}>
-        <ListRow
+        <EvidenceEntry
+          icon="coins"
           title={t('funding:ui.entry.title')}
           subtitle={t('funding:ui.entry.subtitle')}
-          trailing={{ kind: 'chevron' }}
           href={funding.href}
-          form="floating"
           testID={PERSON_TEST_IDS.fundingEntry}
         />
       </View>
@@ -224,7 +271,9 @@ function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
   const items = presentItemMenu(data.menu, t, { handle: null, deleteLabel: 'plain' });
   const page = (
     <>
-      <ProfileHeader {...presentPersonHeader(data, t)} />
+      <GroupCard>
+        <ProfileHeader {...presentPersonHeader(data, t)} />
+      </GroupCard>
       {person.retiredAt === null ? null : (
         <View style={UNDER_HEADER}>
           <Notice
@@ -247,14 +296,34 @@ function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
               <ListRow
                 key={`${item.seat.office.id}-${String(index)}`}
                 {...presentSeatRow(item, t)}
+                leading={<RowIcon name={item.seat.current ? 'pin' : 'clock'} />}
                 form="floating"
               />
             ))}
           </View>
         )}
+        <PersonWhere t={t} where={data.where} />
       </View>
-      <PersonRecord data={data} />
-      <PersonFunding data={data} />
+      <ProfileDetails.Provider
+        key={person.id}
+        value={
+          data.record?.section && data.funding?.section
+            ? {
+                record: {
+                  open: t('profile:person.votesOpen'),
+                  close: t('profile:person.votesClose'),
+                },
+                funding: {
+                  open: t('profile:person.moneyOpen'),
+                  close: t('profile:person.moneyClose'),
+                },
+              }
+            : null
+        }
+      >
+        <PersonRecord data={data} />
+        <PersonFunding data={data} />
+      </ProfileDetails.Provider>
     </>
   );
   return (

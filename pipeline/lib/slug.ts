@@ -92,6 +92,26 @@ export function assignSlugs(
   return { registry: next, assigned, failures };
 }
 
+/**
+ * PIPE-slugs for people: a person whose `source_key` the registry holds keeps its registered slug
+ * whatever its name now gives. A person's key is frozen on the name it was first read with (D-1016),
+ * so a source that later adds a middle initial or a suffix keeps the key and would otherwise make a
+ * new slug from the longer name. Most stages that write people make `personSlug(name, key)` without
+ * the registry; the bundle writer applies it once over all of them. `kept` counts the rows changed.
+ */
+export function keepRegisteredSlugs<
+  T extends { readonly source_key: string; readonly slug: string },
+>(rows: readonly T[], registry: SlugRegistry): { rows: T[]; kept: number } {
+  let kept = 0;
+  const out = rows.map((row) => {
+    const registered = registry.get(row.source_key);
+    if (registered === undefined || registered === row.slug) return row;
+    kept += 1;
+    return { ...row, slug: registered };
+  });
+  return { rows: out, kept };
+}
+
 /** Writes the registry as gzip JSON with its keys in byte order and a fixed gzip header. */
 export async function saveSlugRegistry(
   bucket: DataBucket,

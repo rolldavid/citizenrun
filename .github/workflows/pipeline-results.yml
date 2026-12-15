@@ -23,12 +23,13 @@ on:
 permissions:
   contents: read
 
-# A dispatch of results for named states runs in a group of its own state list, beside other lists;
-# the hourly schedule, a dispatch for all states and every other command share the workflow's group
-# (the money job's FEC key keeps one hourly budget). Each results job also holds its state's group,
-# so no two runs read one state's exports at once.
+# A dispatch of results or history for named states runs in a group of its own state list, beside
+# other lists; the hourly schedule, a dispatch for all states and every other command share the
+# workflow's group (the money job's FEC key keeps one hourly budget). Each results and history job
+# also holds its state's group, so no two runs read or write one state's exports at once. That group
+# queues its waiting jobs in order (queue: max), so a newer job never cancels one that waits.
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' && inputs.command == 'results' && inputs.states != 'all' && inputs.states != '') && format('pipeline-results-{0}', inputs.states) || 'pipeline-results' }}
+  group: ${{ (github.event_name == 'workflow_dispatch' && (inputs.command == 'results' || inputs.command == 'history') && inputs.states != 'all' && inputs.states != '') && format('pipeline-results-{0}', inputs.states) || 'pipeline-results' }}
   cancel-in-progress: false
 
 # Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
@@ -113,10 +114,12 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
       max-parallel: 20
       fail-fast: false
-    # The state's exports are read by one job at a time, whichever run it belongs to.
+    # The state's exports are read by one job at a time, whichever run it belongs to; a job that
+    # waits for its state keeps its place behind the others.
     concurrency:
       group: pipeline-results-state-${{ matrix.state }}
       cancel-in-progress: false
+      queue: max
     # The district overlap runs in a scratch database on this PostGIS server.
     services:
       postgres:
@@ -161,10 +164,11 @@ jobs:
           pnpm run pipeline results --state "$STATE" --part state
 
   # History (D-1017): every archived election of each named state from 1 January of
-  # from_year on, the contest inventory first and then every results part, by dispatch only. The
-  # states run one at a time: several states share results hosts (Clarity, Enhanced Voting,
-  # ElectionStats, the MEDSL files), and the fetcher keeps its two seconds between requests to a
-  # host only within one runner. A state that stops at the timeout is dispatched again on its own.
+  # from_year on, the contest inventory first and then every results part, by dispatch only. Like
+  # the results matrix it runs up to 20 states at once (D-1025): the dispatcher keeps the state jobs
+  # of all of the workflow's runs at 20 or fewer, the bound set for the few results hosts that
+  # several states share (Clarity, Enhanced Voting, ElectionStats, the MEDSL files). A state that
+  # stops at the timeout is dispatched again on its own.
   history:
     needs: plan
     if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'history' && needs.plan.outputs.run_history == 'true'
@@ -174,8 +178,14 @@ jobs:
     strategy:
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.matrix) }}
-      max-parallel: 1
+      max-parallel: 20
       fail-fast: false
+    # The state's exports are read and written by one job at a time, results or history, whichever
+    # run it belongs to; a job that waits for its state keeps its place behind the others.
+    concurrency:
+      group: pipeline-results-state-${{ matrix.state }}
+      cancel-in-progress: false
+      queue: max
     # The district overlap runs in a scratch database on this PostGIS server.
     services:
       postgres:

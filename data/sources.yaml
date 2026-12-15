@@ -71,6 +71,144 @@
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   publication: { name: 'Annual Survey of School System Finances', every_days: 400 }
 
+- id: nces-f33
+  kind: dataset
+  name: School District Finance Survey (F-33), fiscal year 2023, flat file sdf23_2a
+  publisher: National Center for Education Statistics, U.S. Department of Education
+  url: https://nces.ed.gov/ccd/Data/zip/sdf23_2a.zip
+  terms_url: https://ies.ed.gov/about/privacy-security
+  terms_read_on: 2026-12-14
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: National Center for Education Statistics, Common Core of Data
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'The Common Core of Data''s school district finance file, read for its crosswalk (D-311): each row carries the NCES LEAID, which is the GEOID of a TIGER school district, and, for the agencies the Census Bureau''s school finance file also holds, the Census PID6. A listing school district whose Census school finance NCESID is missing or names no school district feature joins through this LEAID. Listed on 2026-12-14 by the CCD files page''s file list (https://nces.ed.gov/ccd/datatables/api/File/1/5/37/0/0/0, fiscal, district level) and downloaded with the crawler''s user agent under the host lock: application/x-zip-compressed, 4,522,843 bytes, Last-Modified Fri, 16 Oct 2026 16:12:08 GMT, ETag "766ab817895ddd1:0". One entry, sdf23_2a.txt (22,913,273 bytes): tab-delimited, no quoting, CR LF, a header of 353 columns and 19,575 rows, YEAR 23 on every row. PID6 is six digits on the 14,413 rows with CENFILE 1 and the mark N on the other 5,162. V33 is fall membership, with -1, -2 and -3 marking missing, not applicable and suppressed values. No PID6 is on two rows. Checked on 2026-12-14 against the 2026 listing''s school tabs, elsec24t.xlsx and the 2025 Gazetteer school district GEOIDs: 15 listing school units with no elsec24t row join a school district feature through this file. The IES web policy page states no limit on reading or reuse. robots.txt of nces.ed.gov has no group for the crawler''s token; its * group disallows only search, College Navigator and locator paths.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  robots_decisions:
+    - {
+        url: 'https://nces.ed.gov/ccd/Data/zip/sdf23_2a.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  files:
+    - name: 'sdf23_2a.txt'
+      columns:
+        [
+          'LEAID',
+          'PID6',
+          'UNIT_TYPE',
+          'FIPST',
+          'CONUM',
+          'CSA',
+          'CBSA',
+          'NAME',
+          'STNAME',
+          'STABBR',
+          'SCHLEV',
+          'AGCHRT',
+          'YEAR',
+          'CCDNF',
+          'CENFILE',
+          'GSLO',
+          'GSHI',
+          'V33',
+        ]
+
+- id: nces-ccd-lea
+  kind: dataset
+  name: Common Core of Data, Local Education Agency Universe Survey, Directory, 2024-25 (v.1a)
+  publisher: National Center for Education Statistics, U.S. Department of Education
+  url: https://nces.ed.gov/ccd/Data/zip/ccd_lea_029_2425_w_1a_073025.zip
+  terms_url: https://ies.ed.gov/about/privacy-security
+  terms_read_on: 2026-12-14
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: National Center for Education Statistics, Common Core of Data
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'The CCD directory of local education agencies, read by LEAID for each school unit''s agency: its website, which a school unit with no WEB_ADDRESS in the listing takes as the address to validate (D-310), its status, type, charter mark and grade span. Address and phone columns are never read (D-084). Listed on 2026-12-14 by the CCD files page''s file list (https://nces.ed.gov/ccd/datatables/api/File/0/5/39/0/0/0, nonfiscal, district level, 2024-2025) and downloaded with the crawler''s user agent under the host lock: application/x-zip-compressed, 2,830,266 bytes, Last-Modified Fri, 26 Dec 2025 22:31:08 GMT, ETag "ef17a954b776dc1:0". The first request that day was answered with a 531-byte ''experiencing high traffic'' HTML page with no content type (HTTP/1.0 200); the next request had the file. The zip holds ccd_lea_029_2425_w_1a_073025.csv (8,117,392 bytes, ASCII, comma-delimited, 58 columns, 19,630 rows) and a SAS copy. UPDATED_STATUS: 1 open, 2 closed, 3 new, 4 added, 5 changed boundary or agency, 6 inactive, 7 future, 8 reopened. WEBSITE is empty on 2,409 rows and an http or https address on the rest. Checked on 2026-12-14: 763 of the 1,255 listing school units with no WEB_ADDRESS have an agency here with a website. The membership file (ccd_lea_052, 62 MB, long format) is not read. The IES web policy page states no limit on reading or reuse. robots.txt of nces.ed.gov has no group for the crawler''s token; its * group disallows only search, College Navigator and locator paths.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  robots_decisions:
+    - {
+        url: 'https://nces.ed.gov/ccd/Data/zip/ccd_lea_029_2425_w_1a_073025.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  files:
+    - name: 'ccd_lea_029_2425_w_1a_073025.csv'
+      columns:
+        [
+          'SCHOOL_YEAR',
+          'FIPST',
+          'STATENAME',
+          'ST',
+          'LEA_NAME',
+          'STATE_AGENCY_NO',
+          'UNION',
+          'ST_LEAID',
+          'LEAID',
+          'MSTREET1',
+          'MSTREET2',
+          'MSTREET3',
+          'MCITY',
+          'MSTATE',
+          'MZIP',
+          'MZIP4',
+          'LSTREET1',
+          'LSTREET2',
+          'LSTREET3',
+          'LCITY',
+          'LSTATE',
+          'LZIP',
+          'LZIP4',
+          'PHONE',
+          'WEBSITE',
+          'SY_STATUS',
+          'SY_STATUS_TEXT',
+          'UPDATED_STATUS',
+          'UPDATED_STATUS_TEXT',
+          'EFFECTIVE_DATE',
+          'LEA_TYPE',
+          'LEA_TYPE_TEXT',
+          'OUT_OF_STATE_FLAG',
+          'CHARTER_LEA',
+          'CHARTER_LEA_TEXT',
+          'NOGRADES',
+          'G_PK_OFFERED',
+          'G_KG_OFFERED',
+          'G_1_OFFERED',
+          'G_2_OFFERED',
+          'G_3_OFFERED',
+          'G_4_OFFERED',
+          'G_5_OFFERED',
+          'G_6_OFFERED',
+          'G_7_OFFERED',
+          'G_8_OFFERED',
+          'G_9_OFFERED',
+          'G_10_OFFERED',
+          'G_11_OFFERED',
+          'G_12_OFFERED',
+          'G_13_OFFERED',
+          'G_UG_OFFERED',
+          'G_AE_OFFERED',
+          'GSLO',
+          'GSHI',
+          'LEVEL',
+          'IGOFFERED',
+          'OPERATIONAL_SCHOOLS',
+        ]
+    - name: 'ccd_lea_029_2425_w_1a_073025.sas7bdat'
+      columns: []
+
 - id: acs5
   kind: dataset
   name: American Community Survey 5-year table-based Summary File, 2020-2024
@@ -316,6 +454,479 @@
       columns: []
     - name: '2024_Individual_Unit_Files/2024 SandL Public Use Files Disclaimer.pdf'
       columns: []
+
+- id: aspep-2018
+  kind: dataset
+  name: 2018 Annual Survey of Public Employment & Payroll, Individual Unit Files
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/apes/datasets/2018/2018_individual_unit_files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's full-time equivalent employment (the item 000 line, Total - All Government Employment Functions, positions 85-94, a count for March 2018). Listed 2026-12-15 in https://www2.census.gov/programs-surveys/apes/datasets/2018/ and downloaded: application/zip, 10,146,099 bytes, Last-Modified Mon, 10 May 2021 11:58:14 GMT, no ETag. The 2018 files are the newest individual unit files that state part-time hours and full-time equivalent employment: the 2019 to 2025 files (https://www2.census.gov/programs-surveys/apes/datasets/2019/ to 2025/) and the 2022 Census of Governments employment files carry full-time and part-time employees and payroll only, in a 72-character (2019, 2020) or 80-character (2021 on) layout. A survey of a sample: years not ending in 2 or 7 include only the governments sampled (the zip's README), so 18empst.txt holds 10,782 governments with a total line and a government outside the sample has none. The files name a unit by its 14-character legacy ID only (state code in alphabetical order, type, county, unit, supplement and sub code), which aspep-2022 joins to the unit listing's PID6. The zip's disclaimer asks that the Census Bureau be cited as the source of the original data and that the individual unit data not be read as a time series. robots.txt of www2.census.gov has no group for the crawler's token and no * group, so every path is allowed."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  publication:
+    {
+      name: 'Annual Survey of Public Employment & Payroll Individual Unit Files: each year revised with later releases',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/apes/datasets/2018/2018_individual_unit_files.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: '18empst.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14: 1-2 state code (alphabetical), 3 unit type code (0 state, 1 county, 2 municipality, 3 township, 4 special district, 5 school district or education service agency), 4-6 county code, 7-9 unit number, 10-12 supplement code, 13-14 sub code',
+          'Item code (functional category), positions 18-20 (000 total of all government employment functions)',
+          'Full-time employees, positions 21-30, and its data flag, position 32',
+          'Full-time payroll, positions 33-44, and its data flag, position 46',
+          'Part-time employees, positions 47-56, and its data flag, position 58',
+          'Part-time payroll, positions 59-70, and its data flag, position 72',
+          'Part-time hours, positions 73-82, and its data flag, position 84',
+          'Full-time equivalent employees, positions 85-94',
+        ]
+    - name: '18empid.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14 (as in the data file)',
+          'Name of government, positions 15-78',
+          'Census region code, position 79',
+          'County name, positions 80-109',
+          'FIPS state, positions 110-111',
+          'FIPS county, positions 112-114',
+          'Population, enrollment or function code, positions 126-134',
+          'Year of population or enrollment, positions 135-136',
+          'School level code, positions 137-138',
+          'Probability of selection, positions 146-151',
+          'Worksheet code, positions 205-206',
+        ]
+    - name: '18emp.xlsx'
+      columns: []
+    - name: '2018 ASPEP Individual Unit File Tech Doc.pdf'
+      columns: []
+    - name: '2018 ASPEP Individual Unit File Disclaimer.pdf'
+      columns: []
+    - name: 'README - 2018 ASPEP Individual Unit Files.pdf'
+      columns: []
+
+- id: aspep-2022
+  kind: dataset
+  name: 2022 Census of Governments, Employment, Individual Unit Files
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/apes/datasets/2022/2022%20COG-E%20Individual%20Unit%20Files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for its ID file only, as the crosswalk from the legacy 14-character Individual Unit ID of aspep-2018 to the New Individual Unit ID (positions 208-213), which is the PID6 of the Government Units Listing (census-gus) and of the finance unit files. Listed 2026-12-15 in https://www2.census.gov/programs-surveys/apes/datasets/2022/ and downloaded: application/zip, 33,564,596 bytes, Last-Modified Tue, 25 Mar 2025 12:37:51 GMT, no ETag. A census year, so 22empid.txt lists every government (79,255 beside the United States line). Of the 10,782 governments with a 2018 total line, 10,201 have their legacy ID in this file in the same FIPS state, no two of them with one PID6; the 2021 and 2025 ID files, which carry the same pairing, add 10. robots.txt of www2.census.gov has no group for the crawler's token and no * group, so every path is allowed."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  publication:
+    {
+      name: 'Census of Governments, Employment, Individual Unit Files: a census year every five years',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/apes/datasets/2022/2022%20COG-E%20Individual%20Unit%20Files.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: '22empid.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14 (the legacy ID of the 2018 files)',
+          'Name of government, positions 15-78',
+          'Census region code, position 79',
+          'County name, positions 80-109',
+          'FIPS state, positions 110-111',
+          'FIPS county, positions 112-114',
+          'Population, enrollment or function code, positions 126-134',
+          'Year of population or enrollment, positions 135-136',
+          'School level code, positions 137-138',
+          'Probability of selection, positions 146-151',
+          'Worksheet code, positions 205-206',
+          'New Individual Unit ID, positions 208-213',
+        ]
+    - name: '22empst.txt'
+      columns: []
+    - name: '22emp.xlsx'
+      columns: []
+    - name: '2022 COG-E Individual Unit File Tech Doc.pdf'
+      columns: []
+    - name: '2022 COG-E Individual Unit File Disclaimer.pdf'
+      columns: []
+    - name: 'README - 2022 COG-E Individual Unit Files.pdf'
+      columns: []
+
+- id: ca-sco-city-expenditures
+  kind: dataset
+  name: California State Controller ByTheNumbers, City - Expenditures (ju3w-4gxp)
+  publisher: California State Controller's Office
+  url: https://bythenumbers.sco.ca.gov/resource/ju3w-4gxp.json
+  terms_url: https://bythenumbers.sco.ca.gov/d/ju3w-4gxp
+  terms_read_on: 2026-12-15
+  basis: "The dataset's metadata names its licence Public Domain; the California State Controller publishes ByTheNumbers for the public, and the Socrata SODA API it documents for programs is the means used."
+  licence_spdx: null
+  attribution: California State Controller's Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by fiscal year (PIPE-budgets, beside gov-finance), as one SoQL aggregate per run: the sum of the Expenditures lines of the Financial Transactions Report by government and fiscal year from 2018, the Internal Service Fund and Conduit Financing categories left out. Read through a host-locked request on 2026-12-15: the metadata https://bythenumbers.sco.ca.gov/api/views/metadata/v1/ju3w-4gxp gives licence Public Domain, provenance OFFICIAL and data updated 2026-10-28; 1,494,678 lines, 483 cities, fiscal years 2002-03 to 2024-25 (2025 is 2024-25); the query for fiscal years from 2018 answered 3,857 rows (401,307 bytes). The answer carries a weak ETag and Last-Modified. robots.txt of bythenumbers.sco.ca.gov has a * group that disallows only /browse filter queries, so /resource/ is allowed."
+  state: CA
+  hosts: [bythenumbers.sco.ca.gov]
+  cadence: on_publication
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Controller's Financial Transactions Reports: each fiscal year's reports added in the autumn after it",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://bythenumbers.sco.ca.gov/resource/ju3w-4gxp.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [entity_name, county, fiscal_year, total, lines]
+
+- id: ca-sco-county-expenditures
+  kind: dataset
+  name: California State Controller ByTheNumbers, County - Expenditures (uctr-c2j8)
+  publisher: California State Controller's Office
+  url: https://bythenumbers.sco.ca.gov/resource/uctr-c2j8.json
+  terms_url: https://bythenumbers.sco.ca.gov/d/uctr-c2j8
+  terms_read_on: 2026-12-15
+  basis: "The dataset's metadata names its licence Public Domain; the California State Controller publishes ByTheNumbers for the public, and the Socrata SODA API it documents for programs is the means used."
+  licence_spdx: null
+  attribution: California State Controller's Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by fiscal year (PIPE-budgets, beside gov-finance), as one SoQL aggregate per run: the sum of the Expenditures lines of the Financial Transactions Report by government and fiscal year from 2018, the Internal Service Fund and Conduit Financing categories left out. Read through a host-locked request on 2026-12-15: the metadata https://bythenumbers.sco.ca.gov/api/views/metadata/v1/uctr-c2j8 gives licence Public Domain, provenance OFFICIAL and data updated 2026-10-28; 493,278 lines, 57 counties (San Francisco reports with the cities); the query answered 456 rows (37,602 bytes). The answer carries a weak ETag and Last-Modified. robots.txt of bythenumbers.sco.ca.gov has a * group that disallows only /browse filter queries, so /resource/ is allowed."
+  state: CA
+  hosts: [bythenumbers.sco.ca.gov]
+  cadence: on_publication
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Controller's Financial Transactions Reports: each fiscal year's reports added in the autumn after it",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://bythenumbers.sco.ca.gov/resource/uctr-c2j8.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [entity_name, fiscal_year, total, lines]
+
+- id: ca-sco-special-district-expenditures
+  kind: dataset
+  name: California State Controller ByTheNumbers, Special Districts - Expenditures (m9u3-wdam)
+  publisher: California State Controller's Office
+  url: https://bythenumbers.sco.ca.gov/resource/m9u3-wdam.json
+  terms_url: https://bythenumbers.sco.ca.gov/d/m9u3-wdam
+  terms_read_on: 2026-12-15
+  basis: "The dataset's metadata names its licence Public Domain; the California State Controller publishes ByTheNumbers for the public, and the Socrata SODA API it documents for programs is the means used."
+  licence_spdx: null
+  attribution: California State Controller's Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by fiscal year (PIPE-budgets, beside gov-finance), as one SoQL aggregate per run: the sum of the Expenditures lines of the Financial Transactions Report by government and fiscal year from 2018, the Internal Service Fund and Conduit Financing categories left out. Read through a host-locked request on 2026-12-15: the metadata https://bythenumbers.sco.ca.gov/api/views/metadata/v1/m9u3-wdam gives licence Public Domain, provenance OFFICIAL and data updated 2026-10-28; 396,446 lines; the query answered 37,280 rows (4,689,102 bytes), 22 of them a net negative total. The answer carries a weak ETag and Last-Modified. robots.txt of bythenumbers.sco.ca.gov has a * group that disallows only /browse filter queries, so /resource/ is allowed."
+  state: CA
+  hosts: [bythenumbers.sco.ca.gov]
+  cadence: on_publication
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Controller's Financial Transactions Reports: each fiscal year's reports added in the autumn after it",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://bythenumbers.sco.ca.gov/resource/m9u3-wdam.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [entityname, county, fiscalyear, total, lines]
+
+- id: mn-osa-city-finances
+  kind: dataset
+  name: Minnesota State Auditor City Finances Data, 2021 to 2023
+  publisher: Minnesota Office of the State Auditor
+  url: https://www.osa.state.mn.us/media/x30lkoud/cired_23_data.xlsx
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A free official public report of the State Auditor, linked for download from its data page; only the reported figures are read, each with its source.
+  licence_spdx: null
+  attribution: Minnesota Office of the State Auditor
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by year (PIPE-budgets, beside gov-finance): the Governmental Funds sheet's Total Expenditures plus the Enterprise Funds sheet's Cost of Sales, Operating Expenses and Nonoperating Expenses, joined by Entity Name, ParentEntityName (the county). Listed on 2026-12-15 on https://www.osa.state.mn.us/forms-deadlines/forms-reports-and-data/cities/ and its all-data page, and downloaded through a host-locked request: https://www.osa.state.mn.us/media/nvghbnw1/cired_21_data.xlsx (1,590,554 bytes, Last-Modified Tue, 07 Mar 2023); https://www.osa.state.mn.us/media/eg3pcaz3/cired_22_data.xlsx (1,621,299 bytes, Last-Modified Thu, 06 Jun 2024); https://www.osa.state.mn.us/media/x30lkoud/cired_23_data.xlsx (1,610,919 bytes, Last-Modified Tue, 03 Mar 2026); each answered 200 with the spreadsheet content type, an ETag and Last-Modified, and gives 852, 852 and 851 cities. The data are for calendar years. robots.txt of www.osa.state.mn.us disallows only /bin/, /config/, /umbraco/ and /views/ for *, so /media/ is allowed."
+  state: MN
+  hosts: [www.osa.state.mn.us]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Auditor's finance data: each year's file added about fourteen months after the year ends",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.osa.state.mn.us/media/nvghbnw1/cired_21_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/eg3pcaz3/cired_22_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/x30lkoud/cired_23_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'cired_21_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: GovEntityID, Entity Name, ParentEntityName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: GovEntityID, Entity Name, ParentEntityName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'cired_22_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: GovEntityID, Entity Name, ParentEntityName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: GovEntityID, Entity Name, ParentEntityName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'cired_23_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: GovEntityID, Entity Name, ParentEntityName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: GovEntityID, Entity Name, ParentEntityName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+
+- id: mn-osa-town-finances
+  kind: dataset
+  name: Minnesota State Auditor Town Finances Data, 2023
+  publisher: Minnesota Office of the State Auditor
+  url: https://www.osa.state.mn.us/media/ooqdopiz/tnfinances_23_data.xlsx
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A free official public report of the State Auditor, linked for download from its data page; only the reported figures are read, each with its source.
+  licence_spdx: null
+  attribution: Minnesota Office of the State Auditor
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by year (PIPE-budgets, beside gov-finance): the Governmental Funds sheet's Total Expenditures plus the Enterprise Funds sheet's Cost of Sales, Operating Expenses and Nonoperating Expenses, joined by Town Name, CountyName. Listed on 2026-12-15 on https://www.osa.state.mn.us/forms-deadlines/forms-reports-and-data/towns/ and its all-data page, and downloaded through a host-locked request: https://www.osa.state.mn.us/media/ooqdopiz/tnfinances_23_data.xlsx (1,200,019 bytes, Last-Modified Thu, 14 Aug 2025); each answered 200 with the spreadsheet content type, an ETag and Last-Modified, and gives 1,659 towns. The data are for calendar years. robots.txt of www.osa.state.mn.us disallows only /bin/, /config/, /umbraco/ and /views/ for *, so /media/ is allowed."
+  state: MN
+  hosts: [www.osa.state.mn.us]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Auditor's finance data: each year's file added about fourteen months after the year ends",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.osa.state.mn.us/media/ooqdopiz/tnfinances_23_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'tnfinances_23_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: Town Name, CountyName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Town Name, CountyName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+
+- id: mn-osa-special-district-finances
+  kind: dataset
+  name: Minnesota State Auditor Special District Finances Data, 2019 to 2023
+  publisher: Minnesota Office of the State Auditor
+  url: https://www.osa.state.mn.us/media/jh2p43s2/sdred_data_23.xlsx
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A free official public report of the State Auditor, linked for download from its data page; only the reported figures are read, each with its source.
+  licence_spdx: null
+  attribution: Minnesota Office of the State Auditor
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by year (PIPE-budgets, beside gov-finance): the Governmental Funds sheet's Total Expenditures plus the Enterprise Funds sheet's Cost of Sales, Operating Expenses and Nonoperating Expenses, joined by Entity Name (no county). Listed on 2026-12-15 on https://www.osa.state.mn.us/forms-deadlines/forms-reports-and-data/special-districts/ and its all-data page, and downloaded through a host-locked request: https://www.osa.state.mn.us/media/p1ekvyim/sdred_data_19.xlsx (373,012 bytes, Last-Modified Wed, 23 Jun 2021); https://www.osa.state.mn.us/media/bqdn5jao/sdred_data_20.xlsx (381,559 bytes, Last-Modified Tue, 07 Jun 2022); https://www.osa.state.mn.us/media/g4tndacr/sdred_data_21.xlsx (446,157 bytes, Last-Modified Thu, 03 Aug 2023); https://www.osa.state.mn.us/media/us0jkqkc/sdred_data_22.xlsx (448,283 bytes, Last-Modified Thu, 06 Feb 2025); https://www.osa.state.mn.us/media/jh2p43s2/sdred_data_23.xlsx (449,302 bytes, Last-Modified Thu, 18 Jun 2026); each answered 200 with the spreadsheet content type, an ETag and Last-Modified, and gives 554, 565, 555, 578 and 584 districts. The data are for calendar years. robots.txt of www.osa.state.mn.us disallows only /bin/, /config/, /umbraco/ and /views/ for *, so /media/ is allowed."
+  state: MN
+  hosts: [www.osa.state.mn.us]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Auditor's finance data: each year's file added about fourteen months after the year ends",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.osa.state.mn.us/media/p1ekvyim/sdred_data_19.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/bqdn5jao/sdred_data_20.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/g4tndacr/sdred_data_21.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/us0jkqkc/sdred_data_22.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/jh2p43s2/sdred_data_23.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'sdred_data_19.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_20.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_21.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_22.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_23.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+
+- id: wi-dor-municipal-finances
+  kind: dataset
+  name: Wisconsin Department of Revenue County and Municipal Revenues and Expenditures, 2023 and 2024
+  publisher: Wisconsin Department of Revenue
+  url: https://www.revenue.wi.gov/SLFReportscotvc/CMREB2024.xlsx
+  terms_url: https://www.revenue.wi.gov/Pages/HTML/disclaim.aspx
+  terms_read_on: 2026-12-15
+  basis: 'The Department''s terms: "The material on the Department''s website is for the noncommercial use of the general public. The fair use guidelines of the U.S. copyright statutes apply." Only the reported figures (facts) are read, each with its source.'
+  licence_spdx: null
+  attribution: Wisconsin Department of Revenue
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each city's, village's, town's and county's total expenditure (PIPE-budgets, beside gov-finance): Sub-total Expenditure (operations, capital and debt service) plus Propriety Funds - Expenses, from the Municipal Financial Reports, joined by CountyName, Municipality and MuniTypeCode (C city, V village, T town, Y county). Listed on 2026-12-15 on https://www.revenue.wi.gov/Pages/Report/county-municipal-revenues-expenditures.aspx and downloaded through a host-locked request: cmreb2023.xlsx (879,582 bytes) and CMREB2024.xlsx (887,443 bytes), both Last-Modified Thu, 01 Oct 2026, with an ETag; sheets Cities, Villages, Towns and Counties; 1,918 and 1,921 governments with a figure. Calendar years. robots.txt of www.revenue.wi.gov disallows only SharePoint system paths and one page for *."
+  state: WI
+  hosts: [www.revenue.wi.gov]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'Department of Revenue county and municipal revenues and expenditures bulletin: one year added each year',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.revenue.wi.gov/SLFReportscotvc/cmreb2023.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.revenue.wi.gov/SLFReportscotvc/CMREB2024.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'cmreb2023.xlsx'
+      columns:
+        [
+          'Cities, Villages, Towns, Counties: CountyCode, MuniCode, MuniTypeCode, CountyName, Municipality, Population',
+          'Sub-total Expenditure',
+          'Propriety Funds - Expenses',
+        ]
+    - name: 'cmreb2024.xlsx'
+      columns:
+        [
+          'Cities, Villages, Towns, Counties: CountyCode, MuniCode, MuniTypeCode, CountyName, Municipality, Population',
+          'Sub-total Expenditure',
+          'Propriety Funds - Expenses',
+        ]
 
 - id: gov-finance-summary-2022
   kind: dataset
@@ -992,6 +1603,44 @@
     - terms[].class
   credit: false
 
+- id: congress-legislators-historical
+  kind: dataset
+  name: congress-legislators, legislators-historical.yaml
+  publisher: The unitedstates project
+  url: https://unitedstates.github.io/congress-legislators/legislators-historical.yaml
+  terms_url: https://github.com/unitedstates/congress-legislators
+  terms_read_on: 2026-12-14
+  basis: The repository is published under CC0-1.0.
+  licence_spdx: CC0-1.0
+  attribution: The unitedstates project, congress-legislators
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'The members of Congress who no longer serve (D-1024), one static file of about 9 MB (200, Last-Modified 2026-12-02 when checked on 2026-12-14), read by a conditional request and stored beside legislators-current.yaml under congress-legislators-terms. Only the members with a term that ends on or after 2017-01-03 are kept, with those terms only; biographies, the other ids, social accounts and every contact key of a term (address, phone, office, URL, contact form) are dropped as the file is parsed (D-084). unitedstates.github.io has no robots.txt (404). No attribution is required; the project is credited as a courtesy under congress-legislators.'
+  cadence: daily
+  fetch_class: dataset
+  schedule:
+    {
+      none: 'Read by the past holders of the people stage and by the records inputs; no scheduled stage downloads it yet.',
+    }
+  fields:
+    - id.bioguide
+    - id.lis
+    - id.fec
+    - id.icpsr
+    - name.first
+    - name.middle
+    - name.last
+    - name.suffix
+    - name.official_full
+    - terms[].type
+    - terms[].start
+    - terms[].end
+    - terms[].state
+    - terms[].district
+    - terms[].class
+    - terms[].party
+  credit: false
+
 - id: congress-executive
   kind: dataset
   name: congress-legislators, executive.yaml
@@ -1159,7 +1808,7 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of query.wikidata.org disallows /sparql and /bigdata for every user agent. /sparql is read; robots.txt is recorded but does not limit the request (crawl policy). Read daily for local holders (D-945) by the local bodies stage, one SPARQL query per state for the current P39 holders (no P582) of mayor and county executive positions whose P1001 is a place or county of the state, linked to the Census unit by the item's FIPS identifier, and each holder's P18; the people stage still reads it daily for state and federal officials.
+  notes: robots.txt of query.wikidata.org disallows /sparql and /bigdata for every user agent. /sparql is read; robots.txt is recorded but does not limit the request (crawl policy). Read daily for local holders (D-945) by the local bodies stage, one SPARQL query per state for the current P39 holders (no P582) of mayor and county executive positions whose P1001 is a place or county of the state, linked to the Census unit by the item's FIPS identifier, and each holder's P18; the people stage still reads it daily for state and federal officials. Past holdings since 2017 (D-1024) come from the same queries, as the P39 statements of each queried position whose P582 end is on or after 2017-01-01, each with its start, its end and the statement's own reference; a statement with no start gives no row.
   cadence: daily
   fetch_class: api
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
@@ -1251,7 +1900,7 @@
   attribution: 'MIT Election Data + Science Lab, 2025, "Precinct-Level Returns 2022 by Individual State", https://doi.org/10.7910/DVN/UYQIEP, Harvard Dataverse, V5'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab, louisiana_20240306.csv), so a file is picked by the state's code or its full name. Eight states (AR, AZ, ID, IN, MD, MI, ND, WA) publish their whole-state file as 2022-<st>-local-precinct-general, and a local-named file is read only when the state has no other. The AR and MI files are zips of one CSV each (AR_final.csv, mi22_cleaned.csv), and Louisiana's file has a leading unnamed index column. The codebook gives the dataverse values PRESIDENT, SENATE, HOUSE and STATE and leaves every other race blank; statewide executive offices of some states and Illinois's US House rows are written with a blank dataverse. Georgia's December runoff is the stage GEN RUNOFF, read as a general runoff. Some state files write count lines as candidate rows. Read as non-votes are New York's ballot types (PUBLIC COUNTER, ABSENTEE / MILITARY, AFFIDAVIT, FEDERAL, SPECIAL VOTES, MANUALLY COUNTED EMERGENCY) and BLANK/VOID, Utah's CONTEST TOTALS and NOT ASSIGNED and Illinois's BLANK BALLOTS; read as write-in totals are Virginia's WRITE IN VOTES and Maine's OTHERS.
+  notes: "DOI 10.7910/DVN/UYQIEP, version 5.0, released 2026-09-18, with no guestbook. Its codebook lists no non-vote marker beyond SCATTERING, which it counts as a write-in. File names vary by state (for example NC-cleaned-final3.tab, ak22_cleaned.tab, colorado_cleaned.tab, louisiana_20240306.csv), so a file is picked by the state's code or its full name. Eight states (AR, AZ, ID, IN, MD, MI, ND, WA) publish their whole-state file as 2022-<st>-local-precinct-general, and a local-named file is read only when the state has no other. The AR and MI files are zips of one CSV each (AR_final.csv, mi22_cleaned.csv), and Louisiana's file has a leading unnamed index column. The codebook gives the dataverse values PRESIDENT, SENATE, HOUSE and STATE and leaves every other race blank; statewide executive offices of some states and Illinois's US House rows are written with a blank dataverse. Georgia's December runoff is the stage GEN RUNOFF, read as a general runoff. Some state files write count lines as candidate rows. Read as non-votes are New York's ballot types (PUBLIC COUNTER, ABSENTEE / MILITARY, AFFIDAVIT, FEDERAL, SPECIAL VOTES, MANUALLY COUNTED EMERGENCY) and BLANK/VOID, Utah's CONTEST TOTALS and NOT ASSIGNED and Illinois's BLANK BALLOTS; read as write-in totals are Virginia's WRITE IN VOTES and Maine's OTHERS. The file list read through the Dataverse API on 2026-12-14 holds a file for each state the 2022 run had reported not_found (no_file), by file id: AR 14240723, AZ 14249794, CO 10855131 (colorado_cleaned.tab), ID 13996909, IN 10855180, LA 10855157 (louisiana_20240306.csv), MD 14249804, MI 14248930, ND 13996910, SC 10855139 (south_carolina_cleaned.tab), WA 10855160; the pick rules choose each, and a recorded alias, a fallback, is read only when all its rows carry the state's state_po."
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
@@ -1317,6 +1966,140 @@
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
   credit: false
 
+- id: medsl-primary-precinct-2018
+  kind: dataset
+  name: 2016 and 2018 Primary Precinct Returns, the 2018 national file
+  publisher: MIT Election Data and Science Lab
+  url: https://github.com/MEDSL/primary-precinct-returns/tree/ad791b6359cfbabd9ee15f2c2e5e96fb47653aa2/2018
+  terms_url: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+  terms_read_on: 2026-12-14
+  basis: The lab's own repository of official precinct returns, with no licence file. The lab publishes no Dataverse release of these returns, so no licence is stated; the returns are official election results the states published, compiled and credited to the lab.
+  licence_spdx: null
+  attribution: 'MIT Election Data and Science Lab, "2016 and 2018 Primary Precinct Returns", https://github.com/MEDSL/primary-precinct-returns'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Read at the pinned commit ad791b6359cfbabd9ee15f2c2e5e96fb47653aa2, the head of master, last pushed on 2021-04-26. 2018/2018_precinct_primary.csv.zip (25,438,941 bytes) holds one member, 2018_precinct_primary.csv (794,795,981 bytes), whose MD5 742775ac1a9670a0577c9efee2951a98 was checked on 2026-12-14 by one download; a stored file with another MD5 is deleted and not read. Only the 2018 states the README lists as complete are read, each on the dates the file holds for it: AK, CT, DC, FL, HI, KS, MA, MD, MN, MT, NC, NV, OH, OK, SC, TN, VA and WI. Arizona (every row dated 2018-08-02) and Delaware (2018-09-10) are held, because those dates are not the states' primary days. South Carolina writes its count in votes_ and leaves votes blank. Rows are written in the by-state MEDSL layout with the stage PRI or PRI RUNOFF and are certified (archived official returns); an official certified archive wins on a contest both cover. A search of the lab's Dataverse collection found no primary returns release. raw.githubusercontent.com has no robots.txt (404)."
+  hosts: [github.com, raw.githubusercontent.com]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule:
+    {
+      none: 'Read by the results history of 2018 (loadMedslHistorySources), which no scheduled stage calls yet.',
+    }
+  publication:
+    { name: "A new commit of the lab's primary precinct returns repository", every_days: 3650 }
+  fields:
+    [
+      precinct,
+      office,
+      district,
+      candidate,
+      party_detailed,
+      party_simplified,
+      mode,
+      votes,
+      county_name,
+      county_fips,
+      jurisdiction_name,
+      jurisdiction_fips,
+      dataverse,
+      year,
+      stage,
+      state,
+      state_po,
+      state_fips,
+      state_cen,
+      state_ic,
+      special,
+      writein,
+      date,
+      readme_check,
+      votes_,
+    ]
+
+- id: medsl-local-precinct-2018
+  kind: dataset
+  name: Local Precinct-Level Returns 2018
+  publisher: MIT Election Data and Science Lab
+  url: https://doi.org/10.7910/DVN/CHYXUP
+  terms_url: https://doi.org/10.7910/DVN/CHYXUP
+  terms_read_on: 2026-12-14
+  basis: The Harvard Dataverse page of the dataset gives its licence as CC0 1.0 Universal, a public domain dedication; no attribution is required.
+  licence_spdx: CC0-1.0
+  attribution: 'MIT Election Data and Science Lab, 2022, "Local Precinct-Level Returns 2018", https://doi.org/10.7910/DVN/CHYXUP, Harvard Dataverse, V1'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "DOI 10.7910/DVN/CHYXUP, version 1.1, released 2022-11-03: the precinct returns of the local elections of 2018-11-06, in one national file, LOCAL_precinct_general.csv (342,978,543 bytes, MD5 3c19700261adcd2019a096c6fd826008), with README.md and codebook.md. Its metadata, read on 2026-12-14 without the guestbook, gives the licence CC0 1.0 and these MD5s. The file is behind the Dataverse guestbook, which the pipeline never answers, so it is seeded by hand (OI-medsl-guestbook) with pnpm run pipeline datasets seed under the edition 2022-11-03, and read only when the seeded file is that one (its MD5 and size). The lab's GitHub copy has another MD5 and is not read. It is a different dataset from medsl-precinct-2018, whose by-state files hold no such national local file. robots.txt of dataverse.harvard.edu answered 202 with no rules."
+  hosts: [doi.org, dataverse.harvard.edu]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule:
+    {
+      by_hand: "Seeded by hand from the owner's saved copy (OI-medsl-guestbook); nothing requests it.",
+    }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
+  fields:
+    [
+      precinct,
+      office,
+      party_detailed,
+      party_simplified,
+      mode,
+      votes,
+      county_name,
+      county_fips,
+      jurisdiction_name,
+      jurisdiction_fips,
+      candidate,
+      district,
+      magnitude,
+      dataverse,
+      year,
+      stage,
+      state,
+      special,
+      writein,
+      state_po,
+      state_fips,
+      state_cen,
+      state_ic,
+      date,
+      readme_check,
+    ]
+
+- id: openelections
+  kind: dataset
+  name: OpenElections state data repositories (openelections-data-<st>)
+  publisher: OpenElections
+  url: https://github.com/openelections
+  terms_url: https://openelections.net/about/
+  terms_read_on: 2026-12-14
+  basis: 'The project''s about page says its data "is and will remain free to anyone"; the state repositories carry no licence file. The files are volunteers'' conversions of official results, so their rows are reported, never certified (D-1024).'
+  licence_spdx: null
+  attribution: OpenElections
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Read for the primaries, runoffs and specials from 2018 that no official certified archive and no MEDSL file covers (OI-openelections-terms). Each state's openelections-data-<st> repository is pinned to its head commit of the run day through api.github.com (commits/HEAD, then the recursive git tree), and the commit is recorded; each statewide file YYYYMMDD__<st>__<type>__precinct.csv, else the election's __county.csv, is read through raw.githubusercontent.com at that commit. A county's own file is not read. The columns read are those of fields, with the vote-mode columns summed where votes is absent; every other column is ignored. Offices are mapped through data/medsl-office-map.yaml and every unmapped office string is reported. Rows are credited OpenElections, certified false, and never give a derived holder or votes to win. robots.txt of github.com names only some crawlers and disallows archive paths; api.github.com and raw.githubusercontent.com have no robots.txt (404). The GitHub API allows 60 requests an hour without a key."
+  hosts: [github.com, api.github.com, raw.githubusercontent.com]
+  cadence: weekly
+  fetch_class: api
+  schedule: { none: 'Read by the OpenElections reader, which no scheduled stage calls yet.' }
+  fields:
+    [
+      county,
+      precinct,
+      office,
+      district,
+      party,
+      candidate,
+      votes,
+      election_day,
+      early_voting,
+      absentee,
+      provisional,
+      mail,
+    ]
+
 - id: tiger-cd-past
   kind: dataset
   name: TIGER/Line Shapefiles 2018 to 2024, congressional districts
@@ -1348,6 +2131,25 @@
   robots_checked_on: 2026-11-29
   ci_status: unknown
   notes: Each of TIGER2018, TIGER2020, TIGER2022 and TIGER2024 holds tl_<year>_<fips>_sldu.zip and tl_<year>_<fips>_sldl.zip per state; Nebraska and DC have no SLDL file. robots.txt of www2.census.gov allows the directories.
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
+
+- id: ncleg-district-plans
+  kind: dataset
+  name: North Carolina General Assembly district plan shapefiles of 2019
+  publisher: North Carolina General Assembly
+  url: https://www.ncleg.gov/Redistricting
+  terms_url: https://www.ncleg.gov/Disclaimer
+  terms_read_on: 2026-12-14
+  basis: Enacted district plans are public records of the General Assembly; the site's disclaimer says the information is presented as is and sets no limit on using its legislative information.
+  licence_spdx: null
+  attribution: North Carolina General Assembly
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "The 2019 plans in force at the 2020 general, which the TIGER2020 layers do not hold: the congressional plan of S.L. 2019-249 (13 districts), the Senate plan of S.L. 2019-219 (50) and the House plan of S.L. 2019-220 (120), each a zipped shapefile with its .prj under https://www.ncleg.gov/Files/GIS/Plans_Main/ (Congress_2019/HB1029 3rd Edition - Shapefile.zip, Senate_2019/Senate Consensus Nonpartisan Map v3_Shapefile.zip, House_2019/HB 1020 H Red Comm CSBK-25_Shapefile.zip). Checked on 2026-12-14 with one HEAD request each: 200, application/x-zip-compressed, 1,558,184, 2,650,237 and 4,902,289 bytes, Last-Modified 2019-11-14, 2019-09-13 and 2019-09-13. Stored under the edition 2020 and read in place of the 2020 TIGER layer for North Carolina; the district number is the DISTRICT field. robots.txt of www.ncleg.gov (User-agent: * Disallow: /WHPTest/ Disallow: /Ethics/ Crawl-delay: 2) allows /Files/GIS/. No other state's 2020 plan has an official shape read: Virginia's House of Delegates (the remedial plan of 2019) and Mississippi's Senate (Joint Resolution 202 of 2019) are redrawn, so their 2020 districts map to no office."
+  hosts: [www.ncleg.gov]
   cadence: on_publication
   fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -2132,7 +2934,7 @@
   attribution: 'Lobbying disclosure filings, Office of the Clerk, U.S. House of Representatives. Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov'
   robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Read through the fetcher on 2026-12-10. The LD-2 list (this url; 113 files, 2002 to 2026) and the LD-203 list https://disclosurespreview.house.gov/data/LC/LcSearchPastFilings.json (38 files, 2008 to 2026) are JSON arrays of { name, file }; file is a zip name in the list's own folder (data/LD/ or data/LC/), for example 2026_4thQuarter_XML.zip, 2026_Registrations_XML.zip. The two LD-203 periods are the files <yyyy>_MidYear_XML.zip and <yyyy>_YearEnd_XML.zip; the probe prints no value of a key called name, so the lists' display names were not read. Each zip holds one XML file per filing named <filing id>.xml: the filing id is the entry name, and no element holds it. LD-203, root CONTRIBUTIONDISCLOSURE: filerType (L or O), organizationName, senateRegID (for example 401104268), houseRegID (for example 43493), reportYear, reportType (MM mid-year, YE year-end), amendment, noContributions, pacs/pac/name (the PAC names), contributions/contribution. LD-2, root LOBBYINGDISCLOSURE2: organizationName, senateID (registrant id, hyphen, client id, for example 400718160-66508), houseID (for example 416000006), reportYear, reportType (Q1 to Q4), signedDate (the filing date, M/D/YYYY h:mm:ss AM), alis/ali_info/issueAreaCode (for example VET). Lobbyist and contact elements are listed in files and never read. robots.txt of disclosurespreview.house.gov gave no answer on 2026-12-10 (recorded only, D-982). The site publishes no terms; its home page says that after July 31, 2026 only the ZIP downloads remain."
+  notes: "Read through the fetcher on 2026-12-10. The LD-2 list (this url; 113 files, 2002 to 2026) and the LD-203 list https://disclosurespreview.house.gov/data/LC/LcSearchPastFilings.json (38 files, 2008 to 2026) are JSON arrays of { name, file }; file is a zip name in the list's own folder (data/LD/ or data/LC/), for example 2026_4thQuarter_XML.zip, 2026_Registrations_XML.zip. The two LD-203 periods are the files <yyyy>_MidYear_XML.zip and <yyyy>_YearEnd_XML.zip; the probe prints no value of a key called name, so the lists' display names were not read. Each zip holds one XML file per filing named <filing id>.xml: the filing id is the entry name, and no element holds it. LD-203, root CONTRIBUTIONDISCLOSURE: filerType (L or O), organizationName, senateRegID (for example 401104268), houseRegID (for example 43493), reportYear, reportType (MM mid-year, YE year-end), amendment, noContributions, pacs/pac/name (the PAC names), contributions/contribution. LD-2, root LOBBYINGDISCLOSURE2: organizationName, senateID (registrant id, hyphen, client id, for example 400718160-66508), houseID (for example 416000006), reportYear, reportType (Q1 to Q4), signedDate (the filing date, M/D/YYYY h:mm:ss AM), alis/ali_info/issueAreaCode (for example VET). Lobbyist and contact elements are listed in files and never read. robots.txt of disclosurespreview.house.gov gave no answer on 2026-12-10 (recorded only, D-982). The site publishes no terms; its home page says that after July 31, 2026 only the ZIP downloads remain. Every LD-2 quarter zip and LD-203 half-year zip the lists give from 2018 is read (D-1024): 36 and 18 zips to 2026, each by a conditional request on its stored copy after the first read."
   hosts: [disclosurespreview.house.gov]
   fetch_class: dataset
   files:
@@ -2958,7 +3760,7 @@
   attribution: 'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database'
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, date, session, clerk_rollnumber, yea_count, nay_count, bill_number, vote_result, vote_desc and vote_question are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
+  notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, date, session, clerk_rollnumber, yea_count, nay_count, bill_number, vote_result, vote_desc and vote_question are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules). Read from the 115th Congress, in session on 2017-01-03 (D-1024). Checked on 2026-12-14 for the 115th to 117th Congresses: the same header as the 119th; the files of those Congresses write some whole numbers with a decimal point (200.0), read as the whole number.'
   fetch_class: dataset
   fields:
     - congress
@@ -2996,7 +3798,7 @@
   attribution: 'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database'
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, icpsr and cast_code are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
+  notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, icpsr and cast_code are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules). Read from the 115th Congress, in session on 2017-01-03 (D-1024). Checked on 2026-12-14 for the 115th to 117th Congresses: the same header as the 119th; the files of those Congresses write some whole numbers with a decimal point (200.0), read as the whole number.'
   fetch_class: dataset
   fields:
     - congress
@@ -3020,7 +3822,7 @@
   attribution: 'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database'
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, icpsr and bioguide_id are read; no name or party column is read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
+  notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, icpsr and bioguide_id are read; no name or party column is read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules). Read from the 115th Congress, in session on 2017-01-03 (D-1024). Checked on 2026-12-14 for the 115th to 117th Congresses: the same header as the 119th; the files of those Congresses write some whole numbers with a decimal point (200.0), read as the whole number.'
   fetch_class: dataset
   fields:
     - congress
@@ -3137,7 +3939,7 @@
   robots_checked_on: 2026-12-13
   ci_status: unknown
   hosts: [www.federalregister.gov]
-  notes: "Read with the documents endpoint filtered to presidential documents of type executive_order, oldest first, asking only for the fields listed; a full read takes the orders signed since 2023-01-01 and a daily read those published since the last run's date. The developer documentation states the APIs need no API key. robots.txt of www.federalregister.gov disallows search, email and account paths only (/documents/search, /articles/search, /my/, /auth/ and the like); /api/ is not named. The site answers some clients' page requests with a challenge page; the API answered JSON when checked on 2026-12-13. The order's signer is compared with the officeholder rows."
+  notes: "Read with the documents endpoint filtered to presidential documents of type executive_order, oldest first, asking only for the fields listed; a full read takes the orders signed since 2017-01-01 (D-1024) and a daily read those published since the last run's date. The developer documentation states the APIs need no API key. robots.txt of www.federalregister.gov disallows search, email and account paths only (/documents/search, /articles/search, /my/, /auth/ and the like); /api/ is not named. The site answers some clients' page requests with a challenge page; the API answered JSON when checked on 2026-12-13. The order's signer is compared with the officeholder rows."
   fetch_class: api
   fields:
     - document_number
@@ -3269,8 +4071,7 @@
   fetch_class: dataset
   fields: ['BILLS XML: legis-body, resolution-body']
   cadence: daily
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
 
 - id: openstates-dump
   kind: dataset
@@ -3663,7 +4464,7 @@
   validators: { etag: false, last_modified: true, checked_on: 2026-12-04 }
   fetch_class: adapter
   fields: [County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName]
-  notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName."
+  notes: "Robots, results.vote.wa.gov and results.votewa.gov: /robots.txt answers 404, so every path is allowed. The export page of an election, https://results.vote.wa.gov/results/<YYYYMMDD>/export.html, links export/<YYYYMMDD>_AllCounties.csv and .xml beside AllState, Measures, Legislative, Judicial, AllStatePrecincts and one file per county (seen for 20251104, answering 200 with Last-Modified). The November 3, 2026 export page, .../results/20261103/export.html, answered 404 on 2026-12-04, and the host's root redirects to a new results application at https://results.votewa.gov/results/public/washington (a rendered page; its exports were not examined), so 2026 elections are not at the url_template: the template serves the elections the old site holds. The AllCounties CSV (20250805, saved on 2026-12-04) has the header County, Race, Candidate, Party, Votes, PercentageOfTotalVotes, JurisdictionName. The November 8, 2022 general's export page, https://results.vote.wa.gov/results/20221108/export.html, answered 200 on 2026-12-14 and links export/20221108_AllCounties.csv and .xml, so the template serves that election; the page says totals can change until certification and prints no certified label."
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
@@ -3705,7 +4506,7 @@
         checked_on: 2026-12-04,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
-  notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia"). Each sheet opens with the rows "Louisiana Secretary of State", "Election Results" and "Election Date: <date>" (the workbook of 2026-06-27, saved on 2026-12-04).'
+  notes: 'The text-based results page https://voterportal.sos.la.gov/static/ (and the graphical page /graphical) read their data from /ElectionResults/ElectionResults/Data, which robots.txt disallows. The same page''s configuration names a human-readable workbook per election, https://s3-us-west-2.amazonaws.com/mediaresults.sos.la.gov/HumanReadableElectionResults/<YYYYMMDD>/Election+Results+(<MM-DD-YYYY>).xlsx, which the page builds from the election date as its download link; the second date form is not a url_template placeholder, so the template is kept here. Robots, s3-us-west-2.amazonaws.com: /robots.txt answered 403 (an AccessDenied error, not a challenge), so every path is allowed. The workbook for 11/03/2026 answered 200 (725,309 bytes, ETag and Last-Modified) on 2026-12-04; its sheets are "Multi-Parish(Parish)", "Multi-Parish(Precinct)" and one sheet per parish (from "Acadia"). Each sheet opens with the rows "Louisiana Secretary of State", "Election Results" and "Election Date: <date>" (the workbook of 2026-06-27, saved on 2026-12-04). The November 8, 2022 workbook, HumanReadableElectionResults/20221108/Election+Results+(11-08-2022).xlsx, answered 200 on 2026-12-14 (634,119 bytes, Last-Modified 2022-11-24).'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -3878,7 +4679,7 @@
         checked_on: 2026-12-05,
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-05 }
-  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed. The landing page /CO/ and the election pages state no terms, privacy or disclaimer link; the landing page prints only "Copyright <year> - SOE Software". The Secretary of State''s own site, www.coloradosos.gov, whose terms forbid robots and data mining of the information presented there (co-sos), answered its results page with a challenge (403) on 2026-12-05 and was not requested again; the Clarity host is a separate site. /CO/elections.json (200, ETag and Last-Modified) lists 25 statewide elections as { State, StateId, County, CountyId, EID, ElectionName, Date }, from "2026 General" (EID 127407, 11/3/2026) back through the 2020 General and earlier; /CO/<EID>/current_ver.txt gives the published version (387525 for 127407); /CO/<EID>/<version>/json/en/electionsettings.json lists the participating counties as "<County>|<county EID>|<version>|<updated>|<status>"; /CO/<EID>/<version>/reports/detailxml.zip (62,089 bytes for 127407, saved on 2026-12-05) holds detail.xml: an ElectionResult with Timestamp, ElectionName, ElectionDate, Region, ElectionVoterTurnout by county and 302 Contest elements (text, voteFor, isQuestion, counties and precincts reporting) with their choices by county. The contests are federal, statewide and legislative offices, Regional Transportation District directors, University of Colorado regents, State Board of Education members, judicial retention, and ballot issues of cities, school, fire and water districts; county offices are on the county pages (clarity-enr). No text marking the certified canvass was found in the settings or the detail XML, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after.'
+  notes: 'Robots, results.enr.clarityelections.com: /robots.txt answered 404, so every path is allowed. The landing page /CO/ and the election pages state no terms, privacy or disclaimer link; the landing page prints only "Copyright <year> - SOE Software". The Secretary of State''s own site, www.coloradosos.gov, whose terms forbid robots and data mining of the information presented there (co-sos), answered its results page with a challenge (403) on 2026-12-05 and was not requested again; the Clarity host is a separate site. /CO/elections.json (200, ETag and Last-Modified) lists 25 statewide elections as { State, StateId, County, CountyId, EID, ElectionName, Date }, from "2026 General" (EID 127407, 11/3/2026) back through the 2020 General and earlier; /CO/<EID>/current_ver.txt gives the published version (387525 for 127407); /CO/<EID>/<version>/json/en/electionsettings.json lists the participating counties as "<County>|<county EID>|<version>|<updated>|<status>"; /CO/<EID>/<version>/reports/detailxml.zip (62,089 bytes for 127407, saved on 2026-12-05) holds detail.xml: an ElectionResult with Timestamp, ElectionName, ElectionDate, Region, ElectionVoterTurnout by county and 302 Contest elements (text, voteFor, isQuestion, counties and precincts reporting) with their choices by county. The contests are federal, statewide and legislative offices, Regional Transportation District directors, University of Colorado regents, State Board of Education members, judicial retention, and ballot issues of cities, school, fire and water districts; county offices are on the county pages (clarity-enr). No text marking the certified canvass was found in the settings or the detail XML, so no certified label is recorded. Election-night reading: the site states nothing that allows automated reading of live returns, so it is read the morning after. 2022 General: EID 115903, version 316199; its detailxml.zip answered 200 (57,951 bytes, Last-Modified 2022-12-12) on 2026-12-14.'
   cadence: on_publication
   fetch_class: adapter
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
@@ -4022,6 +4823,238 @@
   mode: browser
   mode_reason: refused_plain_client
   mode_checked_on: 2026-12-09
+
+- id: ar-results
+  kind: dataset
+  name: Arkansas election results (election night reporting site)
+  publisher: Arkansas Secretary of State
+  url: https://arkansas.tally-enr.com/
+  terms_url: https://portal.arkansas.gov/acceptable-use/
+  terms_read_on: 2026-12-14
+  basis: "Official results published by the Secretary of State. The state portal's acceptable use policy (the ar-sos row's terms, moved to this address) governs content users post and copyright claims, and states no restriction on automated access to or reuse of public government information."
+  licence_spdx: null
+  attribution: Arkansas Secretary of State
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [arkansas.tally-enr.com, www.sos.arkansas.gov]
+  results_host: true
+  state: AR
+  certified_label: Download Official Results of Full Election
+  list_format: csv_export
+  export_control: Download Official Results of Full Election
+  robots_decisions:
+    - {
+        url: 'https://arkansas.tally-enr.com/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://www.sos.arkansas.gov/elections/research/election-results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  notes: 'The Secretary of State''s Election Results page (https://www.sos.arkansas.gov/elections/research/election-results) links "New Election Night Reporting Site - 2012-2026 Election Results", https://arkansas.tally-enr.com/, one election per #election=<id>: 1844 is "2022 General Election and Nonpartisan Judicial Runoff Election", 1846 the 2024 and 1841 the 2020 general; the page notes some results are temporarily unavailable for download during the change of vendor. The site is a script-rendered application (index-1.11.3); its visible control "Download Official Results of Full Election" (or "Unofficial" before certification) exports the whole election as CSV or JSON, so the word Official on that control is the certified label. The application''s data calls are not read directly (crawl policy rule 2), so the export is pressed in a browser session. The same page links a 2024 precinct workbook on www.sos.arkansas.gov (/uploads/elections/2024_General_Election_and_Nonpartisan_Judicial_Runoff_Election_Precinct_Level_Results.xlsx) and older certified PDF reports. Robots: arkansas.tally-enr.com/robots.txt answered 403 AccessDenied (a storage error, not a challenge); www.sos.arkansas.gov allows every path for * but /wp-login.php. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  cadence: on_publication
+  fetch_class: adapter
+  mode: browser
+  mode_reason: json_app
+  mode_checked_on: 2026-12-14
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: az-results
+  kind: adapter
+  name: Arizona official canvass and election results
+  publisher: Arizona Secretary of State
+  url: https://azsos.gov/elections/results-data
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: both hosts answered the fetcher with a challenge page.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [azsos.gov, results.arizona.vote]
+  state: AZ
+  adapter: none
+  reason: blocked
+  notes: 'On 2026-12-14 results.arizona.vote, the Secretary of State''s results site, answered robots.txt and its home page with a Cloudflare challenge ("Just a moment...", 403), so nothing more was requested; azsos.gov, where the official canvass of each general election is published, answered the fetcher with a challenge on 2026-12-06 (az-registration-stats). The 2022 general official canvass waits for a hand download from https://azsos.gov/elections/results-data (OI-local-fetches); until then Arizona''s 2022 results come from MEDSL alone. Not read, so not marked a results host: azsos.gov also serves the az-sos candidate list.'
+
+- id: id-results
+  kind: dataset
+  name: Idaho official election results and canvass files
+  publisher: Idaho Secretary of State
+  url: https://voteidaho.gov/election-results/
+  terms_url: https://sos.idaho.gov/privacy-policy/
+  terms_read_on: 2026-12-14
+  basis: "Official results published by the Secretary of State; its privacy policy says official business with the office is governed by Idaho's Public Records Law and is subject to disclosure, and states no restriction on automated access, copying or reuse."
+  licence_spdx: null
+  attribution: Idaho Secretary of State
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [voteidaho.gov, archive.sos.idaho.gov]
+  results_host: true
+  state: ID
+  certified_label: Official Results
+  list_format: xlsx_file
+  robots_decisions:
+    - {
+        url: 'https://voteidaho.gov/election-results/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://archive.sos.idaho.gov/elections/data/results/2022/2022_General_Canvass.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://archive.sos.idaho.gov/elections/data/results/2024/raw_races_general.xlsx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  fields: [County, Precinct, RaceType, Race, Party, Candidate, Votes]
+  notes: 'The Election Results page lists each election under the heading "Official Results", with its canvass files. 2024 general: "Raw data in XLSX format", archive.sos.idaho.gov/elections/data/results/2024/raw_races_general.xlsx (one sheet raw_races, 79,624 rows, the header in fields) beside the canvass PDF. 2022 and 2020 general: "Canvass Files", /elections/data/results/<yyyy>/<yyyy>_General_Canvass.zip; the 2022 zip (622,117 bytes) holds 22 General Statewide, Legislative and Dist Judge workbooks, each by County and by Precinct (.xls and .xlsx), every sheet one contest with rows "Issued by <Secretary of State>", "State of Idaho ... November 8, 2022 General Election", the office, district, party and candidate rows, then one row per county or precinct. 2018: HTML totals pages under /ELECT/results/2018/General/. Robots: both hosts answered 404 to robots.txt, so every path is allowed. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: in-results
+  kind: adapter
+  name: Indiana election results
+  publisher: Indiana Election Division
+  url: https://enr.indianavoters.in.gov/site/index.html
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-12-14
+  basis: 'Terms forbid automated collection or reuse, as recorded for the in-sos and in-election-division rows; the results site is on the same in.gov domain and links no terms of its own.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [enr.indianavoters.in.gov]
+  state: IN
+  adapter: none
+  reason: terms
+  notes: "enr.indianavoters.in.gov redirects to /site/index.html, a script-rendered results application (robots.txt answered 400, so every path is allowed). The in.gov terms of use, read for the in-sos rows, forbid automated collection or reuse, so Indiana's official 2022 results are not read by the pipeline and wait for permission or a hand download (OI-local-fetches); until then Indiana's 2022 results come from MEDSL alone. Not read, so not marked a results host."
+
+- id: mi-results
+  kind: adapter
+  name: Michigan official election results and precinct files
+  publisher: Michigan Bureau of Elections
+  url: https://www.michigan.gov/sos/elections/election-results-and-data
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: www.michigan.gov refused the fetcher and mielections.us did not answer.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.michigan.gov, mielections.us]
+  state: MI
+  adapter: none
+  reason: blocked
+  notes: "www.michigan.gov answered the fetcher's robots.txt with 403 on 2026-12-06 (mi-registration-stats), and the Bureau of Elections results site mielections.us (/election/results/2022GEN_CENR.html) did not accept a connection within 15 seconds three times on 2026-12-14; the old precinct-results host miboecfr.nictusa.com now redirects to nictusa.com. Michigan's 2022 official results and precinct files wait for a hand download from the election results and data page (OI-local-fetches); until then Michigan's 2022 results come from MEDSL alone. Not read, so not marked a results host."
+
+- id: nd-results
+  kind: dataset
+  name: North Dakota election results exports
+  publisher: North Dakota Secretary of State
+  url: https://results.sos.nd.gov/ResultsExport.aspx?eid=vxUYQ0lrpP4.
+  terms_url: https://www.sos.nd.gov/disclaimer
+  terms_read_on: 2026-12-14
+  basis: "Public records; the Secretary of State's disclaimer page states that the official copy of any information on the site is kept in the office's files, and no restriction on automated access or reuse."
+  licence_spdx: null
+  attribution: North Dakota Secretary of State
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [results.sos.nd.gov, www.sos.nd.gov]
+  results_host: true
+  state: ND
+  certified_label: Official 2022 General Election Results
+  list_format: csv_export
+  export_control: All Contests
+  robots_decisions:
+    - {
+        url: 'https://results.sos.nd.gov/ResultsExport.aspx?eid=vxUYQ0lrpP4.',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://www.sos.nd.gov/elections/election-results',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-14 }
+  notes: 'The Secretary of State''s Election Results page links each election on results.sos.nd.gov by eid: 2022 general vxUYQ0lrpP4., 2020 StuhWbgeuSk., 2018 bdXDzl1YpEQ., and 2024 the site''s default election. Each election''s Export Results page (ResultsExport.aspx?eid=...) is an ASP.NET form: a format choice (CSV, Excel, RSS, XML) and buttons All Contests, All Statewide, All Legislative, All Senate, All House, All Judicial, All County, All City, All School and per-region and per-county lists; the file comes back from the form''s postback, so the export is pressed in a browser session. The 2022 FAQ page is headed "Official 2022 General Election Results" and says results are unofficial until the county canvassing boards (six days after the election) and the state canvassing board (no more than 17 days after) meet. Robots: results.sos.nd.gov answered 404; www.sos.nd.gov disallows only admin, search and user paths. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  cadence: on_publication
+  fetch_class: adapter
+  mode: browser
+  mode_reason: postback_export
+  mode_checked_on: 2026-12-14
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: sc-results
+  kind: dataset
+  name: South Carolina election results (election night reporting)
+  publisher: South Carolina State Election Commission
+  url: https://www.enr-scvotes.org/SC/115412/313728/reports/detailxml.zip
+  terms_url: https://scvotes.gov/about-the-sec/sec-website-privacy-statement/
+  terms_read_on: 2026-12-14
+  basis: 'Official results of the State Election Commission; the SEC Website Privacy Statement says the Commission is a public agency subject to the South Carolina Freedom of Information Act and states no restriction on automated access, copying or reuse. The results site states no terms of its own.'
+  licence_spdx: null
+  attribution: South Carolina State Election Commission
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [www.enr-scvotes.org, scvotes.gov]
+  results_host: true
+  state: SC
+  certified_label: Official Results
+  robots_decisions:
+    - {
+        url: 'https://www.enr-scvotes.org/SC/115412/313728/reports/detailxml.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+    - {
+        url: 'https://scvotes.gov/elections-statistics/election-results/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  notes: 'The Commission''s Election Results page (scvotes.gov/elections-statistics/election-results/) links each election on www.enr-scvotes.org, an election night reporting site of the Clarity layout: "2022 Statewide General Election" is /SC/115412/, 2024 122436, 2020 106502 and 2018 92124. /SC/<id>/current_ver.txt gives the published version (313728 for 115412); /SC/<id>/<version>/reports/detailxml.zip holds detail.xml (1,241,628 bytes for 2022, timestamp 11/17/2022, ElectionName "2022 Statewide General Elections"): ElectionVoterTurnout by county and Contest elements with their choices by county. The election''s json/en/electionsettings.json sets the page header "Official Results"; its legend reads "County results have been validated and are official". Robots: www.enr-scvotes.org answered 404, so every path is allowed. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
 
 - id: clarity-enr
   kind: adapter
@@ -4587,70 +5620,6 @@
   notes: 'Robots: /robots.txt of alamedacountyca.gov disallows feedback forms, calendar servlets and error pages only; acvote.alamedacountyca.gov answered 404; www.sdvote.com disallows only /voters/. One configured adapter per county and election under data/results/table-adapters/ca/<fips>-<date>.yaml names the export, its format and how its contests are read: Alameda County (06001) from its HTML results pages (/rovresults/<id>/, 11 elections from 2018 to 2024) and San Diego County (06073) from its official PDF bulletins (/content/dam/rov/en/archive/<yyyymm>bull.pdf, 6 elections from 2018 to 2024). Contests that reach beyond the county (federal, state, legislative, multi-county districts, measures) and ranked-choice contests are left out. The county exports of Santa Clara (vote.santaclaracounty.gov, a challenge), Riverside (www.voteinfo.net, 403) and San Francisco (sfelections.org, 403) wait for hand saves (OI-local-fetches). Election-night reading: none is allowed.'
   cadence: on_publication
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
-  publication:
-    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
-
-- id: nd-sos-results
-  kind: adapter
-  name: North Dakota election results exports
-  publisher: North Dakota Secretary of State
-  url: https://www.sos.nd.gov/elections/election-results
-  terms_url: https://www.sos.nd.gov/disclaimer
-  terms_read_on: 2026-11-29
-  basis: Public records of the Secretary of State; the disclaimer does not restrict automated access or reuse (the reading of nd-sos).
-  licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-14
-  ci_status: unknown
-  hosts: [results.sos.nd.gov]
-  results_host: true
-  state: ND
-  robots_decisions:
-    - {
-        url: 'https://results.sos.nd.gov/ResultsExport.aspx',
-        decision: absent,
-        rule: null,
-        checked_on: 2026-12-14,
-      }
-  fetch_class: adapter
-  notes: "Robots, results.sos.nd.gov: /robots.txt answered 404, so every path is allowed. The election results page reaches each archived election on results.sos.nd.gov by an encrypted election id, and the export (ResultsExport.aspx?eid=...) is a script-driven form postback that answered the fetcher's postback with an error page, so no request is made and the exports wait for a hand download (OI-local-fetches); no layout is known yet. Election-night reading: none is allowed."
-  cadence: on_publication
-  schedule:
-    {
-      none: 'Not fetched: the exports come only from a form postback; they wait for a hand download.',
-    }
-  publication:
-    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
-
-- id: ar-sos-results
-  kind: adapter
-  name: Arkansas election results
-  publisher: Arkansas Secretary of State
-  url: https://www.sos.arkansas.gov/elections/research/election-results
-  terms_url: https://portal.arkansas.gov/acceptable-use/
-  terms_read_on: 2026-12-14
-  basis: Public records of the Secretary of State; the Arkansas.gov acceptable use page, which the Secretary of State's footer links for privacy and accessibility, sets privacy, linking and copyright policies and places no limit on automated reading or reuse.
-  licence_spdx: null
-  attribution: null
-  robots_checked_on: 2026-12-14
-  ci_status: unknown
-  hosts: [arkansas.tally-enr.com]
-  results_host: true
-  state: AR
-  robots_decisions:
-    - {
-        url: 'https://arkansas.tally-enr.com/',
-        decision: absent,
-        rule: null,
-        checked_on: 2026-12-14,
-      }
-  fetch_class: adapter
-  notes: 'Robots, arkansas.tally-enr.com: /robots.txt answered 403 with an AccessDenied answer, no robots file. The election results page links each election from 2018 to its results site (a script application whose data needs a session token), to PDF canvasses, and for the 2024 general alone to a precinct workbook. No export can be read by a request and one workbook is no archive, so no request is made and the exports wait for a hand download (OI-local-fetches); no layout is known yet. Election-night reading: none is allowed.'
-  cadence: on_publication
-  schedule:
-    {
-      none: 'Not fetched: the results site serves its data only to its own script; the exports wait for a hand download.',
-    }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
@@ -5659,9 +6628,9 @@
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: Each unit's own site is checked against its robots.txt at each request.
+  notes: "Each unit's own site is checked against its robots.txt at each request. Read by the daily crawl of every official site (pnpm pipeline crawl-daily, pipeline-crawl-daily.yml, '17 4 * * *'); stage 6 extracts a page's text again only when it changed (PIPE-extract-on-change)."
   cadence: daily
-  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+  schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
 
 - id: arcgis-catalog
   kind: crawl_host
@@ -5675,10 +6644,9 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: robots.txt of www.arcgis.com has an empty group for every user agent. Esri's terms page renders its text with scripts and was not read.
+  notes: "robots.txt of www.arcgis.com has an empty group for every user agent. Esri's terms page renders its text with scripts and was not read. Searched on 2026-12-14 for each state's special, fire and water districts (feature and map services); ward layers are searched by wards discover in the yearly base job."
   cadence: yearly
-  schedule:
-    by_hand: 'Searched by hand for the ward boundary layers of data/boundary_sources.yaml; no command reads it.'
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: socrata-catalog
   kind: crawl_host
@@ -5692,10 +6660,9 @@
   attribution: null
   robots_checked_on: 2026-11-26
   ci_status: unknown
-  notes: api.us.socrata.com has no robots.txt (404). No terms page was found (www.tylertech.com/terms-of-use answered 404).
+  notes: "api.us.socrata.com has no robots.txt (404). No terms page was found (www.tylertech.com/terms-of-use answered 404). Searched on 2026-12-14 for each state's special, fire and water districts (datasets and maps); ward layers are searched by wards discover in the yearly base job."
   cadence: yearly
-  schedule:
-    by_hand: 'Searched by hand for the ward boundary layers of data/boundary_sources.yaml; no command reads it.'
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: national-archives
   kind: crawl_host
@@ -10464,11 +11431,422 @@
   attribution: 'Colorado Department of Local Affairs'
   robots_checked_on: '2026-12-08'
   ci_status: unknown
-  notes: 'The Department of Local Affairs boundary layers of special districts, one ZIP per district kind (metropolitan, park and recreation, fire protection, hospital and ambulance, water and sanitation, library, school, soil conservation, cemetery) and dlall.zip for all, at https://storage.googleapis.com/co-publicdata/dl<kind>.zip. dlall.zip (16,108,410 bytes, read 2026-12-08) holds a shapefile of 3,825 districts with columns gid, lgid, source, lgname, lgtypeid, lgstatusid, abbrev_nam, mail_addre, alt_addres, mail_city, mail_state, mail_zip, url, prev_name; the mailing-address columns are the districts'' own and are not read. Disclaimer: "This data should not be considered an authoritative source of information." Recorded as a second source only: no pipeline element turns its layer into districts, so special districts stay county_approx (D-321). robots.txt (200): User-agent: * with an empty Disallow.'
+  notes: 'The Department of Local Affairs boundary layers of special districts, one ZIP per district kind (metropolitan, park and recreation, fire protection, hospital and ambulance, water and sanitation, library, school, soil conservation, cemetery) and dlall.zip for all, at https://storage.googleapis.com/co-publicdata/dl<kind>.zip. dlall.zip (16,108,410 bytes, read 2026-12-08) holds a shapefile of 3,825 districts with columns gid, lgid, source, lgname, lgtypeid, lgstatusid, abbrev_nam, mail_addre, alt_addres, mail_city, mail_state, mail_zip, url, prev_name; the mailing-address columns are the districts'' own and are not read. Disclaimer: "This data should not be considered an authoritative source of information." The all-districts zip is read through the co-dola-special-district-boundaries row, which the registry boundaries step loads (D-321). robots.txt (200): User-agent: * with an empty Disallow.'
   hosts: [gis.dola.colorado.gov]
   cadence: yearly
   schedule:
     none: 'Recorded as a second source; no pipeline element reads the registry yet.'
+
+- id: co-dola-special-district-boundaries
+  kind: dataset
+  name: Colorado special district boundaries (all districts)
+  publisher: Colorado Department of Local Affairs
+  url: https://storage.googleapis.com/co-publicdata/dlall.zip
+  terms_url: https://gis.dola.colorado.gov/CO_SpecialDistrict/
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself. The mapping page states a disclaimer ("these boundaries should not be seen as an authoritative source of information") and no licence or condition on use; the MIT licences on the page belong to its map libraries.'
+  licence_spdx: null
+  attribution: Colorado Department of Local Affairs
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [storage.googleapis.com]
+  state: CO
+  robots_decisions:
+    - {
+        url: 'https://storage.googleapis.com/co-publicdata/dlall.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  fields:
+    [
+      gid,
+      lgid,
+      source,
+      lgname,
+      lgtypeid,
+      lgstatusid,
+      abbrev_nam,
+      mail_addre,
+      alt_addres,
+      mail_city,
+      mail_state,
+      mail_zip,
+      url,
+      prev_name,
+    ]
+  notes: 'dlall.zip (16,108,410 bytes, Last-Modified 2026-12-07, read 2026-12-14) holds the shapefile dlall (.shp, .shx, .dbf, .prj, .cpg) of 3,825 districts, the attribute columns in fields. lgid is the Department''s local government id, lgname the name, lgtypeid the kind of district (6 metropolitan, 2,542 features; 8 fire protection, 245; 12 water and sanitation, 120; 99 school districts, 178; 0 blank, 41; and 32 other kinds), lgstatusid 1 for 3,773. The mailing-address columns are the districts'' own and are never read. The same districts are published per kind as dl<kind>.zip on the mapping page (co-dola-special-districts) and as datasets on data.colorado.gov ("All Special Districts in Colorado", 7rar-v5z8). Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ar-gis-fire-districts
+  kind: dataset
+  name: Arkansas fire districts (FIRE_DISTRICTS)
+  publisher: Arkansas GIS Office
+  url: https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/59
+  terms_url: https://www.arcgis.com/home/item.html?id=2dc77b1678cb432eaaf412e03306b0ad
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself (the Arkansas GIS Office, which keeps the certified fire district maps under A.C.A. 12-10-329); the item states no licence and no condition on use.'
+  licence_spdx: null
+  attribution: Arkansas GIS Office
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [gis.arkansas.gov]
+  state: AR
+  robots_decisions:
+    - {
+        url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/59',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: false, checked_on: 2026-12-14 }
+  fields:
+    [
+      objectid,
+      name,
+      service_area,
+      fdid_nfirsid,
+      fire_district_type,
+      revision_date,
+      record_link,
+      square_miles,
+      estimated_households,
+      estimated_addresses,
+      globalid,
+      Shape__Area,
+      Shape__Length,
+    ]
+  notes: 'A polygon feature layer of 973 features (count query, 2026-12-14); maxRecordCount 200, query formats JSON, geoJSON and PBF. fire_district_type values: FPD, VFD, MFD, RFD and null. Its description says each fire district must keep a map certified by the mayor, county judge or county fire coordinator and sent to the Arkansas GIS Office. The registry row of data/registries.yaml names this layer. robots.txt of gis.arkansas.gov answered a redirect to https://geodata.gis.arkansas.gov/, a home page and not a robots file, so it was read as absent. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ca-oes-local-fire-districts
+  kind: dataset
+  name: California local fire districts
+  publisher: California Governor's Office of Emergency Services and CAL FIRE
+  url: https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Local_Fire_Districts/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=0e70765e4441410eb1547bf63bb09be5
+  terms_read_on: 2026-12-14
+  basis: 'Published by state agencies; the item''s licence reads "Public" with a note that the March 2025 data has not been fully reviewed and is for informational purposes only, and asks nothing beyond that.'
+  licence_spdx: null
+  attribution: California Department of Forestry and Fire Protection; California Governor's Office of Emergency Services
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [services1.arcgis.com]
+  state: CA
+  robots_decisions:
+    - {
+        url: 'https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/California_Local_Fire_Districts/FeatureServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      County,
+      NERISID,
+      FDID,
+      MACSID,
+      Name,
+      Address,
+      City,
+      Zip,
+      Phone,
+      FireChief,
+      Notes,
+      Website,
+      CALFIREUnit,
+      LastUpdated,
+      Shape__Area,
+      Shape__Length,
+    ]
+  notes: 'Layer FireDistricts26_1, 671 polygon features (count query, 2026-12-14), owned by the Office of Emergency Services GIS account; access information names CAL FIRE, contract counties, fire departments, city and county governments and LAFCos. Districts and city fire departments are mixed, so a feature counts only when its Name matches a special-district unit of the listing. The Address, City, Zip, Phone and FireChief columns are never read. robots.txt of services1.arcgis.com answered 403 "Invalid URL" (not a challenge), so every path is allowed. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: mt-msl-district-boundaries
+  kind: dataset
+  name: Montana administrative boundaries, special district layers
+  publisher: Montana State Library
+  url: https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer
+  terms_url: https://www.arcgis.com/home/item.html?id=5a1e16febde8449f87392b24edb9a031
+  terms_read_on: 2026-12-14
+  basis: "Published by the state government itself; the State Library's disclaimer says the product is provided for informational purposes only and is not suitable for legal, engineering or surveying purposes, and asks nothing beyond that."
+  licence_spdx: null
+  attribution: Montana State Library
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [gisservice.mt.gov]
+  state: MT
+  robots_decisions:
+    - {
+        url: 'https://gisservice.mt.gov/arcgis/rest/services/msdi_administrative_boundaries_map_v1/MapServer/45',
+        decision: disallowed,
+        rule: 'Disallow: /arcgis/*',
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      CountyName,
+      CountyCode,
+      DistrictNumber,
+      DistrictName,
+      DistrictCode,
+      Notes,
+      Source,
+      Metadata,
+      LastUpdate,
+      ID_UK,
+      SHAPE,
+      Fire,
+      Pkey,
+      Acres,
+      AreaSqMi,
+      SHAPE_Length,
+      SHAPE_Area,
+    ]
+  notes: 'The Montana Spatial Data Infrastructure administrative boundaries service (copyright "Montana State Library, Local County Governments, Montana Secretary of State") has one polygon layer per district kind, each with CountyName, DistrictNumber, DistrictName, DistrictCode and ID_UK (fields: the Fire Districts layer). Counts on 2026-12-14: 41 Ambulance 5, 42 Cemetery 13, 44 Drainage 3, 45 Fire 257, 46 Hospital 19, 47 Irrigation 1, 48 Library 10, 49 Mosquito 7, 50 Park 19, 56 Soil Conservation 66, 57 Special Districts 1, 58 Rural Improvement 1, 59 Sewer 28, 60 Water 162. robots.txt disallows /arcgis/*; the layers were read anyway, as the crawl policy now records and does not refuse such a path (D-982). Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: or-osfm-structural-fire-districts
+  kind: dataset
+  name: Oregon structural fire districts
+  publisher: Oregon State Fire Marshal
+  url: https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Structural_Fire_Districts_Public/FeatureServer/68
+  terms_url: https://www.arcgis.com/home/item.html?id=ee1bf06a436c4a58b0065e99f358b593
+  terms_read_on: 2026-12-14
+  basis: "Published by the state government itself; the item's licence text recommends verifying critical information independently and states no condition on use."
+  licence_spdx: null
+  attribution: Oregon State Fire Marshal
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [services.arcgis.com]
+  state: OR
+  robots_decisions:
+    - {
+        url: 'https://services.arcgis.com/uUvqNMGPm7axC2dD/arcgis/rest/services/Structural_Fire_Districts_Public/FeatureServer/68',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      FDID_DCIN,
+      Agency_Name,
+      County,
+      Category,
+      Polygon_Source,
+      Agency_Status,
+      Coverage_Status,
+      Responding_Agency_FDID,
+      Responding_Agency_Name,
+      Population_2000,
+      Population_2010,
+      Population_2020,
+      Population_Most_Recent,
+      SVI_OSU_Average,
+      Polygon_Last_Updated,
+      Area_Square_Miles,
+      GlobalID,
+    ]
+  notes: 'Layer 68 StructuralFireDistricts of the service, 355 polygon features (count query, 2026-12-14). Category values: County Special District, Fire Department, Private, Rural Fire Protection District, Subscription, Tribal, Water District. robots.txt of services.arcgis.com answered 403 "Invalid URL" (not a challenge), so every path is allowed. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: or-oda-swcd-boundaries
+  kind: dataset
+  name: Oregon soil and water conservation district boundaries
+  publisher: Oregon Department of Agriculture
+  url: https://maps.oda.oregon.gov/arcgis/rest/services/Framework/ODA_AdminBnds_SoilWaterConservationDistrictBoundary/MapServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=d198d4e425c046eaa948841c395c2d76
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself; the item''s licence reads "Public".'
+  licence_spdx: null
+  attribution: Oregon Department of Agriculture
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [maps.oda.oregon.gov]
+  state: OR
+  robots_decisions:
+    - {
+        url: 'https://maps.oda.oregon.gov/arcgis/rest/services/Framework/ODA_AdminBnds_SoilWaterConservationDistrictBoundary/MapServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  notes: 'Layer "Soil Water Conservation District Boundary_WM", 47 polygon features (count query, 2026-12-14), copyright "Oregon Department of Agriculture and each Soil and Water Conservation District"; query formats JSON, geoJSON and PBF. Read are OBJECTID, JoinField and SWCD_Name only: the layer also holds each district''s address, phone, contact email and its directors'' names and terms, which are never read. robots.txt answered 404. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: nm-swcd-boundaries
+  kind: dataset
+  name: New Mexico soil and water conservation districts
+  publisher: New Mexico Department of Agriculture
+  url: https://services2.arcgis.com/qXZbWTdPDbTjl7Dy/arcgis/rest/services/NMSWCD/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=539e3e4646894a19be9d0863695533ca
+  terms_read_on: 2026-12-14
+  basis: 'Published by state agencies (RGIS and the New Mexico Department of Agriculture); the item''s licence reads "Open Use".'
+  licence_spdx: null
+  attribution: RGIS; New Mexico Department of Agriculture
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [services2.arcgis.com]
+  state: NM
+  robots_decisions:
+    - {
+        url: 'https://services2.arcgis.com/qXZbWTdPDbTjl7Dy/arcgis/rest/services/NMSWCD/FeatureServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      NAME,
+      SQMI,
+      Abbr,
+      Region,
+      Shape_Leng,
+      calc_acres,
+      Shape__Area,
+      Shape__Length,
+      GlobalID,
+      URL,
+    ]
+  notes: 'Layer "NM Soil Water Conservation Districts", 47 polygon features (count query, 2026-12-14), owned by the State Engineer''s GIS account (osegis). robots.txt of services2.arcgis.com answered 403 "Invalid URL" (not a challenge), so every path is allowed. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: mo-dnr-drinking-water-districts
+  kind: dataset
+  name: Missouri public drinking water districts
+  publisher: Missouri Department of Natural Resources
+  url: https://gis.dnr.mo.gov/host/rest/services/water/PubDrinkingWaterDistricts/MapServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=664de600f91348a7ab0c1be59b3debde
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself; the item''s licence field reads only "MoDNR, OGI" and states no condition on use.'
+  licence_spdx: null
+  attribution: Missouri Department of Natural Resources
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [gis.dnr.mo.gov]
+  state: MO
+  robots_decisions:
+    - {
+        url: 'https://gis.dnr.mo.gov/host/rest/services/water/PubDrinkingWaterDistricts/MapServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      PWSSNAME,
+      PWSSID,
+      IPWS,
+      STATUS,
+      COUNTY,
+      MDNRREG,
+      SQMI,
+      ACRES,
+      POP_SERVED,
+      SCALE,
+      COLOR,
+      YEAR_,
+      LASTUPDATE,
+      SHAPE,
+      MDNRNUM,
+      SHAPE_Area,
+      SHAPE_Length,
+    ]
+  notes: 'Layer "PDW DISTRICTS", 257 polygon features (count query, 2026-12-14), copyright "Missouri Office of Administration, Information Technology Services Division, Office of Geospatial Information". robots.txt answered 404. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: nd-swc-rural-water-districts
+  kind: dataset
+  name: North Dakota rural water districts
+  publisher: North Dakota State Water Commission
+  url: https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Rural_Water_Districts/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=a4f83983d536407eb1adee8740f1ccde
+  terms_read_on: 2026-12-14
+  basis: "Published by the state government itself; the item's licence text is a disclaimer that the data is not final or formal publication, and states no condition on use."
+  licence_spdx: null
+  attribution: North Dakota State Water Commission
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [services1.arcgis.com]
+  state: ND
+  robots_decisions:
+    - {
+        url: 'https://services1.arcgis.com/GOcSXpzwBHyk2nog/arcgis/rest/services/NDGISHUB_Rural_Water_Districts/FeatureServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields: [OBJECTID, NAME, MRI_ID, Shape__Area, Shape__Length]
+  notes: 'Layer "Rural Water Districts", 24 polygon features (count query, 2026-12-14). robots.txt of services1.arcgis.com answered 403 "Invalid URL" (not a challenge), so every path is allowed. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ne-psc-fire-district-response-areas
+  kind: dataset
+  name: Nebraska fire district response areas
+  publisher: Nebraska Public Service Commission
+  url: https://gis.ne.gov/Enterprise/rest/services/Fire_District_Response_Areas/FeatureServer/0
+  terms_url: https://www.arcgis.com/home/item.html?id=5863dc4b2de644f9aaf33780d10f6599
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself; its access note says "Acknowledgement of the Nebraska Public Service Commission would be appreciated in products derived from this data", and its licence text is a disclaimer of accuracy.'
+  licence_spdx: null
+  attribution: Nebraska Public Service Commission
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  hosts: [gis.ne.gov]
+  state: NE
+  robots_decisions:
+    - {
+        url: 'https://gis.ne.gov/Enterprise/rest/services/Fire_District_Response_Areas/FeatureServer/0',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      OBJECTID,
+      DiscrpAgID,
+      DateUpdate,
+      Effective,
+      Expire,
+      NGUID,
+      Agency_ID,
+      ServiceURI,
+      ServiceURN,
+      ServiceNum,
+      AVcard_URI,
+      DsplayName,
+      intrado_agency_id,
+      Shape__Area,
+      Shape__Length,
+    ]
+  notes: 'Layer Fire911, 1,083 polygon features (count query, 2026-12-14): the next-generation 911 fire response areas of fire districts and departments, named by DsplayName. A feature counts only when its name matches a special-district unit of the listing. robots.txt redirects to /portal/home/robots.txt, which answered 404. Read by the registry boundaries step of the yearly base load.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
 - id: pa-dos-forms
   kind: crawl_host
@@ -11790,7 +13168,7 @@
   attribution: "California State Controller's Office"
   robots_checked_on: 2026-12-06
   ci_status: unknown
-  notes: "Host challenged the check on 2026-12-06. The raw export page https://publicpay.ca.gov/Reports/RawExport.aspx answered 301 to https://gcc.sco.ca.gov/Reports/RawExport.aspx, and the home page of gcc.sco.ca.gov answered a Cloudflare challenge (403, cf-mitigated: challenge), so no further request went to that host; www.sco.ca.gov, where the Controller's own terms would be, answered the same challenge (403) to its first request. Robots, publicpay.ca.gov and gcc.sco.ca.gov (200): the User-agent * group reads 'Content-Signal: search=yes,ai-train=no,use=reference' and 'Allow: /'; the groups that disallow everything name other crawlers. The export files (one per year and employer type), their header rows, and whether they state a salary range and employer health and retirement contributions are not known yet: the files wait for a copy saved by hand (OI-local-fetches) and pnpm pipeline datasets seed. The Controller's Socrata portal bythenumbers.sco.ca.gov holds no compensation dataset (one catalog search on 2026-12-06)."
+  notes: "Host challenged the check on 2026-12-06. The raw export page https://publicpay.ca.gov/Reports/RawExport.aspx answered 301 to https://gcc.sco.ca.gov/Reports/RawExport.aspx, and the home page of gcc.sco.ca.gov answered a Cloudflare challenge (403, cf-mitigated: challenge), so no further request went to that host; www.sco.ca.gov, where the Controller's own terms would be, answered the same challenge (403) to its first request. Robots, publicpay.ca.gov and gcc.sco.ca.gov (200): the User-agent * group reads 'Content-Signal: search=yes,ai-train=no,use=reference' and 'Allow: /'; the groups that disallow everything name other crawlers. The export files (one per year and employer type), their header rows, and whether they state a salary range and employer health and retirement contributions are not known yet: the files wait for a copy saved by hand (OI-local-fetches) and pnpm pipeline datasets seed. The Controller's Socrata portal bythenumbers.sco.ca.gov holds no compensation dataset (one catalog search on 2026-12-06). Every complete year from 2018 to the newest is read (D-1024), each stored as its own year edition and kept by housekeeping."
   state: CA
   hosts: [publicpay.ca.gov, gcc.sco.ca.gov]
   robots_decisions:
@@ -11855,7 +13233,7 @@
   attribution: 'Florida Legislature, Office of Economic and Demographic Research'
   robots_checked_on: 2026-12-06
   ci_status: unknown
-  notes: "The annual reports page https://edr.state.fl.us/Content/local-government/reports/index.cfm (section 'Salaries of Elected County Constitutional Officers and School District Officials') links one PDF per fiscal year, finsal<yy>.pdf for the fiscal year starting in 20<yy>; the newest, Fiscal Year 2026-27 (September 2026), was downloaded through the pipeline's user agent on 2026-12-06 over https: 200, application/pdf, 500,271 bytes, 23 pages, with an ETag and Last-Modified (30 Sep 2026). Table 3 (pages 12 and 13, 'Salaries of Elected County Constitutional Officers and School District Officials for Fiscal Year 2026-27, Pursuant to the Salary Formula in Chapter 145, Florida Statutes') has one row per county with the columns of fields, each amount written '<amount>$', and letter marks after the county name explained in the table notes ('c' charter county). Table 1 lists the county populations and Table 2 the base salaries and group rates. The report says the office computes salaries only after the Department of Management Services certifies the annual factors, in recent years in August or September; it holds no names. robots.txt answered 404, so every path is allowed."
+  notes: "The annual reports page https://edr.state.fl.us/Content/local-government/reports/index.cfm (section 'Salaries of Elected County Constitutional Officers and School District Officials') links one PDF per fiscal year, finsal<yy>.pdf for the fiscal year starting in 20<yy>; the newest, Fiscal Year 2026-27 (September 2026), was downloaded through the pipeline's user agent on 2026-12-06 over https: 200, application/pdf, 500,271 bytes, 23 pages, with an ETag and Last-Modified (30 Sep 2026). Table 3 (pages 12 and 13, 'Salaries of Elected County Constitutional Officers and School District Officials for Fiscal Year 2026-27, Pursuant to the Salary Formula in Chapter 145, Florida Statutes') has one row per county with the columns of fields, each amount written '<amount>$', and letter marks after the county name explained in the table notes ('c' charter county). Table 1 lists the county populations and Table 2 the base salaries and group rates. The report says the office computes salaries only after the Department of Management Services certifies the annual factors, in recent years in August or September; it holds no names. robots.txt answered 404, so every path is allowed. Every report from fiscal year 2017-18 (finsal17.pdf) on is read (D-1024), each stored as its own edition and kept by housekeeping."
   state: FL
   robots_decisions:
     - url: 'https://edr.state.fl.us/Content/local-government/reports/index.cfm'
@@ -11885,6 +13263,26 @@
     - School Superintendent
     - School Board Members
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: senate-salaries
+  kind: dataset
+  name: Senate Salaries (1789 to Present)
+  publisher: U.S. Senate
+  url: https://www.senate.gov/senators/SenateSalariesSince1789.htm
+  terms_url: https://www.senate.gov/usage/internetpolicy.htm
+  terms_read_on: 2026-12-14
+  basis: U.S. government work, public domain
+  licence_spdx: null
+  attribution: U.S. Senate
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'One page, about 27 kB (200, text/html, no ETag or Last-Modified when read on 2026-12-14), whose table SortableData_table gives one row a year, Years and Salary, each salary written "$<amount> per annum" ($174,000 for every year from 2018 to 2026). Every year from 2018 (D-1024) is read with its own quote as the yearly salary of a Senator who holds no leadership post; a row of a span of years, or a salary stated another way, gives nothing. The page names no person. Stored as datasets/senate-salaries/current/salaries.html by a conditional request. robots.txt of www.senate.gov answers a redirect to the site''s file-not-found page, so it sets no rules.'
+  hosts: [www.senate.gov]
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { none: 'Read by the Senate salaries reader, which no scheduled stage calls yet.' }
+  fields: [Years, Salary]
+  credit: false
 
 - id: fl-statutes
   kind: crawl_host
@@ -12111,7 +13509,7 @@
   attribution: 'City of Cambridge'
   robots_checked_on: 2026-12-06
   ci_status: unknown
-  notes: "Found by pnpm run pipeline pay-discover on 2026-12-06 and checked by hand: the dataset's metadata (https://data.cambridgema.gov/api/views/ixg8-tyau.json) describes 'Budgeted salary amounts by position for City of Cambridge departments and Cambridge Public Schools', one row per budgeted position and fiscal year (FY2017 to FY2027, July to June), 'total salary' being base wages only; it has no name column. Read: job_title, total_salary and fiscal_year (a text column), filtered to the mapped titles and the newest fiscal year. The mayor, whom the council elects from its members, is not mapped. Robots (200): the Socrata file disallows browse and OData paths only, so /resource/ is allowed."
+  notes: "Found by pnpm run pipeline pay-discover on 2026-12-06 and checked by hand: the dataset's metadata (https://data.cambridgema.gov/api/views/ixg8-tyau.json) describes 'Budgeted salary amounts by position for City of Cambridge departments and Cambridge Public Schools', one row per budgeted position and fiscal year (FY2017 to FY2027, July to June), 'total salary' being base wages only; it has no name column. Read: job_title, total_salary and fiscal_year (a text column), filtered to the mapped titles, one request for each fiscal year of year_values from 2018 to the newest (D-1024). The mayor, whom the council elects from its members, is not mapped. Robots (200): the Socrata file disallows browse and OData paths only, so /resource/ is allowed."
   state: MA
   robots_decisions:
     - url: 'https://data.cambridgema.gov/resource/ixg8-tyau.json'
@@ -12136,7 +13534,7 @@
   attribution: 'Macoupin County'
   robots_checked_on: 2026-12-06
   ci_status: unknown
-  notes: "Found by pnpm run pipeline pay-discover on 2026-12-06 and checked by hand: the dataset's metadata (https://data.macoupincountyil.gov/api/views/mvgg-3mfu.json) says it powers the county's online payroll site; it has one row per employee and year (years to 2026) with name and employee id columns, which are never requested. Read: position_title, salary and year, filtered to the mapped titles and one year. Robots (200): the Socrata file disallows browse and OData paths only, so /resource/ is allowed."
+  notes: "Found by pnpm run pipeline pay-discover on 2026-12-06 and checked by hand: the dataset's metadata (https://data.macoupincountyil.gov/api/views/mvgg-3mfu.json) says it powers the county's online payroll site; it has one row per employee and year (years to 2026) with name and employee id columns, which are never requested. Read: position_title, salary and year, filtered to the mapped titles, one request for each year of year_values from 2018 to the newest (D-1024). Robots (200): the Socrata file disallows browse and OData paths only, so /resource/ is allowed."
   state: IL
   robots_decisions:
     - url: 'https://data.macoupincountyil.gov/resource/mvgg-3mfu.json'
@@ -12148,6 +13546,90 @@
   fetch_class: api
   fields: [position_title, salary, year]
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ca-gcc-raw-export
+  kind: dataset
+  name: 'Government Compensation in California, raw exports saved by hand (cities, counties, special districts, K-12 education)'
+  publisher: "California State Controller's Office"
+  url: https://publicpay.ca.gov/Reports/RawExport.aspx
+  terms_url: https://www.sco.ca.gov/eo_privacy.html
+  terms_read_on: '2026-12-14'
+  basis: 'The State Controller''s privacy policy, read from the owner''s saved copy because www.sco.ca.gov challenges automated requests: "Information on this Web Site is public Domain and may be copied and used as permitted by law, with the exception of pictures and official symbols."'
+  licence_spdx: null
+  attribution: "California State Controller's Office"
+  robots_checked_on: '2026-12-06'
+  ci_status: unknown
+  state: CA
+  hosts: [publicpay.ca.gov, gcc.sco.ca.gov]
+  notes: "The raw export page answers automated requests a challenge (see ca-gcc), so the yearly files are saved by hand and stored with pnpm run pipeline datasets seed --dataset ca-gcc-raw-export --edition <year>, one edition per calendar year holding the six zips of that year (cities, counties, special districts, K-12 education, state departments, superior courts). Each zip holds one CSV of 29 columns: Year, EmployerType, EmployerName, DepartmentOrSubdivision, Position, ElectedOfficial, Judicial, OtherPositions, MinPositionSalary, MaxPositionSalary, ReportedBaseWage, RegularPay, OvertimePay, LumpSumPay, OtherPay, TotalWages, DefinedBenefitPlanContribution, EmployeesRetirementCostCovered, DeferredCompensationPlan, HealthDentalVision, TotalRetirementAndHealthContribution, PensionFormula, EmployerURL, EmployerPopulation, LastUpdatedDate, EmployerCounty, SpecialDistrictActivities, IncludesUnfundedLiability, SpecialDistrictType; it has no name or employee id column. Only rows flagged ElectedOfficial of cities, counties, special districts and K-12 employers are read; state departments and superior courts are stored but not read. Robots of publicpay.ca.gov and gcc.sco.ca.gov as recorded on ca-gcc (2026-12-06): 'Allow: /'."
+  cadence: on_publication
+  publication:
+    { name: 'Government Compensation in California calendar-year raw exports', every_days: 400 }
+  fetch_class: dataset
+  fields:
+    [
+      EmployerType,
+      EmployerName,
+      Position,
+      ElectedOfficial,
+      MinPositionSalary,
+      MaxPositionSalary,
+      TotalWages,
+      DefinedBenefitPlanContribution,
+      EmployeesRetirementCostCovered,
+      DeferredCompensationPlan,
+      HealthDentalVision,
+      EmployerCounty,
+      SpecialDistrictActivities,
+    ]
+  schedule:
+    by_hand: "The owner saves each new calendar year's raw exports and seeds them with pnpm run pipeline datasets seed; the pay job reads the stored editions."
+  mode: manual
+  mode_reason: refused_plain_client
+  mode_checked_on: '2026-12-14'
+  owner_item: ca-gcc-raw-export
+
+- id: hi-salary-commissions
+  kind: dataset
+  name: 'Hawaii salary commission reports and resolutions, and the Office of Elections candidate manual'
+  publisher: 'State of Hawaii and the counties of Hawaii'
+  url: https://dhrd.hawaii.gov/?p=11871
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public reports saved by hand: the State of Hawaii Terms of Use forbid automated access to its hosts, and the county hosts refused automated requests, so the pipeline never requests them.'
+  licence_spdx: null
+  attribution: 'State of Hawaii; County of Kauai'
+  robots_checked_on: null
+  ci_status: unknown
+  state: HI
+  link_only: true
+  notes: "Stored by datasets seed from the owner's saves (edition: the document year): the Commission on Salaries 2025 report, the Office of Hawaiian Affairs salary commission 2025 report and letter, the Kauai salary commission resolution and minutes, and the 2026 candidate manual. No reader yet."
+  credit: false
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-14'
+  owner_item: hi-salary-commissions
+
+- id: in-county-salary-ordinances
+  kind: dataset
+  name: 'Indiana county salary ordinances on www.in.gov'
+  publisher: 'Indiana county councils'
+  url: https://www.in.gov/counties/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public ordinances saved by hand: the www.in.gov terms forbid automated collection, so the pipeline never requests them.'
+  licence_spdx: null
+  attribution: 'Indiana county councils'
+  robots_checked_on: null
+  ci_status: unknown
+  state: IN
+  link_only: true
+  notes: "Stored by datasets seed from the owner's saves, one file per county (edition: the ordinance year); no reader yet. Saved so far: Monroe 2025, Cass 2026, Martin 2026, Harrison 2026 (three files) and Wabash 2027."
+  credit: false
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-14'
+  owner_item: in-county-salary-ordinances
 
 - id: ak-registration-stats
   kind: adapter
@@ -15030,7 +16512,7 @@
       employer_nid,
       url,
     ]
-  notes: 'Socrata SoQL, one row per lobbyist employer and year (L3 annual reports) from 2016. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/biux-xiwe.json names it "Lobbyist Employers Summary", posting frequency Daily, 29 columns in the order of fields, 17,453 rows, rowsUpdatedAt 2026-12-14T02:59:00Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url; the PDC privacy notice https://www.pdc.wa.gov/privacy-notice says the site''s information may be distributed or copied and forbids commercial use of lists of individuals. robots.txt has no rule for /resource/ or /api/views/. Kept: id (employer_nid-year), year, employer_nid, employer_name (read in memory and named only through the reviewed list), compensation, expenditures (the expenses total; total_exp adds other report lines and is not read) and url (the L3 report on my.pdc.wa.gov, linked, never fetched). Never requested: employer_email, employer_phone, employer_address, employer_city, employer_state, employer_zip, employer_country and the itemised lines. Each run first reads rowsUpdatedAt from the metadata and reads rows only when it changed (D-945).'
+  notes: 'Socrata SoQL, one row per lobbyist employer and year (L3 annual reports) from 2016. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/biux-xiwe.json names it "Lobbyist Employers Summary", posting frequency Daily, 29 columns in the order of fields, 17,453 rows, rowsUpdatedAt 2026-12-14T02:59:00Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url; the PDC privacy notice https://www.pdc.wa.gov/privacy-notice says the site''s information may be distributed or copied and forbids commercial use of lists of individuals. robots.txt has no rule for /resource/ or /api/views/. Kept: id (employer_nid-year), year, employer_nid, employer_name (read in memory and named only through the reviewed list), compensation, expenditures (the expenses total; total_exp adds other report lines and is not read) and url (the L3 report on my.pdc.wa.gov, linked, never fetched). Never requested: employer_email, employer_phone, employer_address, employer_city, employer_state, employer_zip, employer_country and the itemised lines. Each run first reads rowsUpdatedAt from the metadata and reads rows only when it changed (D-945). Read for every year from 2018 (D-1024).'
   fetch_class: api
   cadence: daily
   schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
@@ -15093,7 +16575,7 @@
       contractor_name,
       url,
     ]
-  notes: 'Socrata SoQL, one row per client and monthly L2 report from 2016, the cross-check source. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/9nnw-c693.json names it "Lobbyist Compensation and Expenses by Source", posting frequency Daily, 34 columns in the order of fields, 343,369 rows, rowsUpdatedAt 2026-12-14T01:07:04Z; its description ends with the condition of release quoted in basis. type is Employer (a client paid) or Lobbyist (a firm''s own expenses no client repaid). data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Kept: id, report_number, type, filing_period (the period), employer_id and employer_name (the client; the employer_nid of wa-pdc-lobby-employers; the name in memory only), compensation and total_expenses (the totals) and url (the L2 report on my.pdc.wa.gov, linked). Dropped at parse or never requested: filer_id and filer_name (the lobbyist), funding_source_id and funding_source, contractor_id and contractor_name (a firm), employment_registration_id and the itemised lines. Each run first reads rowsUpdatedAt and reads rows only when it changed (D-945).'
+  notes: 'Socrata SoQL, one row per client and monthly L2 report from 2016, the cross-check source. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/9nnw-c693.json names it "Lobbyist Compensation and Expenses by Source", posting frequency Daily, 34 columns in the order of fields, 343,369 rows, rowsUpdatedAt 2026-12-14T01:07:04Z; its description ends with the condition of release quoted in basis. type is Employer (a client paid) or Lobbyist (a firm''s own expenses no client repaid). data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Kept: id, report_number, type, filing_period (the period), employer_id and employer_name (the client; the employer_nid of wa-pdc-lobby-employers; the name in memory only), compensation and total_expenses (the totals) and url (the L2 report on my.pdc.wa.gov, linked). Dropped at parse or never requested: filer_id and filer_name (the lobbyist), funding_source_id and funding_source, contractor_id and contractor_name (a firm), employment_registration_id and the itemised lines. Each run first reads rowsUpdatedAt and reads rows only when it changed (D-945). Read for every year from 2018 (D-1024).'
   fetch_class: api
   cadence: daily
   schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
@@ -15141,7 +16623,7 @@
       user_data,
       pdc_report_url,
     ]
-  notes: 'Socrata SoQL, one row per L7 report that a lobbyist or lobbyist employer employs a legislator, legislative employee, board or commission member or state employee, from 28 November 2023. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/ef7g-tyg8.json names it "L7 - Employment of Legislators and State Officials", posting frequency Daily, 19 columns in the order of fields, 16 rows (lobbyist_type Client 9, Firm 7), rowsUpdatedAt 2026-12-10T18:49:11Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Kept: id, report_number, amended_by, amends, receipt_date, client_id, lobbyist_type, employee_name (in memory only, for the reviewed official match), lobbyist_employment_compensation, lobbyist_employment_description, public_employment_description and pdc_report_url (the report, linked). Dropped at parse: lobbyist_name, lobbyist_address, lobbyist_city, lobbyist_state, lobbyist_postcode, firm_id and user_data (it repeats the filer''s details). Each run first reads rowsUpdatedAt and reads rows only when it changed (D-945).'
+  notes: 'Socrata SoQL, one row per L7 report that a lobbyist or lobbyist employer employs a legislator, legislative employee, board or commission member or state employee, from 28 November 2023. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/ef7g-tyg8.json names it "L7 - Employment of Legislators and State Officials", posting frequency Daily, 19 columns in the order of fields, 16 rows (lobbyist_type Client 9, Firm 7), rowsUpdatedAt 2026-12-10T18:49:11Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Kept: id, report_number, amended_by, amends, receipt_date, client_id, lobbyist_type, employee_name (in memory only, for the reviewed official match), lobbyist_employment_compensation, lobbyist_employment_description, public_employment_description and pdc_report_url (the report, linked). Dropped at parse: lobbyist_name, lobbyist_address, lobbyist_city, lobbyist_state, lobbyist_postcode, firm_id and user_data (it repeats the filer''s details). Each run first reads rowsUpdatedAt and reads rows only when it changed (D-945). Read from 2018 (D-1024), but no L7 report is published before 2023-11-28, so the earlier years stay not known and are never asked for.'
   fetch_class: api
   cadence: daily
   schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
@@ -15211,7 +16693,7 @@
       unit_division_department_or_social_media_platform_lobbied,
       unique_id,
     ]
-  notes: 'Socrata SoQL, one row per line of a Client Semi-Annual report (January to June, July to December) from 2019. Read through the fetcher on 2026-12-13: the metadata https://data.ny.gov/api/views/qym9-xzj6.json names it "Client Semi-Annual Report: Beginning 2019", posting frequency Semi-Annually, attribution NYS Commission on Ethics and Lobbying in Government (COELIG), 41 columns in the order of fields, rowsUpdatedAt 2026-10-20T19:58:23Z. The client is contractual_client_name (beneficial_client when another party benefits); current_period_compensation and current_period_reimbursement are the period totals. itemized_expense_details_name and _title name the person an itemized expense was for (titles seen include staff and patients as well as officials); read in memory only, for the reviewed official match, with _amount, itemized_expense_purpose and itemized_expense_date. Every line of a report repeats its figures, so the reader groups by report and lobbyist relationship: principal_lobbyist is grouped on and never selected. unstructured_coalition_name, itemized_expense_paid_to, itemized_expense_details_employer and first_and_last_name_or_title_of_person_lobbied are never read. The agency download page https://ethics.ny.gov/lobbying-data-0 ("COELIG Data on Open NY") is hashed daily for change, and each run first reads rowsUpdatedAt (D-945). robots.txt of data.ny.gov disallows only /browse query paths.'
+  notes: 'Socrata SoQL, one row per line of a Client Semi-Annual report (January to June, July to December) from 2019. Read through the fetcher on 2026-12-13: the metadata https://data.ny.gov/api/views/qym9-xzj6.json names it "Client Semi-Annual Report: Beginning 2019", posting frequency Semi-Annually, attribution NYS Commission on Ethics and Lobbying in Government (COELIG), 41 columns in the order of fields, rowsUpdatedAt 2026-10-20T19:58:23Z. The client is contractual_client_name (beneficial_client when another party benefits); current_period_compensation and current_period_reimbursement are the period totals. itemized_expense_details_name and _title name the person an itemized expense was for (titles seen include staff and patients as well as officials); read in memory only, for the reviewed official match, with _amount, itemized_expense_purpose and itemized_expense_date. Every line of a report repeats its figures, so the reader groups by report and lobbyist relationship: principal_lobbyist is grouped on and never selected. unstructured_coalition_name, itemized_expense_paid_to, itemized_expense_details_employer and first_and_last_name_or_title_of_person_lobbied are never read. The agency download page https://ethics.ny.gov/lobbying-data-0 ("COELIG Data on Open NY") is hashed daily for change, and each run first reads rowsUpdatedAt (D-945). robots.txt of data.ny.gov disallows only /browse query paths. The lobbying years before 2019 (from 2018, D-1024) are read from ny-lobby-jcope-client-semiannual.'
   fetch_class: api
   cadence: on_publication
   publication:
@@ -15288,13 +16770,146 @@
       department_lobbied,
       unique_id,
     ]
-  notes: 'Socrata SoQL, one row per line of a principal lobbyist''s Bi-Monthly report from 2019, the cross-check source for the clients'' semi-annual totals. Read through the fetcher on 2026-12-13: the metadata https://data.ny.gov/api/views/t9kf-dqbc.json names it "Lobbyist Bi-Monthly Reports: Beginning 2019", posting frequency Semi-annually, 43 columns in the order of fields, rowsUpdatedAt 2026-10-22T01:21:18Z. Kept: form_submission_id, reporting_year, reporting_period, filing_type, level_of_government, contractual_client_name and beneficial_client_name (the client, named only through the reviewed list), compensation and reimbursed_expenses (summed per client and year over each lobbyist''s newest report). principal_lobbyist_name is read only to tell one lobbyist''s amended report from another''s and is reduced to a hash at parse. Never read: co_lobbyist, sub_lobbyist, individual_lobbyist_name (lobbyists and firms), the expense_details columns, person_lobbied, expense_paid_to and coalition_name. The agency download page https://ethics.ny.gov/lobbying-data-0 is hashed daily for change, and each run first reads rowsUpdatedAt (D-945).'
+  notes: 'Socrata SoQL, one row per line of a principal lobbyist''s Bi-Monthly report from 2019, the cross-check source for the clients'' semi-annual totals. Read through the fetcher on 2026-12-13: the metadata https://data.ny.gov/api/views/t9kf-dqbc.json names it "Lobbyist Bi-Monthly Reports: Beginning 2019", posting frequency Semi-annually, 43 columns in the order of fields, rowsUpdatedAt 2026-10-22T01:21:18Z. Kept: form_submission_id, reporting_year, reporting_period, filing_type, level_of_government, contractual_client_name and beneficial_client_name (the client, named only through the reviewed list), compensation and reimbursed_expenses (summed per client and year over each lobbyist''s newest report). principal_lobbyist_name is read only to tell one lobbyist''s amended report from another''s and is reduced to a hash at parse. Never read: co_lobbyist, sub_lobbyist, individual_lobbyist_name (lobbyists and firms), the expense_details columns, person_lobbied, expense_paid_to and coalition_name. The agency download page https://ethics.ny.gov/lobbying-data-0 is hashed daily for change, and each run first reads rowsUpdatedAt (D-945). The lobbying years before 2019 (from 2018, D-1024) are read from ny-lobby-jcope-bimonthly.'
   fetch_class: api
   cadence: on_publication
   publication:
     {
       name: 'COELIG semi-annual posting of the Lobbyist Bi-Monthly Report data on Open NY',
       every_days: 184,
+    }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+
+- id: ny-lobby-jcope-client-semiannual
+  kind: dataset
+  name: New York JCOPE Lobbying Clients Disclosures (8bmh-tuz3)
+  publisher: New York State Commission on Ethics and Lobbying in Government
+  url: https://data.ny.gov/resource/8bmh-tuz3.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: 2026-12-14
+  basis: 'OPEN-NY Terms of Use: the public may "freely download and use this Content", re-uses must be lawful, and no attribution is required. Their acceptable-use list forbids reaching the site "through unauthorized means, including ... by using an automated device, script, bot, spider, crawler or scraper"; the SODA API the portal publishes for programs is the means used.'
+  licence_spdx: null
+  attribution: NYS Joint Commission on Public Ethics
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.ny.gov/resource/8bmh-tuz3.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      reporting_year,
+      reporting_period,
+      client_name,
+      csr_third_party_name,
+      client_address_1,
+      client_address_2,
+      client_city,
+      client_state,
+      client_zip,
+      client_phone,
+      csr_responsible_person_first_name,
+      csr_responsible_person_last_name,
+      total_compensation,
+      total_expenses,
+      bill_details_1,
+      bill_details_2,
+      title_details_1,
+      title_details_2,
+      lobbyist_subjects_1,
+      lobbyist_subjects_2,
+      person_1,
+      person_2,
+      procurement_number_1,
+      procurement_number_2,
+      procurement_subjects_1,
+      procurement_subjects_2,
+    ]
+  notes: 'Socrata SoQL, one row per client and half-year (JJ January to June, JD July to December) of the former Joint Commission on Public Ethics, 2011 to 2018. Read only for the lobbying years before 2019, which the current sets do not hold (from 2018, D-1024). Read on 2026-12-14: the metadata https://data.ny.gov/api/views/8bmh-tuz3.json names it "Lobbying Clients Disclosures: Four Biannual Period Window", attribution NYS Joint Commission on Public Ethics, agency COELIG, 26 columns in the order of fields, rowsUpdatedAt 2019-06-05T15:10:31Z; a grouped count gave 6,527 rows for 2018. Read: client_name (named only through the reviewed list), csr_third_party_name, reporting_year, reporting_period, total_compensation and total_expenses. Never requested: the client''s address, city, state, ZIP and phone, the responsible person''s names, and the bill, title, subject, person and procurement columns. The set names no person a client paid or benefited, so the years before 2019 have no official records; its business-relationship sets (238s-kr2h, jtad-7m6s) list only that a form was filed and are not read. robots.txt of data.ny.gov disallows only /browse query paths.'
+  fetch_class: api
+  cadence: on_publication
+  publication:
+    {
+      name: "None expected: the former commission's set was last updated in 2019",
+      every_days: 3650,
+    }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+
+- id: ny-lobby-jcope-bimonthly
+  kind: dataset
+  name: New York JCOPE Registered Lobbyist Disclosures (djsm-9cw7)
+  publisher: New York State Commission on Ethics and Lobbying in Government
+  url: https://data.ny.gov/resource/djsm-9cw7.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: 2026-12-14
+  basis: 'OPEN-NY Terms of Use: the public may "freely download and use this Content", re-uses must be lawful, and no attribution is required. Their acceptable-use list forbids reaching the site "through unauthorized means, including ... by using an automated device, script, bot, spider, crawler or scraper"; the SODA API the portal publishes for programs is the means used.'
+  licence_spdx: null
+  attribution: NYS Joint Commission on Public Ethics
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.ny.gov/resource/djsm-9cw7.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  fields:
+    [
+      reporting_year,
+      reporting_period,
+      lobbyist_name,
+      lobbyist_address_1,
+      lobbyist_address_2,
+      lobbyist_city,
+      lobbyist_state,
+      lobbyist_zip,
+      lobbyist_phone,
+      lobbying_type,
+      government_level,
+      lobbyist_type,
+      additional_lobbyists_lr,
+      additional_lobbyists_lbr,
+      client_name,
+      client_address_1,
+      client_address_2,
+      client_city,
+      client_state,
+      client_zip,
+      client_phone,
+      client_business_nature,
+      lr_responsible_party_first_name,
+      lr_responsible_party_last_name,
+      total_expenses,
+      total_compensation,
+      total_reimbursed,
+      bill_details_1,
+      bill_details_2,
+      procurement_details_1,
+      procurement_details_2,
+      lobbyist_subjects_1,
+      lobbyist_subjects_2,
+      person_1,
+      person_2,
+      procurement_number_1,
+      procurement_number_2,
+      procurement_subjects_1,
+      procurement_subjects_2,
+    ]
+  notes: 'Socrata SoQL, one row per lobbyist, client and bi-monthly period (JF, MA, MJ, JA, SO, ND) of the former Joint Commission on Public Ethics, 2011 to 2018, the second source for the clients'' totals and the level each relationship lobbied at. Read only for the lobbying years before 2019 (from 2018, D-1024). Read on 2026-12-14: the metadata https://data.ny.gov/api/views/djsm-9cw7.json names it "Registered Lobbyist Disclosures: 7 Year Window", attribution NYS Joint Commission on Public Ethics, agency COELIG, 39 columns in the order of fields, rowsUpdatedAt 2019-04-19T20:27:28Z; a grouped count gave 27,132 rows for 2018. Read: client_name (named only through the reviewed list), reporting_year, reporting_period, government_level (L marks a relationship that lobbied local bodies only), total_compensation and total_reimbursed; lobbyist_name is grouped on and never selected. Never requested: every address, city, state, ZIP and phone column, lobbying_type, lobbyist_type, the additional lobbyists, client_business_nature, the responsible party''s names, total_expenses and the bill, procurement, subject and person columns. robots.txt of data.ny.gov disallows only /browse query paths.'
+  fetch_class: api
+  cadence: on_publication
+  publication:
+    {
+      name: "None expected: the former commission's set was last updated in 2019",
+      every_days: 3650,
     }
   schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
@@ -15671,7 +17286,7 @@
           beneficiaryNamePrefixCd,
           beneficiaryNameShort,
         ]
-  notes: 'One zip of ten CSV files and LobbyLAR-ReadMe.txt, the record layouts (linked "CSV Record Layouts" from the agency page). The Lobby Reports page https://www.ethics.texas.gov/data-reports/lobby/ ("Database of Lobby Activities Report") says "This file is updated daily and reflects data filed through the previous business day"; that page is hashed daily for change. Read through the fetcher on 2026-12-13: 200, application/zip, 17,404,048 bytes, Last-Modified Sun, 13 Dec 2026 06:40:34 GMT and no ETag; files holds each CSV''s header. Each row is a Lobby Activities report (Form LA) line of a registered lobbyist (filerName, dropped at parse). LaCvr.csv carries the report totals, among them the benefits to state senators, representatives, other elected officials and employees (totalBenefitStateSen to totalBenefitGuest); LaFood, LaEnt, LaGift, LaAwrd, LaTran and LaEvnt name each recipient (recipientName*, in memory only, for the reviewed official match); LaI4E names the persons on whose behalf a report was filed (onbehalfName, the employer, named only through the reviewed list; its address and phone columns are dropped). Restaurant, lodging and entertainment venue names and addresses are dropped. robots.txt of prd.tecprd.ethicsefile.com disallows /public/lobby/ for every agent; recorded only (D-982).'
+  notes: 'One zip of ten CSV files and LobbyLAR-ReadMe.txt, the record layouts (linked "CSV Record Layouts" from the agency page). The Lobby Reports page https://www.ethics.texas.gov/data-reports/lobby/ ("Database of Lobby Activities Report") says "This file is updated daily and reflects data filed through the previous business day"; that page is hashed daily for change. Read through the fetcher on 2026-12-13: 200, application/zip, 17,404,048 bytes, Last-Modified Sun, 13 Dec 2026 06:40:34 GMT and no ETag; files holds each CSV''s header. Each row is a Lobby Activities report (Form LA) line of a registered lobbyist (filerName, dropped at parse). LaCvr.csv carries the report totals, among them the benefits to state senators, representatives, other elected officials and employees (totalBenefitStateSen to totalBenefitGuest); LaFood, LaEnt, LaGift, LaAwrd, LaTran and LaEvnt name each recipient (recipientName*, in memory only, for the reviewed official match); LaI4E names the persons on whose behalf a report was filed (onbehalfName, the employer, named only through the reviewed list; its address and phone columns are dropped). Restaurant, lodging and entertainment venue names and addresses are dropped. robots.txt of prd.tecprd.ethicsefile.com disallows /public/lobby/ for every agent; recorded only (D-982). Every lobbying year from 2018 (D-1024) is read from the same zip.'
   fetch_class: dataset
   cadence: daily
   schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
@@ -15823,7 +17438,7 @@
     - name: CalAccess/DATA/SMRY_CD.TSV
       columns:
         [FILING_ID, AMEND_ID, LINE_ITEM, REC_TYPE, FORM_TYPE, AMOUNT_A, AMOUNT_B, AMOUNT_C, ELEC_DT]
-  notes: 'The lobbying tables of the CAL-ACCESS export (the zip of ca-calaccess, kept in its dataset editions), linked from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity ("updated once per day"). Streamed through the fetcher on 2026-12-13: 200, 1,611,544,379 bytes, ETag and Last-Modified Sun, 13 Dec 2026 10:06:08 GMT; files holds the header of each table read. Read: the quarterly Form 635 reports of lobbyist employers and coalitions (CVR_LOBBY_DISCLOSURE_CD, latest AMEND_ID); the filer is the employer, named only through the reviewed list, and a filer with a first name is dropped. SMRY_CD lines A to D are the payments: A and B (in-house lobbyists, firms) the compensation, C and D (activity expenses, other payments) the expenses. The cross-check is Part III: F635P3A line 1, LPAY_CD F635P3B PER_TOTAL, LEXP_CD F635P3C AMOUNT and F635P3D line 3; of the 77,322 reports of 2022 to 2026 the itemized payments agreed with line B in 76,405 and the activity expenses with line C in 77,188. LEXP_CD names each person an expense benefited and their position (BENE_NAME in memory only, for the reviewed match). Dropped at parse: lobbyist, firm and payee names, cities, states, ZIPs, phones, signer and preparer. Not read: Forms 615, 625 and 645, whose expenses do not name the employer, and LOBBYIST_EMPLOYER1 to 3 and LOBBYIST_FIRM_EMPLOYER1 and 2, which hold no session from 2021 on. The zip''s Last-Modified is checked daily by a conditional request. campaignfinance.cdn.sos.ca.gov answered 403 to robots.txt (no rules, absent).'
+  notes: 'The lobbying tables of the CAL-ACCESS export (the zip of ca-calaccess, kept in its dataset editions), linked from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity ("updated once per day"). Streamed through the fetcher on 2026-12-13: 200, 1,611,544,379 bytes, ETag and Last-Modified Sun, 13 Dec 2026 10:06:08 GMT; files holds the header of each table read. Read: the quarterly Form 635 reports of lobbyist employers and coalitions (CVR_LOBBY_DISCLOSURE_CD, latest AMEND_ID); the filer is the employer, named only through the reviewed list, and a filer with a first name is dropped. SMRY_CD lines A to D are the payments: A and B (in-house lobbyists, firms) the compensation, C and D (activity expenses, other payments) the expenses. The cross-check is Part III: F635P3A line 1, LPAY_CD F635P3B PER_TOTAL, LEXP_CD F635P3C AMOUNT and F635P3D line 3; of the 77,322 reports of 2022 to 2026 the itemized payments agreed with line B in 76,405 and the activity expenses with line C in 77,188. LEXP_CD names each person an expense benefited and their position (BENE_NAME in memory only, for the reviewed match). Dropped at parse: lobbyist, firm and payee names, cities, states, ZIPs, phones, signer and preparer. Not read: Forms 615, 625 and 645, whose expenses do not name the employer, and LOBBYIST_EMPLOYER1 to 3 and LOBBYIST_FIRM_EMPLOYER1 and 2, which hold no session from 2021 on. The zip''s Last-Modified is checked daily by a conditional request. campaignfinance.cdn.sos.ca.gov answered 403 to robots.txt (no rules, absent). Every lobbying year from 2018 (D-1024) is read from the same export.'
   fetch_class: dataset
   cadence: daily
   schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
@@ -24630,3 +26245,238 @@
   notes: "The school districts' board election pages and notices that the Wisconsin schools fragment and the rules fixtures cite. Terms of use not read; robots.txt not yet read for this row."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dotgov-domains
+  kind: dataset
+  name: .gov domain registry (current-full.csv)
+  publisher: Cybersecurity and Infrastructure Security Agency
+  url: https://raw.githubusercontent.com/cisagov/dotgov-data/main/current-full.csv
+  terms_url: https://github.com/cisagov/dotgov-data/blob/main/LICENSE
+  terms_read_on: 2026-12-14
+  basis: 'The cisagov/dotgov-data repository is published under CC0 1.0; its LICENSE file begins: Creative Commons Legal Code, CC0 1.0 Universal.'
+  licence_spdx: CC0-1.0
+  attribution: Cybersecurity and Infrastructure Security Agency
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: US
+  notes: "Header as read on 2026-12-14: Domain name, Domain type, Organization name, Suborganization name, City, State, Security contact email. The security contact column is never read. raw.githubusercontent.com answers 404 for robots.txt (every path allowed); the file sends an ETag. Website discovery reads the City, County, School District, Special District and Independent Intercity rows (D-320). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  fields:
+    [
+      Domain name,
+      Domain type,
+      Organization name,
+      Suborganization name,
+      City,
+      State,
+      Security contact email,
+    ]
+  credit: false
+  cadence: monthly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: websites, cron: '13 4 1 * *' }
+
+- id: wikidata-websites
+  kind: dataset
+  name: Wikidata official websites (P856) of government units
+  publisher: Wikimedia Foundation
+  url: https://query.wikidata.org/sparql
+  terms_url: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+  terms_read_on: 2026-11-26
+  basis: Wikidata's structured data is released under Creative Commons Zero (Wikidata:Licensing), as the wikidata entry records; use of the query service is bound by the Terms of Use, the User-Agent Policy and the Robot Policy.
+  licence_spdx: CC0-1.0
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: US
+  notes: "One SPARQL query per state for the official website (P856) of each unit's item, the item joined to the Census unit by its FIPS place code (P774) for a municipality or township, its county FIPS code (P882) for a county, or its NCES district id (P2483) for a school district. An item with several P856 values gives none. robots.txt of query.wikidata.org disallows /sparql for every user agent (read 2026-12-14); it is recorded and does not limit the request (D-982). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  credit: false
+  cadence: monthly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: websites, cron: '13 4 1 * *' }
+
+- id: ca-notices
+  kind: crawl_host
+  name: 'California local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of California
+  url: https://www.sos.ca.gov/elections/voting-resources/county-elections-offices
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: CA
+  notes: "The Secretary of State's list of county elections offices (also read as ca-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: oh-notices
+  kind: crawl_host
+  name: 'Ohio local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Ohio
+  url: https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: OH
+  notes: "The Secretary of State's directory of county boards of elections (also oh-sos-county-boards-of-elections). Its host challenges automated requests; this source never fetches the url. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: pa-notices
+  kind: crawl_host
+  name: 'Pennsylvania local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Pennsylvania
+  url: https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: PA
+  notes: "The Department of State's list of county election offices; answered 200 with no challenge on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: il-notices
+  kind: crawl_host
+  name: 'Illinois local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Illinois
+  url: https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: IL
+  notes: "The State Board of Elections' list of election authorities (also il-county-election-offices); listed, never fetched by this source. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: mi-notices
+  kind: crawl_host
+  name: 'Michigan local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Michigan
+  url: https://mvic.sos.state.mi.us/Clerk
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: "The Michigan Voter Information Center's clerk directory of the Department of State. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: wi-notices
+  kind: crawl_host
+  name: 'Wisconsin local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Wisconsin
+  url: https://elections.wi.gov/clerks/directory
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  notes: "The Elections Commission's county and municipal clerk directory (also wi-wec-clerks). Its host challenges automated requests; this source never fetches the url. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: nj-notices
+  kind: crawl_host
+  name: 'New Jersey local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of New Jersey
+  url: https://www.nj.gov/state/elections/vote-county-election-officials.shtml
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: NJ
+  notes: "The Division of Elections' list of county election officials (also nj-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: fl-notices
+  kind: crawl_host
+  name: 'Florida local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Florida
+  url: https://dos.elections.myflorida.com/supervisors/
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: FL
+  notes: "The Division of Elections' directory of county supervisors of elections (also fl-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ga-notices
+  kind: crawl_host
+  name: 'Georgia local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Georgia
+  url: https://sos.ga.gov/county-board-registrars-office
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: GA
+  notes: "The Secretary of State's county board of registrars office page. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: az-notices
+  kind: crawl_host
+  name: 'Arizona local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Arizona
+  url: https://azsos.gov/elections/about-elections/county-election-contact-info
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: AZ
+  notes: "The Secretary of State's county election contact page for the 15 counties. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ms-notices
+  kind: crawl_host
+  name: 'Mississippi local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Mississippi
+  url: https://www.sos.ms.gov/sites/default/files/publications/County%20Offices%20and%20Directory_2026.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MS
+  notes: "The Secretary of State's 2026 County Offices and Directory, which lists each county's circuit clerk and election commissioners; answered 200 on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }

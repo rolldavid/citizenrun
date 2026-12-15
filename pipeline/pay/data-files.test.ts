@@ -62,7 +62,7 @@ const DATASET = {
   rate_kind: 'rate',
   period: 'year',
   year_column: null,
-  year_value: null,
+  year_values: null,
   positions: [{ position: 'MAYOR', office_type_id: 'mayor', title_contains: null }],
 };
 
@@ -229,6 +229,31 @@ describe('the Socrata payroll list', () => {
     const yearless = { ...DATASET, year_column: 'fiscal_year' };
     const year = await dataFolder({ 'socrata-payroll.yaml': { datasets: [yearless] } });
     await expect(loadSocrataPayroll(year)).rejects.toThrow(/year_column needs the year_value/);
+  });
+
+  it('reads a year list that skips a year, and refuses years out of order, repeated, before 2018 or with no year column', async () => {
+    const skipping = { ...DATASET, year_column: 'fiscal_year', year_values: [2018, 2020, 2021] };
+    const ok = await dataFolder({ 'socrata-payroll.yaml': { datasets: [skipping] } });
+    expect((await loadSocrataPayroll(ok)).datasets[0]?.year_values).toEqual([2018, 2020, 2021]);
+
+    for (const years of [
+      [2020, 2018],
+      [2018, 2018],
+    ]) {
+      const bad = { ...skipping, year_values: years };
+      const dir = await dataFolder({ 'socrata-payroll.yaml': { datasets: [bad] } });
+      await expect(loadSocrataPayroll(dir), String(years)).rejects.toThrow(
+        /year_values are not in ascending order, each once/,
+      );
+    }
+    const early = { datasets: [{ ...skipping, year_values: [2017, 2018] }] };
+    expect(SocrataPayrollFileSchema.safeParse(early).success).toBe(false);
+    const empty = { datasets: [{ ...skipping, year_values: [] }] };
+    expect(SocrataPayrollFileSchema.safeParse(empty).success).toBe(false);
+
+    const columnless = { ...DATASET, year_column: null, year_values: [2018] };
+    const dir = await dataFolder({ 'socrata-payroll.yaml': { datasets: [columnless] } });
+    await expect(loadSocrataPayroll(dir)).rejects.toThrow(/year_values need the year_column/);
   });
 
   it('refuses a jurisdiction key that is not a Census unit key', () => {

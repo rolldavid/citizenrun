@@ -190,13 +190,13 @@ describe('hi-oe-results dates and downloads', () => {
     ]);
   });
 
-  it('is Hawaii’s export source, read through the inventory', () => {
+  it('is Hawaii’s source, refused by its terms, read through the inventory', () => {
     expect(SOURCE).toBe(hiResults);
     expect(SOURCE_IDS).toEqual([SOURCE.id]);
     expect(SOURCE).toMatchObject({
       id: 'hi-oe-results',
       state: 'HI',
-      status: 'export',
+      status: 'terms',
       resolver: 'inventory',
       certifiedLabel: null,
     });

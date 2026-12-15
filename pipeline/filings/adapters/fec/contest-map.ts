@@ -82,17 +82,29 @@ function senateOffice(input: FecOfficeInput, parse: ParseContext): ContestOffice
  */
 export function resolveFecOffice(input: FecOfficeInput, parse: ParseContext): FecContest {
   const office = input.kind === 'H' ? houseOffice(input, parse) : senateOffice(input, parse);
+  return fecContestOf(office?.slug ?? null, input, parse.elections);
+}
+
+/**
+ * The election of one FEC row whose office is `officeSlug` (null when none was placed), from
+ * `elections`: as `resolveFecOffice` describes it.
+ */
+export function fecContestOf(
+  officeSlug: string | null,
+  input: Pick<FecOfficeInput, 'cycle' | 'party'>,
+  all: readonly ContestElection[],
+): FecContest {
   const fallback: FecContest = {
-    officeSlug: office?.slug ?? null,
+    officeSlug,
     electionDate: novemberElectionDay(input.cycle),
     electionKind: 'general',
     party: null,
   };
-  if (office === null) {
+  if (officeSlug === null) {
     return fallback;
   }
-  const elections = parse.elections
-    .filter((election) => election.officeSlug === office.slug && inYear(election, input.cycle))
+  const elections = all
+    .filter((election) => election.officeSlug === officeSlug && inYear(election, input.cycle))
     .sort(byDateThenKey);
   const primaries = elections.filter((election) => election.kind === 'primary');
   const open = primaries.find((election) => election.party === null);
@@ -104,7 +116,7 @@ export function resolveFecOffice(input: FecOfficeInput, parse: ParseContext): Fe
     return fallback;
   }
   return {
-    officeSlug: office.slug,
+    officeSlug,
     electionDate: chosen.date,
     electionKind: chosen.kind,
     party: chosen.party,

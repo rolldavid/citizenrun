@@ -5,14 +5,17 @@ import type { DumpTables, TableRead } from '../sources/openstates-dump/source.ts
 import { decodeRestoredTable } from '../sources/openstates-dump/tables.ts';
 import type { DumpRow, DumpTableName } from '../sources/openstates-dump/tables.ts';
 import {
+  EXECUTIVE_FULL_VERSION,
   GOVERNOR_1,
   GOVERNOR_2,
   GOVERNOR_NC_OFFICE,
   fixtureHolderIndex,
 } from './__fixtures__/executive/full/zz-full.ts';
+import { buildHolderIndex } from './executive-holders.ts';
 import {
   BECAME_LAW_UNSIGNED,
   STATE_EXECUTIVE_CLASSES,
+  STATE_EXECUTIVE_SINCE,
   actionDate,
   billActionFromDumpRow,
   executiveActionsFromBillActions,
@@ -98,6 +101,8 @@ describe('the governors’ actions of one state', () => {
       [KEY('bill_became_law_unsigned', MEASURE('c1')), 'bill_became_law_unsigned', '2023-08-01'],
       [KEY('bill_line_item_veto', MEASURE('e1')), 'bill_line_item_veto', '2025-07-01'],
       [KEY('bill_signed', MEASURE('a1')), 'bill_signed', '2025-06-30'],
+      // A signature of 2022: inside the window that starts on 2017-01-01.
+      [KEY('bill_signed', MEASURE('a7')), 'bill_signed', '2022-06-30'],
       [KEY('bill_signed', MEASURE('a8')), 'bill_signed', '2024-12-27'],
       [KEY('bill_vetoed', MEASURE('b1')), 'bill_vetoed', '2025-07-03'],
       [KEY('veto_overridden', `${MEASURE('b1')}@2025-07-08`), 'veto_overridden', '2025-07-08'],
@@ -105,11 +110,10 @@ describe('the governors’ actions of one state', () => {
     ]);
     expect(output.report.dropped).toEqual({
       became_law_other: 2,
-      before_window: 1,
       override_without_veto: 1,
     });
     expect(output.report.by_kind).toMatchObject({
-      bill_signed: 2,
+      bill_signed: 3,
       bill_vetoed: 1,
       bill_line_item_veto: 1,
       bill_pocket_veto: 0,
@@ -250,11 +254,11 @@ describe('the governors’ actions of one state', () => {
 
   it('lets a veto before the window allow an override inside it', () => {
     const { output } = run([
-      action({ billId: BILL('d1'), classification: ['executive-veto'], date: '2022-12-20' }),
-      action({ billId: BILL('d1'), classification: ['veto-override-passage'], date: '2023-01-10' }),
+      action({ billId: BILL('d1'), classification: ['executive-veto'], date: '2016-12-20' }),
+      action({ billId: BILL('d1'), classification: ['veto-override-passage'], date: '2017-01-10' }),
     ]);
     expect(output.rows.map((row) => row.key)).toEqual([
-      KEY('veto_overridden', `${MEASURE('d1')}@2023-01-10`),
+      KEY('veto_overridden', `${MEASURE('d1')}@2017-01-10`),
     ]);
     expect(output.report.dropped).toEqual({ before_window: 1 });
   });
@@ -274,7 +278,7 @@ describe('the governors’ actions of one state', () => {
     expect(gap?.person_key).toBeNull();
     expect(gap?.holder_basis).toBeNull();
     expect(gap?.holder_conflict).toBe(false);
-    expect(output.report.holder).toMatchObject({ resolved: 6, no_row: 1 });
+    expect(output.report.holder).toMatchObject({ resolved: 7, no_row: 1 });
   });
 
   it('counts an action it cannot write', () => {
@@ -406,14 +410,15 @@ describe('reading the dump for every state', () => {
 
   async function dumpRows(): Promise<Partial<Record<DumpTableName, DumpRow[]>>> {
     const actions = await fixtureRows();
-    // A bill vetoed before the window and overridden inside it, and a bill of the District.
+    // A bill vetoed before the window and overridden inside it, a bill signed before the window
+    // only, and a bill of the District.
     const extra: DumpRow[] = [
       {
         id: 'x1',
         bill_id: BILL('a9'),
         organization_id: null,
         description: 'Vetoed',
-        date: '2022-12-20',
+        date: '2016-12-20',
         classification: '{executive-veto}',
         order: '3',
       },
@@ -422,9 +427,18 @@ describe('reading the dump for every state', () => {
         bill_id: BILL('a9'),
         organization_id: null,
         description: 'Veto Overridden',
-        date: '2023-01-10',
+        date: '2017-01-10',
         classification: '{veto-override-passage}',
         order: '4',
+      },
+      {
+        id: 'x4',
+        bill_id: BILL('a6'),
+        organization_id: null,
+        description: 'Signed by Governor',
+        date: '2016-06-30',
+        classification: '{executive-signature}',
+        order: '7',
       },
       {
         id: 'x3',
@@ -468,13 +482,14 @@ describe('reading the dump for every state', () => {
         billRow('a7', 'HB 107'),
         billRow('a8', 'SB 108'),
         billRow('a9', 'HB 109'),
+        billRow('a6', 'HB 110'),
         billRow('ad', 'B26-0001', DC_SESSION),
       ],
       opencivicdata_billsource: [
         { id: 's1', bill_id: BILL('a1'), url: 'http://legislature.example.test/HB101' },
         { id: 's2', bill_id: BILL('a1'), url: 'https://mirror.example.test/HB101' },
         { id: 's3', bill_id: BILL('a1'), url: 'https://legislature.example.test/HB101' },
-        ...['b1', 'c1', 'd1', 'e1', 'f1', 'a8', 'a9', 'ad'].map((suffix) => ({
+        ...['b1', 'c1', 'd1', 'e1', 'f1', 'a6', 'a7', 'a8', 'a9', 'ad'].map((suffix) => ({
           id: `s-${suffix}`,
           bill_id: BILL(suffix),
           url: `https://legislature.example.test/${suffix}`,
@@ -490,11 +505,12 @@ describe('reading the dump for every state', () => {
     });
     expect([...read.states.keys()]).toEqual(['NC']);
     expect(read.counts).toEqual({
-      actions_executive: 14,
-      actions_in_window: 12,
+      actions_executive: 15,
+      actions_in_window: 13,
       bills_other_jurisdiction: 1,
     });
-    // HB 107 has only an action before the window: its bill row is never read.
+    // HB 110 has only an action before the window: its bill row is never read. HB 107's
+    // signature of 2022 is inside it.
     expect((kept.get('opencivicdata_bill') ?? []).map((row) => row['identifier'])).toEqual([
       'HB 101',
       'SB 102',
@@ -502,16 +518,18 @@ describe('reading the dump for every state', () => {
       'HB 104',
       'SB 105',
       'HB 106',
+      'HB 107',
       'SB 108',
       'HB 109',
       'B26-0001',
     ]);
     const nc = read.states.get('NC');
-    expect(nc?.bills.has(BILL('a7'))).toBe(false);
+    expect(nc?.bills.has(BILL('a6'))).toBe(false);
+    expect(nc?.bills.has(BILL('a7'))).toBe(true);
     // The bill page rule: the first https source on an official host.
     expect(nc?.bills.get(BILL('a1'))?.sourceUrl).toBe('https://legislature.example.test/HB101');
     // Only the executive rows were kept while the table streamed.
-    expect(kept.get('opencivicdata_billaction')).toHaveLength(14);
+    expect(kept.get('opencivicdata_billaction')).toHaveLength(15);
   });
 
   it('gives the rows the state function gives, with an earlier veto weighed', async () => {
@@ -531,9 +549,10 @@ describe('reading the dump for every state', () => {
       KEY('bill_became_law_unsigned', MEASURE('c1')),
       KEY('bill_line_item_veto', MEASURE('e1')),
       KEY('bill_signed', MEASURE('a1')),
+      KEY('bill_signed', MEASURE('a7')),
       KEY('bill_signed', MEASURE('a8')),
       KEY('bill_vetoed', MEASURE('b1')),
-      KEY('veto_overridden', `${MEASURE('a9')}@2023-01-10`),
+      KEY('veto_overridden', `${MEASURE('a9')}@2017-01-10`),
       KEY('veto_overridden', `${MEASURE('b1')}@2025-07-08`),
       KEY('veto_overridden', `${MEASURE('b1')}@2025-07-29`),
     ]);
@@ -545,5 +564,59 @@ describe('reading the dump for every state', () => {
     });
     // Without an official host the first https source stands.
     expect(nc.bills.get(BILL('a1'))?.sourceUrl).toBe('https://mirror.example.test/HB101');
+  });
+});
+
+describe('past governors since 2017', () => {
+  // Made-up rows as the past-holder rows give them: one per term, each with its `until`. No row
+  // covers the days before 2018-01-08.
+  const PAST = 'openstates:ocd-person/00000000-0000-4000-8000-000000000171';
+  const CURRENT = 'openstates:ocd-person/00000000-0000-4000-8000-000000000172';
+  const holders = buildHolderIndex({
+    fullVersion: EXECUTIVE_FULL_VERSION,
+    people: [
+      { source_key: PAST, name: 'Hollis Fixture', first_name: 'Hollis', last_name: 'Fixture' },
+      { source_key: CURRENT, name: 'Ivy Fixture', first_name: 'Ivy', last_name: 'Fixture' },
+    ],
+    officeholders: [
+      {
+        office_key: GOVERNOR_NC_OFFICE,
+        person_key: PAST,
+        since: '2018-01-08',
+        until: '2022-01-09',
+      },
+      { office_key: GOVERNOR_NC_OFFICE, person_key: CURRENT, since: '2022-01-10', until: null },
+    ],
+    offices: [],
+    jurisdictions: [],
+  });
+
+  it('attributes a 2018 veto to the governor of that day, and leaves an act before any row unset', () => {
+    expect(STATE_EXECUTIVE_SINCE).toBe('2017-01-01');
+    const { output } = executiveActionsFromBillActions(
+      'NC',
+      BILLS,
+      [
+        action({ billId: BILL('a1'), classification: ['executive-signature'], date: '2017-06-01' }),
+        action({ billId: BILL('b1'), classification: ['executive-veto'], date: '2018-05-01' }),
+        action({ billId: BILL('c1'), classification: ['executive-signature'], date: '2024-04-02' }),
+      ],
+      holders,
+      GOVERNOR_NC_OFFICE,
+      NOW,
+    );
+    const byKey = new Map(output.rows.map((row) => [row.key, row]));
+    const veto = byKey.get(KEY('bill_vetoed', MEASURE('b1')));
+    expect(veto?.action_date).toBe('2018-05-01');
+    expect(veto?.person_key).toBe(PAST);
+    expect(veto?.holder_basis).toBe('term_dates');
+    expect(byKey.get(KEY('bill_signed', MEASURE('c1')))?.person_key).toBe(CURRENT);
+    // Inside the window, before every holder row: written with no person.
+    const early = byKey.get(KEY('bill_signed', MEASURE('a1')));
+    expect(early?.action_date).toBe('2017-06-01');
+    expect(early?.person_key).toBeNull();
+    expect(early?.holder_basis).toBeNull();
+    expect(early?.holder_conflict).toBe(false);
+    expect(output.report.holder).toMatchObject({ resolved: 2, no_row: 1 });
   });
 });

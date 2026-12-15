@@ -4,6 +4,7 @@
 // holder, or more than one, is counted and never placed by guess.
 import { HOLDER_DETAIL_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
+import { EMAIL, PHONE, PO_BOX, STREET_ADDRESS, looksPersonal } from '@citizenrun/shared';
 import type { FindingsFile } from './findings-file.ts';
 import { tightKey } from './grounding.ts';
 import type { LocalFindingsFile } from './local-findings-file.ts';
@@ -183,4 +184,23 @@ export function holderDetailColumns(
  */
 export function termEndDate(termEnd: string): string | null {
   return termEnd.length === 10 ? termEnd : null;
+}
+
+const CONTACT_PATTERNS = [STREET_ADDRESS, PO_BOX, PHONE, EMAIL] as const;
+/** Separators and spaces left at the end of a quote cut before a contact value. */
+const TRAILING_SEPARATORS = /[\s,;:|/()[\]–—•·-]+$/u;
+
+/**
+ * A quote naming the holder `name`, with no contact value in it (D-084): the quote as it is when it
+ * holds no street address, post office box, phone number or email; otherwise its part before the
+ * first one, when that part still names the holder as a whole. Null when no such part is left. The
+ * part is cut from the quote, so it is still the page's own words.
+ */
+export function contactFreeQuote(quote: string, name: string): string | null {
+  if (!looksPersonal(quote)) return quote;
+  const first = Math.min(
+    ...CONTACT_PATTERNS.map((pattern) => pattern.exec(quote)?.index ?? quote.length),
+  );
+  const head = quote.slice(0, first).replace(TRAILING_SEPARATORS, '');
+  return head !== '' && !looksPersonal(head) && namedHolder([name], head) !== null ? head : null;
 }

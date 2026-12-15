@@ -1,7 +1,15 @@
 // Step 4 of the bundle writer: facts by PIPE-confidence, freshness, "keeps a day job?" and
 // plausibility. Values that fail are dropped, never replaced.
-import { fitsDayJob } from '@citizenrun/shared';
+import {
+  BDistrictSchema,
+  BElectionSchema,
+  BFilingTrackSchema,
+  BJurisdictionSchema,
+  BOfficeSchema,
+  fitsDayJob,
+} from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BOffice, FieldMetaRow } from '@citizenrun/shared';
+import type { z } from 'zod';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import { FRESHNESS_DAYS, resolve } from '../lib/confidence.ts';
 import {
@@ -22,6 +30,7 @@ import {
   checkTerm,
   checkTrackDates,
 } from '../lib/plausibility.ts';
+import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssembledRows, OriginIndex } from './assemble.ts';
@@ -42,6 +51,32 @@ const META_TABLES: readonly MetaTable[] = [
   'elections',
   'filing_tracks',
 ];
+
+/**
+ * The columns of a bundle row schema that a parsed row may leave out: those that take no value and
+ * give none (`.optional()`, as the office's body page and contact page of revision 21, D-1017). A
+ * defaulted column is present once parsed, so it is not among them.
+ */
+function optionalColumns(shape: Readonly<Record<string, z.ZodType>>): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const [column, schema] of Object.entries(shape)) {
+    const parsed = schema.safeParse(undefined);
+    if (parsed.success && parsed.data === undefined) out.add(column);
+  }
+  return out;
+}
+
+/**
+ * Per table, the columns a stage may leave out of a row that a fact may still set (the merged row
+ * then carries them). A column the table's schema lacks stays an UnknownFactFieldError.
+ */
+const OPTIONAL_COLUMNS: Readonly<Record<MetaTable, ReadonlySet<string>>> = {
+  jurisdictions: optionalColumns(BJurisdictionSchema.shape),
+  districts: optionalColumns(BDistrictSchema.shape),
+  offices: optionalColumns(BOfficeSchema.shape),
+  elections: optionalColumns(BElectionSchema.shape),
+  filing_tracks: optionalColumns(BFilingTrackSchema.shape),
+};
 
 /** The officeholders columns a fact may set: stage 7's cash values, which carry no field_meta. */
 const OFFICEHOLDER_FACT_FIELDS: ReadonlySet<string> = new Set([
@@ -209,6 +244,7 @@ export function mergeFacts(
         );
       },
       now,
+      OPTIONAL_COLUMNS[table],
     );
     const before = new Map(
       (rows[table] as readonly { source_key: string }[]).map((row) => [row.source_key, row]),
@@ -505,6 +541,10 @@ function trackDates(track: BFilingTrack): string[] {
  * powers, elections, tracks and holders (`office_implausible`); an election date more than five
  * years before `today` or more than max(5, its office's term_years + 1) years after drops that
  * election with its tracks, and a track date more than five years from `today` drops that track.
+ *
+ * Past elections (D-1024): each certified result since 2018 of a kept office whose election the
+ * rows lack gives that election a row (`historyElections`), and an election with a certified result
+ * has no earliest date, so the results history keeps its elections whatever their age.
  */
 export function applyPlausibility(
   rows: AssembledRows,
@@ -524,15 +564,28 @@ export function applyPlausibility(
   }
   // Only rows of a dropped office or election go with it; a dangling key is left for the integrity check.
   const termYearsByOffice = new Map(offices.map((o) => [o.source_key, o.term_years]));
+  const certified = certifiedElectionKeys(rows.results);
+  const past = historyElections({
+    results: rows.results,
+    elections: rows.elections,
+    officeKeys: new Set(offices.map((o) => o.source_key)),
+  });
   const elections: BElection[] = [];
   const droppedElections = new Set<string>();
-  for (const election of rows.elections) {
+  for (const election of [...rows.elections, ...past]) {
     if (droppedOffices.has(election.office_key)) {
       droppedElections.add(election.source_key);
       continue;
     }
     const termYears = termYearsByOffice.get(election.office_key) ?? null;
-    if (checkElectionDateInRange(election.election_date, today, termYears) !== null) {
+    if (
+      checkElectionDateInRange(
+        election.election_date,
+        today,
+        termYears,
+        certified.has(election.source_key),
+      ) !== null
+    ) {
       count(dropped, 'plausibility_dropped:date_in_range');
       droppedElections.add(election.source_key);
       continue;

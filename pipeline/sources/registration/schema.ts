@@ -3,7 +3,7 @@
 // voter records is never a statistics source (D-084).
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { StateCodeSchema } from '@citizenrun/shared';
+import { PartySchema, StateCodeSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { dataDir } from '../../lib/paths.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
@@ -105,6 +105,22 @@ const LevelSchema = z.strictObject({
    * row per label.
    */
   aggregate: z.enum(['sum', 'repeated']).optional(),
+  /**
+   * Registration by party: each party key's column of the file. A party cell that is not a count
+   * leaves that party out of the row; the party counts are kept beside the total, never summed
+   * into it.
+   */
+  party_columns: z
+    .record(PartySchema, z.string().min(1).max(200))
+    .refine((columns) => Object.keys(columns).length > 0, 'party_columns names at least one party')
+    .optional(),
+  /**
+   * County-part subtotals: the file lists a district's parts (one row per county part, the
+   * district's label on the first part only) and then the district's total on a row whose
+   * `column` reads `value`. Only those rows are read, each under the last label above it; the part
+   * rows are passed over.
+   */
+  subtotal: z.strictObject({ column: z.string(), value: z.string().min(1) }).optional(),
 });
 
 export const StateStatisticsFileSchema = z.strictObject({
@@ -114,8 +130,16 @@ export const StateStatisticsFileSchema = z.strictObject({
         .strictObject({
           id: z.string(),
           state: StateCodeSchema,
-          list_format: z.enum(['csv_file', 'xlsx_file', 'zip_csv']),
+          // `pdf_file`: a PDF whose text layer is a table; each line of text is a row, and the
+          // cells under the header are placed in the header's columns by their position.
+          list_format: z.enum(['csv_file', 'xlsx_file', 'zip_csv', 'pdf_file']),
           sheet: z.string().nullable(),
+          /**
+           * With `sheet` null, which of the sheets whose header names a level's columns is read:
+           * `first` (the default) or `last` (a workbook that adds one sheet per month, the newest
+           * last).
+           */
+          sheet_pick: z.enum(['first', 'last']).optional(),
           source: SourceSchema.optional(),
           levels: z.array(LevelSchema).min(1).max(4),
           as_of: z.discriminatedUnion('kind', [
@@ -129,6 +153,19 @@ export const StateStatisticsFileSchema = z.strictObject({
             entry.source?.kind === 'listing' ||
             entry.levels.every((level) => level.link_pattern === undefined),
           'a level names a link_pattern only with a listing source',
+        )
+        .refine(
+          (entry) =>
+            entry.levels.every(
+              (level) => level.subtotal === undefined || level.aggregate === undefined,
+            ),
+          'a level reads either its subtotal rows or an aggregate, not both',
+        )
+        .refine(
+          (entry) =>
+            entry.list_format !== 'pdf_file' ||
+            entry.levels.every((level) => (level.sheet ?? entry.sheet) === null),
+          'a PDF has no sheets',
         ),
     )
     .max(51),

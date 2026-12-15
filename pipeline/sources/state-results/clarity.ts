@@ -6,7 +6,7 @@
 // from its election's `/data` answer, whose official flag is the certified status it states.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { IsoDateSchema, SafeUrlSchema, StateCodeSchema } from '@citizenrun/shared';
+import { IsoDateSchema, STATE_CODES, SafeUrlSchema, StateCodeSchema } from '@citizenrun/shared';
 import type { StateCode } from '@citizenrun/shared';
 import { z } from 'zod';
 import { dataDir } from '../../lib/paths.ts';
@@ -19,6 +19,7 @@ import {
   enhancedVotingSite,
   parseEnhancedVotingData,
 } from '../enhanced-voting.ts';
+import type { EnhancedVotingSite } from '../enhanced-voting.ts';
 import { downloadExport } from './store.ts';
 import {
   ContestAccumulator,
@@ -295,12 +296,36 @@ function siteFileName(entry: ClarityElection): string {
     : `${entry.county_fips}-${id}-detailxml.zip`;
 }
 
+const STATES: ReadonlySet<string> = new Set(STATE_CODES);
+
+/** The state of a two-letter code a URL holds, upper case; null when it is no state's. */
+function stateOfCode(code: string | undefined): StateCode | null {
+  const upper = code?.toUpperCase();
+  return upper !== undefined && STATES.has(upper) ? (upper as StateCode) : null;
+}
+
+/** `/<ST>/<County>/<election id>/<version>/reports/detailxml.zip`: a county site's stored export. */
+const COUNTY_EXPORT_PATH =
+  /^\/([A-Z]{2})\/[A-Za-z][A-Za-z0-9_.-]{0,60}\/\d{1,9}\/\d{1,12}\/reports\/detailxml\.zip$/u;
+
+/** The state a stored county export's URL names (its site's path); null for any other URL. */
+export function clarityExportState(url: string): StateCode | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.host !== CLARITY_HOST) return null;
+  return stateOfCode(COUNTY_EXPORT_PATH.exec(parsed.pathname)?.[1]);
+}
+
 /**
  * A Clarity results source: Colorado's statewide sites (`co-sos-results`) or the county sites of
  * one state (`clarity-enr`), each listed in data/clarity-elections.yaml. Contests reach offices
  * through the contest inventory. A county source downloads every listed county site of a date,
- * each under the date's dataset id, and returns the first in county order; every stored county
- * export of the date is read.
+ * each under the state's dataset id of the date (storeIdOf, so no other state's run lists it), and
+ * returns the first in county order; every stored county export of the state's date is read.
  */
 export function claritySource(
   state: StateCode,
@@ -375,7 +400,40 @@ export function claritySource(
 
 /** `<origin>/results/public/api/elections/<client>/<election>/data`: the client of a stored answer. */
 const DATA_URL_CLIENT =
-  /^\/results\/public\/api\/elections\/([a-z0-9-]{2,80})\/[A-Za-z0-9_-]{1,121}\/data$/u;
+  /^\/results\/public\/api\/elections\/([a-z0-9-]{2,80})\/([A-Za-z0-9_-]{1,121})\/data$/u;
+
+/**
+ * The stored file of a site's answer: its county (`state` for a statewide site), client and
+ * election, so two sites of a state with the same election id on one date are two files.
+ */
+export function enhancedVotingFileName(
+  countyFips: string | null,
+  site: Pick<EnhancedVotingSite, 'client' | 'election'>,
+): string {
+  return `${countyFips ?? 'state'}-${site.client}-${site.election}-data.json`;
+}
+
+/**
+ * The client, election and state of a stored answer's URL (the state its client's name ends in,
+ * or a statewide client's own code); null for any other URL.
+ */
+export function enhancedVotingAnswerSite(
+  url: string,
+): { readonly client: string; readonly election: string; readonly state: StateCode } | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  const match = DATA_URL_CLIENT.exec(parsed.pathname);
+  const client = match?.[1];
+  const election = match?.[2];
+  if (client === undefined || election === undefined) return null;
+  const state = stateOfCode(client.slice(-2));
+  if (state === null || (client.length !== 2 && client.at(-3) !== '-')) return null;
+  return { client, election, state };
+}
 
 /** A stored answer's scope from its URL: a two-letter client is a state's own site. */
 export function enhancedVotingScope(dataUrl: string): 'county' | 'statewide' {
@@ -391,7 +449,8 @@ export function enhancedVotingScope(dataUrl: string): 'county' | 'statewide' {
 
 /**
  * The Enhanced Voting sites of one state listed in data/clarity-elections.yaml (`enhanced-voting`):
- * each election's `/data` answer, stored one per site under the date's dataset id. A county site's
+ * each election's `/data` answer, stored one per site under the state's dataset id of the date
+ * (storeIdOf), so no other state's run lists it. A county site's
  * contests are in its county; the answer's official flag is the certified status the export states
  * (A1). Contests reach offices through the contest inventory; no request lists the elections.
  */
@@ -437,7 +496,7 @@ export function enhancedVotingSource(
         const stored = await downloadExport(ctx, source, {
           date,
           url: dataApiUrl(site),
-          fileName: `${entry.county_fips ?? 'state'}-${site.election}-data.json`,
+          fileName: enhancedVotingFileName(entry.county_fips, site),
           previous,
         });
         first ??= stored;

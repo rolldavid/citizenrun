@@ -7,6 +7,7 @@ import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
 import type { ParseContext, ParsedFiling } from '../../types.ts';
 import { resolveFecOffice } from './contest-map.ts';
+import type { FecContest, FecOfficeInput } from './contest-map.ts';
 import { fecCandidateUrl } from './cycle.ts';
 import { FEC_STATUS, fecParty } from './status-map.ts';
 
@@ -34,18 +35,22 @@ export type FecRowResult =
   | { readonly kind: 'row'; readonly key: string; readonly filing: ParsedFiling }
   | { readonly kind: 'error' };
 
-/** The row of one House or Senate candidate of a loaded state, keyed as `source`'s filing key. */
+/**
+ * The row of one House or Senate candidate of a loaded state, keyed as `source`'s filing key. The
+ * contest is `resolveFecOffice`'s unless `contestOf` places the row another way (a past cycle).
+ */
 export function fecCandidateRow(
   input: FecCandidateInput,
   source: string,
   cycle: number,
   parse: ParseContext,
+  contestOf: (input: FecOfficeInput, parse: ParseContext) => FecContest = resolveFecOffice,
 ): FecRowResult {
   if (input.name === '' || !CANDIDATE_ID.test(input.candId)) {
     return { kind: 'error' };
   }
   const party = fecParty(input.partyCode);
-  const contest = resolveFecOffice(
+  const contest = contestOf(
     { kind: input.kind, state: input.state, district: input.district, cycle, party },
     parse,
   );

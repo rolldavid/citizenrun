@@ -236,6 +236,48 @@ export const officePowers = pgTable(
 export type OfficePowerRow = typeof officePowers.$inferSelect;
 export type NewOfficePowerRow = typeof officePowers.$inferInsert;
 
+/**
+ * An office's pay for one year and period, as a source states it (T-office_pay_years, D-1024).
+ * Loaded from the bundle's office_pay_years file and replaced with its office by each load: a year
+ * the file no longer holds is deleted. The office's own pay columns stay its current pay.
+ */
+export const officePayYears = pgTable(
+  'office_pay_years',
+  {
+    officeId: uuid('office_id').notNull(),
+    year: smallint('year').notNull(),
+    period: text('period').notNull(),
+    amountCents: bigint('amount_cents', { mode: 'number' }).notNull(),
+    basis: text('basis').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    quote: text('quote').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'office_pay_years_pkey',
+      columns: [table.officeId, table.year, table.period],
+    }),
+    foreignKey({
+      name: 'office_pay_years_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    check('office_pay_years_year_check', sql`${table.year} between 2000 and 2100`),
+    check(
+      'office_pay_years_period_check',
+      sql`${table.period} in ('year', 'month', 'meeting', 'day')`,
+    ),
+    check('office_pay_years_amount_check', sql`${table.amountCents} >= 0`),
+    check('office_pay_years_basis_check', sql`${table.basis} in ('statute', 'register')`),
+    check('office_pay_years_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+  ],
+);
+
+export type OfficePayYearRow = typeof officePayYears.$inferSelect;
+export type NewOfficePayYearRow = typeof officePayYears.$inferInsert;
+
 /** Derived: the highest relevance among an issue's powers that the office holds. */
 export const officeIssues = pgTable(
   'office_issues',

@@ -52,9 +52,12 @@ import {
   localConflictsReportKey,
   localRunCounts,
   makeS09Local,
+  mergeRosterHolders,
   withRequestBudget,
+  withoutContactData,
 } from './s09-local.ts';
-import type { LocalRosterDeps } from './s09-local.ts';
+import type { LocalRosterDeps, RosterHolding } from './s09-local.ts';
+import { personalDataCheck } from '../bundle/checks.ts';
 import { applyLocalRosters } from './s09-people.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import type { HoldersOutput } from './people/holders.ts';
@@ -111,11 +114,12 @@ describe('s09-local', () => {
     const result = await runStage(module, ctx, [STATE], { dryRun: false });
     expect(result.exitCode).toBe(0);
 
-    // Bodies, every body's events (for the main body), the main body's records, five persons.
+    // Bodies, every body's events (for the main body), the main body's records, six persons (one a past holder since 2018).
     expect(legistarPaths(fetcher.requests)).toEqual([
       'seattle/Bodies',
       'seattle/Events',
       'seattle/Bodies/138/OfficeRecords',
+      'seattle/Persons/225',
       'seattle/Persons/764',
       'seattle/Persons/810',
       'seattle/Persons/523',
@@ -127,7 +131,7 @@ describe('s09-local', () => {
     expect(meta?.checks.find((check) => check.name === 'local')?.detail).toBe(
       'clients=1 clients_read=1 holders_legistar=4 holders_wikidata=0 holders_both=0 ' +
         'holder_conflict=1 seat_unknown=0 no_office=0 vacancy_statements=1 meeting_times=2 ' +
-        'photos=0 requests_legistar=8 past_holders=1 non_member=0 clients_failed=0 ' +
+        'photos=0 requests_legistar=9 past_holders=2 non_member=0 clients_failed=0 ' +
         `main_body_unknown=0 wikidata_no_office=${String(placedElsewhere)} wikidata_ambiguous=0 ` +
         'holder_conflict_refused=0 stopped=no',
     );
@@ -138,13 +142,15 @@ describe('s09-local', () => {
     expect(localRunCounts(ctx)).toMatchObject({
       clients_read: 1,
       holders_legistar: 4,
-      requests_legistar: 8,
+      requests_legistar: 9,
     });
 
     const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
     expect(
       holders.map((row) => [row.office_key, row.person_key, row.since, row.until, row.term_end]),
     ).toEqual([
+      // ended 2023-12-31, on or after the 2018 floor: a past holder
+      [COUNCIL, 'legistar:seattle:225', '2020-01-01', '2023-12-31', null],
       [COUNCIL, 'legistar:seattle:523', '2025-07-28', '2026-11-24', null],
       [COUNCIL, 'legistar:seattle:764', '2024-01-02', null, '2027-12-31'],
       [COUNCIL, 'legistar:seattle:810', '2024-11-26', null, null],
@@ -167,13 +173,14 @@ describe('s09-local', () => {
     expect(
       people.map((person) => [person.source_key, person.first_name, person.last_name]),
     ).toEqual([
+      ['legistar:seattle:225', 'Fixture', 'Member 5'],
       ['legistar:seattle:523', 'Fixture', 'Member 2'],
       ['legistar:seattle:764', 'Fixture', 'Member 1'],
       ['legistar:seattle:810', 'Fixture', 'Member 6'],
       ['legistar:seattle:844', 'Fixture', 'Member 4'],
       ['legistar:seattle:889', 'Fixture', 'Member 3'],
     ]);
-    expect(await rows(bucket, 'person_aliases', BPersonAliasSchema)).toHaveLength(5);
+    expect(await rows(bucket, 'person_aliases', BPersonAliasSchema)).toHaveLength(6);
     expect(await rows(bucket, 'vacancies', VacancyRowSchema)).toEqual([
       expect.objectContaining({
         office_key: COUNCIL,
@@ -253,10 +260,10 @@ describe('s09-local', () => {
     // Day 2: seattle, never read, goes first and is read whole; fixtureville stops at the budget.
     const second = await day('2026-11-27T03:17:00.000Z');
     expect(second.paths[0]).toBe('seattle/Bodies');
-    expect(second.paths.filter((path) => path.startsWith('seattle/'))).toHaveLength(8);
+    expect(second.paths.filter((path) => path.startsWith('seattle/'))).toHaveLength(9);
     expect((await readClientState(second.ctx, 'seattle')).processed_on).toBe('2026-11-27');
     expect((await readClientState(second.ctx, 'fixtureville')).processed_on).toBe('2026-11-26');
-    expect(await rows(bucket, 'officeholders', BOfficeholderSchema)).toHaveLength(5);
+    expect(await rows(bucket, 'officeholders', BOfficeholderSchema)).toHaveLength(6);
 
     // Day 3: fixtureville, read longest ago, goes first; both read only their changes.
     const third = await day('2026-11-28T03:17:00.000Z');
@@ -437,6 +444,7 @@ describe('s09-local when Legistar does not answer for events', () => {
   }
 
   const EXPECTED_HOLDERS = [
+    [COUNCIL, 'legistar:seattle:225'],
     [COUNCIL, 'legistar:seattle:523'],
     [COUNCIL, 'legistar:seattle:764'],
     [COUNCIL, 'legistar:seattle:810'],
@@ -462,6 +470,7 @@ describe('s09-local when Legistar does not answer for events', () => {
       'seattle/Bodies',
       'seattle/Events',
       'seattle/Bodies/138/OfficeRecords',
+      'seattle/Persons/225',
       'seattle/Persons/764',
       'seattle/Persons/810',
       'seattle/Persons/523',
@@ -470,7 +479,7 @@ describe('s09-local when Legistar does not answer for events', () => {
     ]);
     const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
     expect(holders.map((row) => [row.office_key, row.person_key])).toEqual(EXPECTED_HOLDERS);
-    expect(await rows(bucket, 'people', BPersonSchema)).toHaveLength(5);
+    expect(await rows(bucket, 'people', BPersonSchema)).toHaveLength(6);
     // Meeting times stay unknown.
     expect(await rows(bucket, 'facts', FactSchema)).toEqual([]);
     const detail = (await readStageMeta(bucket, 's09-local', STATE))?.checks.find(
@@ -808,6 +817,38 @@ describe('s09-local roster sources (B4)', () => {
       [R_COUNCIL(2), 'Sam Other', 'directory'],
     ]);
   });
+  it('a directory whose reader failed keeps its stored rows until it reads again', async () => {
+    const { bucket, ctx } = await setup(DAY_1);
+    await seedRosterInputs(bucket);
+    const deps = rosterDeps({ count: 0 });
+    const first = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: deps,
+    });
+    expect((await runStage(first, ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+
+    // A week later the directory is due again, and its reader stops on an error.
+    const later = await setup('2026-12-03T03:17:00.000Z', bucket);
+    const failing = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...deps,
+        directories: () =>
+          Promise.resolve([{ kind: 'failed', directory: 'wa-fixture-directory' } as const]),
+      },
+    });
+    expect((await runStage(failing, later.ctx, [STATE], { dryRun: false })).exitCode).toBe(0);
+    const stored = await readRosterState(later.ctx, STATE, 'directories', StoredDirectoriesSchema);
+    expect(stored?.read_on).toBe('2026-12-03');
+    expect(stored?.payload.outcomes).toEqual({ 'wa-fixture-directory': 'failed' });
+    expect(stored?.payload.rows.length).toBeGreaterThan(0);
+    const holders = await rows(bucket, 'officeholders', BOfficeholderSchema);
+    expect(holders.find((row) => row.office_key === R_COUNCIL(4))?.person_key).toBe(
+      `roster:${R_COUNCIL(4)}:rowan vale`,
+    );
+  });
 });
 
 describe('stage 9 beside stage 9b (B4)', () => {
@@ -902,5 +943,191 @@ describe('stage 9 beside stage 9b (B4)', () => {
       confidence: 'medium',
     });
     expect(out.counts).toMatchObject({ roster_in_local: 1, roster_detailed: 1 });
+  });
+
+  it('leaves a statewide roster holder stage 9b holds to it and keeps the other unchanged', () => {
+    const court = (n: number) => `wa-fixture-court-of-appeals-division-${String(n)}`;
+    const built: HoldersOutput = {
+      people: [
+        rosterPerson(court(1), 'avery quill', 'Avery Quill'),
+        rosterPerson(court(2), 'blake marrow', 'Blake Marrow'),
+      ],
+      aliases: [],
+      officeholders: [
+        rosterHolder(court(1), 'avery quill'),
+        rosterHolder(court(2), 'blake marrow'),
+      ],
+      committees: [],
+      committeeMemberships: [],
+      candidates: [],
+      counts: {},
+      conflicts: [],
+      partyEvidence: new Map(),
+    };
+    const out = applyLocalRosters({
+      state: STATE,
+      built,
+      holderRows: [holderRow('Blake Marrow', court(2), { term_end: '2029-01-04' })],
+      officeRefs: [1, 2].map((n) =>
+        officeRef(court(n), { jurisdiction_key: `state:${STATE}`, jurisdiction_kind: 'state' }),
+      ),
+      // Stage 9b placed the first court's judge from the court administrator's directory.
+      local: new Map([
+        [
+          court(1),
+          { names: new Set(['avery quill']), people: new Set([`roster:${court(1)}:avery quill`]) },
+        ],
+      ]),
+    });
+    expect(out.officeholders).toEqual([rosterHolder(court(2), 'blake marrow')]);
+    expect(out.people.map((person) => person.name)).toEqual(['Blake Marrow']);
+    expect(out.counts).toMatchObject({ roster_in_local: 1, roster_detailed: 0 });
+  });
+
+  it('cuts a page quote before its contact value and uses none that cannot be cleared', () => {
+    // Every name, address, number and email here is made up.
+    const built: HoldersOutput = {
+      people: [
+        rosterPerson(R_COUNCIL(1), 'avery quill', 'Avery Quill'),
+        rosterPerson(R_COUNCIL(2), 'blake marrow', 'Blake Marrow'),
+      ],
+      aliases: [],
+      officeholders: [
+        rosterHolder(R_COUNCIL(1), 'avery quill'),
+        rosterHolder(R_COUNCIL(2), 'blake marrow'),
+      ],
+      committees: [],
+      committeeMemberships: [],
+      candidates: [],
+      counts: {},
+      conflicts: [],
+      partyEvidence: new Map(),
+    };
+    const out = applyLocalRosters({
+      state: STATE,
+      built,
+      holderRows: [
+        holderRow('Avery Quill', R_COUNCIL(1), {
+          quote: 'Council Member Avery Quill, 12 Fixture Court, (555) 010-0199',
+          seat_label: 'District 1',
+          term_end: '2029-01-04',
+          term_end_quote: 'Office hours: 555-010-0188. Avery Quill, term ends January 4, 2029',
+        }),
+        holderRow('Blake Marrow', R_COUNCIL(2), {
+          quote: 'Email council2@fixture.example.test to reach Blake Marrow',
+        }),
+      ],
+      officeRefs: [1, 2].map((n) =>
+        officeRef(R_COUNCIL(n), { jurisdiction_key: R_CITY, jurisdiction_kind: 'city' }),
+      ),
+      local: new Map(),
+    });
+    const quill = out.officeholders.find((row) => row.office_key === R_COUNCIL(1));
+    expect(quill?.field_meta['person']?.quote).toBe('Council Member Avery Quill');
+    // The term end's quote names the holder only after a phone number, so the term end is unused.
+    expect(quill?.term_end).toBeNull();
+    expect(quill?.field_meta['term_end']).toBeUndefined();
+    expect(quill?.seat_label).toBe('District 1');
+    const marrow = out.officeholders.find((row) => row.office_key === R_COUNCIL(2));
+    expect(marrow?.field_meta['person']).toBeUndefined();
+    const check = personalDataCheck({
+      people: [...out.people],
+      person_aliases: [...out.aliases],
+      officeholders: [...out.officeholders],
+    });
+    expect(check).toMatchObject({ passed: true, detail: 'matches=0' });
+  });
+});
+
+describe('contact values in roster holdings (D-084)', () => {
+  // Every name, address, number and email here is made up.
+  const page = 'https://www.fixturecity.example.gov/clerk';
+  const proofOf = (quote: string) => ({
+    source_url: page,
+    quote,
+    confidence: 'medium' as const,
+    checked_at: '2026-11-25T06:00:00.000Z',
+  });
+  const holding = (officeKey: string, quote: string, extra: Partial<RosterHolding> = {}) =>
+    ({
+      kind: 'roster_page',
+      officeKey,
+      name: 'Avery Quill',
+      first: 'Avery',
+      middle: null,
+      last: 'Quill',
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      termEnd: null,
+      proof: proofOf(quote),
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+      ...extra,
+    }) satisfies RosterHolding;
+
+  it('keeps a holding with no contact value as it is', () => {
+    const clean = holding(R_COUNCIL(1), 'Town Clerk Avery Quill');
+    expect(withoutContactData(clean)).toBe(clean);
+  });
+
+  it('cuts the quote before its contact value and leaves out a seat or page holding one', () => {
+    const out = withoutContactData(
+      holding(R_COUNCIL(1), 'Town Clerk Avery Quill, P.O. Box 77, clerk@fixture.example.test', {
+        seatLabel: 'Call 555-010-0199',
+        website: 'https://www.fixturecity.example.gov/staff/5550100199',
+        termEnd: '2029-01-04',
+        termEndProof: proofOf('Avery Quill, term ends January 4, 2029'),
+      }),
+    );
+    expect(out).toMatchObject({
+      proof: proofOf('Town Clerk Avery Quill'),
+      seatLabel: null,
+      website: null,
+      termEnd: '2029-01-04',
+    });
+  });
+
+  it('refuses a holding whose name or only proof holds a contact value, and drops such a date', () => {
+    expect(withoutContactData(holding(R_COUNCIL(1), 'Reach 555-010-0199: Avery Quill'))).toBeNull();
+    expect(
+      withoutContactData(
+        holding(R_COUNCIL(1), 'Avery Quill', { name: 'Avery Quill 555-010-0199' }),
+      ),
+    ).toBeNull();
+    const dated = withoutContactData(
+      holding(R_COUNCIL(1), 'Town Clerk Avery Quill', {
+        termEnd: '2029-01-04',
+        termEndProof: proofOf('Phone 555-010-0199; Avery Quill serves to January 4, 2029'),
+      }),
+    );
+    expect(dated).toMatchObject({ termEnd: null, termEndProof: null });
+  });
+
+  it('merges only holdings whose rows pass the bundle personal-data check', () => {
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        holding(R_COUNCIL(1), 'Town Clerk Avery Quill'),
+        holding(R_COUNCIL(2), 'Town Clerk Avery Quill (555) 010-0199'),
+        holding(R_COUNCIL(3), 'clerk@fixture.example.test or Avery Quill'),
+      ],
+      seats: new Map(),
+      derived: [],
+    });
+    expect(merged.counts).toMatchObject({
+      roster_new: 2,
+      roster_personal: 1,
+      roster_contact_trimmed: 1,
+    });
+    expect(merged.officeholders.map((row) => row.office_key)).toEqual([R_COUNCIL(1), R_COUNCIL(2)]);
+    const check = personalDataCheck({
+      people: [...merged.people],
+      person_aliases: [],
+      officeholders: [...merged.officeholders],
+    });
+    expect(check).toMatchObject({ passed: true, detail: 'matches=0' });
   });
 });

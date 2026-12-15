@@ -135,6 +135,60 @@ describe('parseFormsWorkbook', () => {
     await expect(parseFormsWorkbook(bytes, SOURCE)).rejects.toThrow(NcFormsFileError);
   });
 
+  it('finds the table on a later sheet, below a title, after a summary sheet the workbook streams first', async () => {
+    const header = [
+      null,
+      'City (Style)',
+      '[Population]',
+      'Form of\nGovernment',
+      'Governing\nBody',
+      'Governing\nMembers',
+      'Mayor:\nSelection\nand Term',
+      'Board:\nSelection\nand Term',
+      'Election\nMethod',
+      'Statutory\nCitations',
+    ];
+    const bytes = await writeXlsx([
+      {
+        name: 'Summary',
+        rows: [
+          ['Forms of Government and Methods of Election'],
+          [],
+          ['Summary'],
+          ...Array.from({ length: 20 }, (_, i) => [`Fixture line ${String(i + 1)}`, i]),
+        ],
+      },
+      {
+        name: 'Cities',
+        rows: [
+          ['Forms of Government and Methods of Election'],
+          [],
+          header,
+          [
+            1,
+            'Fixture Falls (Town)',
+            '[1]',
+            'Mayor Council',
+            'Commissioners',
+            '3 Members',
+            'Elected (2 Years)',
+            'AL  4S\n',
+            'Plurality',
+            'GS 160A-101\n',
+          ],
+        ],
+      },
+    ]);
+    const { rows, unread } = await parseFormsWorkbook(bytes, SOURCE);
+    expect(unread).toEqual([]);
+    expect(rows.map((row) => [row.unit.name, row.officeTitle])).toEqual([
+      ['Fixture Falls', null],
+      ['Fixture Falls', 'Commissioners'],
+      ['Fixture Falls', 'Mayor'],
+    ]);
+    expect(rows[1]).toMatchObject({ electedFrom: 'AL', termYears: 4, staggered: true });
+  });
+
   it('lists a row whose style or codes it cannot read as unread', async () => {
     const bytes = await writeXlsx([
       {
@@ -209,6 +263,25 @@ describe('readNorthCarolinaForms', () => {
     expect(read.rows.every((row) => row.asOf === '2014-10-03' && row.readOn === '2026-12-14')).toBe(
       true,
     );
+  });
+
+  it('reports a workbook with no forms table as format, rather than failing', async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [NC_SOG_ARCHIVE_PAGE]: {
+        body: await saved('forms-government-data-archive.html'),
+        contentType: 'text/html; charset=utf-8',
+      },
+      [FILE_URL]: {
+        body: await writeXlsx([{ name: 'Sheet1', rows: [['County', 'Seat']] }]),
+        contentType: XLSX,
+      },
+    });
+    expect(await readNorthCarolinaForms(fixtureContext({ bucket, fetcher, now: NOW }))).toEqual({
+      kind: 'format',
+      directory: 'nc-sog-forms-of-government',
+      url: FILE_URL,
+    });
   });
 
   it('reports a spent daily count as deferred', async () => {

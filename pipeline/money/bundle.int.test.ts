@@ -312,7 +312,7 @@ describe('runMoneyBundle', () => {
       JSON.parse(Buffer.from((await inner.getBytes(manifestKey)) ?? []).toString('utf8')),
     );
     expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(22);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(25);
     // The money kind's state lobbying file is a revision this build writes and loads (DL-S26).
     expect(STATE_LOBBYING_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const pointer = KindPointerSchema.parse(

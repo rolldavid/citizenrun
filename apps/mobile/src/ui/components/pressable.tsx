@@ -1,5 +1,5 @@
 import { Link } from 'expo-router';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react';
 import type { JSX, ReactNode, Ref } from 'react';
 import { Pressable as NativePressable, View } from 'react-native';
 import type { Insets, KeyDownEvent, ViewInstance, ViewStyle } from 'react-native';
@@ -141,6 +141,21 @@ function canClick(target: unknown): target is { click: () => void } {
   );
 }
 
+/** True for a press target whose attributes can be set from code: the web's element is one, a phone's view is not. */
+function takesAttributes(target: unknown): target is {
+  setAttribute: (name: string, value: string) => void;
+  removeAttribute: (name: string) => void;
+} {
+  return (
+    typeof target === 'object' &&
+    target !== null &&
+    'setAttribute' in target &&
+    typeof target.setAttribute === 'function' &&
+    'removeAttribute' in target &&
+    typeof target.removeAttribute === 'function'
+  );
+}
+
 const EXTERNAL_TARGET = '_blank';
 const EXTERNAL_REL = 'noopener noreferrer nofollow';
 /**
@@ -178,7 +193,9 @@ function toggledState(
 
 /**
  * C-Pressable: the one press target. Pressed runs MO-press on its content (a scale, never a move),
- * paints pressedBg, or both; a pointer paints hoverBg where asked; focus draws the ring. A
+ * paints pressedBg, or both; a pointer paints hoverBg where asked; focus draws the ring. A control
+ * that waits (`state.busy`) is inactive: it says it is disabled and busy, takes no press and follows
+ * no link, and keeps its place in the Tab order and the focus it was pressed with (D-971). A
  * C-Pressable never holds another.
  */
 export function Pressable({
@@ -210,6 +227,37 @@ export function Pressable({
   const motion = usePressMotion(pressScale, preview.pressed === true);
   const [isHovered, setHovered] = useState(false);
   const [isFocused, setFocused] = useState(false);
+  const host = useRef<ViewInstance | null>(null);
+  const busy = state?.busy === true;
+
+  // The press target serves the control's own handle and the caller's.
+  const attach = useCallback(
+    (target: ViewInstance | null): void => {
+      host.current = target;
+      if (typeof ref === 'function') {
+        ref(target);
+      } else if (ref !== undefined && ref !== null) {
+        ref.current = target;
+      }
+    },
+    [ref],
+  );
+
+  // The web's press target writes `aria-disabled` for a disabled control only, and with it takes
+  // the control out of the Tab order and, on a button, out of reach of the focus. A control that
+  // waits keeps both, so the attribute alone is written on its element here. A disabled control's
+  // attribute is the press target's own; a phone has no attributes and reads the state it is given.
+  useLayoutEffect(() => {
+    const target: unknown = host.current;
+    if (disabled || !takesAttributes(target)) {
+      return;
+    }
+    if (busy) {
+      target.setAttribute('aria-disabled', 'true');
+    } else {
+      target.removeAttribute('aria-disabled');
+    }
+  }, [busy, disabled]);
 
   const pressed = motion.isPressed;
   const hovered = isHovered || preview.hovered === true;
@@ -218,6 +266,9 @@ export function Pressable({
   const moves = feedback === 'move' || feedback === 'moveAndFill';
 
   const press = (): void => {
+    if (busy) {
+      return;
+    }
     if (haptic !== undefined) {
       playHaptic(haptic);
     }
@@ -230,7 +281,7 @@ export function Pressable({
   // browser, which follows nothing: Enter clicks it, and Space, as on any link, does not.
   const onKeyDown = (event: KeyDownEvent): void => {
     const { key, repeat } = event.nativeEvent;
-    if (disabled || role === 'button' || repeat === true) {
+    if (disabled || busy || role === 'button' || repeat === true) {
       return;
     }
     const pressesOn = role === 'link' ? (href === undefined ? 'Enter' : null) : ' ';
@@ -277,7 +328,7 @@ export function Pressable({
 
   const target = (
     <NativePressable
-      ref={ref}
+      ref={attach}
       {...(external ? EXTERNAL_ANCHOR : {})}
       {...(current ? CURRENT_ITEM : {})}
       {...(focusable ? {} : NOT_A_TAB_STOP)}
@@ -289,13 +340,15 @@ export function Pressable({
       aria-checked={state?.checked}
       aria-expanded={state?.expanded}
       aria-busy={state?.busy}
-      aria-disabled={disabled}
-      disabled={disabled}
+      // A phone hears a waiting control as disabled too. Its press target lets `disabled` win
+      // over the state, so the prop is given only where the control is disabled outright.
+      aria-disabled={disabled || busy}
+      disabled={disabled ? true : undefined}
       testID={testID}
       hitSlop={slop}
       style={style}
       onPress={press}
-      onLongPress={onLongPress}
+      onLongPress={busy ? undefined : onLongPress}
       delayLongPress={gesture.longPressMs}
       onPressIn={motion.handlers.onPressIn}
       onPressOut={motion.handlers.onPressOut}
@@ -320,8 +373,8 @@ export function Pressable({
     </NativePressable>
   );
 
-  // A disabled link is not wrapped, so nothing can follow it.
-  if (href === undefined || disabled) {
+  // A disabled link is not wrapped, and neither is one that waits, so nothing can follow it.
+  if (href === undefined || disabled || busy) {
     return target;
   }
   assertRouterPath(href); // the router's generated route types cannot name a path that arrives as a prop

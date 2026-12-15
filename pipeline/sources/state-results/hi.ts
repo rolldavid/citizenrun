@@ -4,7 +4,9 @@
 // linked from the results page; those of 2018 to 2022 under
 // `files.hawaii.gov/elections/files/results/<year>/<general|primary>/`. The file names no county,
 // and a county contest's title is often the office alone (`Mayor`), so its jurisdiction is left
-// unknown. One download per date.
+// unknown. One download per date. The State of Hawaii's terms forbid automated access
+// (data/sources.yaml marks the entry link only, so the fetcher refuses both hosts): the source
+// ships as `terms` and makes no request until the Office of Elections permits it (OI-local-fetches).
 import { SATURDAY, novemberElectionDay, nthWeekdayOfMonth, rulesFor } from '@citizenrun/rules';
 import { parse as parseCsv } from 'csv-parse/sync';
 import type { RunContext } from '../../lib/runner.ts';
@@ -233,7 +235,8 @@ export const hiResults: StateResultsSource = {
   // The id joins ResultsSourceId when the reader is registered.
   id: SOURCE_ID as ResultsSourceId,
   state: 'HI',
-  status: 'export',
+  // The terms forbid automated access: no request is made (D-331).
+  status: 'terms',
   resolver: 'inventory',
   // No certified label of the media files is recorded.
   certifiedLabel: null,

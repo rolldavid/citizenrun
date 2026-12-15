@@ -78,6 +78,32 @@ function holds(field: ExtractionField, raw: string, quote: string): boolean {
   return result !== 'value_not_in_quote';
 }
 
+describe('vacancies and candidate names', () => {
+  it('vacancy needs a vacancy word', () => {
+    expect(holds('vacant_seats', '1', 'One seat is vacant')).toBe(true);
+    expect(holds('vacant_seats', '1', 'One seat')).toBe(false);
+    expect(holds('vacant_seats', '2', 'Two seats remain unfilled.')).toBe(true);
+    expect(holds('vacant_seats', '1', 'There is 1 open  seat on the board.')).toBe(true);
+    expect(holds('vacant_seats', '1', 'A vacancy exists in 1 seat.')).toBe(true);
+    // The count must be stated too.
+    expect(holds('vacant_seats', '2', 'One seat is vacant')).toBe(false);
+  });
+
+  it('candidate name inside the quote', () => {
+    const text = 'Candidates for City Council:\nJane Q. Doe, 12 Fixture Lane\nFixture Person Two';
+    expect(ground('candidate_name', 'Jane Q. Doe', 'Jane Q. Doe, 12 Fixture Lane', text)).toEqual({
+      kept: 'Jane Q. Doe',
+      scanned: false,
+    });
+    expect(ground('candidate_name', 'Jane Doe', 'Jane Q. Doe, 12 Fixture Lane', text)).toBe(
+      'value_not_in_quote',
+    );
+    expect(ground('candidate_name', 'Jane Q. Doe', 'Jane Q. Doe, 14 Other Lane', text)).toBe(
+      'not_grounded',
+    );
+  });
+});
+
 describe('groundFinding', () => {
   it('grounds on the text that was sent', () => {
     const quote = 'paid an annual salary of $52,941';

@@ -23,7 +23,7 @@ import {
 } from './common.ts';
 import type { FieldMetaRow } from './common.ts';
 
-export const BJurisdictionSchema = z.strictObject({
+const BJurisdictionObject = z.strictObject({
   source_key: SourceKeySchema,
   kind: z.enum([
     'state',
@@ -51,8 +51,21 @@ export const BJurisdictionSchema = z.strictObject({
   census_active: z.boolean().nullable(),
   label_lng: z.number().min(-180).max(180).nullable(), // jurisdictions.label_point; null with no exact boundary
   label_lat: z.number().min(-90).max(90).nullable(),
+  // The government's full-time equivalent employment (Census ASPEP) and its survey year, with its
+  // proof in field_meta. Optional so a row of an earlier revision, or one with neither, still parses.
+  government_employees_fte: z.int().min(0).nullable().optional(),
+  government_employees_year: z.int().min(1990).max(2100).nullable().optional(),
   field_meta: FieldMetaMapSchema,
 });
+export const BJurisdictionSchema = BJurisdictionObject.refine(
+  (j) =>
+    j.government_employees_fte === null || j.government_employees_fte === undefined
+      ? (j.government_employees_year ?? null) === null &&
+        j.field_meta.government_employees_fte === undefined
+      : (j.government_employees_year ?? null) !== null &&
+        j.field_meta.government_employees_fte !== undefined,
+  'a government_employees_fte needs its year and its proof in field_meta, and a null one neither',
+);
 export type BJurisdiction = z.infer<typeof BJurisdictionSchema>;
 
 export const BDistrictSchema = z.strictObject({
@@ -264,6 +277,30 @@ export const BOfficePowerSchema = z
   })
   .refine((p) => p.confidence === 'low' || (p.quote !== null && p.source_url !== null));
 export type BOfficePower = z.infer<typeof BOfficePowerSchema>;
+
+/** The periods a pay amount is stated for, as the office's pay columns name them (D-1024). */
+export const OFFICE_PAY_YEAR_PERIODS = ['year', 'month', 'meeting', 'day'] as const;
+/** What states the amount: a law, ordinance or salary schedule (`statute`), or a compensation register or payroll (`register`). */
+export const OFFICE_PAY_YEAR_BASES = ['statute', 'register'] as const;
+
+/** One office's pay for one year and period, as its source states it (B-office_pay_years, D-1024): a full bundle only. */
+export const BOfficePayYearSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // '<office key>|<year>|<period>'
+    office_key: SlugSchema,
+    year: z.int().min(2000).max(2100),
+    period: z.enum(OFFICE_PAY_YEAR_PERIODS),
+    amount_cents: z.int().min(0),
+    basis: z.enum(OFFICE_PAY_YEAR_BASES),
+    source_url: SafeUrlSchema,
+    quote: text(2000),
+    checked_at: IsoInstantSchema,
+  })
+  .refine(
+    (p) => p.source_key === `${p.office_key}|${String(p.year)}|${p.period}`,
+    'source_key is <office key>|<year>|<period>',
+  );
+export type BOfficePayYear = z.infer<typeof BOfficePayYearSchema>;
 
 export const DeadlineConflictSchema = z.strictObject({
   track: TrackSchema,

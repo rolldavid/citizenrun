@@ -1,0 +1,11 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_bill (id, identifier, title, classification, subject, legislative_session_id, from_organization_id, first_action_date) FROM stdin;
+ocd-bill/00000000-0000-4000-8000-0000000000b1	HB 1	A fixture act on roads	{bill}	{Transportation}	ocd-legislative-session/00000000-0000-4000-8000-000000002016	ocd-organization/00000000-0000-4000-8000-0000000000c1	2016-01-12
+ocd-bill/00000000-0000-4000-8000-0000000000b2	HB 20	A fixture act on schools	{bill}	{Education}	ocd-legislative-session/00000000-0000-4000-8000-000000002017	ocd-organization/00000000-0000-4000-8000-0000000000c1	2017-01-10
+ocd-bill/00000000-0000-4000-8000-0000000000b3	SB 3	A fixture act on water	{bill}	{}	ocd-legislative-session/00000000-0000-4000-8000-000000002023	ocd-organization/00000000-0000-4000-8000-0000000000c2	2023-01-09
+ocd-bill/00000000-0000-4000-8000-0000000000b4	HB 40	A fixture act on parks	{bill}	{}	ocd-legislative-session/00000000-0000-4000-8000-000000002017	ocd-organization/00000000-0000-4000-8000-0000000000c1	2017-01-17
+ocd-bill/00000000-0000-4000-8000-0000000000b5	HB 50	A fixture bill no roll call names	{bill}	{}	ocd-legislative-session/00000000-0000-4000-8000-000000002017	ocd-organization/00000000-0000-4000-8000-0000000000c1	2017-02-01
+\.

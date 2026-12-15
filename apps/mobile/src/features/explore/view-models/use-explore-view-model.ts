@@ -11,8 +11,7 @@ import { useUserFollowToggle } from '@/features/profile';
 import { useMe } from '@/features/system';
 import {
   navigateTo,
-  subscribePendingExploreOffice,
-  takePendingExploreOffice,
+  clearExploreOfficeParam,
   takeSearchFocusRequest,
   useScreenFocused,
 } from '@/lib/navigation';
@@ -32,6 +31,7 @@ import { useExploreMix, useOfficeGrid } from '../data/use-explore-grid';
 import { useFilterCount } from '../data/use-filter-count';
 import { useMapResources } from '../data/use-map-resources';
 import { useMyDistricts } from '../data/use-my-districts';
+import { useOfficeForMap } from '../data/use-office-for-map';
 import { useOfficeSearch, useRecordSearchClick } from '../data/use-office-search';
 import { usePlaceSheet } from '../data/use-place-sheet';
 import { useSuggestPlaces } from '../data/use-place-search';
@@ -75,6 +75,7 @@ import { nearMeDecision } from './near-me';
 import type { NearMeDecision, NearMeInput } from './near-me';
 
 export type UseExploreViewModelInput = {
+  office?: string | null;
   view: 'map' | null;
   mapRef: RefObject<OfficeMapHandle | null>;
 };
@@ -112,6 +113,7 @@ type State = {
   places: readonly PlaceRow[];
   chosenLevel: MapLevel | null; // null until decided
   metric: MapMetric;
+  clearedSeq: number;
   selection: MapSelection | null;
   highlight: OfficeMapProps['highlight'];
   cameraRequest: MapCameraRequest | null;
@@ -143,6 +145,7 @@ function initialState(view: 'map' | null): State {
     places: NO_PLACES,
     chosenLevel: null,
     metric: 'opportunity',
+    clearedSeq: 0,
     selection: null,
     highlight: null,
     cameraRequest: null,
@@ -172,6 +175,7 @@ type Live = {
   placeSeq: number;
   placePoints: Map<string, LngLat>;
   cameraSeq: number;
+  officeLink: 'pending' | 'applied' | 'cleared';
   nearMeBusy: boolean;
   mounted: boolean;
 };
@@ -185,6 +189,7 @@ function newLive(): Live {
     placeSeq: 0,
     placePoints: new Map(),
     cameraSeq: 0,
+    officeLink: 'pending',
     nearMeBusy: false,
     mounted: true,
   };
@@ -226,7 +231,8 @@ function uniqueOffices(pages: readonly { items: readonly OfficeSummary[] }[]): O
 
 /** SCR-explore. */
 export function useExploreViewModel(input: UseExploreViewModelInput): ExploreViewModel {
-  const { view, mapRef } = input;
+  const { view, mapRef, office = null } = input;
+  const linked = useOfficeForMap(office);
   const { me, source: meSource } = useMe();
   const hasLocation = me?.location.isSet ?? false;
   const viewerIssueIds = useMemo(
@@ -242,7 +248,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     [toggles, run],
   );
 
-  const [state, update] = useReducer(applyUpdate, view, initialState);
+  const [state, update] = useReducer(applyUpdate, office === null ? view : 'map', initialState);
   const {
     mode,
     preloadOnMount,
@@ -405,13 +411,32 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     update(SEARCH_CLOSED);
   }, []);
 
-  // An office handed over by the mini map row: taken once.
-  const takeHandedOffice = useCallback((): boolean => {
-    const office = takePendingExploreOffice();
-    if (office === null) return false;
+  // Mark a pending link consumed too. A slow response cannot replace a newer manual choice.
+  const forgetOffice = useCallback(() => {
+    if (office === null || liveRef.current.officeLink === 'cleared') return;
+    liveRef.current.officeLink = 'cleared';
+    clearExploreOfficeParam();
+  }, [office]);
+
+  useEffect(() => {
+    if (view === 'map' || office !== null) update({ mode: 'map' });
+  }, [view, office]);
+
+  useEffect(() => {
+    liveRef.current.officeLink = 'pending';
+    if (office !== null) update({ ...NO_SELECTION, cameraRequest: null });
+  }, [office]);
+
+  useEffect(() => {
     const live = liveRef.current;
+    if (office === null || live.officeLink !== 'pending') return;
+    if (linked.data === undefined) {
+      if (linked.isError) forgetOffice();
+      return;
+    }
+    live.officeLink = 'applied';
     live.cameraSeq += 1;
-    const opened = selectionForOffice(office, live.cameraSeq);
+    const opened = selectionForOffice(linked.data, live.cameraSeq);
     closeSearch();
     update((current) => ({
       mode: 'map',
@@ -421,21 +446,16 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
       highlight: null,
       hoveredIndex: null,
     }));
-    return true;
-  }, [closeSearch]);
+  }, [closeSearch, office, linked.data, linked.isError, forgetOffice]);
 
-  useEffect(() => {
-    takeHandedOffice();
-    return subscribePendingExploreOffice(() => {
-      takeHandedOffice();
-    });
-  }, [takeHandedOffice]);
-
-  useEffect(() => {
-    if (view === 'map' && !takeHandedOffice()) {
-      update({ mode: 'map' });
-    }
-  }, [view, takeHandedOffice]);
+  const changeSelection = (next: MapSelection | null): void => {
+    forgetOffice();
+    update((current) => ({
+      ...NO_SELECTION,
+      selection: next,
+      clearedSeq: current.clearedSeq + (current.selection !== null && next === null ? 1 : 0),
+    }));
+  };
 
   const onQueryChange = (text: string): void => {
     const live = liveRef.current;
@@ -497,6 +517,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     const area = regionOf(point);
     // A place outside the covered areas is not followed.
     if (area === null || coverage === null || !coverage.areas.includes(area)) return;
+    forgetOffice();
     closeSearch();
     live.cameraSeq += 1;
     update({
@@ -602,14 +623,13 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         isOffline: !online,
         firstOpenSequence: false,
         onLevelChange: (next) => {
+          forgetOffice();
           update({ ...NO_SELECTION, chosenLevel: next });
         },
         onMetricChange: (next) => {
           update({ metric: next });
         },
-        onSelectionChange: (next) => {
-          update({ ...NO_SELECTION, selection: next });
-        },
+        onSelectionChange: changeSelection,
         onNearMe,
         // Kept in memory and sent nowhere.
         onViewportChange: (viewport) => {
@@ -672,11 +692,12 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
           },
           onClose: () => {
             mapRef.current?.clearSelection();
-            update(NO_SELECTION);
+            changeSelection(null);
           },
         };
 
   const mapData: ExploreMap = {
+    clearedSeq: state.clearedSeq,
     status: mapStatus,
     props,
     sheet,

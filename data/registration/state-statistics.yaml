@@ -3,6 +3,8 @@
 # legislative district as a file a reader can take; `id` is the state's `<st>-registration-stats` row of
 # data/sources.yaml, which holds the URL, terms, robots decisions and the notes on the file's layout.
 # Only aggregate counts are read; a file of individual voters is never a statistics source (D-084).
+# `party_columns` keeps a level's registration by party (party key: the file's column), from which
+# a county party committee's electorate is set (R-037); a state that publishes none names none.
 states:
   - id: ks-registration-stats
     state: KS
@@ -21,6 +23,8 @@ states:
         count_column: Total
         active_column: null
         filter: null
+        # The By County sheet counts each recognised party in its own column.
+        party_columns: { democratic: Democratic, republican: Republican, libertarian: Libertarian }
       - level: cd
         label_column: U.S. Congressional District
         count_column: Total
@@ -50,6 +54,7 @@ states:
         count_column: Total Count of All Voters
         active_column: null
         filter: null
+        party_columns: { democratic: Dem, republican: Rep }
     as_of: { kind: page_text, pattern: 'Information as of (\d{1,2}/\d{1,2}/\d{4})' }
 
   - id: va-registration-stats

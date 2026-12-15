@@ -58,9 +58,14 @@ export function Notice({ kind, text, icon, action, testID }: NoticeProps): JSX.E
   const theme = useTheme();
   const layout = useBreakpoint();
   const tone = kind === 'error' ? 'danger' : 'primary';
-  const stacked = layout.isNarrow && action !== undefined;
+  // The text size in use, as a share of the size the type roles are drawn at.
+  const scale = theme.textScale * layout.fontScale;
+  // Beside the sentence the action takes its own width first. On a narrow screen, and on any phone
+  // with larger text, what it leaves is a column too narrow to read: the action goes under.
+  const stacked =
+    action !== undefined && (layout.isNarrow || (layout.breakpoint === 'compact' && scale > 1));
   // One line of the sentence at the text size in use: the icon is centered on it.
-  const line = typeRoles.body.lineHeight * theme.textScale * layout.fontScale;
+  const line = typeRoles.body.lineHeight * scale;
   return (
     <View
       style={[BOX, stacked ? STACKED : BESIDE, { backgroundColor: theme.color.noticeBg }]}

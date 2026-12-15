@@ -50,6 +50,23 @@ function clients(
   ]);
 }
 
+/**
+ * Matter 11804 of the fixture last changed on 2022-12-01: inside the window since it starts on
+ * 2018-01-01 (D-1024). Its history is a made-up reply with one veto of 2022.
+ */
+const OLD_MATTER = '11804';
+function oldMatterHistory(): Answer {
+  return {
+    body: JSON.stringify([
+      {
+        MatterHistoryActionName: 'vetoed by the Mayor',
+        MatterHistoryActionDate: '2022-11-28T00:00:00',
+      },
+    ]),
+    contentType: JSON_TYPE,
+  };
+}
+
 /** Answers the four fixture replies by path; `override` answers first when it returns one. */
 function harness(override: (url: URL) => Answer | undefined = () => undefined) {
   const bucket = createMemoryBucket();
@@ -62,6 +79,7 @@ function harness(override: (url: URL) => Answer | undefined = () => undefined) {
     }
     if (url.pathname.endsWith('/matters')) return fixture('zz-fixtureville-matters-vetoed.json');
     const history = /\/matters\/(\d+)\/histories$/.exec(url.pathname);
+    if (history?.[1] === OLD_MATTER) return oldMatterHistory();
     if (history !== null) return fixture(`zz-fixtureville-histories-${history[1] ?? ''}.json`);
     return undefined;
   });
@@ -78,11 +96,12 @@ describe('mayoral vetoes from Legistar matter histories', () => {
     });
     expect(read.stop).toBe('done');
     expect(read.done).toEqual(['fixtureville']);
-    // Statuses, the one vetoed status's matters, and the two matters in the window's histories.
-    expect(read.requests).toBe(4);
+    // Statuses, the one vetoed status's matters, and the three matters in the window's histories.
+    expect(read.requests).toBe(5);
     expect(fetcher.requests.map((r) => new URL(r.req.url).pathname)).toEqual([
       '/v1/fixtureville/matterstatuses',
       '/v1/fixtureville/matters',
+      '/v1/fixtureville/matters/11804/histories',
       '/v1/fixtureville/matters/12011/histories',
       '/v1/fixtureville/matters/12098/histories',
     ]);
@@ -90,6 +109,27 @@ describe('mayoral vetoes from Legistar matter histories', () => {
       `MatterStatusId eq 41 and MatterLastModifiedUtc ge datetime'${LOCAL_EXECUTIVE_FROM}'`,
     );
     expect(output.rows).toEqual([
+      {
+        // A veto of 2022, inside the window that starts on 2018-01-01.
+        key: 'exec:NC:matter_vetoed:legistar:fixtureville:11804@2022-11-28',
+        kind: 'matter_vetoed',
+        scope: 'NC',
+        office_key: MAYOR_DURHAM_OFFICE,
+        person_key: MAYOR_DURHAM,
+        holder_basis: 'term_dates',
+        holder_conflict: false,
+        measure_key: 'legistar:fixtureville:11804',
+        identifier: 'CB 120390',
+        title: 'AN ORDINANCE relating to a fixture fee schedule.',
+        action_date: '2022-11-28',
+        action_text: 'vetoed by the Mayor',
+        number: null,
+        agreement_model: null,
+        source_url:
+          'https://fixtureville.legistar.com/LegislationDetail.aspx?ID=11804&GUID=5D2C7A10-2222-4B3E-8F21-000000011804',
+        document_url: null,
+        checked_at: NOW,
+      },
       {
         key: 'exec:NC:matter_vetoed:legistar:fixtureville:12011@2024-03-08',
         kind: 'matter_vetoed',
@@ -132,9 +172,9 @@ describe('mayoral vetoes from Legistar matter histories', () => {
         checked_at: NOW,
       },
     ]);
-    expect(output.report.by_kind.matter_vetoed).toBe(2);
-    expect(output.report.holder.resolved).toBe(2);
-    expect(output.report.single_source).toBe(2);
+    expect(output.report.by_kind.matter_vetoed).toBe(3);
+    expect(output.report.holder.resolved).toBe(3);
+    expect(output.report.single_source).toBe(3);
     expect(output.queues.holderConflicts).toEqual([]);
   });
 
@@ -149,10 +189,10 @@ describe('mayoral vetoes from Legistar matter histories', () => {
         verified_on: '2026-12-13',
       }),
     });
-    // Matter 12011's history holds "vetoed by the Mayor" and the council's "veto sustained",
-    // neither in this client's list.
+    // Matters 11804 and 12011 hold "vetoed by the Mayor", and 12011 the council's "veto
+    // sustained": none in this client's list.
     expect(read.drafts.map((d) => d.ref)).toEqual(['legistar:fixtureville:12098@2025-06-20']);
-    expect(read.dropped).toEqual({ legistar_matter_without_veto_action: 1 });
+    expect(read.dropped).toEqual({ legistar_matter_without_veto_action: 2 });
   });
 
   it('a client without the key is skipped with no request', async () => {
@@ -184,14 +224,18 @@ describe('mayoral vetoes from Legistar matter histories', () => {
     expect(fetcher.requests).toHaveLength(0);
   });
 
-  it('the since bound reaches the filter, and a veto dated before the window is counted', async () => {
+  it('the since bound reaches the filter, and a veto dated before 2018-01-01 is counted', async () => {
     const early = harness((url) =>
       url.pathname.endsWith('/matters/12098/histories')
         ? {
             body: JSON.stringify([
               {
                 MatterHistoryActionName: "Mayor's Veto",
-                MatterHistoryActionDate: '2022-12-30T00:00:00',
+                MatterHistoryActionDate: '2017-12-29T00:00:00',
+              },
+              {
+                MatterHistoryActionName: "Mayor's Veto",
+                MatterHistoryActionDate: '2018-01-02T00:00:00',
               },
             ]),
             contentType: JSON_TYPE,
@@ -210,7 +254,12 @@ describe('mayoral vetoes from Legistar matter histories', () => {
     // Every fixture matter last changed before that bound, so the rows are re-checked away.
     expect(read.drafts).toEqual([]);
     const window = await readLocalVetoes(early.ctx, { scope: 'NC', index, clients: clients() });
-    expect(window.drafts.map((d) => d.ref)).toEqual(['legistar:fixtureville:12011@2024-03-08']);
+    expect(LOCAL_EXECUTIVE_FROM).toBe('2018-01-01');
+    expect(window.drafts.map((d) => d.ref)).toEqual([
+      'legistar:fixtureville:11804@2022-11-28',
+      'legistar:fixtureville:12011@2024-03-08',
+      'legistar:fixtureville:12098@2018-01-02',
+    ]);
     expect(window.dropped).toEqual({ legistar_veto_before_window: 1 });
   });
 

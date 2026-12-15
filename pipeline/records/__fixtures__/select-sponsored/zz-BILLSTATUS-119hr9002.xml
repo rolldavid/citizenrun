@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!-- A made-up status file for the selection tests: no such measure exists. Its primary sponsor is
+     a former member and a current member only cosponsors it, so rule 6 selects nothing. -->
+<billStatus>
+  <version>3.0.0</version>
+  <bill>
+    <number>9002</number>
+    <updateDate>2026-03-02T09:00:00Z</updateDate>
+    <originChamber>House</originChamber>
+    <originChamberCode>H</originChamberCode>
+    <type>HR</type>
+    <introducedDate>2026-02-12</introducedDate>
+    <congress>119</congress>
+    <actions>
+      <item>
+        <actionDate>2026-02-12</actionDate>
+        <text>Referred to the Fixture Committee.</text>
+        <type>IntroReferral</type>
+      </item>
+    </actions>
+    <sponsors>
+      <item>
+        <bioguideId>Z900003</bioguideId>
+      </item>
+    </sponsors>
+    <cosponsors>
+      <item>
+        <bioguideId>Z900001</bioguideId>
+        <sponsorshipDate>2026-02-13</sponsorshipDate>
+      </item>
+    </cosponsors>
+    <title>Fixture Second Act</title>
+    <textVersions>
+      <item>
+        <type>Introduced in House</type>
+        <date>2026-02-12T05:00:00Z</date>
+        <formats>
+          <item>
+            <url>https://www.govinfo.gov/content/pkg/BILLS-119hr9002ih/xml/BILLS-119hr9002ih.xml</url>
+          </item>
+        </formats>
+      </item>
+    </textVersions>
+  </bill>
+</billStatus>

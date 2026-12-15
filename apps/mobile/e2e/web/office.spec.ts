@@ -318,6 +318,9 @@ test('step 2: the sources sheet links each source with its date', async ({ page 
   const { officeWithDeadline } = seedFacts();
   await page.goto(`/office/${officeWithDeadline}`);
   await expect(page.getByTestId(office.dealLine)).toBeVisible();
+  // The posts load after the page and their grid takes its height a pass later. A press before
+  // then scrolls a shorter page, and the page behind the sheet stands elsewhere in the capture.
+  await expect(page.getByTestId(office.postGrid)).toBeVisible();
   await page.getByTestId(office.sourcesOpen.id('1')).click();
   const sheet = page.getByTestId(office.sourcesSheet);
   await expect(sheet).toBeVisible();
