@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { HostInstance } from 'react-native';
@@ -7,12 +7,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { motion } from '@/ui/motion';
 import { color, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
+import { Dialog } from './dialog';
 import { Menu } from './menu';
 import type { MenuProps } from './menu';
 import { GROUND, PREVIEW, STATES } from './menu.fixtures';
+import { Pressable } from './pressable';
+import { Sheet } from './sheet';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -280,6 +284,234 @@ describe('Menu', () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Report' }));
       expect(order).toEqual(['close', 'select report']);
     }
+  });
+
+  it('what a row opens finds the menu gone', () => {
+    for (const at of [COMPACT, EXPANDED]) {
+      const SHEET = 'probe.next';
+      function Chain(): JSX.Element {
+        const anchor = useRef<HostInstance>(null);
+        const [menu, setMenu] = useState(true);
+        const [next, setNext] = useState(false);
+        const items = STATES.otherPost.items.map((item) => ({
+          ...item,
+          onSelect: () => {
+            setNext(true);
+          },
+        }));
+        return (
+          <>
+            <View ref={anchor} testID={ANCHOR} />
+            <Menu
+              {...STATES.otherPost}
+              open={menu}
+              items={items}
+              anchor={anchor}
+              onClose={() => {
+                setMenu(false);
+              }}
+            />
+            <Sheet
+              open={next}
+              onClose={() => {
+                setNext(false);
+              }}
+              title="Next"
+              testID={SHEET}
+            >
+              <View />
+            </Sheet>
+          </>
+        );
+      }
+      cleanup();
+      setViewport(at[0], at[1]);
+      renderWithProviders(<Chain />);
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Report' }));
+      // The menu does not stay for its way out: a phone cannot put the next layer up beside one
+      // it is still taking down.
+      expect(screen.queryByRole('menu'), String(at[0])).toBeNull();
+      expect(screen.queryByTestId(SHEET), String(at[0])).not.toBeNull();
+    }
+  });
+
+  it('the menu is opened from its control, which takes the focus back when the menu closes', () => {
+    for (const at of [COMPACT, EXPANDED]) {
+      function Held(): JSX.Element {
+        const anchor = useRef<HostInstance>(null);
+        const [open, setOpen] = useState(false);
+        return (
+          <>
+            <Pressable
+              ref={anchor}
+              role="button"
+              label="More"
+              testID={ANCHOR}
+              onPress={() => {
+                setOpen(true);
+              }}
+            >
+              <View />
+            </Pressable>
+            <Menu
+              {...STATES.otherPost}
+              open={open}
+              anchor={anchor}
+              onClose={() => {
+                setOpen(false);
+              }}
+            />
+          </>
+        );
+      }
+      cleanup();
+      setViewport(at[0], at[1]);
+      renderWithProviders(<Held />);
+      const focused = (): string | null =>
+        document.activeElement?.getAttribute('data-testid') ?? null;
+      // Opened by a pointer, in a browser where a press does not focus a button.
+      expect(focused(), String(at[0])).not.toBe(ANCHOR);
+      fireEvent.click(screen.getByTestId(ANCHOR));
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      // The menu has the focus while it is up.
+      expect(screen.getByTestId(STATES.otherPost.testID).contains(document.activeElement)).toBe(
+        true,
+      );
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Report' }));
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      expect(screen.queryByRole('menu'), String(at[0])).toBeNull();
+      expect(focused(), String(at[0])).toBe(ANCHOR);
+    }
+  });
+
+  it('a layer a row opens gives the focus back to the control of the menu', () => {
+    for (const at of [COMPACT, EXPANDED]) {
+      const NEXT = 'probe.next';
+      function Chain(): JSX.Element {
+        const anchor = useRef<HostInstance>(null);
+        const [menu, setMenu] = useState(true);
+        const [next, setNext] = useState(false);
+        const items = STATES.otherPost.items.map((item) => ({
+          ...item,
+          onSelect: () => {
+            setNext(true);
+          },
+        }));
+        return (
+          <>
+            <Pressable ref={anchor} role="button" label="More" testID={ANCHOR}>
+              <View />
+            </Pressable>
+            <Menu
+              {...STATES.otherPost}
+              open={menu}
+              items={items}
+              anchor={anchor}
+              onClose={() => {
+                setMenu(false);
+              }}
+            />
+            <Dialog
+              open={next}
+              onClose={() => {
+                setNext(false);
+              }}
+              title="Next"
+              actions={[
+                {
+                  label: 'Cancel',
+                  variant: 'quiet',
+                  onPress: () => {
+                    setNext(false);
+                  },
+                  testID: `${NEXT}-cancel`,
+                },
+              ]}
+              testID={NEXT}
+            />
+          </>
+        );
+      }
+      cleanup();
+      setViewport(at[0], at[1]);
+      renderWithProviders(<Chain />);
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      const row = screen.getByRole('menuitem', { name: 'Report' });
+      act(() => {
+        row.focus();
+      });
+      fireEvent.click(row);
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      // The dialog is up and holds the focus.
+      const dialog = screen.getByTestId(NEXT);
+      expect(dialog.contains(document.activeElement), String(at[0])).toBe(true);
+      fireEvent.click(screen.getByTestId(`${NEXT}-cancel`));
+      act(() => {
+        vi.advanceTimersByTime(1000);
+      });
+      expect(screen.queryByTestId(NEXT), String(at[0])).toBeNull();
+      // Not on the row, which left with the menu, and not on nothing.
+      expect(document.activeElement?.getAttribute('data-testid'), String(at[0])).toBe(ANCHOR);
+    }
+  });
+
+  it('a menu its caller keeps open acts all the same, and keeps the focus', () => {
+    const onSelect = vi.fn();
+    const items = STATES.otherPost.items.map((item) => ({ ...item, onSelect }));
+    draw({ ...STATES.otherPost, items }, EXPANDED);
+    const row = screen.getByRole('menuitem', { name: 'Report' });
+    act(() => {
+      row.focus();
+    });
+    fireEvent.click(row);
+    fireEvent.click(row);
+    // Once for each choice, and the row that was pressed still has the focus.
+    expect(onSelect).toHaveBeenCalledTimes(2);
+    expect(document.activeElement).toBe(row);
+  });
+
+  it('opens again after a row was chosen', () => {
+    const view = renderWithProviders(<Anchored props={STATES.otherPost} />);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Report' }));
+    // Whoever holds the menu open after a choice keeps it: only closing takes it down.
+    expect(screen.queryByRole('menu')).not.toBeNull();
+    view.rerender(<Anchored props={{ ...STATES.otherPost, open: false }} />);
+    expect(screen.queryByRole('menu')).toBeNull();
+    view.rerender(<Anchored props={STATES.otherPost} />);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(rows()).toHaveLength(STATES.otherPost.items.length);
+  });
+
+  it('a menu closed by itself stays for its way out', () => {
+    const view = renderWithProviders(<Anchored props={STATES.otherPost} />);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    view.rerender(<Anchored props={{ ...STATES.otherPost, open: false }} />);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.sheet - 1);
+    });
+    expect(screen.queryByRole('menu')).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.queryByRole('menu')).toBeNull();
   });
 
   it('destructive comes last in danger', () => {

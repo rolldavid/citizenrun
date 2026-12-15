@@ -16,6 +16,7 @@ import type { ColorToken } from '@/ui/tokens';
 import { Avatar, avatarInitials } from './avatar';
 import { AvatarStack, AvatarStackGroundContext } from './avatar-stack';
 import type { AvatarStackProps } from './avatar-stack';
+import { useCrowdedBeside, useLargerText } from './crowded-beside';
 import { Icon } from './icon';
 import { OverTarget, TouchTold, UNTOUCHED } from './list-row';
 import { Notice } from './notice';
@@ -60,6 +61,10 @@ const CARD: ViewStyle = {
   paddingHorizontal: space.rowPadding,
   borderRadius: radius.row,
 };
+// Where an action beside the sentence would leave it a column a few letters wide, the action goes
+// under the leading element, the sentence and the dot, at the card's end.
+const CARD_STACKED: ViewStyle = { ...CARD, flexDirection: 'column', alignItems: 'stretch' };
+const CARD_LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center' };
 const MAIN: ViewStyle = { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' };
 const LEADING: ViewStyle = { marginRight: space.x3 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0, gap: space.x1 };
@@ -85,6 +90,12 @@ const DOT: ViewStyle = {
 // The part of a row that is a link while its action is a target of its own.
 const LINK_PART: ViewStyle = { flex: 1, minWidth: 0 };
 const PINNED_ACTION: ViewStyle = { marginTop: space.x2, alignItems: 'flex-end' };
+// A row, so the action stands at the end whatever its own alignment.
+const ACTION_UNDER: ViewStyle = {
+  marginTop: space.x2,
+  flexDirection: 'row',
+  justifyContent: 'flex-end',
+};
 const UNSEEN = {
   'aria-hidden': true,
   accessibilityElementsHidden: true,
@@ -190,6 +201,10 @@ export function NotificationRow({
   // A row that draws an avatar over its target moves as one with it when pressed.
   const [touch, tell] = useState(UNTOUCHED);
   const press = usePressMotion('control', touch.pressed);
+  const crowded = useCrowdedBeside(!pinned && action !== null);
+  // At the default text size the sentence is cut at three lines; with larger text it is drawn
+  // whole, so a report's outcome and a comment's words are never cut short.
+  const lines = useLargerText() ? {} : { numberOfLines: 3 };
   // A row with an address or a press is one target: a link where it leads somewhere, else a button.
   const isTarget = href !== null || onPress !== undefined;
   const role = href === null ? 'button' : 'link';
@@ -243,7 +258,7 @@ export function NotificationRow({
         )}
       </View>
       <View style={WORDS}>
-        <Text role="body" numberOfLines={3}>
+        <Text role="body" {...lines}>
           {text}
         </Text>
         <Text role="caption" tone="secondary">
@@ -262,13 +277,29 @@ export function NotificationRow({
         {dot}
       </View>
     );
+  const card: ViewStyle = crowded ? CARD_STACKED : CARD;
+  /** What the card holds: the first part with the tail beside it, or the action under them. */
+  const inCard = (first: ReactNode): ReactNode =>
+    crowded ? (
+      <>
+        <View style={CARD_LINE}>
+          {first}
+          {dot === null ? null : <View style={TAIL}>{dot}</View>}
+        </View>
+        <View style={ACTION_UNDER}>{action}</View>
+      </>
+    ) : (
+      <>
+        {first}
+        {tail}
+      </>
+    );
 
   if (!isTarget) {
     return (
       <View style={UNDER}>
-        <View style={[CARD, shadow, { backgroundColor: theme.color.surface }]} testID={testID}>
-          {main('surface')}
-          {tail}
+        <View style={[card, shadow, { backgroundColor: theme.color.surface }]} testID={testID}>
+          {inCard(main('surface'))}
         </View>
       </View>
     );
@@ -288,28 +319,31 @@ export function NotificationRow({
     // The link holds the leading element and the words; the action is its sibling in the card.
     return (
       <View style={UNDER}>
-        <View style={[CARD, shadow, { backgroundColor: theme.color.surface }]}>
-          <View style={LINK_PART}>
-            <Pressable
-              role={role}
-              {...follows}
-              {...reports}
-              label={name}
-              hover="fill"
-              feedback="fill"
-              radius={radius.small}
-              testID={testID}
-            >
-              {({ hovered, pressed }) => (
-                <>
-                  {lettered ? <TouchTold hovered={hovered} pressed={pressed} tell={tell} /> : null}
-                  {main(groundFor(hovered, pressed), room)}
-                </>
-              )}
-            </Pressable>
-            {lettered ? over(0) : null}
-          </View>
-          {tail}
+        <View style={[card, shadow, { backgroundColor: theme.color.surface }]}>
+          {inCard(
+            <View style={LINK_PART}>
+              <Pressable
+                role={role}
+                {...follows}
+                {...reports}
+                label={name}
+                hover="fill"
+                feedback="fill"
+                radius={radius.small}
+                testID={testID}
+              >
+                {({ hovered, pressed }) => (
+                  <>
+                    {lettered ? (
+                      <TouchTold hovered={hovered} pressed={pressed} tell={tell} />
+                    ) : null}
+                    {main(groundFor(hovered, pressed), room)}
+                  </>
+                )}
+              </Pressable>
+              {lettered ? over(0) : null}
+            </View>,
+          )}
         </View>
       </View>
     );

@@ -4,8 +4,11 @@
  * screening key in the operator's shell; without the key it sends nothing and exits 2.
  *
  *   ANTHROPIC_API_KEY=<key> pnpm --filter @citizenrun/ai run eval:screening [--record <dir>]
+ *
+ * A relative `--record` folder is read from the folder pnpm was run in (INIT_CWD), not from the
+ * package folder pnpm runs the script in, and it must exist before the first paid call.
  */
-import { readFileSync, realpathSync } from 'node:fs';
+import { readFileSync, realpathSync, statSync } from 'node:fs';
 import { writeFile as fsWriteFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,12 +20,13 @@ import {
   type ScreeningClient,
   type ScreenKind,
 } from '../src/screening.ts';
-import { recorderApiKey } from './env.ts';
+import { invokedFrom, recorderApiKey } from './env.ts';
 
 const EVAL_SET = new URL('../src/prompts/moderation-eval.json', import.meta.url);
 const NO_KEY_LINE =
   'eval:screening sends nothing without ANTHROPIC_API_KEY (owner input OI-anthropic-workspaces)';
 const USAGE_LINE = 'usage: eval:screening [--record <dir>]';
+const NO_FOLDER_LINE = 'eval:screening --record needs a folder that exists; nothing was sent';
 /** The recorder keeps only these response headers. */
 const KEPT_HEADERS: ReadonlySet<string> = new Set(['content-type', 'retry-after', 'request-id']);
 
@@ -180,11 +184,13 @@ export async function main(
     write?: (line: string) => void;
     writeError?: (line: string) => void;
     writeFile?: (path: string, body: string) => Promise<void>;
+    isDirectory?: (path: string) => boolean;
   },
 ): Promise<number> {
   const write = deps?.write ?? ((line: string) => void process.stdout.write(`${line}\n`));
   const writeError = deps?.writeError ?? ((line: string) => void process.stderr.write(`${line}\n`));
   const writeFile = deps?.writeFile ?? ((path: string, body: string) => fsWriteFile(path, body));
+  const isDirectory = deps?.isDirectory ?? isFolder;
 
   const args = parseArgs(argv);
   if (args === null) {
@@ -196,14 +202,23 @@ export async function main(
     writeError(NO_KEY_LINE);
     return 2;
   }
+  const initCwd = env.INIT_CWD;
+  const recordDir =
+    args.recordDir === null || initCwd === undefined || initCwd === ''
+      ? args.recordDir
+      : resolve(initCwd, args.recordDir);
+  if (recordDir !== null && !isDirectory(recordDir)) {
+    writeError(NO_FOLDER_LINE);
+    return 2;
+  }
 
   const examples = parseEvalSet(JSON.parse(readFileSync(EVAL_SET, 'utf8')) as unknown);
   const exchanges: Exchange[] = [];
   const baseFetch = deps?.fetch ?? globalThis.fetch;
-  const fetch = args.recordDir === null ? baseFetch : recordingFetch(baseFetch, exchanges);
+  const fetch = recordDir === null ? baseFetch : recordingFetch(baseFetch, exchanges);
   const byText = new Map<string, Exchange>();
   const screening = createScreeningClient({ apiKey, userAgent: 'eval-screening', fetch });
-  const client = args.recordDir === null ? screening : trackingClient(screening, exchanges, byText);
+  const client = recordDir === null ? screening : trackingClient(screening, exchanges, byText);
 
   const { passed, total, stopped } = await runEvaluation({
     client,
@@ -212,7 +227,7 @@ export async function main(
     signal: new AbortController().signal,
   });
 
-  if (args.recordDir !== null) {
+  if (recordDir !== null) {
     const recordedOn = new Date().toISOString().slice(0, 10);
     const targets: readonly (readonly [string, EvalExample | undefined])[] = [
       ['screen-allow.json', examples.find((e) => e.expect.decision === 'allow')],
@@ -221,11 +236,19 @@ export async function main(
     for (const [name, example] of targets) {
       const exchange = example === undefined ? undefined : byText.get(example.text);
       if (exchange !== undefined) {
-        await writeFile(join(args.recordDir, name), wrapperOf(exchange, recordedOn));
+        await writeFile(join(recordDir, name), wrapperOf(exchange, recordedOn));
       }
     }
   }
   return !stopped && passed === total ? 0 : 1;
+}
+
+function isFolder(path: string): boolean {
+  try {
+    return statSync(path).isDirectory();
+  } catch {
+    return false;
+  }
 }
 
 function isEntry(): boolean {
@@ -241,5 +264,6 @@ function isEntry(): boolean {
 if (isEntry()) {
   process.exitCode = await main(process.argv.slice(2), {
     ANTHROPIC_API_KEY: recorderApiKey() ?? undefined,
+    INIT_CWD: invokedFrom(),
   });
 }

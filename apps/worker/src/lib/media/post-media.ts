@@ -309,7 +309,9 @@ export async function holdForKnownMaterial(
 /**
  * Steps 10 to 12 in one transaction that locks the post before the medium, so two jobs of one post
  * never deadlock: the medium's row, its hold flag, the second look, then the post decision. A
- * medium another run already finished only gets the decision. No bucket call happens here.
+ * medium another run already finished only gets the decision. No bucket call happens here. A post
+ * its author deleted while this job ran gets a cleanup of its own: the one E-POST-03 queued may
+ * have emptied the post's prefix before this job wrote its derivatives there.
  */
 export async function recordMediaOutcome(
   ctx: JobContext,
@@ -328,6 +330,12 @@ export async function recordMediaOutcome(
       .where(eq(posts.id, postId))
       .for('update');
     if (post === undefined) {
+      const { uploadId } = target.media;
+      await ctx.enqueue(
+        'uploads.cleanup',
+        { scope: 'post', postId, uploadIds: uploadId === null ? [] : [uploadId] },
+        { tx },
+      );
       return 'settled';
     }
     const [media] = await tx

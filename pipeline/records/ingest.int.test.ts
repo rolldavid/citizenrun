@@ -274,7 +274,9 @@ afterAll(async () => {
   await removeStateDirs();
 });
 
-describe('the records ingest over the fixture sets', { timeout: CASE_MS }, () => {
+// The cases share one home bucket: the second run must follow the first, and the restore run
+// moves the dump cursor, so the cases keep their order under TEST_SHUFFLE.
+describe('the records ingest over the fixture sets', { timeout: CASE_MS, shuffle: false }, () => {
   it('Congress end to end', async () => {
     expect(congressExit).toBe(0);
     const ctx = congressCtx;
