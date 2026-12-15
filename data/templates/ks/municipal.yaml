@@ -1,0 +1,612 @@
+schema_version: 1
+state: KS
+calendar_pages:
+  - url: https://www.jocoelection.org/events-elections/upcoming-elections
+    scope: city
+    notes: The Johnson County Election Office's page of its upcoming elections, with each city election's filing deadline.
+  - url: https://sos.ks.gov/elections/candidate-information.html
+    scope: township
+    notes: The Secretary of State's candidate filing deadlines, fees and petition requirements, township officers among them.
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_021a_0001.html
+      quote: On and after January 1, 2017, all primary elections for members of the governing body and other elected officials of any municipality shall be held on the first Tuesday in August of 2017 and on such date thereafter of odd-numbered years, and all general elections for members of the governing body and other elected officials of any municipality shall be held on the Tuesday succeeding the first Monday in November of 2017 of odd-numbered years and on such date thereafter.
+      citation: K.S.A. 25-21a01(a)
+    offices:
+      - key: overland-park-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Overland Park city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://opkansas.civicweb.net/portal/members.aspx?id=10
+            quote: The mayor is elected at-large and serves a four-year term.
+            citation: Overland Park governing body
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://opkansas.civicweb.net/portal/members.aspx?id=10
+          quote: The mayor is elected at-large and serves a four-year term.
+          citation: Overland Park governing body
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: https://opkansas.civicweb.net/portal/members.aspx?id=10
+          quote: The mayor is elected at-large and serves a four-year term.
+          citation: Overland Park governing body
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_city
+        track_set: ks_muni_city_filing
+        partisan: &id001
+          value: false
+          source_url: https://sos.ks.gov/elections/election-standards/Kansas-Election-Standards-Chapter-IV-Candidates.pdf
+          quote: The fall city and school board elections are nonpartisan.
+          citation: Kansas Election Standards ch. IV (K.S.A. 25-2009)
+        powers: []
+        pay: &id002
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: overland-park-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Overland Park city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.opkansas.org/city-government/city-council-committees/city-council/
+            quote: Overland Park's Governing Body is made up of the mayor and 12 City Council members. Council members are elected from each of the city's six wards and serve staggered, four-year terms.
+            citation: Overland Park governing body
+          label_pattern: Ward {n}
+          per_district: 2
+        body_size:
+          value: 12
+          source_url: https://www.opkansas.org/city-government/city-council-committees/city-council/
+          quote: Overland Park's Governing Body is made up of the mayor and 12 City Council members. Council members are elected from each of the city's six wards and serve staggered, four-year terms.
+          citation: Overland Park governing body
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://opkansas.civicweb.net/portal/members.aspx?id=10
+          quote: Two councilmembers are elected from each of the city's six wards and serve staggered four-year terms.
+          citation: Overland Park governing body
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_city
+        track_set: ks_muni_city_filing
+        partisan: *id001
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: kansas-city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Kansas City city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor/CEO'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.wycokck.org/commissioners
+            quote: The Commission comprises a Mayor/CEO, nominated at-large, and ten Commission members. Eight of the Commission members are nominated and elected from districts. The two at-large Commission members are nominated from districts and elected at-large.
+            citation: Unified Government Board of Commissioners
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_local_cycle
+        track_set: ks_muni_city_filing
+        partisan: null
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: kansas-city-commission-district
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Kansas City city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commission, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.wycokck.org/commissioners
+            quote: The Commission comprises a Mayor/CEO, nominated at-large, and ten Commission members. Eight of the Commission members are nominated and elected from districts. The two at-large Commission members are nominated from districts and elected at-large.
+            citation: Unified Government Board of Commissioners
+          label_pattern: District {n}
+        body_size:
+          value: 10
+          source_url: https://www.wycokck.org/commissioners
+          quote: The Commission comprises a Mayor/CEO, nominated at-large, and ten Commission members. Eight of the Commission members are nominated and elected from districts. The two at-large Commission members are nominated from districts and elected at-large.
+          citation: Unified Government Board of Commissioners
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_local_cycle
+        track_set: ks_muni_city_filing
+        partisan: null
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: kansas-city-commission-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Kansas City city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commission, At-Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.wycokck.org/commissioners
+            quote: The Commission comprises a Mayor/CEO, nominated at-large, and ten Commission members. Eight of the Commission members are nominated and elected from districts. The two at-large Commission members are nominated from districts and elected at-large.
+            citation: Unified Government Board of Commissioners
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 10
+          source_url: https://www.wycokck.org/commissioners
+          quote: The Commission comprises a Mayor/CEO, nominated at-large, and ten Commission members. Eight of the Commission members are nominated and elected from districts. The two at-large Commission members are nominated from districts and elected at-large.
+          citation: Unified Government Board of Commissioners
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_local_cycle
+        track_set: ks_muni_city_filing
+        partisan: null
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: greeley-county-board-of-supervisors
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Greeley County unified government$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats: &id003
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_local_cycle
+        track_set: ks_muni_city_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: first-class-governing-body
+        office_type: city-council
+        applies_to:
+          name_pattern: ^(?!(Overland Park|Kansas City) city$).*$
+          population_min: 15001
+          population_max: null
+        title: '{jurisdiction} Governing Body'
+        seats: *id003
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_local_cycle
+        track_set: ks_muni_city_filing
+        partisan: *id001
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: second-class-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          population_min: 2001
+          population_max: 15000
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch14/014_002_0001.html
+            quote: there shall be elected on the first Tuesday in April of each odd-numbered year a mayor, council members and city treasurer.
+            citation: K.S.A. 14-201
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch14/014_002_0001.html
+          quote: The mayor, council members and city treasurer shall hold their offices for a term of two years.
+          citation: K.S.A. 14-201
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_city
+        track_set: ks_muni_city_filing
+        partisan: *id001
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: &id004
+          - &id005
+            kind: registered_voter
+            value: qualified elector of the city
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch14/014_002_0005.html
+            quote: All officers elected or appointed shall be qualified electors of said city
+            citation: K.S.A. 14-205
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: second-class-city-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: null
+          population_min: 2001
+          population_max: 15000
+        title: '{jurisdiction} City Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch14/014_002_0001.html
+            quote: there shall be elected on the first Tuesday in April of each odd-numbered year a mayor, council members and city treasurer.
+            citation: K.S.A. 14-201
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch14/014_002_0001.html
+          quote: The mayor, council members and city treasurer shall hold their offices for a term of two years.
+          citation: K.S.A. 14-201
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_city
+        track_set: ks_muni_city_filing
+        partisan: *id001
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: *id004
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: second-class-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: null
+          population_min: 2001
+          population_max: 15000
+        title: '{jurisdiction} City Council'
+        seats: *id003
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch14/014_001_0003.html
+          quote: Two council members shall be elected from each ward at the city election in odd-numbered years. Council members shall have terms of two years and until successors are elected and qualified.
+          citation: K.S.A. 14-103
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_city
+        track_set: ks_muni_city_filing
+        partisan: *id001
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - *id005
+          - kind: residency
+            value: resident of the ward
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch14/014_002_0004.html
+            quote: No person shall be eligible for the office of council member who is not at the time of election an actual resident of the ward from which elected.
+            citation: K.S.A. 14-204
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: third-class-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^(?!Greeley County unified government$).*$
+          population_min: null
+          population_max: 2000
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch15/015_002_0001.html
+            quote: Every two years an election shall be held for a mayor, and five council members. The mayor and council members shall hold their offices for two years and until their successors are elected and qualified.
+            citation: K.S.A. 15-201
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch15/015_002_0001.html
+          quote: Every two years an election shall be held for a mayor, and five council members. The mayor and council members shall hold their offices for two years and until their successors are elected and qualified.
+          citation: K.S.A. 15-201
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_city
+        track_set: ks_muni_city_filing
+        partisan: *id001
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: &id006
+          - kind: registered_voter
+            value: qualified elector of the city
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch15/015_002_0009.html
+            quote: The officers elected or appointed under this act shall be qualified electors of said city
+            citation: K.S.A. 15-209
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: third-class-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ^(?!Greeley County unified government$).*$
+          population_min: null
+          population_max: 2000
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch15/015_001_0005.html
+            quote: The council of each city governed by this act shall consist of five members.
+            citation: K.S.A. 15-105
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch15/015_001_0005.html
+          quote: The council of each city governed by this act shall consist of five members.
+          citation: K.S.A. 15-105
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch15/015_002_0001.html
+          quote: Every two years an election shall be held for a mayor, and five council members. The mayor and council members shall hold their offices for two years and until their successors are elected and qualified.
+          citation: K.S.A. 15-201
+        term_limit_terms: null
+        term_start: null
+        schedule: ks_muni_city
+        track_set: ks_muni_city_filing
+        partisan: *id001
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: *id006
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: township
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_016_0001.html
+      quote: On the Tuesday succeeding the first Monday in November of each even-numbered year, a township election shall be held in each township in the state, except in city townships.
+      citation: K.S.A. 25-1601
+    offices:
+      - key: township-trustee
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Trustee'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_016_0001.html
+            quote: At the general election held in November of 1992 and at the general election held in November of each fourth year thereafter, there shall be elected for a term of four years, a township trustee and a treasurer.
+            citation: K.S.A. 25-1601
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_016_0001.html
+          quote: At the general election held in November of 1992 and at the general election held in November of each fourth year thereafter, there shall be elected for a term of four years, a township trustee and a treasurer.
+          citation: K.S.A. 25-1601
+        term_limit_terms: null
+        term_start: &id007
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: mon
+            year_offset: 1
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_003_0013.html
+          quote: (a) Except as provided in subsection (b), the regular term of office of all state, district, county, township and municipal officers shall begin on the second Monday in January next after the election, except as otherwise provided by law.
+          citation: K.S.A. 25-313(a)
+        schedule: ks_muni_township_trustee
+        track_set: ks_muni_township_filing
+        partisan: &id008
+          value: true
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html
+          quote: 'Except as otherwise provided in subsection (b) all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
+          citation: K.S.A. 25-202(a)
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: &id009
+          - kind: registered_voter
+            value: qualified elector of the township
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch80/080_002_0002.html
+            quote: Any person who is a candidate for nomination or election to the office of trustee, clerk or treasurer of any township, or road overseer of any road district, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the township or road district.
+            citation: K.S.A. 80-202(b)
+          - kind: residency
+            value: resides in the township
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch80/080_002_0002.html
+            quote: Any person who is a candidate for nomination or election to the office of trustee, clerk or treasurer of any township, or road overseer of any road district, at the time of election or appointment, and during the term of office, shall be and must remain a qualified elector who resides in the township or road district.
+            citation: K.S.A. 80-202(b)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: township-treasurer
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_016_0001.html
+            quote: At the general election held in November of 1992 and at the general election held in November of each fourth year thereafter, there shall be elected for a term of four years, a township trustee and a treasurer.
+            citation: K.S.A. 25-1601
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_016_0001.html
+          quote: At the general election held in November of 1992 and at the general election held in November of each fourth year thereafter, there shall be elected for a term of four years, a township trustee and a treasurer.
+          citation: K.S.A. 25-1601
+        term_limit_terms: null
+        term_start: *id007
+        schedule: ks_muni_township_trustee
+        track_set: ks_muni_township_filing
+        partisan: *id008
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: *id009
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: township-clerk
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_016_0001.html
+            quote: at the general election held in November of 1994, and at the general election held in November of each fourth year thereafter, there shall be elected for a term of four years, a township clerk.
+            citation: K.S.A. 25-1601
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.ksrevisor.gov/statutes/chapters/ch25/025_016_0001.html
+          quote: at the general election held in November of 1994, and at the general election held in November of each fourth year thereafter, there shall be elected for a term of four years, a township clerk.
+          citation: K.S.A. 25-1601
+        term_limit_terms: null
+        term_start: *id007
+        schedule: ks_muni_township_clerk
+        track_set: ks_muni_township_filing
+        partisan: *id008
+        powers: []
+        pay: *id002
+        pay_range: null
+        benefits: null
+        eligibility: *id009
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
