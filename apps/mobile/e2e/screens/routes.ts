@@ -1095,6 +1095,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-basis-sheet',
+    path: '/dev/gallery?only=basis-sheet',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-record-report-sheet',
     path: '/dev/gallery?only=record-report-sheet',
     auth: 'none',
@@ -1969,6 +1975,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-committee-totals-x130',
     path: '/dev/gallery?only=committee-totals&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-basis-sheet-x130',
+    path: '/dev/gallery?only=basis-sheet&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
