@@ -11,6 +11,7 @@ import { SEED_PHRASES, phraseKey } from './data-files-phrases.ts';
 import {
   DATA_FILE_LOADERS,
   PartiesFileSchema,
+  RegistryEntrySchema,
   REGISTER_FILES,
   SnapshotSourcesFileSchema,
   SourcesFileSchema,
@@ -236,18 +237,52 @@ describe('the register files', () => {
         .map((entry) => entry.id)
         .sort(),
     ).toEqual([
+      'ak-doe-results',
+      'al-sos-results',
+      'ar-results',
+      'az-sos-results',
+      'ca-county-results',
+      'ca-sos-results',
       'clarity-enr',
       'co-sos-results',
+      'ct-sots-results',
+      'dc-boe-certified-results',
+      'de-sos-results',
+      'enhanced-voting',
       'fl-dos-results',
+      'hi-oe-results',
+      'ia-sos-results',
+      'id-results',
+      'ks-sos-results',
       'la-results',
+      'md-sbe-results',
+      'md-sbe-results-dem',
+      'md-sbe-results-np',
+      'md-sbe-results-rep',
+      'me-sos-results',
+      'mi-sos-results',
       'mn-sos-results',
+      'mo-sos-results',
+      'mt-results',
       'nc-enrs',
+      'nd-results',
       'ne-sos-results',
+      'nh-sos-results',
+      'nm-sos-results',
+      'nv-sos-results',
+      'ny-sboe-results',
       'oh-sos-results',
+      'ok-sos-results',
       'pa-dos-results',
+      'ri-boe-results',
+      'sc-results',
+      'tn-sos-results',
+      'tx-sos-results',
       'va-results',
+      'vt-sos-results',
       'wa-results',
       'wi-wec-results',
+      'wy-sos-results',
     ]);
   });
 });
@@ -598,20 +633,74 @@ describe('sourceHostRules', () => {
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
     // The hosts of the state results exports, refused on election night (7.1 rule 6).
     expect([...rules.resultsHosts].sort()).toEqual([
+      'acvote.alamedacountyca.gov',
+      'alamedacountyca.gov',
+      'app.enhancedvoting.com',
+      'archive.sos.idaho.gov',
+      'arkansas.tally-enr.com',
+      'azsos.gov',
+      'ct.elstats.civera.com',
+      'ct.elstats3.civera.com',
+      'electionarchive.vermont.gov',
+      'electionhistory.ct.gov',
+      'electionresults.dcboe.org',
+      'electionresults.mt.gov',
       'electionresults.nebraska.gov',
       'electionresults.sos.mn.gov',
+      'elections.cdn.sos.ca.gov',
+      'elections.delaware.gov',
+      'elections.hawaii.gov',
+      'elections.maryland.gov',
+      'elections.ny.gov',
       'elections.wi.gov',
+      'electionstats.sos.nm.gov',
+      'enr.sos.mo.gov',
+      'files.hawaii.gov',
       'historical.elections.virginia.gov',
+      'miboecfr.nictusa.com',
+      'nm.elstats.civera.com',
+      'nm.elstats3.civera.com',
       'results.elections.myflorida.com',
       'results.enr.clarityelections.com',
+      'results.okelections.gov',
+      'results.okelections.us',
+      'results.saccounty.gov',
+      'results.sos.nd.gov',
+      'results.texas-election.com',
       'results.vote.wa.gov',
+      'results.voteidaho.gov',
       'results.votewa.gov',
+      'rigov.s3.amazonaws.com',
       's3-us-west-2.amazonaws.com',
       's3.amazonaws.com',
+      'scvotes.gov',
+      'silverstateelection.nv.gov',
+      'sos-prod.tnsosgovfiles.com',
+      'sos.iowa.gov',
+      'sos.ks.gov',
+      'sos.nh.gov',
+      'sos.tn.gov',
+      'sos.wyo.gov',
+      'sosmt.gov',
       'va2.elstats.civera.com',
+      'voteidaho.gov',
       'voterportal.sos.la.gov',
+      'vt2.elstats.civera.com',
+      'vt2.elstats3.civera.com',
       'www.electionreturns.pa.gov',
+      'www.elections.alaska.gov',
+      'www.enr-scvotes.org',
+      'www.maine.gov',
+      'www.michigan.gov',
+      'www.nvsos.gov',
       'www.ohiosos.gov',
+      'www.ri.gov',
+      'www.sdvote.com',
+      'www.sos.alabama.gov',
+      'www.sos.arkansas.gov',
+      'www.sos.ca.gov',
+      'www.sos.nd.gov',
+      'www.sos.nh.gov',
     ]);
   });
 
@@ -881,6 +970,96 @@ describe('UnitOverrideSchema', () => {
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '1571550' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '7155' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse(base).success).toBe(false);
+  });
+});
+
+describe('data/registries.yaml and its boundary blocks', () => {
+  /** A made-up registry row of the fixture state with a boundary block. */
+  const row = (boundary: Record<string, unknown> = {}, extra: Record<string, unknown> = {}) => ({
+    state: 'NC',
+    name: 'Fixture Special Districts',
+    url: 'https://gis.example.gov/districts',
+    publisher: 'Fixture State Agency',
+    licence_text: 'Published by the Fixture State Agency.',
+    retrieved_on: '2026-11-26',
+    provides: ['boundaries'],
+    boundary: {
+      url: 'https://gis.example.gov/arcgis/rest/services/Districts/FeatureServer/0',
+      format: 'geojson',
+      name_field: 'NAME',
+      id_field: 'ID',
+      type_field: 'KIND',
+      type_values: ['6', '7'],
+      licence_text: 'Published by the Fixture State Agency.',
+      retrieved_on: '2026-11-26',
+      ...boundary,
+    },
+    ...extra,
+  });
+
+  it('accepts a boundary block and a row without one', () => {
+    expect(RegistryEntrySchema.safeParse(row()).success).toBe(true);
+    expect(
+      RegistryEntrySchema.safeParse(
+        row({ format: 'shapefile', type_field: null, type_values: null }),
+      ).success,
+    ).toBe(true);
+    const listOnly = Object.fromEntries(
+      Object.entries(row()).filter(([key]) => key !== 'boundary'),
+    );
+    expect(
+      RegistryEntrySchema.safeParse({ ...listOnly, provides: ['district_list'] }).success,
+    ).toBe(true);
+  });
+
+  it('refuses a boundary block on a row that does not provide boundaries', () => {
+    const result = RegistryEntrySchema.safeParse(row({}, { provides: ['district_list'] }));
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.message)).toContain(
+      'a row with a boundary block provides boundaries',
+    );
+  });
+
+  it('refuses a type field without type values, an unknown format, an http layer and an unknown key', () => {
+    expect(RegistryEntrySchema.safeParse(row({ type_values: null })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ type_field: null })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ type_values: [] })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ format: 'kml' })).success).toBe(false);
+    expect(
+      RegistryEntrySchema.safeParse(row({ url: 'http://gis.example.gov/layer/FeatureServer/0' }))
+        .success,
+    ).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ label_field: 'NAME' })).success).toBe(false);
+    expect(RegistryEntrySchema.safeParse(row({ retrieved_on: '26 November 2026' })).success).toBe(
+      false,
+    );
+  });
+
+  it('credits every boundary layer to its publisher through a source entry of its host', async () => {
+    const [registries, sources] = await Promise.all([loadRegistries(), loadSources()]);
+    const layers = registries.filter((entry) => entry.boundary !== undefined);
+    expect(layers.map((entry) => entry.state)).toEqual(
+      expect.arrayContaining(['AR', 'CO', 'MT', 'OR']),
+    );
+    const uncredited = layers.flatMap((entry) => {
+      const host = new URL(entry.boundary?.url ?? entry.url).hostname;
+      const credited = sources.some(
+        (source) =>
+          (source.kind === 'dataset' || source.kind === 'crawl_host') &&
+          new URL(source.url).hostname === host &&
+          source.attribution !== null &&
+          source.attribution.includes(entry.publisher),
+      );
+      return credited ? [] : [`${entry.state} ${entry.name}`];
+    });
+    expect(uncredited).toEqual([]);
+  });
+
+  it('names each boundary layer once', async () => {
+    const urls = (await loadRegistries()).flatMap((entry) =>
+      entry.boundary === undefined ? [] : [entry.boundary.url],
+    );
+    expect(new Set(urls).size).toBe(urls.length);
   });
 });
 
@@ -2182,7 +2361,7 @@ describe('the state, local and lobbying reference files', () => {
 
   it('form3lThresholdFor returns null for a missing year', () => {
     const { form3lThresholds } = loadFundingFiles(repoRoot());
-    expect(form3lThresholdFor(form3lThresholds, 2019)).toBeNull();
+    expect(form3lThresholdFor(form3lThresholds, 2016)).toBeNull();
   });
 
   it('lda registrants: digits only and no name key', async () => {
@@ -2480,6 +2659,64 @@ describe('the state, local and lobbying reference files', () => {
     ).toEqual([
       'data/records/legistar-clients.yaml: [0].office_type_ids[0]: not an office type of data/office-types.yaml',
     ]);
+  });
+
+  it('one local body seats an office type of a jurisdiction, a city set before a Legistar client', async () => {
+    const check = (partial: Partial<RecordsFiles>) =>
+      messagesOf(checkRecordsFiles(recordsFiles(partial), { rubric: RUBRIC }));
+    const [legistar] = await parseFixture('bodies-local', RecordsBodiesFileSchema);
+    const [client] = await parseFixture('legistar-clients', LegistarClientsFileSchema);
+    if (legistar === undefined || client === undefined) throw new Error('fixture missing');
+    const socrata = {
+      ...legistar,
+      key: 'legistar:socrata-fixture-city',
+      legistar_client: 'socrata-fixture-city',
+      source: 'socrata' as const,
+      sort: 9951,
+    };
+    const socrataClient = {
+      ...client,
+      client: 'socrata-fixture-city',
+      body: 'legistar:socrata-fixture-city',
+    };
+    // The Socrata set's body is kept wherever it stands; the Legistar client's is the finding.
+    for (const bodies of [
+      [legistar, socrata],
+      [socrata, legistar],
+    ]) {
+      const legistarAt = bodies.indexOf(legistar);
+      const clients = legistarAt === 0 ? [client, socrataClient] : [socrataClient, client];
+      expect(check({ bodies, legistarClients: clients })).toEqual([
+        `data/records/bodies.yaml: [${String(legistarAt)}].jurisdiction: another local body seats the same office type of this jurisdiction`,
+        `data/records/legistar-clients.yaml: [${String(legistarAt)}].jurisdiction: another client seats the same office type of this jurisdiction`,
+      ]);
+    }
+    // Two Legistar clients of one council: the later is the finding.
+    const second = {
+      ...legistar,
+      key: 'legistar:fixture-city-two',
+      legistar_client: 'fixture-city-two',
+    };
+    const secondClient = {
+      ...client,
+      client: 'fixture-city-two',
+      body: 'legistar:fixture-city-two',
+    };
+    expect(check({ bodies: [legistar, second], legistarClients: [client, secondClient] })).toEqual([
+      'data/records/bodies.yaml: [1].jurisdiction: another local body seats the same office type of this jurisdiction',
+      'data/records/legistar-clients.yaml: [1].jurisdiction: another client seats the same office type of this jurisdiction',
+    ]);
+    // Another jurisdiction, or another office type of the same one, is no repeat.
+    const elsewhere = { ...second, jurisdiction: 'census:999998' };
+    const elsewhereClient = { ...secondClient, jurisdiction: 'census:999998' };
+    expect(
+      check({ bodies: [legistar, elsewhere], legistarClients: [client, elsewhereClient] }),
+    ).toEqual([]);
+    const county = { ...second, office_type_ids: ['county-commission'] };
+    const countyClient = { ...secondClient, office_type_ids: ['county-commission'] };
+    expect(check({ bodies: [legistar, county], legistarClients: [client, countyClient] })).toEqual(
+      [],
+    );
   });
 
   it('every invalid file stops a command at start', async () => {

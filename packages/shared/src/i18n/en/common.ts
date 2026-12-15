@@ -48,6 +48,11 @@ export const common = {
       'Two sources give different dates: {{computed}} under {{citation}}, and {{scraped}} from {{domain}}. The earlier date is shown.',
     conflictNoCitation:
       'Two sources give different dates: {{computed}} by the rule, and {{scraped}} from {{domain}}. The earlier date is shown.',
+    stepConflict:
+      'Two sources give different dates. The rule in {{citation}} gives {{computed}}. {{domain}} lists {{scraped}}.',
+    stepConflictNoCitation:
+      'Two sources give different dates. The rule gives {{computed}}. {{domain}} lists {{scraped}}.',
+    stepConflictPlain: 'Two sources give different dates, {{computed}} and {{scraped}}.',
     conflictPlain:
       'Two sources give different dates: {{computed}} and {{scraped}}. The earlier date is shown.',
   },
@@ -325,7 +330,12 @@ export const common = {
     handle: { checking: 'Checking' },
     code: { hint: 'Enter the 6-digit code' },
     sheet: { close: 'Close' },
-    mapSheet: { next: 'Next place', previous: 'Previous place' },
+    mapSheet: {
+      expand: 'Expand offices',
+      collapse: 'Show map',
+      next: 'Next place',
+      previous: 'Previous place',
+    },
     link: { external: '{{label}}, opens in your browser' },
     list: { label: 'Scrolling list' },
     shortcuts: { search: 'Go to search' },

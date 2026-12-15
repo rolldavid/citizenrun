@@ -116,6 +116,8 @@ const FAMILY_BY_COLUMN: Readonly<
     timezone: REFERENCE,
     budget_cents: REFERENCE,
     budget_year: REFERENCE,
+    government_employees_fte: REFERENCE,
+    government_employees_year: REFERENCE,
     census_active: REFERENCE,
     label_point: REFERENCE,
   },

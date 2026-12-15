@@ -21,8 +21,9 @@ import {
   TurnoutClassSchema,
   text,
 } from './common.ts';
+import type { FieldMetaRow } from './common.ts';
 
-export const BJurisdictionSchema = z.strictObject({
+const BJurisdictionObject = z.strictObject({
   source_key: SourceKeySchema,
   kind: z.enum([
     'state',
@@ -50,8 +51,21 @@ export const BJurisdictionSchema = z.strictObject({
   census_active: z.boolean().nullable(),
   label_lng: z.number().min(-180).max(180).nullable(), // jurisdictions.label_point; null with no exact boundary
   label_lat: z.number().min(-90).max(90).nullable(),
+  // The government's full-time equivalent employment (Census ASPEP) and its survey year, with its
+  // proof in field_meta. Optional so a row of an earlier revision, or one with neither, still parses.
+  government_employees_fte: z.int().min(0).nullable().optional(),
+  government_employees_year: z.int().min(1990).max(2100).nullable().optional(),
   field_meta: FieldMetaMapSchema,
 });
+export const BJurisdictionSchema = BJurisdictionObject.refine(
+  (j) =>
+    j.government_employees_fte === null || j.government_employees_fte === undefined
+      ? (j.government_employees_year ?? null) === null &&
+        j.field_meta.government_employees_fte === undefined
+      : (j.government_employees_year ?? null) !== null &&
+        j.field_meta.government_employees_fte !== undefined,
+  'a government_employees_fte needs its year and its proof in field_meta, and a null one neither',
+);
 export type BJurisdiction = z.infer<typeof BJurisdictionSchema>;
 
 export const BDistrictSchema = z.strictObject({
@@ -145,6 +159,26 @@ export const EligibilityItemSchema = z.strictObject({
 });
 export type EligibilityItem = z.infer<typeof EligibilityItemSchema>;
 
+/** An https link to a body's official page; never a person's contact detail, so no address may appear in it (D-1017). */
+const BodyPageUrlSchema = SafeUrlSchema.refine(
+  (u) => !u.includes('@') && !/%40/i.test(u),
+  'a body page link holds no email address',
+);
+
+/** The office columns that link to the governing body's pages (D-1017). */
+const BODY_PAGE_COLUMNS = ['body_page_url', 'contact_url'] as const;
+
+/** A body page link is proved by the page it was read on and its link text; no link, no proof. */
+function bodyPageProved(
+  value: string | null | undefined,
+  proof: FieldMetaRow | undefined,
+): boolean {
+  if (value === null || value === undefined) {
+    return proof === undefined;
+  }
+  return proof !== undefined && proof.source_url !== null && proof.quote !== null;
+}
+
 export const BOfficeSchema = z
   .strictObject({
     source_key: SlugSchema, // equals slug
@@ -187,6 +221,10 @@ export const BOfficeSchema = z
     signatures_required: z.int().min(0).nullable(),
     where_to_file: text(500).nullable(),
     eligibility: z.array(EligibilityItemSchema).max(30).nullable(),
+    // D-1017: the governing body's official page and its contact page, each with its proof in
+    // field_meta. Optional so a row of an earlier revision, or one that has neither, still parses.
+    body_page_url: BodyPageUrlSchema.nullable().optional(),
+    contact_url: BodyPageUrlSchema.nullable().optional(),
     field_meta: FieldMetaMapSchema,
   })
   .refine((o) => o.seats_up_next === null || o.body_size === null || o.seats_up_next <= o.body_size)
@@ -219,7 +257,11 @@ export const BOfficeSchema = z
     (o) =>
       !o.placeholder ||
       (o.pay_max_cents === null && o.pay_max_period === null && o.pay_max_annual_cents === null),
-  ); // a placeholder office has no pay maximum
+  ) // a placeholder office has no pay maximum
+  .refine(
+    (o) => BODY_PAGE_COLUMNS.every((column) => bodyPageProved(o[column], o.field_meta[column])),
+    'a body page or contact page needs its page URL and link text in field_meta, and a null one no proof',
+  ); // D-1017
 export type BOffice = z.infer<typeof BOfficeSchema>;
 
 export const BOfficePowerSchema = z
@@ -235,6 +277,30 @@ export const BOfficePowerSchema = z
   })
   .refine((p) => p.confidence === 'low' || (p.quote !== null && p.source_url !== null));
 export type BOfficePower = z.infer<typeof BOfficePowerSchema>;
+
+/** The periods a pay amount is stated for, as the office's pay columns name them (D-1024). */
+export const OFFICE_PAY_YEAR_PERIODS = ['year', 'month', 'meeting', 'day'] as const;
+/** What states the amount: a law, ordinance or salary schedule (`statute`), or a compensation register or payroll (`register`). */
+export const OFFICE_PAY_YEAR_BASES = ['statute', 'register'] as const;
+
+/** One office's pay for one year and period, as its source states it (B-office_pay_years, D-1024): a full bundle only. */
+export const BOfficePayYearSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // '<office key>|<year>|<period>'
+    office_key: SlugSchema,
+    year: z.int().min(2000).max(2100),
+    period: z.enum(OFFICE_PAY_YEAR_PERIODS),
+    amount_cents: z.int().min(0),
+    basis: z.enum(OFFICE_PAY_YEAR_BASES),
+    source_url: SafeUrlSchema,
+    quote: text(2000),
+    checked_at: IsoInstantSchema,
+  })
+  .refine(
+    (p) => p.source_key === `${p.office_key}|${String(p.year)}|${p.period}`,
+    'source_key is <office key>|<year>|<period>',
+  );
+export type BOfficePayYear = z.infer<typeof BOfficePayYearSchema>;
 
 export const DeadlineConflictSchema = z.strictObject({
   track: TrackSchema,
@@ -257,6 +323,8 @@ export const BElectionSchema = z.strictObject({
   party: PartySchema.nullable(),
   turnout_class: TurnoutClassSchema,
   deadline_conflict: z.array(DeadlineConflictSchema).min(1).max(20).nullable(),
+  // D-1016 A3: the rules' electsOutright for the contest. Defaulted so a row of an earlier revision still parses.
+  elects_outright: z.boolean().nullable().default(null),
   field_meta: FieldMetaMapSchema, // proof for election_date only
 });
 export type BElection = z.infer<typeof BElectionSchema>;

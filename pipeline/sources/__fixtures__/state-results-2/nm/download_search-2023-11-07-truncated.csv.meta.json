@@ -1,0 +1,10 @@
+{
+  "url": "https://nm.elstats.civera.com/api/download_search.csv?search=%7B%22global%22%3A%7B%22events%22%3A%5B29%5D%7D%2C%22ballotQuestions%22%3A%7B%22text%22%3A%22%22%2C%22types%22%3A%5B%5D%2C%22number%22%3A%22%22%2C%22divisions%22%3A%5B%5D%7D%2C%22contests%22%3A%7B%22candidates%22%3A%5B%5D%2C%22divisions%22%3A%5B%5D%2C%22offices%22%3A%5B%5D%7D%2C%22specialElectionsOnly%22%3Afalse%2C%22voterStats%22%3Afalse%2C%22stages%22%3A%5B%5D%7D",
+  "fetchedAt": "2026-12-14T15:06:00.000Z",
+  "sha256": "734f24c0701ca1e6b879c10841f32871f2d54bbff01ced7e9c5a1ad0da5db336",
+  "contentType": "text/csv",
+  "originalSha256": "39b708da2bc5fb4b8dde24ec83ffd013d9081158c90a869daabb930a4956563c",
+  "transformations": [
+    "the cut of download_search-2023-11-07.csv, then its first 30000 bytes, ending inside a row"
+  ]
+}

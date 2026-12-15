@@ -62,4 +62,7 @@ paths = [
   '''^pipeline/stages/expand/[a-z-]+\.test\.ts$''',
   # The records tests name an office by its source key, such as collier-county-sheriff-2.
   '''^pipeline/records/[a-z0-9-]+\.test\.ts$''',
+  # The source reader tests name the office a roster holder lands on, such as
+  # ca-court-of-appeal-district-1.
+  '''^pipeline/sources/([a-z0-9-]+/)?[a-z0-9-]+\.test\.ts$''',
 ]

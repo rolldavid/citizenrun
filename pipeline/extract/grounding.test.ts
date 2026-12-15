@@ -78,6 +78,32 @@ function holds(field: ExtractionField, raw: string, quote: string): boolean {
   return result !== 'value_not_in_quote';
 }
 
+describe('vacancies and candidate names', () => {
+  it('vacancy needs a vacancy word', () => {
+    expect(holds('vacant_seats', '1', 'One seat is vacant')).toBe(true);
+    expect(holds('vacant_seats', '1', 'One seat')).toBe(false);
+    expect(holds('vacant_seats', '2', 'Two seats remain unfilled.')).toBe(true);
+    expect(holds('vacant_seats', '1', 'There is 1 open  seat on the board.')).toBe(true);
+    expect(holds('vacant_seats', '1', 'A vacancy exists in 1 seat.')).toBe(true);
+    // The count must be stated too.
+    expect(holds('vacant_seats', '2', 'One seat is vacant')).toBe(false);
+  });
+
+  it('candidate name inside the quote', () => {
+    const text = 'Candidates for City Council:\nJane Q. Doe, 12 Fixture Lane\nFixture Person Two';
+    expect(ground('candidate_name', 'Jane Q. Doe', 'Jane Q. Doe, 12 Fixture Lane', text)).toEqual({
+      kept: 'Jane Q. Doe',
+      scanned: false,
+    });
+    expect(ground('candidate_name', 'Jane Doe', 'Jane Q. Doe, 12 Fixture Lane', text)).toBe(
+      'value_not_in_quote',
+    );
+    expect(ground('candidate_name', 'Jane Q. Doe', 'Jane Q. Doe, 14 Other Lane', text)).toBe(
+      'not_grounded',
+    );
+  });
+});
+
 describe('groundFinding', () => {
   it('grounds on the text that was sent', () => {
     const quote = 'paid an annual salary of $52,941';
@@ -204,5 +230,39 @@ describe('the value must come from the quote', () => {
     expect(valueInQuote('holder_name', 'Fixture Person', 'Members: FIXTURE  person, chair')).toBe(
       true,
     );
+  });
+
+  it('a term end states its year: a whole date as a date mention, a month as a month mention', () => {
+    for (const quote of [
+      'Fixture Person, District 3, term ends December 31, 2027',
+      'term expires Dec. 31, 2027',
+      'term expires 31 December 2027',
+      'term expires 12/31/2027',
+      'term expires 2027-12-31',
+    ]) {
+      expect(holds('holder_term_end', '2027-12-31', quote)).toBe(true);
+    }
+    // A day with no year is not a term end: the year anchors the seat's cycle.
+    expect(holds('holder_term_end', '2027-12-31', 'term ends December 31')).toBe(false);
+    expect(holds('holder_term_end', '2027-12-31', 'term ends December 31, 2028')).toBe(false);
+    expect(holds('holder_term_end', '2027-12-31', 'term ends December 2027')).toBe(false);
+    for (const quote of [
+      'Fixture Person, term ends December 2027',
+      'term ends Dec. 2027',
+      'term ends December, 2027',
+      'term ends 12/2027',
+      'term ends 2027-12',
+    ]) {
+      expect(holds('holder_term_end', '2027-12', quote)).toBe(true);
+    }
+    expect(holds('holder_term_end', '2027-12', 'term ends 2027')).toBe(false);
+    expect(holds('holder_term_end', '2027-12', 'term ends December 2028')).toBe(false);
+    expect(holds('holder_term_end', '2027-12', 'term ends 2027-12-31')).toBe(false);
+    expect(holds('holder_term_end', '2027-01', 'term ends 11/2027')).toBe(false);
+  });
+
+  it('a seat label is text the quote holds', () => {
+    expect(holds('holder_seat', 'District 3', 'Fixture Person, district 3')).toBe(true);
+    expect(holds('holder_seat', 'District 3', 'Fixture Person, Ward 3')).toBe(false);
   });
 });

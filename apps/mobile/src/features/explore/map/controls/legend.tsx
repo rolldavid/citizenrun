@@ -30,6 +30,7 @@ export type LegendProps = {
   /** E-TILE-05's thresholds, read out in the accessible name. */
   legend: MapMeta['legend'];
   tokens: MapThemeTokens;
+  compact?: boolean;
   disabled: boolean;
   onMetricChange: (metric: MapMetric) => void;
 };
@@ -172,6 +173,7 @@ export function Legend({
   issues,
   legend,
   tokens,
+  compact = false,
   disabled,
   onMetricChange,
 }: LegendProps): JSX.Element {
@@ -192,35 +194,8 @@ export function Legend({
   const ramp = rampFor(slot.mode, tokens);
   const menuLabel = t('explore:map.metricMenuLabel');
 
-  return (
-    <View
-      role="group"
-      aria-label={`${title} ${steps}`}
-      testID="explore.map-legend"
-      style={[PANEL, { backgroundColor: theme.color.surface }, lift]}
-    >
-      <Pressable
-        ref={titleRef}
-        role="button"
-        label={title}
-        state={{ expanded: open }}
-        disabled={disabled}
-        feedback="none"
-        radius={radius.small}
-        testID="explore.map-legend-title"
-        onPress={() => {
-          setOpen(true);
-        }}
-      >
-        <View style={TITLE}>
-          <View style={TITLE_WORDS}>
-            <Text role="label" tone={disabled ? 'disabled' : 'primary'}>
-              {title}
-            </Text>
-          </View>
-          <Icon name="chevronDown" size="small" tone={disabled ? 'disabled' : 'primary'} />
-        </View>
-      </Pressable>
+  const scale = (
+    <>
       <View style={STEPS}>
         {ramp.map((fill, step) => (
           <View
@@ -258,6 +233,44 @@ export function Legend({
           {deadline ? t('explore:map.legendNoDate') : t('common:notKnownYet')}
         </Text>
       </View>
+    </>
+  );
+
+  return (
+    <View
+      role="group"
+      aria-label={`${title} ${steps}`}
+      testID="explore.map-legend"
+      style={[
+        PANEL,
+        compact ? { minWidth: 0, paddingVertical: 0 } : null,
+        { backgroundColor: theme.color.surface },
+        lift,
+      ]}
+    >
+      <Pressable
+        ref={titleRef}
+        role="button"
+        label={title}
+        state={{ expanded: open }}
+        disabled={disabled}
+        feedback="none"
+        radius={radius.small}
+        testID="explore.map-legend-title"
+        onPress={() => {
+          setOpen(true);
+        }}
+      >
+        <View style={TITLE}>
+          <View style={TITLE_WORDS}>
+            <Text role="label" tone={disabled ? 'disabled' : 'primary'}>
+              {compact ? metricName(slot.metric, t) : title}
+            </Text>
+          </View>
+          <Icon name="chevronDown" size="small" tone={disabled ? 'disabled' : 'primary'} />
+        </View>
+      </Pressable>
+      {compact ? null : scale}
       <Popover
         open={open}
         onClose={() => {
@@ -268,6 +281,14 @@ export function Legend({
         label={menuLabel}
         testID="explore.map-metric-menu"
       >
+        {compact ? (
+          <View style={{ padding: space.x3 }}>
+            <View style={{ marginBottom: space.x2 }}>
+              <Text role="label">{title}</Text>
+            </View>
+            {scale}
+          </View>
+        ) : null}
         <RadioGroup
           label={menuLabel}
           value={slot.metric}

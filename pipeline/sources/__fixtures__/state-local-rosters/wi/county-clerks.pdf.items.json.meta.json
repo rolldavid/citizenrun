@@ -1,0 +1,11 @@
+{
+  "url": "https://web.archive.org/web/20260408232203id_/https://elections.wi.gov/sites/default/files/documents/WI%20County%20Clerks%20Updated%204-6-2026.pdf",
+  "fetchedAt": "2026-12-14T17:35:00.000Z",
+  "sha256": "6461e6fa663950a65060e715331a973c531d86d44fc6ca2e4be1b9fdd1ee17c6",
+  "contentType": "application/json",
+  "originalSha256": "763c911e06c838b1230dae6159dfabaf52ac721983448df359e52bf083c43be2",
+  "transformations": [
+    "the text pieces of page 1 of 17, as the reader takes them from the PDF",
+    "addresses, phones and faxes replaced with example values; the document itself is not kept"
+  ]
+}

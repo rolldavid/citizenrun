@@ -3,7 +3,7 @@ import { roundHalfAwayFromZero } from '../num/rounding.ts';
 /** The whole-point lean at which a partisan office is decided in its primary. */
 export const PRIMARY_DECIDES_MIN_POINTS = 15; // L-decided-in
 
-function primaryDecides(partisan: boolean | null, leanPoints: number | null): boolean {
+function leanDecides(partisan: boolean | null, leanPoints: number | null): boolean {
   if (partisan !== true || leanPoints === null) {
     return false;
   }
@@ -11,20 +11,31 @@ function primaryDecides(partisan: boolean | null, leanPoints: number | null): bo
   return Math.abs(roundHalfAwayFromZero(leanPoints)) >= PRIMARY_DECIDES_MIN_POINTS;
 }
 
-/** 'primary' for a partisan office whose lean, in whole points, is 15 or more either way, else 'general'; a null partisan flag or lean gives 'general'. */
+/**
+ * 'primary' when `primaryElects` (the office's next electing contest set holds a primary whose
+ * `elects_outright` is true, D-1016 A3), or for a partisan office whose lean, in whole points, is
+ * 15 or more either way; else 'general'. A null partisan flag or lean with no electing primary
+ * gives 'general'.
+ */
 export function decidedIn(
   partisan: boolean | null,
   leanPoints: number | null,
+  primaryElects: boolean,
 ): 'primary' | 'general' {
-  return primaryDecides(partisan, leanPoints) ? 'primary' : 'general';
+  return primaryElects || leanDecides(partisan, leanPoints) ? 'primary' : 'general';
 }
 
-/** The party whose primary decides the office: Democratic for a lean above 0, Republican below; null whenever the general decides it. */
+/**
+ * The party whose primary decides the office: Democratic for a lean above 0, Republican below;
+ * null whenever the general decides it, and null when a primary that elects outright decides it,
+ * which is scored on its primary with no party (D-1016 A3).
+ */
 export function dominantParty(
   partisan: boolean | null,
   leanPoints: number | null,
+  primaryElects: boolean,
 ): 'democratic' | 'republican' | null {
-  if (leanPoints === null || !primaryDecides(partisan, leanPoints)) {
+  if (primaryElects || leanPoints === null || !leanDecides(partisan, leanPoints)) {
     return null;
   }
   return leanPoints > 0 ? 'democratic' : 'republican';

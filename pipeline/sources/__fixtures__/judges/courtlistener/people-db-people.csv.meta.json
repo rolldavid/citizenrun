@@ -1,0 +1,14 @@
+{
+  "url": "https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/bulk-data/people-db-people-2026-09-30.csv.bz2",
+  "fetchedAt": "2026-12-14T15:01:57.000Z",
+  "sha256": "9b0e9d4b6cd937575ea824e24115014e3308e108911d6c8c2945ebc0a1da21f3",
+  "contentType": "text/csv",
+  "originalSha256": "acc965c0e45cea24d37f45098850be599ef77b8c547cde5faa38e0d2d181ecc5",
+  "transformations": [
+    "decompressed",
+    "kept the people of the kept positions",
+    "blanked birth, death, place, gender, religion and fundraising columns",
+    "added two rows named Fixture (a recorded death, an alias)",
+    "re-quoted every non-empty value"
+  ]
+}

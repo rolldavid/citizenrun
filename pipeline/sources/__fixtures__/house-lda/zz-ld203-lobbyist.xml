@@ -2,19 +2,19 @@
 <CONTRIBUTIONDISCLOSURE>
   <filerType>L</filerType>
   <organizationName>Fixture Lobbying Firm</organizationName>
-  <lobbyistPrefix>MR.</lobbyistPrefix>
+  <lobbyistPrefix>Fixture Prefix</lobbyistPrefix>
   <lobbyistFirstName>Fixture</lobbyistFirstName>
   <lobbyistMiddleName></lobbyistMiddleName>
-  <lobbyistLastName>Lobbyist</lobbyistLastName>
+  <lobbyistLastName>Fixture Lobbyist</lobbyistLastName>
   <lobbyistSuffix></lobbyistSuffix>
-  <lobbyistID>999999</lobbyistID>
+  <lobbyistID>Fixture Lobbyist ID</lobbyistID>
   <address1>123 Fixture St</address1>
   <address2></address2>
   <city>Testville</city>
   <state>ZZ</state>
   <zip>00000</zip>
   <zipext></zipext>
-  <contactPrefix>MR.</contactPrefix>
+  <contactPrefix>Fixture Prefix</contactPrefix>
   <contactName>Fixture Lobbyist</contactName>
   <senateRegID>99999</senateRegID>
   <houseRegID>99999</houseRegID>

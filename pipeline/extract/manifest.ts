@@ -2,6 +2,7 @@
 // manifest of PIPE-ai-label. Collect routes each batch by its manifest's `purpose`.
 import {
   EXTRACT_PROMPT_VERSION,
+  EXTRACT_PROMPT_VERSIONS,
   LABEL_PROMPT_VERSIONS,
   SCREEN_PROMPT_VERSION,
   SECOND_PASS_PROMPT_VERSION,
@@ -24,6 +25,9 @@ export const PageManifestItemSchema = z.strictObject({
   fields: QueueEntrySchema.shape.fields,
   entry: QueueEntrySchema,
   reserved_micro_usd: z.int().min(0),
+  // Pass A: the instruction block its request carried, which collect records on the findings file;
+  // absent in a manifest written before prompt versions followed the page kind (`extract-v1`).
+  prompt_version: z.enum(EXTRACT_PROMPT_VERSIONS).optional(),
 });
 
 export const PageManifestSchema = z.strictObject({

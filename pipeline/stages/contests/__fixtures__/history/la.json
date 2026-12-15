@@ -1,0 +1,16 @@
+{
+  "state": "LA",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2024],
+  "groups": 31,
+  "years": {"2024":{"groups":31,"placed":4}},
+  "unplaced": {"state":{"no_rule":19},"court_district":{"no_rule":6},"local":{"no_rule":2}},
+  "families": [
+    {"source":"medsl","year":2024,"kind":"general","office_text":"ALDERMEN","district_text":"TOWN OF ARNAUDVILLE","jurisdiction_text":"ST. LANDRY","county_fips":"22097","class":"local","groups":2,"key":"LA|census:190400|city-council|all"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"MAYOR","district_text":"TOWN OF DELCAMBRE","jurisdiction_text":"IBERIA","county_fips":"22045","class":"local","groups":2,"key":"LA|census:166138|mayor|all"}
+  ],
+  "units": [
+    {"key":"census:166138","kind":"city","name":"Delcambre town","county_geoids":["22113"],"active":true},
+    {"key":"census:190400","kind":"city","name":"Arnaudville town","county_geoids":["22097"],"active":true}
+  ]
+}

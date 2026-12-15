@@ -211,6 +211,48 @@ function checkJob(
   return violations;
 }
 
+const DISPATCH_GUARD = "${{ (github.event_name == 'workflow_dispatch' && ";
+
+/** True when `text` holds `||` outside every pair of parentheses. */
+function hasTopLevelOr(text: string): boolean {
+  let depth = 0;
+  for (let at = 0; at < text.length; at += 1) {
+    const char = text[at];
+    if (char === '(') {
+      depth += 1;
+    } else if (char === ')') {
+      depth -= 1;
+      if (depth < 0) {
+        return true;
+      }
+    } else if (char === '|' && text[at + 1] === '|' && depth === 0) {
+      return true;
+    }
+  }
+  return depth !== 0;
+}
+
+/**
+ * A scheduled workflow's group: its name, or one expression that sends a dispatch for named states
+ * to a group of its own state list and everything else to the name,
+ * `${{ (github.event_name == 'workflow_dispatch' && <condition>) && format('<name>-{0}', inputs.states) || '<name>' }}`.
+ * Either way a scheduled run is in the workflow's own group.
+ */
+export function isOwnGroup(group: unknown, name: string): boolean {
+  if (group === name) {
+    return true;
+  }
+  if (typeof group !== 'string') {
+    return false;
+  }
+  const tail = `) && format('${name}-{0}', inputs.states) || '${name}' }}`;
+  if (!group.startsWith(DISPATCH_GUARD) || !group.endsWith(tail)) {
+    return false;
+  }
+  const condition = group.slice(DISPATCH_GUARD.length, group.length - tail.length);
+  return condition.trim() !== '' && !/[{}]/.test(condition) && !hasTopLevelOr(condition);
+}
+
 function checkSchedule(file: string, workflow: YamlMap, on: YamlMap): Violation[] {
   const violations: Violation[] = [];
   const add = (message: string): void => {
@@ -243,7 +285,11 @@ function checkSchedule(file: string, workflow: YamlMap, on: YamlMap): Violation[
     }
   }
   const concurrency = workflow.concurrency;
-  if (!isMap(concurrency) || concurrency.group !== workflow.name) {
+  if (
+    !isMap(concurrency) ||
+    typeof workflow.name !== 'string' ||
+    !isOwnGroup(concurrency.group, workflow.name)
+  ) {
     add(`concurrency.group must be the workflow's name (${String(workflow.name)})`);
   }
   if (!isMap(concurrency) || concurrency['cancel-in-progress'] !== false) {

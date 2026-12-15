@@ -1,6 +1,8 @@
 // When a results host may be asked (PIPE-results-state; D-331 as D-945 amends it): never on
 // election night, never before 06:00 local on the day after, and only for elections 1 to 45 days
 // past; a host whose terms allow reading live returns also from its state's poll-closing hour.
+// History mode (`--from <year>`) asks for every archived election from that year on, under the
+// same night and morning rules.
 import { addDays, toDayNumber } from '@citizenrun/rules';
 
 /** The first local minute a results host may be asked on the day after an election. */
@@ -81,6 +83,30 @@ export function dueElectionDates(input: {
     due.add(date);
   }
   return [...due].sort();
+}
+
+/**
+ * History mode: every date d from 1 January of `fromYear` with (local today - d) >= 1 day, except
+ * d = local today - 1 while local time is before 06:00. Sorted, each date once.
+ */
+export function historyElectionDates(input: {
+  readonly electionDates: readonly string[];
+  readonly now: Date;
+  readonly zone: string;
+  readonly fromYear: number;
+}): readonly string[] {
+  const local = localDateTime(input.now, input.zone);
+  const today = toDayNumber(local.date);
+  const floor = `${String(input.fromYear).padStart(4, '0')}-01-01`;
+  const out = new Set<string>();
+  for (const date of input.electionDates) {
+    if (date < floor) continue;
+    const age = today - toDayNumber(date);
+    if (age < 1) continue;
+    if (age === 1 && local.minutes < MORNING_MINUTES) continue;
+    out.add(date);
+  }
+  return [...out].sort();
 }
 
 /** True from 17:00 local on any election date until 06:00 local the next day (D-331). */

@@ -1,8 +1,21 @@
-// Current holders of local mayor and county executive positions from Wikidata, one SPARQL query a
-// state, keyed to the Census unit by the place's or county's FIPS identifier (D-315).
+// Current and past holders of local mayor and county executive positions from Wikidata, keyed to
+// the Census unit by the place's or county's FIPS identifier (D-315): one SPARQL query a state for
+// the current holders and one for the statements that ended on or after 2017-01-01 (D-1024).
 import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
-import { WIKIDATA_SPARQL, WikidataQueryError } from './wikidata.ts';
+import {
+  WIKIDATA_SPARQL,
+  WikidataQueryError,
+  addStatementBinding,
+  dayOf,
+  pastStatementClauses,
+  sparqlAnswer,
+  statementDays,
+  statementId,
+  statementReference,
+  statementSpan,
+} from './wikidata.ts';
+import type { StatementDays } from './wikidata.ts';
 
 export { WikidataQueryError };
 
@@ -24,9 +37,16 @@ export type LocalPositionHolder = {
   readonly role: 'mayor' | 'county_executive';
   readonly personQid: string;
   readonly label: string;
-  /** The `P580` start time when Wikidata gives it to the day, as `YYYY-MM-DD`; otherwise null. */
+  /**
+   * The `P580` start time when Wikidata gives it to the day, as `YYYY-MM-DD`; otherwise null. A
+   * past holding always has one.
+   */
   readonly start: string | null;
-  /** The person's `P18` Commons file name (without `File:`), or null. */
+  /** The `P582` end time of a past holding, to the day; null for a current holder. */
+  readonly end: string | null;
+  /** A past holding's own reference (`statementReference`); null for a current holder or none. */
+  readonly reference: string | null;
+  /** The person's `P18` Commons file name (without `File:`), or null (always null when past). */
   readonly photoFile: string | null;
 };
 
@@ -45,23 +65,10 @@ const ENTITY = /^https?:\/\/www\.wikidata\.org\/entity\/(Q\d+)$/;
 const FILE_PATH = /^https?:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/(.+)$/;
 const PLACE_CODE = /^\d{7}$/;
 const COUNTY_CODE = /^\d{5}$/;
-const DAY_START = /^(\d{4}-\d{2}-\d{2})T/;
-/** Wikidata's time precision for a day. */
-const DAY_PRECISION = 11;
 
-/**
- * The SPARQL text for the current holders of every mayor and county executive position whose
- * `P1001` is a place or county of the state `stateFips` (validated by the caller). The unit is read
- * first and the class closure is walked upward from each position (forward gearing, no reordering),
- * which keeps one state's query inside the fetcher's header timeout. A statement with an end time,
- * a deprecated statement, a holder who has died and a start after the query time are not current.
- */
-export function localHoldersQuery(stateFips: string): string {
-  if (!STATE_FIPS.test(stateFips)) {
-    throw new WikidataStateFipsError();
-  }
+/** The unit, position and statement clauses both local queries share, for `stateFips`. */
+function unitPositionClauses(stateFips: string): readonly string[] {
   return [
-    'SELECT ?unit ?kind ?code ?position ?role ?person ?personLabel ?start ?startPrecision ?image WHERE {',
     '  hint:Query hint:optimizer "None" .',
     '  {',
     `    ?unit wdt:${PLACE_FIPS_PROPERTY} ?raw . BIND("place" AS ?kind) BIND(REPLACE(?raw, "-", "") AS ?code)`,
@@ -78,6 +85,23 @@ export function localHoldersQuery(stateFips: string): string {
     '  }',
     '  ?st ps:P39 ?position .',
     '  ?person p:P39 ?st .',
+  ];
+}
+
+/**
+ * The SPARQL text for the current holders of every mayor and county executive position whose
+ * `P1001` is a place or county of the state `stateFips` (validated by the caller). The unit is read
+ * first and the class closure is walked upward from each position (forward gearing, no reordering),
+ * which keeps one state's query inside the fetcher's header timeout. A statement with an end time,
+ * a deprecated statement, a holder who has died and a start after the query time are not current.
+ */
+export function localHoldersQuery(stateFips: string): string {
+  if (!STATE_FIPS.test(stateFips)) {
+    throw new WikidataStateFipsError();
+  }
+  return [
+    'SELECT ?unit ?kind ?code ?position ?role ?person ?personLabel ?start ?startPrecision ?image WHERE {',
+    ...unitPositionClauses(stateFips),
     '  ?st wikibase:rank ?rank .',
     '  FILTER(?rank != wikibase:DeprecatedRank)',
     '  FILTER NOT EXISTS { ?st pq:P582 ?end }',
@@ -95,6 +119,29 @@ export function localHoldersUrl(stateFips: string): string {
   return `${WIKIDATA_SPARQL}?format=json&query=${encodeURIComponent(localHoldersQuery(stateFips))}`;
 }
 
+/**
+ * The SPARQL text for the past holdings of the same positions as `localHoldersQuery`: every
+ * statement that is not deprecated and ended on or after 2017-01-01, with its start, end and
+ * references (`pastStatementClauses`). A holder who has died since is still a past holder.
+ */
+export function localPastHoldersQuery(stateFips: string): string {
+  if (!STATE_FIPS.test(stateFips)) {
+    throw new WikidataStateFipsError();
+  }
+  return [
+    'SELECT ?unit ?kind ?code ?position ?role ?st ?person ?personLabel ?start ?startPrecision ?end ?endPrecision ?refUrl ?statedIn WHERE {',
+    ...unitPositionClauses(stateFips),
+    ...pastStatementClauses(),
+    '  SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }',
+    '}',
+  ].join('\n');
+}
+
+/** The request URL of one state's past holdings query. */
+export function localPastHoldersUrl(stateFips: string): string {
+  return `${WIKIDATA_SPARQL}?format=json&query=${encodeURIComponent(localPastHoldersQuery(stateFips))}`;
+}
+
 const BindingValue = z.object({ value: z.string() });
 const SparqlSchema = z.object({
   results: z.object({
@@ -105,12 +152,16 @@ const SparqlSchema = z.object({
         code: BindingValue.optional(),
         position: BindingValue.optional(),
         role: BindingValue.optional(),
+        st: BindingValue.optional(),
         person: BindingValue.optional(),
         personLabel: BindingValue.optional(),
         start: BindingValue.optional(),
         startPrecision: BindingValue.optional(),
         image: BindingValue.optional(),
         end: BindingValue.optional(),
+        endPrecision: BindingValue.optional(),
+        refUrl: BindingValue.optional(),
+        statedIn: BindingValue.optional(),
       }),
     ),
   }),
@@ -129,17 +180,6 @@ type Row = {
 
 function entityQid(value: string | undefined): string | undefined {
   return ENTITY.exec(value ?? '')?.[1];
-}
-
-function dayStart(
-  start: { value: string } | undefined,
-  precision: { value: string } | undefined,
-): string | null {
-  if (start === undefined || Number(precision?.value) !== DAY_PRECISION) {
-    return null;
-  }
-  const day = DAY_START.exec(start.value)?.[1];
-  return day === undefined || Number.isNaN(Date.parse(`${day}T00:00:00Z`)) ? null : day;
 }
 
 function photoFile(image: { value: string } | undefined): string | null {
@@ -215,7 +255,7 @@ export function parseLocalHolders(json: unknown): readonly LocalPositionHolder[]
       starts: new Set<string>(),
       photos: new Set<string>(),
     };
-    const start = dayStart(binding.start, binding.startPrecision);
+    const start = dayOf(binding.start, binding.startPrecision);
     if (start !== null) {
       row.starts.add(start);
     }
@@ -242,6 +282,8 @@ export function parseLocalHolders(json: unknown): readonly LocalPositionHolder[]
       label: row.label,
       // two different days for one statement are no known start
       start: row.starts.size === 1 ? ([...row.starts][0] ?? null) : null,
+      end: null,
+      reference: null,
       photoFile: [...row.photos].sort(byText)[0] ?? null,
     });
   }
@@ -254,33 +296,93 @@ export function parseLocalHolders(json: unknown): readonly LocalPositionHolder[]
 }
 
 /**
- * The current holders of the state's local mayor and county executive positions (one request).
- * Throws WikidataStateFipsError on a bad state code and WikidataQueryError on a failed query.
+ * The past holdings in one state's answer to `localPastHoldersQuery`, one per statement, sorted by
+ * unit, position, person and start. A statement gives a holding only with one start and one end,
+ * both to the day, the end on or after 2017-01-01 and not before the start (rule 2: a statement
+ * without a start date gives none), and a person with an English label. A position's several past
+ * holders are all kept.
+ */
+export function parseLocalPastHolders(json: unknown): readonly LocalPositionHolder[] {
+  const parsed = SparqlSchema.safeParse(json);
+  if (!parsed.success) {
+    throw new WikidataQueryError('invalid_shape');
+  }
+  type Gathered = Omit<Row, 'starts' | 'photos'> & { readonly days: StatementDays };
+  const statements = new Map<string, Gathered>();
+  for (const binding of parsed.data.results.bindings) {
+    const statement = statementId(binding.st?.value);
+    const unitKind = unitCode(binding.kind?.value, binding.code?.value);
+    const positionQid = entityQid(binding.position?.value);
+    const personQid = entityQid(binding.person?.value);
+    const role = binding.role?.value;
+    if (
+      statement === undefined ||
+      unitKind === null ||
+      positionQid === undefined ||
+      personQid === undefined ||
+      (role !== 'mayor' && role !== 'county_executive')
+    ) {
+      continue;
+    }
+    const unitFips = binding.code?.value ?? '';
+    const gathered = statements.get(statement) ?? {
+      unitFips,
+      unitKind,
+      positionQid,
+      role,
+      personQid,
+      label: binding.personLabel?.value.replace(/\s+/g, ' ').trim() ?? '',
+      days: statementDays(),
+    };
+    // one statement is one person's holding of one position of one unit
+    if (
+      gathered.personQid !== personQid ||
+      gathered.positionQid !== positionQid ||
+      gathered.unitFips !== unitFips
+    ) {
+      continue;
+    }
+    addStatementBinding(gathered.days, binding);
+    statements.set(statement, gathered);
+  }
+  const out: LocalPositionHolder[] = [];
+  for (const gathered of statements.values()) {
+    const span = statementSpan(gathered.days);
+    if (span === null || gathered.label === '' || QID.test(gathered.label)) {
+      continue;
+    }
+    out.push({
+      unitFips: gathered.unitFips,
+      unitKind: gathered.unitKind,
+      positionQid: gathered.positionQid,
+      role: gathered.role,
+      personQid: gathered.personQid,
+      label: gathered.label,
+      start: span.start,
+      end: span.end,
+      reference: statementReference(gathered.days.urls, gathered.days.statedIn),
+      photoFile: null,
+    });
+  }
+  return out.sort(
+    (a, b) =>
+      byText(a.unitFips, b.unitFips) ||
+      byText(a.positionQid, b.positionQid) ||
+      byText(a.personQid, b.personQid) ||
+      byText(a.start ?? '', b.start ?? ''),
+  );
+}
+
+/**
+ * The current holders of the state's local mayor and county executive positions, then their past
+ * holders since 2017 (two requests). Throws WikidataStateFipsError on a bad state code and
+ * WikidataQueryError when either query fails.
  */
 export async function wikidataLocalHolders(
   ctx: RunContext,
   stateFips: string,
 ): Promise<readonly LocalPositionHolder[]> {
-  const url = localHoldersUrl(stateFips);
-  const result = await ctx.fetcher.fetch({
-    url,
-    class: 'api',
-    headers: { Accept: 'application/sparql-results+json' },
-  });
-  if (result.kind !== 'ok') {
-    throw new WikidataQueryError(
-      result.kind === 'disallowed' || result.kind === 'error' ? result.reason : result.kind,
-    );
-  }
-  const bytes = await ctx.bucket.getBytes(result.cacheKey);
-  if (bytes === null) {
-    throw new WikidataQueryError('not_cached');
-  }
-  let json: unknown;
-  try {
-    json = JSON.parse(Buffer.from(bytes).toString('utf8'));
-  } catch {
-    throw new WikidataQueryError('invalid_json');
-  }
-  return parseLocalHolders(json);
+  const current = parseLocalHolders(await sparqlAnswer(ctx, localHoldersQuery(stateFips)));
+  const past = parseLocalPastHolders(await sparqlAnswer(ctx, localPastHoldersQuery(stateFips)));
+  return [...current, ...past];
 }

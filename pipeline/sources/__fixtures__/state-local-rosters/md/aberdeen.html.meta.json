@@ -1,0 +1,11 @@
+{
+  "url": "https://msa.maryland.gov/msa/mdmanual/37mun/aberdeen/html/a.html",
+  "fetchedAt": "2026-12-14T15:05:40.000Z",
+  "sha256": "c8f9322b67eb0cf9a434134c6180eb72e2968abde1627a255d6e964771ede2a4",
+  "contentType": "text/html",
+  "originalSha256": "090fce5c9c39c3089b52417ad6f88a5f641c2ceba847eb199e725dcf479fb404",
+  "transformations": [
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers",
+    "line endings changed from CRLF to LF"
+  ]
+}

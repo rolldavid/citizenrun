@@ -1,0 +1,471 @@
+// A holder's seat and term end (`holder_seat`, `holder_term_end`): tied to the holder its quote
+// names, compared with the second passes, carried on the holder row, and asked once more of a
+// roster text read under an earlier prompt version. End to end against FakeAi.
+import { EXTRACT_V3_INSTRUCTIONS } from '@citizenrun/ai';
+import { describe, expect, it } from 'vitest';
+import type { DataBucket } from '../lib/bucket.ts';
+import { readStageRows, runStage } from '../lib/runner.ts';
+import type { RunContext, StageId, StageModule } from '../lib/runner.ts';
+import { s06Extract } from '../stages/s06-extract.ts';
+import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
+import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
+import { FakeAi } from '../testing/fakes/ai.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { runCollect } from './collect.ts';
+import { readFindings, writeFindings } from './findings-file.ts';
+import type { Finding, FindingsFile } from './findings-file.ts';
+import {
+  contactFreeQuote,
+  holderDetailColumns,
+  holderDetails,
+  holderKey,
+  namedHolder,
+  termEndDate,
+} from './holder-details.ts';
+import { customIdFor } from './prompts.ts';
+import { findingsExist, mergeIncoming, readQueue, writeIncoming, writeQueue } from './queue.ts';
+import type { QueueEntry } from './queue.ts';
+import {
+  FIXTURE_NOW,
+  FIXTURE_URL,
+  fixtureContext,
+  fixtureEntry,
+  fixtureFindingsFile,
+  quietLog,
+  storedEntry,
+} from './queue.fixtures.ts';
+import { HolderRowSchema, S06_CRAWL_FILES, UnitRowSchema } from './stage6-files.ts';
+import type { HolderRow, UnitRow } from './stage6-files.ts';
+import { runSubmit } from './submit.ts';
+
+const ANN = 'Ann Fixture-Lee, District 1, term ends December 31, 2027';
+const BEA = 'Bea Fixture, District 2, term ends December 2029';
+const CY = 'Cy Fixture, District 3';
+
+function finding(field: Finding['field'], value: string, quote: string, ref = 'o1'): Finding {
+  return { ref, field, value, quote, scanned: false };
+}
+
+function passAFile(findings: readonly Finding[]): FindingsFile {
+  return fixtureFindingsFile(fixtureEntry(), [...findings]);
+}
+
+function passBFile(findings: readonly Finding[]): FindingsFile {
+  return fixtureFindingsFile(fixtureEntry({ pass: 'B' }), [...findings]);
+}
+
+const NAMES = [
+  finding('holder_name', 'Ann Fixture-Lee', ANN),
+  finding('holder_name', 'Bea Fixture', BEA),
+  finding('holder_name', 'Cy Fixture', CY),
+];
+
+describe('namedHolder', () => {
+  it('names the one holder whose whole name the quote states', () => {
+    const names = ['Ann Fixture-Lee', 'Bea Fixture'];
+    expect(namedHolder(names, ANN)).toBe(holderKey('Ann Fixture-Lee'));
+    expect(namedHolder(names, 'ANN  FIXTURE‐LEE (District 1)')).toBe(holderKey('Ann Fixture-Lee'));
+    expect(namedHolder(names, 'District 1')).toBeNull();
+    expect(namedHolder(names, `${ANN}; ${BEA}`)).toBeNull();
+    // A name inside a longer word is not that name.
+    expect(namedHolder(['Ann Fix'], ANN)).toBeNull();
+    // Two spellings of one name are one holder.
+    expect(namedHolder(['Bea Fixture', 'BEA FIXTURE'], BEA)).toBe(holderKey('Bea Fixture'));
+  });
+});
+
+describe('holderDetails', () => {
+  it("ties each value to the holder its quote names and gives the holder row's columns", () => {
+    const counts: Record<string, number> = {};
+    const details = holderDetails(
+      passAFile([
+        ...NAMES,
+        finding('holder_seat', 'District 1', ANN),
+        finding('holder_term_end', '2027-12-31', ANN),
+        finding('holder_seat', 'District 2', BEA),
+        finding('holder_term_end', '2029-12', BEA),
+        finding('holder_seat', 'District 3', 'District 3'),
+      ]),
+      [],
+      counts,
+    );
+    expect(holderDetailColumns(details, 'o1', 'Ann Fixture-Lee')).toEqual({
+      seat_label: 'District 1',
+      seat_quote: ANN,
+      term_end: '2027-12-31',
+      term_end_quote: ANN,
+    });
+    expect(holderDetailColumns(details, 'o1', 'Bea Fixture')).toEqual({
+      seat_label: 'District 2',
+      seat_quote: BEA,
+      term_end: '2029-12',
+      term_end_quote: BEA,
+    });
+    // Cy's seat quote does not name Cy: nothing is placed by guess.
+    expect(holderDetailColumns(details, 'o1', 'Cy Fixture')).toEqual({});
+    expect(holderDetailColumns(details, 'o2', 'Ann Fixture-Lee')).toEqual({});
+    expect(counts).toEqual({ holder_detail_unlinked: 1 });
+  });
+
+  it('two values for one holder on the page are dropped', () => {
+    const counts: Record<string, number> = {};
+    const details = holderDetails(
+      passAFile([
+        ...NAMES,
+        finding('holder_seat', 'District 1', ANN),
+        finding('holder_seat', 'Seat A', 'Ann Fixture-Lee, Seat A'),
+      ]),
+      [],
+      counts,
+    );
+    expect(holderDetailColumns(details, 'o1', 'Ann Fixture-Lee')).toEqual({});
+    expect(counts).toEqual({ holder_detail_ambiguous: 1 });
+  });
+
+  it('a second pass that agrees keeps the value; one that differs for that holder drops it', () => {
+    const counts: Record<string, number> = {};
+    const a = passAFile([
+      ...NAMES,
+      finding('holder_seat', 'District 1', ANN),
+      finding('holder_term_end', '2027-12-31', ANN),
+      finding('holder_seat', 'District 2', BEA),
+    ]);
+    const b = passBFile([
+      finding('holder_seat', 'District 1', ANN),
+      finding('holder_term_end', '2027-12-30', ANN),
+    ]);
+    const details = holderDetails(a, [b, undefined], counts);
+    expect(holderDetailColumns(details, 'o1', 'Ann Fixture-Lee')).toEqual({
+      seat_label: 'District 1',
+      seat_quote: ANN,
+    });
+    // Pass B gave Bea no seat: pass A's stands alone.
+    expect(holderDetailColumns(details, 'o1', 'Bea Fixture')).toEqual({
+      seat_label: 'District 2',
+      seat_quote: BEA,
+    });
+    expect(counts).toEqual({ holder_detail_pass_disagree: 1 });
+  });
+
+  it('a term end of a year and month leaves the date column null', () => {
+    expect(termEndDate('2027-12-31')).toBe('2027-12-31');
+    expect(termEndDate('2029-12')).toBeNull();
+  });
+
+  it('the holder row takes the columns, and a row without them stays valid', () => {
+    const row: HolderRow = {
+      office_key: 'fixture-council',
+      name: 'Ann Fixture-Lee',
+      unit_sha256: fixtureEntry().text_sha256,
+      url: FIXTURE_URL,
+      quote: ANN,
+      evidence_kind: 'page',
+      checked_at: '2026-11-20T15:00:00.000Z',
+    };
+    expect(HolderRowSchema.safeParse(row).success).toBe(true);
+    const full = { ...row, seat_label: 'District 1', seat_quote: ANN, term_end: '2027-12' };
+    expect(HolderRowSchema.safeParse({ ...full, term_end_quote: ANN }).success).toBe(true);
+    expect(HolderRowSchema.safeParse({ ...full, term_end: '2027' }).success).toBe(false);
+    expect(HolderRowSchema.safeParse({ ...full, seat_label: 'x'.repeat(61) }).success).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// End to end: submit, collect, pass B and the holders file, against FakeAi.
+
+function unit(sha: string, pageKind: UnitRow['page_kind']): UnitRow {
+  return {
+    unit_sha256: sha,
+    page_text_sha256: sha,
+    url: FIXTURE_URL,
+    jurisdiction_key: 'census:000001',
+    page_kind: pageKind,
+    content: 'text',
+    part: 1,
+    parts: 1,
+  };
+}
+
+function writingStage<T extends Readonly<Record<string, unknown>>>(
+  id: StageId,
+  name: string,
+  rows: readonly T[],
+  parse: (row: T) => T,
+): StageModule {
+  return {
+    id,
+    milestone: 3,
+    blockingChecks: [],
+    states: () => Promise.resolve(['ZZ']),
+    async run(_ctx, _state, opts) {
+      const file = await opts.out.writeRows(name, rows.map(parse));
+      return { files: [file], checks: [], datasets: {} };
+    },
+  };
+}
+
+async function writeUnits(ctx: RunContext, units: readonly UnitRow[]): Promise<void> {
+  const stage = writingStage('s06-crawl', S06_CRAWL_FILES.units, units, (u) =>
+    UnitRowSchema.parse(u),
+  );
+  expect((await runStage(stage, ctx, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+}
+
+function councilRef(): OfficeRefRow {
+  return {
+    slug: 'fixture-council',
+    identity: 'fixture|fixture-council',
+    origin: 's04-expand',
+    template_key: 'fixture-council',
+    office_type_id: 'city-council',
+    jurisdiction_key: 'census:000001',
+    jurisdiction_kind: 'city',
+    district_key: 'census:000001',
+    county_geoid: null,
+    party: null,
+    party_selection: null,
+    partisan: false,
+    schedule: 'fixture_schedule',
+    track_set: 'fixture_tracks',
+    stagger: [],
+    stagger_group: null,
+    seats: 5,
+    body_size: 5,
+    term_years: 4,
+    pay_annual_cents: null,
+    pay_range: null,
+    template_seats: null,
+    population: 1000,
+  };
+}
+
+const ROSTER = ['Fixture City Council', ANN, BEA].join('\n');
+const FIELDS: QueueEntry['fields'] = ['holder_name', 'holder_seat', 'holder_term_end'];
+
+/** A roster text stored, listed as a roster unit, with its office refs written. */
+async function rosterWorld(bucket: DataBucket): Promise<QueueEntry> {
+  const entry = await storedEntry(bucket, ROSTER, { fields: FIELDS });
+  const crawl = fixtureContext(bucket, { runId: 'crawl-1' });
+  await writeUnits(crawl, [unit(entry.text_sha256, 'roster')]);
+  const refs = writingStage('s04-expand', OFFICE_REFS_FILE, [councilRef()], (r) =>
+    OfficeRefRowSchema.parse(r),
+  );
+  expect((await runStage(refs, crawl, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+  return entry;
+}
+
+async function submitAndCollect(
+  bucket: DataBucket,
+  ai: FakeAi,
+  runs: { readonly submit: string; readonly collect: string; readonly at: string },
+): Promise<void> {
+  const submitted = await runSubmit(fixtureContext(bucket, { runId: runs.submit }), {
+    ai,
+    budgetUsd: 42,
+    purpose: 'extract',
+  });
+  expect(submitted.exitCode).toBe(0);
+  ai.endAllBatches();
+  const collected = await runCollect(
+    fixtureContext(bucket, { now: new Date(runs.at), runId: runs.collect }),
+    {
+      ai,
+      budgetUsd: 42,
+      rebuildStates: async (ctx, states) => {
+        expect((await runStage(s06Extract, ctx, states, { dryRun: false })).exitCode).toBe(0);
+      },
+    },
+  );
+  expect(collected.exitCode).toBe(0);
+}
+
+async function holderRows(bucket: DataBucket): Promise<HolderRow[]> {
+  const rows: HolderRow[] = [];
+  for await (const row of readStageRows(bucket, 's06-extract', 'ZZ', 'holders', HolderRowSchema)) {
+    rows.push(row);
+  }
+  return rows;
+}
+
+describe('the holder fields against FakeAi', () => {
+  it('both fields are grounded, re-read by pass B and mapped; an ungrounded term end is dropped', async () => {
+    const bucket = createMemoryBucket();
+    const entry = await rosterWorld(bucket);
+    await writeQueue(bucket, [entry]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdFor(entry), {
+      kind: 'findings',
+      findings: [
+        { field: 'o1.holder_name', value: 'Ann Fixture-Lee', quote: ANN },
+        { field: 'o1.holder_name', value: 'Bea Fixture', quote: BEA },
+        { field: 'o1.holder_seat', value: 'District 1', quote: ANN },
+        { field: 'o1.holder_term_end', value: '2027-12-31', quote: ANN },
+        { field: 'o1.holder_seat', value: 'District 2', quote: BEA },
+        // Not on the page: dropped.
+        {
+          field: 'o1.holder_term_end',
+          value: '2031-12',
+          quote: 'Bea Fixture, District 2, term ends December 2031',
+        },
+      ],
+    });
+    await submitAndCollect(bucket, ai, {
+      submit: 'submit-1',
+      collect: 'collect-1',
+      at: '2026-11-20T18:00:00.000Z',
+    });
+    expect(ai.requests.map((r) => r.request.system)).toEqual([EXTRACT_V3_INSTRUCTIONS]);
+    const a = await readFindings(bucket, entry.text_sha256, 'A');
+    expect(a?.prompt_version).toBe('extract-v3');
+    expect(a?.findings.map((f) => [f.field, f.value])).toEqual([
+      ['holder_name', 'Ann Fixture-Lee'],
+      ['holder_name', 'Bea Fixture'],
+      ['holder_seat', 'District 1'],
+      ['holder_term_end', '2027-12-31'],
+      ['holder_seat', 'District 2'],
+    ]);
+    expect(a?.dropped).toEqual({ not_grounded: 1 });
+
+    // Pass B re-reads the two holder fields pass A kept, and nothing else.
+    const [second] = await readQueue(bucket);
+    expect(second).toMatchObject({ pass: 'B', fields: ['holder_seat', 'holder_term_end'] });
+    if (second === undefined) throw new Error('pass B was not queued');
+    ai.script(customIdFor(second), {
+      kind: 'lines',
+      lines: [
+        { line: 'o1.holder_seat: District 1', citedText: ANN },
+        { line: 'o1.holder_term_end: 2027-12-31', citedText: ANN },
+      ],
+    });
+    const collectedAt = '2026-11-20T20:00:00.000Z';
+    await submitAndCollect(bucket, ai, {
+      submit: 'submit-2',
+      collect: 'collect-2',
+      at: collectedAt,
+    });
+    const b = await readFindings(bucket, entry.text_sha256, 'B');
+    expect(b?.findings.map((f) => [f.field, f.value])).toEqual([
+      ['holder_seat', 'District 1'],
+      ['holder_term_end', '2027-12-31'],
+    ]);
+
+    expect(await holderRows(bucket)).toEqual([
+      {
+        office_key: 'fixture-council',
+        name: 'Ann Fixture-Lee',
+        unit_sha256: entry.text_sha256,
+        url: FIXTURE_URL,
+        quote: ANN,
+        evidence_kind: 'page',
+        checked_at: a?.collected_at,
+        seat_label: 'District 1',
+        seat_quote: ANN,
+        term_end: '2027-12-31',
+        term_end_quote: ANN,
+      },
+      {
+        office_key: 'fixture-council',
+        name: 'Bea Fixture',
+        unit_sha256: entry.text_sha256,
+        url: FIXTURE_URL,
+        quote: BEA,
+        evidence_kind: 'page',
+        checked_at: a?.collected_at,
+        seat_label: 'District 2',
+        seat_quote: BEA,
+      },
+    ]);
+  });
+
+  it('a roster text whose holders were read under an earlier version is extracted once more', async () => {
+    const bucket = createMemoryBucket();
+    const entry = await rosterWorld(bucket);
+    const older = fixtureFindingsFile(entry, [finding('holder_name', 'Ann Fixture-Lee', ANN)]);
+    await writeFindings(bucket, older);
+    // An earlier version that kept a holder: not current on a roster page.
+    expect(await findingsExist(bucket, entry.text_sha256, 'A')).toBe(false);
+    await writeIncoming(bucket, 'ZZ', 'crawl-2', [entry]);
+    expect(await mergeIncoming(bucket, quietLog())).toEqual({
+      files: 1,
+      merged: 1,
+      skippedDone: 0,
+    });
+    // Its old pass B file asked only pay: the new seat is re-read all the same.
+    await writeFindings(bucket, {
+      ...fixtureFindingsFile({ ...entry, pass: 'B', fields: ['pay_amount'] }),
+    });
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdFor(entry), {
+      kind: 'findings',
+      findings: [
+        { field: 'o1.holder_name', value: 'Ann Fixture-Lee', quote: ANN },
+        { field: 'o1.holder_seat', value: 'District 1', quote: ANN },
+      ],
+    });
+    await submitAndCollect(bucket, ai, {
+      submit: 'submit-1',
+      collect: 'collect-1',
+      at: '2026-11-20T18:00:00.000Z',
+    });
+    const a = await readFindings(bucket, entry.text_sha256, 'A');
+    expect(a?.prompt_version).toBe('extract-v3');
+    // Once: the new file is current.
+    expect(await findingsExist(bucket, entry.text_sha256, 'A')).toBe(true);
+    expect((await readQueue(bucket)).map((e) => [e.pass, e.fields])).toEqual([
+      ['B', ['holder_seat']],
+    ]);
+  });
+
+  it('a site text, a holderless file or a file of the current version is current', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext(bucket, { runId: 'crawl-1' });
+    const site = await storedEntry(bucket, `${ROSTER}\nsite`, { fields: FIELDS });
+    const holderless = await storedEntry(bucket, `${ROSTER}\nnone`, { fields: FIELDS });
+    const current = await storedEntry(bucket, `${ROSTER}\ncurrent`, { fields: FIELDS });
+    await writeUnits(ctx, [
+      unit(site.text_sha256, 'site'),
+      unit(holderless.text_sha256, 'roster'),
+      unit(current.text_sha256, 'roster'),
+    ]);
+    const ann = finding('holder_name', 'Ann Fixture-Lee', ANN);
+    await writeFindings(bucket, fixtureFindingsFile(site, [ann]));
+    await writeFindings(bucket, fixtureFindingsFile(holderless, [finding('seats', '5', ANN)]));
+    await writeFindings(bucket, {
+      ...fixtureFindingsFile(current, [ann]),
+      prompt_version: 'extract-v3',
+    });
+    for (const entry of [site, holderless, current]) {
+      expect(await findingsExist(bucket, entry.text_sha256, 'A')).toBe(true);
+    }
+    // A file not yet written is not current, as before.
+    expect(await findingsExist(bucket, fixtureEntry().text_sha256, 'A')).toBe(false);
+  });
+});
+
+describe('contactFreeQuote', () => {
+  // Every name, address, number and email below is made up.
+  const name = 'Avery Quill';
+
+  it('keeps a quote that holds no contact value as it is', () => {
+    const quote = 'Town Clerk: Avery Quill (term ends January 4, 2029)';
+    expect(contactFreeQuote(quote, name)).toBe(quote);
+  });
+
+  it('cuts a quote before the first contact value when the part still names the holder', () => {
+    const cases = [
+      'Town Clerk Avery Quill, 12 Fixture Court, Fixtureville',
+      'Town Clerk Avery Quill | P.O. Box 77 | Fixtureville',
+      'Town Clerk Avery Quill (555) 010-0199 clerk@fixture.example.test',
+      'Town Clerk Avery Quill - clerk@fixture.example.test',
+    ];
+    for (const quote of cases) {
+      expect(contactFreeQuote(quote, name), quote).toBe('Town Clerk Avery Quill');
+    }
+  });
+
+  it('gives null when no part before the contact value names the holder', () => {
+    expect(contactFreeQuote('Call 555-010-0199 to reach Avery Quill', name)).toBeNull();
+    expect(contactFreeQuote('Town Clerk: clerk@fixture.example.test', name)).toBeNull();
+    expect(contactFreeQuote('Quill, Avery 555-010-0199', name)).toBeNull();
+  });
+});

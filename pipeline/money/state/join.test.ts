@@ -198,11 +198,21 @@ describe('the join of persons to state filers', () => {
     ]);
   });
 
-  it('the latest campaign for the seat held is chosen: 2020 and 2024 campaigns give the 2024 filer', () => {
-    const filers = [filer('F2020', 'Jane Fixture', 2020), filer('F2024', 'Jane Fixture', 2024)];
+  it('every campaign since 2018 for the seat held is proposed, each of its own year; a 2016 campaign is not', () => {
+    const filers = [
+      filer('F2016', 'Jane Fixture', 2016),
+      filer('F2020', 'Jane Fixture', 2020),
+      filer('F2024', 'Jane Fixture', 2024),
+    ];
     const { proposals } = propose([JANE], filers);
-    expect(proposals).toHaveLength(1);
-    expect(proposals[0]).toMatchObject({ filerId: 'F2024', cycle: 2024, outcome: 'proposed' });
+    expect(proposals.map((p) => [p.filerId, p.cycle, p.outcome])).toEqual([
+      ['F2020', 2020, 'proposed'],
+      ['F2024', 2024, 'proposed'],
+    ]);
+    // A person whose only campaign is before 2018 has no filer.
+    expect(propose([JANE], [filer('F2016', 'Jane Fixture', 2016)]).noFiler).toEqual([
+      JANE.personKey,
+    ]);
   });
 
   it('a 2024 filer and a registered 2028 filer give the 2024 filer while the current year is before 2028', () => {
@@ -214,9 +224,10 @@ describe('the join of persons to state filers', () => {
     expect(noFiler).toEqual([]);
   });
 
-  it('a campaign of the current year is the campaign for the seat held', () => {
+  it('a campaign of the current year is a campaign for the seat held', () => {
     const filers = [filer('F2022', 'Jane Fixture', 2022), filer('F2026', 'Jane Fixture', 2026)];
     expect(propose([JANE], filers).proposals.map((p) => [p.filerId, p.cycle])).toEqual([
+      ['F2022', 2022],
       ['F2026', 2026],
     ]);
   });
@@ -273,7 +284,10 @@ describe('the join of persons to state filers', () => {
     const nameFirst = propose([JANE], [seat, senate], {
       profile: profile(['full_name', 'chamber_district_family']),
     }).proposals;
-    expect(nameFirst.map((p) => [p.filerId, p.tier])).toEqual([['FSEN', 'full_name']]);
+    expect(nameFirst.map((p) => [p.filerId, p.tier])).toEqual([
+      ['FSEAT', 'full_name'],
+      ['FSEN', 'full_name'],
+    ]);
     // A tier with no match passes to the next.
     const fallThrough = propose([JANE], [senate], {
       profile: profile(['chamber_district_family', 'full_name']),

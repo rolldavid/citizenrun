@@ -21,6 +21,7 @@ import { navigateTo, useScreenFocused } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { head } from '@/platform/head';
+import { Button } from '@/ui/components/button';
 import { EmptyState } from '@/ui/components/empty-state';
 import { List } from '@/ui/components/list';
 import { Notice } from '@/ui/components/notice';
@@ -47,7 +48,7 @@ const TEST_IDS = {
   sourcesSheet: 'feed.sources-sheet',
 } as const;
 
-// The bar of Home with no way to Messages: the wordmark alone, and only at compact.
+// The bar of Home appears only at compact. Larger screens already have Explore in the rail.
 const HOME_BAR: NonNullable<ScreenProps['appBar']> = {
   variant: 'home',
   unreadMessages: 0,
@@ -215,7 +216,24 @@ function usePostedHaptic(postedSeq: number | null): void {
  * three card skeletons in the same frame.
  */
 function OfficeList({ vm }: { vm: ReadyHome | { status: 'loading' } }): JSX.Element {
-  const appBar = useHomeBar();
+  const bar = useHomeBar();
+  const { t } = useHomeT();
+  const appBar =
+    bar?.variant === 'home' && vm.status === 'ready'
+      ? {
+          ...bar,
+          discovery: (
+            <Button
+              variant="quiet"
+              icon="search"
+              size="sm"
+              href="/explore"
+              label={t('common:ui.nav.explore')}
+              testID="feed.explore"
+            />
+          ),
+        }
+      : bar;
   const focused = useScreenFocused();
   const { shown, openMenu, markShare, closeMenu } = useOwnPostMenu();
   const [sources, setSources] = useState<Sources | null>(null);

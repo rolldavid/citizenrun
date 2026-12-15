@@ -1,0 +1,6 @@
+Name,Address1,Address2,City,State,Zip,email,phone1,phone2,party,office,status
+Jennifer Soto,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,Clerk of the Circuit Court,Filed
+Jossue Lorenzo,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,REP,Clerk of the Circuit Court,Filed
+Christopher Blackmon,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,REP,Sheriff,Filed
+Donnie R. Martinez,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,Sheriff,Filed
+Wanda Roman-Aviles,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,NON,Kissimmee City Commission Seat 3,Filed

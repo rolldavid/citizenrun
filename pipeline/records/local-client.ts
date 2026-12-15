@@ -1,7 +1,8 @@
 // Fetching one local client (PIPE-records-legistar steps 2 and 5): its main body, a head pass over
 // the last six weeks, a newest-first backfill a month at a time back to the body's window, and
 // the selected matters' texts, each through the source's reader and inside one request budget per
-// host. The snapshot is what the source published, kept whole between runs, so a recovered client
+// host. Every local body's window starts on 2018-01-01 unless its body or client names another day
+// (D-1024 ruling 1). The snapshot is what the source published, kept whole between runs, so a recovered client
 // needs no new backfill. Nothing here names a member in a log line.
 import type { Readable } from 'node:stream';
 import { storeText } from '../crawlers/text-store.ts';
@@ -42,7 +43,12 @@ import {
   legistarMatterText,
   legistarOfficeRecords,
 } from '../sources/legistar.ts';
-import { SOCRATA_SETS, SocrataRequestError, socrataVoteRows } from '../sources/socrata-votes.ts';
+import {
+  SOCRATA_SETS,
+  SocrataRequestError,
+  socrataFirstDay,
+  socrataVoteRows,
+} from '../sources/socrata-votes.ts';
 import type { SocrataVoteSet } from '../sources/socrata-votes.ts';
 import { LOCAL_HEAD_DAYS, LOCAL_NO_EVENTS_DAYS, MAIN_BODY_PATTERN } from './local-constants.ts';
 import { HEAD_MARKS_MAX } from './local-state.ts';
@@ -62,7 +68,24 @@ import type {
 } from './rows.ts';
 import { SafeUrlSchema } from '@citizenrun/shared';
 
-export type LegistarClientEntry = LegistarClientsFile[number];
+/**
+ * A registered local client. Its `from` may be absent, and an absent `from` reads as
+ * `LOCAL_RECORDS_FROM`.
+ */
+export type LegistarClientEntry = Omit<LegistarClientsFile[number], 'from'> & {
+  readonly from?: string | undefined;
+};
+
+/** The first day of a local body's window when neither the body nor the client names one (H1). */
+export const LOCAL_RECORDS_FROM = '2018-01-01';
+
+/** A local body's window start: the body's `window_from`, else the client's `from`, else 2018-01-01. */
+export function localWindowFrom(
+  body: Pick<RecordsBodyEntry, 'window_from'>,
+  client: Pick<LegistarClientEntry, 'from'>,
+): string {
+  return body.window_from ?? client.from ?? LOCAL_RECORDS_FROM;
+}
 
 // --- the request budget ---
 
@@ -366,6 +389,8 @@ type EventRef = {
 
 type Reader = {
   readonly source: LocalSource;
+  /** The first day the source publishes, when it starts after a window may (null: not known). */
+  readonly firstDay: string | null;
   /** The main body id (null for a single-body source); undefined when none can be chosen. */
   mainBody(ctx: RunContext, state: ClientState, today: string): Promise<string | null | undefined>;
   /** The main body's meetings dated in `[from, before)`. */
@@ -424,6 +449,7 @@ function chooseCivicclerkBody(events: readonly CivicclerkEvent[]): string | null
 function legistarReader(client: string): Reader {
   return {
     source: 'legistar',
+    firstDay: null,
     async mainBody(ctx, state, today) {
       if (state.main_body_id !== null) return state.main_body_id;
       const bodies = await legistarBodies(ctx, client);
@@ -473,6 +499,7 @@ function civicclerkReader(tenant: string): Reader {
     );
   return {
     source: 'civicclerk',
+    firstDay: null,
     async mainBody(ctx, state, today) {
       if (state.main_body_id !== null) return state.main_body_id;
       const events = await civicclerkEvents(ctx, tenant, {
@@ -503,6 +530,7 @@ function civicclerkReader(tenant: string): Reader {
 function socrataReader(set: SocrataVoteSet): Reader {
   return {
     source: 'socrata',
+    firstDay: socrataFirstDay(set),
     mainBody: () => Promise.resolve(null),
     async events(ctx, _main, from, before) {
       const rows = await socrataVoteRows(ctx, set, { from, before });
@@ -610,7 +638,13 @@ function failureReason(error: unknown): LocalBodyStatusRow['reason'] {
 
 /** The head window's first day: the body's window start or six weeks before today, the later. */
 export function headFrom(c: ClientInput, today: string): string {
-  return maxDate(c.body.window_from ?? c.client.from, addDays(today, -LOCAL_HEAD_DAYS));
+  return maxDate(localWindowFrom(c.body, c.client), addDays(today, -LOCAL_HEAD_DAYS));
+}
+
+/** How far back the backfill reads: the body's window start, or the source's first day if later. */
+function backfillFloor(c: ClientInput, reader: Reader): string {
+  const windowFrom = localWindowFrom(c.body, c.client);
+  return reader.firstDay === null ? windowFrom : maxDate(windowFrom, reader.firstDay);
 }
 
 function stopped(
@@ -737,10 +771,12 @@ export async function runClientHead(ctx: RunContext, c: ClientInput): Promise<Cl
 /**
  * The backfill (CONTRACT GAP 10): for a client whose head pass completed and whose backfill is not
  * done, the main body's meetings one calendar month at a time, newest first, from `backfill_before`
- * (at first the head window's first day) back to the body's window start. `backfill_before` moves
- * only when a whole month was read, and the backfill is done when it reaches the window's start.
- * An error, a refusal or the budget stops the backfill for the run (`backfill_stopped`) and never
- * fails the client; a month cut short leaves no row of it.
+ * (at first the head window's first day) back to the body's window start, or to the source's
+ * first day where the source starts later. `backfill_before` moves only when a whole month was
+ * read, and the backfill is done when it reaches that floor. A done backfill whose floor has since
+ * moved earlier (a window moved back) opens again from where it stopped, newest month first
+ * (`backfill_reopened`). An error, a refusal or the budget stops the backfill for the run
+ * (`backfill_stopped`) and never fails the client; a month cut short leaves no row of it.
  */
 export async function runClientBackfill(
   ctx: RunContext,
@@ -748,25 +784,26 @@ export async function runClientBackfill(
   prior: ClientRun,
 ): Promise<ClientRun> {
   const reader = readerOf(c);
-  if (
-    reader === null ||
-    !prior.headCompleted ||
-    prior.status !== 'ok' ||
-    prior.state.backfill_done
-  ) {
+  if (reader === null || !prior.headCompleted || prior.status !== 'ok') {
+    return prior;
+  }
+  const floor = backfillFloor(c, reader);
+  const stoppedAt = prior.state.backfill_before;
+  const reopened = prior.state.backfill_done && stoppedAt !== null && stoppedAt > floor;
+  if (prior.state.backfill_done && !reopened) {
     return prior;
   }
   const slug = c.client.client;
   const fetchedAt = ctx.now.toISOString();
-  const windowFrom = c.body.window_from ?? c.client.from;
   const counts: Record<string, number> = { ...prior.counts };
-  let before = prior.state.backfill_before ?? headFrom(c, ctx.today);
+  if (reopened) bump(counts, 'backfill_reopened');
+  let before = stoppedAt ?? headFrom(c, ctx.today);
   let snapshot = prior.snapshot;
-  let state: ClientState = { ...prior.state, backfill_before: before };
+  let state: ClientState = { ...prior.state, backfill_before: before, backfill_done: false };
   const itemTexts: LocalMatterText[] = [...prior.itemTexts];
   try {
-    while (before > windowFrom) {
-      const monthStart = maxDate(windowFrom, monthBefore(before));
+    while (before > floor) {
+      const monthStart = maxDate(floor, monthBefore(before));
       const events = await reader.events(ctx, state.main_body_id, monthStart, before);
       let month = snapshot;
       const monthTexts: LocalMatterText[] = [];

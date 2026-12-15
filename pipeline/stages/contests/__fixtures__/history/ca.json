@@ -1,0 +1,15 @@
+{
+  "state": "CA",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 1005,
+  "years": {"2024":{"groups":1005,"placed":34}},
+  "unplaced": {"local":{"no_rule":963,"unit_not_found":8}},
+  "families": [
+    {"source":"medsl","year":2024,"kind":"general","office_text":"BOARD OF SUPERVISORS","district_text":"005","jurisdiction_text":"ALAMEDA","county_fips":"06001","class":"local","groups":32,"key":"CA|census:123083|county-commission|005"},
+    {"source":"medsl","year":2024,"kind":"general","office_text":"DISTRICT ATTORNEY","district_text":null,"jurisdiction_text":"ALAMEDA","county_fips":"06001","class":"local","groups":2,"key":"CA|census:123083|district-attorney|all"}
+  ],
+  "units": [
+    {"key":"census:123083","kind":"county","name":"Alameda County","county_geoids":["06001"],"active":true}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.cdn.sos.ca.gov/sov/2024-general/sov/csv-all-candidates.xlsx",
+  "fetchedAt": "2026-12-14T15:04:14.000Z",
+  "sha256": "a8ef5793a28d343205a7853341f4dea45fe1c52a78e3c983471dd7a969f422be",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "f3946e86140374f2a83653203cbfa5e595c1a97f1396bf81b6fb8dfa5fd7ea7e",
+  "transformations": [
+    "kept the header and the 44 of 1310 rows whose County Name is Alpine or Sacramento",
+    "written again as a one-sheet workbook, cell values unchanged"
+  ]
+}

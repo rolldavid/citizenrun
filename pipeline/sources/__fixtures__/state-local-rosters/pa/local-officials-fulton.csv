@@ -1,0 +1,85 @@
+﻿COUNTY_NAME,MUNI_ID,MUNICIPALITY_NAME,MUNICIPALITY_CLASS,OFFICIAL_CODE,TITLE,NAME,ADDRESS1,ADDRESS2,ADDRESS3,CITY,STATE,ZIP_CODE,ZIP_CODE_EXTENSION,PHONE,PHONE_EXTENSION,TOLL_FREE_PHONE,FAX,EMAIL,WEB_SITE,POLITICAL_AFFILIATION,YTE,SEX,LAST_UPDATED_DATE
+FULTON,290035,AYR TWP,Second Class Townships,02,President / Chairperson,Marlin E. Harr,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Republican,2030,,1/4/2024 3:16:48 PM
+FULTON,290035,AYR TWP,Second Class Townships,03,Supervisor,Gary D. Hopkins,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Republican,2028,,1/4/2024 3:23:47 PM
+FULTON,290035,AYR TWP,Second Class Townships,04,Supervisor,"Thurman E. Nesbitt, III",1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Republican,2032,,1/12/2026 10:16:24 AM
+FULTON,290035,AYR TWP,Second Class Townships,20,Tax Collector,Michelle R. Sowers,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Republican,2030,,1/12/2026 10:18:16 AM
+FULTON,290035,AYR TWP,Second Class Townships,23,"Chair, Auditors",Amber Souders,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2032,,1/12/2026 10:18:57 AM
+FULTON,290035,AYR TWP,Second Class Townships,24,"Secretary, Auditors",Kimberley D. Seiders,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2028,,1/4/2024 3:20:41 PM
+FULTON,290035,AYR TWP,Second Class Townships,25,Elected Auditor,Diane Clever,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2030,,1/12/2026 10:25:30 AM
+FULTON,290035,AYR TWP,Second Class Townships,31,Secretary,Denise R. Mellott,1 Example Road,PO Box 1,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Democrat,,,9/15/2023 8:56:48 AM
+FULTON,290035,AYR TWP,Second Class Townships,35,Roadmaster / Street Superintendent,Gary D. Hopkins,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2028,,1/7/2022 6:42:28 AM
+FULTON,290035,AYR TWP,Second Class Townships,50,Solicitor,DSS Law,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,,,1/15/2025 10:45:42 AM
+FULTON,290035,AYR TWP,Second Class Townships,51,Engineer,"Keller Engineers, Inc.",1 Example Road,PO Box 1,,Exampleville,PA,00000,,5555550100,,,,,,Other,,,1/5/2012 8:09:44 PM
+FULTON,290035,AYR TWP,Second Class Townships,80,Agency Open Records Officer,Denise R. Mellott,1 Example Road,PO Box 1,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Democrat,,,9/15/2023 8:57:18 AM
+FULTON,290035,AYR TWP,Second Class Townships,81,Flood Plain Administrator,Denise R. Mellott,1 Example Road,PO Box 1,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Democrat,,,9/15/2023 8:57:49 AM
+FULTON,290001,FULTON COUNTY,Counties,02,President / Chairperson,"Randy H. Bunch, Chairman",1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,Republican,2028,,1/25/2024 11:40:39 AM
+FULTON,290001,FULTON COUNTY,Counties,03,Commissioner,"Steven L. Wible, Vice-Chairman",1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,Republican,2028,,1/25/2024 11:40:48 AM
+FULTON,290001,FULTON COUNTY,Counties,04,Commissioner,Hervey P. Hann,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,Independent,2028,,1/25/2024 11:39:44 AM
+FULTON,290001,FULTON COUNTY,Counties,20,Appointed Treasurer,Amy Bishop,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Other,,,3/26/2026 6:28:47 PM
+FULTON,290001,FULTON COUNTY,Counties,23,"Chair, Auditors",Penny Kipp,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Republican,2028,,1/25/2024 11:44:12 AM
+FULTON,290001,FULTON COUNTY,Counties,24,"Secretary, Auditors",Rebecca Kendall,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Republican,2028,,1/25/2024 11:45:52 AM
+FULTON,290001,FULTON COUNTY,Counties,25,Elected Auditor,Holly Falkosky,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Democrat,2028,,1/25/2024 11:45:58 AM
+FULTON,290001,FULTON COUNTY,Counties,31,Chief Clerk,Stacey M Shives,1 Example Road,,,Exampleville,PA,00000,,5555550100,1,,5555550199,official@example.test,,Republican,,,3/26/2026 6:35:04 PM
+FULTON,290001,FULTON COUNTY,Counties,39,Emergency Management Coordinator,Brian J. Barton,1 Example Road,PO Box 1,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,Republican,,,1/16/2019 9:21:47 AM
+FULTON,290001,FULTON COUNTY,Counties,44,"Director, Human Services",Fulton County Family Partnership,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,,,,1/13/2020 11:19:24 AM
+FULTON,290001,FULTON COUNTY,Counties,46,Public Defender,Philip Harper,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,,,,1/5/2016 11:50:33 AM
+FULTON,290001,FULTON COUNTY,Counties,47,"Director, Voter Services",Linda Doyle,1 Example Road,,Suite 1,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,http://www.co.fulton.pa.us,,,,3/26/2026 6:29:50 PM
+FULTON,290001,FULTON COUNTY,Counties,48,Chief Assessor,Melissa Gordon,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,,,,1/12/2023 11:34:56 AM
+FULTON,290001,FULTON COUNTY,Counties,50,Solicitor,"Jim Stein, DSS Law",1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,,,,1/13/2020 11:21:43 AM
+FULTON,290001,FULTON COUNTY,Counties,51,Engineer,Keller Engineers,1 Example Road,PO Box 1,,Exampleville,PA,00000,,5555550100,,,5555550199,,,,,,1/24/2007 2:27:59 PM
+FULTON,290001,FULTON COUNTY,Counties,52,Independent Auditor / CPA,RKL LLP,1 Example Road,PO Box 1,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,http://rklcpa.com,,,,1/12/2023 11:44:44 AM
+FULTON,290001,FULTON COUNTY,Counties,60,Coroner,Berley Souders,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Republican,2028,,1/25/2024 11:53:39 AM
+FULTON,290001,FULTON COUNTY,Counties,61,Recorder of Deeds,Stephanie Sherman,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,,2028,,3/26/2026 6:31:14 PM
+FULTON,290001,FULTON COUNTY,Counties,62,Prothonotary,Stephanie Sherman,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,2028,,3/26/2026 6:32:05 PM
+FULTON,290001,FULTON COUNTY,Counties,63,Clerk of Courts,Stephanie Sherman,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,2028,,3/26/2026 6:32:46 PM
+FULTON,290001,FULTON COUNTY,Counties,64,Register of Wills,Stephanie Sherman,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,2028,,3/26/2026 6:33:47 PM
+FULTON,290001,FULTON COUNTY,Counties,65,Sheriff,Michael Sprague,1 Example Road,PO Box 1,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,Democrat,2028,,1/25/2024 11:53:54 AM
+FULTON,290001,FULTON COUNTY,Counties,66,District Attorney,Eric Weisbrod,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,Republican,2028,,1/25/2024 11:56:00 AM
+FULTON,290001,FULTON COUNTY,Counties,70,"Chair, Planning Commission","Rick Leese, Acting Chair",1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,,,1/16/2019 9:23:42 AM
+FULTON,290001,FULTON COUNTY,Counties,80,Agency Open Records Officer,Stacey M Shives,1 Example Road,,,Exampleville,PA,00000,,5555550100,1,,5555550199,official@example.test,,Republican,,,3/26/2026 6:35:04 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,01,Mayor / Executive,Jeremy Hollinshead,1 Example Road,,,Exampleville,PA,00000,0000,5555550100,,,5555550199,,,Republican,2030,,1/21/2026 3:06:05 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,02,President / Chairperson,RICHARD L. BUTERBAUGH II,1 Example Road,,,Exampleville,PA,00000,0000,5555550100,,,5555550199,,,Republican,2028,,1/21/2026 3:06:25 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,03,Council Member,Travis O. Bard,1 Example Road,,,Exampleville,PA,00000,0000,5555550100,,,5555550199,,,Democrat,2028,,1/11/2024 6:42:45 AM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,04,Council Member,Tom Shearer,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,,,Republican,2030,,1/21/2026 3:06:37 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,05,Council Member,Pat Booth,1 Example Road,,,Exampleville,PA,00000,0000,5555550100,,,5555550199,,,Republican,2030,,1/21/2026 3:06:45 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,06,Council Member,Ryan Earley,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,,,Republican,2028,,1/21/2026 3:07:38 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,07,Council Member,"David Washabaugh, IV",1 Example Road,,,Exampleville,PA,00000,0000,5555550100,,,5555550199,,,Republican,2028,,1/11/2024 6:43:18 AM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,08,Council Member,James H. Smith,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,,,Republican,2030,,1/21/2026 3:07:47 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,20,Tax Collector,Jessa Creager,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2030,,1/21/2026 3:07:56 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,23,"Chair, Auditors",Bonnie Duffey,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2030,,1/21/2026 3:08:01 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,24,"Secretary, Auditors",Samantha Wagner,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2030,,1/21/2026 3:08:06 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,25,Elected Auditor,Beulah Paylor,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Democrat,2030,,1/21/2026 3:08:12 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,31,Secretary,Ryan Earley,1 Example Road,,,Exampleville,PA,00000,0000,5555550100,,,5555550199,,,,,,1/21/2026 3:08:24 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,38,Fire Chief / Fire Marshal,Larry R. Lynch,1 Example Road,PO Box 1,,Exampleville,PA,00000,,5555550100,,,,,,,,,11/21/2006 3:56:21 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,39,Emergency Management Coordinator,"Richard L. Buterbaugh, II",1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,,,3/26/2010 2:45:52 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,50,Solicitor,DSS Law,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,,,,,,1/14/2025 7:07:21 AM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,76,Building Code Official,R. Clem Malot,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,,,,1/14/2025 7:08:12 AM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,80,Agency Open Records Officer,Ryan Earley,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,,,,,,1/21/2026 3:08:36 PM
+FULTON,290213,MCCONNELLSBURG BORO,Boroughs,81,Flood Plain Administrator,Ryan Earley,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,,,,1/21/2026 3:08:42 PM
+FULTON,290305,TODD TWP,Second Class Townships,02,President / Chairperson,Sidney McConahy,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Independent,2028,,1/11/2026 12:54:11 PM
+FULTON,290305,TODD TWP,Second Class Townships,03,Supervisor,James R. Gress,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,,,Democrat,2030,,1/11/2026 12:54:46 PM
+FULTON,290305,TODD TWP,Second Class Townships,04,Supervisor,George R Richards,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2032,,1/11/2026 12:57:06 PM
+FULTON,290305,TODD TWP,Second Class Townships,20,Tax Collector,S Heidi Newman,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2030,,1/11/2026 12:59:37 PM
+FULTON,290305,TODD TWP,Second Class Townships,23,"Chair, Auditors",Theresa Chrisville,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2028,,1/7/2022 12:53:08 PM
+FULTON,290305,TODD TWP,Second Class Townships,24,"Secretary, Auditors",Irma Rotz,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2032,,1/11/2026 1:00:06 PM
+FULTON,290305,TODD TWP,Second Class Townships,25,Elected Auditor,Brandi Mellott,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,2030,,1/10/2024 2:48:48 PM
+FULTON,290305,TODD TWP,Second Class Townships,31,Secretary,Connie Hann,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,Republican,,,1/28/2019 3:01:02 PM
+FULTON,290305,TODD TWP,Second Class Townships,32,Appointed Treasurer,Connie Hann,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,Republican,,,1/28/2019 3:01:37 PM
+FULTON,290305,TODD TWP,Second Class Townships,35,Roadmaster / Street Superintendent,James R Gress,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,,,Democrat,2030,,1/10/2024 2:49:11 PM
+FULTON,290305,TODD TWP,Second Class Townships,39,Emergency Management Coordinator,Sidney McConahy,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,,,Republican,,,1/30/2012 9:10:53 PM
+FULTON,290305,TODD TWP,Second Class Townships,50,Solicitor,DSS Law/Paul Schemel,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,Republican,,,1/28/2019 3:04:27 PM
+FULTON,290305,TODD TWP,Second Class Townships,51,Engineer,"CES Engineering, LLC",1 Example Road,,,Exampleville,PA,00000,0000,5555550100,,,,official@example.test,,,,,1/7/2022 12:58:50 PM
+FULTON,290305,TODD TWP,Second Class Townships,76,Building Code Official,PMCA,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,http://pacodealliance.com,,,,1/11/2026 1:00:42 PM
+FULTON,290305,TODD TWP,Second Class Townships,80,Agency Open Records Officer,Connie Hann,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,Republican,,,1/28/2019 3:04:53 PM
+FULTON,290305,TODD TWP,Second Class Townships,81,Flood Plain Administrator,Connie Hann,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,5555550199,official@example.test,,Republican,,,1/28/2019 3:05:25 PM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,01,Mayor / Executive,Dan Saurman,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,2030,,2/11/2026 10:44:45 AM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,02,President / Chairperson,Kathie Cambell,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,2028,,8/2/2024 2:51:57 PM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,03,Council Member,Karen Saurman,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,2028,,8/2/2024 2:47:40 PM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,04,Council Member,Margaret Cogswell,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,2028,,8/2/2024 2:47:49 PM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,20,Tax Collector,M. Wildena Truax,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,2030,,2/11/2026 10:45:06 AM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,31,Secretary,Ginger Morgret,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,,,2/11/2026 10:45:16 AM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,32,Appointed Treasurer,Beth Frey,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,,,8/2/2024 2:48:11 PM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,50,Solicitor,Bradley Allison,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,,,2/11/2026 10:47:17 AM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,52,Independent Auditor / CPA,"SEK, CPA's and Advisors",1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,http://www.sek.com,,,,6/4/2024 8:39:38 PM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,80,Agency Open Records Officer,Kathi Cambell,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,,,,,,8/2/2024 2:48:26 PM
+FULTON,290353,VALLEY-HI  BORO,Boroughs,81,Flood Plain Administrator,Dan Saurman,1 Example Road,,,Exampleville,PA,00000,,5555550100,,,,official@example.test,,,,,8/2/2024 2:50:05 PM

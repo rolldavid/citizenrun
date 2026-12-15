@@ -1,0 +1,10 @@
+{
+  "url": "https://www.sog.unc.edu/resources/microsites/forms-north-carolina-city-government/forms-government-data-archive",
+  "fetchedAt": "2026-12-14T15:09:00.000Z",
+  "sha256": "1c496781034f8335189f5d30255ed9904190895bcb6f42a95965a88f8ae72266",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "de49a513e874a4cca8a53719652854d8d2796dcf8b999fc047ab15d24c0d808b",
+  "transformations": [
+    "cut to the line of the page body that lists the archive files"
+  ]
+}

@@ -1,0 +1,9 @@
+# Verified additions and corrections to the governing bodies that body discovery finds
+# (`stage-out/s09-bodies/<ST>/bodies.ndjson.gz`). An entry replaces the discovered body of its unit,
+# or adds a body discovery did not find; discovery does not read a unit listed here. Each entry is a
+# discovered body row with its `state`: the unit's `census:<PID6>` key, the body's office types, its
+# name as the site writes it, its site, platform and pages (at most 12, each with its role), where
+# it was found, the day it was read and the site's terms as read that day. No entry holds a
+# person's name, an email address, a phone number or a street address.
+# Validated by GoverningBodiesFileSchema (pipeline/crawl/registry-schema.ts).
+[]

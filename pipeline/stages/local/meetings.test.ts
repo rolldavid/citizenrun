@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { meetingTimes, parseEventTime } from './meetings.ts';
+import { LegistarDiscoverySchema, loadLegistarDiscovery } from '../../lib/data-files-local.ts';
+import { parseLegistarEvents } from '../../sources/legistar.ts';
+import { meetingClasses, meetingTimes, parseEventTime } from './meetings.ts';
+import { LegistarClientStateSchema, emptyClientState, storedEvent } from './state.ts';
 import type { StoredEvent } from './state.ts';
 
 const TODAY = '2026-12-06'; // a Sunday
@@ -84,5 +87,89 @@ describe('meetingTimes', () => {
     expect(meetingTimes([...evenings, ...days], TODAY)).toEqual(['evenings']);
     // With two fewer evenings, 3 of 15 is 20% exactly and counts.
     expect(meetingTimes([...evenings.slice(2), ...days], TODAY)).toEqual(['daytime', 'evenings']);
+  });
+});
+
+/** An `Events` row as the Legistar Web API answers it; the body and comments are fixtures. */
+function eventRow(
+  id: number,
+  date: string,
+  time: string | null,
+  comment: string | null = null,
+): Record<string, unknown> {
+  return {
+    EventId: id,
+    EventBodyId: 138,
+    EventBodyName: 'Fixture City Council',
+    EventDate: `${date}T00:00:00`,
+    EventTime: time,
+    EventComment: comment,
+    EventLastModifiedUtc: `${date}T22:15:04.17`,
+    EventInSiteURL: null,
+  };
+}
+
+describe('the chain from a Legistar Events reply to meeting times', () => {
+  it('reads the reply, keeps it as the stored state does and gives the classes', () => {
+    const reply = [
+      ...TUESDAYS.map((date, at) =>
+        eventRow(
+          100 + at,
+          date,
+          '6:00 PM',
+          at === 0 ? 'Regular Meeting\r\nCouncil Chambers' : null,
+        ),
+      ),
+      eventRow(200, '2026-11-05', '10:00 AM', 'SPECIAL MEETING\r\nJoin virtually by the link'),
+      eventRow(201, '2026-11-12', '9:00 AM', '** SPECIAL** - CANCELLED'),
+      eventRow(202, '2026-11-19', '1:00 PM', 'Budget Workshop I'),
+      eventRow(203, '2026-11-20', '8:00 AM', 'CANCELED - Joint Meeting with the County Board'),
+      eventRow(204, '2026-11-21', null),
+    ];
+    const state = LegistarClientStateSchema.parse({
+      ...emptyClientState('fixtureville'),
+      main_body_id: '138',
+      events: parseLegistarEvents(reply).map(storedEvent),
+      processed_on: TODAY,
+      processed_at: `${TODAY}T03:20:00.000Z`,
+    });
+    expect(state.events).toHaveLength(13);
+    // The four irregular meetings and the one with no time are not counted.
+    expect(meetingClasses(state.events, TODAY)).toEqual(TUESDAYS.map(() => 'evenings'));
+    expect(meetingTimes(state.events, TODAY)).toEqual(['evenings']);
+  });
+
+  it('a client the host refused has no stored events and so no meeting times', () => {
+    // A refused read leaves the stored state as it was: empty for a client never read.
+    expect(meetingTimes(emptyClientState('fixtureville').events, TODAY)).toBeNull();
+    // Events read once and not read again for more than a year give none either.
+    const stale = TUESDAYS.map((date) => event(date.replace('2026-', '2025-'), '6:00 PM'));
+    expect(meetingTimes(stale, '2026-10-05')).toEqual(['evenings']);
+    expect(meetingTimes(stale, TODAY)).toBeNull();
+  });
+});
+
+describe('data/legistar-discovery.yaml', () => {
+  it('parses, and every entry is a checked client of its own Census unit', async () => {
+    const file = await loadLegistarDiscovery();
+    expect(LegistarDiscoverySchema.safeParse(file).success).toBe(true);
+    for (const entry of file.clients) {
+      expect(entry.jurisdiction).toBe(`census:${entry.pid6}`);
+      expect(entry.checked_on <= file.progress.checked_through).toBe(true);
+      if (entry.answer !== 'ok') {
+        expect([entry.events_365, entry.last_event_on]).toEqual([null, null]);
+      }
+      if (entry.events_365 === 0) {
+        expect(entry.last_event_on).toBeNull();
+      }
+      if (entry.last_event_on !== null) {
+        expect(entry.events_365).toBeGreaterThan(0);
+        expect(entry.last_event_on <= entry.checked_on).toBe(true);
+        const days = (Date.parse(entry.checked_on) - Date.parse(entry.last_event_on)) / 86_400_000;
+        expect(days).toBeLessThanOrEqual(365);
+      }
+    }
+    const names = file.clients.map((entry) => entry.client);
+    expect(new Set(names).size).toBe(names.length);
   });
 });

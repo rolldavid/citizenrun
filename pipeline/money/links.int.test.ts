@@ -108,8 +108,14 @@ const SPONSOR_ROW: LeadershipRow = {
 };
 
 function bulkStage(cn26: readonly CnRow[], withCcl24 = true, dropCcl26 = ''): StageModule {
-  // scopes.yaml loads 2022 too; its files here are empty.
+  // scopes.yaml loads 2018, 2020 and 2022 too; their files here are empty.
   const files: Record<string, readonly object[]> = {
+    fec_cn_2018: [],
+    fec_ccl_2018: [],
+    fec_cm_2018: [],
+    fec_cn_2020: [],
+    fec_ccl_2020: [],
+    fec_cm_2020: [],
     fec_cn_2022: [],
     fec_ccl_2022: [],
     fec_cm_2022: [],
@@ -169,7 +175,7 @@ describe('money-links', () => {
     ).toBe(true);
     const [report] = await rowsOf(bucket, 'run_report', LinkRunReportSchema);
     expect(report?.links).toBe(links.length);
-    expect(report?.loaded_cycles).toEqual([2022, 2024, 2026]);
+    expect(report?.loaded_cycles).toEqual([2018, 2020, 2022, 2024, 2026]);
     // Step 7 without the key: the sponsor name proposes the member, queued and never a row.
     expect(queue.filter((item) => item.kind === 'leadership_sponsor')).toEqual([
       {
@@ -189,7 +195,13 @@ describe('money-links', () => {
     ]);
     expect(links.some((row) => row.fec_committee_id === 'C99999901')).toBe(false);
     expect(report?.queue['leadership_sponsor']).toBe(1);
-    expect(report?.sponsors.source).toEqual({ 2022: 'keyless', 2024: 'keyless', 2026: 'keyless' });
+    expect(report?.sponsors.source).toEqual({
+      2018: 'keyless',
+      2020: 'keyless',
+      2022: 'keyless',
+      2024: 'keyless',
+      2026: 'keyless',
+    });
     expect(report?.sponsors.cycles.find((row) => row.cycle === 2026)).toMatchObject({
       leadership_pacs: 1,
       linked_by_ccl: 0,

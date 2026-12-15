@@ -8,6 +8,27 @@ import type { UsedLink } from './join.ts';
 import type { PersonTotals } from './rows.ts';
 import type { Chamber, StateScopeEntry, StateWindow, StateWindowRule } from './types.ts';
 
+/**
+ * The first year every state money scope reads (D-1024): each adapter lists its filers, and the
+ * join proposes its campaigns and two-year periods, from this year on, never from a lookback.
+ */
+export const STATE_MONEY_FIRST_YEAR = 2018;
+
+/**
+ * The two-year cycles from the one holding STATE_MONEY_FIRST_YEAR to `lastCycle`, oldest first;
+ * empty when `lastCycle` is before the floor's cycle.
+ */
+export function datedCyclesSince(lastCycle: number): number[] {
+  if (!Number.isInteger(lastCycle) || lastCycle % 2 !== 0) {
+    throw new RangeError('a two_year_dated cycle is an even year');
+  }
+  const cycles: number[] = [];
+  for (let cycle = cycleOfYear(STATE_MONEY_FIRST_YEAR); cycle <= lastCycle; cycle += 2) {
+    cycles.push(cycle);
+  }
+  return cycles;
+}
+
 /** A profile whose window rule needs facts it does not give (`termYears` for the rule by chamber). */
 export class ProfileInvalidError extends Error {
   override readonly name = 'ProfileInvalidError';

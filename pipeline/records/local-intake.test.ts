@@ -178,10 +178,31 @@ describe('records-local --intake', () => {
     expect(options.get('Withdrawn')).toBeNull();
     expect(austin.report).toMatchObject({
       source: 'socrata',
-      main_body: null,
-      bodies: [],
       hosts: ['datahub.austintexas.gov'],
     });
+  });
+
+  it('a Socrata set is its own main body, with its meetings counted', async () => {
+    const row = (date: string, item: string) => ({
+      meeting_date: `${date}T00:00:00.000`,
+      item_id: item,
+      voter_name: 'Fixture Member 1',
+      vote_cast: 'Yes',
+      action_taken: 'Approved',
+      item_description: 'Fixture matter 1',
+    });
+    const rows = [row('2026-11-05', 'A'), row('2026-11-05', 'B'), row('2026-11-19', 'C')];
+    const austin = await intake('socrata-austin', () => text(JSON.stringify(rows)));
+    const main = { id: '3c89-i35a', name: 'austin-council-votes', events_365: 2 };
+    expect(austin.report.main_body).toEqual(main);
+    expect(austin.report.bodies).toEqual([{ ...main, matches_pattern: true }]);
+    expect(austin.report.window).toEqual({
+      first_event_on: '2026-11-05',
+      last_event_on: '2026-11-19',
+    });
+    expect(austin.report.action_names).toEqual([
+      expect.objectContaining({ action_name: 'Approved', passed_true: 3, passed_null: 0 }),
+    ]);
   });
 
   it('the main body is chosen and the bodies listed', async () => {

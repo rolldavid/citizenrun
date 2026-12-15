@@ -220,6 +220,40 @@ describe('checkWorkflowText', () => {
     expect(noConcurrency).toEqual(['schedule', 'schedule']);
   });
 
+  it('a scheduled workflow may send a dispatch for named states to a group of its own list', () => {
+    const group = (expression: string): string =>
+      scheduled({
+        concurrency: `concurrency:\n  group: "${expression}"\n  cancel-in-progress: false`,
+      });
+    const split = (condition: string, name = 'nightly', fallback = name): string =>
+      `\${{ (github.event_name == 'workflow_dispatch' && ${condition}) && format('${name}-{0}', inputs.states) || '${fallback}' }}`;
+    const passing = [
+      split("inputs.states != 'all'"),
+      split("(inputs.command == 'crawl' || inputs.command == 'bodies') && inputs.states != 'all'"),
+    ];
+    for (const expression of passing) {
+      expect(checkWorkflowText('nightly.yml', group(expression)), expression).toEqual([]);
+    }
+    const failing = [
+      // A schedule could reach another group: an `||` outside the parentheses, or an unclosed one.
+      split("inputs.states != 'all' || true"),
+      split("(inputs.states != 'all'"),
+      // Another workflow's name, in the list's group or as the fallback.
+      split("inputs.states != 'all'", 'other'),
+      split("inputs.states != 'all'", 'nightly', 'other'),
+      // No dispatch guard, an empty condition, or a nested expression.
+      `\${{ (inputs.states != 'all') && format('nightly-{0}', inputs.states) || 'nightly' }}`,
+      split(''),
+      split("inputs.states != '${{ vars.X }}'"),
+      'nightly-${{ inputs.states }}',
+    ];
+    for (const expression of failing) {
+      expect(rules(checkWorkflowText('nightly.yml', group(expression))), expression).toEqual([
+        'schedule',
+      ]);
+    }
+  });
+
   it('a cron that can fire at minute 0 fails and others pass', () => {
     const withCron = (cron: string): string =>
       scheduled({ on: `on:\n  schedule:\n    - cron: '${cron}'\n  workflow_dispatch:` });

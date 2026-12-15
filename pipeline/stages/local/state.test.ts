@@ -3,6 +3,13 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import {
   LegistarClientNameError,
+  RosterStateError,
+  StoredDirectoriesSchema,
+  StoredJudgesSchema,
+  readRosterState,
+  rosterDue,
+  rosterStateKey,
+  writeRosterState,
   clientStateKey,
   emptyClientState,
   mergeById,
@@ -80,5 +87,41 @@ describe('the client state', () => {
       states,
     );
     expect(order.map((entry) => entry.client)).toEqual(['delta', 'gamma', 'beta', 'alpha']);
+  });
+});
+
+describe('the roster state', () => {
+  it('is kept per state and source, read back as written, and due a week after its read', async () => {
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    const ctx = { bucket, log };
+    expect(rosterStateKey('CA', 'judges')).toBe('pipeline-state/local-rosters/CA/judges.json');
+    expect(() => rosterStateKey('../x', 'judges')).toThrow(RosterStateError);
+    expect(await readRosterState(ctx, 'CA', 'judges', StoredJudgesSchema)).toBeNull();
+    const read = {
+      state: 'CA',
+      source: 'judges' as const,
+      read_on: '2026-12-07',
+      read_at: '2026-12-07T03:17:00.000Z',
+      payload: { entries: [], counts: { placed: 0 }, edition: '2026-09-30' },
+    };
+    await writeRosterState(ctx, read, StoredJudgesSchema);
+    expect(await readRosterState(ctx, 'CA', 'judges', StoredJudgesSchema)).toEqual(read);
+    expect(rosterDue(null, '2026-12-08', 7)).toBe(true);
+    expect(rosterDue('2026-12-07', '2026-12-13', 7)).toBe(false);
+    expect(rosterDue('2026-12-07', '2026-12-14', 7)).toBe(true);
+  });
+
+  it('a stored read that does not parse reads as none', async () => {
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    await bucket.putBytes(
+      rosterStateKey('CA', 'directories'),
+      new TextEncoder().encode('{"state":"CA"}'),
+      'application/json',
+    );
+    expect(
+      await readRosterState({ bucket, log }, 'CA', 'directories', StoredDirectoriesSchema),
+    ).toBeNull();
   });
 });

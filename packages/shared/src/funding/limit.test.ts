@@ -48,7 +48,7 @@ describe('limitLine', () => {
   });
 
   it('a cycle with no limit gives no line', () => {
-    expect(limitLine({ ...ROW, cycle: 2020 }, false)).toBeNull();
+    expect(limitLine({ ...ROW, cycle: 2016 }, false)).toBeNull();
   });
 
   it('an unknown status gives no line', () => {

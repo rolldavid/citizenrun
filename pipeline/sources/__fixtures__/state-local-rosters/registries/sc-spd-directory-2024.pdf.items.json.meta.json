@@ -1,0 +1,11 @@
+{
+  "url": "https://sos.sc.gov/sites/sos/files/Documents/Mail%20In%20Service/Municipalities/2024%20SPD%20Directory.pdf",
+  "fetchedAt": "2026-12-14T16:30:00.000Z",
+  "sha256": "543cefccf07ee6500f1386a61d1a54fd0ce2d45937f8d3f7285a2138a40de6b6",
+  "contentType": "application/json",
+  "originalSha256": "32553956be4121ca0f5ddca9733612a7d28a7758ddd07e993803842c178f03e5",
+  "transformations": [
+    "the text pieces of pages 1, 15 and 16 of 146, as the reader takes them from the PDF",
+    "each contact block (name, address, phone, email) replaced with example values; the document itself is not kept"
+  ]
+}

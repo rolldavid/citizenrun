@@ -17,11 +17,12 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { useAppFocused } from '@/lib/app-activity';
 import { appVariant } from '@/lib/i18n';
 import { useScreenFocused } from '@/lib/navigation';
+import { head } from '@/platform/head';
 import { map } from '@/platform/map';
 import type {
   FeatureTarget,
@@ -33,6 +34,7 @@ import type {
   MapHit,
   MapStatus,
 } from '@/platform/map';
+import { Button } from '@/ui/components/button';
 import { Text } from '@/ui/components/text';
 import { playHaptic } from '@/ui/haptic';
 import { motion } from '@/ui/motion';
@@ -127,6 +129,9 @@ const TOP_RIGHT: ViewStyle = {
   alignItems: 'flex-end',
   gap: space.x2,
 };
+// Below this much free height the scale moves into the metric menu.
+const INLINE_SCALE_HEIGHT = 440;
+const LEGEND_STACK: ViewStyle = { maxWidth: '100%', alignItems: 'flex-start', gap: space.x2 };
 const LEGEND_CORNER: ViewStyle = {
   position: 'absolute',
   left: mapStyle.controlInset,
@@ -278,6 +283,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
   const surfaceKey = `${snapshot.surfaceKey}-${String(retries)}`;
   const live = liveKey === surfaceKey;
 
+  const root = useRef<ViewInstance>(null);
+  const obscured = size !== null && size.height > 0 && insets.bottom >= size.height;
   const compact = breakpoint === 'compact';
   const zoomButtonsShown = map.hoverSupported && !compact;
   // On a narrow map the legend stands above the credit, and the camera keeps clear of both.
@@ -546,12 +553,14 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     }
   };
 
-  const zoomBy = async (step: 1 | -1): Promise<void> => {
+  const zoomMap = async (step: 1 | -1 | { minimum: number }): Promise<void> => {
     const handle = surface.current;
     if (handle === null) return;
     const view = await handle.getCamera();
+    if (surface.current !== handle) return;
+    const zoom = typeof step === 'number' ? view.zoom + step : Math.max(view.zoom, step.minimum);
     handle.flyTo(
-      { center: view.center, zoom: clampZoom(view.zoom + step) },
+      { center: view.center, zoom: clampZoom(zoom) },
       { durationMs: durationOf(motion.duration.rise, reduced), padding },
     );
   };
@@ -655,6 +664,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
 
   return (
     <View
+      ref={root}
+      accessibilityElementsHidden={obscured}
+      importantForAccessibility={obscured ? 'no-hide-descendants' : 'auto'}
       style={ROOT}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
@@ -665,6 +677,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         );
       }}
     >
+      {obscured ? <head.CoveredView target={root} /> : null}
       <View style={COVER} accessibilityHint={hint}>
         {size === null ? null : (
           <map.Surface
@@ -731,7 +744,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         </>
       ) : null}
       <View style={[FREE_AREA, padding]} pointerEvents="box-none">
-        {notice === null ? null : (
+        {notice === null || notice === 'zoomIn' ? null : (
           <MapNotice
             kind={notice}
             onRetry={() => {
@@ -778,7 +791,7 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             <ZoomButtons
               disabled={loading}
               onZoom={(step) => {
-                void zoomBy(step);
+                void zoomMap(step);
               }}
             />
           ) : null}
@@ -789,6 +802,8 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         pointerEvents="box-none"
       >
         <View
+          style={LEGEND_STACK}
+          pointerEvents="box-none"
           onLayout={(event) => {
             const { width, height } = event.nativeEvent.layout;
             setLegend((before) =>
@@ -796,7 +811,20 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
             );
           }}
         >
+          {notice === 'zoomIn' && firstZoom !== null && selection === null ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon="plus"
+              label={t('explore:map.zoomToOffices')}
+              testID="explore.map-notice"
+              onPress={() => {
+                void zoomMap({ minimum: firstZoom });
+              }}
+            />
+          ) : null}
           <Legend
+            compact={size !== null && size.height - insets.bottom < INLINE_SCALE_HEIGHT}
             slot={snapshot.activeSlot}
             issues={issues}
             legend={meta.legend}

@@ -10,6 +10,7 @@ import { legistarUrl } from '../sources/legistar.ts';
 import { SOCRATA_SETS } from '../sources/socrata-votes.ts';
 import { aliasNameKey } from '../lib/data-files-records.ts';
 import type { LocalSalienceFile, RecordsBodyEntry } from '../lib/data-files.ts';
+import { localWindowFrom } from './local-client.ts';
 import type { ClientSnapshot, LegistarClientEntry, OfficeRecord } from './local-client.ts';
 import { contestOf, decideRollCalls, yesRelationOf } from './motion-rules.ts';
 import { cleanText, cutChars } from './openstates-build.ts';
@@ -123,7 +124,7 @@ function usableItems(input: {
 }): { usable: Usable[]; counts: Record<string, number>; unknownValues: string[] } {
   const counts: Record<string, number> = {};
   const unknown = new Set<string>();
-  const windowFrom = input.body.window_from ?? input.client.from;
+  const windowFrom = localWindowFrom(input.body, input.client);
   const votesOf = new Map<string, LocalSourceVoteRow[]>();
   for (const vote of input.snapshot.votes) {
     const list = votesOf.get(vote.item_id) ?? [];

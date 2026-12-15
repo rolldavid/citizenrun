@@ -57,12 +57,20 @@ export class LayerArchiveError extends Error {
 }
 
 /**
- * The output geometry mapshaper writes: GeoJSON coordinates as decimal degrees, rounded to seven
- * places. `fix-geometry` gives back its unrounded coordinates to any vertex whose rounding makes two
- * segments cross, so rounding never turns a valid cleaned shape (step 2) into an invalid one: a
- * sliver narrower than the rounding step would otherwise cross itself.
+ * The seven-place grid a layer's coordinates are rounded to as it is read, before `-clean` (step 2),
+ * so the shape cleaning makes valid is the shape that is written. Rounding a cleaned shape instead
+ * can collapse a notch narrower than the step into a zero-width spike, or lay two parts of one
+ * feature along a shared edge, and PostGIS then finds the written shape invalid. TIGER's
+ * coordinates already lie on the grid, so for them the rounding changes nothing.
  */
-const OUTPUT_PRECISION = 'precision=0.0000001 fix-geometry';
+export const INPUT_PRECISION = 'precision=0.0000001';
+/**
+ * The output geometry mapshaper writes: GeoJSON coordinates as decimal degrees, rounded to seven
+ * places. Only the vertices `-clean` adds where it splits crossing edges lie off the grid;
+ * `fix-geometry` gives back its unrounded coordinates to any of them whose rounding makes two
+ * segments cross.
+ */
+export const OUTPUT_PRECISION = 'precision=0.0000001 fix-geometry';
 const SHAPEFILE_PARTS = ['shp', 'shx', 'dbf', 'prj', 'cpg'] as const;
 const REQUIRED_PARTS: ReadonlySet<string> = new Set(['shp', 'shx', 'dbf']);
 const FIPS = /^\d{2}$/;
@@ -327,7 +335,7 @@ export async function readLayer(
 ): Promise<{ features: LayerFeature[]; invalid: string[] }> {
   const inputs = await shapefileInputs(zipPath);
   const json = await runMapshaper(
-    `-i in.shp encoding=utf8${stateFilter(opts.stateFips)} -clean -o out.json format=geojson ${OUTPUT_PRECISION}`,
+    `-i in.shp encoding=utf8 ${INPUT_PRECISION}${stateFilter(opts.stateFips)} -clean -o out.json format=geojson ${OUTPUT_PRECISION}`,
     inputs,
   );
   return featuresFromGeoJson(json, { layer });
@@ -342,7 +350,7 @@ export async function readGeoJsonLayer(
   opts: { layer: string; fields: { id: string; name: string } },
 ): Promise<{ features: LayerFeature[]; invalid: string[] }> {
   const cleaned = await runMapshaper(
-    `-i layer.json -clean -o out.json format=geojson ${OUTPUT_PRECISION}`,
+    `-i layer.json ${INPUT_PRECISION} -clean -o out.json format=geojson ${OUTPUT_PRECISION}`,
     { 'layer.json': json },
   );
   return featuresFromGeoJson(cleaned, opts);

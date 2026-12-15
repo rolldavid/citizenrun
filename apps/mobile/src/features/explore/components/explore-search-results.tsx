@@ -1,11 +1,12 @@
 import type { CardContext } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { JSX } from 'react';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import type { OfficeEntry, UserEntry } from '@/lib/view-models/common.types';
+import { ChipRow } from '@/ui/components/chip-row';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { FollowButton } from '@/ui/components/follow-button';
 import { Icon } from '@/ui/components/icon';
@@ -22,10 +23,15 @@ import { space } from '@/ui/tokens';
 import type { ExploreSearch } from '../view-models/explore.types';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
+import type { ExploreFieldState } from './explore-search-row';
 import { errorSentence } from './present-explore';
 import { useExploreT } from './use-explore-t';
 
-export type ExploreSearchResultsProps = { search: ExploreSearch; ctx: CardContext };
+export type ExploreSearchResultsProps = {
+  search: ExploreSearch;
+  field: ExploreFieldState;
+  ctx: CardContext;
+};
 
 type Head = 'places' | 'offices' | 'accounts';
 
@@ -35,7 +41,11 @@ type Row =
   | { kind: 'office'; entry: OfficeEntry }
   | { kind: 'account'; entry: UserEntry };
 
-const FILL: ViewStyle = { flex: 1 };
+const RESULT_KIND = { places: 'place', offices: 'office', accounts: 'account' } as const;
+const FILL: ViewStyle = { flex: 1, minHeight: 0 };
+const EXAMPLES: ViewStyle = { paddingVertical: space.x4, gap: space.x2 };
+const FILTERS: ViewStyle = { paddingTop: space.x2, paddingBottom: space.x1 };
+const RESULT: ViewStyle = { paddingTop: space.x2 };
 // A head stands a step below the rows before it.
 const HEAD: ViewStyle = { paddingTop: space.x4 };
 const STATE: ViewStyle = { paddingTop: space.x4 };
@@ -129,7 +139,7 @@ function OfficeResult({
         subtitle={
           <View>
             <WordSpace />
-            <Text role="caption" tone="secondary" numberOfLines={1}>
+            <Text role="caption" tone="secondary">
               {row.line}
             </Text>
             {row.deadline === null ? null : (
@@ -170,6 +180,7 @@ function AccountResult({ entry, ctx }: { entry: UserEntry; ctx: CardContext }): 
   return (
     <PersonRow
       {...row}
+      stackHandle={true}
       action={
         onToggleFollow === null ? null : (
           <FollowButton
@@ -186,14 +197,74 @@ function AccountResult({ entry, ctx }: { entry: UserEntry; ctx: CardContext }): 
   );
 }
 
+/** Use the same input path as typing. Suggestions never open a result or select a location. */
+function NoMatches({
+  search,
+  field,
+}: Pick<ExploreSearchResultsProps, 'search' | 'field'>): JSX.Element {
+  const { t } = useExploreT();
+  const examples = [
+    { id: 'school', title: t('explore:search.school'), illustration: 'school-board' },
+    { id: 'council', title: t('explore:search.council'), illustration: 'city-council' },
+    { id: 'rates', title: t('explore:search.rates'), illustration: null },
+  ];
+  return (
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={EXAMPLES}>
+      <Text role="heading" testID={EXPLORE_TEST_IDS.searchEmpty}>
+        {t('explore:search.empty')}
+      </Text>
+      <SectionHeader label={t('explore:search.try')} />
+      {examples
+        .filter(({ title }) => title.toLowerCase() !== field.text.trim().toLowerCase())
+        .map(({ id, title, illustration }) => (
+          <ListRow
+            key={id}
+            size="regular"
+            form="floating"
+            title={title}
+            leading={
+              illustration === null ? (
+                <OfficeTile illustration={null} icon="search" size="md" />
+              ) : (
+                <OfficeTile illustration={illustration} size="md" />
+              )
+            }
+            trailing={{ kind: 'chevron' }}
+            onPress={() => {
+              field.onText(title);
+              search.onQueryChange(title);
+            }}
+            testID={`${EXPLORE_TEST_IDS.searchExample}-${id}`}
+          />
+        ))}
+    </ScrollView>
+  );
+}
+
 /**
  * What a search found, by section: places, then offices, then accounts. A place moves the map to
  * it; an office and an account open their pages. While the search runs the list draws its skeleton
  * rows.
  */
-export function ExploreSearchResults({ search, ctx }: ExploreSearchResultsProps): JSX.Element {
+export function ExploreSearchResults({
+  search,
+  ctx,
+  field,
+}: ExploreSearchResultsProps): JSX.Element {
   const { t } = useExploreT();
   const rows = useMemo(() => rowsOf(search), [search]);
+
+  const [choice, setChoice] = useState<string>('all');
+  const [lastText, setLastText] = useState(field.text);
+  if (lastText !== field.text) {
+    setLastText(field.text);
+    setChoice('all');
+  }
+  const kinds = rows.flatMap((row) => (row.kind === 'head' ? [row.id] : []));
+  const mixed = search.status === 'ready' && kinds.length > 1;
+  const selected = mixed ? (kinds.find((kind) => kind === choice) ?? 'all') : 'all';
+  const shown =
+    selected === 'all' ? rows : rows.filter((row) => row.kind === RESULT_KIND[selected]);
 
   if (search.status === 'error') {
     return (
@@ -204,7 +275,14 @@ export function ExploreSearchResults({ search, ctx }: ExploreSearchResultsProps)
   }
   // Nothing was asked yet: the field has focus and too little text.
   if (search.status === 'idle' && rows.length === 0) {
-    return <View style={FILL} />;
+    return (
+      <ScrollView contentContainerStyle={EXAMPLES}>
+        <Text role="label">{t('explore:search.prompt')}</Text>
+        <Text role="caption" tone="secondary">
+          {t('explore:search.hint')}
+        </Text>
+      </ScrollView>
+    );
   }
 
   const head = (id: Head): string => {
@@ -221,48 +299,68 @@ export function ExploreSearchResults({ search, ctx }: ExploreSearchResultsProps)
   };
 
   return (
-    <List<Row>
-      items={rows}
-      keyOf={keyOf}
-      typeOf={(row) => row.kind}
-      status={search.status === 'loading' ? 'loading' : 'ready'}
-      loadingShape="row"
-      empty={
-        <View style={STATE}>
-          <Text role="body" testID={EXPLORE_TEST_IDS.searchEmpty}>
-            {t('explore:search.empty')}
-          </Text>
+    <View style={FILL}>
+      {mixed ? (
+        <View style={FILTERS}>
+          <ChipRow
+            chips={[
+              { kind: 'plain', id: 'all', label: t('explore:search.all') },
+              ...kinds.map((id) => ({ kind: 'plain' as const, id, label: head(id) })),
+            ]}
+            label={t('explore:search.kinds')}
+            selectedId={selected}
+            onSelect={setChoice}
+            moreLabel={t('explore:chips.more')}
+            testID={EXPLORE_TEST_IDS.searchKinds}
+          />
         </View>
-      }
-      renderItem={(row) => {
-        switch (row.kind) {
-          case 'head':
-            return (
-              <View style={HEAD}>
-                <SectionHeader label={head(row.id)} />
-              </View>
-            );
-          case 'place':
-            return (
-              <ListRow
-                size="compact"
-                leading={<Icon name="pin" size="medium" tone="secondary" />}
-                title={row.label}
-                onPress={() => {
-                  search.onSelectPlace(row.id);
-                }}
-                testID={EXPLORE_TEST_IDS.searchPlace}
-              />
-            );
-          case 'office':
-            return <OfficeResult entry={row.entry} ctx={ctx} onOpen={search.onOpenOffice} />;
-          case 'account':
-            return <AccountResult entry={row.entry} ctx={ctx} />;
-          default:
-            return assertNever(row);
-        }
-      }}
-      testID={EXPLORE_TEST_IDS.searchResults}
-    />
+      ) : null}
+      <List<Row>
+        key={selected}
+        items={shown}
+        keyOf={keyOf}
+        typeOf={(row) => row.kind}
+        status={search.status === 'loading' ? 'loading' : 'ready'}
+        loadingShape="row"
+        empty={<NoMatches search={search} field={field} />}
+        renderItem={(row) => {
+          switch (row.kind) {
+            case 'head':
+              return (
+                <View style={HEAD}>
+                  <SectionHeader label={head(row.id)} />
+                </View>
+              );
+            case 'place':
+              return (
+                <ListRow
+                  size="compact"
+                  leading={<Icon name="pin" size="medium" tone="secondary" />}
+                  title={row.label}
+                  onPress={() => {
+                    search.onSelectPlace(row.id);
+                  }}
+                  testID={EXPLORE_TEST_IDS.searchPlace}
+                />
+              );
+            case 'office':
+              return (
+                <View style={RESULT}>
+                  <OfficeResult entry={row.entry} ctx={ctx} onOpen={search.onOpenOffice} />
+                </View>
+              );
+            case 'account':
+              return (
+                <View style={RESULT}>
+                  <AccountResult entry={row.entry} ctx={ctx} />
+                </View>
+              );
+            default:
+              return assertNever(row);
+          }
+        }}
+        testID={EXPLORE_TEST_IDS.searchResults}
+      />
+    </View>
   );
 }

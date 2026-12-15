@@ -71,10 +71,29 @@ describe('data/local-contests.yaml', () => {
     const map = parseYamlWith(
       await readFile(join(dataDir(), 'medsl-office-map.yaml'), 'utf8'),
       'data/medsl-office-map.yaml',
-      z.array(z.looseObject({ state: z.string(), office: z.string() })),
+      z.array(z.looseObject({ state: z.string(), office: z.string(), office_type_id: z.string() })),
     );
-    // Every state's mapped strings, not only the rule's own: a state's file may carry any of them.
-    const strings = [...new Set(map.map((row) => row.office))];
+    const levels = new Map(
+      parseYamlWith(
+        await readFile(join(dataDir(), 'office-types.yaml'), 'utf8'),
+        'data/office-types.yaml',
+        z.array(z.looseObject({ id: z.string(), level: z.string() })),
+      ).map((row) => [row.id, row.level] as const),
+    );
+    // Every state's federal and state office strings, not only the rule's own: a state's file may
+    // carry any of them. A county or local string is mapped for its own state only (the results
+    // stage reads the map by state), so a rule may not match its own state's and may match another's.
+    const strings = [
+      ...new Set(
+        map
+          .filter(
+            (row) =>
+              row.state === state ||
+              ['federal', 'state'].includes(levels.get(row.office_type_id) ?? ''),
+          )
+          .map((row) => row.office),
+      ),
+    ];
     expect(strings).toContain('STATE HOUSE');
     const rules = FILE_RULES.filter((r) => r.state === state && r.source === 'medsl');
     expect(rules.length).toBeGreaterThan(0);

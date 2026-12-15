@@ -1,16 +1,16 @@
 // The California State Controller's Government Compensation in California raw exports (PIPE-pay).
-// The export page lists one file per calendar year and employer type; the newest complete year's
-// files and the year before are stored as `datasets/ca-gcc/<year>/`. Each file is streamed and
-// only the elected positions of cities, counties, special districts and school districts are kept.
-// Columns are read by their header names: a person's name, an employee id or a department is never
-// read into a record (D-084, D-116).
+// The export page lists one file per calendar year and employer type; the files of every complete
+// year from 2018 to the newest (D-1024) are stored as `datasets/ca-gcc/<year>/`. Each file is
+// streamed and only the elected positions of cities, counties, special districts and school
+// districts are kept. Columns are read by their header names: a person's name, an employee id or a
+// department is never read into a record (D-084, D-116).
 import type { Readable } from 'node:stream';
 import { load } from 'cheerio';
 import { bucketKeys } from '../../lib/bucket.ts';
 import { readDelimited } from '../../lib/csv.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { readZipSequential } from '../../lib/zip-stream.ts';
-import { loadTitleMap } from '../../pay/data-files.ts';
+import { PAY_FIRST_YEAR, loadTitleMap } from '../../pay/data-files.ts';
 import type { TitleMapFile } from '../../pay/data-files.ts';
 import { noRecords } from '../../pay/register.ts';
 import type { PayRegister, RegisterEdition, RegisterRecord } from '../../pay/register.ts';
@@ -25,8 +25,6 @@ export const CA_GCC_DATASET = 'ca-gcc';
 /** The raw export page of the `ca-gcc` row in data/sources.yaml. */
 export const CA_GCC_PAGE_URL = 'https://publicpay.ca.gov/Reports/RawExport.aspx';
 
-/** The years read: the newest complete calendar year and the one before (PIPE-pay step 4). */
-const YEARS_READ = 2;
 /** Records waiting between the zip reader and the stage; the reader pauses when it is full. */
 const CHANNEL_CAPACITY = 512;
 
@@ -396,9 +394,10 @@ export function newestCompleteYear(links: readonly ExportLink[], today: string):
 const ZIP_TYPE = /^application\/(zip|x-zip|x-zip-compressed|octet-stream)\b/i;
 
 /**
- * PIPE-pay step 1: the export page read through the fetcher, then each file of the newest complete
- * year and the year before downloaded (or confirmed by a conditional request) into
- * `datasets/ca-gcc/<year>/`. A page that cannot be read, or holds no file link, stores nothing.
+ * PIPE-pay step 1: the export page read through the fetcher, then each file of every complete year
+ * from PAY_FIRST_YEAR to the newest, newest first, downloaded (or confirmed by a conditional
+ * request) into `datasets/ca-gcc/<year>/` (D-1024). A page that cannot be read, or holds no file
+ * link, stores nothing. The edition given is the newest year's.
  */
 export async function fetchCaGcc(
   ctx: RunContext,
@@ -426,7 +425,7 @@ export async function fetchCaGcc(
   }
   let stored = 0;
   let failed = 0;
-  for (const year of [newest, newest - 1]) {
+  for (let year = newest; year >= PAY_FIRST_YEAR; year -= 1) {
     for (const link of links.filter((entry) => entry.year === year)) {
       const result = await ensureDatasetFile(ctx, {
         dataset: CA_GCC_DATASET,
@@ -462,23 +461,23 @@ export async function fetchCaGcc(
 
 const EDITION_KEY = /^datasets\/ca-gcc\/((?:19|20)[0-9]{2})\/_edition\.json$/;
 
-/** The stored editions before `today`'s year, newest first, at most YEARS_READ. */
+/** The stored editions from PAY_FIRST_YEAR to the year before `today`'s, newest first. */
 async function storedYears(ctx: RunContext): Promise<readonly number[]> {
   const current = Number(ctx.today.slice(0, 4));
   const years: number[] = [];
   for await (const object of ctx.bucket.list(bucketKeys.datasetPrefix(CA_GCC_DATASET))) {
     const year = EDITION_KEY.exec(object.key)?.[1];
-    if (year !== undefined && Number(year) < current) {
+    if (year !== undefined && Number(year) >= PAY_FIRST_YEAR && Number(year) < current) {
       years.push(Number(year));
     }
   }
-  return years.sort((a, b) => b - a).slice(0, YEARS_READ);
+  return years.sort((a, b) => b - a);
 }
 
 /**
- * The records of every stored file (`.zip` or `.csv`, downloaded or seeded) of the two newest
- * stored years. Throws CaGccUnavailableError when no year is stored, so the stage counts the
- * register failed and keeps its previous rows.
+ * The records of every stored file (`.zip` or `.csv`, downloaded or seeded) of every stored year
+ * from PAY_FIRST_YEAR, oldest first (D-1024). Throws CaGccUnavailableError when no year is stored,
+ * so the stage counts the register failed and keeps its previous rows.
  */
 export async function* caGccRows(
   ctx: RunContext,

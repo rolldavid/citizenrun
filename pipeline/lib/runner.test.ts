@@ -289,3 +289,42 @@ describe('stage 13 in the runner', () => {
     expect(opened[0]?.destroyed).toBe(true);
   });
 });
+
+describe('a failed state in the log', () => {
+  function failing(error: Error, where: 'run' | 'afterCommit'): StageModule {
+    const base = stage({}, []);
+    return where === 'run'
+      ? { ...base, run: () => Promise.reject(error) }
+      : { ...base, afterCommit: () => Promise.reject(error) };
+  }
+
+  async function failedLine(module: StageModule): Promise<Record<string, unknown> | undefined> {
+    const { ctx, lines } = context(createMemoryBucket(), 'run-failed');
+    expect((await runStage(module, ctx, 'all', { dryRun: false })).exitCode).toBe(1);
+    return lines.find((line) => line.parsed.event === 'stage.failed')?.parsed;
+  }
+
+  it('carries the code and message of an error whose class is only Error', async () => {
+    const reset = Object.assign(new Error('aborted'), { code: 'ECONNRESET' });
+    expect(await failedLine(failing(reset, 'run'))).toMatchObject({
+      errorClass: 'Error',
+      errorCode: 'ECONNRESET',
+      errorMessage: 'aborted',
+    });
+    expect(await failedLine(failing(reset, 'afterCommit'))).toMatchObject({
+      errorClass: 'Error',
+      errorCode: 'ECONNRESET',
+      errorMessage: 'aborted',
+      afterCommit: true,
+    });
+  });
+
+  it('masks coordinates, addresses and emails in the message', async () => {
+    const error = new Error('no ring at 37.5407,-77.4360 or 1200 East Main Street for a@b.example');
+    const { ctx, lines } = context(createMemoryBucket(), 'run-masked');
+    await runStage(failing(error, 'run'), ctx, 'all', { dryRun: false });
+    const line = lines.find((entry) => entry.parsed.event === 'stage.failed');
+    expect(line?.parsed.errorMessage).toBe('no ring at [number],[number] or [address] for [email]');
+    expect(line?.raw).not.toMatch(/37\.5407|77\.4360|Main Street|a@b/);
+  });
+});

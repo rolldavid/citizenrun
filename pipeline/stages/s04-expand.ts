@@ -1,8 +1,8 @@
 // Stage 4 (PIPE-expand): reads the state's template output, stage 1's units and districts, stage
 // 2's office references, the slug registry, the block table, the pay stage's rows and stage 7's
 // newest results, and writes the offices and elections the template gives (expandState), the
-// contest inventory's offices (step 3a), the elections of each office's result-derived cycle
-// (D-942 O-A) and the pay join's conflicts.
+// contest inventory's offices (step 3a), the elections of each office's result-derived or
+// page-cited cycle (D-942 O-A, D-1016 A2) and the pay join's and the cycles' conflicts.
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import {
@@ -33,6 +33,14 @@ import { InventoryRowSchema } from './contests/inventory.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
 import { fallbackDistricts } from './expand/districts.ts';
 import { buildElections } from './expand/elections.ts';
+import {
+  CYCLE_MERGE_COUNTS,
+  PAGE_CYCLE_COUNTS,
+  mergeCycles,
+  pageCycles,
+  readLocalCycleChecks,
+  readLocalCycles,
+} from './expand/local-cycles.ts';
 import {
   PAY_CHECK,
   SLUG_UNIQUE,
@@ -426,11 +434,26 @@ export const DERIVED_CYCLE_COUNTS = [
 ] as const;
 
 /**
- * Before step 8 (D-942 O-A): each office reference's `derived_cycle` from the state's newest stage 7
- * `results` file (absent: every cycle null and `results_absent` 1). expandState makes step 8's
- * elections before step 3a and with no cycle, so when any reference has one, step 8 is made again
- * here over the references step 3a leaves and stage 2's, with their cycles; `yearsUnknown` is then
- * that run's count, else null.
+ * The non-blocking check of where each office's cycle comes from (D-1016 A2), per state: offices
+ * with a result cycle, a page cycle, a page cycle that agrees with the result's, a conflict, the
+ * page rows left out and why, the elections a page cycle dates, and the offices whose election
+ * years are still unknown. The worklist of cited election pages reads it.
+ */
+export const CYCLE_SOURCES_CHECK = 'cycle_sources';
+export const CYCLE_SOURCES_COUNTS = [
+  ...CYCLE_MERGE_COUNTS,
+  ...PAGE_CYCLE_COUNTS,
+  'page_cycle_elections',
+  'election_years_unknown',
+] as const;
+
+/**
+ * Before step 8 (D-942 O-A, D-1016 A2): each office reference's `derived_cycle`, from every result
+ * of every year in the state's newest stage 7 `results` file (absent: `results_absent` 1) and from
+ * the grounded rows of `data/local-cycles/<st>.yaml`, merged by mergeCycles; a disagreement adds
+ * its conflicts row. expandState makes step 8's elections before step 3a and with no cycle, so when
+ * any reference has one, step 8 is made again here over the references step 3a leaves and stage
+ * 2's, with their cycles; `yearsUnknown` is then that run's count, else null.
  */
 async function applyDerivedCycles(
   ctx: RunContext,
@@ -444,6 +467,7 @@ async function applyDerivedCycles(
 ): Promise<{
   readonly output: ExpandOutput;
   readonly counts: Readonly<Record<(typeof DERIVED_CYCLE_COUNTS)[number], number>>;
+  readonly sourceCounts: Readonly<Record<string, number>>;
   readonly yearsUnknown: number | null;
 }> {
   const counts = {
@@ -462,10 +486,32 @@ async function applyDerivedCycles(
   if (results === null) {
     counts.results_absent = 1;
   }
-  const cycles = derivedCycles({
-    refs: [...output.officeRefs, ...frame.knownRefs],
+  const allRefs = [...output.officeRefs, ...frame.knownRefs];
+  const resultCycles = derivedCycles({
+    refs: allRefs,
     results: results ?? [],
+    rules: frame.rules,
+    state,
   });
+  const localRows = await readLocalCycles(state);
+  const pages = pageCycles({
+    refs: allRefs,
+    rows: localRows,
+    checks: localRows.length === 0 ? null : await readLocalCycleChecks(ctx, state),
+  });
+  const merged = mergeCycles({
+    refs: allRefs,
+    results: resultCycles,
+    pages: pages.cycles,
+    now: ctx.now,
+  });
+  const cycles = merged.cycles;
+  const sourceCounts: Record<string, number> = {
+    ...merged.counts,
+    ...pages.counts,
+    page_cycle_elections: 0,
+  };
+  const withConflicts = [...output.conflicts, ...merged.conflicts];
   const withCycle = (ref: OfficeRefRow): OfficeRefRow => ({
     ...ref,
     derived_cycle: cycles.get(ref.slug) ?? null,
@@ -473,7 +519,12 @@ async function applyDerivedCycles(
   const officeRefs = output.officeRefs.map(withCycle);
   counts.derived_cycle_offices = cycles.size;
   if (cycles.size === 0) {
-    return { output: { ...output, officeRefs }, counts, yearsUnknown: null };
+    return {
+      output: { ...output, officeRefs, conflicts: withConflicts },
+      counts,
+      sourceCounts,
+      yearsUnknown: null,
+    };
   }
   const built = buildElections({
     refs: [
@@ -488,9 +539,16 @@ async function applyDerivedCycles(
   });
   counts.derived_elections = built.derivedElections;
   counts.derived_cycle_date_unknown = built.derivedCycleDateUnknown;
+  sourceCounts['page_cycle_elections'] = built.pageCycleElections;
   return {
-    output: { ...output, officeRefs, elections: bySourceKey([...built.elections]) },
+    output: {
+      ...output,
+      officeRefs,
+      elections: bySourceKey([...built.elections]),
+      conflicts: withConflicts,
+    },
     counts,
+    sourceCounts,
     yearsUnknown: built.yearsUnknown,
   };
 }
@@ -655,6 +713,11 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       }
       ctx.log.info('expand.inventory', { state, ...inventory.counts });
       ctx.log.info('expand.derived_cycle', { state, ...derived.counts });
+      const sourceCounts: Record<string, number> = {
+        ...derived.sourceCounts,
+        election_years_unknown: counts['election_years_unknown'] ?? 0,
+      };
+      ctx.log.info('expand.cycle_sources', { state, ...sourceCounts });
       const files = await writeOutput(opts, final);
       const blocked = [...output.checks, ...inventory.checks].some(
         (check) =>
@@ -702,6 +765,13 @@ export function makeS04Expand(deps: S04Deps): StageModule {
             detail: DERIVED_CYCLE_COUNTS.map((name) => `${name}=${String(counts[name] ?? 0)}`).join(
               ' ',
             ),
+          },
+          {
+            name: CYCLE_SOURCES_CHECK,
+            passed: true,
+            detail: CYCLE_SOURCES_COUNTS.map(
+              (name) => `${name}=${String(sourceCounts[name] ?? 0)}`,
+            ).join(' '),
           },
         ],
         datasets: blockSums !== null && pl !== undefined ? { [PL_DATASET]: pl } : {},

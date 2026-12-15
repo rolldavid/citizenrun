@@ -1,0 +1,5 @@
+{
+  "url": "https://example.test/zz/medsl-precinct",
+  "fixture": true,
+  "synthetic": "Hand-written ZZ rows in the by-state precinct column layout with LOCAL, blank and other dataverse values; every name is a fixture name."
+}

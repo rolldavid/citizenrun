@@ -26,6 +26,15 @@ export type SocrataVoteSet = {
     readonly text: string | null;
     readonly matter: string | null;
   };
+  /**
+   * The action or result values, as `passKey` writes them, that say the item's question carried
+   * (`passed`) or did not (`failed`); every other value gives a null pass flag. Each list holds
+   * only values the set's own columns were read to hold.
+   */
+  readonly passFlags: {
+    readonly passed: readonly string[];
+    readonly failed: readonly string[];
+  };
 };
 
 /** The vote sets by client slug; the local stage and intake find a set here by its slug. */
@@ -33,6 +42,22 @@ export const SOCRATA_SETS: Readonly<Record<string, SocrataVoteSet>> = Object.fre
   'socrata-austin': AUSTIN_VOTES,
   'socrata-dallas': DALLAS_VOTES,
 });
+
+/**
+ * The first month each set publishes rows for (D-1024 ruling 4). Dallas's record starts in
+ * 2016-09, so it reads from the 2018 floor; Austin's starts in 2023 and cannot reach 2018, so its
+ * backfill stops at 2023-01 instead of asking for months the set does not hold.
+ */
+export const SOCRATA_FIRST_MONTHS: Readonly<Record<SocrataVoteSet['source'], string>> =
+  Object.freeze({
+    'austin-council-votes': '2023-01',
+    'dallas-council-votes': '2016-09',
+  });
+
+/** The first day of the set's first published month. */
+export function socrataFirstDay(set: SocrataVoteSet): string {
+  return `${SOCRATA_FIRST_MONTHS[set.source]}-01`;
+}
 
 /** Rows a SoQL page holds. */
 export const SOCRATA_PAGE = 1000;
@@ -107,6 +132,30 @@ function cell(row: Readonly<Record<string, unknown>>, name: string | null): stri
   return typeof value === 'string' && value.trim() !== '' ? value : null;
 }
 
+/** An action or result value as the pass-flag lists hold it: trimmed, spaces collapsed, lower case, no final full stop. */
+export function passKey(value: string): string {
+  return value.trim().replace(/\s+/g, ' ').toLowerCase().replace(/\.$/, '');
+}
+
+/**
+ * The pass flag of an item from its result and action values (the result first, when the set has
+ * a result column): true or false when the set's lists name the value, else null (the columns do
+ * not say).
+ */
+export function socrataPassed(
+  set: SocrataVoteSet,
+  action: string | null,
+  result: string | null,
+): boolean | null {
+  for (const value of [result, action]) {
+    if (value === null) continue;
+    const key = passKey(value);
+    if (set.passFlags.passed.includes(key)) return true;
+    if (set.passFlags.failed.includes(key)) return false;
+  }
+  return null;
+}
+
 /** The date part of a Socrata floating timestamp, never converted. */
 function datePart(value: string | null): string | null {
   const match = /^(\d{4}-\d{2}-\d{2})(?:$|T)/.exec(value?.trim() ?? '');
@@ -117,7 +166,7 @@ function datePart(value: string | null): string | null {
  * Groups a set's rows by the item column, in the order items first appear: one item per item
  * value (its date, meeting, action, result and title from the item's first row), one member vote
  * row per row (names only), and one text per item, the text column's value or, when the set has
- * none, the title's. A row without a date, item, member or value is not kept. The item value is
+ * none, the title's. The item's pass flag is `socrataPassed` of its result and action. A row without a date, item, member or value is not kept. The item value is
  * also the matter's (each row describes its own item), unless the set has a matter column.
  */
 export function groupSocrataRows(
@@ -142,14 +191,16 @@ export function groupSocrataRows(
       const matter = cell(row, c.matter);
       const matterId = digitsId('socrata', matter ?? item);
       const title = cell(row, c.title);
+      const action = cell(row, c.action)?.trim() ?? null;
+      const result = cell(row, c.result);
       items.set(item, {
         itemId,
         eventId: meeting === null ? date.replaceAll('-', '') : digitsId('socrata', meeting),
         eventDate: date,
         bodyId: null,
-        actionName: cell(row, c.action)?.trim() ?? null,
-        passed: null,
-        resultText: cell(row, c.result),
+        actionName: action,
+        passed: socrataPassed(set, action, result),
+        resultText: result,
         matterId,
         matterFile: matter ?? item,
         matterTitle: title,

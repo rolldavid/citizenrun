@@ -1,0 +1,99 @@
+# A fixture in the layout of congress-legislators' legislators-historical.yaml, for the fixture
+# state ZZ. Every person, id and date here is made up.
+- id:
+    bioguide: Z000090
+    icpsr: 90090
+  name:
+    first: Fixture
+    last: Longago
+  bio:
+    birthday: '1900-01-01'
+    gender: M
+  terms:
+    - type: rep
+      start: '2005-01-04'
+      end: '2011-01-03'
+      state: ZZ
+      district: 1
+      party: Democrat
+- id:
+    bioguide: Z000101
+    lis: S901
+    fec:
+      - H4ZZ00101
+      - S8ZZ00101
+    icpsr: 90101
+    wikipedia: Fixture Left Representative
+  name:
+    first: Fixture
+    middle: Q.
+    last: Leftin
+    suffix: Jr.
+  bio:
+    birthday: '1960-02-02'
+    gender: F
+  terms:
+    - type: rep
+      start: '2013-01-03'
+      end: '2015-01-03'
+      state: ZZ
+      district: 2
+      party: Democrat
+    - type: rep
+      start: '2015-01-06'
+      end: '2017-01-03'
+      state: ZZ
+      district: 2
+      party: Democrat
+      phone: 202-555-0100
+      address: 1 Fixture Building
+    - type: rep
+      start: '2017-01-03'
+      end: '2019-01-03'
+      state: ZZ
+      district: 2
+      party: Republican
+      phone: 202-555-0101
+      office: 2 Fixture Building
+      contact_form: https://example.test/contact
+- id:
+    bioguide: Z000103
+    icpsr: 90103
+  name:
+    first: Fixture
+    last: Resigned
+    official_full: Fixture Resigned Senator
+  terms:
+    - type: sen
+      start: 2013-01-03
+      end: 2018-01-02
+      state: ZZ
+      class: 1
+      party: Independent
+      how: appointment
+- id:
+    bioguide: Z000104
+    fec:
+      - not-an-fec-id
+  name:
+    first: Fixture
+    last: Badid
+  terms:
+    - type: rep
+      start: '2019-01-03'
+      end: '2021-01-03'
+      state: ZZ
+      district: 1
+      party: Democrat
+- id:
+    bioguide: Z000105
+  name:
+    first: Fixture
+    last: Elsewhere
+  terms:
+    - type: rep
+      start: '2019-01-03'
+      end: '2021-01-03'
+      state: YY
+      district: 3
+      party: Republican

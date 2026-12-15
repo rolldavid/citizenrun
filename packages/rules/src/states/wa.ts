@@ -256,7 +256,9 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
               kind: 'primary',
               party: null,
               dateCitation: PRECINCT_COMMITTEE_PRIMARY,
-              electsOutright: false,
+              // Not a top-two primary: it elects the officer outright (D-329). "The candidate
+              // receiving the highest number of votes will be declared elected." (RCW 29A.80.051)
+              electsOutright: true,
             },
           ]
         : [];
