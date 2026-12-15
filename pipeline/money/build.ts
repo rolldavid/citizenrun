@@ -30,7 +30,7 @@ import { loadFundingFiles } from '../lib/data-files-funding.ts';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import { repoRoot } from '../lib/paths.ts';
-import { FetcherUnavailableError, runStage } from '../lib/runner.ts';
+import { FetcherUnavailableError, readStageMeta, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageOutput, StageResult } from '../lib/runner.ts';
 import { HOUSE_LDA_DATASET, HOUSE_LDA_FORMAT, refreshHouseLda } from '../sources/house-lda.ts';
 import type { HouseLdaFormat, HouseLdaRead } from '../sources/house-lda.ts';
@@ -50,6 +50,8 @@ import {
   loadLobbyistBundle,
   loadPlatformInputs,
   loadRawOutputs,
+  loadCertifiedFederalResults,
+  loadFederalHolderHistory,
   loadedPeriods,
   personOffices,
   requiredFile,
@@ -111,6 +113,15 @@ import type {
   TopicQueueFile,
 } from './topics.ts';
 import { FilingFactSchema } from './types.ts';
+import {
+  WIN_BENCHMARKS_FILE,
+  WIN_BENCHMARKS_REPORT_FILE,
+  WinBenchmarkReportSchema,
+  winBenchmarks,
+} from './win-benchmarks.ts';
+import type { WinBenchmarkReport } from './win-benchmarks.ts';
+import { BMoneyWinBenchmarkSchema } from '@citizenrun/shared/kinds';
+import type { BMoneyWinBenchmark } from '@citizenrun/shared/kinds';
 import type {
   BDonorEntity,
   BDonorEntityName,
@@ -939,7 +950,74 @@ type Outputs = {
   datasetsBuild: DatasetsBuild;
   /** The build's non-blocking checks (`form3l`, `house_lda`). */
   checks: StageResult['checks'];
+  /** PIPE-money-win-benchmarks' rows and report; null when a `--spending-only` run's last good output has none. */
+  winBenchmarks: WinBenchmarkBuild | null;
 };
+
+type WinBenchmarkBuild = { rows: BMoneyWinBenchmark[]; report: WinBenchmarkReport };
+
+/** PIPE-money-win-benchmarks after PIPE-money-windows (D-943), over the build's person cycles. */
+async function winBenchmarkStep(
+  ctx: RunContext,
+  shared: Shared,
+  personCycles: readonly BMoneyPersonCycle[],
+): Promise<WinBenchmarkBuild> {
+  const holders = await loadFederalHolderHistory(ctx, shared.offices);
+  const built = winBenchmarks({
+    elections: shared.elections.map((e) => ({
+      source_key: e.electionKey,
+      office_key: e.officeKey,
+      election_date: e.date,
+      kind: e.kind as WinBenchmarkElectionKind,
+    })),
+    results: await loadCertifiedFederalResults(ctx, shared.offices),
+    // The filings output states no `won` status (a filing's status ends at `advanced`), so the
+    // holder rule names the winners until a candidacy source that states one is read.
+    candidacies: [],
+    holders: holders.map((h) => ({
+      officeKey: h.office_key,
+      personKey: h.person_key,
+      since: h.since,
+    })),
+    personCycles,
+    offices: new Map(
+      shared.offices.map((o) => [
+        o.officeKey,
+        { officeTypeId: o.officeType, state: o.state, level: 'federal' as const },
+      ]),
+    ),
+    checkedAt: shared.now,
+  });
+  ctx.log.info('money.win_benchmarks', {
+    rows: built.report.counts.rows,
+    groupsUnderFloor: built.report.counts.groups_under_floor,
+    winnerUnknown: built.report.counts.winner_unknown,
+    moneyMissing: built.report.counts.money_missing,
+  });
+  return built;
+}
+
+type WinBenchmarkElectionKind = Parameters<typeof winBenchmarks>[0]['elections'][number]['kind'];
+
+/** The last good output's benchmarks and report, for `--spending-only` to copy; null when it has none. */
+async function previousWinBenchmarks(ctx: RunContext): Promise<WinBenchmarkBuild | null> {
+  const meta = await readStageMeta(ctx.bucket, FUNDING_STAGE, MONEY_SCOPE);
+  if (
+    meta === null ||
+    !meta.files.some((file) => file.name === WIN_BENCHMARKS_FILE) ||
+    !meta.files.some((file) => file.name === WIN_BENCHMARKS_REPORT_FILE)
+  ) {
+    return null;
+  }
+  const rows = await stageFile(ctx, FUNDING_STAGE, WIN_BENCHMARKS_FILE, BMoneyWinBenchmarkSchema);
+  const report = await stageFile(
+    ctx,
+    FUNDING_STAGE,
+    WIN_BENCHMARKS_REPORT_FILE,
+    WinBenchmarkReportSchema,
+  );
+  return rows === null || report?.[0] === undefined ? null : { rows, report: report[0] };
+}
 
 type TopicOutputs = {
   links: BEntityTopicLink[];
@@ -1994,6 +2072,7 @@ async function fullBuild(
     ),
   });
   const personCycles = platformTotals.personCycles;
+  const benchmarks = await winBenchmarkStep(ctx, shared, personCycles);
   const comparisons = buildComparisons({
     rows: receipts,
     links: linkOut.links,
@@ -2081,6 +2160,10 @@ async function fullBuild(
       filers: filers.length,
       person_cycles: personCycles.length,
       comparisons: comparisons.length,
+      win_benchmarks: benchmarks.report.counts.rows,
+      win_benchmark_groups_under_floor: benchmarks.report.counts.groups_under_floor,
+      win_benchmark_winner_unknown: benchmarks.report.counts.winner_unknown,
+      win_benchmark_money_missing: benchmarks.report.counts.money_missing,
       finance_links: linkOut.links.length,
       filing_facts: finalFacts.facts.length,
       unreconciled_filers: unreconciled,
@@ -2131,6 +2214,7 @@ async function fullBuild(
     },
     datasetsBuild: { version: 1, datasets: registrants.datasets },
     checks: [form3l.check, registrants.check],
+    winBenchmarks: benchmarks,
   };
 }
 
@@ -2413,6 +2497,8 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
       datasets: {},
     },
     checks: [],
+    // The person cycles are copied, so the benchmarks over them are too.
+    winBenchmarks: await previousWinBenchmarks(ctx),
   };
 }
 
@@ -2511,6 +2597,19 @@ async function writeOutputs(out: StageOutput, outputs: Outputs): Promise<StageRe
     );
   }
   written.push(await writeStageRows(out, BUILD_RUN_REPORT, BuildRunReportSchema, [outputs.report]));
+  if (outputs.winBenchmarks !== null) {
+    written.push(
+      await writeStageRows(
+        out,
+        WIN_BENCHMARKS_FILE,
+        BMoneyWinBenchmarkSchema,
+        bySourceKey([...outputs.winBenchmarks.rows]),
+      ),
+      await writeStageRows(out, WIN_BENCHMARKS_REPORT_FILE, WinBenchmarkReportSchema, [
+        outputs.winBenchmarks.report,
+      ]),
+    );
+  }
   return written;
 }
 

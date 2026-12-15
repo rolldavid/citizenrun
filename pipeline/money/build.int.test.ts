@@ -41,6 +41,12 @@ import type { TopicStepInput } from './topics-run.ts';
 import { TopicQueuesSchema } from './topics.ts';
 import type { TopicDecision } from './topics.ts';
 import { FilingFactSchema } from './types.ts';
+import {
+  WIN_BENCHMARKS_FILE,
+  WIN_BENCHMARKS_REPORT_FILE,
+  WinBenchmarkReportSchema,
+} from './win-benchmarks.ts';
+import { BMoneyWinBenchmarkSchema } from '@citizenrun/shared/kinds';
 
 // Made-up inputs (__fixtures__/build/): Fixture committees C99999xxx and people in state ZZ.
 // C99999101 is a reconciled raw-read conduit, C99999102 an unreconciled one that rule M makes
@@ -158,6 +164,32 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
       { cycle: 2026, summary_through: '2026-09-30', spending_through: '2026-11-30' },
     ]);
     expect(scope?.['through']).toBe('2026-09-30');
+  });
+
+  it('writes the winners benchmark and its report after the windows, and a spending-only run copies them', async () => {
+    const { bucket, ctx } = await setup();
+    expect(moneyBuildExitCode(await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS))).toBe(0);
+    const out = await readFundingOutput(bucket);
+    const names = (out.meta?.files ?? []).map((file) => file.name);
+    expect(names).toContain(WIN_BENCHMARKS_FILE);
+    expect(names).toContain(WIN_BENCHMARKS_REPORT_FILE);
+    const rows = rowsOf(out.text, WIN_BENCHMARKS_FILE);
+    const keys = rows.map((row) => String(row['source_key']));
+    expect([...keys].sort(byteOrder)).toEqual(keys);
+    for (const row of rows) {
+      expect(JSON.stringify(BMoneyWinBenchmarkSchema.parse(row))).toBe(JSON.stringify(row));
+    }
+    const [report] = rowsOf(out.text, WIN_BENCHMARKS_REPORT_FILE);
+    const parsed = WinBenchmarkReportSchema.parse(report);
+    expect(parsed.counts.rows).toBe(rows.length);
+    const [run] = rowsOf(out.text, 'run_report');
+    expect((run?.['counts'] as Record<string, number>)['win_benchmarks']).toBe(rows.length);
+
+    const { ctx: daily } = buildContext(bucket);
+    expect(moneyBuildExitCode(await runMoneyBuild(daily, { spendingOnly: true }, TOPICS))).toBe(0);
+    const copied = await readFundingOutput(bucket);
+    expect(copied.sha.get(WIN_BENCHMARKS_FILE)).toBe(out.sha.get(WIN_BENCHMARKS_FILE));
+    expect(copied.sha.get(WIN_BENCHMARKS_REPORT_FILE)).toBe(out.sha.get(WIN_BENCHMARKS_REPORT_FILE));
   });
 
   it('the same inputs twice give byte-identical files', async () => {

@@ -145,6 +145,8 @@ export const CANDIDATE_SUMMARY_COLUMNS = [
   'Other_Committee_Refund',
   'Individual_Itemized_Contribution',
   'Individual_Unitemized_Contribution',
+  'Cand_Contribution',
+  'Cand_Loan',
   'Coverage_End_Date',
 ] as const;
 
@@ -213,7 +215,9 @@ export async function* parseCommitteeSummary(
 /**
  * The text-free rows of a candidate summary file. The file names its committee refunds by kind;
  * `committeeRefundsCents` is Other_Committee_Refund, the refunds of other political committees'
- * contributions. Coverage_End_Date is MM/DD/YYYY. The address columns are never read.
+ * contributions. Cand_Contribution and Cand_Loan are the candidate's own contributions and the
+ * loans received from the candidate, as the FEC's description of the file names them (D-943).
+ * Coverage_End_Date is MM/DD/YYYY. The address columns are never read.
  */
 export async function* parseCandidateSummary(
   rows: AsyncIterable<Record<string, string>>,
@@ -234,6 +238,8 @@ export async function* parseCandidateSummary(
       committeeRefundsCents: 'Other_Committee_Refund',
       individualItemisedCents: 'Individual_Itemized_Contribution',
       individualUnitemisedCents: 'Individual_Unitemized_Contribution',
+      candidateContributionsCents: 'Cand_Contribution',
+      candidateLoansCents: 'Cand_Loan',
     });
     const parsed =
       amounts === null

@@ -32,6 +32,7 @@ import {
   moneyPersonCycles,
   moneyReceipts,
   moneyScopes,
+  moneyWinBenchmarks,
 } from '../schema/money.ts';
 import type {
   DonorEntityNameRow,
@@ -45,6 +46,7 @@ import type {
   MoneyPersonCycleRow,
   MoneyReceiptRow,
   MoneyScopeRow,
+  MoneyWinBenchmarkRow,
   NewDonorEntityNameRow,
   NewDonorEntityRow,
   NewEntityGroupRow,
@@ -56,6 +58,7 @@ import type {
   NewMoneyPersonCycleRow,
   NewMoneyReceiptRow,
   NewMoneyScopeRow,
+  NewMoneyWinBenchmarkRow,
 } from '../schema/money.ts';
 import { insertUser } from './factories/accounts.ts';
 import { DAY_MS, defaultFactoryContext, shiftMs } from './factories/context.ts';
@@ -675,6 +678,8 @@ export function makeMoneyPersonCycle(
     lobbyistPacCents: null,
     individualItemisedCents: null,
     individualUnitemisedCents: null,
+    candidateContributionsCents: null,
+    candidateLoansCents: null,
     form3lLobbyistCount: null,
     form3lLobbyistCents: null,
     coverage: 'no_committee_link',
@@ -757,6 +762,50 @@ export async function insertMoneyComparison(
       'money_comparisons',
     );
   });
+}
+
+/**
+ * A federal `us-house` win benchmark of the fixture state ZZ over 2026 and 2024: five winners and
+ * a median of $300,000 (T-money_win_benchmarks, D-943). A national row takes `state: null` and
+ * `groupLevel: 'national'`.
+ */
+export function makeMoneyWinBenchmark(
+  overrides: Partial<NewMoneyWinBenchmarkRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): NewMoneyWinBenchmarkRow {
+  const scope = overrides.scope ?? 'federal';
+  const officeTypeId = overrides.officeTypeId ?? 'us-house';
+  const state = overrides.state === undefined ? 'ZZ' : overrides.state;
+  const cycles = overrides.cycles ?? [FIXTURE_MONEY_CYCLE, FIXTURE_MONEY_CYCLE - 2];
+  const sourceKey =
+    overrides.sourceKey ??
+    `${scope}|${officeTypeId}|${state ?? 'US'}|${String(cycles[0] ?? FIXTURE_MONEY_CYCLE)}`;
+  return {
+    level: 'federal',
+    sample: 5,
+    medianReceiptsCents: 30_000_000,
+    groupLevel: state === null ? 'national' : 'state',
+    checkedAt: ctx.now,
+    ...overrides,
+    scope,
+    officeTypeId,
+    state,
+    cycles,
+    id: overrides.id ?? civicId('money_win_benchmarks', sourceKey),
+    sourceKey,
+  };
+}
+
+/** Writes makeMoneyWinBenchmark; returns the stored row. */
+export async function insertMoneyWinBenchmark(
+  db: Db | Tx,
+  overrides: Partial<NewMoneyWinBenchmarkRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<MoneyWinBenchmarkRow> {
+  return firstRow(
+    await db.insert(moneyWinBenchmarks).values(makeMoneyWinBenchmark(overrides, ctx)).returning(),
+    'money_win_benchmarks',
+  );
 }
 
 // The dispute factories. Rows the API and the worker write take idAt(createdAt) when a

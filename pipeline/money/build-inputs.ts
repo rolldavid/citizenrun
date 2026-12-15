@@ -2,7 +2,8 @@
 // stages read through their `_meta.json` (PIPE-runner rule 1), the filings log, the conduit list,
 // the dispute filings, and the indexes over the link rows both commands need. Read-only.
 import { createHash } from 'node:crypto';
-import type { BOfficeholder } from '@citizenrun/shared';
+import { BOfficeholderSchema, BResultSchema } from '@citizenrun/shared';
+import type { BOfficeholder, BResult } from '@citizenrun/shared';
 import { BFinanceFilerLinkSchema, BMoneyReceiptSchema } from '@citizenrun/shared/kinds';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -743,4 +744,86 @@ export function federalHolders(
           ? -1
           : 1,
   );
+}
+
+// ---------------------------------------------------------------------------------------------
+// The winners' benchmark (PIPE-money-win-benchmarks): every scope's rows of a stage file.
+
+const SCOPE_META = /^([A-Z]{2})\/_meta\.json$/;
+
+/**
+ * The rows of one file across every scope (states and `US`) of a stage's newest complete output,
+ * filtered while they stream; a scope whose output lacks the file or does not match is skipped
+ * with the `money.input_missing` warning.
+ */
+async function rowsOfEveryScope<T>(
+  ctx: RunContext,
+  stage: StageId,
+  file: string,
+  schema: z.ZodType<T>,
+  keep: (row: T) => boolean,
+): Promise<T[]> {
+  const sample = bucketKeys.stageMeta(stage, 'US');
+  const prefix = sample.slice(0, sample.length - 'US/_meta.json'.length);
+  const scopes: string[] = [];
+  for await (const info of ctx.bucket.list(prefix)) {
+    const scope = SCOPE_META.exec(info.key.slice(prefix.length))?.[1];
+    if (scope !== undefined) {
+      scopes.push(scope);
+    }
+  }
+  const out: T[] = [];
+  for (const scope of scopes.sort()) {
+    const meta = await readStageMeta(ctx.bucket, stage, scope);
+    if (meta === null || !meta.files.some((entry) => entry.name === file)) {
+      continue;
+    }
+    try {
+      for await (const row of readStageRows(ctx, stage, scope, file, schema)) {
+        if (keep(row)) {
+          out.push(row);
+        }
+      }
+    } catch (error) {
+      if (
+        error instanceof StageOutputMismatchError ||
+        error instanceof StageOutputMissingError ||
+        error instanceof NdjsonLineError
+      ) {
+        ctx.log.warn('money.input_missing', { stage, scope, file });
+        continue;
+      }
+      throw error;
+    }
+  }
+  return out;
+}
+
+/** The certified general results of the federal offices (stage 7's outputs). */
+export async function loadCertifiedFederalResults(
+  ctx: RunContext,
+  offices: readonly FederalOffice[],
+): Promise<BResult[]> {
+  const keys = new Set(offices.map((office) => office.officeKey));
+  return rowsOfEveryScope(
+    ctx,
+    's07-results',
+    'results',
+    BResultSchema,
+    (row) => row.certified && row.kind === 'general' && keys.has(row.office_key),
+  );
+}
+
+/** Every holder, current or past, of the federal offices, from stage 2's and stage 9's outputs. */
+export async function loadFederalHolderHistory(
+  ctx: RunContext,
+  offices: readonly FederalOffice[],
+): Promise<BOfficeholder[]> {
+  const keys = new Set(offices.map((office) => office.officeKey));
+  const keep = (row: BOfficeholder) => keys.has(row.office_key);
+  const rows = [
+    ...(await rowsOfEveryScope(ctx, 's02-known', 'officeholders', BOfficeholderSchema, keep)),
+    ...(await rowsOfEveryScope(ctx, 's09-people', 'officeholders', BOfficeholderSchema, keep)),
+  ];
+  return [...new Map(rows.map((row) => [`${row.source_key}|${row.since ?? ''}`, row])).values()];
 }
