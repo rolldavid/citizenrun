@@ -1,6 +1,8 @@
-// Ward and council-district layers of the largest cities (D-320, P8-15): only the layers
-// data/boundary_sources.yaml registers, downloaded as GeoJSON, written as exact `ward:` districts
-// through the geometry steps 2 to 8.
+// Ward and council-district layers (D-320): every layer data/boundary_sources.yaml registers for
+// the state's places, downloaded as GeoJSON, written as exact `ward:` districts through the
+// geometry steps 2 to 8. Which cities have a layer is discovery's rule alone (every municipality of
+// 10,000 or more whose council is elected by district or ward, largest first; ward-discover.ts):
+// the stage loads every registered layer, with no limit a state.
 import { BGeometrySchema } from '@citizenrun/shared';
 import type { BoundarySource } from '../../lib/data-files.ts';
 import { geomHash, multiPolygonToWkb, toHex } from '../../lib/wkb.ts';
@@ -21,7 +23,7 @@ export const WARD_DATASET = 'ward-layers';
 /** GeoJSON's media types (RFC 7946 and the older vnd form), JSON, or plain text, D-901. */
 export const GEOJSON = /^(application\/((vnd\.)?geo\+)?json|text\/plain)\b/i;
 /** A layer larger than this is not a city's ward layer. */
-const WARD_MAX_BYTES = 50_000_000;
+export const WARD_MAX_BYTES = 50_000_000;
 
 export type WardDistrict = {
   readonly key: string;
