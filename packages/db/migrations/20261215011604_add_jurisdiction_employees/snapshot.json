@@ -1,0 +1,84 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "28596b83-9446-40df-a3ce-78ca62625aed",
+  "prevIds": [
+    "cc7a795d-17b4-47b1-9232-b9d9eb2fb026",
+    "c274d33b-a038-41fd-a869-f97b5dbf0fc5",
+    "47b22458-cb86-4d97-be1b-7ddf4b305867",
+    "6b9d4937-0472-4284-88a3-b0caaf1d78c6"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jurisdictions",
+        "government_employees_fte"
+      ],
+      "writes": [
+        "s|col|public.jurisdictions.government_employees_fte",
+        "n|col|public.jurisdictions.government_employees_fte",
+        "e|col|public.jurisdictions.government_employees_fte"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "jurisdictions",
+        "government_employees_year"
+      ],
+      "writes": [
+        "s|col|public.jurisdictions.government_employees_year",
+        "n|col|public.jurisdictions.government_employees_year",
+        "e|col|public.jurisdictions.government_employees_year"
+      ],
+      "reads": [
+        "n|tbl|public.jurisdictions",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "government_employees_fte",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "jurisdictions",
+        "name": "government_employees_year",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

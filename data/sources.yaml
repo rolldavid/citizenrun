@@ -455,6 +455,131 @@
     - name: '2024_Individual_Unit_Files/2024 SandL Public Use Files Disclaimer.pdf'
       columns: []
 
+- id: aspep-2018
+  kind: dataset
+  name: 2018 Annual Survey of Public Employment & Payroll, Individual Unit Files
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/apes/datasets/2018/2018_individual_unit_files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's full-time equivalent employment (the item 000 line, Total - All Government Employment Functions, positions 85-94, a count for March 2018). Listed 2026-12-15 in https://www2.census.gov/programs-surveys/apes/datasets/2018/ and downloaded: application/zip, 10,146,099 bytes, Last-Modified Mon, 10 May 2021 11:58:14 GMT, no ETag. The 2018 files are the newest individual unit files that state part-time hours and full-time equivalent employment: the 2019 to 2025 files (https://www2.census.gov/programs-surveys/apes/datasets/2019/ to 2025/) and the 2022 Census of Governments employment files carry full-time and part-time employees and payroll only, in a 72-character (2019, 2020) or 80-character (2021 on) layout. A survey of a sample: years not ending in 2 or 7 include only the governments sampled (the zip's README), so 18empst.txt holds 10,782 governments with a total line and a government outside the sample has none. The files name a unit by its 14-character legacy ID only (state code in alphabetical order, type, county, unit, supplement and sub code), which aspep-2022 joins to the unit listing's PID6. The zip's disclaimer asks that the Census Bureau be cited as the source of the original data and that the individual unit data not be read as a time series. robots.txt of www2.census.gov has no group for the crawler's token and no * group, so every path is allowed."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  publication:
+    {
+      name: 'Annual Survey of Public Employment & Payroll Individual Unit Files: each year revised with later releases',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/apes/datasets/2018/2018_individual_unit_files.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: '18empst.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14: 1-2 state code (alphabetical), 3 unit type code (0 state, 1 county, 2 municipality, 3 township, 4 special district, 5 school district or education service agency), 4-6 county code, 7-9 unit number, 10-12 supplement code, 13-14 sub code',
+          'Item code (functional category), positions 18-20 (000 total of all government employment functions)',
+          'Full-time employees, positions 21-30, and its data flag, position 32',
+          'Full-time payroll, positions 33-44, and its data flag, position 46',
+          'Part-time employees, positions 47-56, and its data flag, position 58',
+          'Part-time payroll, positions 59-70, and its data flag, position 72',
+          'Part-time hours, positions 73-82, and its data flag, position 84',
+          'Full-time equivalent employees, positions 85-94',
+        ]
+    - name: '18empid.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14 (as in the data file)',
+          'Name of government, positions 15-78',
+          'Census region code, position 79',
+          'County name, positions 80-109',
+          'FIPS state, positions 110-111',
+          'FIPS county, positions 112-114',
+          'Population, enrollment or function code, positions 126-134',
+          'Year of population or enrollment, positions 135-136',
+          'School level code, positions 137-138',
+          'Probability of selection, positions 146-151',
+          'Worksheet code, positions 205-206',
+        ]
+    - name: '18emp.xlsx'
+      columns: []
+    - name: '2018 ASPEP Individual Unit File Tech Doc.pdf'
+      columns: []
+    - name: '2018 ASPEP Individual Unit File Disclaimer.pdf'
+      columns: []
+    - name: 'README - 2018 ASPEP Individual Unit Files.pdf'
+      columns: []
+
+- id: aspep-2022
+  kind: dataset
+  name: 2022 Census of Governments, Employment, Individual Unit Files
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/apes/datasets/2022/2022%20COG-E%20Individual%20Unit%20Files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for its ID file only, as the crosswalk from the legacy 14-character Individual Unit ID of aspep-2018 to the New Individual Unit ID (positions 208-213), which is the PID6 of the Government Units Listing (census-gus) and of the finance unit files. Listed 2026-12-15 in https://www2.census.gov/programs-surveys/apes/datasets/2022/ and downloaded: application/zip, 33,564,596 bytes, Last-Modified Tue, 25 Mar 2025 12:37:51 GMT, no ETag. A census year, so 22empid.txt lists every government (79,255 beside the United States line). Of the 10,782 governments with a 2018 total line, 10,201 have their legacy ID in this file in the same FIPS state, no two of them with one PID6; the 2021 and 2025 ID files, which carry the same pairing, add 10. robots.txt of www2.census.gov has no group for the crawler's token and no * group, so every path is allowed."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  publication:
+    {
+      name: 'Census of Governments, Employment, Individual Unit Files: a census year every five years',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/apes/datasets/2022/2022%20COG-E%20Individual%20Unit%20Files.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: '22empid.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14 (the legacy ID of the 2018 files)',
+          'Name of government, positions 15-78',
+          'Census region code, position 79',
+          'County name, positions 80-109',
+          'FIPS state, positions 110-111',
+          'FIPS county, positions 112-114',
+          'Population, enrollment or function code, positions 126-134',
+          'Year of population or enrollment, positions 135-136',
+          'School level code, positions 137-138',
+          'Probability of selection, positions 146-151',
+          'Worksheet code, positions 205-206',
+          'New Individual Unit ID, positions 208-213',
+        ]
+    - name: '22empst.txt'
+      columns: []
+    - name: '22emp.xlsx'
+      columns: []
+    - name: '2022 COG-E Individual Unit File Tech Doc.pdf'
+      columns: []
+    - name: '2022 COG-E Individual Unit File Disclaimer.pdf'
+      columns: []
+    - name: 'README - 2022 COG-E Individual Unit Files.pdf'
+      columns: []
+
 - id: gov-finance-summary-2022
   kind: dataset
   name: 2022 Census of Governments, State and Local Government Finances by Level of Government and by State (22slsstab1.xlsx)

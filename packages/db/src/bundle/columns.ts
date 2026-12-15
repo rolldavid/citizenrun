@@ -122,6 +122,8 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['timezone', 'text'],
     ['budget_cents', 'bigint'],
     ['budget_year', 'int'],
+    ['government_employees_fte', 'int'],
+    ['government_employees_year', 'int'],
     ['census_active', 'bool'],
     ['field_meta', 'jsonb'],
     ['retired_at', 'timestamptz'],

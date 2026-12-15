@@ -33,6 +33,7 @@ import {
   writeParsedAcs,
 } from '../sources/acs.ts';
 import type { AcsRow } from '../sources/acs.ts';
+import { EMPLOYEES_COUNTER, attachEmployees, readAspep } from '../sources/aspep.ts';
 import {
   LISTING_DATASET,
   LISTING_EDITION,
@@ -524,6 +525,7 @@ export async function runState(
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
   const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
   const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
+  const aspep = await readAspep(ctx);
 
   const layers = await readStateLayers(ctx, state, fips);
   const maskKey = await ensureMaskFile(ctx);
@@ -973,13 +975,16 @@ export async function runState(
     checks.push({ name: `dataset:${id}`, passed: false, detail: 'needs_seed' });
   }
 
+  const staffed = attachEmployees(aspep, state, jurisdictions, ctx.now);
+  coverage.set(EMPLOYEES_COUNTER, staffed.withValue);
+
   // Writing, in the stage's order, each file sorted by its key.
-  jurisdictions.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  staffed.rows.sort((a, b) => byteOrder(a.source_key, b.source_key));
   districts.sort((a, b) => byteOrder(a.source_key, b.source_key));
   fallbacks.sort((a, b) => byteOrder(a.source_key, b.source_key));
   geometryRows.sort((a, b) => byteOrder(a.source_key, b.source_key));
   const files = [
-    await opts.out.writeRows('jurisdictions', jurisdictions),
+    await opts.out.writeRows('jurisdictions', staffed.rows),
     await opts.out.writeRows('districts', districts),
     await opts.out.writeRows('district_fallbacks', fallbacks),
     await opts.out.writeRows('geometry', geometryRows),
@@ -997,6 +1002,7 @@ export async function runState(
   if (nces.f33 !== null) used.push([F33.dataset, F33.edition]);
   if (nces.leas !== null) used.push([CCD_LEA.dataset, CCD_LEA.edition]);
   for (const [dataset, edition] of finance.used) used.push([dataset, edition]);
+  for (const [dataset, edition] of aspep.used) used.push([dataset, edition]);
   return { files, checks, datasets: datasetEntries(ctx, used) };
 }
 
