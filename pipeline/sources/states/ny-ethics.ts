@@ -31,8 +31,14 @@ export type { ListingCheck, SeenDocument } from '../house-ethics.ts';
 
 // ---- Shapes the state readers share ------------------------------------------------------------
 
-export type StateEthicsPublisher = 'ny-ethics-enforcement' | 'wv-ethics-decisions';
-export type StateStatementPublisher = 'ny-ethics-fds' | 'wv-ethics-fds';
+export type StateEthicsPublisher =
+  | 'ny-ethics-enforcement'
+  | 'wv-ethics-decisions'
+  | 'nh-ethics-complaints'
+  | 'nd-ethics-resolutions'
+  | 'ar-ethics-decisions'
+  | 'dc-ethics-orders';
+export type StateStatementPublisher = 'ny-ethics-fds' | 'wv-ethics-fds' | 'vt-ethics-fds';
 
 /** A state's published final disposition about a named person, as EthicsDocument is for Congress. */
 export type StateEthicsDocument = Omit<EthicsDocument, 'publisher'> & {
@@ -95,6 +101,8 @@ export type StateReadOptions = {
   readonly known?: ReadonlyMap<string, SeenDocument>;
   /** Whether a final document's text is read; all are read when absent. */
   readonly readText?: (document: StateEthicsDocument) => boolean;
+  /** The daily change test: only the pages that show a new document are read, and no document's text. */
+  readonly changeTest?: boolean;
 };
 
 export type StateStatementOptions = {
@@ -103,16 +111,26 @@ export type StateStatementOptions = {
   readonly changeTest?: boolean;
 };
 
+export type StateEthicsReader = {
+  readonly id: StateEthicsPublisher;
+  readonly read: (ctx: RunContext, opts: StateReadOptions) => Promise<StateEthicsRead>;
+};
+
+export type StateStatementReader = {
+  readonly id: StateStatementPublisher;
+  readonly read: (ctx: RunContext, opts: StateStatementOptions) => Promise<StateStatementsRead>;
+};
+
 /** One state's two readers, each under the source id its change-test state is kept by. */
 export type StateReaders = {
-  readonly ethics: {
-    readonly id: StateEthicsPublisher;
-    readonly read: (ctx: RunContext, opts: StateReadOptions) => Promise<StateEthicsRead>;
-  };
-  readonly statements: {
-    readonly id: StateStatementPublisher;
-    readonly read: (ctx: RunContext, opts: StateStatementOptions) => Promise<StateStatementsRead>;
-  };
+  readonly ethics: StateEthicsReader;
+  readonly statements: StateStatementReader;
+};
+
+/** A row of the state reader table: a state may publish only final orders, or only statements. */
+export type StateReaderRow = {
+  readonly ethics?: StateEthicsReader;
+  readonly statements?: StateStatementReader;
 };
 
 export function emptyStateCounts(): StateEthicsCounts {
