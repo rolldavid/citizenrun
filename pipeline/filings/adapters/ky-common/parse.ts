@@ -138,6 +138,10 @@ export function parseKyList(raw: Uint8Array, parse: ParseContext, spec: KyListSp
     partyLabels: [...partyLabels].sort(byteOrder),
     statusLabels: [...statusLabels].sort(byteOrder),
     ...(withheld > 0 ? { withheld } : {}),
+    // The combined header read and every part a workbook of the list's header or none (kyRecords,
+    // kyPartRows): no record is the list answering that no one has filed, as the county list does
+    // once a cycle's filings are cleared. A changed export is FilingFormatError before this.
+    ...(records.length === 0 ? { listedEmpty: true } : {}),
   };
 
   /** One record to its allow-listed fields, or null when a required field is empty, a field looks personal or its election cannot be placed. */
