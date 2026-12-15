@@ -246,6 +246,45 @@ describe('assemble', () => {
     expect(out.assets.map((row) => row.sha256)).toEqual(['b'.repeat(64)]);
   });
 
+  it("a holder key stage 9 and stage 9b both wrote is written once, as stage 9b's", () => {
+    // Stage 9's output predates stage 9b's, so it still holds a roster holder stage 9b now holds.
+    const court = 'zz-justice-of-the-fixture-court-of-appeal';
+    const key = `roster:${court}:avery quill`;
+    const crawled = person(key, {
+      name: 'Avery Quill',
+      origin: { created_by: 'bundle', key, datasets: ['crawl'] },
+    });
+    const directory = proof({
+      source_url: 'https://courts.fixture.example.test/justices',
+      quote: 'Justice Avery Quill',
+    });
+    const out = assemble(
+      inputs({
+        ...stateInputs({
+          expand: { meta: stageMeta('s04-expand'), offices: [office(court)] },
+          people: { people: [crawled], officeholders: [holder(court, key)] },
+        }),
+        local: {
+          meta: stageMeta('s09-local'),
+          people: [crawled],
+          person_aliases: [],
+          officeholders: [holder(court, key, { field_meta: { person: directory } })],
+          facts: [],
+          assets: [],
+        },
+      }),
+    );
+    const state = out.states[0];
+    expect(state?.rows.officeholders).toHaveLength(1);
+    expect(state?.rows.officeholders[0]?.field_meta['person']).toEqual(directory);
+    expect(state?.origins.get(`officeholders|${court}|${key}|`)?.origin).toBe('s09-local');
+    expect(state?.rows.people.map((p) => p.source_key)).toEqual([key]);
+    expect(state?.counts['holder_left_to_local']).toBe(1);
+    const check = integrityCheck(combineRows(out.states), new Map());
+    expect(check.detail).not.toContain('duplicate.officeholders');
+    expect(check.detail).not.toContain('person_key');
+  });
+
   it("a key in two stages' jurisdictions fails integrity", () => {
     const out = assemble(
       inputs(
