@@ -16523,6 +16523,158 @@
   cadence: daily
   schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
+- id: co-lobby-income
+  kind: dataset
+  name: Colorado Professional Lobbyist Income (dxfk-9ifj)
+  publisher: Colorado Secretary of State
+  url: https://data.colorado.gov/resource/dxfk-9ifj.json
+  terms_url: https://data.colorado.gov/terms
+  terms_read_on: 2026-12-15
+  basis: 'The dataset metadata, read through the fetcher on 2026-12-15, gives the licence "Public Domain". The portal terms page is rendered by script and its text states no limit on reuse or automated access; the SODA API is the means the portal publishes for programs.'
+  licence_spdx: null
+  attribution: Colorado Secretary of State
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: CO
+  hosts: [data.colorado.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.colorado.gov/resource/dxfk-9ifj.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  fields:
+    [
+      lobbyistname,
+      lobbyistlastname,
+      lobbyistfirstname,
+      lobbyistfirmname,
+      lobbyistzip,
+      primarylobbyistid,
+      annuallobbyistregistrationid,
+      clientname,
+      clientzip,
+      businesstype,
+      industrytradetype,
+      incomeamount,
+      dateincomereceived,
+      reportmonth,
+      reportduedate,
+      fiscalyear,
+      rundate,
+    ]
+  notes: 'Socrata SoQL on the Colorado Information Marketplace, one row per payment a professional lobbyist reported receiving from a client in a monthly disclosure report, from 1995. Read through the fetcher on 2026-12-15: the metadata https://data.colorado.gov/api/views/dxfk-9ifj.json names it "Professional Lobbyist Income in Colorado", update schedule daily, 17 columns in the order of fields, rowsUpdatedAt 2026-12-15T13:20:02Z. The employer is the client: the reader asks the API for clientname, the year of dateincomereceived and the sum of incomeamount, grouped by client and year, so no lobbyist, firm or ZIP column is ever requested. The set has no client id; the employer id is a hash of the normalised client name. The other lobbying sets of the portal (expenditures synw-se9p and the report summary df5p-p6jt) total per lobbyist, not per client, so no second source of the same totals exists; the state liaisons'' officials set tjpi-zg9t names officials a state agency lobbied, not a benefit or employment, and is not read. Each run first reads rowsUpdatedAt (D-945). robots.txt disallows only /browse query paths.'
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+  credit: false
+
+- id: mn-lobby-principal-spending
+  kind: dataset
+  name: Minnesota lobbying principal expenditures, 2009 to present
+  publisher: Minnesota Campaign Finance and Public Disclosure Board
+  url: 'https://cfb.mn.gov/reports-and-data/self-help/data-downloads/lobbying/?download=-728390027'
+  terms_url: https://cfb.mn.gov/publications/legal/laws-rules-policy/data-access-policy-and-procedure/
+  terms_read_on: 2026-12-15
+  basis: 'Public data published by the Board on its data downloads page. The Board publishes no web site terms of use; its data access policy, read through the fetcher on 2026-12-15, concerns requests for public data and states no limit on reuse or automated access.'
+  licence_spdx: null
+  attribution: Minnesota Campaign Finance and Public Disclosure Board
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: MN
+  hosts: [cfb.mn.gov]
+  robots_decisions:
+    - {
+        url: 'https://cfb.mn.gov/reports-and-data/self-help/data-downloads/lobbying/?download=-728390027',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-15,
+      }
+  fields:
+    [
+      Principal,
+      Entity ID,
+      Report Year,
+      PUC lobbying amount,
+      Legislative lobbying amount,
+      Administrative lobbying amount,
+      MGU lobbying amount,
+      General lobbying amount,
+      Total spent,
+    ]
+  notes: 'One CSV with a header line, linked "Principal expenditures - 2009 - Present" ("General lobbying and Public Utilities Commission lobbying expenditures by principals") from https://cfb.mn.gov/reports-and-data/self-help/data-downloads/lobbying/, one row per principal and report year from the principal annual reports. Read through the fetcher on 2026-12-15: 200, application/octet-stream, 1,489,749 bytes, 17,842 rows (report years 2014 to 2025), no ETag or Last-Modified, so the edition is the body hash, compared daily (D-945). Every amount is written with four decimals; Total spent equals the sum of the five amounts in every row. Kept: Entity ID (the principal''s Board id), Principal (named only through the reviewed list), Report Year and Total spent, read as the principal''s expenses (the report states one total that includes what it paid its lobbyists). The 2020-only file on the same page differs from this one for 158 of its 1,427 principals and is not read as a second source. The registered lobbyists file carries names, addresses, telephones and emails and is never requested. robots.txt opens with a group that disallows every path for every agent; recorded, not obeyed (D-982).'
+  fetch_class: dataset
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+  credit: false
+
+- id: fl-lobby-compensation
+  kind: dataset
+  name: Florida lobbying firm quarterly compensation reports
+  publisher: Florida Lobbyist Registration Office
+  url: https://www.floridalobbyist.gov/CompensationReportSearch/DownloadCompReport
+  terms_url: https://www.floridalobbyist.gov/LobbyistInformation/DownloadData
+  terms_read_on: 2026-12-15
+  basis: 'The site publishes no terms of use. Its download pages, read through the fetcher on 2026-12-15, say the registration datasets "can be downloaded free of charge" and list the delimited compensation reports for download; no limit on reuse or automated access was found.'
+  licence_spdx: null
+  attribution: Florida Lobbyist Registration Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: FL
+  hosts: [www.floridalobbyist.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.floridalobbyist.gov/CompensationReportSearch/DownloadCompReport',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-15,
+      }
+  fields:
+    [
+      REPORT_QUARTER,
+      REPORT_YEAR,
+      RECORD_TYPE,
+      FIRM_NAME,
+      CERTIFICATION_NAME,
+      TITLE,
+      ADDRESS_LINE_1,
+      ADDRESS_LINE_2,
+      CITY,
+      STATE,
+      POSTAL_CODE,
+      ZIP_+4,
+      COUNTRY,
+      PHONE_NUMBER,
+      SUBMISSION_DATE,
+      TOTAL_COMPENSATION_RANGE,
+      LOBBYIST_NAME,
+      PRINCIPAL_NAME,
+      PRINCIPAL_ADDRESS_LINE_1,
+      PRINCIPAL_ADDRESS_LINE_2,
+      PRINCIPAL_CITY_NAME,
+      PRINCIPAL_STATE_NAME,
+      PRINCIPAL_POSTAL_CODE,
+      PRINCIPAL_ZIP_EXT,
+      PRINCIPAL_COUNTRY_NAME,
+      PRINCIPAL_PHONE_NUMBER,
+      PRINCIPAL_COMPENSATION_RANGE,
+      PRIME_FIRM_NAME,
+      PRIME_FIRM_ADDRESS_LINE_1,
+      PRIME_FIRM_ADDRESS_LINE_2,
+      PRIME_FIRM_CITY_NAME,
+      PRIME_FIRM_STATE_NAME,
+      PRIME_FIRM_POSTAL_CODE,
+      PRIME_FIRM_ZIP_EXT,
+      PRIME_FIRM_COUNTRY_NAME,
+      PRIME_FIRM_PHONE_NUMBER,
+    ]
+  notes: "The download page (this url) links one tab-delimited file per quarter and branch, /reports/<year>_Quarter<n>_<Legislative or Executive>.txt, for the last eight quarters of each branch (2025 and 2026 on 2026-12-15); the Download Data Chart page defines the columns. Read through the fetcher on 2026-12-15: 2025_Quarter4_Legislative.txt answered 200, text/plain, 1,225,310 bytes, ETag and Last-Modified Tue, 25 Aug 2026 10:00:05 GMT. Each lobbying firm's report is one FIRM line, its LOBBYIST lines and one PRINCIPAL line per principal, whose PRINCIPAL_COMPENSATION_RANGE is a range ($1.00-$9,999.00 and up) or, at $50,000 and more, the amount. The rows are ragged (17 fields on firm and lobbyist lines, 28 or 37 on principal lines). Kept: REPORT_YEAR, RECORD_TYPE, PRINCIPAL_NAME (named only through the reviewed list) and PRINCIPAL_COMPENSATION_RANGE; a principal-year's compensation is the sum of its lines when every line states an amount, otherwise null. Never read past the parser: firm, certifier, lobbyist and prime firm names, every address, telephone and postal code. The principal has no id; the employer id is a hash of the normalised principal name. The ETag and Last-Modified of every listed file are compared daily (D-945). robots.txt disallows every path; recorded, not obeyed (D-982)."
+  fetch_class: dataset
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+  credit: false
+
 - id: ny-ethics-enforcement
   kind: dataset
   name: New York Commission on Ethics and Lobbying in Government enforcement actions
