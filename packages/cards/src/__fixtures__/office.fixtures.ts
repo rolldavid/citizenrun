@@ -149,6 +149,15 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   openSeat: null,
   lastResult: null,
   electoral: null,
+  winLine: {
+    result: null,
+    turnout: null,
+    votes: null,
+    ballot: null,
+    money: null,
+    record: null,
+    notKnown: ['result', 'votes', 'ballot', 'money', 'record'],
+  },
   fieldMeta: {
     payAnnualCents: PAY_PROOF,
     hoursPerWeek: LOW_PROOF,

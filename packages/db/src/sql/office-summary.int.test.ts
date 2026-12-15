@@ -481,6 +481,9 @@ describe('officeSummaryRows', () => {
       filing_deadline: TODAY,
       filing_deadline_time: null,
       proof: null,
+      headline_fee_cents: null,
+      headline_signatures: null,
+      headline_where_to_file: null,
     });
     const bare = await insertOffice(db);
     expect((await rowFor(db, bare.id)).electionCandidates).toEqual([]);
@@ -1099,5 +1102,188 @@ describe('officeSummaryRows turnout', () => {
     const noResult = await insertOffice(db, { districtId: other.districtId });
     expect(await rowFor(db, noResult.id)).toMatchObject({ lastResultId: null, ...NO_TURNOUT });
     expect(await rowFor(db, other.officeId)).toMatchObject({ lastResultTurnoutDenominator: 31000 });
+  });
+});
+
+describe('officeSummaryRows win line (step 8c)', () => {
+  it('headline track fee and signatures', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const election = await insertElection(db, {
+      officeId: office.id,
+      electionDate: plus(TODAY, 90),
+    });
+    await insertFilingTrack(db, {
+      electionId: election.id,
+      opensOn: TODAY,
+      closesOn: plus(TODAY, 10),
+      feeCents: 5000,
+      signatures: 50,
+      whereToFile: 'Fixture County Clerk',
+    });
+    const [candidate] = (await rowFor(db, office.id)).electionCandidates;
+    expect(candidate).toMatchObject({
+      id: election.id,
+      headline_fee_cents: 5000,
+      headline_signatures: 50,
+      headline_where_to_file: 'Fixture County Clerk',
+    });
+    // An election with no deadline has no headline track, so neither value is known.
+    const bare = await insertOffice(db);
+    await insertElection(db, { officeId: bare.id, electionDate: plus(TODAY, 90) });
+    const [none] = (await rowFor(db, bare.id)).electionCandidates;
+    expect(none).toMatchObject({
+      headline_fee_cents: null,
+      headline_signatures: null,
+      headline_where_to_file: null,
+    });
+  });
+
+  it('newest retention result', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const checkedAt = new Date('2025-01-10T08:00:00.000Z');
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2018-11-06',
+      kind: 'retention',
+      yesVotes: 50000,
+      noVotes: 40000,
+      retained: true,
+      certified: true,
+    });
+    const newest = await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      kind: 'retention',
+      yesVotes: 61200,
+      noVotes: 28800,
+      totalVotes: 90000,
+      retained: true,
+      certified: true,
+      sourceUrl: 'https://example.test/fixture-retention',
+      checkedAt,
+    });
+    // A general result is never read as the retention result.
+    await insertResult(db, { officeId: office.id, electionDate: '2026-11-03', kind: 'general' });
+    expect(await rowFor(db, office.id)).toMatchObject({
+      retentionResultId: newest.id,
+      retentionElectionDate: '2024-11-05',
+      retentionYesVotes: 61200,
+      retentionNoVotes: 28800,
+      retentionTotalVotes: 90000,
+      retentionCertified: true,
+      retentionSourceUrl: 'https://example.test/fixture-retention',
+      retentionCheckedAt: '2025-01-10T08:00:00.000Z',
+    });
+    const none = await insertOffice(db);
+    await insertResult(db, { officeId: none.id, electionDate: '2024-11-05', kind: 'general' });
+    expect(await rowFor(db, none.id)).toMatchObject({
+      retentionResultId: null,
+      retentionElectionDate: null,
+      retentionYesVotes: null,
+      retentionNoVotes: null,
+      retentionTotalVotes: null,
+      retentionCertified: null,
+      retentionSourceUrl: null,
+      retentionCheckedAt: null,
+      retentionTurnoutBasis: null,
+      retentionTurnoutDenominator: null,
+    });
+  });
+
+  it('registered voters with the district', async () => {
+    const db = getTestDb();
+    const { officeId, districtId } = await officeWithResult(db, {
+      population18: 50000,
+      fieldMeta: { population_18: ADULTS_PROOF },
+    });
+    await insertRegistration(db, districtId, { asOf: plus(ELECTION, -30), registered: 31000 });
+    expect(await rowFor(db, officeId)).toMatchObject({
+      lastResultTurnoutBasis: 'registered',
+      lastResultTurnoutDenominator: 31000,
+      lastResultTurnoutSourceUrl: 'https://example.test/fixture-registration-state_statistics',
+      lastResultTurnoutCheckedAt: '2025-01-10T08:00:00.000Z',
+    });
+    // With no registration row, the district's adults and the as-of of their proof.
+    const adults = await officeWithResult(db, {
+      population18: 50000,
+      fieldMeta: { population_18: ADULTS_PROOF },
+    });
+    expect(await rowFor(db, adults.officeId)).toMatchObject({
+      ...ADULTS,
+      lastResultTurnoutCheckedAt: ADULTS_PROOF.checked_at,
+    });
+  });
+
+  it('a retention result has its own turnout denominator', async () => {
+    const db = getTestDb();
+    const district = await insertDistrict(db, { population18: null });
+    const office = await insertOffice(db, { districtId: district.id });
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: ELECTION,
+      kind: 'retention',
+      yesVotes: 61200,
+      noVotes: 28800,
+      retained: true,
+    });
+    await insertRegistration(db, district.id, { asOf: plus(ELECTION, -20), registered: 118000 });
+    expect(await rowFor(db, office.id)).toMatchObject({
+      lastResultId: null,
+      lastResultTurnoutDenominator: null,
+      retentionTurnoutBasis: 'registered',
+      retentionTurnoutDenominator: 118000,
+      retentionTurnoutSourceUrl: 'https://example.test/fixture-registration-state_statistics',
+      retentionTurnoutCheckedAt: '2025-01-10T08:00:00.000Z',
+    });
+  });
+
+  it('result conflict marker', async () => {
+    const db = getTestDb();
+    // results stores no conflict marker of its own, so no newest general carries one.
+    const { officeId } = await officeWithResult(db);
+    expect((await rowFor(db, officeId)).lastResultConflict).toBe(false);
+    const bare = await insertOffice(db);
+    expect((await rowFor(db, bare.id)).lastResultConflict).toBe(false);
+  });
+
+  it("the featured holder's cash on hand", async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const person = await insertPerson(db, { name: 'Fixture Holder' });
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: person.id,
+      cashOnHandCents: 1_250_000,
+      cashAsOf: '2026-12-31',
+    });
+    expect(await rowFor(db, office.id)).toMatchObject({
+      featuredPersonId: person.id,
+      featuredHolderCashOnHandCents: 1_250_000,
+      featuredHolderCashAsOf: '2026-12-31',
+    });
+  });
+});
+
+describe('officeSummaryRows viewer issues', () => {
+  it("the viewer's issue ids, starred first, then issue order", async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const ids = await issueIds(db);
+    const viewer = await insertUser(db);
+    await setUserIssues(db, viewer.id, [
+      { issueId: at(ids, 0), starred: false },
+      { issueId: at(ids, 3), starred: false },
+      { issueId: at(ids, 2), starred: true },
+    ]);
+    expect((await rowFor(db, office.id, viewer.id)).viewerIssueIds).toEqual([
+      at(ids, 2),
+      at(ids, 0),
+      at(ids, 3),
+    ]);
+    expect((await rowFor(db, office.id, null)).viewerIssueIds).toEqual([]);
+    const none = await insertUser(db);
+    expect((await rowFor(db, office.id, none.id)).viewerIssueIds).toEqual([]);
   });
 });

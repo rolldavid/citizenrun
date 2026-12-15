@@ -20,6 +20,10 @@ import {
   fixtureReportFlow,
   fixtureShareMenu,
 } from '@/lib/view-models/__fixtures__/social';
+import {
+  fixtureWinLineNotKnown,
+  fixtureWinPathNotKnown,
+} from '@/lib/view-models/__fixtures__/civic';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import { declaredRunnerEntry } from './office.build';
@@ -416,6 +420,7 @@ const OFFICE: OfficeDetail = {
   openSeat: null,
   lastResult: null,
   electoral: null,
+  winLine: fixtureWinLineNotKnown,
   retiredAt: null,
   viewer: { following: false, bookmarked: false, running: false, declarationId: null },
   officeTypeName: 'County Treasurer',
@@ -525,6 +530,7 @@ const OFFICE: OfficeDetail = {
   declaredRunners: [],
   declaredRunnersCount: 0,
   financeReports: [],
+  winPath: fixtureWinPathNotKnown,
   changedAt: CHECKED_AT,
   fieldMeta: {
     payAnnualCents: proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),

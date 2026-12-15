@@ -3,9 +3,17 @@
  */
 import type { MoneyCoverage } from './moneyCoverage.ts';
 import type { MoneyGroup } from './moneyGroup.ts';
+import type { MoneyPeriodCoverageLine } from './moneyPeriodCoverageLine.ts';
+import type { MoneyPeriodHeading } from './moneyPeriodHeading.ts';
+import type { MoneyPeriodIeNone } from './moneyPeriodIeNone.ts';
+import type { MoneyPeriodIndividualsTotal } from './moneyPeriodIndividualsTotal.ts';
+import type { MoneyPeriodNoCommitteeMoney } from './moneyPeriodNoCommitteeMoney.ts';
 import type { MoneyPeriodNoneItemUrls } from './moneyPeriodNoneItemUrls.ts';
 import type { MoneyPeriodNoneReportTargets } from './moneyPeriodNoneReportTargets.ts';
+import type { MoneyPeriodRaised } from './moneyPeriodRaised.ts';
+import type { MoneyPeriodRegistrantTotal } from './moneyPeriodRegistrantTotal.ts';
 import type { MoneyPeriodRole } from './moneyPeriodRole.ts';
+import type { MoneyPeriodTypeBreakdown } from './moneyPeriodTypeBreakdown.ts';
 import type { MoneySources } from './moneySources.ts';
 import type { RenderedLine } from './renderedLine.ts';
 
@@ -16,21 +24,21 @@ export interface MoneyPeriod {
    */
   cycle: number;
   soFar: boolean;
-  heading: RenderedLine | null;
+  heading: MoneyPeriodHeading;
   coverage: MoneyCoverage;
-  coverageLine: RenderedLine | null;
+  coverageLine: MoneyPeriodCoverageLine;
   role: MoneyPeriodRole;
   /** @nullable */
   through: string | null;
-  raised: RenderedLine | null;
-  noCommitteeMoney: RenderedLine | null;
-  typeBreakdown: RenderedLine | null;
-  typeBreakdownRows: (RenderedLine | null)[];
-  registrantTotal: RenderedLine | null;
-  individualsTotal: RenderedLine | null;
+  raised: MoneyPeriodRaised;
+  noCommitteeMoney: MoneyPeriodNoCommitteeMoney;
+  typeBreakdown: MoneyPeriodTypeBreakdown;
+  typeBreakdownRows: RenderedLine[];
+  registrantTotal: MoneyPeriodRegistrantTotal;
+  individualsTotal: MoneyPeriodIndividualsTotal;
   sources: MoneySources | null;
   groups: MoneyGroup[];
-  ieNone: RenderedLine | null;
+  ieNone: MoneyPeriodIeNone;
   noneItemUrls: MoneyPeriodNoneItemUrls;
   noneReportTargets: MoneyPeriodNoneReportTargets;
 }

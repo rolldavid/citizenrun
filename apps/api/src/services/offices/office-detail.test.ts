@@ -1,8 +1,15 @@
 import { OfficeDetailSchema, toFieldMeta, fieldFamily } from '@citizenrun/shared';
-import type { OfficeSummary, PartyLabel, PersonSummary } from '@citizenrun/shared';
+import type {
+  OfficeSummary,
+  PartyLabel,
+  PersonSummary,
+  WinMoneyPart,
+  WinRecordPart,
+} from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { buildOfficeDetail, officeholderFieldMeta, partyLabelInOffice } from './office-detail.ts';
 import type { OfficeDetailInput, OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
+import type { WinPathRow } from './win-path.ts';
 
 // Hand-built fixture rows: ids are fixed fixture uuids, every fact a test does not set is null.
 const OFFICE_ID = '00000000-0000-7000-8000-000000000001';
@@ -139,12 +146,57 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     openSeat: null,
     lastResult: null,
     electoral: null,
+    winLine: {
+      result: null,
+      turnout: null,
+      votes: null,
+      ballot: null,
+      money: null,
+      record: null,
+      notKnown: ['result', 'votes', 'ballot'],
+    },
     fieldMeta: {},
     retiredAt: null,
     viewer: { following: false, bookmarked: false, running: false, declarationId: null },
     ...overrides,
   };
 }
+
+// The summary row's win path columns of an office with no result and no next election.
+const WIN_ROW: WinPathRow = {
+  electionCandidates: [],
+  lastResultElectionDate: null,
+  lastResultTurnoutCheckedAt: null,
+  lastResultConflict: false,
+  retentionResultId: null,
+  retentionElectionDate: null,
+  retentionYesVotes: null,
+  retentionNoVotes: null,
+  retentionTotalVotes: null,
+  retentionCertified: null,
+  retentionSourceUrl: null,
+  retentionCheckedAt: null,
+  retentionTurnoutBasis: null,
+  retentionTurnoutDenominator: null,
+  retentionTurnoutSourceUrl: null,
+  retentionTurnoutCheckedAt: null,
+};
+
+const MONEY_NOT_SHOWN: WinMoneyPart = {
+  status: 'not_shown',
+  holders: [],
+  benchmark: null,
+  checkUrl: null,
+};
+
+const RECORD_NOT_SHOWN: WinRecordPart = {
+  status: 'not_shown',
+  personId: null,
+  name: null,
+  topics: [],
+  recordHref: null,
+  checkUrl: null,
+};
 
 function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
   return {
@@ -220,11 +272,31 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     declaredRunners: [],
     declaredRunnersCount: 0,
     financeReports: [],
+    win: { row: WIN_ROW, money: MONEY_NOT_SHOWN, record: RECORD_NOT_SHOWN, today: '2027-02-01' },
     ...overrides,
   };
 }
 
 describe('buildOfficeDetail', () => {
+  it('carries the win path built from its own keys', () => {
+    const detail = buildOfficeDetail(
+      input({
+        summary: summary({ votesToWin: 4523, votesEstimated: false }),
+        row: row({ decidedIn: 'primary' }),
+      }),
+    );
+    expect(OfficeDetailSchema.parse(detail).winPath.votes).toMatchObject({
+      status: 'known',
+      votesToWin: 4523,
+      basis: 'results',
+      decidedIn: 'primary',
+    });
+    expect(detail.winPath.result.status).toBe('not_known');
+    expect(detail.winPath.ballot.status).toBe('not_known');
+    expect(detail.winPath.money).toEqual(MONEY_NOT_SHOWN);
+    expect(detail.winPath.record).toEqual(RECORD_NOT_SHOWN);
+  });
+
   it('the result passes the response schema', () => {
     expect(OfficeDetailSchema.safeParse(buildOfficeDetail(input())).success).toBe(true);
   });

@@ -19,7 +19,7 @@ export type PersonQuote = {
   pageDate: string;
   checkedOn: string;
   current: boolean;
-  line: RenderedLine | null;
+  line: RenderedLine;
   underReview: boolean;
   itemUrl: string;
   reportTarget: ReportTarget;

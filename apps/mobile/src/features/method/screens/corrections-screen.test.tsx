@@ -250,7 +250,7 @@ describe('CorrectionsScreenView', () => {
         line: { ...third.item.line, template: 'record.not_in_this_build' },
       },
     } as unknown as Entry;
-    const unsent = { ...third, item: { ...third.item, line: null } };
+    const unsent = { ...third, item: { ...third.item, line: null } } as unknown as Entry;
     draw(withItems(fixtures.correctionsList, [first, unworded, unsent, third]));
     expect(
       rows().map(

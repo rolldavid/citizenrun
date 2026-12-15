@@ -85,6 +85,12 @@ export type OfficeElectionCandidateRow = {
   filing_deadline_time: string | null;
   /** The headline track's stored proof, or null when the election has no deadline or no such track. */
   proof: unknown;
+  /** The headline track's fee_cents (L-office-summary step 8c); null with no headline track. */
+  headline_fee_cents: number | null;
+  /** The headline track's signatures; null with no headline track. */
+  headline_signatures: number | null;
+  /** The headline track's where_to_file; null with no headline track. */
+  headline_where_to_file: string | null;
 };
 
 /** The OfficeSummary columns of one office, numbers as numbers, dates as `YYYY-MM-DD`, instants as ISO UTC. */
@@ -142,6 +148,8 @@ export type OfficeSummaryRow = {
   districtOutlineBbox: number[] | null;
   /** The viewer has at least one user_issues row; false for a null viewer. */
   hasIssues: boolean;
+  /** The viewer's issue ids, starred first, then issues.sort (step 8c, the win line's record item); [] for a null viewer. */
+  viewerIssueIds: string[];
   /** `personal` when the viewer has a user_issues row, else `single_issue` (L-impact-office rule 2). */
   impactMode: 'personal' | 'single_issue';
   /** The viewer's Impact, unrounded (L-impact-sql or its single-issue form); null when the office is not scored. Never sent. */
@@ -177,6 +185,10 @@ export type OfficeSummaryRow = {
   featuredHolderTermEnd: string | null;
   /** officeholders.field_meta of the featured holder as stored (the proof of since and term_end); null with no holder. */
   featuredHolderFieldMeta: unknown;
+  /** officeholders.cash_on_hand_cents of the featured holder; null with no holder or when not known. */
+  featuredHolderCashOnHandCents: number | null;
+  /** officeholders.cash_as_of of the featured holder. */
+  featuredHolderCashAsOf: string | null;
   /** bool_or of term_limited over the current holders up next. */
   upNextTermLimited: boolean | null;
   /** bool_or of not_running over the current holders up next. */
@@ -203,6 +215,28 @@ export type OfficeSummaryRow = {
   lastResultTurnoutSourceUrl: string | null;
   /** The second registration row when its basis differs, it is dated within 7 days and its count is more than 2% apart (D-944). */
   lastResultTurnoutConflict: TurnoutRegistration | null;
+  /** The denominator's as-of instant: the registration row's checked_at, or field_meta.population_18.checked_at for adults. */
+  lastResultTurnoutCheckedAt: string | null;
+  /**
+   * A second source disagrees on the newest general (step 8c, D-944). `results` holds no conflict
+   * marker of its own (two sources' result totals are compared in the pipeline's reports), so this
+   * is false.
+   */
+  lastResultConflict: boolean;
+  /** The newest retention result (step 8c): results.id, or null when the office has none; every retention column is then null. */
+  retentionResultId: string | null;
+  retentionElectionDate: string | null;
+  retentionYesVotes: number | null;
+  retentionNoVotes: number | null;
+  retentionTotalVotes: number | null;
+  retentionCertified: boolean | null;
+  retentionSourceUrl: string | null;
+  retentionCheckedAt: string | null;
+  /** The retention result's turnout denominator, read as step 8b reads the general's. */
+  retentionTurnoutBasis: 'registered' | 'adults' | null;
+  retentionTurnoutDenominator: number | null;
+  retentionTurnoutSourceUrl: string | null;
+  retentionTurnoutCheckedAt: string | null;
   /** The President and the Vice President only (D-943); null on every other office. The date of offices.next_election_id. */
   electoralElectionDate: string | null;
   /** The sum of electoral_votes of the contests of offices.next_election_id; null when it has none. */
@@ -219,6 +253,8 @@ export type TurnoutRegistration = {
   basis: 'state_statistics' | 'eavs';
   asOf: string;
   sourceUrl: string;
+  /** The row's checked_at, ISO UTC. */
+  checkedAt: string;
 };
 
 /** The turnout columns of a row (step 8b). */
@@ -230,6 +266,7 @@ export type TurnoutDenominator = Pick<
   | 'lastResultTurnoutPopulationYear'
   | 'lastResultTurnoutSourceUrl'
   | 'lastResultTurnoutConflict'
+  | 'lastResultTurnoutCheckedAt'
 >;
 
 /** Registration counts dated this many days or fewer before the election are its count (D-942). */
@@ -244,6 +281,7 @@ const NO_TURNOUT: TurnoutDenominator = {
   lastResultTurnoutPopulationYear: null,
   lastResultTurnoutSourceUrl: null,
   lastResultTurnoutConflict: null,
+  lastResultTurnoutCheckedAt: null,
 };
 
 /** Whole days from `earlier` to `later`, both `YYYY-MM-DD`, through the one day count. */
@@ -264,6 +302,7 @@ export function turnoutDenominatorOf(input: {
   population18: number | null;
   population18SourceUrl: string | null;
   population18Year: number | null;
+  population18CheckedAt: string | null;
 }): TurnoutDenominator {
   if (!input.hasLastResult) {
     return NO_TURNOUT;
@@ -285,6 +324,7 @@ export function turnoutDenominatorOf(input: {
       lastResultTurnoutPopulationYear: null,
       lastResultTurnoutSourceUrl: first.sourceUrl,
       lastResultTurnoutConflict: conflict,
+      lastResultTurnoutCheckedAt: first.checkedAt,
     };
   }
   if (input.population18 !== null && input.population18 > 0) {
@@ -295,6 +335,7 @@ export function turnoutDenominatorOf(input: {
       lastResultTurnoutPopulationYear: input.population18Year,
       lastResultTurnoutSourceUrl: input.population18SourceUrl,
       lastResultTurnoutConflict: null,
+      lastResultTurnoutCheckedAt: input.population18CheckedAt,
     };
   }
   return NO_TURNOUT;
@@ -308,6 +349,7 @@ type StoredTurnoutRegistration = {
   basis: string;
   as_of: string;
   source_url: string;
+  checked_at: string;
 };
 
 function toTurnoutRegistrations(value: StoredTurnoutRegistration[] | null): TurnoutRegistration[] {
@@ -316,7 +358,8 @@ function toTurnoutRegistrations(value: StoredTurnoutRegistration[] | null): Turn
       !Number.isSafeInteger(item.registered) ||
       (item.basis !== 'state_statistics' && item.basis !== 'eavs') ||
       typeof item.as_of !== 'string' ||
-      typeof item.source_url !== 'string'
+      typeof item.source_url !== 'string' ||
+      typeof item.checked_at !== 'string'
     ) {
       throw new RangeError('A registration row is not in the stored shape.');
     }
@@ -325,6 +368,7 @@ function toTurnoutRegistrations(value: StoredTurnoutRegistration[] | null): Turn
       basis: item.basis,
       asOf: item.as_of,
       sourceUrl: item.source_url,
+      checkedAt: item.checked_at,
     };
   });
 }
@@ -346,7 +390,13 @@ type OfficeSummaryDbRow = Omit<
   | 'opportunity'
   | 'districtTileId'
   | 'districtOutlineBbox'
+  | 'featuredHolderCashOnHandCents'
+  | 'lastResultConflict'
   | keyof TurnoutDenominator
+  | 'retentionTurnoutBasis'
+  | 'retentionTurnoutDenominator'
+  | 'retentionTurnoutSourceUrl'
+  | 'retentionTurnoutCheckedAt'
 > & {
   payAnnualCents: NumericText | null;
   payAmountCents: NumericText | null;
@@ -360,11 +410,15 @@ type OfficeSummaryDbRow = Omit<
   opportunityExact: NumericText | null;
   districtTileId: NumericText;
   districtOutlineBbox: NumericText[] | null;
+  featuredHolderCashOnHandCents: NumericText | null;
   turnoutRegistrations: StoredTurnoutRegistration[] | null;
+  retentionRegistrations: StoredTurnoutRegistration[] | null;
   districtPopulation18: number | null;
   districtPopulation18SourceUrl: string | null;
   /** The stored population_year (jsonb), checked to be a whole number before it is used. */
   districtPopulation18Year: unknown;
+  /** The stored checked_at of population_18 (jsonb text). */
+  districtPopulation18CheckedAt: string | null;
 };
 
 function toNumber(value: NumericText): number {
@@ -390,6 +444,30 @@ function nullable<T>(value: NumericText | null, convert: (v: NumericText) => T):
 /** An instant column as ISO 8601 UTC with milliseconds and Z, the wire form. */
 function isoInstant(column: SQL): SQL {
   return sql`to_char(${column} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
+}
+
+/**
+ * The at most two district_registrations rows of the turnout window before `electionDate` (step
+ * 8b), newest first and a state count before an EAVS count of one date, as one jsonb array; null
+ * when there are none. Read inside the statement, where `o` is the office.
+ */
+function registrationsSql(electionDate: SQL): SQL {
+  return sql`select jsonb_agg(jsonb_build_object(
+                   'registered', x.registered,
+                   'basis', x.basis,
+                   'as_of', x.as_of,
+                   'source_url', x.source_url,
+                   'checked_at', ${isoInstant(sql`x.checked_at`)})
+                 order by x.as_of desc, (x.basis = 'state_statistics') desc) as registrations
+          from (
+            select dr.registered, dr.basis, dr.as_of, dr.source_url, dr.checked_at
+            from district_registrations dr
+            where dr.district_id = o.district_id and dr.retired_at is null
+              and dr.as_of between ${electionDate} - ${TURNOUT_REGISTRATION_WINDOW_DAYS}::int
+                               and ${electionDate}
+            order by dr.as_of desc, (dr.basis = 'state_statistics') desc
+            limit 2
+          ) x`;
 }
 
 /** The OfficeSummary columns of the given offices in one statement, with the viewer's flags; rows in no particular order. */
@@ -436,12 +514,17 @@ export async function officeSummaryRows(
   // index: officeholders_office, people_pkey
   // index: results_contest_key (office prefix), L-office-summary step 8b
   // index: district_registrations_district, L-office-summary step 8b (turnout)
+  // index: results_contest_key (office prefix), L-office-summary step 8c (retention)
   // index: elections_pkey, elector_contests_election, elector_contests_contest_key (office prefix)
   // The electoral figures are read only for the President's and the Vice President's offices (D-943).
   const electoral = sql`o.office_type_id = any(${sql.param([...ELECTORAL_OFFICE_TYPES])}::text[])`;
   const rows = await db.execute<OfficeSummaryDbRow>(
     sql`with vi as (
-          select exists (select 1 from user_issues where user_id = ${viewer}) as has_issues
+          select exists (select 1 from user_issues where user_id = ${viewer}) as has_issues,
+                 coalesce((select array_agg(ui.issue_id order by ui.starred desc, i.sort)
+                           from user_issues ui
+                           join issues i on i.id = ui.issue_id
+                           where ui.user_id = ${viewer}), '{}'::text[]) as issue_ids
         )
         select
           o.id as "id",
@@ -494,6 +577,7 @@ export async function officeSummaryRows(
           d.outline_svg as "districtOutlineSvg",
           d.outline_bbox as "districtOutlineBbox",
           vi.has_issues as "hasIssues",
+          vi.issue_ids as "viewerIssueIds",
           case when vi.has_issues then 'personal' else 'single_issue' end as "impactMode",
           (${impact})::float8 as "impactExact",
           (${opportunitySql(impact, 'o')})::float8 as "opportunityExact",
@@ -514,6 +598,8 @@ export async function officeSummaryRows(
           fh.since::text as "featuredHolderSince",
           fh.term_end::text as "featuredHolderTermEnd",
           fh.field_meta as "featuredHolderFieldMeta",
+          fh.cash_on_hand_cents as "featuredHolderCashOnHandCents",
+          fh.cash_as_of::text as "featuredHolderCashAsOf",
           os.term_limited as "upNextTermLimited",
           os.not_running as "upNextNotRunning",
           lr.id as "lastResultId",
@@ -529,6 +615,16 @@ export async function officeSummaryRows(
           d.population_18 as "districtPopulation18",
           d.field_meta -> 'population_18' ->> 'source_url' as "districtPopulation18SourceUrl",
           d.field_meta -> 'population_18' -> 'population_year' as "districtPopulation18Year",
+          d.field_meta -> 'population_18' ->> 'checked_at' as "districtPopulation18CheckedAt",
+          rr.id as "retentionResultId",
+          rr.election_date::text as "retentionElectionDate",
+          rr.yes_votes as "retentionYesVotes",
+          rr.no_votes as "retentionNoVotes",
+          rr.total_votes as "retentionTotalVotes",
+          rr.certified as "retentionCertified",
+          rr.source_url as "retentionSourceUrl",
+          ${isoInstant(sql`rr.checked_at`)} as "retentionCheckedAt",
+          rtr.registrations as "retentionRegistrations",
           el.election_date::text as "electoralElectionDate",
           el.total_electors as "electoralTotalElectors",
           ll.election_date::text as "electoralLastElectionDate",
@@ -547,7 +643,10 @@ export async function officeSummaryRows(
                    'filing_opens', c.filing_opens,
                    'filing_deadline', c.filing_deadline,
                    'filing_deadline_time', to_char(c.filing_deadline_time, 'HH24:MI'),
-                   'proof', hp.proof)) as candidates
+                   'proof', hp.proof,
+                   'headline_fee_cents', hp.fee_cents,
+                   'headline_signatures', hp.signatures,
+                   'headline_where_to_file', hp.where_to_file)) as candidates
           from (
             select e.id, e.election_date, e.kind, e.party, e.filing_opens, e.filing_deadline,
                    e.filing_deadline_time
@@ -582,7 +681,10 @@ export async function officeSummaryRows(
                                'checked_at', ${isoInstant(sql`ft.checked_at`)})
                              || case when ft.rule_citation is null then '{}'::jsonb
                                      else jsonb_build_object('rule_citation', ft.rule_citation) end
-                   end as proof
+                   end as proof,
+                   ft.fee_cents,
+                   ft.signatures,
+                   ft.where_to_file
             from filing_tracks ft
             where c.filing_deadline is not null
               and ft.election_id = c.id and ft.closes_on = c.filing_deadline
@@ -631,7 +733,8 @@ export async function officeSummaryRows(
           limit 1
         ) oi1 on true
         left join lateral (
-          select oh.person_id, oh.since, oh.term_end, oh.field_meta
+          select oh.person_id, oh.since, oh.term_end, oh.field_meta, oh.cash_on_hand_cents,
+                 oh.cash_as_of
           from officeholders oh
           join people p on p.id = oh.person_id
           where oh.office_id = o.id and oh.until is null
@@ -653,23 +756,16 @@ export async function officeSummaryRows(
           order by r.election_date desc, r.certified desc, r.id
           limit 1
         ) lr on true
+        left join lateral (${registrationsSql(sql`lr.election_date`)}) tr on true
         left join lateral (
-          select jsonb_agg(jsonb_build_object(
-                   'registered', x.registered,
-                   'basis', x.basis,
-                   'as_of', x.as_of,
-                   'source_url', x.source_url)
-                 order by x.as_of desc, (x.basis = 'state_statistics') desc) as registrations
-          from (
-            select dr.registered, dr.basis, dr.as_of, dr.source_url
-            from district_registrations dr
-            where dr.district_id = o.district_id and dr.retired_at is null
-              and dr.as_of between lr.election_date - ${TURNOUT_REGISTRATION_WINDOW_DAYS}::int
-                               and lr.election_date
-            order by dr.as_of desc, (dr.basis = 'state_statistics') desc
-            limit 2
-          ) x
-        ) tr on true
+          select r.id, r.election_date, r.yes_votes, r.no_votes, r.total_votes, r.certified,
+                 r.source_url, r.checked_at
+          from results r
+          where r.office_id = o.id and r.kind = 'retention'
+          order by r.election_date desc, r.certified desc, r.id
+          limit 1
+        ) rr on true
+        left join lateral (${registrationsSql(sql`rr.election_date`)}) rtr on true
         left join lateral (
           select (select e4.election_date from elections e4 where e4.id = o.next_election_id)
                    as election_date,
@@ -705,26 +801,44 @@ export async function officeSummaryRows(
   const summaries = rows.map((stored) => {
     const {
       turnoutRegistrations,
+      retentionRegistrations,
       districtPopulation18,
       districtPopulation18SourceUrl,
       districtPopulation18Year,
+      districtPopulation18CheckedAt,
       ...row
     } = stored;
     const impactExact = nullable(row.impactExact, toNumber);
     const opportunityExact = nullable(row.opportunityExact, toNumber);
+    const adults = {
+      population18: districtPopulation18,
+      population18SourceUrl: districtPopulation18SourceUrl,
+      population18Year:
+        typeof districtPopulation18Year === 'number' &&
+        Number.isSafeInteger(districtPopulation18Year)
+          ? districtPopulation18Year
+          : null,
+      population18CheckedAt: districtPopulation18CheckedAt,
+    };
+    // Step 8c: the retention result's denominator is read the way step 8b reads the general's.
+    const retention = turnoutDenominatorOf({
+      hasLastResult: row.retentionResultId !== null,
+      registrations: toTurnoutRegistrations(retentionRegistrations),
+      ...adults,
+    });
     return {
       ...row,
       ...turnoutDenominatorOf({
         hasLastResult: row.lastResultId !== null,
         registrations: toTurnoutRegistrations(turnoutRegistrations),
-        population18: districtPopulation18,
-        population18SourceUrl: districtPopulation18SourceUrl,
-        population18Year:
-          typeof districtPopulation18Year === 'number' &&
-          Number.isSafeInteger(districtPopulation18Year)
-            ? districtPopulation18Year
-            : null,
+        ...adults,
       }),
+      lastResultConflict: false,
+      retentionTurnoutBasis: retention.lastResultTurnoutBasis,
+      retentionTurnoutDenominator: retention.lastResultTurnoutDenominator,
+      retentionTurnoutSourceUrl: retention.lastResultTurnoutSourceUrl,
+      retentionTurnoutCheckedAt: retention.lastResultTurnoutCheckedAt,
+      featuredHolderCashOnHandCents: nullable(row.featuredHolderCashOnHandCents, toSafeInteger),
       payAnnualCents: nullable(row.payAnnualCents, toSafeInteger),
       payAmountCents: nullable(row.payAmountCents, toSafeInteger),
       payMaxCents: nullable(row.payMaxCents, toSafeInteger),
@@ -774,6 +888,8 @@ async function withoutLiveFeatured(
           featuredHolderSince: null,
           featuredHolderTermEnd: null,
           featuredHolderFieldMeta: null,
+          featuredHolderCashOnHandCents: null,
+          featuredHolderCashAsOf: null,
         }
       : row,
   );
