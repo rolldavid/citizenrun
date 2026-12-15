@@ -42,7 +42,7 @@ import {
 } from './inputs.ts';
 import { federalCycles, filedCandidatesOf, moneyLinksStage } from './links.ts';
 import { firstDueDate } from './due-dates.ts';
-import { readRawForCommittees } from './raw.ts';
+import { readRawForCommittees, stopOnSigterm } from './raw.ts';
 import type { RawReadInputs } from './raw.ts';
 import { hasReportCoveringCycle, line23FromBulk } from './status.ts';
 import type { Line23Status } from './status.ts';
@@ -242,12 +242,27 @@ export function remainingDisputeFilings(
   };
 }
 
-/** `money-raw [--committee <id>] [--backfill]` (PIPE-money-raw). */
+/**
+ * `money-raw [--committee <id>] [--backfill]` (PIPE-money-raw). A backfill answers SIGTERM by
+ * stopping as at its time limit and writing its output and place (rule 13).
+ */
 export async function moneyRawCommand(
   ctx: RunContext,
   args: { committee: string | null; backfill: boolean },
 ): Promise<number> {
-  const started = performance.now();
+  const term = args.backfill ? stopOnSigterm(ctx.log) : null;
+  try {
+    return await moneyRaw(ctx, args, term?.signal);
+  } finally {
+    term?.dispose();
+  }
+}
+
+async function moneyRaw(
+  ctx: RunContext,
+  args: { committee: string | null; backfill: boolean },
+  signal: AbortSignal | undefined,
+): Promise<number> {
   const files = loadFundingFiles(repoRoot());
   const cycles = federalCycles(files).sort((a, b) => a - b);
   const platforms = platformCommittees(files);
@@ -394,7 +409,9 @@ export async function moneyRawCommand(
   await readRawForCommittees(ctx, inputs, {
     committee: args.committee,
     backfill: args.backfill,
-    elapsedMs: () => performance.now() - started,
+    // From the start of the process, which the workflow's limits count from too.
+    elapsedMs: () => performance.now(),
+    ...(signal === undefined ? {} : { signal }),
   });
 
   // An entry of the dispute filings is done once the committee's raw output lists its file number.

@@ -3,6 +3,7 @@
 // and refunds, and written as text-free rows (stage `s07-money-raw`, scope `US`). Transaction ids
 // leave this module only for `funding-private/txn/` (INV-75, INV-86).
 import { IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared';
+import type { Logger } from '@citizenrun/shared';
 import {
   INDIVIDUAL_LIMIT_CENTS_BY_CYCLE,
   isSmallGroup,
@@ -27,10 +28,10 @@ import { loadFilingHeaders, writeFilingHeader } from './coverage.ts';
 import { readStageRows } from './inputs.ts';
 import { cycleOfDate, cycleStart } from './period.ts';
 import { PrivateTxnLineSchema } from './platforms.ts';
-import { deletePostedFiling, fetchPostedFiling } from './posted.ts';
+import { deletePostedFilings, fetchPostedFiling } from './posted.ts';
 import type { PostedFilingRequest } from './posted.ts';
 import { line23FromRaw } from './status.ts';
-import { RawCheckLineSchema } from './types.ts';
+import { RawCheckLineSchema, RawCommitteeOutcomeSchema } from './types.ts';
 import type {
   BMoneyReceipt,
   ConduitBasis,
@@ -45,8 +46,15 @@ import type { Cancellation, Contribution } from './voids.ts';
 export const RAW_STAGE = 's07-money-raw' as const;
 const SCOPE = 'US';
 
-/** New fetches stop once a backfill session has run 5 hours 30 minutes (PIPE-money-raw rule 13). */
+/**
+ * A backfill starts no new committee, listing or fetch once its process has run 5 hours 30 minutes
+ * (PIPE-money-raw rule 13). The workflow sends SIGTERM at 345 minutes, so the output and the place
+ * are written in the 15 minutes between.
+ */
 export const BACKFILL_LIMIT_MS = 19_800_000;
+
+/** After a SIGTERM, a backfill has this long to write its output and place before the process exits. */
+export const TERM_GRACE_MS = 240_000;
 
 /** One-row conduits: at least this share, in percent, of earmark rows at or under the limit. */
 const ONE_ROW_SHARE_PERCENT = 95;
@@ -80,7 +88,10 @@ export type RawReadInputs = {
 export type RawReadOptions = {
   readonly committee: string | null;
   readonly backfill: boolean;
+  /** Milliseconds since the process started; a backfill stops at `BACKFILL_LIMIT_MS`. */
   readonly elapsedMs: () => number;
+  /** Aborted when the process is asked to stop (SIGTERM): the run stops as at its time limit. */
+  readonly signal?: AbortSignal;
 };
 
 /** A filing read whole by the reader, for `rowsFromReads`. */
@@ -675,6 +686,37 @@ export const RawRunReportSchema = z.strictObject({
 });
 export type RawRunReport = z.infer<typeof RawRunReportSchema>;
 
+/**
+ * `pipeline-state/funding/raw-backfill/<committee>.json`: one committee a backfill has read, written
+ * as soon as it is read so that a run stopped from outside loses only the committee in flight. Its
+ * transaction ids are already under `funding-private/txn/`, and it holds none. The next backfill
+ * takes it as read; the run that writes it to the stage output deletes it with its raw objects.
+ */
+export const RawBackfillEntrySchema = z.strictObject({
+  version: z.literal(1),
+  run_id: z.string().min(1).max(64),
+  read_at: IsoInstantSchema,
+  committee_id: FecCommitteeIdSchema,
+  filing_list: z.enum(['api', 'bulk_and_log']),
+  cycles: z
+    .array(
+      z.strictObject({
+        cycle: CycleSchema,
+        outcome: RawCommitteeOutcomeSchema,
+        line: RawCheckLineSchema.nullable(),
+        rows: z.array(BMoneyReceiptSchema).max(500_000),
+      }),
+    )
+    .max(20),
+  /** The raw objects read for it, deleted once its rows are in the stage output. */
+  file_numbers: z.array(FileNumber).max(100_000),
+  raw_unfetched: RawRunReportSchema.shape.raw_unfetched,
+  faults: RawRunReportSchema.shape.faults,
+  gaps: RawRunReportSchema.shape.gaps,
+  unreconciled: RawRunReportSchema.shape.unreconciled,
+});
+export type RawBackfillEntry = z.infer<typeof RawBackfillEntrySchema>;
+
 /** The stage files of one cycle; the runner's file names hold no hyphen. */
 export function rawRowsFile(cycle: number): string {
   return `rows_${String(cycle)}`;
@@ -720,6 +762,76 @@ async function readProgress(ctx: RunContext): Promise<RawProgress | null> {
     }
     throw error;
   }
+}
+
+/** The backfill journal: each readable entry by committee, and the key of every entry found. */
+async function readJournal(
+  ctx: RunContext,
+): Promise<{ entries: Map<string, RawBackfillEntry>; keys: string[] }> {
+  const entries = new Map<string, RawBackfillEntry>();
+  const keys: string[] = [];
+  let invalid = 0;
+  for await (const info of ctx.bucket.list(bucketKeys.rawBackfillPrefix())) {
+    keys.push(info.key);
+    try {
+      const entry = await ctx.bucket.getJson(info.key, RawBackfillEntrySchema);
+      if (entry !== null && info.key === bucketKeys.rawBackfillEntry(entry.committee_id)) {
+        entries.set(entry.committee_id, entry);
+      }
+    } catch (error) {
+      if (!(error instanceof BucketJsonError)) {
+        throw error;
+      }
+      // An unreadable entry is read again as a committee and replaced.
+      invalid += 1;
+    }
+  }
+  if (invalid > 0) {
+    ctx.log.warn('money.raw_journal_invalid', { entries: invalid });
+  }
+  return { entries, keys };
+}
+
+/**
+ * The backfill's answer to SIGTERM (the workflow's `timeout`): the run stops as at its time limit,
+ * writes its output and its place, and returns. Should it still be running `graceMs` later (a
+ * request in flight), the process exits; the committees read until then are in the journal.
+ */
+export function stopOnSigterm(
+  log: Logger,
+  opts: {
+    graceMs?: number;
+    exit?: (code: number) => void;
+    target?: Pick<NodeJS.EventEmitter, 'on' | 'off'>;
+  } = {},
+): { signal: AbortSignal; dispose: () => void } {
+  const graceMs = opts.graceMs ?? TERM_GRACE_MS;
+  const target = opts.target ?? process;
+  const exit =
+    opts.exit ??
+    ((code: number) => {
+      process.exit(code);
+    });
+  const controller = new AbortController();
+  const onTerm = (): void => {
+    if (controller.signal.aborted) {
+      return;
+    }
+    log.warn('money.raw_stop_requested', { signal: 'SIGTERM', graceMs });
+    controller.abort();
+    // The timer keeps no process alive; it ends one that is still running at the deadline.
+    setTimeout(() => {
+      log.warn('money.raw_stop_forced', { graceMs });
+      exit(143);
+    }, graceMs).unref();
+  };
+  target.on('SIGTERM', onTerm);
+  return {
+    signal: controller.signal,
+    dispose: () => {
+      target.off('SIGTERM', onTerm);
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -853,22 +965,34 @@ type RunState = {
   rateLimited: { rateLimited: boolean };
   report: Omit<RawRunReport, 'counts' | 'version' | 'run_id' | 'generated_at' | 'mode' | 'stopped'>;
   /** Raw objects of committees whose outputs this run writes; deleted after the stage output. */
-  toDelete: PostedFilingRequest[];
-  txn: Map<string, { cycle: number; recipient: string; committee: string; lines: RawTxnLine[] }>;
+  toDelete: Pick<PostedFilingRequest, 'committeeId' | 'fileNumber'>[];
+  /** Private lines not yet written: a run that keeps no journal writes them with its output. */
+  txn: RawTxnLine[];
 };
 
-/** The filing list of one committee for its cycles (rule 2). */
+/** True once the run must start nothing more: asked to stop, or a backfill past its time limit. */
+function mustStop(opts: RawReadOptions): boolean {
+  return opts.signal?.aborted === true || (opts.backfill && opts.elapsedMs() > BACKFILL_LIMIT_MS);
+}
+
+/** The filing list of one committee for its cycles (rule 2); null when the run stopped first. */
 async function filingList(
   ctx: RunContext,
   inputs: RawReadInputs,
+  opts: RawReadOptions,
   work: Work,
   state: RunState,
-): Promise<Candidate[]> {
+): Promise<{ list: 'api' | 'bulk_and_log'; candidates: Candidate[] } | null> {
   const key = ctx.env.FEC_API_KEY;
   if (key !== null && !state.rateLimited.rateLimited) {
     const found: Candidate[] = [];
     let complete = true;
     for (const cycle of work.cycles) {
+      // Each listing is paced OpenFEC requests; a stopped run asks for none.
+      if (mustStop(opts)) {
+        state.stopped = 'time_limit';
+        return null;
+      }
       const listed = await listF3xFilings(ctx, key, work.committeeId, cycle, state.rateLimited);
       if (listed === null) {
         complete = false;
@@ -881,14 +1005,10 @@ async function filingList(
       }
     }
     if (complete) {
-      state.report.filing_list[work.committeeId] = 'api';
-      return dedupe(found);
+      return { list: 'api', candidates: dedupe(found) };
     }
-    state.report.lookups_skipped = true;
-  } else {
-    state.report.lookups_skipped = true;
   }
-  state.report.filing_list[work.committeeId] = 'bulk_and_log';
+  state.report.lookups_skipped = true;
   const wanted = new Set(work.cycles);
   const logged = inputs.filingsLog.filter(
     (entry) => entry.committeeId === work.committeeId && F3X.test(entry.form.toUpperCase()),
@@ -910,7 +1030,7 @@ async function filingList(
       found.push({ fileNumber, filedOn: null });
     }
   }
-  return dedupe(found);
+  return { list: 'bulk_and_log', candidates: dedupe(found) };
 }
 
 function dedupe(found: readonly Candidate[]): Candidate[] {
@@ -924,8 +1044,20 @@ function dedupe(found: readonly Candidate[]): Candidate[] {
   return [...out.values()].sort((a, b) => a.fileNumber - b.fileNumber);
 }
 
-type CommitteeResult =
-  { kind: 'not_reached' } | { kind: 'done'; perCycle: Map<number, CycleOutcome> };
+/** What reading one committee gave, before it joins the run's output (and a backfill's journal). */
+type CommitteeRead = {
+  perCycle: Map<number, CycleOutcome>;
+  list: 'api' | 'bulk_and_log';
+  /** The file numbers whose raw objects it read. */
+  fileNumbers: number[];
+  unfetched: RawRunReport['raw_unfetched'];
+  faults: RawRunReport['faults'];
+  gaps: RawRunReport['gaps'];
+  unreconciled: RawRunReport['unreconciled'];
+  txn: RawTxnLine[];
+};
+
+type CommitteeResult = { kind: 'not_reached' } | { kind: 'done'; read: CommitteeRead };
 
 async function readCommittee(
   ctx: RunContext,
@@ -936,7 +1068,20 @@ async function readCommittee(
   state: RunState,
 ): Promise<CommitteeResult> {
   const { committeeId } = work;
-  const candidates = await filingList(ctx, inputs, work, state);
+  const listed = await filingList(ctx, inputs, opts, work, state);
+  if (listed === null) {
+    return { kind: 'not_reached' };
+  }
+  const read: CommitteeRead = {
+    perCycle: new Map(),
+    list: listed.list,
+    fileNumbers: [],
+    unfetched: [],
+    faults: [],
+    gaps: [],
+    unreconciled: [],
+    txn: [],
+  };
   const logCycle = new Map(
     inputs.filingsLog
       .filter((entry) => entry.committeeId === committeeId)
@@ -945,21 +1090,13 @@ async function readCommittee(
   const headers: FilingHeader[] = [];
   const bytesOf = new Map<number, Uint8Array>();
   const unfetchedCycles = new Set<number | null>();
-  const requests: PostedFilingRequest[] = [];
   let readerFault: { reason: string; line: number | null; fileNumber: number } | null = null;
 
-  for (const candidate of candidates) {
-    if (state.stopped !== null) {
+  for (const candidate of listed.candidates) {
+    // A stopped run starts no fetch; the objects already fetched stay for the next run.
+    if (mustStop(opts)) {
+      state.stopped = 'time_limit';
       return { kind: 'not_reached' };
-    }
-    if (opts.backfill && opts.elapsedMs() > BACKFILL_LIMIT_MS) {
-      const stored = await ctx.bucket.head(
-        bucketKeys.rawFecFiling(committeeId, candidate.fileNumber),
-      );
-      if (stored === null) {
-        state.stopped = 'time_limit';
-        return { kind: 'not_reached' };
-      }
     }
     const req: PostedFilingRequest = {
       committeeId,
@@ -972,7 +1109,7 @@ async function readCommittee(
       return { kind: 'not_reached' };
     }
     if (result.kind !== 'ok') {
-      state.report.raw_unfetched.push({
+      read.unfetched.push({
         committee_id: committeeId,
         file_number: candidate.fileNumber,
         reason: result.kind,
@@ -980,7 +1117,7 @@ async function readCommittee(
       unfetchedCycles.add(logCycle.get(candidate.fileNumber) ?? null);
       continue;
     }
-    requests.push(req);
+    read.fileNumbers.push(candidate.fileNumber);
     if (result.via === 'stored') {
       state.stored += 1;
     } else {
@@ -1011,9 +1148,9 @@ async function readCommittee(
     headers.push({ ...header, fileNumber: candidate.fileNumber });
     bytesOf.set(candidate.fileNumber, result.bytes);
   }
-  for (const request of requests) state.toDelete.push(request);
 
-  const perCycle = new Map<number, CycleOutcome>();
+  // Reading and checking makes no request, so it runs to the end once the fetches are in.
+  const perCycle = read.perCycle;
   const reconciledReads: RawRead[] = [];
   for (const cycle of work.cycles) {
     if (readerFault !== null) {
@@ -1028,14 +1165,14 @@ async function readCommittee(
     const latest = selectLatestAmendments(ofCycle);
     const run = contiguousRun(latest, cycle);
     if (latest.length > 0 && run.kept.length === 0) {
-      state.report.gaps.push({
+      read.gaps.push({
         committee_id: committeeId,
         cycle,
         kind: 'missing_start',
         gap_after: null,
       });
     } else if (run.gapAfter !== null) {
-      state.report.gaps.push({
+      read.gaps.push({
         committee_id: committeeId,
         cycle,
         kind: 'gap',
@@ -1046,17 +1183,17 @@ async function readCommittee(
     const reads: RawRead[] = [];
     for (const header of run.kept) {
       const bytes = bytesOf.get(header.fileNumber) ?? new Uint8Array();
-      const read = readFiling(bytes, mapping, {
+      const one = readFiling(bytes, mapping, {
         fileNumber: header.fileNumber,
         lines: ['SB23', 'SA16'],
       });
       state.read += 1;
-      if (read.kind === 'error') {
-        readerFault = { reason: read.reason, line: read.line, fileNumber: header.fileNumber };
+      if (one.kind === 'error') {
+        readerFault = { reason: one.reason, line: one.line, fileNumber: header.fileNumber };
         break;
       }
-      checks.push(filingCheck(header, read));
-      reads.push({ committeeId, cycle, fileNumber: header.fileNumber, bytes, read });
+      checks.push(filingCheck(header, one));
+      reads.push({ committeeId, cycle, fileNumber: header.fileNumber, bytes, read: one });
     }
     if (readerFault !== null) {
       // A reader error stops this committee for the run.
@@ -1089,13 +1226,13 @@ async function readCommittee(
       },
     });
     if (outcome === 'reconciled') {
-      reads.forEach((read) => reconciledReads.push(read));
+      reads.forEach((each) => reconciledReads.push(each));
     } else if (outcome === 'unreconciled') {
-      state.report.unreconciled.push({ committee_id: committeeId, cycle });
+      read.unreconciled.push({ committee_id: committeeId, cycle });
     }
   }
   if (readerFault !== null) {
-    state.report.faults.push({
+    read.faults.push({
       committee_id: committeeId,
       cycle: null,
       file_number: readerFault.fileNumber,
@@ -1108,30 +1245,103 @@ async function readCommittee(
       reason: readerFault.reason,
       line: readerFault.line,
     });
-    return { kind: 'done', perCycle };
+    return { kind: 'done', read };
   }
   const built = rowsFromReads(reconciledReads, mapping, inputs, ctx.now.toISOString());
   for (const row of built.rows) {
     perCycle.get(row.cycle)?.rows.push(row);
   }
-  for (const line of built.txn) {
+  read.txn = built.txn;
+  return { kind: 'done', read };
+}
+
+/** Writes private lines (rule 12): one file per cycle, recipient and giving committee. */
+async function writeTxnLines(ctx: RunContext, lines: readonly RawTxnLine[]): Promise<void> {
+  const files = new Map<
+    string,
+    { cycle: number; recipient: string; committee: string; lines: RawTxnLine[] }
+  >();
+  for (const line of lines) {
     const parts = /^fec:(\d{4}):(C\d{8}):(C\d{8}):/.exec(line.rowKey);
     if (parts === null) {
       continue;
     }
     const [, cycleText = '', recipient = '', committee = ''] = parts;
     const key = `${cycleText}|${recipient}|${committee}`;
-    const entry = state.txn.get(key) ?? {
-      cycle: Number(cycleText),
-      recipient,
-      committee,
-      lines: [],
-    };
-    entry.lines.push(line);
-    state.txn.set(key, entry);
+    const file = files.get(key) ?? { cycle: Number(cycleText), recipient, committee, lines: [] };
+    file.lines.push(line);
+    files.set(key, file);
   }
-  return { kind: 'done', perCycle };
+  for (const file of [...files.values()].sort((a, b) =>
+    `${String(a.cycle)}${a.recipient}${a.committee}`.localeCompare(
+      `${String(b.cycle)}${b.recipient}${b.committee}`,
+    ),
+  )) {
+    const parsed = file.lines.map((line) =>
+      PrivateTxnLineSchema.parse({
+        row_key: line.rowKey,
+        file_number: line.fileNumber,
+        transaction_ids: line.transactionIds,
+        earmarks: line.earmarks,
+      }),
+    );
+    await ctx.bucket.putBytes(
+      bucketKeys.txnKey(file.cycle, file.recipient, file.committee),
+      encodeNdjsonGz(parsed),
+      'application/gzip',
+    );
+  }
 }
+
+/** A committee's read as its journal entry; its private lines are written beside it. */
+function journalEntry(ctx: RunContext, work: Work, read: CommitteeRead): RawBackfillEntry {
+  return {
+    version: 1,
+    run_id: ctx.runId,
+    read_at: ctx.now.toISOString(),
+    committee_id: work.committeeId,
+    filing_list: read.list,
+    cycles: [...read.perCycle.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([cycle, value]) => ({
+        cycle,
+        outcome: value.outcome,
+        line: value.line,
+        rows: value.rows,
+      })),
+    file_numbers: [...new Set(read.fileNumbers)].sort((a, b) => a - b),
+    raw_unfetched: read.unfetched,
+    faults: read.faults,
+    gaps: read.gaps,
+    unreconciled: read.unreconciled,
+  };
+}
+
+/** A journal entry as the read of `work`; null when it lacks one of the work's cycles. */
+function resumedRead(entry: RawBackfillEntry, work: Work): CommitteeRead | null {
+  const wanted = new Set(work.cycles);
+  const perCycle = new Map<number, CycleOutcome>();
+  for (const each of entry.cycles) {
+    if (wanted.has(each.cycle)) {
+      perCycle.set(each.cycle, { outcome: each.outcome, line: each.line, rows: each.rows });
+    }
+  }
+  if (perCycle.size !== wanted.size) {
+    return null;
+  }
+  return {
+    perCycle,
+    list: entry.filing_list,
+    fileNumbers: entry.file_numbers,
+    unfetched: entry.raw_unfetched,
+    faults: entry.faults,
+    gaps: entry.gaps.filter((gap) => wanted.has(gap.cycle)),
+    unreconciled: entry.unreconciled.filter((each) => wanted.has(each.cycle)),
+    txn: [],
+  };
+}
+
+const JOURNAL_COMMITTEE = /\/(C\d{8})\.json$/;
 
 /** The outcomes that replace a committee's previous lines; the others keep them (rule 2, rule 6). */
 const REPLACING: ReadonlySet<RawCommitteeOutcome> = new Set([
@@ -1140,12 +1350,21 @@ const REPLACING: ReadonlySet<RawCommitteeOutcome> = new Set([
   'no_filings',
 ]);
 
+/** What the run leaves for after its stage output is committed. */
+type RunEnd = {
+  /** The backfill's place, written once the output it describes is committed. */
+  progress: (() => Promise<void>) | null;
+  /** Journal entries whose committees the output now holds, and the raw objects they read. */
+  journalKeys: string[];
+  journalRaw: Pick<PostedFilingRequest, 'committeeId' | 'fileNumber'>[];
+};
+
 /**
  * PIPE-money-raw for the selected committees: their own F3X filings fetched once each as posted
  * files, the latest amendment per period kept, the contiguous run from the cycle's first day read
  * and checked to the cent, and rows written for every committee that reconciles. The stage output
- * is written with the runner's semantics, `_meta.json` last; the raw objects are deleted once it
- * is written.
+ * is written with the runner's semantics, `_meta.json` last; a backfill's place, the raw objects
+ * and its journal entries follow it, in that order.
  */
 export async function readRawForCommittees(
   ctx: RunContext,
@@ -1169,8 +1388,9 @@ export async function readRawForCommittees(
       unreconciled: [],
     },
     toDelete: [],
-    txn: new Map(),
+    txn: [],
   };
+  const end: RunEnd = { progress: null, journalKeys: [], journalRaw: [] };
   const box: { result: StageResult | null; failure: unknown } = { result: null, failure: null };
 
   const module: StageModule = {
@@ -1180,7 +1400,7 @@ export async function readRawForCommittees(
     states: () => Promise.resolve([SCOPE]),
     async run(_ctx, _state, stageOpts) {
       try {
-        box.result = await runRaw(ctx, mapping, inputs, opts, state, stageOpts.out, startedAt);
+        box.result = await runRaw(ctx, mapping, inputs, opts, state, stageOpts.out, startedAt, end);
         return box.result;
       } catch (error) {
         box.failure = error;
@@ -1195,9 +1415,13 @@ export async function readRawForCommittees(
   if (box.failure !== null) {
     throw new Error('the raw stage failed');
   }
-  if (outcome.exitCode === 0 && !ctx.bucket.dryRun) {
-    for (const req of state.toDelete) {
-      await deletePostedFiling(ctx, req);
+  if (outcome.exitCode === 0) {
+    await end.progress?.();
+    if (!ctx.bucket.dryRun) {
+      await deletePostedFilings(ctx, [...state.toDelete, ...end.journalRaw]);
+      if (end.journalKeys.length > 0) {
+        await ctx.bucket.delete(end.journalKeys);
+      }
     }
   }
   if (box.result === null) {
@@ -1214,6 +1438,7 @@ async function runRaw(
   state: RunState,
   out: StageOutput,
   startedAt: string,
+  end: RunEnd,
 ): Promise<StageResult> {
   const cycles = [...new Set(inputs.loadedCycles)].sort((a, b) => a - b);
   const previous = new Map<number, { rows: BMoneyReceipt[]; checks: RawCheckLine[] }>();
@@ -1239,6 +1464,13 @@ async function runRaw(
   const topicListed = new Set(
     inputs.selection.filter((entry) => entry.topicListed).map((entry) => entry.committeeId),
   );
+  const mode = opts.committee !== null ? 'committee' : opts.backfill ? 'backfill' : 'weekly';
+  // A backfill writes each committee to the journal as it is read, and takes the entries an
+  // earlier run left as read.
+  const journal =
+    mode === 'backfill'
+      ? await readJournal(ctx)
+      : { entries: new Map<string, RawBackfillEntry>(), keys: [] };
 
   const newLines = new Map<number, Map<string, CycleOutcome>>(cycles.map((c) => [c, new Map()]));
   const counts = {
@@ -1250,13 +1482,51 @@ async function runRaw(
     not_reached: 0,
   };
   const reached = new Map<number, Set<string>>(cycles.map((c) => [c, new Set()]));
+  const taken = new Set<string>();
+  let resumed = 0;
   for (const item of work) {
-    const done = await readCommittee(ctx, mapping, inputs, opts, item, state);
-    if (done.kind === 'not_reached') {
-      counts.not_reached += item.cycles.length;
-      continue;
+    const kept = journal.entries.get(item.committeeId);
+    let read = kept === undefined ? null : resumedRead(kept, item);
+    if (read !== null) {
+      resumed += 1;
+    } else {
+      // The time limit and a stop request are checked before every committee: a stopped run
+      // starts no listing and no fetch for the rest of the work list.
+      if (state.stopped === null && mustStop(opts)) {
+        state.stopped = 'time_limit';
+      }
+      if (state.stopped !== null) {
+        counts.not_reached += item.cycles.length;
+        continue;
+      }
+      const done = await readCommittee(ctx, mapping, inputs, opts, item, state);
+      if (done.kind === 'not_reached') {
+        counts.not_reached += item.cycles.length;
+        continue;
+      }
+      read = done.read;
+      if (mode === 'backfill') {
+        // Private lines first, then the entry: a run stopped from outside keeps this committee.
+        await writeTxnLines(ctx, read.txn);
+        await ctx.bucket.putJson(
+          bucketKeys.rawBackfillEntry(item.committeeId),
+          journalEntry(ctx, item, read),
+          RawBackfillEntrySchema,
+        );
+      } else {
+        for (const line of read.txn) state.txn.push(line);
+      }
     }
-    for (const [cycle, cycleOutcome] of done.perCycle) {
+    taken.add(item.committeeId);
+    state.report.filing_list[item.committeeId] = read.list;
+    for (const each of read.unfetched) state.report.raw_unfetched.push(each);
+    for (const each of read.faults) state.report.faults.push(each);
+    for (const each of read.gaps) state.report.gaps.push(each);
+    for (const each of read.unreconciled) state.report.unreconciled.push(each);
+    for (const fileNumber of read.fileNumbers) {
+      state.toDelete.push({ committeeId: item.committeeId, fileNumber });
+    }
+    for (const [cycle, cycleOutcome] of read.perCycle) {
       newLines.get(cycle)?.set(item.committeeId, cycleOutcome);
       counts[cycleOutcome.outcome] += 1;
       if (cycleOutcome.outcome !== 'unfetched') {
@@ -1266,25 +1536,7 @@ async function runRaw(
   }
 
   // Private lines first: the transaction ids behind each earmarked row.
-  for (const entry of [...state.txn.values()].sort((a, b) =>
-    `${String(a.cycle)}${a.recipient}${a.committee}`.localeCompare(
-      `${String(b.cycle)}${b.recipient}${b.committee}`,
-    ),
-  )) {
-    const lines = entry.lines.map((line) =>
-      PrivateTxnLineSchema.parse({
-        row_key: line.rowKey,
-        file_number: line.fileNumber,
-        transaction_ids: line.transactionIds,
-        earmarks: line.earmarks,
-      }),
-    );
-    await ctx.bucket.putBytes(
-      bucketKeys.txnKey(entry.cycle, entry.recipient, entry.committee),
-      encodeNdjsonGz(lines),
-      'application/gzip',
-    );
-  }
+  await writeTxnLines(ctx, state.txn);
 
   const files: { name: string; rows: number; sha256: string }[] = [];
   let rowCount = 0;
@@ -1343,7 +1595,6 @@ async function runRaw(
     );
   }
 
-  const mode = opts.committee !== null ? 'committee' : opts.backfill ? 'backfill' : 'weekly';
   const report: RawRunReport = {
     version: 1,
     run_id: ctx.runId,
@@ -1371,7 +1622,29 @@ async function runRaw(
 
   if (opts.backfill) {
     const stoppedAt = new Date(Date.parse(startedAt) + Math.max(0, opts.elapsedMs())).toISOString();
-    await writeProgress(ctx, progress, inputs, work, reached, state, startedAt, stoppedAt);
+    end.progress = () =>
+      writeProgress(ctx, progress, inputs, work, reached, state, startedAt, stoppedAt);
+  }
+  if (mode === 'backfill') {
+    // Once the output is committed, an entry goes when its committee is in it: taken by this
+    // run, or out of the work list because an earlier output holds it. An entry for a committee
+    // still to read stays.
+    const inWork = new Set(work.map((item) => item.committeeId));
+    const keys = new Set([...taken].map((id) => bucketKeys.rawBackfillEntry(id)));
+    for (const key of journal.keys) {
+      const id = JOURNAL_COMMITTEE.exec(key)?.[1];
+      if (id !== undefined && inWork.has(id) && !taken.has(id)) {
+        continue;
+      }
+      keys.add(key);
+      // A taken committee's raw objects are already in the run's list.
+      if (id !== undefined && !taken.has(id)) {
+        for (const fileNumber of journal.entries.get(id)?.file_numbers ?? []) {
+          end.journalRaw.push({ committeeId: id, fileNumber });
+        }
+      }
+    }
+    end.journalKeys = [...keys].sort();
   }
   ctx.log.info('money.raw_done', {
     committees: work.length,
@@ -1381,6 +1654,7 @@ async function runRaw(
     unfetched: state.report.raw_unfetched.length,
     notReached: counts.not_reached,
     fetched: state.fetched,
+    resumed,
     stopped: state.stopped,
   });
   return {
