@@ -813,7 +813,7 @@ describe('OfficeScreenView', () => {
     setViewport(...COMPACT);
     const onOpen = vi.fn<() => void>();
     const data = dataOf(fixtures.officeReady);
-    draw(readyWith({ mapRow: { ...data.mapRow, onOpen } }));
+    draw(readyWith({ where: { ...data.where, onOpen } }));
     const map = screen.getByTestId('office.mini-map');
     // One target: the place and its level, then what pressing it does.
     expect(map.getAttribute('role')).toBe('button');
@@ -822,7 +822,7 @@ describe('OfficeScreenView', () => {
     expect(onOpen).toHaveBeenCalledTimes(1);
 
     // A place with no map to open is a picture, not a target.
-    draw(readyWith({ mapRow: { ...data.mapRow, onOpen: null } }));
+    draw(readyWith({ where: { ...data.where, onOpen: null } }));
     const still = screen.getByTestId('office.mini-map');
     expect(still.getAttribute('role')).not.toBe('button');
     expect(still.closest('a')).toBeNull();

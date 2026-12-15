@@ -2,8 +2,7 @@ import type { RouteClass } from '@citizenrun/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { resetSessionPresence } from '@/lib/session-state';
-import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
-import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
+import { resetRouterMock, routerModule, routerCalls, setCanGoBack } from '@/test/router-mock';
 import { storageFake } from '@/test/platform/storage';
 
 import {
@@ -28,9 +27,10 @@ import {
   safeInternalPath,
   searchParamOf,
   shellModeFor,
-  subscribePendingExploreOffice,
+  clearExploreOfficeParam,
+  exploreMapHref,
+  mapOfficeSlug,
   tabRootFor,
-  takePendingExploreOffice,
   takeSearchFocusRequest,
   visitorMayStay,
 } from './navigation';
@@ -389,40 +389,32 @@ describe('location memory', () => {
   });
 });
 
-describe('the office handed to Explore', () => {
-  it('openExploreOnOffice keeps the office for one take', () => {
+describe('district links', () => {
+  const href = '/explore?view=map&office=zz-wren-county-board';
+  it('opens a district without storing an office', () => {
     markNavigationReady();
-    const office = fixtureOfficeSummary();
-    openExploreOnOffice(office);
-    expect(takePendingExploreOffice()).toBe(office);
-    expect(takePendingExploreOffice()).toBeNull();
-    expect(routerCalls).toEqual([{ op: 'push', path: '/explore?view=map' }]);
+    openExploreOnOffice('zz-wren-county-board');
+    expect(routerCalls).toEqual([{ op: 'push', path: href }]);
     expect(storageFake.calls.filter((call) => call.op === 'set')).toEqual([]);
+    expect(exploreMapHref('two words&more')).toBe('/explore?view=map&office=two%20words%26more');
   });
-
-  it('a later office replaces an earlier one', () => {
-    markNavigationReady();
-    const first = fixtureOfficeSummary();
-    const second = fixtureOfficeSummary({ id: '01890000-0000-7000-8000-000000000399' });
-    openExploreOnOffice(first);
-    openExploreOnOffice(second);
-    expect(takePendingExploreOffice()).toBe(second);
-    expect(takePendingExploreOffice()).toBeNull();
-  });
-
-  it('subscribers hear a handed-over office', () => {
-    markNavigationReady();
-    const heard: (string | undefined)[] = [];
-    const unsubscribe = subscribePendingExploreOffice(() => {
-      heard.push(takePendingExploreOffice()?.id);
+  it('preserves only a validated district through sign-in', () => {
+    expect(guard({ path: href })).toEqual({
+      kind: 'redirect',
+      to: '/sign-in?next=' + encodeURIComponent(href),
     });
-    const office = fixtureOfficeSummary();
-    openExploreOnOffice(office);
-    expect(heard).toEqual([office.id]);
-    unsubscribe();
-    openExploreOnOffice(office);
-    expect(heard).toEqual([office.id]);
-    expect(takePendingExploreOffice()).toBe(office);
+    expect(nextPathOf(href)).toBe(href);
+    expect(nextPathOf(href + '&other=123')).toBe('/explore');
+    expect(mapOfficeSlug(['zz-first', 'zz-other'])).toBe('zz-first');
+    for (const slug of ['invalid/slug', 'upperCASE', '', 'x'.repeat(201)])
+      expect(mapOfficeSlug(slug)).toBeNull();
+  });
+  it('clears just the office without adding history', () => {
+    const set = vi.spyOn(routerModule.router, 'setParams');
+    clearExploreOfficeParam();
+    expect(set).toHaveBeenCalledWith({ office: undefined });
+    expect(routerCalls).toEqual([]);
+    set.mockRestore();
   });
 });
 

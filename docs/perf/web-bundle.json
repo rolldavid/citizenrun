@@ -7,6 +7,9 @@
     "packages/shared/src/forms/",
     "apps/mobile/src/ui/components/composer.tsx",
     "apps/mobile/src/ui/components/cropper.tsx",
+    "apps/mobile/src/features/explore/map/",
+    "apps/mobile/src/features/explore/components/explore-map-parts",
+    "apps/mobile/src/platform/map/",
     "apps/mobile/src/features/record/"
   ],
   "settled": {

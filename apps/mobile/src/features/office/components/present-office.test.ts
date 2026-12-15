@@ -97,7 +97,7 @@ describe('the deal', () => {
 describe('where it is', () => {
   it('the map row, and the line for an office only members vote for', () => {
     const onOpen = vi.fn();
-    const where = presentWhere(OFFICE, { onOpen }, t);
+    const where = presentWhere(OFFICE, { ...dataOf(fixtures.officeReady).where, onOpen }, t);
     expect(where.map).toMatchObject({
       outline: OFFICE.outline,
       placeName: OFFICE.district.name,
@@ -107,7 +107,11 @@ describe('where it is', () => {
     });
     expect(where.membersLine).toBeNull();
     expect(
-      presentWhere(dataOf(fixtures.officeMembersOnly).office, { onOpen: null }, t).membersLine,
+      presentWhere(
+        dataOf(fixtures.officeMembersOnly).office,
+        { ...dataOf(fixtures.officeMembersOnly).where, onOpen: null },
+        t,
+      ).membersLine,
     ).toBe('Only members vote in this election.');
   });
 });

@@ -56,6 +56,7 @@ function moveTo(path: string): void {
 
 export const routerModule: {
   router: {
+    setParams(params: Record<string, string | undefined>): void;
     push(path: string): void;
     replace(path: string): void;
     back(): void;
@@ -69,6 +70,14 @@ export const routerModule: {
   useFocusEffect(effect: FocusEffect): void;
 } = {
   router: {
+    setParams: (values) => {
+      const params = new Map(Object.entries(state.params));
+      for (const [name, value] of Object.entries(values)) {
+        if (value === undefined) params.delete(name);
+        else params.set(name, value);
+      }
+      update({ params: Object.fromEntries(params) });
+    },
     push: (path) => {
       routerCalls.push({ op: 'push', path });
       moveTo(path);
