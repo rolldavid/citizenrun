@@ -111,20 +111,29 @@ export function checkDateInRange(date: string, today: string): PlausibilityFailu
  * An election date may lie up to max(5, the office's term_years + 1) calendar years after `today`,
  * so a next election one full term away stays in; the earliest bound is the 5-year rule. A
  * fractional term is rounded up to whole years. // PIPE-plausibility
+ *
+ * A past election that has a certified result (`certifiedResult`) is kept whatever its age: it has
+ * no earliest bound, and the latest bound is unchanged (D-1024).
  */
 export function checkElectionDateInRange(
   date: string,
   today: string,
   termYears: number | null,
+  certifiedResult = false,
 ): PlausibilityFailure | null {
   const after =
     termYears === null || !Number.isFinite(termYears)
       ? DATE_RANGE_YEARS
       : Math.max(DATE_RANGE_YEARS, Math.ceil(termYears) + 1);
-  return dateWithin(date, today, after);
+  return dateWithin(date, today, after, !certifiedResult);
 }
 
-function dateWithin(date: string, today: string, yearsAfter: number): PlausibilityFailure | null {
+function dateWithin(
+  date: string,
+  today: string,
+  yearsAfter: number,
+  earliestBound = true,
+): PlausibilityFailure | null {
   const base = parseIsoDate(today);
   if (base === null) {
     throw new TypeError('today is not a calendar date');
@@ -134,6 +143,9 @@ function dateWithin(date: string, today: string, yearsAfter: number): Plausibili
   }
   const earliest = shiftYears(base, -DATE_RANGE_YEARS);
   const latest = shiftYears(base, yearsAfter);
+  if (!earliestBound && date <= latest) {
+    return null;
+  }
   if (date < earliest || date > latest) {
     return fail('date_in_range', `${date} is outside ${earliest} to ${latest}`);
   }

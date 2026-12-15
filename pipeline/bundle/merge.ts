@@ -22,6 +22,7 @@ import {
   checkTerm,
   checkTrackDates,
 } from '../lib/plausibility.ts';
+import { certifiedElectionKeys, historyElections } from '../stages/history/elections.ts';
 import { metaToEvidence } from '../stages/shared/evidence.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssembledRows, OriginIndex } from './assemble.ts';
@@ -505,6 +506,10 @@ function trackDates(track: BFilingTrack): string[] {
  * powers, elections, tracks and holders (`office_implausible`); an election date more than five
  * years before `today` or more than max(5, its office's term_years + 1) years after drops that
  * election with its tracks, and a track date more than five years from `today` drops that track.
+ *
+ * Past elections (D-1024): each certified result since 2018 of a kept office whose election the
+ * rows lack gives that election a row (`historyElections`), and an election with a certified result
+ * has no earliest date, so the results history keeps its elections whatever their age.
  */
 export function applyPlausibility(
   rows: AssembledRows,
@@ -524,15 +529,28 @@ export function applyPlausibility(
   }
   // Only rows of a dropped office or election go with it; a dangling key is left for the integrity check.
   const termYearsByOffice = new Map(offices.map((o) => [o.source_key, o.term_years]));
+  const certified = certifiedElectionKeys(rows.results);
+  const past = historyElections({
+    results: rows.results,
+    elections: rows.elections,
+    officeKeys: new Set(offices.map((o) => o.source_key)),
+  });
   const elections: BElection[] = [];
   const droppedElections = new Set<string>();
-  for (const election of rows.elections) {
+  for (const election of [...rows.elections, ...past]) {
     if (droppedOffices.has(election.office_key)) {
       droppedElections.add(election.source_key);
       continue;
     }
     const termYears = termYearsByOffice.get(election.office_key) ?? null;
-    if (checkElectionDateInRange(election.election_date, today, termYears) !== null) {
+    if (
+      checkElectionDateInRange(
+        election.election_date,
+        today,
+        termYears,
+        certified.has(election.source_key),
+      ) !== null
+    ) {
       count(dropped, 'plausibility_dropped:date_in_range');
       droppedElections.add(election.source_key);
       continue;
