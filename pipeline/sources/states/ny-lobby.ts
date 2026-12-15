@@ -11,6 +11,15 @@
 // reports (the relationship is grouped on without being read), and the bi-monthly reports' filer is
 // read only to tell one lobbyist's amended report from another's, reduced to a hash at parse. A
 // person an itemized expense was for stays in memory for the reviewed match (R3). No name is logged.
+//
+// The current sets start with 2019. The years before it (2018, D-1024) come from two sets of the
+// former Joint Commission on Public Ethics on the same portal, read the same way once each is
+// registered in data/sources.yaml: its Lobbying Clients Disclosures (8bmh-tuz3; one row per client
+// report and period, the employer-years) and its Registered Lobbyist Disclosures (djsm-9cw7; the
+// lobbyists' bi-monthly reports, the second source and the level each relationship lobbied at). A
+// lobbyist's name is grouped on and never selected, and no address, phone or responsible person is
+// asked for. Those sets name no person a client paid or benefited (its business-relationship sets
+// link only a filed form), so the years before 2019 have no official records.
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { loadSources } from '../../lib/data-files.ts';
@@ -35,6 +44,18 @@ export const NY_LOBBY_CLIENT = 'ny-lobby-client-semiannual';
 export const NY_LOBBY_BIMONTHLY = 'ny-lobby-bimonthly';
 export const NY_LOBBY_DATASETS = [NY_LOBBY_CLIENT, NY_LOBBY_BIMONTHLY] as const;
 export type NyLobbyDataset = (typeof NY_LOBBY_DATASETS)[number];
+
+/** The former commission's client semi-annual disclosures (8bmh-tuz3), read for the years before 2019. */
+export const NY_LOBBY_JCOPE_CLIENT = 'ny-lobby-jcope-client-semiannual';
+/** The former commission's lobbyist bi-monthly disclosures (djsm-9cw7), read for the years before 2019. */
+export const NY_LOBBY_JCOPE_BIMONTHLY = 'ny-lobby-jcope-bimonthly';
+export const NY_LOBBY_JCOPE_DATASETS = [NY_LOBBY_JCOPE_CLIENT, NY_LOBBY_JCOPE_BIMONTHLY] as const;
+export type NyLobbyJcopeDataset = (typeof NY_LOBBY_JCOPE_DATASETS)[number];
+type NyDataset = NyLobbyDataset | NyLobbyJcopeDataset;
+/** The first reporting year of the current sets; every earlier year is read from the former sets. */
+export const NY_LOBBY_CURRENT_FIRST_YEAR = 2019;
+/** Counted once per record kind when a year before 2019 is asked for and a former set is not registered. */
+export const NY_LOBBY_JCOPE_UNREGISTERED = 'jcope_not_registered';
 
 /** The fault of a dataset whose column list is not its data/sources.yaml `fields`. */
 export const NY_LOBBY_FIELDS_CHANGED = 'ny_lobby_fields_changed';
@@ -97,10 +118,37 @@ const BIMONTHLY_COLUMNS = [
   'reimbursed_expenses',
 ] as const;
 
+/** The former client set's columns read per report; nothing else is asked for. */
+const JCOPE_CLIENT_COLUMNS = [
+  'client_name',
+  'csr_third_party_name',
+  'reporting_year',
+  'reporting_period',
+  'total_compensation',
+  'total_expenses',
+] as const;
+/** The former bi-monthly set's columns read per report; `lobbyist_name` is grouped on, never selected. */
+const JCOPE_BIMONTHLY_COLUMNS = [
+  'client_name',
+  'reporting_year',
+  'reporting_period',
+  'government_level',
+  'total_compensation',
+  'total_reimbursed',
+] as const;
+const JCOPE_BIMONTHLY_GROUP = [...JCOPE_BIMONTHLY_COLUMNS, 'lobbyist_name'] as const;
+/** The client set's half-years and the bi-monthly set's periods, as the former sets write them. */
+const JCOPE_HALVES: readonly string[] = ['JJ', 'JD'];
+const JCOPE_BIMONTHS: readonly string[] = ['JF', 'MA', 'MJ', 'JA', 'SO', 'ND'];
+/** The bi-monthly set's level of a relationship that lobbied local bodies only. */
+const JCOPE_LOCAL_LEVEL = 'L';
+
 // Every column a query names must be one of the dataset's registered `fields`.
-const NAMED_COLUMNS: Readonly<Record<NyLobbyDataset, readonly string[]>> = {
+const NAMED_COLUMNS: Readonly<Record<NyDataset, readonly string[]>> = {
   [NY_LOBBY_CLIENT]: [...CLIENT_GROUP, ...DETAIL_COLUMNS, 'unique_id'],
   [NY_LOBBY_BIMONTHLY]: BIMONTHLY_COLUMNS,
+  [NY_LOBBY_JCOPE_CLIENT]: JCOPE_CLIENT_COLUMNS,
+  [NY_LOBBY_JCOPE_BIMONTHLY]: JCOPE_BIMONTHLY_GROUP,
 };
 
 const Text = z.string();
@@ -142,6 +190,22 @@ const BimonthlyRowSchema = z.looseObject({
   compensation: Num.optional(),
   reimbursed_expenses: Num.optional(),
 });
+const JcopeClientRowSchema = z.looseObject({
+  client_name: Text.optional(),
+  csr_third_party_name: Text.optional(),
+  reporting_year: Num,
+  reporting_period: Text.optional(),
+  total_compensation: Num.optional(),
+  total_expenses: Num.optional(),
+});
+const JcopeBimonthlyRowSchema = z.looseObject({
+  client_name: Text.optional(),
+  reporting_year: Num,
+  reporting_period: Text.optional(),
+  government_level: Text.optional(),
+  total_compensation: Num.optional(),
+  total_reimbursed: Num.optional(),
+});
 const BoundsSchema = z.array(z.looseObject({ lo: Num.optional(), hi: Num.optional() }));
 
 const MetadataSchema = z.looseObject({
@@ -159,6 +223,26 @@ export type NyLobbyOptions = {
 };
 
 type Opened = { readonly socrataId: string; readonly entry: SourceEntry; readonly edition: string };
+
+/** One report of the former client set: its client, third party, year, half and figures. */
+type JcopeReport = {
+  readonly client: string;
+  readonly key: string;
+  readonly year: number;
+  readonly half: number;
+  readonly compensation: string | undefined;
+  readonly expenses: string | undefined;
+};
+
+/** The former sets read once per run for the years before 2019, or null when one is not registered. */
+type JcopeIndex = {
+  readonly clientSocrataId: string;
+  readonly reports: readonly JcopeReport[];
+  /** Per employer id and year: the bi-monthly reports' state-level totals, in cents. */
+  readonly totals: ReadonlyMap<string, { employerId: string; year: number; cents: number }>;
+  /** Per employer id and year: true when every bi-monthly report lobbied local bodies only. */
+  readonly localOnly: ReadonlyMap<string, boolean>;
+};
 
 /** One lobbyist relationship of one client report, in the window's years. */
 type ClientLine = {
@@ -233,6 +317,11 @@ export function nyEmployerId(name: string): string {
     .slice(0, 16);
 }
 
+/** The former set's public rows of one client's reports of one year: the employer-year's source page. */
+export function nyJcopeClientUrl(socrataId: string, client: string, year: number): string {
+  return `https://${HOST}/resource/${socrataId}.json?reporting_year=${String(year)}&client_name=${encodeURIComponent(client)}`;
+}
+
 /** The public rows of one client report: the row's source page. */
 export function nyClientReportUrl(formId: number): string {
   return `https://${HOST}/resource/qym9-xzj6.json?form_submission_id=${String(formId)}`;
@@ -285,18 +374,27 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
   const datasets: Record<string, StageResult['datasets'][string]> = {};
   const dropped = new Map<string, number>();
   const counts = { rowsRead: 0, requests: 0 };
-  const opened = new Map<NyLobbyDataset, Promise<Opened>>();
+  const opened = new Map<NyDataset, Promise<Opened>>();
   const indexes = new Map<string, Promise<FormIndex>>();
+  const jcopeIndexes = new Map<string, Promise<JcopeIndex | null>>();
   let sources: Promise<readonly SourceEntry[]> | null = null;
 
   const drop = (reason: string): void => {
     dropped.set(reason, (dropped.get(reason) ?? 0) + 1);
   };
 
-  const entryOf = async (dataset: NyLobbyDataset): Promise<SourceEntry> => {
+  /** The dataset's entry when it is registered with its `fields` and a Socrata URL; null otherwise. */
+  const registered = async (dataset: NyDataset): Promise<SourceEntry | null> => {
     sources ??= (opts.sources ?? (() => loadSources()))();
     const entry = (await sources).find((source) => source.id === dataset);
-    if (entry === undefined || entry.fields === undefined || !SOCRATA_ID.test(entry.url)) {
+    return entry === undefined || entry.fields === undefined || !SOCRATA_ID.test(entry.url)
+      ? null
+      : entry;
+  };
+
+  const entryOf = async (dataset: NyDataset): Promise<SourceEntry> => {
+    const entry = await registered(dataset);
+    if (entry === null) {
       throw new LobbyDatasetError(dataset, 'not_registered');
     }
     return entry;
@@ -340,7 +438,7 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
 
   const readMetadata = async (
     ctx: RunContext,
-    dataset: NyLobbyDataset,
+    dataset: NyDataset,
   ): Promise<{ entry: SourceEntry; socrataId: string; edition: string; fields: string[] }> => {
     const entry = await entryOf(dataset);
     const socrataId = SOCRATA_ID.exec(entry.url)?.[1] ?? '';
@@ -361,7 +459,7 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
   };
 
   /** The dataset's metadata read once: its edition, and its columns checked against its `fields`. */
-  const open = (ctx: RunContext, dataset: NyLobbyDataset): Promise<Opened> => {
+  const open = (ctx: RunContext, dataset: NyDataset): Promise<Opened> => {
     let found = opened.get(dataset);
     if (found === undefined) {
       found = (async () => {
@@ -495,6 +593,7 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
         const wanted = new Set(years);
         const lines: ClientLine[] = [];
         const latest = new Map<string, number>();
+        if (years.length === 0) return { lines, latest };
         await scan(
           ctx,
           NY_LOBBY_CLIENT,
@@ -531,6 +630,142 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
     return found;
   };
 
+  /** Every grouped row of a former set for the years, page by page. */
+  const jcopeRows = async (
+    ctx: RunContext,
+    dataset: NyLobbyJcopeDataset,
+    query: { select: readonly string[]; group: readonly string[]; where: string },
+  ): Promise<{ socrataId: string; rows: unknown[] }> => {
+    const { socrataId } = await open(ctx, dataset);
+    const rows: unknown[] = [];
+    for (let offset = 0; ; offset += pageRows) {
+      const page = await getJson(
+        ctx,
+        dataset,
+        nyLobbyUrl(socrataId, {
+          select: query.select,
+          where: query.where,
+          group: query.group,
+          order: query.select.join(','),
+          limit: pageRows,
+          offset,
+        }),
+      );
+      if (!Array.isArray(page)) {
+        throw new LobbyDatasetError(dataset, 'layout_changed');
+      }
+      counts.rowsRead += page.length;
+      for (const row of page as unknown[]) rows.push(row);
+      if (page.length < pageRows) break;
+    }
+    return { socrataId, rows };
+  };
+
+  /**
+   * The former sets for the years before 2019, read once per run: the client reports, and the
+   * bi-monthly reports' state-level totals and levels by employer and year. Null, counted, when
+   * either set is not registered.
+   */
+  const jcopeIndex = (ctx: RunContext, years: readonly number[]): Promise<JcopeIndex | null> => {
+    const key = [...years].sort((a, b) => a - b).join(',');
+    let found = jcopeIndexes.get(key);
+    if (found === undefined) {
+      found = (async () => {
+        for (const dataset of NY_LOBBY_JCOPE_DATASETS) {
+          if ((await registered(dataset)) === null) return null;
+        }
+        const wanted = new Set(years);
+        const list = [...wanted].sort((a, b) => a - b).map(String);
+        const client = await jcopeRows(ctx, NY_LOBBY_JCOPE_CLIENT, {
+          select: JCOPE_CLIENT_COLUMNS,
+          group: JCOPE_CLIENT_COLUMNS,
+          where: `reporting_year in (${list.join(', ')})`,
+        });
+        const reports: JcopeReport[] = [];
+        for (const raw of client.rows) {
+          const parsed = JcopeClientRowSchema.safeParse(raw);
+          const year = parsed.success ? Number(parsed.data.reporting_year) : NaN;
+          if (!wanted.has(year)) continue;
+          const row = parsed.success ? parsed.data : null;
+          const half = JCOPE_HALVES.indexOf(oneLine(row?.reporting_period).toUpperCase());
+          if (row === null || half < 0) {
+            drop('row_unreadable');
+            continue;
+          }
+          const name = filedName(row.client_name);
+          if (name === '') {
+            drop('no_client');
+            continue;
+          }
+          reports.push({
+            client: name,
+            key: [fold(name), fold(row.csr_third_party_name), String(year), String(half)].join('|'),
+            year,
+            half,
+            compensation: row.total_compensation,
+            expenses: row.total_expenses,
+          });
+        }
+        const bimonthly = await jcopeRows(ctx, NY_LOBBY_JCOPE_BIMONTHLY, {
+          select: JCOPE_BIMONTHLY_COLUMNS,
+          group: JCOPE_BIMONTHLY_GROUP,
+          where: `reporting_year in (${list.map((year) => `'${year}'`).join(', ')})`,
+        });
+        const totals = new Map<string, { employerId: string; year: number; cents: number }>();
+        const localOnly = new Map<string, boolean>();
+        for (const raw of bimonthly.rows) {
+          const parsed = JcopeBimonthlyRowSchema.safeParse(raw);
+          const year = parsed.success ? Number(parsed.data.reporting_year) : NaN;
+          if (!wanted.has(year)) continue;
+          const row = parsed.success ? parsed.data : null;
+          const period = oneLine(row?.reporting_period).toUpperCase();
+          if (row === null || !JCOPE_BIMONTHS.includes(period)) {
+            drop('cross_check_unreadable');
+            continue;
+          }
+          const name = filedName(row.client_name);
+          if (name === '') {
+            drop('cross_check_no_client');
+            continue;
+          }
+          const employerId = nyEmployerId(name);
+          const keyOf = `${employerId}|${String(year)}`;
+          const local = oneLine(row.government_level).toUpperCase() === JCOPE_LOCAL_LEVEL;
+          localOnly.set(keyOf, (localOnly.get(keyOf) ?? true) && local);
+          if (local) {
+            drop('cross_check_municipal_only');
+            continue;
+          }
+          let cents = 0;
+          try {
+            for (const value of [row.total_compensation, row.total_reimbursed]) {
+              if (value !== undefined && value.trim() !== '') cents += parseCents(value);
+            }
+          } catch (error) {
+            if (!(error instanceof AmountFormatError)) throw error;
+            drop('cross_check_unreadable');
+            continue;
+          }
+          const total = totals.get(keyOf) ?? { employerId, year, cents: 0 };
+          total.cents += cents;
+          totals.set(keyOf, total);
+        }
+        return { clientSocrataId: client.socrataId, reports, totals, localOnly };
+      })();
+      jcopeIndexes.set(key, found);
+    }
+    return found.then((index) => {
+      if (index === null) drop(NY_LOBBY_JCOPE_UNREGISTERED);
+      return index;
+    });
+  };
+
+  /** The years of a window the current sets hold, and the earlier ones the former sets hold. */
+  const split = (years: readonly number[]): { current: number[]; former: number[] } => ({
+    current: years.filter((year) => year >= NY_LOBBY_CURRENT_FIRST_YEAR),
+    former: years.filter((year) => year < NY_LOBBY_CURRENT_FIRST_YEAR),
+  });
+
   /** Cents of a filed figure; null (counted) when empty, negative or not a decimal amount. */
   const centsOf = (value: string | undefined, reason = 'unparsable_amount'): number | null => {
     if (value === undefined || value.trim() === '') {
@@ -552,6 +787,75 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
     }
   };
 
+  /**
+   * The employer-years of the former client set: each employer's reports of the year summed, the
+   * spelling of its latest half's report. A client whose every bi-monthly report of the year lobbied
+   * local bodies only is not state lobbying. The former set carries no report id, so two different
+   * reports of one client, third party and half cannot be told apart from an amendment: the year's
+   * figures are then not known (null) rather than guessed.
+   */
+  async function* jcopeEmployerYears(
+    ctx: RunContext,
+    years: readonly number[],
+  ): AsyncIterable<LobbyEmployerYear> {
+    const index = await jcopeIndex(ctx, years);
+    if (index === null) return;
+    const perKey = new Map<string, number>();
+    for (const report of index.reports) perKey.set(report.key, (perKey.get(report.key) ?? 0) + 1);
+    const groups = new Map<
+      string,
+      {
+        employerId: string;
+        year: number;
+        name: string;
+        half: number;
+        ambiguous: boolean;
+        compensation: (number | null)[];
+        expenses: (number | null)[];
+      }
+    >();
+    for (const report of index.reports) {
+      const employerId = nyEmployerId(report.client);
+      const key = `${employerId}|${String(report.year)}`;
+      if (index.localOnly.get(key) === true) {
+        drop('municipal_only');
+        continue;
+      }
+      const group = groups.get(key) ?? {
+        employerId,
+        year: report.year,
+        name: report.client,
+        half: report.half,
+        ambiguous: false,
+        compensation: [],
+        expenses: [],
+      };
+      if (report.half > group.half || (report.half === group.half && report.client > group.name)) {
+        group.name = report.client;
+        group.half = report.half;
+      }
+      if ((perKey.get(report.key) ?? 0) > 1) {
+        group.ambiguous = true;
+      }
+      group.compensation.push(centsOf(report.compensation));
+      group.expenses.push(centsOf(report.expenses));
+      groups.set(key, group);
+    }
+    for (const group of [...groups.values()].sort(
+      (a, b) => a.year - b.year || (a.employerId < b.employerId ? -1 : 1),
+    )) {
+      if (group.ambiguous) drop('jcope_ambiguous_report');
+      yield {
+        employerId: group.employerId,
+        employerNameAsFiled: group.name,
+        year: group.year,
+        compensationCents: group.ambiguous ? null : sumOrNull(group.compensation),
+        expensesCents: group.ambiguous ? null : sumOrNull(group.expenses),
+        sourceUrl: nyJcopeClientUrl(index.clientSocrataId, group.name, group.year),
+      };
+    }
+  }
+
   return {
     id: NY_LOBBY_ADAPTER_ID,
     state: 'NY',
@@ -559,7 +863,11 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
     keyDatasets: { employerYears: NY_LOBBY_CLIENT, officialRecords: NY_LOBBY_CLIENT },
 
     async *employerYears(ctx, years): AsyncIterable<LobbyEmployerYear> {
-      const index = await formIndex(ctx, years);
+      const window = split(years);
+      if (window.former.length > 0) {
+        yield* jcopeEmployerYears(ctx, window.former);
+      }
+      const index = await formIndex(ctx, window.current);
       const groups = new Map<
         string,
         {
@@ -620,7 +928,17 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
     },
 
     async *crossCheck(ctx, years): AsyncIterable<LobbyCrossCheck> {
-      const wanted = new Set(years);
+      const window = split(years);
+      if (window.former.length > 0) {
+        const index = await jcopeIndex(ctx, window.former);
+        for (const total of [...(index?.totals.values() ?? [])].sort(
+          (a, b) => a.year - b.year || (a.employerId < b.employerId ? -1 : 1),
+        )) {
+          yield { employerId: total.employerId, year: total.year, totalCents: total.cents };
+        }
+      }
+      if (window.current.length === 0) return;
+      const wanted = new Set(window.current);
       const latest = new Map<string, number>();
       // One figure per report, client and amounts, however many activity lines repeat it.
       const figures = new Map<
@@ -639,7 +957,7 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
         NY_LOBBY_BIMONTHLY,
         { select: BIMONTHLY_COLUMNS, group: BIMONTHLY_COLUMNS },
         bimonthlyChunk,
-        Math.min(...years),
+        Math.min(...window.current),
         (raw) => {
           const parsed = BimonthlyRowSchema.safeParse(raw);
           const year = parsed.success ? Number(parsed.data.reporting_year) : NaN;
@@ -727,8 +1045,11 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
     },
 
     async *officialRecords(ctx, years): AsyncIterable<LobbyOfficialRecord> {
-      const wanted = new Set(years);
-      const index = await formIndex(ctx, years);
+      // The former sets name no official (see the header): the years before 2019 have no record.
+      const window = split(years);
+      if (window.current.length === 0) return;
+      const wanted = new Set(window.current);
+      const index = await formIndex(ctx, window.current);
       const { socrataId } = await open(ctx, NY_LOBBY_CLIENT);
       const records: LobbyOfficialRecord[] = [];
       for (const reportYear of [...wanted].sort((a, b) => a - b)) {
@@ -798,6 +1119,11 @@ export function createNyLobbyAdapter(opts: NyLobbyOptions = {}): StateLobbyingAd
       const current: Record<string, string> = {};
       for (const dataset of NY_LOBBY_DATASETS) {
         current[dataset] = (await readMetadata(ctx, dataset)).edition;
+      }
+      for (const dataset of NY_LOBBY_JCOPE_DATASETS) {
+        if ((await registered(dataset)) !== null) {
+          current[dataset] = (await readMetadata(ctx, dataset)).edition;
+        }
       }
       return editionsDiffer(await storedEditions(ctx, 'NY'), current);
     },

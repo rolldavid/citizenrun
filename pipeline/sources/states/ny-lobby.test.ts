@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { writeStateEditions } from '../../money/lobbying-state/editions.ts';
-import { buildStateLobbyingRows } from '../../money/lobbying-state/run.ts';
+import { buildStateLobbyingRows, lobbyingYears } from '../../money/lobbying-state/run.ts';
 import { StateLobbyingRowSchema, personalFields } from '../../money/lobbying-state/rows.ts';
 import {
   fixtureReview,
@@ -21,11 +21,16 @@ import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   NY_LOBBY_BIMONTHLY,
   NY_LOBBY_CLIENT,
+  NY_LOBBY_CURRENT_FIRST_YEAR,
   NY_LOBBY_FIELDS_CHANGED,
+  NY_LOBBY_JCOPE_BIMONTHLY,
+  NY_LOBBY_JCOPE_CLIENT,
+  NY_LOBBY_JCOPE_UNREGISTERED,
   createNyLobbyAdapter,
   nyBenefitKind,
   nyClientReportUrl,
   nyEmployerId,
+  nyJcopeClientUrl,
 } from './ny-lobby.ts';
 
 const DIR = join(import.meta.dirname, '__fixtures__', 'ny-lobby');
@@ -71,7 +76,83 @@ type Spec = {
   readonly fields?: Readonly<Record<string, readonly string[]>>;
   readonly editions?: Readonly<Record<string, number>>;
   readonly refuse?: string;
+  /** The rows each former set answers, by Socrata id, filtered by the queried years. */
+  readonly jcope?: Readonly<Record<string, readonly unknown[]>>;
 };
+
+/** The former commission's sets' column lists, as their metadata on the portal gives them. */
+const JCOPE_FIELDS: Readonly<Record<string, readonly string[]>> = {
+  '8bmh-tuz3': [
+    'reporting_year',
+    'reporting_period',
+    'client_name',
+    'csr_third_party_name',
+    'client_address_1',
+    'client_address_2',
+    'client_city',
+    'client_state',
+    'client_zip',
+    'client_phone',
+    'csr_responsible_person_first_name',
+    'csr_responsible_person_last_name',
+    'total_compensation',
+    'total_expenses',
+    'bill_details_1',
+    'bill_details_2',
+    'title_details_1',
+    'title_details_2',
+    'lobbyist_subjects_1',
+    'lobbyist_subjects_2',
+    'person_1',
+    'person_2',
+    'procurement_number_1',
+    'procurement_number_2',
+    'procurement_subjects_1',
+    'procurement_subjects_2',
+  ],
+  'djsm-9cw7': [
+    'reporting_year',
+    'reporting_period',
+    'lobbyist_name',
+    'lobbyist_address_1',
+    'lobbyist_address_2',
+    'lobbyist_city',
+    'lobbyist_state',
+    'lobbyist_zip',
+    'lobbyist_phone',
+    'lobbying_type',
+    'government_level',
+    'lobbyist_type',
+    'additional_lobbyists_lr',
+    'additional_lobbyists_lbr',
+    'client_name',
+    'client_address_1',
+    'client_address_2',
+    'client_city',
+    'client_state',
+    'client_zip',
+    'client_phone',
+    'client_business_nature',
+    'lr_responsible_party_first_name',
+    'lr_responsible_party_last_name',
+    'total_expenses',
+    'total_compensation',
+    'total_reimbursed',
+    'bill_details_1',
+    'bill_details_2',
+    'procurement_details_1',
+    'procurement_details_2',
+    'lobbyist_subjects_1',
+    'lobbyist_subjects_2',
+    'person_1',
+    'person_2',
+    'procurement_number_1',
+    'procurement_number_2',
+    'procurement_subjects_1',
+    'procurement_subjects_2',
+  ],
+};
+const JCOPE_EDITION = 1559747431; // 2019-06-05T15:10:31.000Z
 
 function idsOf(rows: readonly unknown[]): number[] {
   return rows.map((row) => Number((row as Row).form_submission_id));
@@ -85,6 +166,9 @@ async function harness(spec: Spec) {
       spec.editions?.[id] ?? EDITION,
     );
   }
+  for (const [id, fields] of Object.entries(JCOPE_FIELDS)) {
+    metadata[id] = zzMetadata(fields, JCOPE_EDITION);
+  }
   const ranges: string[] = [];
   const fetcher = streamFetcher((raw): StreamAnswer | undefined => {
     const url = new URL(raw);
@@ -94,6 +178,15 @@ async function harness(spec: Spec) {
     if (id === spec.refuse) return { kind: 'disallowed', reason: 'blocked_host' };
     const select = url.searchParams.get('$select') ?? '';
     const where = url.searchParams.get('$where') ?? '';
+    const former = spec.jcope?.[id];
+    if (former !== undefined) {
+      // The former sets are read by year, a page at a time.
+      const years = [...where.matchAll(/(\d{4})/g)].map((match) => match[1]);
+      const offset = Number(url.searchParams.get('$offset') ?? '0');
+      const limit = Number(url.searchParams.get('$limit') ?? '1000');
+      const rows = former.filter((row) => years.includes((row as Row).reporting_year));
+      return { body: JSON.stringify(rows.slice(offset, offset + limit)) };
+    }
     const pool = spec.rows[id] ?? [];
     if (select.startsWith('min(form_submission_id)')) {
       const ids = idsOf(pool);
@@ -434,5 +527,262 @@ describe('New York lobbying reader', () => {
       expect(StateLobbyingRowSchema.safeParse(row).success).toBe(true);
       expect(personalFields(row)).toEqual([]);
     }
+  });
+});
+
+describe('New York lobbying from 2018', () => {
+  const FROM_2018 = lobbyingYears('2026-12-14');
+
+  /** data/sources.yaml with the former sets registered as their registration would give them. */
+  async function withFormerSets(): Promise<readonly SourceEntry[]> {
+    const real = await sources();
+    const client = real.find((source) => source.id === NY_LOBBY_CLIENT);
+    if (client === undefined) throw new Error('the client set is not registered');
+    return [
+      ...real,
+      {
+        ...client,
+        id: NY_LOBBY_JCOPE_CLIENT,
+        url: 'https://data.ny.gov/resource/8bmh-tuz3.json',
+        fields: [...(JCOPE_FIELDS['8bmh-tuz3'] ?? [])],
+      },
+      {
+        ...client,
+        id: NY_LOBBY_JCOPE_BIMONTHLY,
+        url: 'https://data.ny.gov/resource/djsm-9cw7.json',
+        fields: [...(JCOPE_FIELDS['djsm-9cw7'] ?? [])],
+      },
+    ];
+  }
+
+  /** Made-up rows in the former client set's layout (fixture values). */
+  const FORMER_CLIENT = [
+    {
+      reporting_year: '2018',
+      reporting_period: 'JJ',
+      client_name: 'Fixture Employer 11 Inc',
+      total_compensation: '1000',
+      total_expenses: '50',
+    },
+    {
+      reporting_year: '2018',
+      reporting_period: 'JD',
+      client_name: 'FIXTURE EMPLOYER 11 INC',
+      total_compensation: '2000.50',
+      total_expenses: '0',
+    },
+    // Two different reports of one client and half: no report id tells which stands.
+    {
+      reporting_year: '2018',
+      reporting_period: 'JJ',
+      client_name: 'Fixture Employer 12',
+      total_compensation: '300',
+      total_expenses: '0',
+    },
+    {
+      reporting_year: '2018',
+      reporting_period: 'JJ',
+      client_name: 'Fixture Employer 12',
+      total_compensation: '400',
+      total_expenses: '0',
+    },
+    {
+      reporting_year: '2018',
+      reporting_period: 'JD',
+      client_name: 'Fixture Employer 13',
+      total_compensation: '900',
+      total_expenses: '0',
+    },
+    // A line of bill text that ran into the period column.
+    {
+      reporting_year: '2018',
+      reporting_period: 'Fixture bill text, referred to committee',
+      client_name: 'Fixture Employer 14',
+    },
+    {
+      reporting_year: '2017',
+      reporting_period: 'JD',
+      client_name: 'Fixture Employer 11 Inc',
+      total_compensation: '5000',
+      total_expenses: '0',
+    },
+  ];
+  /** Made-up rows in the former bi-monthly set's layout (fixture values; no lobbyist is read). */
+  const FORMER_BIMONTHLY = [
+    {
+      reporting_year: '2018',
+      reporting_period: 'JF',
+      client_name: 'Fixture Employer 11 Inc',
+      government_level: 'S',
+      total_compensation: '1000',
+      total_reimbursed: '25',
+    },
+    {
+      reporting_year: '2018',
+      reporting_period: 'MA',
+      client_name: 'Fixture Employer 11 Inc',
+      government_level: 'B',
+      total_compensation: '2000.50',
+      total_reimbursed: '25',
+    },
+    {
+      reporting_year: '2018',
+      reporting_period: 'JF',
+      client_name: 'Fixture Employer 13',
+      government_level: 'L',
+      total_compensation: '900',
+      total_reimbursed: '0',
+    },
+    {
+      reporting_year: '2018',
+      reporting_period: 'XX',
+      client_name: 'Fixture Employer 11 Inc',
+      government_level: 'S',
+      total_compensation: '1',
+    },
+  ];
+
+  async function formerHarness() {
+    return harness({
+      rows: { 'qym9-xzj6': await madeUp('zz-forms-1.json') },
+      jcope: { '8bmh-tuz3': FORMER_CLIENT, 'djsm-9cw7': FORMER_BIMONTHLY },
+    });
+  }
+
+  it('an NY 2018 fixture row from the former commission layout maps to the same row shape', async () => {
+    expect(NY_LOBBY_CURRENT_FIRST_YEAR).toBe(2019);
+    const { ctx } = await formerHarness();
+    const adapter = createNyLobbyAdapter({ sources: withFormerSets });
+    const rows = await all(adapter.employerYears(ctx, FROM_2018));
+    const id11 = nyEmployerId('Fixture Employer 11 Inc');
+    const old = rows.find((row) => row.year === 2018 && row.employerId === id11);
+    const current = rows.find((row) => row.year === 2025 && row.employerId === id11);
+    // Both sets give the client one id and one row shape.
+    expect(old).toEqual({
+      employerId: id11,
+      // The spelling of the latest half's report; the two halves summed.
+      employerNameAsFiled: 'FIXTURE EMPLOYER 11 INC',
+      year: 2018,
+      compensationCents: 300_050,
+      expensesCents: 5_000,
+      sourceUrl: nyJcopeClientUrl('8bmh-tuz3', 'FIXTURE EMPLOYER 11 INC', 2018),
+    });
+    expect(Object.keys(old ?? {}).sort()).toEqual(Object.keys(current ?? {}).sort());
+    expect(old?.sourceUrl).toBe(
+      'https://data.ny.gov/resource/8bmh-tuz3.json?reporting_year=2018&client_name=FIXTURE%20EMPLOYER%2011%20INC',
+    );
+    // Two reports of one client and half: the year's figures are not known.
+    const id12 = nyEmployerId('Fixture Employer 12');
+    expect(rows.find((row) => row.year === 2018 && row.employerId === id12)).toMatchObject({
+      year: 2018,
+      compensationCents: null,
+      expensesCents: null,
+    });
+    // A client whose every bi-monthly report lobbied local bodies only is not state lobbying.
+    const id13 = nyEmployerId('Fixture Employer 13');
+    expect(rows.some((row) => row.year === 2018 && row.employerId === id13)).toBe(false);
+    expect(rows.some((row) => row.year === 2017)).toBe(false);
+    // The current set's own municipal relationship is counted beside the former set's client.
+    const currentOnly = createNyLobbyAdapter({ sources: withFormerSets });
+    await all(
+      currentOnly.employerYears(
+        ctx,
+        FROM_2018.filter((year) => year >= 2019),
+      ),
+    );
+    const count = (drops: readonly { reason: string; count: number }[], reason: string) =>
+      drops.find((d) => d.reason === reason)?.count ?? 0;
+    const dropped = adapter.report().rowsDropped;
+    expect(count(dropped, 'jcope_ambiguous_report')).toBe(1);
+    expect(count(dropped, 'row_unreadable')).toBe(1);
+    expect(count(dropped, 'municipal_only')).toBe(
+      count(currentOnly.report().rowsDropped, 'municipal_only') + 1,
+    );
+    expect(adapter.report().datasets[NY_LOBBY_JCOPE_CLIENT]).toEqual({
+      edition: '2019-06-05T15:10:31.000Z',
+      downloaded_on: '2026-12-13',
+      source_url: 'https://data.ny.gov/resource/8bmh-tuz3.json',
+    });
+  });
+
+  it('the 2018 cross-check sums the state-level bi-monthly reports, and the rows build under a reviewed table', async () => {
+    const { ctx, fetcher } = await formerHarness();
+    const adapter = createNyLobbyAdapter({ sources: withFormerSets });
+    const id11 = nyEmployerId('Fixture Employer 11 Inc');
+    const checks = await all(adapter.crossCheck?.(ctx, FROM_2018) ?? []);
+    expect(checks.filter((check) => check.year === 2018)).toEqual([
+      { employerId: id11, year: 2018, totalCents: 305_050 },
+    ]);
+    // The lobbyist is grouped on and never asked for; no address, phone or person column is.
+    const former = fetcher.requests
+      .map((req) => new URL(req.url))
+      .filter((url) => /\/resource\/(8bmh-tuz3|djsm-9cw7)\.json$/.test(url.pathname));
+    expect(former.length).toBeGreaterThan(0);
+    for (const url of former) {
+      const select = (url.searchParams.get('$select') ?? '').split(',');
+      expect(
+        select.some((column) => /lobbyist_name|address|phone|zip|city|person/.test(column)),
+      ).toBe(false);
+    }
+    const bimonthly = former.find((url) => url.pathname.includes('djsm-9cw7'));
+    expect(bimonthly?.searchParams.get('$group')?.split(',')).toContain('lobbyist_name');
+    expect(bimonthly?.searchParams.get('$where')).toBe("reporting_year in ('2018')");
+
+    const built = buildStateLobbyingRows({
+      state: 'NY',
+      review: fixtureReview({
+        state: 'NY',
+        employers: [
+          {
+            key: 'lobby-employer:NY:fixture-employer-1',
+            display_name: 'Fixture Employer One',
+            spellings: ['Fixture Employer 11 Inc'],
+            kind: 'organisation',
+            entity: null,
+          },
+        ],
+        officials: [],
+        not_organisation: [],
+      }),
+      people: { terms: [], missing: [] },
+      keyDatasets: adapter.keyDatasets,
+      employerYears: await all(adapter.employerYears(ctx, FROM_2018)),
+      officials: await all(adapter.officialRecords(ctx, FROM_2018)),
+      crossChecks: checks,
+      checkedAt: NOW.toISOString(),
+    });
+    const row2018 = built.rows.find((row) => row.year === 2018);
+    expect(row2018).toMatchObject({
+      source_key: `lobby:NY:${NY_LOBBY_CLIENT}:${id11}-2018`,
+      kind: 'employer_year',
+      compensation_cents: 300_050,
+      expenses_cents: 5_000,
+      cross_check: 'agrees',
+      cross_check_cents: 305_050,
+    });
+    for (const row of built.rows) {
+      expect(StateLobbyingRowSchema.safeParse(row).success).toBe(true);
+      expect(personalFields(row)).toEqual([]);
+    }
+  });
+
+  it('with the former sets not registered the years before 2019 are counted and never asked for, and no 2018 official is read', async () => {
+    const { ctx, fetcher } = await formerHarness();
+    const adapter = createNyLobbyAdapter({ sources });
+    const rows = await all(adapter.employerYears(ctx, FROM_2018));
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => row.year >= 2019)).toBe(true);
+    const records = await all(adapter.officialRecords(ctx, FROM_2018));
+    expect(records.every((record) => record.year >= 2019)).toBe(true);
+    expect(adapter.report().rowsDropped).toContainEqual({
+      reason: NY_LOBBY_JCOPE_UNREGISTERED,
+      count: 1,
+    });
+    const asked = fetcher.requests.map((req) => new URL(req.url));
+    expect(asked.some((url) => /8bmh-tuz3|djsm-9cw7/.test(url.pathname))).toBe(false);
+    // The current sets are never asked for a year before they start.
+    expect(
+      asked.some((url) => (url.searchParams.get('$where') ?? '').includes('reporting_year = 2018')),
+    ).toBe(false);
   });
 });
