@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import {
+  COLORADO_COUNTY_COUNT,
   SPDPID_PARTY_COLUMNS,
   SdHeaderError,
   SdHolderRowSchema,
@@ -313,6 +314,46 @@ describe('the Comptroller files', () => {
     expect(roster.counts['districts_inactive']).toBe(1);
   });
 
+  it('leaves out a district row the schema refuses, with its board, and keeps the others', async () => {
+    // A made-up district whose report lists 61 counties, more than a district row holds.
+    const wide = Array.from(
+      { length: 61 },
+      (_, i) =>
+        `${String(10 + i)},900009,"R-W-2025","Fixture Wide Authority","2025","Secondry",${String(i + 1)}`,
+    );
+    const roster = spdpidRoster({
+      reports: await readSpdpidReports(
+        body([
+          ...ENTITY,
+          '9,900009,"R-W-2025","Fixture Wide Authority","2025",4,"FIXTURE CITY",1,"","N","River Authority","2025-03-01 09:00:00","ACTIVE"',
+        ]),
+      ),
+      counties: await readSpdpidCounties(body([...COUNTY, ...wide])),
+      board: await readSpdpidBoard(
+        body([
+          ...PARTY,
+          party(
+            20,
+            '900009',
+            'R-W-2025',
+            'Fixture Wide Authority',
+            '2025',
+            'BrdMem',
+            'Rowan',
+            '',
+            'Sample',
+            'Director',
+          ),
+        ]),
+      ),
+      readOn: '2026-12-14',
+    });
+    expect(roster.districts.map((d) => d.district_id)).toEqual(['900001', '900002']);
+    expect(roster.holders.some((h) => h.district_id === '900009')).toBe(false);
+    expect(roster.counts['districts_invalid']).toBe(1);
+    expect(roster.holders).toEqual((await texasRoster()).holders);
+  });
+
   it('takes the board of the latest report, once per person, without honorific titles', async () => {
     const roster = await texasRoster();
     const mud = roster.holders.filter((h) => h.district_id === '900001');
@@ -389,6 +430,36 @@ describe("the Department of Local Affairs' list", () => {
       ['64004', 'Water Conservancy Districts', ['08001', '08059'], null],
     ]);
     expect(districts[0]?.website_quote).toBe('LG_ID 64001: URL www.fixture-mesa-fire.org');
+  });
+
+  it("writes a district in all of Colorado's counties as statewide, and leaves out a row the schema refuses", async () => {
+    // Colorado's county codes: the odd numbers 001 to 125, and 014.
+    const codes = [
+      ...Array.from({ length: 63 }, (_, i) => String(2 * i + 1).padStart(3, '0')),
+      '014',
+    ];
+    expect(new Set(codes).size).toBe(COLORADO_COUNTY_COUNT);
+    const rows = (lgId: string, list: readonly string[]) =>
+      list.map((code) => `"${lgId}","${code}",2001-01-01,NA`);
+    const result = dolaDistricts({
+      governments: await readDolaGovernments(
+        body([
+          ...LGINFO,
+          '"64005","Fixture Statewide Risk Pool","Fixture Pool",70,"Intergovernmental Authorities (separate legal entity)","I G A Authority","29-1-203",1,"Active",NA,NA',
+          '"64006","Fixture Wide Authority","Fixture Wide",70,"Intergovernmental Authorities (separate legal entity)","I G A Authority","29-1-203",1,"Active",NA,NA',
+        ]),
+      ),
+      counties: await readDolaCounties(
+        body([...LG2CNTY, ...rows('64005', codes), ...rows('64006', codes.slice(0, 61))]),
+      ),
+    });
+    expect(result.districts.map((d) => [d.district_id, d.county_geoids])).toEqual([
+      ['64001', ['08059']],
+      ['64004', ['08001', '08059']],
+      ['64005', null],
+    ]);
+    expect(result.counts['districts_statewide']).toBe(1);
+    expect(result.counts['districts_invalid']).toBe(1);
   });
 });
 
@@ -555,6 +626,22 @@ describe('linking directors to expanded offices', () => {
   ];
   const run = (holders: readonly SdHolderRow[]) =>
     linkSdHolders({ districts, holders, units, offices, today: '2026-12-14' });
+
+  it('places a statewide district by its name alone', () => {
+    const statewide: SdDistrict = {
+      ...district('900008', 'Fixture Split District', []),
+      county_geoids: null,
+    };
+    const result = linkSdHolders({
+      districts: [statewide],
+      holders: [],
+      units,
+      offices,
+      today: '2026-12-14',
+    });
+    expect([...result.districtUnits]).toEqual([['tx-spdpid:900008', 'census:000004']]);
+    expect(result.unmatched).toEqual([]);
+  });
 
   it('places districts by name and county, never by guess', () => {
     const result = run([]);

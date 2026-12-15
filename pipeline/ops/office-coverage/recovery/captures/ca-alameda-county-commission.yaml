@@ -1,0 +1,72 @@
+# Alameda County's Board of Supervisors: the Registrar of Voters' list of offices on each ballot,
+# read edition by edition. Traced by pipeline/ops/office-coverage/recovery/cli.ts trace.
+schema_version: 1
+state: CA
+unit_key: 'census:123083'
+unit_name: Alameda County
+office_type_id: county-commission
+publisher: acvote.alamedacountyca.gov
+term_years:
+  value: 4
+  source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25000'
+  quote: 'Thereafter the term of office of each member shall be four years.'
+  citation: 'Cal. Government Code § 25000(a)'
+boundary_changes: []
+editions:
+  - election_date: '2018-06-05'
+    kind: regular
+    complete: true
+    source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=235'
+    read_on: '2026-12-15'
+    seats:
+      - { label: District 2, term: full, quote: 'COUNTY | Supervisor, 2nd District |' }
+      - { label: District 3, term: full, quote: 'COUNTY | Supervisor, 3rd District |' }
+  - election_date: '2020-03-03'
+    kind: regular
+    complete: true
+    source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=240'
+    read_on: '2026-12-15'
+    seats:
+      - { label: District 1, term: full, quote: 'COUNTY | Supervisor, 1st District |' }
+      - { label: District 4, term: full, quote: 'COUNTY | Supervisor, 4th District |' }
+      - { label: District 5, term: full, quote: 'COUNTY | Supervisor, 5th District |' }
+  - election_date: '2022-06-07'
+    kind: regular
+    complete: true
+    source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=247'
+    read_on: '2026-12-15'
+    seats:
+      - { label: District 2, term: full, quote: 'COUNTY | Supervisor, 2nd District |' }
+      - { label: District 3, term: full, quote: 'COUNTY | Supervisor, 3rd District |' }
+  - election_date: '2022-11-08'
+    kind: regular
+    complete: false
+    source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=248'
+    read_on: '2026-12-15'
+    seats:
+      - { label: District 3, term: full, quote: 'COUNTY | Supervisor, 3rd District |' }
+  - election_date: '2024-03-05'
+    kind: regular
+    complete: true
+    source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=251'
+    read_on: '2026-12-15'
+    seats:
+      - { label: District 1, term: full, quote: 'COUNTY | Supervisor, 1st District |' }
+      - { label: District 2, term: short, quote: 'COUNTY | Supervisor, 2nd District, Short Term |' }
+      - { label: District 4, term: full, quote: 'COUNTY | Supervisor, 4th District |' }
+      - { label: District 5, term: full, quote: 'COUNTY | Supervisor, 5th District |' }
+  - election_date: '2024-11-05'
+    kind: regular
+    complete: false
+    source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=252'
+    read_on: '2026-12-15'
+    seats:
+      - { label: District 5, term: full, quote: 'COUNTY | Supervisor, 5th District |' }
+  - election_date: '2026-06-02'
+    kind: regular
+    complete: true
+    source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=259'
+    read_on: '2026-12-15'
+    seats:
+      - { label: District 2, term: full, quote: 'COUNTY | Supervisor, 2nd District |' }
+      - { label: District 3, term: full, quote: 'COUNTY | Supervisor, 3rd District |' }

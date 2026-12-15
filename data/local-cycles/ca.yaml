@@ -352,6 +352,33 @@
   source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=259'
   quote: 'COUNTY | Supervisor, 3rd District |'
   read_on: '2026-12-14'
+- state: CA
+  unit_key: 'census:123083'
+  office_type_id: county-commission
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=251'
+  quote: 'COUNTY | Supervisor, 1st District |'
+  read_on: '2026-12-15'
+- state: CA
+  unit_key: 'census:123083'
+  office_type_id: county-commission
+  seat_label: District 4
+  first: 2024
+  every: 4
+  source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=251'
+  quote: 'COUNTY | Supervisor, 4th District |'
+  read_on: '2026-12-15'
+- state: CA
+  unit_key: 'census:123083'
+  office_type_id: county-commission
+  seat_label: District 5
+  first: 2024
+  every: 4
+  source_url: 'https://acvote.alamedacountyca.gov/election-information/elections?id=251'
+  quote: 'COUNTY | Supervisor, 5th District |'
+  read_on: '2026-12-15'
 
 # Sonoma County
 - state: CA

@@ -1,5 +1,6 @@
 // Matching a unit to the template's government types and special-district blocks (PIPE-expand
-// step 1), and the template's regular expressions, compiled case-insensitively.
+// step 1), the template's regular expressions, compiled case-insensitively, and the trace of every
+// classifier considered beside the first match.
 import type { StateTemplate } from '../../templates/schema.ts';
 import type { ExpandUnit } from './units.ts';
 
@@ -123,4 +124,138 @@ export function matchUnit(unit: ExpandUnit, template: StateTemplate): UnitMatch 
         (unit.schoolLevel !== null && type.school_levels.includes(unit.schoolLevel))),
   );
   return index === -1 ? { kind: 'none' } : { kind: 'government_type', index };
+}
+
+/** Why a classifier did not take a unit; null when it matched. */
+export type ClassifierExclusion =
+  'kind' | 'unit_type_code' | 'school_level' | 'function_name' | 'name_pattern' | 'pattern_error';
+
+/** One government type or special-district block considered for a unit. */
+export type ClassifierTrace = {
+  readonly kind: 'government_type' | 'special_district';
+  readonly index: number;
+  readonly key: string;
+  /** `government_types.<i>` or `special_districts.<i>`. */
+  readonly path: string;
+  readonly matched: boolean;
+  readonly excludedBy: ClassifierExclusion | null;
+  /** The pattern path that did not compile, for `pattern_error`. */
+  readonly errorPath: string | null;
+};
+
+/**
+ * Every classifier `matchUnit` could consider for a unit, beside the one it chooses. `chosen` is
+ * exactly `matchUnit`'s answer, or null where `matchUnit` throws for a pattern that does not
+ * compile (`errorPath` names it). `shadowed` lists the classifiers that also match but come after
+ * the chosen one, so they never place this unit.
+ */
+export type UnitMatchTrace = {
+  readonly chosen: UnitMatch | null;
+  readonly errorPath: string | null;
+  readonly considered: readonly ClassifierTrace[];
+  readonly matchCount: number;
+  readonly shadowed: readonly ClassifierTrace[];
+};
+
+/** The block's name test in `matchUnit`'s order: the first pattern that matches, else the first that does not compile. */
+function blockNameTest(
+  patterns: readonly string[],
+  name: string,
+  blockPath: string,
+): { readonly matched: boolean; readonly errorPath: string | null } {
+  if (patterns.length === 0) {
+    return { matched: true, errorPath: null };
+  }
+  for (const [j, pattern] of patterns.entries()) {
+    const re = compile(pattern);
+    if (re === null) {
+      return { matched: false, errorPath: `${blockPath}.classifier.name_patterns.${String(j)}` };
+    }
+    if (re.test(name)) {
+      return { matched: true, errorPath: null };
+    }
+  }
+  return { matched: false, errorPath: null };
+}
+
+/**
+ * The match trace of one unit: each classifier of its family with the reason it was passed over.
+ * Reads the template only; it never changes what `matchUnit` returns.
+ */
+export function traceUnitMatch(unit: ExpandUnit, template: StateTemplate): UnitMatchTrace {
+  const considered: ClassifierTrace[] = [];
+  if (unit.kind === 'special_district') {
+    template.special_districts.forEach((block, i) => {
+      const path = `special_districts.${String(i)}`;
+      const base = { kind: 'special_district' as const, index: i, key: block.key, path };
+      if (
+        unit.functionName === null ||
+        !block.classifier.function_names.includes(unit.functionName)
+      ) {
+        considered.push({ ...base, matched: false, excludedBy: 'function_name', errorPath: null });
+        return;
+      }
+      const test = blockNameTest(block.classifier.name_patterns, unit.name, path);
+      considered.push({
+        ...base,
+        matched: test.matched,
+        excludedBy: test.matched
+          ? null
+          : test.errorPath === null
+            ? 'name_pattern'
+            : 'pattern_error',
+        errorPath: test.errorPath,
+      });
+    });
+  } else {
+    template.government_types.forEach((type, i) => {
+      const path = `government_types.${String(i)}`;
+      let excludedBy: ClassifierExclusion | null = null;
+      if (type.kind !== unit.kind) {
+        excludedBy = 'kind';
+      } else if (
+        type.unit_type_codes !== null &&
+        (unit.unitTypeCode === null || !type.unit_type_codes.includes(unit.unitTypeCode))
+      ) {
+        excludedBy = 'unit_type_code';
+      } else if (
+        type.school_levels !== null &&
+        (unit.schoolLevel === null || !type.school_levels.includes(unit.schoolLevel))
+      ) {
+        excludedBy = 'school_level';
+      }
+      considered.push({
+        kind: 'government_type',
+        index: i,
+        key: type.key,
+        path,
+        matched: excludedBy === null,
+        excludedBy,
+        errorPath: null,
+      });
+    });
+  }
+  const firstStop = considered.findIndex(
+    (item) => item.matched || item.excludedBy === 'pattern_error',
+  );
+  const stop = firstStop === -1 ? undefined : considered[firstStop];
+  const matched = considered.filter((item) => item.matched);
+  if (stop !== undefined && !stop.matched) {
+    return {
+      chosen: null,
+      errorPath: stop.errorPath,
+      considered,
+      matchCount: matched.length,
+      shadowed: matched,
+    };
+  }
+  const chosen: UnitMatch =
+    stop === undefined ? { kind: 'none' } : { kind: stop.kind, index: stop.index };
+  return {
+    chosen,
+    errorPath: null,
+    considered,
+    matchCount: matched.length,
+    shadowed: matched.filter((item) => item !== stop),
+  };
 }
