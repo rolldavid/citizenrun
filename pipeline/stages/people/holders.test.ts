@@ -1,17 +1,28 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { looksPersonal, personSlug } from '@citizenrun/shared';
 import type { BPerson } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadParties } from '../../lib/data-files.ts';
 import type { PartiesFile } from '../../lib/data-files.ts';
+import { normaliseParty } from '../../lib/party.ts';
+import {
+  LEGISLATORS_HISTORICAL_URL,
+  parseCongressTerms,
+  parsePastCongress,
+} from '../../sources/congress-terms.ts';
+import { parseExecutive } from '../../sources/openstates-executive.ts';
 import type { ExecutivePerson } from '../../sources/openstates-executive.ts';
 import type { TemplateOutput } from '../../templates/output.ts';
 import { zzStatewideRef, zzTemplateOutput } from '../../__fixtures__/s09/zz-s09.ts';
+import { OfficeRefRowSchema } from '../shared/office-ref.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
 import type { PersonSourceRow } from '../shared/person-source.ts';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
-import { buildHolders, executiveTerms } from './holders.ts';
+import { buildHolders, executiveTerms, mapYearOf, mapYearsOf } from './holders.ts';
 import { resolveParty } from './party.ts';
-import type { PeopleInput } from './holders.ts';
+import type { HolderHistory, PeopleInput } from './holders.ts';
 
 let template: TemplateOutput;
 let parties: PartiesFile;
@@ -536,5 +547,260 @@ describe('Open States municipalities, committees, and aliases', () => {
         role: 'chair',
       },
     ]);
+  });
+});
+
+const HISTORY = join(import.meta.dirname, '__fixtures__', 'history');
+const CONGRESS_CHECKED = '2026-11-26T06:00:00.000Z';
+const OPENSTATES_CHECKED = '2026-11-26T07:00:00.000Z';
+const RETIRED_ID = 'ocd-person/00000000-0000-4000-8000-000000000301';
+const MOVER = person('bioguide:Z000201', 'Fixture Mover', 'Fixture', 'Mover');
+
+/** A stage 2 office of the fixture state ZZ (state FIPS 99 in these tests). */
+function seatRef(slug: string, officeType: string, districtKey: string): OfficeRefRow {
+  return OfficeRefRowSchema.parse({
+    ...zzStatewideRef('seat', officeType),
+    slug,
+    identity: `state:ZZ|${officeType}|${districtKey}`,
+    origin: 's02-known',
+    template_key: null,
+    district_key: districtKey,
+  });
+}
+
+const SEAT_REFS = [
+  seatRef('zz-us-house-1', 'us-house', 'tiger:cd:9901'),
+  seatRef('zz-us-house-2', 'us-house', 'tiger:cd:9902'),
+  seatRef('zz-us-senate-class-1', 'us-senate', 'state:ZZ'),
+  seatRef('zz-us-senate-class-2', 'us-senate', 'state:ZZ'),
+  seatRef('zz-us-senate-class-3', 'us-senate', 'state:ZZ'),
+  seatRef('zz-state-house-7', 'state-house', 'tiger:sldl:99007'),
+];
+
+/** Every past district of the fixtures overlaps today's, except House district 1 on the 2018 map. */
+const OVERLAP = new Map([
+  ['2016|cd|9901', 'tiger:cd:9901'],
+  ['2016|cd|9902', 'tiger:cd:9902'],
+  ['2016|sldl|99007', 'tiger:sldl:99007'],
+  ['2018|sldl|99007', 'tiger:sldl:99007'],
+]);
+
+async function history(overrides: Partial<HolderHistory> = {}): Promise<HolderHistory> {
+  const past = parsePastCongress(
+    await readFile(join(HISTORY, 'legislators-historical-zz.yaml'), 'utf8'),
+  );
+  const current = parseCongressTerms(
+    await readFile(join(HISTORY, 'legislators-current-zz.yaml'), 'utf8'),
+  );
+  const retired = parseExecutive(
+    await readFile(join(HISTORY, 'retired-Fixture-Retired-Legislator.yml'), 'utf8'),
+    'zz',
+  );
+  if (!past.ok || !current.ok || retired === null) {
+    throw new Error('a history fixture does not parse');
+  }
+  return {
+    stateFips: '99',
+    currentMembers: current.members,
+    pastMembers: past.members,
+    congressCheckedAt: CONGRESS_CHECKED,
+    legislators: [{ ...retired, folder: 'retired' }],
+    openStatesCheckedAt: OPENSTATES_CHECKED,
+    overlap: OVERLAP,
+    overlapYears: [2016, 2018, 2020],
+    ...overrides,
+  };
+}
+
+function pastInput(found: HolderHistory): PeopleInput {
+  return input({
+    knownPeople: [SENATOR, MOVER],
+    officeRefs: [...input().officeRefs, ...SEAT_REFS],
+    history: found,
+  });
+}
+
+function pastRow(
+  office: string,
+  personKey: string,
+  since: string,
+  until: string,
+  meta: { url: string; quote: string; checkedAt: string },
+) {
+  return {
+    source_key: `${office}|${personKey}|${since}`,
+    office_key: office,
+    person_key: personKey,
+    seat_label: null,
+    since,
+    until,
+    term_end: null,
+    seat_up_next: null,
+    term_limited: null,
+    not_running: null,
+    cash_on_hand_cents: null,
+    cash_as_of: null,
+    cash_source_url: null,
+    field_meta: {
+      since: {
+        source_url: meta.url,
+        quote: meta.quote,
+        confidence: 'medium',
+        checked_at: meta.checkedAt,
+      },
+    },
+  };
+}
+
+describe('past holders since 2017', () => {
+  it('the election year of a map, and the maps a holding was held on', () => {
+    expect(mapYearOf('2017-01-03')).toBe(2016);
+    expect(mapYearOf('2019-01-03')).toBe(2018);
+    expect(mapYearOf('2018-04-10')).toBe(2016); // a special election on the old map
+    expect(mapYearOf('2018-12-03')).toBe(2018); // a term that starts in the December after
+    expect(mapYearsOf('2017-01-03', '2019-01-03')).toEqual([2016]);
+    expect(mapYearsOf('2019-01-09', '2020-12-31')).toEqual([2018]);
+    expect(mapYearsOf('2019-01-03', '2020-06-30')).toEqual([2018]);
+    expect(mapYearsOf('2015-01-07', '2021-01-06')).toEqual([2014, 2016, 2018]);
+  });
+
+  it('a member who left in 2019, a senator who resigned and a legislator retired in 2020 get their rows', async () => {
+    const out = buildHolders(pastInput(await history()));
+    const past = out.officeholders.filter((row) => row.until !== null);
+    const congress = { url: LEGISLATORS_HISTORICAL_URL, checkedAt: CONGRESS_CHECKED };
+    const openStates = {
+      url: 'https://github.com/openstates/people/tree/main/data/zz/retired',
+      checkedAt: OPENSTATES_CHECKED,
+    };
+    expect(past).toEqual([
+      pastRow('zz-state-house-7', `openstates:${RETIRED_ID}`, '2017-01-11', '2019-01-09', {
+        ...openStates,
+        quote: `${RETIRED_ID}, lower 7, start_date 2017-01-11, end_date 2019-01-09`,
+      }),
+      pastRow('zz-state-house-7', `openstates:${RETIRED_ID}`, '2019-01-09', '2020-12-31', {
+        ...openStates,
+        quote: `${RETIRED_ID}, lower 7, start_date 2019-01-09, end_date 2020-12-31`,
+      }),
+      pastRow('zz-us-house-1', 'bioguide:Z000201', '2017-01-03', '2019-01-03', {
+        url: 'https://unitedstates.github.io/congress-legislators/legislators-current.yaml',
+        checkedAt: CONGRESS_CHECKED,
+        quote: 'bioguide Z000201, start 2017-01-03, end 2019-01-03',
+      }),
+      pastRow('zz-us-house-2', 'bioguide:Z000101', '2017-01-03', '2019-01-03', {
+        ...congress,
+        quote: 'bioguide Z000101, start 2017-01-03, end 2019-01-03',
+      }),
+      pastRow('zz-us-senate-class-1', 'bioguide:Z000103', '2013-01-03', '2018-01-02', {
+        ...congress,
+        quote: 'bioguide Z000103, start 2013-01-03, end 2018-01-02',
+      }),
+    ]);
+    expect(out.counts).toMatchObject({
+      past_people: 3,
+      past_us_house: 2,
+      past_us_senate: 1,
+      past_state_house: 2,
+      past_state_senate: 0,
+      // Z000101's 2015 term was elected on the 2014 map, and Z000201's 2019 term's district does
+      // not overlap today's.
+      past_no_office: 2,
+      past_no_start: 0,
+      past_person_unknown: 0,
+    });
+    // The past people, with their names and last party; the member of another state is not here.
+    const byKey = new Map(out.people.map((p) => [p.source_key, p]));
+    expect(byKey.get('bioguide:Z000101')).toMatchObject({
+      name: 'Fixture Q. Leftin, Jr.',
+      first_name: 'Fixture',
+      middle_name: 'Q.',
+      last_name: 'Leftin',
+      suffix: 'Jr.',
+      party: normaliseParty('Republican', parties),
+      origin: {
+        created_by: 'bundle',
+        key: 'bioguide:Z000101',
+        datasets: ['congress-legislators-terms'],
+      },
+    });
+    expect(byKey.get('bioguide:Z000103')?.name).toBe('Fixture Resigned Senator');
+    expect(byKey.get(`openstates:${RETIRED_ID}`)).toMatchObject({
+      name: 'Fixture Retired Legislator',
+      party: normaliseParty('Democratic', parties),
+    });
+    expect(byKey.has('bioguide:Z000105')).toBe(false);
+    expect(byKey.has('bioguide:Z000104')).toBe(false);
+    // A past person's other names are aliases; nothing personal reaches a row.
+    expect(out.aliases.map((a) => a.alias)).toContain('Fix Legislator');
+    expect(JSON.stringify(out)).not.toMatch(/fixture@|Capitol|555-01/);
+  });
+
+  it("current holders' rows, people and ids are unchanged", async () => {
+    const without = buildHolders(
+      input({ knownPeople: [SENATOR, MOVER], officeRefs: pastInput(await history()).officeRefs }),
+    );
+    const withHistory = buildHolders(pastInput(await history()));
+    const current = withHistory.officeholders.filter((row) => row.until === null);
+    expect(current).toEqual(without.officeholders);
+    for (const row of current) {
+      expect(row.source_key.endsWith('|')).toBe(true);
+    }
+    for (const person of without.people) {
+      expect(withHistory.people.find((p) => p.source_key === person.source_key)).toEqual(person);
+    }
+    // The senator serves an unbroken run, so has no past row; a past row's key ends in its since.
+    expect(withHistory.officeholders.some((row) => row.person_key === SENATOR.source_key)).toBe(
+      false,
+    );
+    for (const row of withHistory.officeholders.filter((r) => r.until !== null)) {
+      expect(row.source_key).toBe(`${row.office_key}|${row.person_key}|${row.since ?? ''}`);
+    }
+  });
+
+  it('a past House district that fails the overlap gets no office, and its person is kept', async () => {
+    const out = buildHolders(
+      pastInput(
+        await history({
+          // House district 2 of the 2016 map overlaps no district of today's map.
+          overlap: new Map([...OVERLAP].filter(([key]) => key !== '2016|cd|9902')),
+        }),
+      ),
+    );
+    expect(out.officeholders.filter((row) => row.person_key === 'bioguide:Z000101')).toEqual([]);
+    expect(out.people.some((p) => p.source_key === 'bioguide:Z000101')).toBe(true);
+    expect(out.counts.past_no_office).toBe(3);
+    // A map year the overlap was not computed for matches nothing, whatever the overlap holds.
+    const unchecked = buildHolders(pastInput(await history({ overlapYears: [2018, 2020] })));
+    expect(
+      unchecked.officeholders.filter((row) => row.office_key.startsWith('zz-us-house')),
+    ).toEqual([]);
+    expect(unchecked.counts.past_us_house).toBe(0);
+  });
+
+  it('a role with no start date gives no row, and a current member not of this state gives none', async () => {
+    const found = await history();
+    const [retired] = found.legislators;
+    if (retired === undefined) throw new Error('no fixture legislator');
+    const out = buildHolders(
+      input({
+        // The mover is not a person of this state's stage 2 output.
+        knownPeople: [SENATOR],
+        officeRefs: [...input().officeRefs, ...SEAT_REFS],
+        history: {
+          ...found,
+          legislators: [
+            {
+              ...retired,
+              roles: retired.roles.map((role) => ({ ...role, startDate: null })),
+            },
+          ],
+        },
+      }),
+    );
+    expect(out.officeholders.some((row) => row.person_key === `openstates:${RETIRED_ID}`)).toBe(
+      false,
+    );
+    expect(out.people.some((p) => p.source_key === `openstates:${RETIRED_ID}`)).toBe(true);
+    expect(out.officeholders.some((row) => row.person_key === MOVER.source_key)).toBe(false);
+    expect(out.counts).toMatchObject({ past_no_start: 2, past_person_unknown: 1 });
   });
 });
