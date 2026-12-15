@@ -1,19 +1,18 @@
 // Alaska's municipal fragment, alone (D-950): checked as a fragment and expanded over the captured
-// rows of the Municipality of Anchorage and the City and Borough of Juneau (unified home rule
-// municipalities the listing holds as cities), Fairbanks (a home rule city its own pages size),
-// North Pole (a home rule city no entry sizes), Nome (a first class city) and Savoonga and Brevig
-// Mission (second class cities, one on each initial-letter entry), with the municipal part composed
-// alone on the federal holiday list. Every expected value is written by hand from the fragment, the
-// cited sections and the capture's listing rows; only this family's offices are asserted.
+// rows of Fairbanks and Ketchikan (home rule cities their own pages size), the City and Borough of
+// Sitka (a unified home rule municipality the listing holds as a city), North Pole (a home rule
+// city no entry sizes), Nome (a first class city) and Savoonga, Saxman and Brevig Mission (second
+// class cities, on both initial-letter entries), with the municipal part composed alone on the
+// federal holiday list. Every expected value is written by hand from the fragment, the cited
+// sections and the capture's listing rows; only this family's offices are asserted.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import {
-  AK_MUNI_ANCHORAGE,
   AK_MUNI_CHARTER,
-  AK_MUNI_JUNEAU,
+  AK_MUNI_KETCHIKAN,
   AK_MUNI_LOCAL,
   AK_MUNI_REGULAR,
   akMunicipalPart,
@@ -33,13 +32,15 @@ const NOW = new Date('2026-12-15T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ak', 'municipal.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ak', 'municipal');
 
-const ANCHORAGE = 'census:194463'; // population 289,600
 const FAIRBANKS = 'census:100216'; // population 31,732
-const JUNEAU = 'census:160762'; // population 31,572
+const SITKA = 'census:160787'; // population 8,355
+const KETCHIKAN = 'census:160765'; // population 8,033
 const NOME = 'census:122719'; // population 3,668
 const NORTH_POLE = 'census:122711'; // population 2,505
 const SAVOONGA = 'census:160779'; // population 809
 const BREVIG_MISSION = 'census:100221'; // population 419
+const SAXMAN = 'census:100218'; // population 377
+const UNITS = [FAIRBANKS, SITKA, KETCHIKAN, NOME, NORTH_POLE, SAVOONGA, BREVIG_MISSION, SAXMAN];
 
 const MUNICIPAL_KINDS: ReadonlySet<string> = new Set(['city', 'township']);
 
@@ -159,14 +160,12 @@ describe('Alaska municipal fragment', () => {
   it("the fragment names every id of the part, and only the part's", () => {
     const offices = municipalOffices();
     expect(offices.map((o) => o.key)).toEqual([
-      'anchorage-mayor',
-      'anchorage-assembly',
-      'juneau-mayor',
-      'juneau-assembly-district-1',
-      'juneau-assembly-district-2',
-      'juneau-assembly-areawide',
       'fairbanks-mayor',
       'fairbanks-city-council',
+      'sitka-mayor',
+      'sitka-assembly',
+      'ketchikan-mayor',
+      'ketchikan-city-council',
       'home-rule-mayor',
       'first-class-mayor',
       'first-class-city-council',
@@ -174,13 +173,10 @@ describe('Alaska municipal fragment', () => {
       'second-class-city-council-l-z',
       'city-governing-body',
     ]);
-    expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
-      [AK_MUNI_ANCHORAGE, AK_MUNI_CHARTER, AK_MUNI_JUNEAU, AK_MUNI_REGULAR].sort(),
-    );
+    const ids = [AK_MUNI_CHARTER, AK_MUNI_KETCHIKAN, AK_MUNI_REGULAR].sort();
+    expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(ids);
+    expect([...akMunicipalPart.schedules].sort()).toEqual(ids);
     expect([...new Set(offices.map((o) => o.track_set))]).toEqual([AK_MUNI_LOCAL]);
-    expect([...akMunicipalPart.schedules].sort()).toEqual(
-      [AK_MUNI_ANCHORAGE, AK_MUNI_CHARTER, AK_MUNI_JUNEAU, AK_MUNI_REGULAR].sort(),
-    );
     // Alaska has no township government: the fragment writes the city type alone.
     expect(
       whole.template.government_types.filter((t) => MUNICIPAL_KINDS.has(t.kind)).map((t) => t.key),
@@ -188,43 +184,38 @@ describe('Alaska municipal fragment', () => {
   });
 
   it('every city of the listing gets its offices', () => {
-    // The family's share of the full-state check: the entries split the 149 cities of the listing
-    // by the DCCED community types (4 unified, 11 home rule, 17 first class, 117 second class), and
-    // the placeholder entry covers the home rule cities no entry sizes, so no city is left to step
-    // 3's placeholder. The split over every listing name is in the family record.
+    // The family's share of the full-state check: the entries split the listing's cities by the
+    // DCCED community types (11 home rule, 17 first class, 117 second class, and the unified Sitka
+    // and Wrangell; Anchorage and Juneau take the counties family's extension entries), and the
+    // placeholder entry, narrowed as the home rule mayor is, covers the home rule cities no entry
+    // sizes, so no city is left to step 3's placeholder. The split over every listing name is in
+    // the family record.
     const placeholder = municipalOffices().filter((o) => o.placeholder === true);
-    expect(placeholder.map((o) => [o.key, o.office_type, o.applies_to])).toEqual([
-      ['city-governing-body', 'city-council', null],
-    ]);
-    for (const key of [ANCHORAGE, FAIRBANKS, JUNEAU, NOME, NORTH_POLE, SAVOONGA, BREVIG_MISSION]) {
+    expect(placeholder.map((o) => o.key)).toEqual(['city-governing-body']);
+    const homeRuleMayor = municipalOffices().find((o) => o.key === 'home-rule-mayor');
+    expect(placeholder[0]?.applies_to).toEqual(homeRuleMayor?.applies_to);
+    for (const key of UNITS) {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
-      // No step 3 placeholder titled with the unit's bare name.
+      // No step 3 placeholder, which is titled with the unit's name alone.
       expect(
-        officesOf(run, key).filter((o) => !o.title.includes(' ')),
+        officesOf(run, key).filter((o) => o.title.endsWith(' city') || o.title.endsWith('borough')),
         key,
       ).toEqual([]);
     }
   });
 
   it('each saved unit expands to its offices', () => {
-    expect(unitOffices(ANCHORAGE)).toEqual([
-      ['Anchorage municipality Assembly, District 1', 'city-council', 2, false],
-      ['Anchorage municipality Assembly, District 2', 'city-council', 2, false],
-      ['Anchorage municipality Assembly, District 3', 'city-council', 2, false],
-      ['Anchorage municipality Assembly, District 4', 'city-council', 2, false],
-      ['Anchorage municipality Assembly, District 5', 'city-council', 2, false],
-      ['Anchorage municipality Assembly, District 6', 'city-council', 2, false],
-      ['Anchorage municipality Mayor', 'mayor', 1, false],
-    ]);
-    expect(unitOffices(JUNEAU)).toEqual([
-      ['Juneau city and borough Assembly, Areawide Seats', 'city-council', 2, false],
-      ['Juneau city and borough Assembly, District 1 Seats', 'city-council', 3, false],
-      ['Juneau city and borough Assembly, District 2 Seats', 'city-council', 3, false],
-      ['Juneau city and borough Mayor', 'mayor', 1, false],
-    ]);
     expect(unitOffices(FAIRBANKS)).toEqual([
       ['Fairbanks city City Council', 'city-council', 6, false],
       ['Fairbanks city Mayor', 'mayor', 1, false],
+    ]);
+    expect(unitOffices(SITKA)).toEqual([
+      ['Sitka city and borough Assembly', 'city-council', 6, false],
+      ['Sitka city and borough Mayor', 'mayor', 1, false],
+    ]);
+    expect(unitOffices(KETCHIKAN)).toEqual([
+      ['Ketchikan city City Council', 'city-council', 7, false],
+      ['Ketchikan city Mayor', 'mayor', 1, false],
     ]);
     expect(unitOffices(NORTH_POLE)).toEqual([
       ['North Pole city Governing Body', 'city-council', 1, true],
@@ -235,12 +226,13 @@ describe('Alaska municipal fragment', () => {
       ['Nome city Mayor', 'mayor', 1, false],
     ]);
     // A second class city's mayor is elected by and from the council (AS 29.20.230(b)).
-    expect(unitOffices(SAVOONGA)).toEqual([
-      ['Savoonga city City Council', 'city-council', 7, false],
-    ]);
-    expect(unitOffices(BREVIG_MISSION)).toEqual([
-      ['Brevig Mission city City Council', 'city-council', 7, false],
-    ]);
+    for (const [key, name] of [
+      [SAVOONGA, 'Savoonga city'],
+      [BREVIG_MISSION, 'Brevig Mission city'],
+      [SAXMAN, 'Saxman city'],
+    ] as const) {
+      expect(unitOffices(key), name).toEqual([[`${name} City Council`, 'city-council', 7, false]]);
+    }
   });
 
   it("a unit with no sourced count gets the placeholder entry's office", () => {
@@ -254,8 +246,8 @@ describe('Alaska municipal fragment', () => {
     expect(run.expand.officePowers.filter((p) => p.office_key === body.slug)).toEqual([]);
     // Its charter sets the day of its election, which no entry reads: no election (D-330).
     expect(electionDates(NORTH_POLE, 'North Pole city Governing Body')).toEqual([]);
-    // The cited municipalities keep their sourced counts and get no placeholder office.
-    for (const key of [ANCHORAGE, FAIRBANKS, JUNEAU, NOME, SAVOONGA, BREVIG_MISSION]) {
+    // The cited cities keep their sourced counts and get no placeholder office.
+    for (const key of UNITS.filter((k) => k !== NORTH_POLE)) {
       expect(
         officesOf(run, key).filter((o) => o.placeholder),
         key,
@@ -266,40 +258,32 @@ describe('Alaska municipal fragment', () => {
   });
 
   it('elections follow the schedules', () => {
-    // Anchorage's mayor: elected in 2024 for the term to 30 June 2027; the clerk publishes the
-    // regular election of 6 April 2027. Its assembly's district years are not read.
-    expect(electionDates(ANCHORAGE, 'Anchorage municipality Mayor')).toEqual([
-      ['2027-04-06', 'general', null],
-    ]);
-    expect(electionDates(ANCHORAGE, 'Anchorage municipality Assembly, District 1')).toEqual([]);
-    // Juneau (Charter § 6.1, the first Tuesday in October): its mayor elected 1 October 2024 for
-    // three years; a district's seats rotate, one elected at each regular election.
-    expect(electionDates(JUNEAU, 'Juneau city and borough Mayor')).toEqual([
-      ['2027-10-05', 'general', null],
-    ]);
-    // The window runs from 400 days before 15 December 2026 to 1,095 days after it.
-    const regular: [string, string, string | null][] = [
+    // Ketchikan (Charter §§ 10-1, 10-2): the first Tuesday in October; three councilmen in 2026 and
+    // every third year, two in 2027 (with the mayor) and two in 2028. The window runs from 400
+    // days before 15 December 2026 to 1,095 days after it.
+    expect(electionDates(KETCHIKAN, 'Ketchikan city City Council')).toEqual([
       ['2026-10-06', 'general', null],
       ['2027-10-05', 'general', null],
       ['2028-10-03', 'general', null],
       ['2029-10-02', 'general', null],
-    ];
-    for (const d of ['1', '2']) {
-      const title = `Juneau city and borough Assembly, District ${d} Seats`;
-      expect(electionDates(JUNEAU, title), title).toEqual(regular);
-      expect(officeByTitle(JUNEAU, title).seats_up_next, title).toBeNull();
-    }
-    // Two areawide seats on three-year terms: which years elect them is not stated (D-923).
-    expect(electionDates(JUNEAU, 'Juneau city and borough Assembly, Areawide Seats')).toEqual([]);
+    ]);
+    const council = officeByTitle(KETCHIKAN, 'Ketchikan city City Council');
+    expect([council.seats_up_next, council.partisan]).toEqual([2, false]);
+    expect(electionDates(KETCHIKAN, 'Ketchikan city Mayor')).toEqual([
+      ['2027-10-05', 'general', null],
+    ]);
     // A general law city's regular election is annual (AS 29.26.040) and its three-year terms
-    // name no year of their own: not known (D-923).
+    // name no year of their own: not known (D-923). A home rule charter's day is not read.
     for (const [key, title] of [
       [NOME, 'Nome city Mayor'],
       [NOME, 'Nome city City Council'],
       [SAVOONGA, 'Savoonga city City Council'],
       [BREVIG_MISSION, 'Brevig Mission city City Council'],
+      [SAXMAN, 'Saxman city City Council'],
       [FAIRBANKS, 'Fairbanks city Mayor'],
       [FAIRBANKS, 'Fairbanks city City Council'],
+      [SITKA, 'Sitka city and borough Mayor'],
+      [SITKA, 'Sitka city and borough Assembly'],
       [NORTH_POLE, 'North Pole city Mayor'],
     ] as const) {
       expect(electionDates(key, title), title).toEqual([]);
@@ -308,17 +292,15 @@ describe('Alaska municipal fragment', () => {
 
   it('a city filer has no deadline the code fixes', () => {
     // AS 29.26.020: nominations as each municipality's ordinance provides.
-    for (const key of [ANCHORAGE, JUNEAU, NOME]) {
-      for (const office of officesOf(run, key)) {
-        for (const election of electionsOf(run, office.slug)) {
-          expect(tracksOf(run, election.source_key), office.title).toEqual([]);
-        }
+    for (const office of officesOf(run, KETCHIKAN)) {
+      for (const election of electionsOf(run, office.slug)) {
+        expect(tracksOf(run, election.source_key), office.title).toEqual([]);
       }
     }
   });
 
   it('city pay is set by ordinance', () => {
-    for (const key of [ANCHORAGE, FAIRBANKS, JUNEAU, NOME, NORTH_POLE, SAVOONGA, BREVIG_MISSION]) {
+    for (const key of UNITS) {
       expect(
         officesOf(run, key).map((o) => o.pay_annual_cents),
         key,

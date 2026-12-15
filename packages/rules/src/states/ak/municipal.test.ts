@@ -5,10 +5,9 @@ import {
   AK_MUNICIPAL_STATE_TEST_CASES,
 } from '../../__fixtures__/ak/municipal/index.ts';
 import {
-  ANCHORAGE_MAYOR,
   FIRST_CLASS_COUNCIL,
   HOME_RULE_MAYOR,
-  JUNEAU_DISTRICT_1,
+  KETCHIKAN_COUNCIL,
   SECOND_CLASS_COUNCIL,
 } from '../../__fixtures__/ak/municipal/offices.ts';
 import type { FixtureOffice } from '../../__fixtures__/ak/municipal/offices.ts';
@@ -27,9 +26,8 @@ import type { RuleDeclaration, StateSuiteInput } from '../../testing/check-fixtu
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, RulesFixture } from '../../types.ts';
 import {
-  AK_MUNI_ANCHORAGE,
   AK_MUNI_CHARTER,
-  AK_MUNI_JUNEAU,
+  AK_MUNI_KETCHIKAN,
   AK_MUNI_LOCAL,
   AK_MUNI_REGULAR,
   akMunicipalPart,
@@ -54,7 +52,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['cityofwasilla.gov', 'juneau.org', 'muni.org', 'akleg.gov'],
+  officialHosts: ['cityofwasilla.gov', 'ketchikan.gov', 'akleg.gov'],
   // No city office is on a party ballot the code provides; no office type has a party filer.
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
@@ -93,7 +91,8 @@ describe('Alaska municipal family rules', () => {
     });
     expect(await checkZoneProof(suite)).toEqual([]);
     expect(AK_MUNICIPAL_STATE_TEST_CASES).toEqual([]);
-    // Each schedule with contests has three published years (P7 item 7).
+    // The general law schedule has three published years (P7 item 7); Ketchikan's 2024 and 2025
+    // documents are gone from its host and the web archive did not answer, so it has one.
     const yearsBySchedule = new Map<string, Set<number>>();
     for (const fixture of AK_MUNICIPAL_FIXTURES) {
       for (const contest of fixture.contests) {
@@ -105,8 +104,7 @@ describe('Alaska municipal family rules', () => {
     expect(
       Object.fromEntries([...yearsBySchedule].map(([id, set]) => [id, [...set].sort()])),
     ).toEqual({
-      [AK_MUNI_ANCHORAGE]: [2024, 2025, 2026],
-      [AK_MUNI_JUNEAU]: [2024, 2025, 2026],
+      [AK_MUNI_KETCHIKAN]: [2026],
       [AK_MUNI_REGULAR]: [2024, 2025, 2026],
     });
   });
@@ -115,8 +113,7 @@ describe('Alaska municipal family rules', () => {
     expect(akMunicipalPart.family).toBe('municipal');
     expect(akMunicipalPart.schedules).toEqual([
       AK_MUNI_REGULAR,
-      AK_MUNI_JUNEAU,
-      AK_MUNI_ANCHORAGE,
+      AK_MUNI_KETCHIKAN,
       AK_MUNI_CHARTER,
     ]);
     expect(akMunicipalPart.trackSets).toEqual([AK_MUNI_LOCAL]);
@@ -171,18 +168,12 @@ describe('Alaska municipal family rules', () => {
     ).toThrow(RangeError);
   });
 
-  it("Juneau's regular election is on its charter's day", () => {
-    const [contest] = rules.contests({ office: office(JUNEAU_DISTRICT_1, 'cite'), year: 2027 });
-    // The Juneau clerk's page: "The next CBJ Municipal Election is scheduled for Tuesday, October 5, 2027."
+  it("Ketchikan's regular election is on its charter's day", () => {
+    const [contest] = rules.contests({ office: office(KETCHIKAN_COUNCIL, 'cite'), year: 2027 });
+    // Worked by hand: the first Tuesday in October 2027 is the 5th.
     expect(contest?.date).toBe('2027-10-05');
-    expect(contest?.dateCitation.citation).toBe('CBJ Charter § 6.1');
-  });
-
-  it("Anchorage's elections are its clerk's published dates and no other", () => {
-    expect(years(ANCHORAGE_MAYOR, 2024, 2032)).toEqual([2024, 2025, 2026, 2027]);
-    expect(datesOf(ANCHORAGE_MAYOR, 2027)).toEqual([['2027-04-06', 'general', null, false]]);
-    const [contest] = rules.contests({ office: office(ANCHORAGE_MAYOR, 'cite'), year: 2027 });
-    expect(contest?.dateCitation.sourceUrl).toMatch(/^https:\/\/www\.muni\.org\//);
+    expect(contest?.dateCitation.citation).toBe('Ketchikan City Charter § 10-1');
+    expect(years(KETCHIKAN_COUNCIL, 2024, 2028)).toEqual([2024, 2025, 2026, 2027, 2028]);
   });
 
   it('a home rule city whose charter date is not read has no contest', () => {
@@ -192,7 +183,7 @@ describe('Alaska municipal family rules', () => {
 
   it('no filing track and no run plan: nomination is by ordinance', () => {
     const contest: ContestRef = { date: '2026-10-06', kind: 'general', party: null };
-    for (const fixture of [FIRST_CLASS_COUNCIL, SECOND_CLASS_COUNCIL, JUNEAU_DISTRICT_1]) {
+    for (const fixture of [FIRST_CLASS_COUNCIL, SECOND_CLASS_COUNCIL, KETCHIKAN_COUNCIL]) {
       expect(rules.filingTracks({ office: office(fixture, 'track'), contest })).toEqual([]);
     }
   });

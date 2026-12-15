@@ -45,19 +45,11 @@ export const SECOND_CLASS_COUNCIL = cityOffice(
   809,
   3,
 );
-/** The City and Borough of Juneau's Assembly members who live in District 1. */
-export const JUNEAU_DISTRICT_1 = cityOffice(
-  'juneau-assembly-district-1',
-  'city-council',
-  'ak_muni_juneau',
-  '02110',
-  31572,
-  3,
-);
-/** The Mayor of the Municipality of Anchorage, elected in 2024 for the term to June 30, 2027. */
-export const ANCHORAGE_MAYOR: FixtureOffice = {
-  ...cityOffice('anchorage-mayor', 'mayor', 'ak_muni_anchorage', '02020', 289600, null),
+/** The City of Ketchikan's council: three, two and two seats elected in turn (Charter § 10-2). */
+export const KETCHIKAN_COUNCIL: FixtureOffice = {
+  ...cityOffice('ketchikan-city-council', 'city-council', 'ak_muni_ketchikan', '02130', 8033, 3),
   staggerGroup: 'A',
+  partisan: false,
 };
 /** A home rule city whose charter date is not read (North Pole, Fairbanks North Star Borough). */
 export const HOME_RULE_MAYOR = cityOffice(

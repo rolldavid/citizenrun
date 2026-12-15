@@ -1,26 +1,26 @@
 {
   "state": "AK",
   "counties": [
-    "02020",
-    "02110",
     "02090",
-    "02180"
+    "02180",
+    "02130",
+    "02220"
   ],
-  "captured_at": "2026-12-15T09:05:57.501Z",
+  "captured_at": "2026-12-15T09:32:20.227Z",
   "stage1_finished_at": "2026-12-14T04:58:44.306Z",
   "stage2_finished_at": "2026-12-04T11:37:41.525Z",
   "census_gus_edition": "2026",
   "rows": {
-    "jurisdictions": 8,
-    "districts": 8,
+    "jurisdictions": 9,
+    "districts": 9,
     "district_fallbacks": 0,
-    "geometry": 7,
-    "listing": 7,
+    "geometry": 8,
+    "listing": 8,
     "known_refs": 0
   },
   "transformations": [
-    "Kept the state's own jurisdiction and district and, of the counties 02020, 02110, 02090, 02180, only these units:",
-    "census:194463, census:160762, census:100216, census:122711, census:122719, census:160779, census:100221, with their districts, fallbacks and geometry.",
+    "Kept the state's own jurisdiction and district and, of the counties 02090, 02180, 02130, 02220, only these units:",
+    "census:100216, census:122711, census:122719, census:160779, census:100221, census:160765, census:100218, census:160787, with their districts, fallbacks and geometry.",
     "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
     "Kept no stage 2 office ref: the municipal offices read none.",
     "Left out the state district geometry row, over the fixture size limit; the offices read no geometry."
