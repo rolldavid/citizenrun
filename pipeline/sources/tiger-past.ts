@@ -447,6 +447,7 @@ export async function readPlanLayer(
   return features.map((feature) => ({
     geoid: feature.geoid,
     code: codes.get(feature.geoid) ?? '',
+    name: feature.namelsad,
     wkbHex: toHex(multiPolygonToWkb(feature.coords)),
   }));
 }
