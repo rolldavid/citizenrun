@@ -98,6 +98,7 @@ export const errors = {
   cannot_block_self: "You can't block yourself.",
   invalid_parent: "You can't reply to that comment.",
   cannot_report_self: "You can't report your own content.",
+  snapshot_expired: 'Your feed has changed. Refresh to see the latest.',
   outcome_not_allowed: "That action isn't available for this report.",
   target_gone: 'The reported item no longer exists. Dismiss the report instead.',
   use_legal_hold: 'Make a legal hold for this report before anything is removed.',

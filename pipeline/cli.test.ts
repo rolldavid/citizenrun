@@ -2763,7 +2763,28 @@ describe('the records commands', { timeout: 30_000 }, () => {
     });
     expect(await main(['records-documents', '--scope', 'all', '--if-changed'], deps)).toBe(0);
     expect(made).toEqual([{ ifChanged: true }]);
-    expect(scopes).toEqual(['US', 'WA', 'NY', 'WV']);
+    expect(scopes).toEqual([
+      'US',
+      'WA',
+      'NY',
+      'WV',
+      'SC',
+      'OK',
+      'KY',
+      'NV',
+      'NH',
+      'ND',
+      'AR',
+      'DC',
+      'VT',
+      'TX',
+      'CA',
+      'FL',
+      'GA',
+      'IL',
+      'MN',
+      'CT',
+    ]);
     expect(printed.at(-1)).toBe('changed=false');
   });
 

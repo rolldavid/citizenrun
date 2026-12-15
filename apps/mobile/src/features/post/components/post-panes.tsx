@@ -1,6 +1,6 @@
 import { relativeAge } from '@citizenrun/shared';
-import { useCallback, useMemo, useRef } from 'react';
-import type { JSX, ReactElement } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import type { JSX, ReactElement, RefObject } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
@@ -9,6 +9,7 @@ import { useScreenFocused } from '@/lib/navigation';
 import { ActionRow } from '@/ui/components/action-row';
 import { Avatar } from '@/ui/components/avatar';
 import { Dialog } from '@/ui/components/dialog';
+import { linkTo, pageOf, restFocus } from '@/ui/components/focus-rest';
 import { IconButton } from '@/ui/components/icon-button';
 import { LinkifiedText } from '@/ui/components/linkified-text';
 import { List } from '@/ui/components/list';
@@ -64,7 +65,14 @@ function typeOf(item: CommentItem): string {
  * composer at the pane's foot. The comments scroll inside the pane. Nothing is drawn over the
  * media but what the media draws itself, and a double tap on it likes the post.
  */
-function Panes({ vm }: { vm: ReadyPost }): JSX.Element {
+function Panes({
+  vm,
+  row,
+}: {
+  vm: ReadyPost;
+  /** Reaches the row of the two panes, for a caller that reads where it stands. */
+  row?: RefObject<HostInstance | null>;
+}): JSX.Element {
   const { data } = vm;
   const { t } = usePostT();
   const ctx = usePresentContext();
@@ -108,7 +116,7 @@ function Panes({ vm }: { vm: ReadyPost }): JSX.Element {
 
   return (
     <>
-      <View style={ROW}>
+      <View ref={row} style={ROW}>
         <View style={[MEDIA_PANE, { backgroundColor: theme.color.well }]}>
           {/* Never wider than a canvas of the feed, so its height stays inside the window. */}
           <View style={[MEDIA_BOX, { maxWidth: layout.canvasWidth }]}>
@@ -205,15 +213,49 @@ function Panes({ vm }: { vm: ReadyPost }): JSX.Element {
 }
 
 /**
+ * Gives the focus back when the dialog has gone. The dialog is a route over the page it was opened
+ * from, and that page is out of the keyboard's reach while the dialog stands: what opened the
+ * dialog lost the focus before the dialog's layer could note it, so the layer has nothing to hand
+ * the focus back to. Once the dialog has left and the focus rests on nothing, it goes to the link
+ * to the post on the page under it, which is what opened the dialog, or else to that page's
+ * heading (DS-focus). A phone's view stands in no page: there nothing is done.
+ */
+function useFocusBack(row: RefObject<HostInstance | null>, href: string): void {
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    // Drawn again before the focus was placed: the dialog never left.
+    if (pending.current !== null) {
+      clearTimeout(pending.current);
+      pending.current = null;
+    }
+    const page = pageOf(row.current);
+    if (page === null) {
+      return undefined;
+    }
+    return () => {
+      // After this change of the page is whole: the route is gone, the page under it is in reach
+      // again, and the dialog's own layer has handed back what it noted.
+      pending.current = setTimeout(() => {
+        pending.current = null;
+        restFocus(page, linkTo(page, href));
+      }, 0);
+    };
+  }, [row, href]);
+}
+
+/**
  * The post over the page it was opened from: the two panes in a large dialog named by the
- * screen's title. Closing it goes back. While a question stands over it, the dialog stays.
+ * screen's title. Closing it goes back, and the focus goes back to what opened it. While a
+ * question stands over it, the dialog stays.
  */
 export function PostDialog({ vm }: { vm: ReadyPost }): JSX.Element {
   const { t } = usePostT();
   const onClose = useGuardedClose(isDialogOpen(vm.data), vm.data.onClose);
+  const row = useRef<HostInstance | null>(null);
+  useFocusBack(row, vm.data.entry.href);
   return (
     <Dialog open={true} size="lg" title={t('post:title')} onClose={onClose} testID="post.dialog">
-      <Panes vm={vm} />
+      <Panes vm={vm} row={row} />
     </Dialog>
   );
 }

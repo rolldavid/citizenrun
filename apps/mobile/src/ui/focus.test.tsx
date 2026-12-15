@@ -1,14 +1,15 @@
 import { cleanup, screen } from '@testing-library/react';
-import { StrictMode, useRef } from 'react';
+import { StrictMode, act, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { View } from 'react-native';
 import type { HostInstance } from 'react-native';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 
 import { setPageLoad } from './first-screen';
 import { focusRingStyle, useFocusOnMount } from './focus';
+import { useFocusBackOnLeave } from './focus-back';
 import type { Theme } from './theme';
 import { color, gradient, radius, shadow } from './tokens';
 
@@ -21,6 +22,23 @@ function themeOf(name: 'light' | 'dark'): Theme {
     issue: () => null,
     textScale: 1,
   };
+}
+
+/** A screen opened over a page: it takes the focus to its own heading while it is up. */
+function Opened(): ReactElement {
+  useFocusBackOnLeave();
+  return <Heading />;
+}
+
+/** A page with the cell a screen is opened from, another control, and the screen while it is up. */
+function Page({ open }: { open: boolean }): ReactElement {
+  return (
+    <View>
+      <View testID="fixture.cell" tabIndex={0} />
+      <View testID="fixture.elsewhere" tabIndex={0} />
+      {open ? <Opened /> : null}
+    </View>
+  );
 }
 
 function Heading(): ReactElement {
@@ -74,5 +92,50 @@ describe('focus', () => {
       </StrictMode>,
     );
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('a screen opened from a control gives it the focus back when it leaves', () => {
+    vi.useFakeTimers();
+    try {
+      setPageLoad('behind');
+      const view = renderWithProviders(<Page open={false} />);
+      const cell = screen.getByTestId('fixture.cell');
+      act(() => {
+        cell.focus();
+      });
+      // The screen takes the focus to its heading, as a loading post does before its dialog is
+      // drawn: the dialog that follows has no note of what opened it.
+      view.rerender(<Page open={true} />);
+      expect(document.activeElement).toBe(screen.getByTestId('fixture.heading'));
+      // The screen goes, and the heading that had the focus with it.
+      view.rerender(<Page open={false} />);
+      act(() => {
+        vi.runAllTimers();
+      });
+      expect(document.activeElement).toBe(cell);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a screen that leaves takes no focus from where it has gone since', () => {
+    vi.useFakeTimers();
+    try {
+      setPageLoad('behind');
+      const view = renderWithProviders(<Page open={false} />);
+      act(() => {
+        screen.getByTestId('fixture.cell').focus();
+      });
+      view.rerender(<Page open={true} />);
+      const elsewhere = screen.getByTestId('fixture.elsewhere');
+      view.rerender(<Page open={false} />);
+      act(() => {
+        elsewhere.focus();
+        vi.runAllTimers();
+      });
+      expect(document.activeElement).toBe(elsewhere);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

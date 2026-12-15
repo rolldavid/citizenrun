@@ -17516,6 +17516,158 @@
   cadence: daily
   schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
+- id: co-lobby-income
+  kind: dataset
+  name: Colorado Professional Lobbyist Income (dxfk-9ifj)
+  publisher: Colorado Secretary of State
+  url: https://data.colorado.gov/resource/dxfk-9ifj.json
+  terms_url: https://data.colorado.gov/terms
+  terms_read_on: 2026-12-15
+  basis: 'The dataset metadata, read through the fetcher on 2026-12-15, gives the licence "Public Domain". The portal terms page is rendered by script and its text states no limit on reuse or automated access; the SODA API is the means the portal publishes for programs.'
+  licence_spdx: null
+  attribution: Colorado Secretary of State
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: CO
+  hosts: [data.colorado.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.colorado.gov/resource/dxfk-9ifj.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  fields:
+    [
+      lobbyistname,
+      lobbyistlastname,
+      lobbyistfirstname,
+      lobbyistfirmname,
+      lobbyistzip,
+      primarylobbyistid,
+      annuallobbyistregistrationid,
+      clientname,
+      clientzip,
+      businesstype,
+      industrytradetype,
+      incomeamount,
+      dateincomereceived,
+      reportmonth,
+      reportduedate,
+      fiscalyear,
+      rundate,
+    ]
+  notes: 'Socrata SoQL on the Colorado Information Marketplace, one row per payment a professional lobbyist reported receiving from a client in a monthly disclosure report, from 1995. Read through the fetcher on 2026-12-15: the metadata https://data.colorado.gov/api/views/dxfk-9ifj.json names it "Professional Lobbyist Income in Colorado", update schedule daily, 17 columns in the order of fields, rowsUpdatedAt 2026-12-15T13:20:02Z. The employer is the client: the reader asks the API for clientname, the year of dateincomereceived and the sum of incomeamount, grouped by client and year, so no lobbyist, firm or ZIP column is ever requested. The set has no client id; the employer id is a hash of the normalised client name. The other lobbying sets of the portal (expenditures synw-se9p and the report summary df5p-p6jt) total per lobbyist, not per client, so no second source of the same totals exists; the state liaisons'' officials set tjpi-zg9t names officials a state agency lobbied, not a benefit or employment, and is not read. Each run first reads rowsUpdatedAt (D-945). robots.txt disallows only /browse query paths.'
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+  credit: false
+
+- id: mn-lobby-principal-spending
+  kind: dataset
+  name: Minnesota lobbying principal expenditures, 2009 to present
+  publisher: Minnesota Campaign Finance and Public Disclosure Board
+  url: 'https://cfb.mn.gov/reports-and-data/self-help/data-downloads/lobbying/?download=-728390027'
+  terms_url: https://cfb.mn.gov/publications/legal/laws-rules-policy/data-access-policy-and-procedure/
+  terms_read_on: 2026-12-15
+  basis: 'Public data published by the Board on its data downloads page. The Board publishes no web site terms of use; its data access policy, read through the fetcher on 2026-12-15, concerns requests for public data and states no limit on reuse or automated access.'
+  licence_spdx: null
+  attribution: Minnesota Campaign Finance and Public Disclosure Board
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: MN
+  hosts: [cfb.mn.gov]
+  robots_decisions:
+    - {
+        url: 'https://cfb.mn.gov/reports-and-data/self-help/data-downloads/lobbying/?download=-728390027',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-15,
+      }
+  fields:
+    [
+      Principal,
+      Entity ID,
+      Report Year,
+      PUC lobbying amount,
+      Legislative lobbying amount,
+      Administrative lobbying amount,
+      MGU lobbying amount,
+      General lobbying amount,
+      Total spent,
+    ]
+  notes: 'One CSV with a header line, linked "Principal expenditures - 2009 - Present" ("General lobbying and Public Utilities Commission lobbying expenditures by principals") from https://cfb.mn.gov/reports-and-data/self-help/data-downloads/lobbying/, one row per principal and report year from the principal annual reports. Read through the fetcher on 2026-12-15: 200, application/octet-stream, 1,489,749 bytes, 17,842 rows (report years 2014 to 2025), no ETag or Last-Modified, so the edition is the body hash, compared daily (D-945). Every amount is written with four decimals; Total spent equals the sum of the five amounts in every row. Kept: Entity ID (the principal''s Board id), Principal (named only through the reviewed list), Report Year and Total spent, read as the principal''s expenses (the report states one total that includes what it paid its lobbyists). The 2020-only file on the same page differs from this one for 158 of its 1,427 principals and is not read as a second source. The registered lobbyists file carries names, addresses, telephones and emails and is never requested. robots.txt opens with a group that disallows every path for every agent; recorded, not obeyed (D-982).'
+  fetch_class: dataset
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+  credit: false
+
+- id: fl-lobby-compensation
+  kind: dataset
+  name: Florida lobbying firm quarterly compensation reports
+  publisher: Florida Lobbyist Registration Office
+  url: https://www.floridalobbyist.gov/CompensationReportSearch/DownloadCompReport
+  terms_url: https://www.floridalobbyist.gov/LobbyistInformation/DownloadData
+  terms_read_on: 2026-12-15
+  basis: 'The site publishes no terms of use. Its download pages, read through the fetcher on 2026-12-15, say the registration datasets "can be downloaded free of charge" and list the delimited compensation reports for download; no limit on reuse or automated access was found.'
+  licence_spdx: null
+  attribution: Florida Lobbyist Registration Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: FL
+  hosts: [www.floridalobbyist.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.floridalobbyist.gov/CompensationReportSearch/DownloadCompReport',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-15,
+      }
+  fields:
+    [
+      REPORT_QUARTER,
+      REPORT_YEAR,
+      RECORD_TYPE,
+      FIRM_NAME,
+      CERTIFICATION_NAME,
+      TITLE,
+      ADDRESS_LINE_1,
+      ADDRESS_LINE_2,
+      CITY,
+      STATE,
+      POSTAL_CODE,
+      ZIP_+4,
+      COUNTRY,
+      PHONE_NUMBER,
+      SUBMISSION_DATE,
+      TOTAL_COMPENSATION_RANGE,
+      LOBBYIST_NAME,
+      PRINCIPAL_NAME,
+      PRINCIPAL_ADDRESS_LINE_1,
+      PRINCIPAL_ADDRESS_LINE_2,
+      PRINCIPAL_CITY_NAME,
+      PRINCIPAL_STATE_NAME,
+      PRINCIPAL_POSTAL_CODE,
+      PRINCIPAL_ZIP_EXT,
+      PRINCIPAL_COUNTRY_NAME,
+      PRINCIPAL_PHONE_NUMBER,
+      PRINCIPAL_COMPENSATION_RANGE,
+      PRIME_FIRM_NAME,
+      PRIME_FIRM_ADDRESS_LINE_1,
+      PRIME_FIRM_ADDRESS_LINE_2,
+      PRIME_FIRM_CITY_NAME,
+      PRIME_FIRM_STATE_NAME,
+      PRIME_FIRM_POSTAL_CODE,
+      PRIME_FIRM_ZIP_EXT,
+      PRIME_FIRM_COUNTRY_NAME,
+      PRIME_FIRM_PHONE_NUMBER,
+    ]
+  notes: "The download page (this url) links one tab-delimited file per quarter and branch, /reports/<year>_Quarter<n>_<Legislative or Executive>.txt, for the last eight quarters of each branch (2025 and 2026 on 2026-12-15); the Download Data Chart page defines the columns. Read through the fetcher on 2026-12-15: 2025_Quarter4_Legislative.txt answered 200, text/plain, 1,225,310 bytes, ETag and Last-Modified Tue, 25 Aug 2026 10:00:05 GMT. Each lobbying firm's report is one FIRM line, its LOBBYIST lines and one PRINCIPAL line per principal, whose PRINCIPAL_COMPENSATION_RANGE is a range ($1.00-$9,999.00 and up) or, at $50,000 and more, the amount. The rows are ragged (17 fields on firm and lobbyist lines, 28 or 37 on principal lines). Kept: REPORT_YEAR, RECORD_TYPE, PRINCIPAL_NAME (named only through the reviewed list) and PRINCIPAL_COMPENSATION_RANGE; a principal-year's compensation is the sum of its lines when every line states an amount, otherwise null. Never read past the parser: firm, certifier, lobbyist and prime firm names, every address, telephone and postal code. The principal has no id; the employer id is a hash of the normalised principal name. The ETag and Last-Modified of every listed file are compared daily (D-945). robots.txt disallows every path; recorded, not obeyed (D-982)."
+  fetch_class: dataset
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+  credit: false
+
 - id: ny-ethics-enforcement
   kind: dataset
   name: New York Commission on Ethics and Lobbying in Government enforcement actions
@@ -17643,6 +17795,536 @@
   validators: { etag: true, last_modified: true, checked_on: 2026-12-09 }
   fields: [Name, Office Name, Year]
   notes: "Read through the fetcher on 2026-12-09 (200, no challenge). A listing of the financial disclosure statements of Members of the Legislature, the elected executive officers and the justices, report years from 2019, twenty rows per page (?page=<n>), filtered by GET on first and last name, county, office (House of Delegates, State Senate, Supreme Court Justice, Governor, Secretary of State, Attorney General, Treasurer, Auditor, Agriculture Commissioner, State Superintendent of Schools) and year; each row prints the filer's name, county, office name and year and links the statement at ethics.wv.gov/media/<id>/download. Only the listing is read; the statements are linked, never fetched (D-942), and the county is not kept. The filing system (apps.wv.gov/Ethics/FinancialDisclosure) is a sign-in and is never requested. robots.txt allows the page; it sends ETag and Last-Modified."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: sc-ethics-orders
+  kind: dataset
+  name: South Carolina State Ethics Commission resolved complaints archive
+  publisher: South Carolina State Ethics Commission
+  url: https://ethics.sc.gov/complaints/complaints-resolved-archive
+  terms_url: https://sc.gov/privacy-and-security-policy
+  terms_read_on: 2026-12-09
+  basis: 'Public documents of resolved complaint cases that the Commission publishes. The SC.gov privacy and security policy the site links states no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: South Carolina State Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: SC
+  hosts: [ethics.sc.gov]
+  robots_decisions:
+    - {
+        url: 'https://ethics.sc.gov/complaints/complaints-resolved-archive',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://ethics.sc.gov/sites/ethics/files/Documents/Complaints/Pending%20Cases/Complaints%20Resolved/Public%20Documents%20Redacted2023001.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). One page under the heading Complaints Resolved, A to Z: per respondent, the name in bold ("LAST, FIRST M.") and the case numbers; a case filed in or after 2020 links its public documents ("Public Documents Redacted<case>.pdf" under /sites/ethics/files/Documents/), earlier cases are held by the South Carolina Department of Archives and are not linked. Respondents printed without a comma are parties, committees and companies and are not read. The three documents read on 2026-12-15 were scans with no text layer, so the reader counts them and writes no row until a document carries text. robots.txt (the Drupal default) allows both paths; the page sends ETag and Last-Modified.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ok-ethics-settlements
+  kind: dataset
+  name: Oklahoma Ethics Commission settlement agreements
+  publisher: Oklahoma Ethics Commission
+  url: https://oklahoma.gov/ethics/resources/enforcement.html
+  terms_url: https://oklahoma.gov/about/policy-disclaimers.html
+  terms_read_on: 2026-11-29
+  basis: 'Settlement agreements the Commission publishes on its enforcement page. The Oklahoma.gov policies do not restrict automated access or reuse, as recorded for the ok-sbe row. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Oklahoma Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: OK
+  hosts: [oklahoma.gov]
+  robots_decisions:
+    - {
+        url: 'https://oklahoma.gov/ethics/resources/enforcement.html',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). The enforcement page lists, under the heading Settlement Agreements, one accordion panel per year from 2014 to 2026, each link captioned "Case No. <year>-<n>. In re <respondents>" (court cases "CV-<year>-<n> (Oklahoma County) In re ...") and pointing at a PDF under /content/dam/ok/en/ethics/documents/resources/enforcement/settlement-agreements/; the agreement read on 2026-12-15 had a text layer. The respondents are read from the caption, people only: committees, PACs and the roles printed beside a name are not kept. The public notices and statements above it (Publication of Information in the Public Interest) name no person in the listing and are not read. robots.txt allows every path; the page sends ETag and Last-Modified.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: nv-ethics-opinions
+  kind: dataset
+  name: Nevada Commission on Ethics recent complaint cases
+  publisher: Nevada Commission on Ethics
+  url: https://www.ethics.nv.gov/opinions/
+  terms_url: https://www.nv.gov/privacy-policy
+  terms_read_on: 2026-12-15
+  basis: 'Opinions and panel determinations in ethics complaint cases that the Commission publishes. The site links no terms of use; the State of Nevada privacy policy it links states no limit on automated reading or reuse. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Nevada Commission on Ethics
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: NV
+  hosts: [www.ethics.nv.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ethics.nv.gov/opinions/',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-15 }
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). The opinions page holds an accordion, Recent Ethics Complaint Cases, with four sections: Commission Final Opinions and Panel Determinations - Dismissals (read: each is a published final disposition) and Panel Determination - Referral to Commission for Opinion and Panel Determinations - Deferral Recommended (not read: the matter is not decided). Each link is captioned "In re <name>, Comm''n Op. No. <n> (<office>)" and points at a PDF on the same host; the office in the closing parenthesis is never kept. The page shows recent cases only; the full opinions database (nvcoe.advancedgrc.com) is a script-rendered search and is not read, and the advisory opinions below it are not read. robots.txt disallows every path for every agent but named SEO crawlers, recorded only (D-982). The page sends neither ETag nor Last-Modified, so the text hash decides whether it changed.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ky-klec-fds
+  kind: dataset
+  name: Kentucky Legislative Ethics Commission financial disclosure statements of legislators and candidates, listing
+  publisher: Kentucky Legislative Ethics Commission
+  url: https://klec.ky.gov/Reports/Pages/Legislators-and-Candidates.aspx
+  terms_url: https://kentucky.gov/policies/Pages/disclaimer.aspx
+  terms_read_on: 2026-12-09
+  basis: 'Statements the Commission posts for public view, home addresses redacted by the Commission. The Kentucky.gov disclaimer states no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md) that links each statement.'
+  licence_spdx: null
+  attribution: Kentucky Legislative Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: KY
+  hosts: [klec.ky.gov]
+  robots_decisions:
+    - {
+        url: 'https://klec.ky.gov/Reports/Pages/Legislators-and-Candidates.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). One page: the current statement of every Senator and Representative (filed by February 15, covering the prior calendar year), linked by name under /Reports/Disclosure/<name>.pdf, and the statements of members-elect and candidates under /Reports/Candidates/<name>.pdf; statements of the four years before are released on request and are not listed. No year is printed per statement, so none is kept. Only the listing is read; the statements are linked, never fetched (D-942). robots.txt answered 404.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: nh-ethics-complaints
+  kind: dataset
+  name: New Hampshire Legislative Ethics Committee complaint dispositions
+  publisher: New Hampshire General Court, Legislative Ethics Committee
+  url: https://gc.nh.gov/ethics/complaints/
+  terms_url: https://www.nh.gov/policies/privacy-policy
+  terms_read_on: 2026-12-09
+  basis: 'Public documents in which the Legislative Ethics Committee disposes of complaints against legislators. gc.nh.gov links no terms of use; its privacy link goes to the State privacy policy on www.nh.gov, which refuses automated requests and was read from a Wayback capture for nh-sos on 2026-12-09: no limit on reading or reusing public pages. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: New Hampshire General Court, Legislative Ethics Committee
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: NH
+  hosts: [gc.nh.gov]
+  robots_decisions:
+    - {
+        url: 'https://gc.nh.gov/ethics/complaints/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-15 }
+  fields: ['Complaint <year>-<n> - <document>']
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). One page of links, newest first, each `Complaint <year>-<n> - <document>` to a PDF on gc.nh.gov/ethics/Complaints/ (1993 to 2026; 19 links): Special Report, Informal Resolution, Decision Following Initial Review, Letter of Admonishment, Letter of Caution, and one Report of Preliminary Investigation, which is not a disposition and is not shown. The listing names no one: the respondent is read from the document's opening (`In the Matter of`, `In re`, `Respondent`). The documents read on 2026-12-15 are scans with no text layer, so they are skipped and counted until a text layer exists. robots.txt disallows only AhrefsBot and sets Crawl-delay 11 for every agent; the page sends neither ETag nor Last-Modified, so the text hash decides whether it changed. The statements (gc.nh.gov/ethics/financial_disclosure/) are an ASP.NET search form and are not read."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: nd-ethics-resolutions
+  kind: dataset
+  name: North Dakota Ethics Commission public resolutions of complaints
+  publisher: North Dakota Ethics Commission
+  url: https://www.ethicscommission.nd.gov/complaint-resolution
+  terms_url: https://www.nd.gov/disclaimer
+  terms_read_on: 2026-12-15
+  basis: 'Matters the Commission resolves in public and publishes on its site. The nd.gov disclaimer the site links states no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: North Dakota Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: ND
+  hosts: [www.ethicscommission.nd.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ethicscommission.nd.gov/complaint-resolution',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  fields: [In the Matter of]
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). The Complaint Resolution page holds a dashboard of counts by year (never read) and the section Public Resolution of Complaints: one link per matter, `In the Matter of: <respondent>`, to a page on the same host that gives the Commission's account of the resolution (an order adopting a report and recommendation, a settlement agreement) and links its papers. Three matters on 2026-12-15, one naming a body and no person. The matter page itself is the document read for the quote; its papers are linked, never fetched, and the investigation files it links are never read. The Commission withholds residential addresses from what it posts. robots.txt (the Drupal default) allows the pages; Last-Modified is the time of the request, so the text hash decides whether a page changed. Statements of interest are on soi.sos.nd.gov, a script-rendered search, and are not read."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ar-ethics-decisions
+  kind: dataset
+  name: Arkansas Ethics Commission decisions in contested matters
+  publisher: Arkansas Ethics Commission
+  url: https://www.arkansasethics.com/2413-2/
+  terms_url: https://portal.arkansas.gov/acceptable-use/
+  terms_read_on: 2026-12-15
+  basis: 'Decisions the Commission publishes under Ark. Code Ann. 25-19-108(a)(4). arkansasethics.com links no terms page; the state portal acceptable use policy places no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Arkansas Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: AR
+  hosts: [www.arkansasethics.com]
+  robots_decisions:
+    - {
+        url: 'https://www.arkansasethics.com/2413-2/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-15 }
+  fields: ['Contested Matter #', Date Ordered, Respondent]
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). One table of 61 decisions in contested matters, newest first (2003 to 2025): the matter number links the final order (a PDF under /wp-content/uploads/, some links written with http), the date ordered, and the respondent (candidates, officeholders, committees, lobbyists and firms, sometimes with a role after a comma). Every row is a decided matter. The orders read on 2026-12-15 are scans with no text layer, so they are skipped and counted until a text layer exists. robots.txt allows every path. The page sends neither ETag nor Last-Modified. Statements of financial interest are in the Secretary of State's script-rendered disclosure system and are not read."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: dc-ethics-orders
+  kind: dataset
+  name: District of Columbia Board of Ethics and Government Accountability orders and negotiated dispositions
+  publisher: District of Columbia Board of Ethics and Government Accountability
+  url: https://bega.dc.gov/publications?type=1421
+  terms_url: https://dc.gov/page/terms-and-conditions-use
+  terms_read_on: 2026-12-15
+  basis: 'Orders and negotiated dispositions the Board publishes. The dc.gov Terms and Conditions of Use license the site content under Creative Commons Attribution 3.0 and state no limit on automated reading. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: CC-BY-3.0
+  attribution: District of Columbia Board of Ethics and Government Accountability
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: DC
+  hosts: [bega.dc.gov]
+  robots_decisions:
+    - {
+        url: 'https://bega.dc.gov/publications?type=1421',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://bega.dc.gov/publications?type=1461',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  fields: [Date, Title, Body, Reference, Attachment]
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). Two publication listings, ten a page, newest first, paged by ?page=<n>: Orders (type=1421, 9 pages) and Dispositions (type=1461, 16 pages, every one a Negotiated Disposition). Each row prints the date, a title `<case number> [In re] <respondent> <document>`, a summary (never read), the case number and the attached PDFs under /sites/bega/files/publication/attachments/. An order is shown only when its title names a disposition (Final Decision & Order, Final Order, Dismissal Order, Ministerial Fine Order, Consent Order); notices, scheduling orders and orders on motions are open papers and are skipped. Respondents are mostly District employees, matched only through reviewed aliases; several PDFs are redacted by the Board. robots.txt sets Crawl-delay 10 and disallows only Drupal system folders. Last-Modified is the time of the request, so the text hash decides whether a page changed. Financial disclosure statements are filed through a sign-in and have no public listing.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: vt-ethics-fds
+  kind: dataset
+  name: Vermont State Ethics Commission financial disclosure statements, listing
+  publisher: Vermont State Ethics Commission
+  url: https://ethicscommission.vermont.gov/financial-disclosure
+  terms_url: https://www.vermont.gov/policies
+  terms_read_on: 2026-12-15
+  basis: 'Statements the Commission posts for public view. The vermont.gov policies the site links limit only the reuse of photographs and state no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md) that links each statement.'
+  licence_spdx: null
+  attribution: Vermont State Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: VT
+  hosts: [ethicscommission.vermont.gov]
+  robots_decisions:
+    - {
+        url: 'https://ethicscommission.vermont.gov/financial-disclosure',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://ethicscommission.vermont.gov/filings/all/2025-12-01/2026-12-14',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: false, checked_on: 2026-12-15 }
+  fields: [Name]
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). The Financial Disclosures page's menu links one page per filing year, newest first: the 2024 to 2027 pages (/filings/all/<from>/<to>, /disclosures-show/all/<from>/<to>) print each statement on the page under a heading with the filer's name (120 for 2026); the 2019 to 2023 pages link each statement's PDF as `<Last>, <First> <year> Disclosure`. Filers are executive officers, county officers (sheriffs, state's attorneys), and the Commission's members and director. Only the heading or the link text is read: the statements' contents (income, holdings, a spouse's name, addresses, signatures) are never read past the parser, the PDFs are never fetched, and a printed statement is linked by its year page, whose accordion ids change on every request. Legislators and candidates file with the Secretary of State and are not here; the Commission publishes no enforcement orders (its complaints are confidential). robots.txt disallows every path to a list of AI crawlers by name and only system folders to every other agent; the year pages send an ETag."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: tx-ethics-orders
+  kind: dataset
+  name: Texas Ethics Commission sworn complaint orders
+  publisher: Texas Ethics Commission
+  url: https://www.ethics.texas.gov/enforcement/complaints/?sort=date_issued-DESC&per=all
+  terms_url: https://www.ethics.texas.gov/sitepolicies/
+  terms_read_on: 2026-12-13
+  basis: 'Orders in sworn complaint matters that the Commission makes public. The site policies page, read for tx-lobby-activities on 2026-12-13, describes site logging and security monitoring only and states no restriction on reuse or automated access. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Texas Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: TX
+  hosts: [www.ethics.texas.gov, www.ethics.state.tx.us]
+  robots_decisions:
+    - {
+        url: 'https://www.ethics.texas.gov/enforcement/complaints/?sort=date_issued-DESC&per=all',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). The Open Orders table of the sworn complaints page, every row on one page (per=all): Order # (the order's link), Respondent, Date Issued and Year Filed; 1,638 orders on 2026-12-15. An order that dismisses a complaint or finds only a technical or de minimis violation is confidential and is never listed. Older orders are served from www.ethics.state.tx.us. Only the order's link, number and date issued and the respondent are read; the respondent's name stays in memory for the reviewed-alias match (D-084). The order sampled on 2026-12-15 was a scan with no text layer; a scan is counted and writes no row until a document carries text. robots.txt of www.ethics.texas.gov disallows only /wp-admin/; www.ethics.state.tx.us has no robots.txt (404). The personal financial statements are filed through a sign-in and are not read."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: fl-ethics-orders
+  kind: dataset
+  name: Florida Commission on Ethics final orders and quarterly listings of unpublished final orders
+  publisher: Florida Commission on Ethics
+  url: https://ethics.state.fl.us/Research/Orders.aspx
+  terms_url: https://ethics.state.fl.us/TermsOfUse.aspx
+  terms_read_on: 2026-12-15
+  basis: 'Final orders the Commission publishes. Its Terms of Use page is a disclaimer only (the information is unverified and official sources should be consulted) and states no limit on automated reading or reuse. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Florida Commission on Ethics
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: FL
+  hosts: [ethics.state.fl.us]
+  robots_decisions:
+    - {
+        url: 'https://ethics.state.fl.us/Research/Orders.aspx',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). The orders page links one PDF Listing of Unpublished Final Orders per quarter, read from 2018 (33 listings and 633 rows on 2026-12-15; D-1024), and a table of orders by respondent whose Final Order links are read (212 on 2026-12-15); recommended orders, opinions and mandates are not read. Each listing row is one respondent's final order: its code, order number and respondent are read, and its disposition is the listing's own legend for the code; the law column is never read. The quarterly listings have a text layer; many older table orders are scans, which are counted and write no row. The respondent's name stays in memory for the reviewed-alias match (D-084). The statements are a script-rendered search (disclosure.floridaethics.gov) and are not read. robots.txt answered 404."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ga-ethics-orders
+  kind: dataset
+  name: Georgia State Ethics Commission final orders
+  publisher: Georgia State Ethics Commission
+  url: https://ethics.ga.gov/final-orders/
+  terms_url: https://ethics.ga.gov/privacy-security/
+  terms_read_on: 2026-12-13
+  basis: 'Final orders the Commission publishes. Its privacy and security page, read for ga-ethics-commission on 2026-12-13, describes the visit data the site logs and states no reuse terms and no limit on automated reading. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Georgia State Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: GA
+  hosts: [ethics.ga.gov]
+  robots_decisions:
+    - {
+        url: 'https://ethics.ga.gov/final-orders/',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-15,
+      }
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). One page of final orders by year, each a PDF under ethics.ga.gov/wp-content linked as "<case number(s)> <respondent>" (401 on 2026-12-15). Only the link, the case number and the respondent are read; the respondent''s name stays in memory for the reviewed-alias match (D-084). The order sampled on 2026-12-15 was a scan with no text layer; a scan is counted and writes no row until a document carries text. The statements are a legacy search and a sign-in and are not read. robots.txt disallows every path for every agent but one link checker; recorded, not obeyed (D-982).'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: il-ethics-decisions
+  kind: dataset
+  name: Illinois Executive Ethics Commission disciplinary decisions
+  publisher: Illinois Executive Ethics Commission
+  url: https://eec.illinois.gov/publications/disciplinary-decisions.html
+  terms_url: https://www.illinois.gov/about/privacy.html
+  terms_read_on: 2026-12-15
+  basis: 'Decisions the Commission publishes under the State Officials and Employees Ethics Act. The State of Illinois legal notices the site links disclaim liability, warranties and endorsement and state no limit on automated reading or reuse. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Illinois Executive Ethics Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: IL
+  hosts: [eec.illinois.gov]
+  robots_decisions:
+    - {
+        url: 'https://eec.illinois.gov/publications/disciplinary-decisions.html',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-15,
+      }
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). The page's table is filled by its own script from a JSON file on the same host that the table element names (data-asset-table-api; no key). Subject Name (with the decision's link), Case Number and Action Date are read (71 decisions on 2026-12-15); the jurisdiction, fiscal year, nature of the violation and agency columns are never read. Most subjects are executive-branch employees; a name stays in memory and links only through a reviewed alias (D-084). The decision sampled on 2026-12-15 was a scan with no text layer; a scan is counted and writes no row until a document carries text. The Secretary of State's statements search did not answer in the survey and is not read. robots.txt allows every path for every agent it does not name."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: mn-ethics-enforcement
+  kind: dataset
+  name: Minnesota Campaign Finance and Public Disclosure Board enforcement actions
+  publisher: Minnesota Campaign Finance and Public Disclosure Board
+  url: https://cfb.mn.gov/citizen-resources/the-board/board-decisions/enforcement-actions/date/
+  terms_url: https://cfb.mn.gov/publications/legal/laws-rules-policy/data-access-policy-and-procedure/
+  terms_read_on: 2026-12-15
+  basis: 'Enforcement decisions the Board publishes. The Board publishes no web site terms of use; its data access policy, read for mn-lobby-principal-spending on 2026-12-15, concerns requests for public data and states no limit on reuse or automated access. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Minnesota Campaign Finance and Public Disclosure Board
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: MN
+  hosts: [cfb.mn.gov]
+  robots_decisions:
+    - {
+        url: 'https://cfb.mn.gov/citizen-resources/the-board/board-decisions/enforcement-actions/date/',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-15,
+      }
+  notes: "Read through the fetcher on 2026-12-15 (200, no challenge). The enforcement actions table by date, since 2005: Resolution Date, Respondent(s), Action Taken and the matter's Document Index link are read (1,044 resolved matters on 2026-12-15); the complainant and subject columns are never read. A matter is shown only when its action is Agreements, Audit report, Dismissal or Findings. A matter's document index (about 600 KB) is requested only when one of its respondents links through a reviewed alias, and only its disposition documents are read (an agreement, findings, an order, a dismissal, a decision or an audit report), never the complaint, a response or the probable cause step. The agreement read on 2026-12-15 had a text layer. Names stay in memory (D-084). The statements pages answer a block page and are not read. robots.txt disallows every path for every agent; recorded, not obeyed (D-982)."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ct-ethics-enforcement
+  kind: dataset
+  name: Connecticut Office of State Ethics enforcement actions
+  publisher: Connecticut Office of State Ethics
+  url: https://portal.ct.gov/ethics/enforcement-actions/enforcement-actions/enforcement-actions-2023---2033
+  terms_url: https://portal.ct.gov/policies/disclaimer
+  terms_read_on: 2026-12-09
+  basis: 'Enforcement actions the Office publishes. The CT.gov disclaimer, read for ct-sos on 2026-11-29 and in the ethics survey on 2026-12-09, states no limit on automated reading or reuse. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Connecticut Office of State Ethics
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: CT
+  hosts: [portal.ct.gov]
+  robots_decisions:
+    - {
+        url: 'https://portal.ct.gov/ethics/enforcement-actions/enforcement-actions/enforcement-actions-2023---2033',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://portal.ct.gov/ethics/enforcement-actions/enforcement-actions/enforcement-actions-2010-to-2021?archived=true',
+        decision: allowed,
+        rule: 'Allow: /',
+        checked_on: 2026-12-15,
+      }
+  notes: 'Read through the fetcher on 2026-12-15 (200, no challenge). Two pages of enforcement actions, the 2023 to 2033 page and the archived 2010 to 2021 page (the earlier pages are not read; D-1024): each paragraph links its docket ("Docket No. ...") and names the respondent ("In the Matter of a Complaint against <name>"); 84 dockets on 2026-12-15. Only the docket link and its title, the respondent and the date the paragraph gives are read; the narrative, the penalty and the employer are never kept, and a press release linked beside a docket is not read. The respondent''s name stays in memory for the reviewed-alias match (D-084). The docket sampled on 2026-12-15 was a scan with no text layer; a scan is counted and writes no row until a document carries text. The statements application answers a CAPTCHA and is not read. robots.txt allows every path but a list of beta, search and system paths.'
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: courtlistener-fd
+  kind: crawl_host
+  name: 'CourtListener financial disclosure reports of judges, quarterly bulk file (the index only)'
+  publisher: 'Free Law Project'
+  url: https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/bulk-data/
+  terms_url: https://www.courtlistener.com/terms/
+  terms_read_on: null
+  basis: 'Financial disclosure reports that federal judges file under the Ethics in Government Act, which Free Law Project collects and publishes in its bulk files. Each report is linked, never fetched or parsed (D-942).'
+  licence_spdx: null
+  attribution: 'Free Law Project, CourtListener'
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: US
+  hosts: [com-courtlistener-storage.s3-us-west-2.amazonaws.com, storage.courtlistener.com]
+  robots_decisions:
+    - {
+        url: 'https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/bulk-data/financial-disclosures-2026-09-30.csv.bz2',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [id, year, filepath, report_type, is_amended, person_id]
+  notes: "Read without a key (D-981) on 2026-12-15: the bucket listing of the prefix bulk-data/financial-disclosures- names one file per edition (financial-disclosures-<YYYY-MM-DD>.csv.bz2, monthly to quarterly, newest 2026-09-30, 5.6 MB packed, 27 MB unpacked) beside the sibling tables of the reports' contents (gifts, investments, spousal income and the like), which share the prefix and are never read. The 2026-09-30 file holds 32,336 reports of 3,392 judges, every one stored under us/federal/judicial/financial-disclosures/, so the index has federal judges only; years 1987 to 2022. It is a PostgreSQL COPY export (a backslash escapes a quote); only the six fields are read, and the addendum text, thumbnails and hashes are dropped at parse. report_type is the CourtListener code: -1 Unknown Report (13,879 reports, no kind, counted only), 0 Nomination Report, 1 Initial Report, 2 Annual Report, 3 Final Report. A report links a person only when the people bundle holds the same CourtListener person (courtlistener:<person_id>) and the name the report's file carries agrees with the person's; the PDF on storage.courtlistener.com (a HEAD answered 200, application/pdf) is the document link and the edition file the source link. The terms page answered 403 to the pipeline user agent on 2026-12-14 and 2026-12-15, so its reading waits for OI-local-fetches, as for the courtlistener row. robots.txt answered 404 on both hosts."
+  fetch_class: dataset
+  cadence: on_publication
+  publication:
+    name: 'Free Law Project publishes a new edition of the bulk files every month or quarter; the listing is checked daily'
+    every_days: 1
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+
+- id: tx-scjc-sanctions
+  kind: dataset
+  name: Texas State Commission on Judicial Conduct public sanctions
+  publisher: Texas State Commission on Judicial Conduct
+  url: https://www.scjc.texas.gov/discipline/public-sanctions/
+  terms_url: https://www.txcourts.gov/site-policies/
+  terms_read_on: 2026-12-15
+  basis: 'Public sanctions the Commission issues and publishes as final orders. The Texas Judicial Branch site policies the Commission links (accessibility, open records, privacy and security, linking) state no limit on automated reading or reuse of public pages. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: Texas State Commission on Judicial Conduct
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: TX
+  hosts: [www.scjc.texas.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.scjc.texas.gov/discipline/public-sanctions/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-15 }
+  notes: "Read through the pipeline host lock on 2026-12-15 (200, no challenge). The public sanctions page links one page per fiscal year (Issued FY 2000 to Issued FY 2027, /discipline/public-sanctions/fy<YYYY>/); the pages from FY 2018 are read (D-1016). Each holds one table with the headings Judge, Date Issued, Court, Case Number(s) and Action; the action cell links the signed order (a PDF under /media/ with a text layer: a public admonition, reprimand or warning, or an order of additional education), whose link text is kept as the disposition and the case numbers as the title. The FY 2019 and FY 2026 pages were read and share the layout; a page without that table stops the publisher's read as a changed layout. The Court column (the judge's court, city and county) is never read past the parser (D-084). The suspensions, resignations and private sanctions pages are not read. Dates print as MM/DD/YY or MM/DD/YYYY. robots.txt answered 404; the pages send neither ETag nor Last-Modified, so the text hash decides whether a page changed."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+  credit: false
+
+- id: ca-cjp-decisions
+  kind: dataset
+  name: California Commission on Judicial Performance public decisions by judge's name
+  publisher: California Commission on Judicial Performance
+  url: https://cjp.ca.gov/decisions_by_judges/
+  terms_url: https://cjp.ca.gov/use/
+  terms_read_on: 2026-12-15
+  basis: 'Public discipline decisions of the Commission and the Supreme Court. The Conditions of Use (dated October 26, 2009) state that information on the site is, unless otherwise indicated, considered to exist in the public domain and may be distributed or copied as permitted by law, and set no limit on automated reading. A non-commercial public-interest use (docs/crawl-policy.md).'
+  licence_spdx: null
+  attribution: California Commission on Judicial Performance
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  state: CA
+  hosts: [cjp.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://cjp.ca.gov/decisions_by_judges/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  notes: 'Read through the pipeline host lock on 2026-12-15 (200, no challenge). One page, Decisions by Judge''s Name, A to Z: one line per decision, "<FAMILY NAME>, <Given> – <court>, <disposition> (<year>)", the family name linking the decision''s PDF under /wp-content/uploads/sites/40/ (the 2026 decision read had a text layer); 260 lines on 2026-12-15, back to the 1970s, every one read. The disposition is the last comma-separated part before the year (for example Public Admonishment by Commission, Censure by Supreme Court, Case Dismissed by the Commission); the court is never kept (D-084). The court cases about the Commission listed below the decisions (Other Cases Relating to the Commission) are not read, nor are the pending cases page (matters not decided) and the private discipline summaries (no names). robots.txt allows the path for every agent (its Crawl-delay of 10 is not part of the standard). The page sends Last-Modified.'
   fetch_class: crawl
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }

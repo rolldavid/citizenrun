@@ -1,5 +1,6 @@
 import { insertNotificationRows, likeRow } from '@citizenrun/db';
 import {
+  getTestDb,
   idAt,
   insertBlock,
   insertBookmark,
@@ -12,15 +13,18 @@ import {
   insertPostMedia,
   insertPostTag,
   insertReport,
+  insertSuggestion,
   insertUpload,
   insertUser,
+  insertUserAffinity,
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import { newId } from '@citizenrun/shared';
+import { FeedPageSchema, newId } from '@citizenrun/shared';
+import type { FeedPage } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
@@ -32,6 +36,13 @@ import type { TestAuth, TestResponse } from '../../testing/request.ts';
 // issues, districts, bookmarks or private declaration (INV-05, INV-18).
 
 let testApp: TestApp;
+
+beforeAll(async () => {
+  // The feed routes write feed_events and may write feed_features, which have no default partition.
+  const harness = getTestDb();
+  await harness.execute(sql`select os_ensure_month_partitions('feed_events', 2)`);
+  await harness.execute(sql`select os_ensure_month_partitions('feed_features', 2)`);
+});
 
 beforeEach(async () => {
   testApp = await createTestApp();
@@ -49,6 +60,8 @@ type World = {
   vPost: string;
   /** What only U may know: issue ids, district ids, the bookmarked office, the private declaration. */
   privateIds: string[];
+  /** The two offices among privateIds: public rows the feed may show anyone for its own reasons. */
+  officeIds: string[];
 };
 
 async function member(overrides: Parameters<typeof insertUser>[1] = {}): Promise<Member> {
@@ -104,6 +117,11 @@ async function world(): Promise<World> {
   );
   const bookmarked = await insertOffice(db);
   await insertBookmark(db, { userId: u.id, officeId: bookmarked.id });
+  // U's affinity weights, with the marker in a key.
+  await insertUserAffinity(db, { userId: u.id, kind: 'issue', key: value, weight: 0.3 });
+  // Each is suggested to the other, so each one's suggestions show the other.
+  await insertSuggestion(db, { userId: v.id, targetType: 'user', targetId: u.id });
+  await insertSuggestion(db, { userId: u.id, targetType: 'user', targetId: z.id });
 
   // U's live post (tagging V), a comment on it with a reply, a follow, a block and a report.
   const uPost = await insertPost(db, { authorId: u.id, caption: 'Fixture post by U.' });
@@ -142,6 +160,7 @@ async function world(): Promise<World> {
     uPost: uPost.id,
     uComment: uComment.id,
     vPost: vPost.id,
+    officeIds: [bookmarked.id, privateOffice.id],
     privateIds: [
       ...issueIds,
       ...districts.map((district) => district.id),
@@ -161,7 +180,14 @@ function markedForms(): string[] {
 }
 
 type Answer = { status: number; body: string };
-type Call = { label: string; send: () => Promise<Answer> };
+/** One call; `status` is the answer expected when it is not a success. */
+type Call = {
+  label: string;
+  send: () => Promise<Answer>;
+  status?: number;
+  /** The answer lists public offices chosen by public signals (the feed), so office ids may appear. */
+  showsOffices?: boolean;
+};
 
 async function answer(pending: Promise<TestResponse>): Promise<Answer> {
   const response = await pending;
@@ -189,6 +215,16 @@ function calls(w: World, actor: Member): Call[] {
   // The writes' own rows, made as the run goes.
   let createdPost: string | null = null;
   let createdComment: string | null = null;
+  // The actor's first feed page, whose first item the event and the hide name.
+  let feedPage: FeedPage | null = null;
+  const firstItem = () => {
+    const item = feedPage?.items[0];
+    return {
+      snapshotId: feedPage?.snapshotId ?? newId(),
+      position: item?.position ?? 0,
+      itemKey: item?.key ?? 'set_location',
+    };
+  };
   const other = actor.id === w.u.id ? w.v : w.u;
   const othersPost = actor.id === w.u.id ? w.vPost : w.uPost;
   return [
@@ -239,6 +275,31 @@ function calls(w: World, actor: Member): Call[] {
     { label: 'E-USR-08', send: () => remove(`/v1/users/${w.z.id}/block`) },
     { label: 'E-USR-06', send: () => remove(`/v1/users/${other.id}/follow`) },
     { label: 'E-POST-03', send: () => remove(`/v1/posts/${createdPost ?? ''}`) },
+    {
+      label: 'E-FEED-01',
+      showsOffices: true,
+      send: async () => {
+        const response = await get('/v1/feed');
+        if (response.status === 200) {
+          feedPage = FeedPageSchema.parse(JSON.parse(response.body));
+        }
+        return response;
+      },
+    },
+    {
+      label: 'E-FEED-02',
+      send: () =>
+        post('/v1/feed/events', {
+          sessionId: newId(),
+          events: [
+            { ...firstItem(), event: 'impression' },
+            { ...firstItem(), event: 'dwell', value: 4000 },
+            { ...firstItem(), event: 'open' },
+          ],
+        }),
+    },
+    { label: 'E-FEED-04', send: () => get('/v1/suggestions') },
+    { label: 'E-FEED-03', send: () => post('/v1/feed/hide', firstItem()) },
   ];
 }
 
@@ -251,6 +312,34 @@ function loggedOutCalls(w: World): Call[] {
     { label: 'E-POST-02', send: () => get(`/v1/posts/${w.uPost}`) },
     { label: 'E-CMT-01', send: () => get(`/v1/posts/${w.uPost}/comments`) },
     { label: 'E-CMT-04', send: () => get(`/v1/comments/${w.uComment}/replies`) },
+    // The feed routes need a session.
+    { label: 'E-FEED-01', send: () => get('/v1/feed'), status: 401 },
+    {
+      label: 'E-FEED-02',
+      send: () =>
+        answer(
+          testApp.request.post('/v1/feed/events', {
+            body: {
+              sessionId: newId(),
+              events: [
+                { snapshotId: newId(), position: 0, itemKey: 'set_location', event: 'open' },
+              ],
+            },
+          }),
+        ),
+      status: 401,
+    },
+    {
+      label: 'E-FEED-03',
+      send: () =>
+        answer(
+          testApp.request.post('/v1/feed/hide', {
+            body: { snapshotId: newId(), position: 0, itemKey: 'set_location' },
+          }),
+        ),
+      status: 401,
+    },
+    { label: 'E-FEED-04', send: () => get('/v1/suggestions'), status: 401 },
   ];
 }
 
@@ -266,6 +355,11 @@ describe('TEST-social-privacy-markers', () => {
       'objects',
     );
     expect(stored?.text.toLowerCase().split(marker().toLowerCase())).toHaveLength(6);
+    const affinities = await testApp.deps.db.execute<{ key: string }>(
+      sql`select key from user_affinities where user_id = ${w.u.id}::uuid`,
+      'objects',
+    );
+    expect(affinities.map((row) => row.key)).toEqual([marker()]);
 
     const forms = markedForms();
     const runs: Array<{ who: string; calls: Call[]; others: boolean }> = [
@@ -278,13 +372,20 @@ describe('TEST-social-privacy-markers', () => {
       for (const call of run.calls) {
         const label = `${call.label} as ${run.who}`;
         const response = await call.send();
-        expect(response.status, label).toBeLessThan(300);
+        if (call.status === undefined) {
+          expect(response.status, label).toBeLessThan(300);
+        } else {
+          expect(response.status, label).toBe(call.status);
+        }
         const body = response.body.toLowerCase();
         for (const form of forms) {
           expect(body, label).not.toContain(form);
         }
         if (run.others) {
-          for (const id of w.privateIds) {
+          const ids = call.showsOffices
+            ? w.privateIds.filter((id) => !w.officeIds.includes(id))
+            : w.privateIds;
+          for (const id of ids) {
             expect(body, `${label}: ${id}`).not.toContain(id.toLowerCase());
           }
         }
@@ -300,6 +401,7 @@ describe('TEST-social-privacy-markers', () => {
         'E-SAFE-01',
         'E-NOTIF-01',
         'E-NOTIF-02',
+        ...Array.from({ length: 4 }, (_, i) => `E-FEED-0${String(i + 1)}`),
       ].sort(),
     );
   });

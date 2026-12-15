@@ -31,6 +31,8 @@ type OpsAlertName =
   | 'dumpStale'
   | 'connectionsHigh'
   | 'dbSizeHigh'
+  | 'dbLoggingPaused'
+  | 'partitionMissing'
   | 'bundleStale'
   | 'bundleRejected'
   | 'bundleHeld'
@@ -98,6 +100,16 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.dbSizeHigh.subject', options),
         body: t('notifications:opsAlert.dbSizeHigh.body', options),
+      };
+    case 'db_logging_paused':
+      return {
+        subject: t('notifications:opsAlert.dbLoggingPaused.subject', options),
+        body: t('notifications:opsAlert.dbLoggingPaused.body', options),
+      };
+    case 'partition_missing':
+      return {
+        subject: t('notifications:opsAlert.partitionMissing.subject', options),
+        body: t('notifications:opsAlert.partitionMissing.body', options),
       };
     case 'bundle_stale':
       return {
