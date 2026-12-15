@@ -1,0 +1,22 @@
+# DATA-records-daily (Delaware). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 153rd and 154th General Assemblies, read 2026-12-15.
+# Own source: the General Assembly's roll-call listing, read 2026-12-15.
+state: DE
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:de/government'
+  sessions:
+    - id: '153'
+      name: '153rd General Assembly (2025-2026)'
+      start: 2025-01-14
+      end: 2026-06-30
+    - id: '154'
+      name: '154th General Assembly (2027-2028)'
+      start: 2027-01-12
+      end: 2028-06-30
+own_source:
+  host: legis.delaware.gov
+  listing_url: 'https://legis.delaware.gov/json/RollCall/GetAllRollCallsByChamberId'
+  format: json
+  parser: null
+  reason: 'needs a search: the roll-call listing is a JSON service that answers a posted form (General Assembly and chamber), with one PDF per roll call; no Delaware parser is built'
+chambers: [de-house, de-senate]
