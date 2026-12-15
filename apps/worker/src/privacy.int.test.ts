@@ -89,6 +89,12 @@ import { avatarUpload, setAvatarColumns } from './lib/media/testing/avatar-uploa
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
 import { mlExportJob } from './jobs/ml/export.ts';
+import { modelsPollJob } from './jobs/ml/models-poll.ts';
+import {
+  feedModelFixture,
+  feedParityFixture,
+  metricsFixture,
+} from './jobs/ml/models-poll.fixtures.ts';
 import { moderatePhoto } from './jobs/moderate/photo.ts';
 import { moderateRelease } from './jobs/moderate/release.ts';
 import { moderateSweep } from './jobs/moderate/sweep.ts';
@@ -1965,6 +1971,45 @@ async function mlExportPaths(): Promise<void> {
   expect(anyLineHolds(postItemKey(post.id))).toBe(false);
 }
 
+// A valid fixture model registered from the data bucket; its object keys and its trees reach no
+// log line.
+async function modelsPollPaths(): Promise<void> {
+  const version = '20270104-aaaaaaa';
+  const prefix = `models/feed_engage/${version}/`;
+  const files = [
+    ['model.json', feedModelFixture('feed_engage', version)],
+    ['metrics.json', metricsFixture('feed_engage', version)],
+    ['parity.json', feedParityFixture('feed_engage', version)],
+  ] as const;
+  for (const [file, value] of files) {
+    await putTestObject(
+      'data',
+      `${prefix}${file}`,
+      new TextEncoder().encode(JSON.stringify(value)),
+      'application/json',
+    );
+  }
+
+  // Retry: the data bucket does not exist, so the listing throws.
+  const retried = await runJob(modelsPollJob, {}, { storage: { data: await missingDataBucket() } });
+  expect(retried.outcome).toBe('failed');
+
+  // Success: one candidate row; the logs carry the name, the version and counts only.
+  const done = await runJob(modelsPollJob, {});
+  expect(done.outcome).toBe('completed');
+  const registered = await getTestDb().execute<{ n: number }>(
+    sql`select count(*)::int as n from model_versions
+        where name = 'feed_engage' and version = ${version} and status = 'candidate'`,
+    'objects',
+  );
+  expect(registered[0]?.n).toBe(1);
+
+  await expectNoMarkerOutsideRows();
+  for (const text of [prefix, 'leaf_value', 'valid_auc', 'parity-v1']) {
+    expect(anyLineHolds(text), text).toBe(false);
+  }
+}
+
 const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'ops.dead': { covered: true, run: deadLetterPaths },
   'ops.alert': { covered: true, run: opsAlertPaths },
@@ -2076,6 +2121,11 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     covered: true,
     run: mlExportPaths,
     noPermanentPath: 'the payload is empty; every failure is retried (J-ml.export)',
+  },
+  'models.poll': {
+    covered: true,
+    run: modelsPollPaths,
+    noPermanentPath: 'a refused model is an outcome written to rejected.json, not a job failure',
   },
   'partitions.ensure': {
     covered: false,
@@ -2278,6 +2328,10 @@ describe('worker privacy', () => {
 
   it('the training export never logs a user, a caption or an item', async () => {
     await runCovered('ml.export');
+  });
+
+  it('model registration never logs an object key or a model', async () => {
+    await runCovered('models.poll');
   });
 
   it('the size alert carries only its size', async () => {

@@ -26,6 +26,7 @@ import { legalHoldJob } from './jobs/legal/hold.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
 import { mlExportJob } from './jobs/ml/export.ts';
+import { modelsPollJob } from './jobs/ml/models-poll.ts';
 import { moderatePhoto } from './jobs/moderate/photo.ts';
 import { moderateRelease } from './jobs/moderate/release.ts';
 import { moderateSweep } from './jobs/moderate/sweep.ts';
@@ -107,6 +108,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   suggestionsBuildJob,
   affinityDecayJob,
   mlExportJob,
+  modelsPollJob,
   partitionsEnsureJob,
   moneyPoll,
   moneyLoad,
@@ -305,6 +307,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'once',
+  },
+  // Every 15 minutes, off the quarter hours the bundle poll takes.
+  {
+    id: 'S-models.poll',
+    queue: 'models.poll',
+    cron: '7,22,37,52 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
   },
   // Hourly; a weekly money bundle is loaded within the hour of its publication.
   {

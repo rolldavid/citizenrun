@@ -239,6 +239,7 @@ describe('the queue registry', () => {
       'suggestions.build': ['stately', 600, 3600, 7200, 60],
       'affinity.decay': ['stately', 600, 3600, 3600, 60],
       'ml.export': ['stately', 900, 3600, 10800, 60],
+      'models.poll': ['stately', 120, 1800, 900, null],
       'partitions.ensure': ['stately', 300, 3600, 300, null],
       'money.poll': ['singleton', 60, 900, 300, null],
       'money.load': ['singleton', 300, 3600, 14400, 60],
@@ -716,6 +717,7 @@ describe('the queue registry', () => {
         ['S-affinity.decay', '25 10 * * *', 'once'],
         ['S-partitions.ensure', '35 6 * * *', 'once'],
         ['S-ml.export', '30 10 * * 0', 'once'],
+        ['S-models.poll', '7,22,37,52 * * * *', 'skip'],
         ['S-money.poll', '45 * * * *', 'skip'],
         ['S-record-reports.export', '40 5 * * *', 'once'],
         ['S-record-overrides.export', '45 5 * * *', 'once'],
@@ -1024,6 +1026,7 @@ describe('the account job queues and schedules', () => {
         'db.size-check',
         'field-reports.export',
         'ml.export',
+        'models.poll',
         'moderate.sweep',
         'money.poll',
         'notify.deadlines',
@@ -2065,6 +2068,85 @@ describe('the training export queue and schedule', () => {
     expect(await enqueue('ml.export', {})).not.toBeNull();
     expect(await enqueue('ml.export', {})).toBeNull();
     expect(await peekQueue('ml.export')).toHaveLength(1);
+  });
+});
+
+describe('the model registration queue and schedule', () => {
+  it('models.poll is registered with its options and its schedule', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) => definition.name === 'models.poll');
+    expect(registry).toHaveLength(1);
+
+    const boss = await startBoss();
+    await boss.deleteQueue('models.poll');
+    const workOptions = new Map<string, unknown>();
+    vi.spyOn(boss, 'work').mockImplementation((name: string, options: unknown) => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    });
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const queue = await boss.getQueue('models.poll');
+    expect({
+      policy: queue?.policy,
+      retryLimit: queue?.retryLimit,
+      retryBackoff: queue?.retryBackoff,
+      retryDelay: queue?.retryDelay,
+      retryDelayMax: queue?.retryDelayMax,
+      expireInSeconds: queue?.expireInSeconds,
+      heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+      deleteAfterSeconds: queue?.deleteAfterSeconds,
+      deadLetter: queue?.deadLetter,
+    }).toEqual({
+      policy: 'stately',
+      retryLimit: 2,
+      retryBackoff: true,
+      retryDelay: 120,
+      retryDelayMax: 1800,
+      expireInSeconds: 900,
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400,
+      deadLetter: 'ops.dead',
+    });
+    expect(workOptions.get('models.poll')).toEqual({
+      batchSize: 1,
+      includeMetadata: true,
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    });
+
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => schedule.name === 'models.poll')
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      expect(found).toEqual([
+        {
+          name: 'models.poll',
+          cron: '7,22,37,52 * * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'skip',
+          singletonKey: undefined,
+        },
+      ]);
+      expect(
+        SCHEDULE_REGISTRY.filter((entry) => entry.queue === 'models.poll').map((entry) => entry.id),
+      ).toEqual(['S-models.poll']);
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
   });
 });
 
