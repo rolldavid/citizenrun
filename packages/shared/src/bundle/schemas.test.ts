@@ -583,9 +583,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 23 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(23);
-    expect(LOADER_SCHEMA_REVISION).toBe(23);
+  it('the schema revision is 24 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(24);
+    expect(LOADER_SCHEMA_REVISION).toBe(24);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {
@@ -910,10 +910,10 @@ describe('bundle row schemas', () => {
       expect(parses({ pay_kind: 'salary' })).toBe(false);
     });
 
-    it('the pay years file first appears in revision 23', () => {
-      expect(FILE_FIRST_REVISION.office_pay_years).toBe(23);
-      expect(filesOfRevision(23)).toContain('office_pay_years');
-      expect(filesOfRevision(22)).not.toContain('office_pay_years');
+    it('the pay years file first appears in revision 24', () => {
+      expect(FILE_FIRST_REVISION.office_pay_years).toBe(24);
+      expect(filesOfRevision(24)).toContain('office_pay_years');
+      expect(filesOfRevision(23)).not.toContain('office_pay_years');
     });
 
     it('carries no personal contact data in the fixture', () => {

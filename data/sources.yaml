@@ -71,6 +71,144 @@
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   publication: { name: 'Annual Survey of School System Finances', every_days: 400 }
 
+- id: nces-f33
+  kind: dataset
+  name: School District Finance Survey (F-33), fiscal year 2023, flat file sdf23_2a
+  publisher: National Center for Education Statistics, U.S. Department of Education
+  url: https://nces.ed.gov/ccd/Data/zip/sdf23_2a.zip
+  terms_url: https://ies.ed.gov/about/privacy-security
+  terms_read_on: 2026-12-14
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: National Center for Education Statistics, Common Core of Data
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'The Common Core of Data''s school district finance file, read for its crosswalk (D-311): each row carries the NCES LEAID, which is the GEOID of a TIGER school district, and, for the agencies the Census Bureau''s school finance file also holds, the Census PID6. A listing school district whose Census school finance NCESID is missing or names no school district feature joins through this LEAID. Listed on 2026-12-14 by the CCD files page''s file list (https://nces.ed.gov/ccd/datatables/api/File/1/5/37/0/0/0, fiscal, district level) and downloaded with the crawler''s user agent under the host lock: application/x-zip-compressed, 4,522,843 bytes, Last-Modified Fri, 16 Oct 2026 16:12:08 GMT, ETag "766ab817895ddd1:0". One entry, sdf23_2a.txt (22,913,273 bytes): tab-delimited, no quoting, CR LF, a header of 353 columns and 19,575 rows, YEAR 23 on every row. PID6 is six digits on the 14,413 rows with CENFILE 1 and the mark N on the other 5,162. V33 is fall membership, with -1, -2 and -3 marking missing, not applicable and suppressed values. No PID6 is on two rows. Checked on 2026-12-14 against the 2026 listing''s school tabs, elsec24t.xlsx and the 2025 Gazetteer school district GEOIDs: 15 listing school units with no elsec24t row join a school district feature through this file. The IES web policy page states no limit on reading or reuse. robots.txt of nces.ed.gov has no group for the crawler''s token; its * group disallows only search, College Navigator and locator paths.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  robots_decisions:
+    - {
+        url: 'https://nces.ed.gov/ccd/Data/zip/sdf23_2a.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  files:
+    - name: 'sdf23_2a.txt'
+      columns:
+        [
+          'LEAID',
+          'PID6',
+          'UNIT_TYPE',
+          'FIPST',
+          'CONUM',
+          'CSA',
+          'CBSA',
+          'NAME',
+          'STNAME',
+          'STABBR',
+          'SCHLEV',
+          'AGCHRT',
+          'YEAR',
+          'CCDNF',
+          'CENFILE',
+          'GSLO',
+          'GSHI',
+          'V33',
+        ]
+
+- id: nces-ccd-lea
+  kind: dataset
+  name: Common Core of Data, Local Education Agency Universe Survey, Directory, 2024-25 (v.1a)
+  publisher: National Center for Education Statistics, U.S. Department of Education
+  url: https://nces.ed.gov/ccd/Data/zip/ccd_lea_029_2425_w_1a_073025.zip
+  terms_url: https://ies.ed.gov/about/privacy-security
+  terms_read_on: 2026-12-14
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: National Center for Education Statistics, Common Core of Data
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'The CCD directory of local education agencies, read by LEAID for each school unit''s agency: its website, which a school unit with no WEB_ADDRESS in the listing takes as the address to validate (D-310), its status, type, charter mark and grade span. Address and phone columns are never read (D-084). Listed on 2026-12-14 by the CCD files page''s file list (https://nces.ed.gov/ccd/datatables/api/File/0/5/39/0/0/0, nonfiscal, district level, 2024-2025) and downloaded with the crawler''s user agent under the host lock: application/x-zip-compressed, 2,830,266 bytes, Last-Modified Fri, 26 Dec 2025 22:31:08 GMT, ETag "ef17a954b776dc1:0". The first request that day was answered with a 531-byte ''experiencing high traffic'' HTML page with no content type (HTTP/1.0 200); the next request had the file. The zip holds ccd_lea_029_2425_w_1a_073025.csv (8,117,392 bytes, ASCII, comma-delimited, 58 columns, 19,630 rows) and a SAS copy. UPDATED_STATUS: 1 open, 2 closed, 3 new, 4 added, 5 changed boundary or agency, 6 inactive, 7 future, 8 reopened. WEBSITE is empty on 2,409 rows and an http or https address on the rest. Checked on 2026-12-14: 763 of the 1,255 listing school units with no WEB_ADDRESS have an agency here with a website. The membership file (ccd_lea_052, 62 MB, long format) is not read. The IES web policy page states no limit on reading or reuse. robots.txt of nces.ed.gov has no group for the crawler''s token; its * group disallows only search, College Navigator and locator paths.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  robots_decisions:
+    - {
+        url: 'https://nces.ed.gov/ccd/Data/zip/ccd_lea_029_2425_w_1a_073025.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  files:
+    - name: 'ccd_lea_029_2425_w_1a_073025.csv'
+      columns:
+        [
+          'SCHOOL_YEAR',
+          'FIPST',
+          'STATENAME',
+          'ST',
+          'LEA_NAME',
+          'STATE_AGENCY_NO',
+          'UNION',
+          'ST_LEAID',
+          'LEAID',
+          'MSTREET1',
+          'MSTREET2',
+          'MSTREET3',
+          'MCITY',
+          'MSTATE',
+          'MZIP',
+          'MZIP4',
+          'LSTREET1',
+          'LSTREET2',
+          'LSTREET3',
+          'LCITY',
+          'LSTATE',
+          'LZIP',
+          'LZIP4',
+          'PHONE',
+          'WEBSITE',
+          'SY_STATUS',
+          'SY_STATUS_TEXT',
+          'UPDATED_STATUS',
+          'UPDATED_STATUS_TEXT',
+          'EFFECTIVE_DATE',
+          'LEA_TYPE',
+          'LEA_TYPE_TEXT',
+          'OUT_OF_STATE_FLAG',
+          'CHARTER_LEA',
+          'CHARTER_LEA_TEXT',
+          'NOGRADES',
+          'G_PK_OFFERED',
+          'G_KG_OFFERED',
+          'G_1_OFFERED',
+          'G_2_OFFERED',
+          'G_3_OFFERED',
+          'G_4_OFFERED',
+          'G_5_OFFERED',
+          'G_6_OFFERED',
+          'G_7_OFFERED',
+          'G_8_OFFERED',
+          'G_9_OFFERED',
+          'G_10_OFFERED',
+          'G_11_OFFERED',
+          'G_12_OFFERED',
+          'G_13_OFFERED',
+          'G_UG_OFFERED',
+          'G_AE_OFFERED',
+          'GSLO',
+          'GSHI',
+          'LEVEL',
+          'IGOFFERED',
+          'OPERATIONAL_SCHOOLS',
+        ]
+    - name: 'ccd_lea_029_2425_w_1a_073025.sas7bdat'
+      columns: []
+
 - id: acs5
   kind: dataset
   name: American Community Survey 5-year table-based Summary File, 2020-2024
@@ -316,6 +454,479 @@
       columns: []
     - name: '2024_Individual_Unit_Files/2024 SandL Public Use Files Disclaimer.pdf'
       columns: []
+
+- id: aspep-2018
+  kind: dataset
+  name: 2018 Annual Survey of Public Employment & Payroll, Individual Unit Files
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/apes/datasets/2018/2018_individual_unit_files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's full-time equivalent employment (the item 000 line, Total - All Government Employment Functions, positions 85-94, a count for March 2018). Listed 2026-12-15 in https://www2.census.gov/programs-surveys/apes/datasets/2018/ and downloaded: application/zip, 10,146,099 bytes, Last-Modified Mon, 10 May 2021 11:58:14 GMT, no ETag. The 2018 files are the newest individual unit files that state part-time hours and full-time equivalent employment: the 2019 to 2025 files (https://www2.census.gov/programs-surveys/apes/datasets/2019/ to 2025/) and the 2022 Census of Governments employment files carry full-time and part-time employees and payroll only, in a 72-character (2019, 2020) or 80-character (2021 on) layout. A survey of a sample: years not ending in 2 or 7 include only the governments sampled (the zip's README), so 18empst.txt holds 10,782 governments with a total line and a government outside the sample has none. The files name a unit by its 14-character legacy ID only (state code in alphabetical order, type, county, unit, supplement and sub code), which aspep-2022 joins to the unit listing's PID6. The zip's disclaimer asks that the Census Bureau be cited as the source of the original data and that the individual unit data not be read as a time series. robots.txt of www2.census.gov has no group for the crawler's token and no * group, so every path is allowed."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  publication:
+    {
+      name: 'Annual Survey of Public Employment & Payroll Individual Unit Files: each year revised with later releases',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/apes/datasets/2018/2018_individual_unit_files.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: '18empst.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14: 1-2 state code (alphabetical), 3 unit type code (0 state, 1 county, 2 municipality, 3 township, 4 special district, 5 school district or education service agency), 4-6 county code, 7-9 unit number, 10-12 supplement code, 13-14 sub code',
+          'Item code (functional category), positions 18-20 (000 total of all government employment functions)',
+          'Full-time employees, positions 21-30, and its data flag, position 32',
+          'Full-time payroll, positions 33-44, and its data flag, position 46',
+          'Part-time employees, positions 47-56, and its data flag, position 58',
+          'Part-time payroll, positions 59-70, and its data flag, position 72',
+          'Part-time hours, positions 73-82, and its data flag, position 84',
+          'Full-time equivalent employees, positions 85-94',
+        ]
+    - name: '18empid.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14 (as in the data file)',
+          'Name of government, positions 15-78',
+          'Census region code, position 79',
+          'County name, positions 80-109',
+          'FIPS state, positions 110-111',
+          'FIPS county, positions 112-114',
+          'Population, enrollment or function code, positions 126-134',
+          'Year of population or enrollment, positions 135-136',
+          'School level code, positions 137-138',
+          'Probability of selection, positions 146-151',
+          'Worksheet code, positions 205-206',
+        ]
+    - name: '18emp.xlsx'
+      columns: []
+    - name: '2018 ASPEP Individual Unit File Tech Doc.pdf'
+      columns: []
+    - name: '2018 ASPEP Individual Unit File Disclaimer.pdf'
+      columns: []
+    - name: 'README - 2018 ASPEP Individual Unit Files.pdf'
+      columns: []
+
+- id: aspep-2022
+  kind: dataset
+  name: 2022 Census of Governments, Employment, Individual Unit Files
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/programs-surveys/apes/datasets/2022/2022%20COG-E%20Individual%20Unit%20Files.zip
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for its ID file only, as the crosswalk from the legacy 14-character Individual Unit ID of aspep-2018 to the New Individual Unit ID (positions 208-213), which is the PID6 of the Government Units Listing (census-gus) and of the finance unit files. Listed 2026-12-15 in https://www2.census.gov/programs-surveys/apes/datasets/2022/ and downloaded: application/zip, 33,564,596 bytes, Last-Modified Tue, 25 Mar 2025 12:37:51 GMT, no ETag. A census year, so 22empid.txt lists every government (79,255 beside the United States line). Of the 10,782 governments with a 2018 total line, 10,201 have their legacy ID in this file in the same FIPS state, no two of them with one PID6; the 2021 and 2025 ID files, which carry the same pairing, add 10. robots.txt of www2.census.gov has no group for the crawler's token and no * group, so every path is allowed."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  publication:
+    {
+      name: 'Census of Governments, Employment, Individual Unit Files: a census year every five years',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www2.census.gov/programs-surveys/apes/datasets/2022/2022%20COG-E%20Individual%20Unit%20Files.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: '22empid.txt'
+      columns:
+        [
+          'Individual Unit ID, positions 1-14 (the legacy ID of the 2018 files)',
+          'Name of government, positions 15-78',
+          'Census region code, position 79',
+          'County name, positions 80-109',
+          'FIPS state, positions 110-111',
+          'FIPS county, positions 112-114',
+          'Population, enrollment or function code, positions 126-134',
+          'Year of population or enrollment, positions 135-136',
+          'School level code, positions 137-138',
+          'Probability of selection, positions 146-151',
+          'Worksheet code, positions 205-206',
+          'New Individual Unit ID, positions 208-213',
+        ]
+    - name: '22empst.txt'
+      columns: []
+    - name: '22emp.xlsx'
+      columns: []
+    - name: '2022 COG-E Individual Unit File Tech Doc.pdf'
+      columns: []
+    - name: '2022 COG-E Individual Unit File Disclaimer.pdf'
+      columns: []
+    - name: 'README - 2022 COG-E Individual Unit Files.pdf'
+      columns: []
+
+- id: ca-sco-city-expenditures
+  kind: dataset
+  name: California State Controller ByTheNumbers, City - Expenditures (ju3w-4gxp)
+  publisher: California State Controller's Office
+  url: https://bythenumbers.sco.ca.gov/resource/ju3w-4gxp.json
+  terms_url: https://bythenumbers.sco.ca.gov/d/ju3w-4gxp
+  terms_read_on: 2026-12-15
+  basis: "The dataset's metadata names its licence Public Domain; the California State Controller publishes ByTheNumbers for the public, and the Socrata SODA API it documents for programs is the means used."
+  licence_spdx: null
+  attribution: California State Controller's Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by fiscal year (PIPE-budgets, beside gov-finance), as one SoQL aggregate per run: the sum of the Expenditures lines of the Financial Transactions Report by government and fiscal year from 2018, the Internal Service Fund and Conduit Financing categories left out. Read through a host-locked request on 2026-12-15: the metadata https://bythenumbers.sco.ca.gov/api/views/metadata/v1/ju3w-4gxp gives licence Public Domain, provenance OFFICIAL and data updated 2026-10-28; 1,494,678 lines, 483 cities, fiscal years 2002-03 to 2024-25 (2025 is 2024-25); the query for fiscal years from 2018 answered 3,857 rows (401,307 bytes). The answer carries a weak ETag and Last-Modified. robots.txt of bythenumbers.sco.ca.gov has a * group that disallows only /browse filter queries, so /resource/ is allowed."
+  state: CA
+  hosts: [bythenumbers.sco.ca.gov]
+  cadence: on_publication
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Controller's Financial Transactions Reports: each fiscal year's reports added in the autumn after it",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://bythenumbers.sco.ca.gov/resource/ju3w-4gxp.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [entity_name, county, fiscal_year, total, lines]
+
+- id: ca-sco-county-expenditures
+  kind: dataset
+  name: California State Controller ByTheNumbers, County - Expenditures (uctr-c2j8)
+  publisher: California State Controller's Office
+  url: https://bythenumbers.sco.ca.gov/resource/uctr-c2j8.json
+  terms_url: https://bythenumbers.sco.ca.gov/d/uctr-c2j8
+  terms_read_on: 2026-12-15
+  basis: "The dataset's metadata names its licence Public Domain; the California State Controller publishes ByTheNumbers for the public, and the Socrata SODA API it documents for programs is the means used."
+  licence_spdx: null
+  attribution: California State Controller's Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by fiscal year (PIPE-budgets, beside gov-finance), as one SoQL aggregate per run: the sum of the Expenditures lines of the Financial Transactions Report by government and fiscal year from 2018, the Internal Service Fund and Conduit Financing categories left out. Read through a host-locked request on 2026-12-15: the metadata https://bythenumbers.sco.ca.gov/api/views/metadata/v1/uctr-c2j8 gives licence Public Domain, provenance OFFICIAL and data updated 2026-10-28; 493,278 lines, 57 counties (San Francisco reports with the cities); the query answered 456 rows (37,602 bytes). The answer carries a weak ETag and Last-Modified. robots.txt of bythenumbers.sco.ca.gov has a * group that disallows only /browse filter queries, so /resource/ is allowed."
+  state: CA
+  hosts: [bythenumbers.sco.ca.gov]
+  cadence: on_publication
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Controller's Financial Transactions Reports: each fiscal year's reports added in the autumn after it",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://bythenumbers.sco.ca.gov/resource/uctr-c2j8.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [entity_name, fiscal_year, total, lines]
+
+- id: ca-sco-special-district-expenditures
+  kind: dataset
+  name: California State Controller ByTheNumbers, Special Districts - Expenditures (m9u3-wdam)
+  publisher: California State Controller's Office
+  url: https://bythenumbers.sco.ca.gov/resource/m9u3-wdam.json
+  terms_url: https://bythenumbers.sco.ca.gov/d/m9u3-wdam
+  terms_read_on: 2026-12-15
+  basis: "The dataset's metadata names its licence Public Domain; the California State Controller publishes ByTheNumbers for the public, and the Socrata SODA API it documents for programs is the means used."
+  licence_spdx: null
+  attribution: California State Controller's Office
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by fiscal year (PIPE-budgets, beside gov-finance), as one SoQL aggregate per run: the sum of the Expenditures lines of the Financial Transactions Report by government and fiscal year from 2018, the Internal Service Fund and Conduit Financing categories left out. Read through a host-locked request on 2026-12-15: the metadata https://bythenumbers.sco.ca.gov/api/views/metadata/v1/m9u3-wdam gives licence Public Domain, provenance OFFICIAL and data updated 2026-10-28; 396,446 lines; the query answered 37,280 rows (4,689,102 bytes), 22 of them a net negative total. The answer carries a weak ETag and Last-Modified. robots.txt of bythenumbers.sco.ca.gov has a * group that disallows only /browse filter queries, so /resource/ is allowed."
+  state: CA
+  hosts: [bythenumbers.sco.ca.gov]
+  cadence: on_publication
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Controller's Financial Transactions Reports: each fiscal year's reports added in the autumn after it",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://bythenumbers.sco.ca.gov/resource/m9u3-wdam.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  fields: [entityname, county, fiscalyear, total, lines]
+
+- id: mn-osa-city-finances
+  kind: dataset
+  name: Minnesota State Auditor City Finances Data, 2021 to 2023
+  publisher: Minnesota Office of the State Auditor
+  url: https://www.osa.state.mn.us/media/x30lkoud/cired_23_data.xlsx
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A free official public report of the State Auditor, linked for download from its data page; only the reported figures are read, each with its source.
+  licence_spdx: null
+  attribution: Minnesota Office of the State Auditor
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by year (PIPE-budgets, beside gov-finance): the Governmental Funds sheet's Total Expenditures plus the Enterprise Funds sheet's Cost of Sales, Operating Expenses and Nonoperating Expenses, joined by Entity Name, ParentEntityName (the county). Listed on 2026-12-15 on https://www.osa.state.mn.us/forms-deadlines/forms-reports-and-data/cities/ and its all-data page, and downloaded through a host-locked request: https://www.osa.state.mn.us/media/nvghbnw1/cired_21_data.xlsx (1,590,554 bytes, Last-Modified Tue, 07 Mar 2023); https://www.osa.state.mn.us/media/eg3pcaz3/cired_22_data.xlsx (1,621,299 bytes, Last-Modified Thu, 06 Jun 2024); https://www.osa.state.mn.us/media/x30lkoud/cired_23_data.xlsx (1,610,919 bytes, Last-Modified Tue, 03 Mar 2026); each answered 200 with the spreadsheet content type, an ETag and Last-Modified, and gives 852, 852 and 851 cities. The data are for calendar years. robots.txt of www.osa.state.mn.us disallows only /bin/, /config/, /umbraco/ and /views/ for *, so /media/ is allowed."
+  state: MN
+  hosts: [www.osa.state.mn.us]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Auditor's finance data: each year's file added about fourteen months after the year ends",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.osa.state.mn.us/media/nvghbnw1/cired_21_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/eg3pcaz3/cired_22_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/x30lkoud/cired_23_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'cired_21_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: GovEntityID, Entity Name, ParentEntityName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: GovEntityID, Entity Name, ParentEntityName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'cired_22_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: GovEntityID, Entity Name, ParentEntityName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: GovEntityID, Entity Name, ParentEntityName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'cired_23_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: GovEntityID, Entity Name, ParentEntityName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: GovEntityID, Entity Name, ParentEntityName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+
+- id: mn-osa-town-finances
+  kind: dataset
+  name: Minnesota State Auditor Town Finances Data, 2023
+  publisher: Minnesota Office of the State Auditor
+  url: https://www.osa.state.mn.us/media/ooqdopiz/tnfinances_23_data.xlsx
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A free official public report of the State Auditor, linked for download from its data page; only the reported figures are read, each with its source.
+  licence_spdx: null
+  attribution: Minnesota Office of the State Auditor
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by year (PIPE-budgets, beside gov-finance): the Governmental Funds sheet's Total Expenditures plus the Enterprise Funds sheet's Cost of Sales, Operating Expenses and Nonoperating Expenses, joined by Town Name, CountyName. Listed on 2026-12-15 on https://www.osa.state.mn.us/forms-deadlines/forms-reports-and-data/towns/ and its all-data page, and downloaded through a host-locked request: https://www.osa.state.mn.us/media/ooqdopiz/tnfinances_23_data.xlsx (1,200,019 bytes, Last-Modified Thu, 14 Aug 2025); each answered 200 with the spreadsheet content type, an ETag and Last-Modified, and gives 1,659 towns. The data are for calendar years. robots.txt of www.osa.state.mn.us disallows only /bin/, /config/, /umbraco/ and /views/ for *, so /media/ is allowed."
+  state: MN
+  hosts: [www.osa.state.mn.us]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Auditor's finance data: each year's file added about fourteen months after the year ends",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.osa.state.mn.us/media/ooqdopiz/tnfinances_23_data.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'tnfinances_23_data.xlsx'
+      columns:
+        [
+          'Governmental Funds: Town Name, CountyName, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Town Name, CountyName, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+
+- id: mn-osa-special-district-finances
+  kind: dataset
+  name: Minnesota State Auditor Special District Finances Data, 2019 to 2023
+  publisher: Minnesota Office of the State Auditor
+  url: https://www.osa.state.mn.us/media/jh2p43s2/sdred_data_23.xlsx
+  terms_url: https://www.osa.state.mn.us/miscellaneous-content/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: A free official public report of the State Auditor, linked for download from its data page; only the reported figures are read, each with its source.
+  licence_spdx: null
+  attribution: Minnesota Office of the State Auditor
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each government's total expenditure by year (PIPE-budgets, beside gov-finance): the Governmental Funds sheet's Total Expenditures plus the Enterprise Funds sheet's Cost of Sales, Operating Expenses and Nonoperating Expenses, joined by Entity Name (no county). Listed on 2026-12-15 on https://www.osa.state.mn.us/forms-deadlines/forms-reports-and-data/special-districts/ and its all-data page, and downloaded through a host-locked request: https://www.osa.state.mn.us/media/p1ekvyim/sdred_data_19.xlsx (373,012 bytes, Last-Modified Wed, 23 Jun 2021); https://www.osa.state.mn.us/media/bqdn5jao/sdred_data_20.xlsx (381,559 bytes, Last-Modified Tue, 07 Jun 2022); https://www.osa.state.mn.us/media/g4tndacr/sdred_data_21.xlsx (446,157 bytes, Last-Modified Thu, 03 Aug 2023); https://www.osa.state.mn.us/media/us0jkqkc/sdred_data_22.xlsx (448,283 bytes, Last-Modified Thu, 06 Feb 2025); https://www.osa.state.mn.us/media/jh2p43s2/sdred_data_23.xlsx (449,302 bytes, Last-Modified Thu, 18 Jun 2026); each answered 200 with the spreadsheet content type, an ETag and Last-Modified, and gives 554, 565, 555, 578 and 584 districts. The data are for calendar years. robots.txt of www.osa.state.mn.us disallows only /bin/, /config/, /umbraco/ and /views/ for *, so /media/ is allowed."
+  state: MN
+  hosts: [www.osa.state.mn.us]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: "State Auditor's finance data: each year's file added about fourteen months after the year ends",
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.osa.state.mn.us/media/p1ekvyim/sdred_data_19.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/bqdn5jao/sdred_data_20.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/g4tndacr/sdred_data_21.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/us0jkqkc/sdred_data_22.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.osa.state.mn.us/media/jh2p43s2/sdred_data_23.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'sdred_data_19.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_20.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_21.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_22.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+    - name: 'sdred_data_23.xlsx'
+      columns:
+        [
+          'Governmental Funds: Entity Name, Entity Type, FinancialYear, Total Expenditures',
+          'Enterprise Funds: Entity Name, Cost of Sales, Operating Expenses, Nonoperating Expenses',
+        ]
+
+- id: wi-dor-municipal-finances
+  kind: dataset
+  name: Wisconsin Department of Revenue County and Municipal Revenues and Expenditures, 2023 and 2024
+  publisher: Wisconsin Department of Revenue
+  url: https://www.revenue.wi.gov/SLFReportscotvc/CMREB2024.xlsx
+  terms_url: https://www.revenue.wi.gov/Pages/HTML/disclaim.aspx
+  terms_read_on: 2026-12-15
+  basis: 'The Department''s terms: "The material on the Department''s website is for the noncommercial use of the general public. The fair use guidelines of the U.S. copyright statutes apply." Only the reported figures (facts) are read, each with its source.'
+  licence_spdx: null
+  attribution: Wisconsin Department of Revenue
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read for each city's, village's, town's and county's total expenditure (PIPE-budgets, beside gov-finance): Sub-total Expenditure (operations, capital and debt service) plus Propriety Funds - Expenses, from the Municipal Financial Reports, joined by CountyName, Municipality and MuniTypeCode (C city, V village, T town, Y county). Listed on 2026-12-15 on https://www.revenue.wi.gov/Pages/Report/county-municipal-revenues-expenditures.aspx and downloaded through a host-locked request: cmreb2023.xlsx (879,582 bytes) and CMREB2024.xlsx (887,443 bytes), both Last-Modified Thu, 01 Oct 2026, with an ETag; sheets Cities, Villages, Towns and Counties; 1,918 and 1,921 governments with a figure. Calendar years. robots.txt of www.revenue.wi.gov disallows only SharePoint system paths and one page for *."
+  state: WI
+  hosts: [www.revenue.wi.gov]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: budgets, cron: '13 4 1 * *' }
+  publication:
+    {
+      name: 'Department of Revenue county and municipal revenues and expenditures bulletin: one year added each year',
+      every_days: 400,
+    }
+  credit: false
+  robots_decisions:
+    - {
+        url: 'https://www.revenue.wi.gov/SLFReportscotvc/cmreb2023.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+    - {
+        url: 'https://www.revenue.wi.gov/SLFReportscotvc/CMREB2024.xlsx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-15,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-15 }
+  files:
+    - name: 'cmreb2023.xlsx'
+      columns:
+        [
+          'Cities, Villages, Towns, Counties: CountyCode, MuniCode, MuniTypeCode, CountyName, Municipality, Population',
+          'Sub-total Expenditure',
+          'Propriety Funds - Expenses',
+        ]
+    - name: 'cmreb2024.xlsx'
+      columns:
+        [
+          'Cities, Villages, Towns, Counties: CountyCode, MuniCode, MuniTypeCode, CountyName, Municipality, Population',
+          'Sub-total Expenditure',
+          'Propriety Funds - Expenses',
+        ]
 
 - id: gov-finance-summary-2022
   kind: dataset
@@ -5850,9 +6461,9 @@
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  notes: Each unit's own site is checked against its robots.txt at each request.
+  notes: "Each unit's own site is checked against its robots.txt at each request. Read by the daily crawl of every official site (pnpm pipeline crawl-daily, pipeline-crawl-daily.yml, '17 4 * * *'); stage 6 extracts a page's text again only when it changed (PIPE-extract-on-change)."
   cadence: daily
-  schedule: { workflow: pipeline-crawl.yml, job: crawl, cron: '11 6 * * *' }
+  schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
 
 - id: arcgis-catalog
   kind: crawl_host
@@ -12359,6 +12970,90 @@
   fetch_class: api
   fields: [position_title, salary, year]
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: ca-gcc-raw-export
+  kind: dataset
+  name: 'Government Compensation in California, raw exports saved by hand (cities, counties, special districts, K-12 education)'
+  publisher: "California State Controller's Office"
+  url: https://publicpay.ca.gov/Reports/RawExport.aspx
+  terms_url: https://www.sco.ca.gov/eo_privacy.html
+  terms_read_on: '2026-12-14'
+  basis: 'The State Controller''s privacy policy, read from the owner''s saved copy because www.sco.ca.gov challenges automated requests: "Information on this Web Site is public Domain and may be copied and used as permitted by law, with the exception of pictures and official symbols."'
+  licence_spdx: null
+  attribution: "California State Controller's Office"
+  robots_checked_on: '2026-12-06'
+  ci_status: unknown
+  state: CA
+  hosts: [publicpay.ca.gov, gcc.sco.ca.gov]
+  notes: "The raw export page answers automated requests a challenge (see ca-gcc), so the yearly files are saved by hand and stored with pnpm run pipeline datasets seed --dataset ca-gcc-raw-export --edition <year>, one edition per calendar year holding the six zips of that year (cities, counties, special districts, K-12 education, state departments, superior courts). Each zip holds one CSV of 29 columns: Year, EmployerType, EmployerName, DepartmentOrSubdivision, Position, ElectedOfficial, Judicial, OtherPositions, MinPositionSalary, MaxPositionSalary, ReportedBaseWage, RegularPay, OvertimePay, LumpSumPay, OtherPay, TotalWages, DefinedBenefitPlanContribution, EmployeesRetirementCostCovered, DeferredCompensationPlan, HealthDentalVision, TotalRetirementAndHealthContribution, PensionFormula, EmployerURL, EmployerPopulation, LastUpdatedDate, EmployerCounty, SpecialDistrictActivities, IncludesUnfundedLiability, SpecialDistrictType; it has no name or employee id column. Only rows flagged ElectedOfficial of cities, counties, special districts and K-12 employers are read; state departments and superior courts are stored but not read. Robots of publicpay.ca.gov and gcc.sco.ca.gov as recorded on ca-gcc (2026-12-06): 'Allow: /'."
+  cadence: on_publication
+  publication:
+    { name: 'Government Compensation in California calendar-year raw exports', every_days: 400 }
+  fetch_class: dataset
+  fields:
+    [
+      EmployerType,
+      EmployerName,
+      Position,
+      ElectedOfficial,
+      MinPositionSalary,
+      MaxPositionSalary,
+      TotalWages,
+      DefinedBenefitPlanContribution,
+      EmployeesRetirementCostCovered,
+      DeferredCompensationPlan,
+      HealthDentalVision,
+      EmployerCounty,
+      SpecialDistrictActivities,
+    ]
+  schedule:
+    by_hand: "The owner saves each new calendar year's raw exports and seeds them with pnpm run pipeline datasets seed; the pay job reads the stored editions."
+  mode: manual
+  mode_reason: refused_plain_client
+  mode_checked_on: '2026-12-14'
+  owner_item: ca-gcc-raw-export
+
+- id: hi-salary-commissions
+  kind: dataset
+  name: 'Hawaii salary commission reports and resolutions, and the Office of Elections candidate manual'
+  publisher: 'State of Hawaii and the counties of Hawaii'
+  url: https://dhrd.hawaii.gov/?p=11871
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public reports saved by hand: the State of Hawaii Terms of Use forbid automated access to its hosts, and the county hosts refused automated requests, so the pipeline never requests them.'
+  licence_spdx: null
+  attribution: 'State of Hawaii; County of Kauai'
+  robots_checked_on: null
+  ci_status: unknown
+  state: HI
+  link_only: true
+  notes: "Stored by datasets seed from the owner's saves (edition: the document year): the Commission on Salaries 2025 report, the Office of Hawaiian Affairs salary commission 2025 report and letter, the Kauai salary commission resolution and minutes, and the 2026 candidate manual. No reader yet."
+  credit: false
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-14'
+  owner_item: hi-salary-commissions
+
+- id: in-county-salary-ordinances
+  kind: dataset
+  name: 'Indiana county salary ordinances on www.in.gov'
+  publisher: 'Indiana county councils'
+  url: https://www.in.gov/counties/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public ordinances saved by hand: the www.in.gov terms forbid automated collection, so the pipeline never requests them.'
+  licence_spdx: null
+  attribution: 'Indiana county councils'
+  robots_checked_on: null
+  ci_status: unknown
+  state: IN
+  link_only: true
+  notes: "Stored by datasets seed from the owner's saves, one file per county (edition: the ordinance year); no reader yet. Saved so far: Monroe 2025, Cass 2026, Martin 2026, Harrison 2026 (three files) and Wabash 2027."
+  credit: false
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-14'
+  owner_item: in-county-salary-ordinances
 
 - id: ak-registration-stats
   kind: adapter
@@ -24974,3 +25669,238 @@
   notes: "The school districts' board election pages and notices that the Wisconsin schools fragment and the rules fixtures cite. Terms of use not read; robots.txt not yet read for this row."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dotgov-domains
+  kind: dataset
+  name: .gov domain registry (current-full.csv)
+  publisher: Cybersecurity and Infrastructure Security Agency
+  url: https://raw.githubusercontent.com/cisagov/dotgov-data/main/current-full.csv
+  terms_url: https://github.com/cisagov/dotgov-data/blob/main/LICENSE
+  terms_read_on: 2026-12-14
+  basis: 'The cisagov/dotgov-data repository is published under CC0 1.0; its LICENSE file begins: Creative Commons Legal Code, CC0 1.0 Universal.'
+  licence_spdx: CC0-1.0
+  attribution: Cybersecurity and Infrastructure Security Agency
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: US
+  notes: "Header as read on 2026-12-14: Domain name, Domain type, Organization name, Suborganization name, City, State, Security contact email. The security contact column is never read. raw.githubusercontent.com answers 404 for robots.txt (every path allowed); the file sends an ETag. Website discovery reads the City, County, School District, Special District and Independent Intercity rows (D-320). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  fields:
+    [
+      Domain name,
+      Domain type,
+      Organization name,
+      Suborganization name,
+      City,
+      State,
+      Security contact email,
+    ]
+  credit: false
+  cadence: monthly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: websites, cron: '13 4 1 * *' }
+
+- id: wikidata-websites
+  kind: dataset
+  name: Wikidata official websites (P856) of government units
+  publisher: Wikimedia Foundation
+  url: https://query.wikidata.org/sparql
+  terms_url: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+  terms_read_on: 2026-11-26
+  basis: Wikidata's structured data is released under Creative Commons Zero (Wikidata:Licensing), as the wikidata entry records; use of the query service is bound by the Terms of Use, the User-Agent Policy and the Robot Policy.
+  licence_spdx: CC0-1.0
+  attribution: null
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  state: US
+  notes: "One SPARQL query per state for the official website (P856) of each unit's item, the item joined to the Census unit by its FIPS place code (P774) for a municipality or township, its county FIPS code (P882) for a county, or its NCES district id (P2483) for a school district. An item with several P856 values gives none. robots.txt of query.wikidata.org disallows /sparql for every user agent (read 2026-12-14); it is recorded and does not limit the request (D-982). Read by base --part websites, monthly (pipeline-base.yml, '13 4 1 * *'), and by the yearly base load ('23 6 20 10 *')."
+  credit: false
+  cadence: monthly
+  fetch_class: api
+  schedule: { workflow: pipeline-base.yml, job: websites, cron: '13 4 1 * *' }
+
+- id: ca-notices
+  kind: crawl_host
+  name: 'California local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of California
+  url: https://www.sos.ca.gov/elections/voting-resources/county-elections-offices
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: CA
+  notes: "The Secretary of State's list of county elections offices (also read as ca-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: oh-notices
+  kind: crawl_host
+  name: 'Ohio local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Ohio
+  url: https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: OH
+  notes: "The Secretary of State's directory of county boards of elections (also oh-sos-county-boards-of-elections). Its host challenges automated requests; this source never fetches the url. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: pa-notices
+  kind: crawl_host
+  name: 'Pennsylvania local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Pennsylvania
+  url: https://www.pa.gov/agencies/vote/contact-us/contact-your-election-officials
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: PA
+  notes: "The Department of State's list of county election offices; answered 200 with no challenge on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: il-notices
+  kind: crawl_host
+  name: 'Illinois local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Illinois
+  url: https://www.elections.il.gov/ElectionOperations/ElectionAuthorities.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: IL
+  notes: "The State Board of Elections' list of election authorities (also il-county-election-offices); listed, never fetched by this source. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: mi-notices
+  kind: crawl_host
+  name: 'Michigan local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Michigan
+  url: https://mvic.sos.state.mi.us/Clerk
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: "The Michigan Voter Information Center's clerk directory of the Department of State. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: wi-notices
+  kind: crawl_host
+  name: 'Wisconsin local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Wisconsin
+  url: https://elections.wi.gov/clerks/directory
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  notes: "The Elections Commission's county and municipal clerk directory (also wi-wec-clerks). Its host challenges automated requests; this source never fetches the url. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: nj-notices
+  kind: crawl_host
+  name: 'New Jersey local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of New Jersey
+  url: https://www.nj.gov/state/elections/vote-county-election-officials.shtml
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: NJ
+  notes: "The Division of Elections' list of county election officials (also nj-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: fl-notices
+  kind: crawl_host
+  name: 'Florida local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Florida
+  url: https://dos.elections.myflorida.com/supervisors/
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: FL
+  notes: "The Division of Elections' directory of county supervisors of elections (also fl-county-election-offices). Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ga-notices
+  kind: crawl_host
+  name: 'Georgia local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Georgia
+  url: https://sos.ga.gov/county-board-registrars-office
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: GA
+  notes: "The Secretary of State's county board of registrars office page. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: az-notices
+  kind: crawl_host
+  name: 'Arizona local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Arizona
+  url: https://azsos.gov/elections/about-elections/county-election-contact-info
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: AZ
+  notes: "The Secretary of State's county election contact page for the 15 counties. Its host challenged an automated request on 2026-12-14; listed, never fetched. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
+
+- id: ms-notices
+  kind: crawl_host
+  name: 'Mississippi local candidates from notices of election and sample ballots'
+  publisher: Each county or municipal election office of Mississippi
+  url: https://www.sos.ms.gov/sites/default/files/publications/County%20Offices%20and%20Directory_2026.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: Public notices of election and sample ballots that election codes require counties to publish
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MS
+  notes: "The Secretary of State's 2026 County Offices and Directory, which lists each county's circuit clerk and election commissioners; answered 200 on 2026-12-14. Each county or municipal host is checked against its robots.txt at each request (7.1 rule 1). Pages found by the daily crawl of the county sites (pipeline-crawl-daily.yml, '17 4 * * *'); extracted on change by pipeline-ai-submit.yml ('47 13 * * *', and '47 0-12,14-23 * * *' with --urgent while a filing window is open); turned into filing rows by the adapter in pipeline-filings.yml ('29 * * * *': hourly in an open filing window, daily otherwise)."
+  cadence: hourly_in_filing_window
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }

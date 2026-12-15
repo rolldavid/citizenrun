@@ -84,8 +84,12 @@ function aiSetup(
   return { ai, budgetUsd };
 }
 
-const SUBMIT_USAGE = 'ai-submit [--kind pages|label] [--dry-run]';
+const SUBMIT_USAGE = 'ai-submit [--kind pages|label] [--urgent] [--dry-run]';
 const SUBMIT_KINDS: ReadonlySet<string> = new Set(['pages', 'label']);
+const SUBMIT_FLAGS: ReadonlySet<string> = new Set(['kind', 'urgent']);
+/** `--urgent` takes no value: the command line hands it on as the flag `urgent` with this value. */
+const URGENT = 'urgent';
+const SWITCH_ON = '';
 const CALIBRATE_USAGE = 'ai-calibrate --pages <1-1000> [--dry-run]';
 const COLLECT_USAGE = 'ai-collect [--dry-run]';
 const PAGES = /^[1-9]\d{0,3}$/;
@@ -150,24 +154,29 @@ export function aiCommands(deps: AiCommandDeps & Partial<LabelCommandDeps>): rea
       needsFetcher: () => false,
       async run(ctx, args) {
         const kind = args.flags.get('kind') ?? 'pages';
+        const urgentFlag = args.flags.get(URGENT);
         if (
           args.states !== null ||
-          [...args.flags.keys()].some((flag) => flag !== 'kind') ||
-          !SUBMIT_KINDS.has(kind)
+          [...args.flags.keys()].some((flag) => !SUBMIT_FLAGS.has(flag)) ||
+          !SUBMIT_KINDS.has(kind) ||
+          (urgentFlag !== undefined && (urgentFlag !== SWITCH_ON || kind !== 'pages'))
         ) {
           return usageError(ctx, 'ai-submit', SUBMIT_USAGE);
         }
+        const urgent = urgentFlag !== undefined;
         if (kind === 'label') {
           return runLabelSubmitCommand(ctx, deps);
         }
-        if (skipWithoutKey(ctx, 'ai-submit')) {
+        if (skipWithoutKey(ctx, urgent ? 'ai-submit --urgent' : 'ai-submit')) {
           return 0;
         }
         const setup = aiSetup(ctx, deps);
         if (setup === 2) {
           return 2;
         }
-        const report = await runSubmit(ctx, { ...setup, purpose: 'extract' });
+        // PIPE-extract-on-change: the hourly run submits only open-window notice and calendar
+        // entries, under the same ledger and reservation rule as the daily run.
+        const report = await runSubmit(ctx, { ...setup, purpose: 'extract', urgent });
         return report.exitCode;
       },
     },

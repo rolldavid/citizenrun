@@ -255,6 +255,7 @@ describe('housekeeping', () => {
       'tiger-sld-past',
       'ncleg-district-plans',
       'ca-gcc',
+      'ca-gcc-raw-export',
       'fl-edr-county-salaries',
       'socrata-pay-datacambridgemagov-ixg8-tyau',
     ]) {

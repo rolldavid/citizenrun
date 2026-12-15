@@ -290,14 +290,29 @@ const TreeSchema = z.looseObject({
   ),
 });
 
-/** The bucket key of a state's pin. */
-export function pinKey(state: string): string {
-  return bucketKeys.dataset(OPENELECTIONS_SOURCE_ID, 'pins', `${state.toLowerCase()}.json`);
+/**
+ * The dataset id a state's pin and files are stored under, `<st>-openelections` (D-1030): each
+ * state lists, reads and prunes only its own, so housekeeping's two newest editions are counted
+ * per state.
+ */
+export function storeIdOf(state: string): string {
+  if (!STATE_CODE.test(state)) {
+    throw new Error('a state is two upper-case letters');
+  }
+  return `${state.toLowerCase()}-${OPENELECTIONS_SOURCE_ID}`;
 }
 
-/** The dataset edition a commit's files are stored under. */
-export function editionOf(state: string, commit: string): string {
-  return `${state.toLowerCase()}-${commit}`;
+/** The bucket key of a state's pin. */
+export function pinKey(state: string): string {
+  return bucketKeys.dataset(storeIdOf(state), 'pins', `${state.toLowerCase()}.json`);
+}
+
+/**
+ * The edition a pin's files are stored under: the day the commit was pinned, then the commit, so
+ * the newest pin's edition sorts after every earlier one. `pins` sorts after them all, and is kept.
+ */
+export function editionOf(pin: Pick<OpenElectionsPin, 'pinned_on' | 'commit'>): string {
+  return `${pin.pinned_on}-${pin.commit}`;
 }
 
 type JsonAnswer<T> = { ok: true; value: T } | { ok: false; notFound: boolean; detail: string };
@@ -847,12 +862,12 @@ export async function loadOpenElectionsState(
   const contests: OpenElectionsContest[] = [];
   const unmapped = new Map<string, { office: string; rows: number; contests: number }>();
   const statuses: FileStatus[] = [];
-  const edition = editionOf(state, pin.commit);
+  const edition = editionOf(pin);
   const pageUrl = repositoryUrl(state, pin.commit);
   for (const file of files) {
     const url = rawFileUrl(state, pin.commit, file.path);
     const stored = await ensureDatasetFile(ctx, {
-      dataset: OPENELECTIONS_SOURCE_ID,
+      dataset: storeIdOf(state),
       edition,
       url,
       file: file.name,

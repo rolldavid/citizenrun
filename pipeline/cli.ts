@@ -70,6 +70,7 @@ import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import { EnvError, loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import type { LabelCommandDeps } from './extract/commands.ts';
+import { forecastReport, runForecast } from './extract/forecast.ts';
 import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-local.ts';
 import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
@@ -150,6 +151,7 @@ import { DataFileError } from './lib/yaml.ts';
 import { seedDataset } from './stages/base/datasets-seed.ts';
 import { measureLocalCoverage } from './stages/contests/measure.ts';
 import { MedslHeaderError } from './sources/medsl.ts';
+import { rekeySharedExports } from './sources/state-results/rekey.ts';
 import { s01Base } from './stages/s01-base.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
@@ -261,6 +263,13 @@ import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
+import {
+  EditionIncompatible,
+  ReportIdSchema,
+  officeCoverageLines,
+  runOfficeCoverageReport,
+} from './ops/office-coverage/report/index.ts';
+import type { KindRequest } from './ops/office-coverage/report/index.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -525,8 +534,8 @@ const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
  * runs only for the states with a results source (runResults). `--plan-out` writes the states and
  * each one's mode for this hour's run of the results workflow (PIPE-wf-results, D-945).
- * `--from <year>` is history mode: every archived election from 1 January of the year on is asked
- * for, and the MEDSL years and stored exports from then on are read.
+ * `--from <year>` is history mode: every archived election from 1 January of the year on is also
+ * asked for, and every MEDSL year and stored export is read, so the output only grows.
  */
 function resultsCommand(module: StageModule): Command {
   const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>]`;
@@ -1370,8 +1379,8 @@ const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run] [--from <y
 /**
  * `contests` (PIPE-contest-inventory): the stage over `--state`, one line per state with its status
  * and its counts (`groups`, `placed` and one per reason). MEDSL's years are opened through the
- * fetcher, as `results` opens them. `--from <year>` reads the MEDSL years and stored exports from
- * 1 January of the year on.
+ * fetcher, as `results` opens them. `--from <year>` is accepted for the history command and reads
+ * what a run without it reads: every MEDSL year and stored export.
  */
 function contestsCommand(module: StageModule): Command {
   return {
@@ -2781,6 +2790,31 @@ const opsSnapshotCommand: Command = {
     for (const line of snapshotLines(result)) {
       console.log(args.dryRun ? `dry run ${line}` : line);
     }
+    return 0;
+  },
+};
+
+const AI_FORECAST_USAGE = 'ai-forecast';
+
+/**
+ * `ai-forecast` (D-283, D-942): prints the AI queue's worst-case and expected cost, this month's
+ * ledger and the months the backlog takes to drain at the budget, as one JSON object. It spends
+ * nothing and needs no key, so it is not an AI command for PIPE-env's skip rule. Exit 2 for a
+ * usage error.
+ */
+const aiForecastCommand: Command = {
+  name: 'ai-forecast',
+  usage: AI_FORECAST_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (args.states !== null || args.flags.size > 0) {
+      console.error(`usage: pnpm run pipeline ${AI_FORECAST_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx) {
+    console.log(JSON.stringify(forecastReport(await runForecast(ctx))));
     return 0;
   },
 };
@@ -4431,6 +4465,121 @@ const coverageDiffCommand: Command = {
   },
 };
 
+const OFFICE_COVERAGE_USAGE =
+  'office-coverage --full <version|latest> --state <ST,ST> [--filings <version|latest>] [--records <version>] [--money <version>] [--jurisdictions <key,key>] [--as-of <instant>] [--baseline <report id>] [--out <dir>] [--dry-run]';
+const OFFICE_COVERAGE_FLAGS: ReadonlySet<string> = new Set([
+  'full',
+  'filings',
+  'records',
+  'money',
+  'jurisdictions',
+  'as-of',
+  'baseline',
+  'out',
+]);
+const LATEST = 'latest';
+const AS_OF = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+
+/** A kind's flag as a request: a version of that kind, `latest` where a pointer may resolve it, or absent. */
+function kindRequest(
+  value: string | undefined,
+  kind: 'full' | 'filings' | 'records' | 'money',
+): KindRequest | null {
+  if (value === undefined) {
+    return kind === 'full' ? null : { from: 'absent' };
+  }
+  if (value === LATEST) {
+    return kind === 'full' || kind === 'filings' ? { from: 'pointer' } : null;
+  }
+  return new RegExp(`^\\d{8}T\\d{6}Z-${kind}$`).test(value)
+    ? { from: 'version', version: value }
+    : null;
+}
+
+/** The flags of `office-coverage` read, or null for a usage error. An empty or `all` scope is refused. */
+function officeCoverageArgs(args: ParsedArgs): {
+  kinds: Record<'full' | 'filings' | 'records' | 'money', KindRequest>;
+  states: string[];
+  jurisdictions: string[] | null;
+  asOf: string | undefined;
+  baseline: string | undefined;
+  out: string | undefined;
+} | null {
+  if ([...args.flags.keys()].some((flag) => !OFFICE_COVERAGE_FLAGS.has(flag))) return null;
+  const { states } = args;
+  if (states === null || states === 'all' || states.includes('US')) return null;
+  const full = kindRequest(args.flags.get('full'), 'full');
+  const filings = kindRequest(args.flags.get('filings'), 'filings');
+  const records = kindRequest(args.flags.get('records'), 'records');
+  const money = kindRequest(args.flags.get('money'), 'money');
+  if (full === null || filings === null || records === null || money === null) return null;
+  const asOf = args.flags.get('as-of');
+  if (asOf !== undefined && !AS_OF.test(asOf)) return null;
+  const baseline = args.flags.get('baseline');
+  if (baseline !== undefined && !ReportIdSchema.safeParse(baseline).success) return null;
+  const listed = args.flags.get('jurisdictions');
+  const jurisdictions = listed === undefined ? null : listed.split(',');
+  if (jurisdictions !== null && jurisdictions.some((key) => key === '' || key.length > 600)) {
+    return null;
+  }
+  return {
+    kinds: { full, filings, records, money },
+    states: [...states],
+    jurisdictions,
+    asOf,
+    baseline,
+    out: args.flags.get('out'),
+  };
+}
+
+/**
+ * `office-coverage`: the counts-only coverage report of one pinned edition, state by state, written
+ * under `reports/office-coverage/<report id>/` and, with `--out`, a local folder (a relative path
+ * from the repository root). Reads immutable bundle versions only; loads, seeds and publishes
+ * nothing. Exit 1 when the report is incomplete or the edition's kinds do not read together, 2 on a
+ * usage error.
+ */
+const officeCoverageCommand: Command = {
+  name: 'office-coverage',
+  usage: OFFICE_COVERAGE_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (officeCoverageArgs(args) === null) {
+      console.error(`usage: pnpm run pipeline ${OFFICE_COVERAGE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = officeCoverageArgs(args);
+    if (parsed === null) {
+      console.error(`usage: pnpm run pipeline ${OFFICE_COVERAGE_USAGE}`);
+      return 2;
+    }
+    try {
+      const result = await runOfficeCoverageReport(ctx, {
+        kinds: parsed.kinds,
+        scope: { states: parsed.states, jurisdictions: parsed.jurisdictions },
+        ...(parsed.asOf === undefined ? {} : { asOf: parsed.asOf }),
+        ...(parsed.baseline === undefined ? {} : { baseline: parsed.baseline }),
+        ...(parsed.out === undefined
+          ? {}
+          : { out: isAbsolute(parsed.out) ? parsed.out : resolve(repoRoot(), parsed.out) }),
+      });
+      for (const line of officeCoverageLines(result)) {
+        console.log(args.dryRun ? `dry run ${line}` : line);
+      }
+      return result.summary.status === 'complete' ? 0 : 1;
+    } catch (error) {
+      if (error instanceof EditionIncompatible) {
+        console.error(error.message);
+        return 1;
+      }
+      throw error;
+    }
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -4563,6 +4712,16 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       async run(ctx) {
         await housekeeping(ctx.bucket, ctx.now, ctx.log);
         return 0;
+      },
+    },
+    {
+      // One time: the shared results sources' stored exports move under their states' keys.
+      name: 'results-rekey',
+      usage: 'results-rekey [--dry-run]',
+      needsFetcher: () => false,
+      async run(ctx) {
+        const { left } = await rekeySharedExports(ctx.bucket, ctx.log);
+        return left > 0 ? 1 : 0;
       },
     },
     {
@@ -4731,6 +4890,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     filingsSeedCommand(deps),
     coverageCommand,
     coverageDiffCommand,
+    officeCoverageCommand,
     crawlSizeCommand,
     crawlInventoryCommand,
     crawlRegistryCommand,
@@ -4744,6 +4904,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     ownerSavesLoadCommand,
     ownerSavesListCommand,
     opsSnapshotCommand,
+    aiForecastCommand,
   ];
 }
 
@@ -4764,6 +4925,8 @@ const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
  * (the draft employer table); it takes no value.
  */
 const DRAFT = 'draft';
+/** `ai-submit --urgent` (PIPE-extract-on-change) takes no value; `ai-submit` reads it as a flag. */
+const URGENT = 'urgent';
 /** The largest `--days` of `money-window`. */
 const MONEY_WINDOW_MAX_DAYS = 366;
 
@@ -5551,7 +5714,8 @@ export async function main(
   const dailySwitch = todaySwitch === null ? null : takeSwitch(todaySwitch.argv, DAILY);
   const checksOnlySwitch = dailySwitch === null ? null : takeSwitch(dailySwitch.argv, CHECKS_ONLY);
   const draftSwitch = checksOnlySwitch === null ? null : takeSwitch(checksOnlySwitch.argv, DRAFT);
-  const replayState = draftSwitch === null ? null : takeReplayState(draftSwitch.argv);
+  const urgentSwitch = draftSwitch === null ? null : takeSwitch(draftSwitch.argv, URGENT);
+  const replayState = urgentSwitch === null ? null : takeReplayState(urgentSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -5575,6 +5739,7 @@ export async function main(
     dailySwitch === null ||
     checksOnlySwitch === null ||
     draftSwitch === null ||
+    urgentSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -5623,6 +5788,7 @@ export async function main(
       [dailySwitch.on, DAILY],
       [checksOnlySwitch.on, CHECKS_ONLY],
       [draftSwitch.on, DRAFT],
+      [urgentSwitch.on, URGENT],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

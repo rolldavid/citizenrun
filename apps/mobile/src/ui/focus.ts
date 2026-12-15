@@ -28,13 +28,17 @@ export function useFocusOnMount(ref: RefObject<HostInstance | null>): void {
     const target = ref.current;
     if (target === null) return;
     if (isFirstScreen(target)) return;
-    // Neither member is on every platform's implementation, whatever the types say.
-    const focusable: { focus?: () => void } = target;
-    if (typeof focusable.focus === 'function') focusable.focus();
-    const info: Partial<Pick<typeof AccessibilityInfo, 'sendAccessibilityEvent'>> =
-      AccessibilityInfo;
-    if (typeof info.sendAccessibilityEvent === 'function') {
-      info.sendAccessibilityEvent(target, 'focus');
-    }
+    focusTarget(target);
   }, [ref]);
+}
+
+/** Move keyboard and assistive focus together when navigating within a screen. */
+export function focusTarget(target: HostInstance): void {
+  // Neither member is on every platform's implementation, whatever the types say.
+  const focusable: { focus?: () => void } = target;
+  if (typeof focusable.focus === 'function') focusable.focus();
+  const info: Partial<Pick<typeof AccessibilityInfo, 'sendAccessibilityEvent'>> = AccessibilityInfo;
+  if (typeof info.sendAccessibilityEvent === 'function') {
+    info.sendAccessibilityEvent(target, 'focus');
+  }
 }

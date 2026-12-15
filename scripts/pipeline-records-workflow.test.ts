@@ -302,6 +302,7 @@ describe('pipeline-records workflow', () => {
       'daily',
       'lobbying',
       'dispatch',
+      'hand-off',
       'notice-list',
       'promote',
     ]);

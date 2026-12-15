@@ -10,6 +10,7 @@ import {
   OpenElectionsHeaderError,
   coverKey,
   districtKey,
+  editionOf,
   headCommitUrl,
   loadOpenElectionsState,
   medslCoverKeys,
@@ -24,6 +25,7 @@ import {
   resultCoverKeys,
   selectFiles,
   selectUncovered,
+  storeIdOf,
   treeUrl,
 } from './openelections.ts';
 import type { OpenElectionsContest, OpenElectionsFile, ReadContext } from './openelections.ts';
@@ -288,10 +290,32 @@ describe('a state at the pinned commit', () => {
       truncated: false,
     });
 
+    // The pin and the files are stored under the state's own dataset id (D-1030), the files in
+    // the edition of the pin's day and commit.
+    const stored: string[] = [];
+    for await (const object of run.bucket.list('datasets/')) stored.push(object.key);
+    expect(stored.length).toBeGreaterThan(0);
+    expect(stored.filter((key) => !key.startsWith('datasets/zz-openelections/'))).toEqual([]);
+    expect(stored).toContain('datasets/zz-openelections/pins/zz.json');
+    expect(stored).toContain(
+      `datasets/zz-openelections/2026-11-26-${SHA}/20180515__zz__primary__precinct.csv`,
+    );
+
     // A later run of the same day asks GitHub's API for nothing.
     const again = await pinRepository(run.ctx, 'ZZ');
     expect(again).toMatchObject({ status: 'ok', recorded: true, stale: false });
     expect(run.fetcher.requests).toHaveLength(4);
+  });
+
+  it("keys each state's store by the state, and sorts a newer pin's edition after an older one", () => {
+    expect(storeIdOf('ZZ')).toBe('zz-openelections');
+    expect(storeIdOf('YY')).not.toBe(storeIdOf('ZZ'));
+    expect(pinKey('ZZ')).toBe('datasets/zz-openelections/pins/zz.json');
+    expect(() => storeIdOf('zz')).toThrow();
+    // A newer pin of a lower commit still sorts last, before only the pins edition.
+    const older = editionOf({ pinned_on: '2026-11-26', commit: 'f'.repeat(40) });
+    const newer = editionOf({ pinned_on: '2026-11-28', commit: '0'.repeat(40) });
+    expect([newer, 'pins', older].sort()).toEqual([older, newer, 'pins']);
   });
 
   it('a file that cannot be had is listed and the others are read', async () => {

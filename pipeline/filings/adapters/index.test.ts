@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import type { SourceEntry } from '../../lib/data-files.ts';
 import { PIPELINE_STATES } from '../../lib/states.ts';
+import { CLASS_C_STATES, CRAWL_NOTICE_ADAPTERS } from './crawl-notices/adapter.ts';
 import {
   DuplicateAdapterError,
   FILING_ADAPTERS,
@@ -23,17 +24,31 @@ function built(id: string): boolean {
 
 const ids = FILING_ADAPTERS.map((adapter) => adapter.id);
 
-/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, Colorado, Montana, Nebraska and New Hampshire (owner-saved copies), Idaho, Maryland, Missouri and New Mexico, New Jersey and South Carolina, and Kentucky. */
+/** The notice adapters of the fragmented states (8.8): built from stage 6's candidates, no list of their own. */
+const NOTICE_IDS: readonly string[] = CLASS_C_STATES.map(
+  (state) => `${state.toLowerCase()}-notices`,
+);
+const NOTICES: ReadonlySet<string> = new Set(NOTICE_IDS);
+
+/** The registered ids that read a list of their own. */
+const listIds = ids.filter((id) => !NOTICES.has(id));
+
+/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, Colorado, Montana, Nebraska and New Hampshire (owner-saved copies), Idaho, Maryland, Missouri and New Mexico, New Jersey and South Carolina, and Kentucky; and the class (c) states' notice adapters. */
 const UNIT_STATES: ReadonlySet<string> = new Set([
+  'AZ',
   'CA',
   'CO',
   'DC',
+  'FL',
+  'GA',
   'ID',
   'IL',
   'KY',
   'LA',
   'MD',
+  'MI',
   'MO',
+  'MS',
   'MT',
   'NC',
   'NE',
@@ -41,12 +56,14 @@ const UNIT_STATES: ReadonlySet<string> = new Set([
   'NJ',
   'NM',
   'OH',
+  'PA',
   'SC',
   'TN',
   'TX',
   'UT',
   'VA',
   'WA',
+  'WI',
   'WV',
 ]);
 
@@ -96,6 +113,7 @@ describe('the filing adapter registry', () => {
       'wa-finance',
       ...(built('wa-sos') ? ['wa-sos'] : []),
       'wv-sos',
+      ...NOTICE_IDS,
     ]);
     expect(new Set(ids)).toEqual(expected);
     for (const id of ids) {
@@ -109,6 +127,47 @@ describe('the filing adapter registry', () => {
       if (!built(id)) {
         expect(ids, id).not.toContain(id);
       }
+    }
+  });
+
+  it('registers every notice adapter once, sorted', async () => {
+    expect(NOTICE_IDS).toEqual([
+      'az-notices',
+      'ca-notices',
+      'fl-notices',
+      'ga-notices',
+      'il-notices',
+      'mi-notices',
+      'ms-notices',
+      'nj-notices',
+      'oh-notices',
+      'pa-notices',
+      'wi-notices',
+    ]);
+    const registered = ids.filter((id) => NOTICES.has(id));
+    expect(registered).toEqual([...NOTICE_IDS]);
+    expect(registered).toEqual([...registered].sort());
+    expect(CRAWL_NOTICE_ADAPTERS.map((adapter) => adapter.id)).toEqual([...NOTICE_IDS]);
+    // Each sits at its sorted place among the others: Arizona first, Wisconsin before West Virginia.
+    expect(ids[0]).toBe('az-notices');
+    expect(ids.indexOf('ca-notices')).toBe(ids.indexOf('ca-sos') - 1);
+    expect(ids.indexOf('nj-notices')).toBe(ids.indexOf('nj-sos') - 1);
+    expect(ids.indexOf('wi-notices')).toBe(ids.indexOf('wv-sos') - 1);
+    const byId = new Map((await loadSources()).map((entry) => [entry.id, entry]));
+    for (const id of NOTICE_IDS) {
+      const adapter = adapterById(id);
+      expect(adapter, id).toMatchObject({
+        class: 'fragmented',
+        conditional: false,
+        coversLocalOffices: true,
+        state: id.slice(0, 2).toUpperCase(),
+      });
+      // The county and municipal election offices' own sites are its hosts (8.8).
+      const entry = byId.get(id);
+      expect(entry?.kind, id).toBe('crawl_host');
+      expect(entry?.state, id).toBe(adapter?.state);
+      expect(entry?.cadence, id).toBe('hourly_in_filing_window');
+      expect(entry?.adapter, id).toBeUndefined();
     }
   });
 
@@ -131,7 +190,9 @@ describe('the filing adapter registry', () => {
     ]) {
       expect(ids).toContain(id);
     }
-    for (const id of ids) {
+    // A notice adapter fetches nothing: each county or municipal host's robots.txt is read at each
+    // request of the crawl (7.1 rule 1), so its entry records no single terms page.
+    for (const id of listIds) {
       const entry = byId.get(id);
       expect(entry, id).toBeDefined();
       expect(entry?.terms_url, id).not.toBeNull();
@@ -155,8 +216,9 @@ describe('the filing adapter registry', () => {
     for (const entry of none) {
       expect(ids, entry.id).not.toContain(entry.id);
     }
-    expect(ids.some((id) => id.startsWith('il-') || id.startsWith('oh-'))).toBe(false);
-    expect(ids.some((id) => id.startsWith('ma-') || id.startsWith('ny-'))).toBe(false);
+    // The notice adapters of these states read stage 6's candidates, never the refused lists.
+    expect(listIds.some((id) => id.startsWith('il-') || id.startsWith('oh-'))).toBe(false);
+    expect(listIds.some((id) => id.startsWith('ma-') || id.startsWith('ny-'))).toBe(false);
     // Georgia's, Iowa's, Nevada's and Arizona's lists answered a challenge.
     for (const id of ['ga-sos', 'ia-sos', 'nv-sos', 'az-sos']) {
       expect(none.find((entry) => entry.id === id)?.reason, id).toBe('blocked');
@@ -171,7 +233,7 @@ describe('the filing adapter registry', () => {
     expect(none.find((entry) => entry.id === 'wi-elections')?.reason).toBe('blocked');
     for (const prefix of ['ga-', 'ia-', 'nv-', 'az-', 'or-', 'al-', 'ar-', 'wi-']) {
       expect(
-        ids.some((id) => id.startsWith(prefix)),
+        listIds.some((id) => id.startsWith(prefix)),
         prefix,
       ).toBe(false);
     }
@@ -208,6 +270,7 @@ describe('the filing adapter registry', () => {
       'sc-ec': 'fragmented',
       'ky-sos': 'form_driven',
       'ky-sos-statewide': 'form_driven',
+      ...Object.fromEntries(NOTICE_IDS.map((id) => [id, 'fragmented'])),
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
       const adapter = adapterById(id);

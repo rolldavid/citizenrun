@@ -23,6 +23,7 @@ import { repoRoot } from './paths.ts';
 import type { RunContext } from './runner.ts';
 import { appendAll } from './arrays.ts';
 import { PAY_REGISTERS } from '../sources/pay/index.ts';
+import { CA_GCC_RAW_DATASET } from '../sources/state-payrolls.ts';
 import { YEAR_EDITION_DATASETS as PAST_LAYER_DATASETS } from '../sources/tiger-past.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -34,11 +35,16 @@ const YEAR_EDITION = /^\d{4}$/;
 
 /**
  * The datasets whose edition is the data year it holds, each year edition of which is kept
- * (D-1024): the past boundary layers and plans an election year reads, and every pay register,
- * whose register id is its dataset id.
+ * (D-1024): the past boundary layers and plans an election year reads, every pay register whose
+ * register id is its dataset id, and the hand-seeded California raw export that several registers
+ * read.
  */
 export function yearEditionDatasets(): ReadonlySet<string> {
-  return new Set([...PAST_LAYER_DATASETS, ...PAY_REGISTERS.map((register) => register.id)]);
+  return new Set([
+    ...PAST_LAYER_DATASETS,
+    ...PAY_REGISTERS.map((register) => register.id),
+    CA_GCC_RAW_DATASET,
+  ]);
 }
 const AI_BATCH_DAYS = 60;
 const AI_LEDGER_MONTHS = 24;

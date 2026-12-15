@@ -15,9 +15,10 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r20 the money kind's state_lobbying_rows file (D-942, D-1015),
  *  r21 the office's body_page_url and contact_url (D-1017),
  *  r22 the election's elects_outright (D-1016 A3, D-1023),
- *  r23 the office_pay_years file (D-1024). */
+ *  r23 the jurisdiction's government_employees_fte and government_employees_year,
+ *  r24 the office_pay_years file (D-1024). */
 export const STATE_LOBBYING_REVISION = 20;
-export const BUNDLE_SCHEMA_REVISION = 23;
+export const BUNDLE_SCHEMA_REVISION = 24;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 

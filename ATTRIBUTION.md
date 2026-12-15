@@ -10,6 +10,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
+- National Center for Education Statistics, Common Core of Data: https://nces.ed.gov/
+- National Center for Education Statistics, Common Core of Data: https://nces.ed.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
@@ -88,6 +90,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Florida Legislature, Office of Economic and Demographic Research: https://edr.state.fl.us/
 - City of Cambridge: https://data.cambridgema.gov/
 - Macoupin County: https://data.macoupincountyil.gov/
+- California State Controller's Office: https://publicpay.ca.gov/
 - Office of the Clerk, U.S. House of Representatives: https://disclosures-clerk.house.gov/
 - Committee on Ethics and Office of Congressional Conduct, U.S. House of Representatives: https://ethics.house.gov/
 - Select Committee on Ethics, U.S. Senate: https://www.ethics.senate.gov/

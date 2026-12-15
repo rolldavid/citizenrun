@@ -5,6 +5,7 @@
 // Counts only: a file of individual voter records is never read (D-084).
 import { Readable } from 'node:stream';
 import { load } from 'cheerio';
+import { getDocumentProxy } from 'unpdf';
 import { z } from 'zod';
 import { bucketKeys } from '../../lib/bucket.ts';
 import { readDelimited } from '../../lib/csv.ts';
@@ -47,6 +48,7 @@ const EXTENSIONS: Readonly<Record<StateStatisticsEntry['list_format'], string>> 
   csv_file: 'csv',
   xlsx_file: 'xlsx',
   zip_csv: 'zip',
+  pdf_file: 'pdf',
 };
 
 const DAY_MS = 86_400_000;
@@ -70,8 +72,16 @@ const MONTHS = [
   'december',
 ] as const;
 
-/** One sheet of a workbook, or the whole of a delimited file (sheet ''). */
-export type Table = { readonly sheet: string; readonly rows: readonly (readonly XlsxValue[])[] };
+/**
+ * One sheet of a workbook, or the whole of a delimited file or PDF (sheet ''). A PDF's table also
+ * has `spans`: each cell's left and right edge in points, row by row, which place a row's cells in
+ * the header's columns.
+ */
+export type Table = {
+  readonly sheet: string;
+  readonly rows: readonly (readonly XlsxValue[])[];
+  readonly spans?: readonly (readonly (readonly [number, number])[])[];
+};
 
 function pad(value: number, width: number): string {
   return String(value).padStart(width, '0');
@@ -255,6 +265,147 @@ export class StateStatisticsFormatError extends Error {
   override readonly name = 'StateStatisticsFormatError';
 }
 
+/** The largest PDF read; a state's statistics report is far smaller. */
+const MAX_PDF_BYTES = 50_000_000;
+/** Text items whose baselines differ by at most this many points are one line of a PDF. */
+const PDF_LINE_SLACK = 2;
+/** Two text items of one line at most this many points apart are one cell. */
+const PDF_CELL_GAP = 3;
+
+type PdfItem = {
+  readonly left: number;
+  readonly right: number;
+  readonly y: number;
+  readonly text: string;
+};
+
+/**
+ * The table of a PDF's text layer: each line of text, page after page, is a row; the line's text
+ * items left to right are its cells, items nearly touching joined into one. Each cell keeps its
+ * left and right edge (`spans`). Throws StateStatisticsFormatError for a file that is not a
+ * readable PDF or that has no text layer.
+ */
+export async function pdfTable(bytes: Uint8Array): Promise<Table> {
+  const rows: XlsxValue[][] = [];
+  const spans: (readonly [number, number])[][] = [];
+  const flush = (line: readonly PdfItem[]) => {
+    const cells: PdfItem[] = [];
+    for (const item of [...line].sort((a, b) => a.left - b.left)) {
+      const last = cells[cells.length - 1];
+      if (last !== undefined && item.left - last.right <= PDF_CELL_GAP) {
+        cells[cells.length - 1] = {
+          left: last.left,
+          right: Math.max(last.right, item.right),
+          y: last.y,
+          text: `${last.text} ${item.text}`,
+        };
+      } else {
+        cells.push(item);
+      }
+    }
+    if (cells.length === 0) return;
+    rows.push(cells.map((cell) => cell.text));
+    spans.push(cells.map((cell) => [cell.left, cell.right] as const));
+  };
+  try {
+    // The reader may take over the buffer it is given, so it gets a copy.
+    const doc = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
+    for (let n = 1; n <= doc.numPages; n += 1) {
+      const page = await doc.getPage(n);
+      const viewport = page.getViewport({ scale: 1 });
+      const content = await page.getTextContent();
+      const items: PdfItem[] = [];
+      for (const item of content.items) {
+        if (!('str' in item)) continue;
+        const text = item.str.replace(/\s+/g, ' ').trim();
+        // The item's matrix is untyped in the reader: its fifth and sixth entries are x and y.
+        const x: unknown = item.transform[4];
+        const y: unknown = item.transform[5];
+        if (text === '' || typeof x !== 'number' || typeof y !== 'number') continue;
+        // The reader types the point as any[]: its two entries are the displayed x and y.
+        const point: unknown[] = viewport.convertToViewportPoint(x, y);
+        const left = point[0];
+        const top = point[1];
+        if (typeof left !== 'number' || typeof top !== 'number') continue;
+        items.push({ left, right: left + Math.max(0, item.width), y: top, text });
+      }
+      items.sort((a, b) => a.y - b.y || a.left - b.left);
+      let line: PdfItem[] = [];
+      for (const item of items) {
+        const first = line[0];
+        if (first !== undefined && item.y - first.y > PDF_LINE_SLACK) {
+          flush(line);
+          line = [];
+        }
+        line.push(item);
+      }
+      flush(line);
+    }
+  } catch {
+    throw new StateStatisticsFormatError('the file is not a readable PDF');
+  }
+  if (rows.length === 0) {
+    throw new StateStatisticsFormatError('the PDF has no text layer');
+  }
+  return { sheet: '', rows, spans };
+}
+
+/**
+ * A PDF table's rows below `headerRow` with each cell moved to the header's column it lies under:
+ * the column it overlaps most, else the one whose centre is nearest. Cells that land in one column
+ * are joined with a space. Rows down to the header are kept as they are; a table without `spans`
+ * is returned unchanged.
+ */
+export function alignToHeader(table: Table, headerRow: number): Table {
+  const spans = table.spans;
+  const header = spans?.[headerRow];
+  if (spans === undefined || header === undefined || header.length === 0) return table;
+  const column = ([left, right]: readonly [number, number]): number => {
+    let best = 0;
+    let bestOverlap = 0;
+    let bestDistance = Number.POSITIVE_INFINITY;
+    header.forEach(([headLeft, headRight], index) => {
+      const overlap = Math.min(right, headRight) - Math.max(left, headLeft);
+      const distance = Math.abs((left + right) / 2 - (headLeft + headRight) / 2);
+      if (overlap > bestOverlap || (bestOverlap <= 0 && distance < bestDistance)) {
+        best = index;
+        bestOverlap = Math.max(overlap, bestOverlap);
+        bestDistance = distance;
+      }
+    });
+    return best;
+  };
+  const rows = table.rows.map((row, index) => {
+    if (index <= headerRow) return row;
+    const placed: XlsxValue[] = header.map(() => null);
+    row.forEach((cell, at) => {
+      const span = spans[index]?.[at];
+      if (span === undefined) return;
+      const target = column(span);
+      const before = placed[target];
+      placed[target] =
+        before === null || before === undefined ? cell : `${cellText(before)} ${cellText(cell)}`;
+    });
+    return placed;
+  });
+  return { sheet: table.sheet, rows };
+}
+
+/** A whole body, refused past `max` bytes. */
+async function bodyBytes(body: Readable, max: number): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of body) {
+    const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array);
+    size += bytes.byteLength;
+    if (size > max) {
+      throw new StateStatisticsFormatError('the file is larger than the reader takes');
+    }
+    chunks.push(bytes);
+  }
+  return Buffer.concat(chunks);
+}
+
 /** Every table of a file by its `list_format`; for a workbook only `sheets` when given. */
 export async function readTables(
   body: Readable,
@@ -263,6 +414,9 @@ export async function readTables(
 ): Promise<Table[]> {
   if (format === 'csv_file') {
     return [{ sheet: '', rows: await delimitedRows(body) }];
+  }
+  if (format === 'pdf_file') {
+    return [await pdfTable(await bodyBytes(body, MAX_PDF_BYTES))];
   }
   if (format === 'zip_csv') {
     const file = await toTempFile(body, '.zip');
@@ -388,7 +542,16 @@ type ParsedRow = {
   readonly registered: number;
   readonly active: number | null;
   readonly asOf: string;
+  readonly parties: Readonly<Record<string, number>>;
 };
+
+function sameParties(
+  a: Readonly<Record<string, number>>,
+  b: Readonly<Record<string, number>>,
+): boolean {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
+}
 
 /**
  * One level of an entry over the file's tables: the header row is found, rows are kept by the
@@ -407,14 +570,16 @@ export function readLevel(input: {
   if (level.active_column !== null) columns.push(level.active_column);
   if (level.filter !== null) columns.push(level.filter.column);
   if (entry.as_of.kind === 'column') columns.push(entry.as_of.column);
+  if (level.subtotal !== undefined) columns.push(level.subtotal.column);
   const sheet = level.sheet ?? entry.sheet;
-  const candidates =
+  const named =
     sheet === null ? input.tables : input.tables.filter((table) => table.sheet === sheet);
+  const candidates = entry.sheet_pick === 'last' ? [...named].reverse() : named;
   let located: { table: Table; row: number; positions: ReadonlyMap<string, number> } | null = null;
   for (const table of candidates) {
     const header = findHeader(table.rows, columns);
     if (header !== null) {
-      located = { table, ...header };
+      located = { table: alignToHeader(table, header.row), ...header };
       break;
     }
   }
@@ -428,6 +593,13 @@ export function readLevel(input: {
   }
   const found = located;
   const at = (column: string): number => found.positions.get(column.trim()) ?? -1;
+  // The party columns are not needed to find the header: a party column the header does not name
+  // leaves that party unread and the totals are still read.
+  const headerCells = (found.table.rows[found.row] ?? []).map(cellText);
+  const partyColumns = Object.entries(level.party_columns ?? {});
+  const partyAt = new Map(
+    partyColumns.map(([party, column]) => [party, headerCells.indexOf(column.trim())] as const),
+  );
 
   let fixedAsOf: string | null = null;
   if (entry.as_of.kind === 'url_date') {
@@ -452,8 +624,23 @@ export function readLevel(input: {
 
   const parsed: ParsedRow[] = [];
   let skipped = 0;
+  // With `subtotal`: the last label above, which the next subtotal row is read under.
+  let carried = '';
   for (const row of found.table.rows.slice(found.row + 1)) {
-    const label = cellText(row[at(level.label_column)]);
+    let label = cellText(row[at(level.label_column)]);
+    if (level.subtotal !== undefined) {
+      if (cellText(row[at(level.subtotal.column)]) !== level.subtotal.value) {
+        // A part row: its label, where it has one, names the district the next subtotal closes.
+        if (label !== '') carried = label;
+        continue;
+      }
+      label = carried;
+      carried = '';
+      if (label === '') {
+        skipped += 1;
+        continue;
+      }
+    }
     if (label === '' || TOTAL_LABEL.test(label)) continue;
     if (level.filter !== null && cellText(row[at(level.filter.column)]) !== level.filter.value) {
       continue;
@@ -466,7 +653,13 @@ export function readLevel(input: {
       continue;
     }
     const active = level.active_column === null ? null : parseCount(row[at(level.active_column)]);
-    parsed.push({ label, registered, active, asOf });
+    // A party's count is kept only where the cell is a count no larger than the total.
+    const parties: Record<string, number> = {};
+    for (const [party, index] of partyAt) {
+      const count = index < 0 ? null : parseCount(row[index]);
+      if (count !== null && count <= registered) parties[party] = count;
+    }
+    parsed.push({ label, registered, active, asOf, parties });
   }
 
   const codes = districtCodes(
@@ -503,6 +696,7 @@ export function readLevel(input: {
     if (group === undefined || first === undefined) continue;
     let registered = first.registered;
     let active = first.active;
+    let parties: Readonly<Record<string, number>> = first.parties;
     if (level.aggregate === 'sum') {
       registered = group.rows.reduce((sum, row) => sum + row.registered, 0);
       active = group.rows.every((row) => row.active !== null)
@@ -512,6 +706,14 @@ export function readLevel(input: {
         skipped += group.rows.length;
         continue;
       }
+      // A party is summed only when every row of the group gives its count.
+      const summed: Record<string, number> = {};
+      for (const [party] of partyColumns) {
+        if (group.rows.every((row) => row.parties[party] !== undefined)) {
+          summed[party] = group.rows.reduce((sum, row) => sum + (row.parties[party] ?? 0), 0);
+        }
+      }
+      parties = summed;
     } else if (level.aggregate === 'repeated') {
       if (
         group.rows.some((row) => row.registered !== first.registered || row.active !== first.active)
@@ -519,6 +721,8 @@ export function readLevel(input: {
         skipped += group.rows.length;
         continue;
       }
+      // Party counts the rows do not all repeat are not read.
+      if (group.rows.some((row) => !sameParties(row.parties, first.parties))) parties = {};
     }
     rows.push({
       level: level.level,
@@ -526,6 +730,7 @@ export function readLevel(input: {
       districtKey: group.key,
       registered,
       active,
+      ...(partyColumns.length > 0 ? { parties } : {}),
       asOf: first.asOf,
       sourceUrl: input.fileUrl,
       checkedAt: input.checkedAt,

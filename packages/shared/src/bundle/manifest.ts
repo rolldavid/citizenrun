@@ -68,7 +68,7 @@ export const FILE_FIRST_REVISION: Readonly<Record<BundleFileName, number>> = {
   campaign_links: 15, // D-945
   legislative_committees: 17,
   committee_memberships: 17,
-  office_pay_years: 23, // D-1024
+  office_pay_years: 24, // D-1024
   zip_centroids: 0,
   geometry: 0,
 };

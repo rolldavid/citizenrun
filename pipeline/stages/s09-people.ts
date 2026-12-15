@@ -7,12 +7,13 @@ import {
   BOfficeholderSchema,
   BPersonSchema,
   BResultSchema,
+  looksPersonal,
   nameKey,
   parseName,
 } from '@citizenrun/shared';
 import type { BOfficeholder, BPerson, FieldMetaRow, PhotoRecord } from '@citizenrun/shared';
 import { z } from 'zod';
-import { termEndDate } from '../extract/holder-details.ts';
+import { contactFreeQuote, termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
 import type { HolderRow } from '../extract/stage6-files.ts';
 import { FILINGS_STAGE, readSourceRows } from '../filings/state-files.ts';
@@ -615,7 +616,10 @@ async function localHeld(ctx: RunContext, state: string): Promise<LocalHeld> {
  * B4 on stage 6's local roster holders: a holder stage 9b already holds (the same person key, or the
  * same name on the office) is left to stage 9b, which merged it with its other sources; any other
  * carries its page's proof and the seat and term end the page states (B3), each at medium. A term
- * end given only to the month leaves the column null. Statewide holders are unchanged.
+ * end given only to the month leaves the column null. A statewide roster holder is left to stage 9b
+ * the same way, since stage 9b places the state's judges; any other statewide holder is unchanged.
+ * A page quote holding a contact value keeps only its part before it that names the holder, and
+ * with no such part the proof, and the term end it states, is not used (D-084).
  */
 export function applyLocalRosters(input: {
   readonly state: string;
@@ -641,7 +645,7 @@ export function applyLocalRosters(input: {
   let detailed = 0;
   const officeholders: BOfficeholder[] = [];
   for (const row of input.built.officeholders) {
-    if (!row.person_key.startsWith('roster:') || statewide.has(row.office_key)) {
+    if (!row.person_key.startsWith('roster:')) {
       officeholders.push(row);
       continue;
     }
@@ -653,6 +657,10 @@ export function applyLocalRosters(input: {
       (held.people.has(row.person_key) || (key !== null && held.names.has(key)))
     ) {
       left += 1;
+      continue;
+    }
+    if (statewide.has(row.office_key)) {
+      officeholders.push(row);
       continue;
     }
     const pages = (rowsByOffice.get(row.office_key) ?? [])
@@ -671,15 +679,22 @@ export function applyLocalRosters(input: {
       confidence: 'medium',
       checked_at: first.checked_at,
     });
-    const seat = pages.find((page) => page.seat_label !== undefined)?.seat_label ?? null;
+    const pageQuote = (page: HolderRow, quote: string): string | null =>
+      looksPersonal(page.url) ? null : contactFreeQuote(quote, page.name);
+    const personQuote = pageQuote(first, first.quote);
+    const seatLabel = pages.find((page) => page.seat_label !== undefined)?.seat_label ?? null;
+    const seat = seatLabel !== null && looksPersonal(seatLabel) ? null : seatLabel;
     const ended = pages.find((page) => page.term_end !== undefined);
-    const termEnd = ended?.term_end === undefined ? null : termEndDate(ended.term_end);
+    const endQuote =
+      ended === undefined ? null : pageQuote(ended, ended.term_end_quote ?? ended.quote);
+    const termEnd =
+      ended?.term_end === undefined || endQuote === null ? null : termEndDate(ended.term_end);
     const meta: Record<string, FieldMetaRow> = { ...row.field_meta };
-    meta['person'] ??= proof(first.quote);
-    if (termEnd !== null && ended !== undefined && row.term_end === null) {
+    if (personQuote !== null) meta['person'] ??= proof(personQuote);
+    if (termEnd !== null && ended !== undefined && endQuote !== null && row.term_end === null) {
       meta['term_end'] = {
         source_url: ended.url,
-        quote: ended.term_end_quote ?? ended.quote,
+        quote: endQuote,
         confidence: 'medium',
         checked_at: ended.checked_at,
       };

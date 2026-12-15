@@ -201,6 +201,19 @@ describe('the loader columns', () => {
     expect(columnType('offices', 'pay_max_annual_cents')).toBe('bigint');
   });
 
+  it("records the government's full-time equivalent employment beside the budget", () => {
+    const jurisdiction = LOADER_COLUMNS.jurisdictions.map((column) => [column.name, column.type]);
+    expect(jurisdiction).toEqual(
+      expect.arrayContaining([
+        ['budget_year', 'int'],
+        ['government_employees_fte', 'int'],
+        ['government_employees_year', 'int'],
+      ]),
+    );
+    expect(columnType('jurisdictions', 'government_employees_fte')).toBe('int');
+    expect(columnType('jurisdictions', 'government_employees_year')).toBe('int');
+  });
+
   it("records the proof of a person's party", () => {
     const person = LOADER_COLUMNS.people.map((column) => [column.name, column.type]);
     expect(person).toEqual(expect.arrayContaining([['field_meta', 'jsonb']]));

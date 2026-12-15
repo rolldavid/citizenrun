@@ -9,7 +9,11 @@ import { parseJsonOutput } from './messages.ts';
 import { EXTRACT_PROMPT_VERSION, EXTRACT_V1_INSTRUCTIONS } from './prompts/extract-v1.ts';
 import { EXTRACT_V2_INSTRUCTIONS, EXTRACT_V2_PROMPT_VERSION } from './prompts/extract-v2.ts';
 import { EXTRACT_V3_INSTRUCTIONS, EXTRACT_V3_PROMPT_VERSION } from './prompts/extract-v3.ts';
-import { SECOND_PASS_V1_INSTRUCTIONS } from './prompts/second-pass-v1.ts';
+import { EXTRACT_V4_INSTRUCTIONS, EXTRACT_V4_PROMPT_VERSION } from './prompts/extract-v4.ts';
+import {
+  SECOND_PASS_V2_INSTRUCTIONS,
+  SECOND_PASS_V2_PROMPT_VERSION,
+} from './prompts/second-pass-v2.ts';
 import { assertWithinLimit, estimateTokens } from './tokens.ts';
 import type { AiContentBlock, AiOutcome, AiRequest } from './types.ts';
 
@@ -39,10 +43,14 @@ export const EXTRACTION_FIELDS = [
   'vacant_seats',
   'holder_seat',
   'holder_term_end',
+  'candidate_name',
 ] as const;
 export type ExtractionField = (typeof EXTRACTION_FIELDS)[number];
 
-/** The fields a finding can drive a deadline, pay or filing fact with. */
+/**
+ * The fields a finding can drive a deadline, pay, filing, vacancy or candidate fact with: each is
+ * starred, so pass B re-reads it (7.2).
+ */
 export const ACT_ON_FIELDS: ReadonlySet<ExtractionField> = new Set<ExtractionField>([
   'pay_amount',
   'pay_period',
@@ -54,6 +62,8 @@ export const ACT_ON_FIELDS: ReadonlySet<ExtractionField> = new Set<ExtractionFie
   'filing_fee',
   'signatures',
   'where_to_file',
+  'vacant_seats',
+  'candidate_name',
 ]);
 
 /** A current holder's seat and term end: one value per holder, each tied to the holder its quote names. */
@@ -102,6 +112,7 @@ export const FIELD_FORMATS: Readonly<Record<ExtractionField, string>> = {
     'the seat, district or position label the page gives one current holder, at most 60 characters; the quote names the holder',
   holder_term_end:
     "YYYY-MM-DD, or YYYY-MM when the page gives no day: the end of one current holder's term as written; the quote names the holder and the year",
+  candidate_name: "a candidate's full name as the text writes it, one finding per candidate",
 };
 
 /** The kinds of page the crawl keeps (PIPE-page-selection). */
@@ -112,6 +123,7 @@ export const EXTRACT_PROMPT_VERSIONS = [
   EXTRACT_PROMPT_VERSION,
   EXTRACT_V2_PROMPT_VERSION,
   EXTRACT_V3_PROMPT_VERSION,
+  EXTRACT_V4_PROMPT_VERSION,
 ] as const;
 export type ExtractPromptVersion = (typeof EXTRACT_PROMPT_VERSIONS)[number];
 
@@ -123,30 +135,48 @@ export const EXTRACT_V2_FIELDS: ReadonlySet<ExtractionField> = new Set<Extractio
 /** The fields `extract-v3` added: a current holder's seat and term end, on notice and roster pages. */
 export const EXTRACT_V3_FIELDS: ReadonlySet<ExtractionField> = HOLDER_DETAIL_FIELDS;
 
+/** The field `extract-v4` added: a candidate's name, on notice pages. */
+export const EXTRACT_V4_FIELDS: ReadonlySet<ExtractionField> = new Set<ExtractionField>([
+  'candidate_name',
+]);
+
 /** The fields each version does not ask: those a later version added. */
 const NOT_ASKED: Readonly<Record<ExtractPromptVersion, ReadonlySet<ExtractionField>>> = {
-  [EXTRACT_PROMPT_VERSION]: new Set([...EXTRACT_V2_FIELDS, ...EXTRACT_V3_FIELDS]),
-  [EXTRACT_V2_PROMPT_VERSION]: EXTRACT_V3_FIELDS,
-  [EXTRACT_V3_PROMPT_VERSION]: new Set(),
+  [EXTRACT_PROMPT_VERSION]: new Set([
+    ...EXTRACT_V2_FIELDS,
+    ...EXTRACT_V3_FIELDS,
+    ...EXTRACT_V4_FIELDS,
+  ]),
+  [EXTRACT_V2_PROMPT_VERSION]: new Set([...EXTRACT_V3_FIELDS, ...EXTRACT_V4_FIELDS]),
+  [EXTRACT_V3_PROMPT_VERSION]: EXTRACT_V4_FIELDS,
+  [EXTRACT_V4_PROMPT_VERSION]: new Set(),
 };
 
 const INSTRUCTIONS: Readonly<Record<ExtractPromptVersion, string>> = {
   [EXTRACT_PROMPT_VERSION]: EXTRACT_V1_INSTRUCTIONS,
   [EXTRACT_V2_PROMPT_VERSION]: EXTRACT_V2_INSTRUCTIONS,
   [EXTRACT_V3_PROMPT_VERSION]: EXTRACT_V3_INSTRUCTIONS,
+  [EXTRACT_V4_PROMPT_VERSION]: EXTRACT_V4_INSTRUCTIONS,
 };
 
-const LATEST_PAGE_KINDS: ReadonlySet<ExtractionPageKind> = new Set<ExtractionPageKind>([
-  'notice',
-  'roster',
-]);
+/**
+ * The newest prompt versions (PIPE-ai-runner's batch manifest): pass A's on a notice page, and
+ * pass B's, which every pass B request carries. Pass A's version of a page follows its kind
+ * (`extractPromptVersionFor`).
+ */
+export const PROMPT_VERSIONS = {
+  A: EXTRACT_V4_PROMPT_VERSION,
+  B: SECOND_PASS_V2_PROMPT_VERSION,
+} as const;
 
 /**
- * Notice and roster pages are asked with `extract-v3` (it replaced `extract-v2` there); every
- * other kind keeps `extract-v1`.
+ * Notice pages are asked with `extract-v4` (it adds the candidate's name), roster pages with
+ * `extract-v3` (a roster names holders, not candidates), every other kind with `extract-v1`.
  */
 export function extractPromptVersionFor(kind: ExtractionPageKind): ExtractPromptVersion {
-  return LATEST_PAGE_KINDS.has(kind) ? EXTRACT_V3_PROMPT_VERSION : EXTRACT_PROMPT_VERSION;
+  if (kind === 'notice') return EXTRACT_V4_PROMPT_VERSION;
+  if (kind === 'roster') return EXTRACT_V3_PROMPT_VERSION;
+  return EXTRACT_PROMPT_VERSION;
 }
 
 /** The fixed instruction block of a pass A prompt version. */
@@ -326,7 +356,7 @@ export function estimateSecondPassTokens(page: ExtractionPage, lines: readonly s
   const documentChars = page.content.kind === 'text' ? page.content.text.length : 0;
   return (
     estimateTokens(
-      SECOND_PASS_V1_INSTRUCTIONS.length +
+      SECOND_PASS_V2_INSTRUCTIONS.length +
         page.url.length +
         documentChars +
         secondPassPrompt(page.refs, lines).length,
@@ -345,7 +375,7 @@ export function buildSecondPassRequest(
   const estimatedPromptTokens = estimateSecondPassTokens(page, lines);
   assertWithinLimit(estimatedPromptTokens);
   return {
-    system: SECOND_PASS_V1_INSTRUCTIONS,
+    system: SECOND_PASS_V2_INSTRUCTIONS,
     content: [
       { type: 'document_text', text: page.content.text, title: page.url, citations: true },
       { type: 'text', text: secondPassPrompt(page.refs, lines) },

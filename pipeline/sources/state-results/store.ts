@@ -1,7 +1,8 @@
-// The export store of PIPE-results-state: one dataset id per election date, so
+// The export store of PIPE-results-state: one dataset id per state and election date, so
 // PIPE-housekeeping's two editions per dataset keep every election's export and the previous
-// download of a re-fetched one; the parsed tallies of a date's exports under
-// pipeline-state/results/, each with whether the export itself states it is certified (A1).
+// download of a re-fetched one, and a source that serves several states stores each state's
+// exports apart; the parsed tallies of a date's exports under pipeline-state/results/<ST>/, each
+// with whether the export itself states it is certified (A1).
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { Hex64Schema, IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -9,13 +10,7 @@ import { BucketKeyError, bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { decodeText, withZip } from './read.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
-import type {
-  ContestTally,
-  ResultsSourceId,
-  ResultsState,
-  StateResultsSource,
-  StoredExport,
-} from './types.ts';
+import type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
 
 /** The largest export the store takes (results exports stream to the bucket, PIPE-fetch). */
 export const EXPORT_MAX_BYTES = 200_000_000;
@@ -78,7 +73,8 @@ export const ListingFileSchema = z.strictObject({
 export type ListingFile = z.infer<typeof ListingFileSchema>;
 
 const STATE = /^[A-Z]{2}$/;
-const DATASET_KEY = /^datasets\/([a-z-]+)-(\d{8})\/(\d{4}-\d{2}-\d{2})\/([^/]+)\.json$/;
+/** `datasets/<store id>-<YYYYMMDD>/<YYYY-MM-DD>/<file>`: a stored export, or its `.json` sidecar. */
+const DATASET_KEY = /^datasets\/([a-z-]+)-(\d{8})\/(\d{4}-\d{2}-\d{2})\/([^/]+)$/;
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -106,13 +102,49 @@ export function storedFileName(original: string): string {
   return cleaned.slice(0, 200);
 }
 
+/**
+ * The dataset id of a source's exports, less the election date: the source id when it begins with
+ * the code of the state it reads (`wa-results`, `ca-county-results`), else `<st>-<source id>`. A
+ * source that serves several states (`clarity-enr`, `enhanced-voting`) so stores each state's
+ * exports under that state's own id, and a state's run lists and reads only its own.
+ */
+export function storeIdOf(source: Pick<StateResultsSource, 'id' | 'state'>): string {
+  if (!STATE.test(source.state)) {
+    throw new BucketKeyError('not a valid state code');
+  }
+  const prefix = `${source.state.toLowerCase()}-`;
+  return source.id.startsWith(prefix) ? source.id : `${prefix}${source.id}`;
+}
+
+/** `datasets/<store id>-<YYYYMMDD of the election>/<YYYY-MM-DD of the download>/<file>`. */
 export function exportKey(
-  source: ResultsSourceId,
+  source: Pick<StateResultsSource, 'id' | 'state'>,
   electionDate: string,
   downloadDate: string,
   fileName: string,
 ): string {
-  return bucketKeys.dataset(`${source}-${compactDate(electionDate)}`, downloadDate, fileName);
+  return bucketKeys.dataset(
+    `${storeIdOf(source)}-${compactDate(electionDate)}`,
+    downloadDate,
+    fileName,
+  );
+}
+
+/** The parts of a key of the store (an export, or a sidecar whose file ends in `.json`); null for any other key. */
+export function exportKeyParts(key: string): {
+  readonly storeId: string;
+  readonly date: string;
+  readonly download: string;
+  readonly file: string;
+} | null {
+  const match = DATASET_KEY.exec(key);
+  if (match === null) return null;
+  return {
+    storeId: match[1] ?? '',
+    date: isoOfCompact(match[2] ?? ''),
+    download: match[3] ?? '',
+    file: match[4] ?? '',
+  };
 }
 
 export async function readListing(
@@ -152,7 +184,7 @@ export async function downloadExport(
     readonly notPublished?: readonly number[];
   },
 ): Promise<StoredExport | null> {
-  const key = exportKey(source.id, input.date, ctx.today, storedFileName(input.fileName));
+  const key = exportKey(source, input.date, ctx.today, storedFileName(input.fileName));
   const previous =
     input.previous !== null && input.previous.url === input.url ? input.previous : null;
   const result = await ctx.fetcher.download(
@@ -207,29 +239,32 @@ export async function downloadExport(
 }
 
 /**
- * The newest download per election date; for a source that stores one export per site of a date
- * (`severalPerDate`), the newest download of each stored file of the date, so a site that answered
- * "not modified" on a later download keeps its earlier copy.
+ * The newest download per election date of the source's own state (its store id, storeIdOf); for
+ * a source that stores one export per site of a date (`severalPerDate`), the newest download of
+ * each stored file of the date, so a site that answered "not modified" on a later download keeps
+ * its earlier copy.
  */
 export async function listStoredExports(
   ctx: RunContext,
-  source: Pick<StateResultsSource, 'id'> & { readonly severalPerDate?: boolean },
+  source: Pick<StateResultsSource, 'id' | 'state'> & { readonly severalPerDate?: boolean },
 ): Promise<readonly StoredExport[]> {
   const several = source.severalPerDate === true;
+  const storeId = storeIdOf(source);
   const newest = new Map<string, { date: string; download: string; sidecarKey: string }>();
   const keys = new Set<string>();
-  for await (const object of ctx.bucket.list(`${bucketKeys.datasetsRoot()}${source.id}-`)) {
+  for await (const object of ctx.bucket.list(`${bucketKeys.datasetsRoot()}${storeId}-`)) {
     keys.add(object.key);
   }
   for (const key of [...keys].sort()) {
-    const match = DATASET_KEY.exec(key);
     // A sidecar is `<export>.json` beside its export; an export that is itself JSON is not one.
-    if (match === null || match[1] !== source.id || !keys.has(key.slice(0, -'.json'.length))) {
+    if (!key.endsWith('.json')) continue;
+    const parts = exportKeyParts(key.slice(0, -'.json'.length));
+    // The prefix also lists a longer id that begins with this one (`md-sbe-results-dem`).
+    if (parts === null || parts.storeId !== storeId || !keys.has(key.slice(0, -'.json'.length))) {
       continue;
     }
-    const date = isoOfCompact(match[2] ?? '');
-    const download = match[3] ?? '';
-    const slot = several ? `${date}/${match[4] ?? ''}` : date;
+    const { date, download } = parts;
+    const slot = several ? `${date}/${parts.file}` : date;
     const known = newest.get(slot);
     if (known === undefined || download > known.download) {
       newest.set(slot, { date, download, sidecarKey: key });
