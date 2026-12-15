@@ -1,0 +1,120 @@
+# Alaska's official candidate forms (PIPE-forms, D-334): the Division of Elections' candidate filing
+# packets, which its "File for Candidacy" page links per office (each holds the Declaration of
+# Candidacy, or the write-in candidate's Letter of Intent, with its instructions), its judicial
+# retention packets, and the Alaska Public Offices Commission's registration of a municipal
+# candidate (AS 15.13), which the Commission's campaign disclosure page links. None has form fields,
+# so each is link only. The Division's Declaration of Candidacy and Write-In Letter of Intent of a
+# regional educational attendance area's board election (A08, A36) serve nineteen regional school
+# boards with one file each and are not listed yet. Borough, city and borough or city school board
+# candidates declare under each municipality's ordinance with its clerk (AS 29.26.020), so no state
+# declaration is listed for them; party committee seats have none. No petition reaches the top-four
+# primary or the general ballot, so no petition is listed.
+- id: ak-federal-candidate-filing-packet
+  kind: declaration
+  title: 'Candidate Filing Packet: U.S. Senator or Representative (B05P-F)'
+  office_types:
+    - us-senate
+    - us-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05P-F.pdf
+  field_map: null
+- id: ak-governor-lieutenant-governor-candidate-filing-packet
+  kind: declaration
+  title: 'Candidate Filing Packet: Governor and Lt. Governor (B05P-G)'
+  office_types:
+    - governor
+    - statewide-executive-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05P-G.pdf
+  field_map: null
+- id: ak-state-legislative-candidate-filing-packet
+  kind: declaration
+  title: 'Candidate Filing Packet: State Senator or Representative (B05P-S)'
+  office_types:
+    - state-senate
+    - state-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05P-S.pdf
+  field_map: null
+- id: ak-federal-write-in-candidate-filing-packet
+  kind: declaration
+  title: 'Write-In Candidate Filing Packet: U.S. Senator or Representative (B05W-F)'
+  office_types:
+    - us-senate
+    - us-house
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05W-F.pdf
+  field_map: null
+- id: ak-governor-lieutenant-governor-write-in-candidate-filing-packet
+  kind: declaration
+  title: 'Write-In Candidate Filing Packet: Governor and Lt. Governor (B05W-G)'
+  office_types:
+    - governor
+    - statewide-executive-other
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05W-G.pdf
+  field_map: null
+- id: ak-state-legislative-write-in-candidate-filing-packet
+  kind: declaration
+  title: 'Write-In Candidate Filing Packet: State Senator or Representative (B05W-S)'
+  office_types:
+    - state-senate
+    - state-house
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05W-S.pdf
+  field_map: null
+- id: ak-supreme-court-justice-retention-filing-packet
+  kind: declaration
+  title: 'Judicial Retention Filing Packet: Supreme Court Justice (B05J-SE)'
+  office_types:
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05J-SE.pdf
+  field_map: null
+- id: ak-court-of-appeals-judge-retention-filing-packet
+  kind: declaration
+  title: 'Judicial Retention Filing Packet: Court of Appeals Judge (B05J-A)'
+  office_types:
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05J-A.pdf
+  field_map: null
+- id: ak-superior-court-judge-retention-filing-packet
+  kind: declaration
+  title: 'Judicial Retention Filing Packet: Superior Court Judge (B05J-SR)'
+  office_types:
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05J-SR.pdf
+  field_map: null
+- id: ak-district-court-judge-retention-filing-packet
+  kind: declaration
+  title: 'Judicial Retention Filing Packet: District Court Judge (B05J-D)'
+  office_types:
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.elections.alaska.gov/doc/forms/Updated/B05J-D.pdf
+  field_map: null
+- id: ak-apoc-municipal-candidate-registration
+  kind: finance_registration
+  title: 'Municipal Candidate Registration (Alaska Public Offices Commission)'
+  office_types:
+    - county-executive
+    - county-commission
+    - mayor
+    - city-council
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://apoc.doa.alaska.gov/media/vwmjd0h2/revised-cr-v2-2026.pdf
+  field_map: null
