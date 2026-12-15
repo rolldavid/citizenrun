@@ -8,6 +8,8 @@ import {
   PHOTO_CLIENT,
   PHOTO_SAMPLE,
   POLL_INTERVAL_MS,
+  POST_LIMIT_WAIT_LINE,
+  POST_LIMIT_WAIT_MS,
   READ_BURST,
   READ_REFILL_MS,
   PerfArgsError,
@@ -933,7 +935,8 @@ describe('main', () => {
     const failing = ((input: string | URL | Request, init?: RequestInit) => {
       if (urlOf(input).endsWith('/v1/posts') && init?.method === 'POST') {
         posts += 1;
-        if (posts === 3) {
+        // The third post is refused for the limit, and again once the run has waited for it.
+        if (posts === 3 || posts === 4) {
           return Promise.resolve(
             new Response(JSON.stringify({ error: { code: 'rate_limited' } }), { status: 429 }),
           );
@@ -949,6 +952,52 @@ describe('main', () => {
     ).toBe(4);
     expect(world.written.size).toBe(0);
     expect(world.seen.filter((r) => r.method === 'DELETE')).toHaveLength(2);
-    expect(world.printed[0]).toBe('perf:media: POST /v1/posts answered 429 rate_limited');
+    expect(world.printed.slice(0, 2)).toEqual([
+      POST_LIMIT_WAIT_LINE,
+      'perf:media: POST /v1/posts answered 429 rate_limited',
+    ]);
+  });
+
+  it('a post refused for the post limit waits for the next minute and is made then', async () => {
+    // perf.yml's video run follows its photo run with the same account: ten photo posts and the
+    // first video can fall in one minute of post.create, which allows ten.
+    const world = fakeWorld({ mode: 'video' });
+    const inner = world.deps.fetch as typeof fetch;
+    const clock = world.deps.clock;
+    if (clock === undefined) throw new Error('the fake world has no clock');
+    let posts = 0;
+    // When each post was asked for, in order.
+    const asked: number[] = [];
+    const limited = ((input: string | URL | Request, init?: RequestInit) => {
+      if (urlOf(input).endsWith('/v1/posts') && init?.method === 'POST') {
+        posts += 1;
+        asked.push(clock.now());
+        if (posts === 1) {
+          return Promise.resolve(
+            new Response(JSON.stringify({ error: { code: 'rate_limited' } }), { status: 429 }),
+          );
+        }
+      }
+      return inner(input, init);
+    }) as typeof fetch;
+    const code = await main(
+      ['video', '--base-url', BASE, '--out', OUT, '--email', 'load_43@example.test'],
+      {
+        ...world.deps,
+        fetch: limited,
+        env: { PERF_REVIEW_CODE: CODE, FFMPEG_PATH: '/x/ffmpeg', FFPROBE_PATH: '/x/ffprobe' },
+      },
+    );
+    expect(code).toBe(0);
+    expect(world.printed).toContain(POST_LIMIT_WAIT_LINE);
+    // One more ask than the sample, after a whole window of the limit.
+    expect(posts).toBe(4);
+    expect((asked[1] ?? 0) - (asked[0] ?? 0)).toBeGreaterThanOrEqual(POST_LIMIT_WAIT_MS);
+    const record = JSON.parse(world.written.get(OUT) ?? 'null') as MediaPerfRecord;
+    expect(record.samples.map((s) => s.finalStatus)).toEqual(['live', 'live', 'live']);
+    // The wait is before the post is made: the sample is timed from the answer that made it.
+    for (const sample of record.samples) {
+      expect(sample.ms).toBeLessThan(POST_LIMIT_WAIT_MS);
+    }
   });
 });

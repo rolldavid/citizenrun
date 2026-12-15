@@ -46,6 +46,11 @@ export const POLL_INTERVAL_MS = 250; // TEST-perf-media
 // 250 ms apart while the bucket lasts and READ_REFILL_MS apart after it.
 export const READ_BURST = 8;
 export const READ_REFILL_MS = 1_250;
+// post.create allows an account 10 posts in a fixed minute (L-limits), so a run that follows
+// another with the same account (perf.yml's photo run, then its video run) can find the minute
+// spent. A post refused for the limit waits one whole window, which always reaches the next
+// minute, and is asked again once; the timing starts at the answer that makes the post.
+export const POST_LIMIT_WAIT_MS = 61_000;
 export const PHOTO_CAP_MS = 30_000;
 export const VIDEO_CAP_MS = 120_000;
 export const NEW_ACCOUNT_POSTS_A_DAY = 5; // L-limits
@@ -545,6 +550,10 @@ async function prepareFile(mode: MediaMode, deps: MediaDeps): Promise<MediaFile>
 type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
 type Account = { call: (method: Method, path: string, body?: unknown) => Promise<ApiResponse> };
 
+/** What a run prints when a post waits out the post limit's minute. */
+export const POST_LIMIT_WAIT_LINE =
+  'perf:media: POST /v1/posts answered 429 rate_limited: waiting for the next minute of the post limit';
+
 function errorCodeOf(body: unknown): string {
   const code = field(field(body, 'error'), 'code');
   return typeof code === 'string' ? code : 'no_error_code';
@@ -874,11 +883,18 @@ export async function main(argv: readonly string[], deps?: Partial<MediaDeps>): 
         throw new PerfTransportError(`the store refused the upload: ${String(stored.status)}`);
       }
       const postId = newId();
-      const created = await account.call('POST', '/v1/posts', {
-        id: postId,
-        caption: null,
-        media: [{ uploadKey: ticket.key }],
-      });
+      const makePost = (): Promise<ApiResponse> =>
+        account.call('POST', '/v1/posts', {
+          id: postId,
+          caption: null,
+          media: [{ uploadKey: ticket.key }],
+        });
+      let created = await makePost();
+      if (created.status === 429 && errorCodeOf(created.body) === 'rate_limited') {
+        d.stdout(POST_LIMIT_WAIT_LINE);
+        await d.clock.sleep(POST_LIMIT_WAIT_MS);
+        created = await makePost();
+      }
       if (created.status !== 201) {
         throw refused('POST', '/v1/posts', created);
       }
