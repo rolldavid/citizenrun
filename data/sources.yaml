@@ -36,6 +36,44 @@
   fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: tiger-vtd20
+  kind: dataset
+  name: TIGER/Line Shapefiles 2020 Redistricting (P.L. 94-171), Voting Districts
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/geo/tiger/TIGER2020PL/LAYER/VTD/2020/
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: Listed through the fetcher on 2026-12-15. The folder holds one zip per state, tl_2020_<state FIPS>_vtd20.zip, which is read, and one per county, tl_2020_<county GEOID>_vtd20.zip (3,163 links in all); the state files are dated January and February 2021 (Last-Modified). Each zip holds the .shp, .shx, .dbf, .prj and .cpg members and two ISO metadata .xml files. The .dbf fields are STATEFP20, COUNTYFP20, VTDST20, GEOID20, VTDI20, NAME20, NAMELSAD20, LSAD20, MTFCC20, FUNCSTAT20, ALAND20, AWATER20, INTPTLAT20 and INTPTLON20; GEOID20 is STATEFP20, COUNTYFP20 and VTDST20 together, and VTDI20 is A for an actual voting district and P for a pseudo one. Oregon has no file, for the state or any county (tl_2020_41_vtd20.zip answers 404). The yearly base load lists the TIGER folders for a newer voting-district vintage. robots.txt of www2.census.gov allows the folder.
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  fields: [GEOID20, NAME20, VTDI20, STATEFP20, COUNTYFP20]
+
+- id: tiger-baf2020
+  kind: dataset
+  name: 2020 Census Block Assignment Files, Voting Districts
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/geo/docs/maps-data/data/baf2020/
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: Listed through the fetcher on 2026-12-15. The folder holds one zip per state, DC and Puerto Rico, BlockAssign_ST<state FIPS>_<ST>.zip (67 links in all), dated January and February 2021 (Last-Modified), with one pipe-delimited text file per geography. The voting district member is BlockAssign_ST<state FIPS>_<ST>_VTD.txt, with the header BLOCKID|COUNTYFP|DISTRICT; BLOCKID is the 15-digit 2020 block GEOID, COUNTYFP the county FIPS code and DISTRICT the voting district code (VTDST20 of tiger-vtd20), so the state FIPS code, COUNTYFP and DISTRICT make the voting district's GEOID20. In the 13 files read (AR, AZ, ID, IL, IN, MT, NJ, NY, OH, PA, SD, TX, WA) the member was present with that header, every row had a DISTRICT, and the codes were exactly the voting districts of the tiger-vtd20 state file. The yearly base load lists the folder for a newer vintage. robots.txt of www2.census.gov allows the folder.
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  files:
+    - name: 'BlockAssign_ST<state FIPS>_<ST>_VTD.txt'
+      columns: ['BLOCKID', 'COUNTYFP', 'DISTRICT']
+
 - id: cb-state
   kind: dataset
   name: Cartographic Boundary File, States, 1:500,000, 2025
@@ -4181,11 +4219,12 @@
   attribution: 'Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/K7760H, version 49.0, released 2026-10-03, with no guestbook. One zipped shapefile per state named <state>_2020.zip (51 files, with .shp, .shx, .dbf, .prj and .cpg members), plus ky_2020_vtd_estimates.zip, nj_2020_vtd_estimates.zip and documentation.txt, which are not read. The access API redirects each download to dvn-cloud-iqss.s3.amazonaws.com, which has no robots.txt. The presidential votes are the one field starting G20PRED (Democratic) and the one starting G20PRER (Republican); in the District of Columbia file they are G20PREDBID and G20PRERTRU. No other field is read.
+  notes: DOI 10.7910/DVN/K7760H, version 49.0, released 2026-10-03, with no guestbook. One zipped shapefile per state named <state>_2020.zip (51 files, with .shp, .shx, .dbf, .prj and .cpg members), plus ky_2020_vtd_estimates.zip, nj_2020_vtd_estimates.zip and documentation.txt, which are not read. The access API redirects each download to dvn-cloud-iqss.s3.amazonaws.com, which has no robots.txt. The presidential votes are the one field starting G20PRED (Democratic) and the one starting G20PRER (Republican); in the District of Columbia file they are G20PREDBID and G20PRERTRU. No other field is read. The Dataverse versions API listed 49 released versions on 2026-12-15, from 1.0 (2020-12-28) to 49.0 (2026-10-03); the longest gap between two releases was 385 days and 9 hours (48.0 on 2025-09-12 to 49.0), so every_days is 386. The yearly base load checks for a new version.
   hosts: [doi.org, dataverse.harvard.edu]
-  cadence: yearly
+  cadence: on_publication
   fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: lean, cron: '23 6 20 10 *' }
+  publication: { name: 'A new version of the dataset on Harvard Dataverse', every_days: 386 }
 
 - id: medsl-county-president
   kind: dataset
