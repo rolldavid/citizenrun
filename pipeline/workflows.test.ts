@@ -1947,12 +1947,17 @@ describe('pipeline-results.yml', () => {
       'cancel-in-progress': false,
     });
     // The results and history jobs hold the same group of their state, so no two runs, of either
-    // command, read or write one state's exports and output at once.
+    // command, read or write one state's exports and output at once. The group queues its waiting
+    // jobs in order, so a newer job never cancels one that waits (a history job behind a live one).
     for (const [id, entry] of Object.entries(results.jobs)) {
       expect(entry.permissions, id).toBeUndefined();
       expect(entry.concurrency, id).toEqual(
         id === 'results' || id === 'history'
-          ? { group: 'pipeline-results-state-${{ matrix.state }}', 'cancel-in-progress': false }
+          ? {
+              group: 'pipeline-results-state-${{ matrix.state }}',
+              'cancel-in-progress': false,
+              queue: 'max',
+            }
           : undefined,
       );
     }
@@ -3592,18 +3597,19 @@ describe('pipeline-local.yml', () => {
     expect(admits(job(local, 'local-bodies').if, '17 3 * * *')).toBe(true);
   });
 
-  it('the matrix runs one state per process, four at once, without failing fast (D-1016)', () => {
+  it('the matrix runs one state per process at the width the plan sets, without failing fast (D-1016)', () => {
     const matrix = job(local, 'local-bodies');
     expect(matrix.strategy).toEqual({
       matrix: { state: '${{ fromJSON(needs.plan.outputs.states) }}' },
-      'max-parallel': 4,
+      'max-parallel': '${{ fromJSON(needs.plan.outputs.parallel) }}',
       'fail-fast': false,
     });
     expect(matrix.container).toBe(PLAYWRIGHT_IMAGE);
+    // The key reaches the matrix only when the plan made it serial (D-1025 item 3).
     expect(matrix.env).toEqual({
       ...DATA_ENV,
       PIPELINE_BROWSER: '1',
-      CORPUS_LAW_KEY: '${{ secrets.CORPUS_KEY }}',
+      CORPUS_LAW_KEY: "${{ needs.plan.outputs.corpus == 'true' && secrets.CORPUS_KEY || '' }}",
     });
     expect(matrix.steps[2]?.run).toBe(BZIP2_INSTALL);
     expect(matrix.steps[3]?.env).toEqual({
@@ -3624,9 +3630,16 @@ describe('pipeline-local.yml', () => {
     expect(plan.outputs).toEqual({
       states: '${{ steps.plan.outputs.states }}',
       budget: '${{ steps.plan.outputs.budget }}',
+      parallel: '${{ steps.plan.outputs.parallel }}',
+      corpus: '${{ steps.plan.outputs.corpus }}',
     });
     const step = plan.steps[2];
-    expect(step?.env).toEqual({ STATES: "${{ inputs.states || 'all' }}" });
+    // The plan sees whether the key is set, never the key.
+    expect(step?.env).toEqual({
+      STATES: "${{ inputs.states || 'all' }}",
+      EVENT: '${{ github.event_name }}',
+      CORPUS_KEY_SET: "${{ secrets.CORPUS_KEY != '' }}",
+    });
     const script = step?.run ?? '';
 
     const three = runStatesPlanScript(script, { STATES: 'all' }, '{"states":["CA","TX","WA"]}');
@@ -3639,20 +3652,52 @@ describe('pipeline-local.yml', () => {
       '--plan-out',
       join(three.dir, 'local-plan.json'),
     ]);
-    expect(three.output).toBe('states=["CA","TX","WA"]\nbudget=233\n');
+    const NO_KEY = 'corpus=false\nparallel=4\n';
+    expect(three.output).toBe(`states=["CA","TX","WA"]\nbudget=233\n${NO_KEY}`);
     // Together the shares never pass 700, and a single state keeps the whole budget.
     expect(runStatesPlanScript(script, { STATES: 'WA' }, '{"states":["WA"]}').output).toBe(
-      'states=["WA"]\nbudget=700\n',
+      `states=["WA"]\nbudget=700\n${NO_KEY}`,
     );
     const many = JSON.stringify({ states: Array.from({ length: 51 }, (_, i) => `S${String(i)}`) });
-    expect(runStatesPlanScript(script, { STATES: 'all' }, many).output).toMatch(/budget=13\n$/);
+    expect(runStatesPlanScript(script, { STATES: 'all' }, many).output).toMatch(
+      /budget=13\ncorpus=false\nparallel=4\n$/,
+    );
     expect(runStatesPlanScript(script, { STATES: 'all' }, '{"states":[]}').output).toBe(
-      'states=[]\nbudget=700\n',
+      `states=[]\nbudget=700\n${NO_KEY}`,
     );
 
     const hostile = 'WA"; touch "$RUNNER_TEMP/ran';
     const injected = runStatesPlanScript(script, { STATES: hostile }, '{"states":[]}');
     expect(injected.args[4]).toBe(hostile);
     expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
+  });
+
+  it('keeps one writer of the Corpus Law ledger: serial with the key, and keyless on the Sunday schedule', () => {
+    const script = job(local, 'plan').steps[2]?.run ?? '';
+    // `date -u +%u` prints the weekday the stub is given (7 is Sunday, the weekly collect's day).
+    const plan = (event: string, keySet: string, weekday: string): string => {
+      const dir = mkdtempSync(join(tmpdir(), 'local-corpus-'));
+      writeFileSync(join(dir, 'date'), `#!/usr/bin/env bash\nprintf '%s\\n' '${weekday}'\n`);
+      chmodSync(join(dir, 'date'), 0o755);
+      const prefixed = `export PATH="${dir}:$PATH"\n${script}`;
+      return runStatesPlanScript(
+        prefixed,
+        { STATES: 'all', EVENT: event, CORPUS_KEY_SET: keySet },
+        '{"states":["CA","WA"]}',
+      )
+        .output.split('\n')
+        .filter((line) => line.startsWith('corpus=') || line.startsWith('parallel='))
+        .join(' ');
+    };
+    expect(plan('schedule', 'true', '3')).toBe('corpus=true parallel=1');
+    expect(plan('workflow_dispatch', 'true', '7')).toBe('corpus=true parallel=1');
+    expect(plan('schedule', 'true', '7')).toBe('corpus=false parallel=4');
+    expect(plan('schedule', 'false', '3')).toBe('corpus=false parallel=4');
+    expect(plan('workflow_dispatch', '', '1')).toBe('corpus=false parallel=4');
+  });
+
+  it('the Sunday that the plan keeps keyless is the day pipeline-crawl collects', () => {
+    expect(crawl.on.schedule.map((entry) => entry.cron)).toContain('37 2 * * 0');
+    expect(job(crawl, 'collect').if).toContain("github.event.schedule == '37 2 * * 0'");
   });
 });
