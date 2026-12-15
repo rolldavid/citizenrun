@@ -3,6 +3,9 @@
 import { join } from 'node:path';
 import {
   BSearchSynonymSchema,
+  EXECUTIVE_RULE_KINDS,
+  ExecutiveRuleIdSchema,
+  ISSUE_IDS,
   IanaZoneSchema,
   IsoDateSchema,
   PartySchema,
@@ -32,6 +35,7 @@ import {
   validateRecordsDir,
 } from './data-files-records.ts';
 import { validateFundingDir } from './data-files-funding.ts';
+import { parseDataFile, readIfPresentSync } from './data-files-yaml.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
 import { API_KEY_VARIABLES } from './fetch/hosts.ts';
 import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
@@ -1437,6 +1441,68 @@ export async function loadElectoralVotes(dir: string = dataDir()): Promise<Elect
   return deepFreeze(file);
 }
 
+// --- data/records/executive-action-issues.yaml (DATA-records-executive-action-issues) ---
+
+const EXECUTIVE_ACTION_ISSUES_FILE = join('records', 'executive-action-issues.yaml');
+
+/** One rule: every action of `kind` is tied to `issue`, on the statute `basis` names (method `rule`). */
+export const ExecutiveActionIssueEntrySchema = z.strictObject({
+  id: ExecutiveRuleIdSchema,
+  // Only the kinds whose act has a subject a statute fixes.
+  kind: z.enum(EXECUTIVE_RULE_KINDS),
+  issue: z.enum(ISSUE_IDS),
+  basis: text(300)
+    .refine((value) => value.length >= 20, 'a basis is 20 to 300 characters')
+    .refine(
+      (value) => !value.includes('\n') && value.endsWith('.'),
+      'a basis is one sentence ending in a full stop',
+    ),
+  written_on: IsoDateSchema,
+});
+export type ExecutiveActionIssueEntry = z.infer<typeof ExecutiveActionIssueEntrySchema>;
+
+export const ExecutiveActionIssuesFileSchema = z
+  .array(ExecutiveActionIssueEntrySchema)
+  .max(100)
+  .superRefine((rows, ctx) => {
+    const ids = new Set<string>();
+    const pairs = new Set<string>();
+    rows.forEach((row, i) => {
+      if (ids.has(row.id)) {
+        ctx.addIssue({ code: 'custom', path: [i, 'id'], message: 'duplicate id' });
+      }
+      ids.add(row.id);
+      const pair = `${row.kind}\n${row.issue}`;
+      if (pairs.has(pair)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [i, 'issue'],
+          message: 'one entry per kind and issue',
+        });
+      }
+      pairs.add(pair);
+    });
+  });
+export type ExecutiveActionIssuesFile = z.infer<typeof ExecutiveActionIssuesFileSchema>;
+
+/**
+ * `<dir>/records/executive-action-issues.yaml`, or null when absent. A placeholder anywhere fails
+ * the file unless it is under `__fixtures__/`.
+ */
+export function loadExecutiveActionIssuesSync(dir: string): ExecutiveActionIssuesFile | null {
+  const path = join(dir, EXECUTIVE_ACTION_ISSUES_FILE);
+  const textValue = readIfPresentSync(path);
+  return textValue === null
+    ? null
+    : deepFreeze(parseDataFile(textValue, path, ExecutiveActionIssuesFileSchema));
+}
+
+export function loadExecutiveActionIssues(
+  dir: string = dataDir(),
+): Promise<ExecutiveActionIssuesFile | null> {
+  return Promise.resolve().then(() => loadExecutiveActionIssuesSync(dir));
+}
+
 // --- data/funding/ (DATA-funding-*) ---
 
 export {
@@ -1574,6 +1640,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     // sources, aliases, local salience, Legistar clients and earlier offices, then the cross-file
     // rules (the three records loaders above cover their own files).
     records: validateRecordsDir,
+    // DATA-records-executive-action-issues: the rules that tie a kind of executive act to an issue.
+    executiveActionIssues: loadExecutiveActionIssues,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

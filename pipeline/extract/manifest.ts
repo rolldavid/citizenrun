@@ -8,7 +8,8 @@ import {
   SECOND_PASS_PROMPT_VERSION,
   TEXT_BASES_AI,
 } from '@citizenrun/ai';
-import { IsoInstantSchema } from '@citizenrun/shared';
+import { EXECUTIVE_DOCUMENT_KINDS, IsoInstantSchema } from '@citizenrun/shared';
+import { parseExecutiveActionKey } from '@citizenrun/shared/record';
 import { z } from 'zod';
 import { LABEL_KINDS, LabelQueueEntrySchema, Sha256 } from '../records/label-queue-entry.ts';
 import { QueueEntrySchema, QueueRefSchema } from './queue.ts';
@@ -43,7 +44,27 @@ export const PageManifestSchema = z.strictObject({
   items: z.array(PageManifestItemSchema).min(1).max(10_000),
 });
 
-export const LabelManifestItemSchema = z.strictObject({
+/**
+ * What a label pass reads: a measure version, or an executive document (an executive order's own
+ * text), whose findings collect routes to the executive labels.
+ */
+export const LABEL_SUBJECTS = ['measure_version', 'executive_document'] as const;
+export type LabelSubject = (typeof LABEL_SUBJECTS)[number];
+
+/**
+ * The subject a label entry or item stands for: an executive document when its version key is the
+ * action key of an executive order (`exec:<scope>:executive_order:<ref>`); else a measure version.
+ */
+export function labelSubjectOf(e: { readonly version_key: string | null }): LabelSubject {
+  const kind = e.version_key === null ? undefined : parseExecutiveActionKey(e.version_key)?.kind;
+  return kind !== undefined && DOCUMENT_KINDS.includes(kind)
+    ? 'executive_document'
+    : 'measure_version';
+}
+
+const DOCUMENT_KINDS: readonly string[] = EXECUTIVE_DOCUMENT_KINDS;
+
+const LabelManifestItemObject = z.strictObject({
   custom_id: z.string().regex(/^([LS][0-9a-f]{40}[AB]?|[WT][0-9a-f]{40})$/),
   kind: z.enum(LABEL_KINDS),
   text_sha256: Sha256,
@@ -58,7 +79,28 @@ export const LabelManifestItemSchema = z.strictObject({
   // Label kinds: the family id to version map of the rubric block sent; collect copies it into
   // the findings.
   family_versions: z.record(z.string(), z.string()).optional(),
+  // What the item labels; absent in a manifest written before executive documents were labelled,
+  // read as labelSubjectOf gives it. An executive document's version key is its action key.
+  subject: z.enum(LABEL_SUBJECTS).optional(),
 });
+
+export const LabelManifestItemSchema = LabelManifestItemObject.refine(
+  (item) =>
+    item.subject === undefined ||
+    (item.subject === labelSubjectOf(item) &&
+      (item.subject === 'measure_version' || item.kind === 'label_a' || item.kind === 'label_b')),
+  {
+    message: 'an executive document is a label pass whose version key is its action key',
+    path: ['subject'],
+  },
+);
+
+/** An item's subject: its own field, else the one its version key gives (`measure_version` by default). */
+export function labelItemSubject(
+  item: Pick<LabelManifestItem, 'subject' | 'version_key'>,
+): LabelSubject {
+  return item.subject ?? labelSubjectOf(item);
+}
 
 export const LabelManifestSchema = z.strictObject({
   run_id: z.string(),

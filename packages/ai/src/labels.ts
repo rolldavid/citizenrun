@@ -1,7 +1,7 @@
 /**
  * The label call kinds of PIPE-ai-label: pass A (`label_a`), pass B (`label_b`) and the issue
  * screen (`issue_screen`); `own_words` is in own-words.ts. A request is built only from the typed inputs below, which hold a
- * measure's own words and nothing about a person (INV-72).
+ * measure's or an executive document's own words and nothing about a person (INV-72).
  */
 import { z } from 'zod';
 import { labelBUnits } from './label-b-lines.ts';
@@ -26,6 +26,29 @@ export const LabelMeasureInputSchema = z.strictObject({
 });
 export type LabelMeasureInput = z.infer<typeof LabelMeasureInputSchema>;
 
+/** The executive documents the two label passes read: an executive order's own text. */
+export const LABEL_DOCUMENT_KINDS = ['executive_order'] as const;
+/** An executive document's text basis: its whole text, or the text cut under the token limit. */
+export const DOCUMENT_TEXT_BASES = ['text', 'capped'] as const;
+
+/**
+ * The only fields an executive document's label request carries: never the signer as a person
+ * record, the office, a vote, party, tally or sponsor (INV-72). Names inside the document's own
+ * text stay as written.
+ */
+export const LabelDocumentInputSchema = z.strictObject({
+  kind: z.literal('executive_order'),
+  identifier: z.string().min(1).max(60),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  basis: z.enum(DOCUMENT_TEXT_BASES),
+  title: z.string().min(1).max(2000),
+  text: z.string().min(1),
+});
+export type LabelDocumentInput = z.infer<typeof LabelDocumentInputSchema>;
+
+/** What the two label passes read: one measure version, or one executive document. */
+export type LabelInput = LabelMeasureInput | LabelDocumentInput;
+
 /** The only fields an issue screen item carries. */
 export const ScreenItemInputSchema = z.strictObject({
   n: z.int().min(1).max(25),
@@ -45,6 +68,20 @@ export function toLabelMeasureInput(source: Readonly<Record<string, unknown>>): 
     title: source.title,
     versionCode: source.versionCode,
     basis: source.basis,
+    text: source.text,
+  });
+}
+
+/** Picks the document's six fields by name and parses them; nothing else of the source is copied. */
+export function toLabelDocumentInput(
+  source: Readonly<Record<string, unknown>>,
+): LabelDocumentInput {
+  return LabelDocumentInputSchema.parse({
+    kind: source.kind,
+    identifier: source.identifier,
+    date: source.date,
+    basis: source.basis,
+    title: source.title,
     text: source.text,
   });
 }
@@ -87,6 +124,18 @@ export function labelAUserText(m: LabelMeasureInput): string {
   return `${open}\n<title>${m.title}</title>\n<text>\n${m.text}\n</text>\n</measure>`;
 }
 
+/** Pass A's user text for an executive document; the title and text are placed unchanged. */
+export function labelADocumentUserText(d: LabelDocumentInput): string {
+  const open =
+    `<document kind="${escapeAttribute(d.kind)}" identifier="${escapeAttribute(d.identifier)}"` +
+    ` date="${escapeAttribute(d.date)}" basis="${escapeAttribute(d.basis)}">`;
+  return `${open}\n<title>${d.title}</title>\n<text>\n${d.text}\n</text>\n</document>`;
+}
+
+function isDocument(input: LabelInput): input is LabelDocumentInput {
+  return 'kind' in input;
+}
+
 /** Pass A's output schema: strict objects, the rubric's enums, no length keyword. */
 export function labelAJsonSchema(v: LabelVocabulary): Readonly<Record<string, unknown>> {
   const country =
@@ -127,14 +176,17 @@ export function labelAJsonSchema(v: LabelVocabulary): Readonly<Record<string, un
   };
 }
 
-/** Pass A: the fixed block, the measure in its marked block, structured output, adaptive thinking. */
+/**
+ * Pass A: the fixed block, the measure or the executive document in its marked block, structured
+ * output, adaptive thinking. The fixed block is the same for both.
+ */
 export function buildLabelARequest(
-  m: LabelMeasureInput,
+  m: LabelInput,
   fixedBlock: string,
   v: LabelVocabulary,
   o: { readonly maxTokens: 2500 | 4000; readonly cache: boolean },
 ): AiRequest {
-  const userText = labelAUserText(m);
+  const userText = isDocument(m) ? labelADocumentUserText(m) : labelAUserText(m);
   const estimatedPromptTokens = estimateTokens(fixedBlock.length + userText.length);
   assertWithinLimit(estimatedPromptTokens);
   return {
@@ -147,9 +199,12 @@ export function buildLabelARequest(
   };
 }
 
-/** Pass B: the same fixed block, the text as a citable document, then the line instruction. */
+/**
+ * Pass B: the same fixed block, the text as a citable document titled with the identifier, then
+ * the line instruction; a measure and an executive document alike.
+ */
 export function buildLabelBRequest(
-  m: LabelMeasureInput,
+  m: LabelInput,
   fixedBlock: string,
   o: { readonly maxTokens: 2500 | 4000; readonly cache: boolean },
 ): AiRequest {

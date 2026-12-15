@@ -13,7 +13,8 @@ import {
 } from 'drizzle-orm/pg-core';
 import { offices } from './civic.ts';
 import { people } from './people.ts';
-import { measures } from './records.ts';
+import { issueFamilies, measures } from './records.ts';
+import { issues } from './reference.ts';
 
 // T-executive_actions (MIG-DL17-01). Not re-exported by schema/index.ts: it is reached only
 // through the records entry (CTL-109). Loaded from a `records` bundle per scope part; the id is
@@ -106,3 +107,68 @@ export const executiveActions = pgTable(
 
 export type ExecutiveActionRow = typeof executiveActions.$inferSelect;
 export type NewExecutiveActionRow = typeof executiveActions.$inferInsert;
+
+// T-executive_action_labels (MIG-DL18-01). Loaded from a `records` bundle per scope part, after
+// that part's actions; the id is civicId('executive_action_labels', source_key). No direction
+// column exists: none reaches a bundle for an executive document.
+
+/**
+ * An executive action tied to an issue: by the two passes over an order's text (with its family),
+ * by the one-pass fallback (no family), or by a published rule (no quote, no model).
+ */
+export const executiveActionLabels = pgTable(
+  'executive_action_labels',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    executiveActionId: uuid('executive_action_id').notNull(),
+    issueId: text('issue_id').notNull(),
+    familyId: uuid('family_id'),
+    quote: text('quote'),
+    quoteSource: text('quote_source'),
+    method: text('method').notNull(),
+    ruleBasis: text('rule_basis'),
+    rubricVersion: text('rubric_version'),
+    model: text('model'),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'executive_action_labels_executive_action_id_fkey',
+      columns: [table.executiveActionId],
+      foreignColumns: [executiveActions.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'executive_action_labels_issue_id_fkey',
+      columns: [table.issueId],
+      foreignColumns: [issues.id],
+    }),
+    foreignKey({
+      name: 'executive_action_labels_family_id_fkey',
+      columns: [table.familyId],
+      foreignColumns: [issueFamilies.id],
+    }),
+    unique('executive_action_labels_source_key_key').on(table.sourceKey),
+    check('executive_action_labels_method_check', sql`method in ('two_pass', 'tag_only', 'rule')`),
+    check('executive_action_labels_quote_source_check', sql`quote_source in ('text', 'title')`),
+    check(
+      'executive_action_labels_shape_check',
+      sql`(method = 'two_pass' and family_id is not null and quote is not null and quote_source = 'text'
+      and rubric_version is not null and model is not null and rule_basis is null)
+    or (method = 'tag_only' and family_id is null and quote is not null and quote_source = 'text'
+      and model is not null and rule_basis is null)
+    or (method = 'rule' and family_id is null and quote is null and quote_source is null
+      and model is null and rule_basis is not null)`,
+    ),
+    check(
+      'executive_action_labels_rubric_version_check',
+      sql`rubric_version ~ '^[0-9]{4}\\.[0-9]+$'`,
+    ),
+    index('executive_action_labels_action').on(table.executiveActionId),
+    index('executive_action_labels_issue').on(table.issueId, table.executiveActionId),
+  ],
+);
+
+export type ExecutiveActionLabelRow = typeof executiveActionLabels.$inferSelect;
+export type NewExecutiveActionLabelRow = typeof executiveActionLabels.$inferInsert;

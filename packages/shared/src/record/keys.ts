@@ -799,6 +799,45 @@ export function parseExecutiveActionKey(
   return isExecutiveKind(kind) && isExecutiveRef(kind, ref) ? { scope, kind, ref } : null;
 }
 
+/**
+ * `<executive action key>|<issue id>|<family id, or empty>`, the key of an executive action label.
+ * The action key may hold `|` (an order number as written), so the parser reads the last two parts.
+ */
+export function executiveActionLabelKey(
+  actionKey: string,
+  issueId: string,
+  familyId: string | null,
+): string {
+  if (parseExecutiveActionKey(actionKey) === null) {
+    fail('not an executive action key');
+  }
+  if (!isIssueId(issueId)) {
+    fail('unknown issue id');
+  }
+  if (familyId !== null && !familyOfIssue(familyId, issueId)) {
+    fail('not a family of the issue');
+  }
+  return done(`${actionKey}|${issueId}|${familyId ?? ''}`);
+}
+
+export function parseExecutiveActionLabelKey(
+  key: string,
+): { actionKey: string; issueId: string; familyId: string | null } | null {
+  const split = key.length <= KEY_MAX ? splitRight(key, 2) : null;
+  if (split === null) {
+    return null;
+  }
+  const [issueId = '', family = ''] = split.tail;
+  const actionKey = split.head;
+  const familyId = family === '' ? null : family;
+  if (parseExecutiveActionKey(actionKey) === null || !isIssueId(issueId)) {
+    return null;
+  }
+  return familyId === null || familyOfIssue(familyId, issueId)
+    ? { actionKey, issueId, familyId }
+    : null;
+}
+
 // Measure slug -------------------------------------------------------------------------------
 
 /**

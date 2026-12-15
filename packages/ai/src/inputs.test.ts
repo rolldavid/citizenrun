@@ -1,18 +1,20 @@
 // TEST-records-ai-inputs (INV-72): a label, screen, tag or own-words request is built only from a
-// measure's own words, a matter's title and text, or a page's own text; no field of its inputs can
-// hold a person's vote, party, tally, sponsor or name.
+// measure's or an executive document's own words, a matter's title and text, or a page's own text;
+// no field of its inputs can hold a person's vote, party, tally, sponsor or name.
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { AI_MODEL } from './config.ts';
 import {
+  LabelDocumentInputSchema,
   LabelMeasureInputSchema,
   ScreenItemInputSchema,
   buildIssueScreenRequest,
   buildLabelARequest,
   buildLabelBRequest,
+  toLabelDocumentInput,
   toLabelMeasureInput,
   toScreenItemInput,
 } from './labels.ts';
-import type { LabelMeasureInput, ScreenItemInput } from './labels.ts';
+import type { LabelDocumentInput, LabelMeasureInput, ScreenItemInput } from './labels.ts';
 import { toMessageParams } from './messages.ts';
 import { OwnWordsInputSchema, buildOwnWordsRequest, toOwnWordsInput } from './own-words.ts';
 import type { OwnWordsInput } from './own-words.ts';
@@ -143,5 +145,58 @@ describe('label and own-words inputs', () => {
     });
     expect(serialised).toContain('fixture rental housing');
     expect(serialised).not.toContain(MARKER);
+  });
+
+  it("the document input holds an order's own words only", () => {
+    expectTypeOf<keyof LabelDocumentInput>().toEqualTypeOf<
+      'kind' | 'identifier' | 'date' | 'basis' | 'title' | 'text'
+    >();
+    const keys = Object.keys(LabelDocumentInputSchema.shape);
+    expect(keys.sort()).toEqual(['basis', 'date', 'identifier', 'kind', 'text', 'title']);
+    for (const key of keys) {
+      expect(key).not.toMatch(PERSON_KEY);
+      expect(key).not.toMatch(/office|holder|signer|scope|key/i);
+    }
+  });
+
+  it("no marker of an order's metadata reaches a document request", () => {
+    // A made-up executive order row, beside the facts about its signer no request may carry.
+    const orderRow: Readonly<Record<string, unknown>> = {
+      kind: 'executive_order',
+      identifier: 'E.O. 14999',
+      date: '2026-01-02',
+      basis: 'text',
+      title: 'Strengthening Fixture Oversight',
+      text: 'Sec. 2. The Attorney General shall establish a fixture review board.',
+      key: MARKER,
+      office_key: MARKER,
+      person_key: MARKER,
+      holder_basis: MARKER,
+      holder_conflict: MARKER,
+      signer: MARKER,
+      party: MARKER,
+      sponsor: MARKER,
+      tally: { yea: MARKER },
+      member_votes: [{ name: MARKER, vote: MARKER, party: MARKER }],
+      action_text: MARKER,
+      source_url: MARKER,
+    };
+    const order = toLabelDocumentInput(orderRow);
+    expect(JSON.stringify(order)).not.toContain(MARKER);
+    expect(() => LabelDocumentInputSchema.parse({ ...order, person_key: 'x' })).toThrow();
+    expect(() => LabelDocumentInputSchema.parse({ ...order, office_key: 'x' })).toThrow();
+    const vocabulary = {
+      issues: ['policing-justice'],
+      families: ['policing-justice.police-oversight'],
+      countries: [],
+    };
+    for (const request of [
+      buildLabelARequest(order, LABEL_RULES_V1, vocabulary, { maxTokens: 2500, cache: true }),
+      buildLabelBRequest(order, LABEL_RULES_V1, { maxTokens: 2500, cache: false }),
+    ]) {
+      const serialised = JSON.stringify(toMessageParams(AI_MODEL, request));
+      expect(serialised).toContain('fixture review board');
+      expect(serialised).not.toContain(MARKER);
+    }
   });
 });

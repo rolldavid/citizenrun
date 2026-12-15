@@ -12,6 +12,7 @@ import {
   congressMeasureKey,
   congressMeasureTypeOf,
   executiveActionKey,
+  executiveActionLabelKey,
   familyKey,
   measureLabelKey,
   measureSlug,
@@ -27,6 +28,7 @@ import {
   parseCommitteeKey,
   parseCommitteeSeatKey,
   parseExecutiveActionKey,
+  parseExecutiveActionLabelKey,
   parseFamilyKey,
   parseMeasureKey,
   parseMeasureLabelKey,
@@ -695,5 +697,50 @@ describe('executive action keys', () => {
     expect(parseExecutiveActionKey('exec:US:bill_signed:congress:119:hr')).toBeNull();
     expect(parseExecutiveActionKey('US:executive_order:14148')).toBeNull();
     expect(parseExecutiveActionKey('exec:US:executive_order:14 148')).toBeNull();
+  });
+});
+
+describe('executive action label keys', () => {
+  const ORDER = 'exec:US:executive_order:14148';
+  const AGREEMENT = 'exec:ZZ:agreement_287g:fixture-county-sheriff@2025-02-20';
+  const FAMILY = familyKey('policing-justice', 'fixture-family');
+
+  it('round-trips a family label and a label with no family', () => {
+    const withFamily = executiveActionLabelKey(ORDER, 'policing-justice', FAMILY);
+    expect(withFamily).toBe(`${ORDER}|policing-justice|${FAMILY}`);
+    expect(parseExecutiveActionLabelKey(withFamily)).toEqual({
+      actionKey: ORDER,
+      issueId: 'policing-justice',
+      familyId: FAMILY,
+    });
+    const rule = executiveActionLabelKey(AGREEMENT, 'policing-justice', null);
+    expect(rule).toBe(`${AGREEMENT}|policing-justice|`);
+    expect(parseExecutiveActionLabelKey(rule)).toEqual({
+      actionKey: AGREEMENT,
+      issueId: 'policing-justice',
+      familyId: null,
+    });
+  });
+
+  it('reads an order number that holds a bar from the last two parts', () => {
+    const action = 'exec:ZZ:executive_order:2025|7';
+    expect(parseExecutiveActionKey(action)).not.toBeNull();
+    const key = executiveActionLabelKey(action, 'schools', null);
+    expect(parseExecutiveActionLabelKey(key)).toEqual({
+      actionKey: action,
+      issueId: 'schools',
+      familyId: null,
+    });
+  });
+
+  it('refuses a measure key, an unknown issue and a family of another issue', () => {
+    expect(() => executiveActionLabelKey('congress:119:hr:1', 'schools', null)).toThrow(RangeError);
+    expect(() => executiveActionLabelKey(ORDER, 'not-an-issue', null)).toThrow(RangeError);
+    expect(() => executiveActionLabelKey(ORDER, 'schools', FAMILY)).toThrow(RangeError);
+    expect(parseExecutiveActionLabelKey(`${ORDER}|schools|${FAMILY}`)).toBeNull();
+    expect(parseExecutiveActionLabelKey(`${ORDER}|not-an-issue|`)).toBeNull();
+    expect(parseExecutiveActionLabelKey(`congress:119:hr:1|schools|`)).toBeNull();
+    expect(parseExecutiveActionLabelKey(ORDER)).toBeNull();
+    expect(parseExecutiveActionLabelKey(`${ORDER}|schools`)).toBeNull();
   });
 });

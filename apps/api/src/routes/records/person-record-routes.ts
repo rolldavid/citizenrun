@@ -4,6 +4,7 @@ import type { Deps } from '../../deps.ts';
 import { createRouter, registerRoute } from '../../router.ts';
 import type { ApiEnv, ApiRoute, RouteContext } from '../../router.ts';
 import { getPersonDocumentsHandler, getPersonDocumentsRoute } from './get-person-documents.ts';
+import { getPersonIssueLensHandler, getPersonIssueLensRoute } from './get-person-issue-lens.ts';
 import { getPersonRecordHandler, getPersonRecordRoute } from './get-person-record.ts';
 import { getPersonServiceHandler, getPersonServiceRoute } from './get-person-service.ts';
 import {
@@ -32,6 +33,7 @@ const ROUTES: readonly RecordRouteEntry[] = [
   { route: listPersonExecutiveActionsRoute, handler: listPersonExecutiveActionsHandler },
   { route: listOfficeExecutiveActionsRoute, handler: listOfficeExecutiveActionsHandler },
   { route: getPersonServiceRoute, handler: getPersonServiceHandler },
+  { route: getPersonIssueLensRoute, handler: getPersonIssueLensHandler },
 ];
 
 /**
@@ -39,7 +41,8 @@ const ROUTES: readonly RecordRouteEntry[] = [
  * E-REC-02, E-REC-08, E-REC-11), built for each app with the one router factory and mounted inside the record
  * routes' no-store middleware, of a person's and an office's executive actions (E-REC-12,
  * E-REC-13), which the `/v1` cache rule sends with `no-store`, and of a person's committee seats and
- * attendance (E-REC-14). Registration reads nothing from `deps`.
+ * attendance (E-REC-14), and of a person's issue lens (E-REC-15). Registration reads nothing
+ * from `deps`.
  */
 export function personRecordRoutes(deps: Deps, ctx: RouteContext): OpenAPIHono<ApiEnv> {
   const router = createRouter();

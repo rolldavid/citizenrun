@@ -1,0 +1,10 @@
+{"source_key": "us-president-zz|local:us-president-1", "office_key": "us-president-zz", "person_key": "local:us-president-1", "since": "2025-01-20", "until": null}
+{"source_key": "us-house-zz-03|bioguide:Z920001", "office_key": "us-house-zz-03", "person_key": "bioguide:Z920001", "since": "2025-01-03", "until": null}
+{"source_key": "nc-attorney-general|local:nc-attorney-general-1", "office_key": "nc-attorney-general", "person_key": "local:nc-attorney-general-1", "since": "2025-01-01", "until": null}
+{"source_key": "nc-house-district-11|openstates:ocd-person/00000000-0000-4000-8000-000000000211", "office_key": "nc-house-district-11", "person_key": "openstates:ocd-person/00000000-0000-4000-8000-000000000211", "since": "2025-01-01", "until": null}
+{"source_key": "nc-zz-county-sheriff|local:nc-zz-county-sheriff-0", "office_key": "nc-zz-county-sheriff", "person_key": "local:nc-zz-county-sheriff-0", "since": "2018-12-03", "until": "2022-12-05"}
+{"source_key": "nc-zz-county-sheriff|local:nc-zz-county-sheriff-1", "office_key": "nc-zz-county-sheriff", "person_key": "local:nc-zz-county-sheriff-1", "since": "2022-12-05", "until": null}
+{"source_key": "nc-zz-county-commission|local:nc-zz-county-commission-1", "office_key": "nc-zz-county-commission", "person_key": "local:nc-zz-county-commission-1", "since": "2024-12-02", "until": null}
+{"source_key": "nc-zz-county-clerk|local:nc-zz-county-clerk-1", "office_key": "nc-zz-county-clerk", "person_key": "local:nc-zz-county-clerk-1", "since": "2022-12-05", "until": null}
+{"source_key": "nc-zz-school-board|local:two-seats-1", "office_key": "nc-zz-school-board", "person_key": "local:two-seats-1", "since": "2024-12-02", "until": null}
+{"source_key": "va-zz-county-commission|local:two-seats-1", "office_key": "va-zz-county-commission", "person_key": "local:two-seats-1", "since": "2024-01-01", "until": null}
