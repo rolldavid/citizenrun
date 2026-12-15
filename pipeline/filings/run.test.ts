@@ -25,6 +25,8 @@ import {
   RunStateRecordSchema,
   buildFilingRows,
   dueReason,
+  isNoticeAdapter,
+  openWindowsByState,
   planFilings,
   readRunRecord,
   runFilings,
@@ -205,6 +207,110 @@ describe('due rules', () => {
     expect(
       due(county, '2027-06-08T14:29:00.000Z', ZZ_OPEN, { jurisdiction: 'census:1' }),
     ).toBeNull();
+  });
+
+  it('notice adapters run hourly in a window and daily outside', async () => {
+    const notices = { id: 'zz-notices', state: 'ZZ' };
+    const countyOnly: OpenWindows = {
+      states: new Set(),
+      jurisdictions: new Set(['census:990001']),
+    };
+    const zzLocal = new Set(['ZZ']);
+    for (const hour of ['03', '14', '23']) {
+      const at = `${IN_WINDOW}T${hour}:29:00.000Z`;
+      // A county's or city's window of the state counts, not only a statewide one.
+      expect(due(notices, at, countyOnly)).toBeNull();
+      expect(
+        dueReason({
+          adapter: notices,
+          jurisdictionKey: null,
+          open: countyOnly,
+          openStates: zzLocal,
+          now: new Date(at),
+          forced: false,
+          planned: null,
+        }),
+      ).toBe('window');
+      expect(due(notices, at, ZZ_OPEN)).toBe('window');
+      expect(due(notices, at, NO_WINDOW)).toBeNull();
+    }
+    // Another state's window does not make it hourly.
+    expect(
+      dueReason({
+        adapter: notices,
+        jurisdictionKey: null,
+        open: NO_WINDOW,
+        openStates: new Set(['YY']),
+        now: new Date(`${IN_WINDOW}T14:29:00.000Z`),
+        forced: false,
+        planned: null,
+      }),
+    ).toBeNull();
+    expect(due(notices, '2027-06-08T09:29:00.000Z', NO_WINDOW)).toBe('daily');
+    expect(isNoticeAdapter('ca-notices')).toBe(true);
+    expect(isNoticeAdapter('ca-sos')).toBe(false);
+
+    // A county window in stage 5's output opens the state for its notice adapter, and only that.
+    const bucket = memoryBucket();
+    const county = 'zz-fixture-county-office';
+    const countyElection = `${county}|2027-11-02|general|`;
+    await writeStageOutput(bucket, 's04-expand', 'ZZ', {
+      offices: [
+        {
+          slug: county,
+          title: 'Fixture County Office',
+          jurisdiction_key: 'census:990001',
+          district_key: 'census:990001',
+          office_type_id: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [
+        {
+          source_key: countyElection,
+          office_key: county,
+          election_date: '2027-11-02',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    });
+    await writeStageOutput(bucket, 's05-deadlines', 'ZZ', {
+      filing_tracks: [
+        { election_key: countyElection, opens_on: '2027-05-03', closes_on: '2027-05-07' },
+      ],
+    });
+    const now = new Date(`${IN_WINDOW}T14:29:00.000Z`);
+    const read = await openWindowsByState(filingsRunContext({ bucket, now }), now, {
+      zoneOf: () => 'America/New_York',
+    });
+    expect([...read.open.states]).toEqual([]);
+    expect([...read.open.jurisdictions]).toEqual(['census:990001']);
+    expect([...read.openStates]).toEqual(['ZZ']);
+    const run = await runFilings(filingsRunContext({ bucket, now }), {
+      ...RUN,
+      adapters: [adapter('zz-notices', [body(['A'])]), adapter('zz-alpha', [body(['B'])])],
+      open: read.open,
+      openStates: read.openStates,
+    });
+    expect(run.outcomes.map((outcome) => [outcome.source, outcome.outcome])).toEqual([
+      ['zz-alpha', 'skipped'],
+      ['zz-notices', 'full'],
+    ]);
+    const plan = planFilings({
+      runId: 'plan-run',
+      now,
+      today: IN_WINDOW,
+      adapters: [adapter('zz-notices', []), adapter('zz-alpha', [])],
+      jurisdictions: new Map(),
+      snapshots: [],
+      open: read.open,
+      openStates: read.openStates,
+      states: null,
+      due: true,
+    });
+    expect(plan.sources).toEqual({ ZZ: ['zz-notices'] });
   });
 
   it('runs a national source only on the 09:29 UTC run, window or not', () => {
@@ -908,11 +1014,14 @@ describe('the adapter registry', () => {
   it('every registered adapter has a sources entry', async () => {
     // A finance source's registrations are read from its dataset (tx-tec is one entry, kind dataset).
     const finance = new Set(FINANCE_ADAPTERS.map((entry) => entry.adapter.id));
+    // A notice adapter's entry names the county and municipal election offices' hosts (8.8).
     const adapters = new Set(
       (await loadSources())
         .filter(
           (entry) =>
-            entry.kind === 'adapter' || (entry.kind === 'dataset' && finance.has(entry.id)),
+            entry.kind === 'adapter' ||
+            (entry.kind === 'dataset' && finance.has(entry.id)) ||
+            (entry.kind === 'crawl_host' && isNoticeAdapter(entry.id)),
         )
         .map((entry) => entry.id),
     );

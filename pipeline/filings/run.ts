@@ -3,7 +3,9 @@
 // filings-only bundle with every changed source. A failed source keeps its last good files and
 // never stops another. No line logs a row value, a name, an office text, a raw key or a URL (D-116).
 // Due rules (D-945): every adapter of a jurisdiction with an open filing window on every hourly
-// run, every other adapter and every national source on the 09:29 UTC run (`dueThisRun`). A
+// run, every other adapter and every national source on the 09:29 UTC run (`dueThisRun`); a
+// `<st>-notices` adapter (8.8) every hourly run while any window of its state is open, a county's
+// or city's included, and once a day otherwise. A
 // scheduled run is planned once (`planFilings`), each state's job runs its planned sources with
 // `publish: false` and records them under `pipeline-state/filings/runs/<run id>/`, and
 // `filings publish --run` publishes once for the whole run.
@@ -72,8 +74,10 @@ import type {
   PreviousSnapshot,
   RawSnapshot,
 } from './types.ts';
-import { dueThisRun, openWindows } from './windows.ts';
-import type { OpenWindows } from './windows.ts';
+import { listStageStates } from '../stages/shared/stage-io.ts';
+import { loadTimezoneRegister, zoneForState } from '../lib/timezones.ts';
+import { DAILY_HOUR_UTC, dueThisRun, openAmong, stateWindows } from './windows.ts';
+import type { OpenWindows, OpenWindowsDeps } from './windows.ts';
 import { appendAll } from '../lib/arrays.ts';
 
 export type FilingsRunOptions = {
@@ -90,6 +94,11 @@ export type FilingsRunOptions = {
   readonly plan?: RunPlan | null;
   /** The open windows; read from stage 5's outputs when not given. */
   readonly open?: OpenWindows;
+  /**
+   * The states with any open window, a county's or city's included, for the notice adapters;
+   * read with `open` when neither is given, else only `open`'s statewide windows count.
+   */
+  readonly openStates?: ReadonlySet<string>;
   /** BUNDLE_SCHEMA_REVISION; only tests set it. */
   readonly writerRevision?: number;
   /**
@@ -177,11 +186,21 @@ export { checkoutGitSha } from '../bundle/publish.ts';
 /** Why a source is due on a run, or null when it is not. */
 export type DueReason = 'forced' | 'planned' | 'window' | 'daily';
 
+/** The id suffix of the notice adapters (8.8 PIPE-crawl-candidates). */
+const NOTICE_ADAPTER_SUFFIX = '-notices';
+
+/** True for a `<st>-notices` adapter, whose body is built from stage 6's candidates, not fetched. */
+export function isNoticeAdapter(id: string): boolean {
+  return id.endsWith(NOTICE_ADAPTER_SUFFIX);
+}
+
 /**
  * Whether a source is due (D-945): `forced` when named in `--source`; with a plan, `planned` for
  * exactly its sources; else by `dueThisRun`: `window` while its jurisdiction's filing window is
  * open (a county or city adapter by its jurisdiction, any other by its state), `daily` on the
- * 09:29 UTC run (a national source only then).
+ * 09:29 UTC run (a national source only then). A notice adapter (8.8) is `window` while its state
+ * has any open window (`openStates`, or a statewide one in `open`), else `daily` on the 09:29 run:
+ * its body is built from the bucket, so an hourly run costs no request.
  */
 export function dueReason(input: {
   adapter: Pick<FilingAdapter, 'id' | 'state'>;
@@ -190,12 +209,20 @@ export function dueReason(input: {
   now: Date;
   forced: boolean;
   planned: ReadonlySet<string> | null;
+  openStates?: ReadonlySet<string>;
 }): DueReason | null {
   if (input.forced) {
     return 'forced';
   }
   if (input.planned !== null) {
     return input.planned.has(input.adapter.id) ? 'planned' : null;
+  }
+  if (isNoticeAdapter(input.adapter.id) && input.adapter.state !== NATIONAL_STATE) {
+    const state = input.adapter.state;
+    if (input.open.states.has(state) || (input.openStates?.has(state) ?? false)) {
+      return 'window';
+    }
+    return input.now.getUTCHours() === DAILY_HOUR_UTC ? 'daily' : null;
   }
   const subject = { state: input.adapter.state, jurisdictionKey: input.jurisdictionKey };
   if (!dueThisRun(subject, input.open, input.now)) {
@@ -207,6 +234,37 @@ export function dueReason(input: {
       ? input.open.states.has(input.adapter.state)
       : input.open.jurisdictions.has(input.jurisdictionKey));
   return windowOpen ? 'window' : 'daily';
+}
+
+/**
+ * The open windows at `now` (as `openWindows` reads them, from every state's latest stage 5
+ * output) and the states with any open window, statewide or a county's or city's: a local window's
+ * jurisdiction key does not name its state, so the notice adapters' due rule needs both.
+ */
+export async function openWindowsByState(
+  ctx: RunContext,
+  now: Date,
+  deps: OpenWindowsDeps = {},
+): Promise<{ open: OpenWindows; openStates: Set<string> }> {
+  let zoneOf = deps.zoneOf;
+  if (zoneOf === undefined) {
+    const register = await loadTimezoneRegister();
+    zoneOf = (state) => zoneForState(register, state);
+  }
+  const open: OpenWindows = { states: new Set(), jurisdictions: new Set() };
+  const openStates = new Set<string>();
+  for (const state of await listStageStates(ctx, 's05-deadlines')) {
+    if (state === NATIONAL_STATE) {
+      continue;
+    }
+    const found = openAmong(await stateWindows(ctx, state), now, zoneOf);
+    for (const key of found.states) open.states.add(key);
+    for (const key of found.jurisdictions) open.jurisdictions.add(key);
+    if (found.states.size > 0 || found.jurisdictions.size > 0) {
+      openStates.add(state);
+    }
+  }
+  return { open, openStates };
 }
 
 /**
@@ -732,7 +790,9 @@ async function runSource(
   const status = snapshotStatus({
     rows,
     errors,
-    previousRows: published[source]?.rows ?? null,
+    // A notice adapter's body is built from stage 6's file, so its first snapshot of 0 rows is a
+    // read list with no candidate yet, not a missing one (8.8, D-416).
+    previousRows: published[source]?.rows ?? (isNoticeAdapter(source) ? 0 : null),
     withheld: result.withheld ?? 0,
   });
   const personal = personalRowCount(built.rows);
@@ -847,12 +907,15 @@ export async function runFilingsDetailed(
       ? null
       : new Set(Object.values(opts.plan.sources).flat());
   let open = opts.open ?? null;
+  let openStates = opts.openStates;
   let due = false;
   let failed = false;
   for (const adapter of selected) {
     const forced = opts.sources?.includes(adapter.id) ?? false;
     if (open === null && !forced && planned === null) {
-      open = await openWindows(ctx, ctx.now);
+      const read = await openWindowsByState(ctx, ctx.now);
+      open = read.open;
+      openStates ??= read.openStates;
     }
     const reason = dueReason({
       adapter,
@@ -861,6 +924,7 @@ export async function runFilingsDetailed(
       now: ctx.now,
       forced,
       planned,
+      ...(openStates === undefined ? {} : { openStates }),
     });
     if (reason === null) {
       ctx.log.debug('filings.source_skipped', { source: adapter.id, state: adapter.state });
@@ -1341,6 +1405,8 @@ export function planFilings(input: {
   readonly jurisdictions: ReadonlyMap<string, string>;
   readonly snapshots: readonly SnapshotSource[];
   readonly open: OpenWindows;
+  /** The states with any open window, a county's or city's included (`openWindowsByState`), for the notice adapters. */
+  readonly openStates?: ReadonlySet<string>;
   readonly states: readonly string[] | null;
   readonly due: boolean;
 }): RunPlan {
@@ -1356,6 +1422,7 @@ export function planFilings(input: {
           now: input.now,
           forced: false,
           planned: null,
+          ...(input.openStates === undefined ? {} : { openStates: input.openStates }),
         })
       : 'forced';
     if (reason !== null) (sources[adapter.state] ??= []).push(adapter.id);
