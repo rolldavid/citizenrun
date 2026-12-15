@@ -1,0 +1,12 @@
+{
+  "url": "https://vip.sos.nd.gov/candidatelist.aspx",
+  "fetchedAt": "2026-12-15T18:16:58.483Z",
+  "sha256": "0db554818f5716a14903eb455e01c86aeb79af760cd429b3494d64a43d40425a",
+  "contentType": "text/csv",
+  "originalSha256": "9c879054f5b29e682c7225c3719fc7129233a500535b1dd02ce2288941e4f694",
+  "transformations": [
+    "the original is the body the adapter stored: each grid row of the 2026 General Election list after its part URL and election, the allow-listed cells only",
+    "kept the header line and data rows 1, 3, 9, 59, 62, 133, 136, 139, 142, 144, 146, 291, 358, 362, 509, 515, 582, 635, 654, 711 of 729, in file order",
+    "CRLF line ends converted to LF"
+  ]
+}
