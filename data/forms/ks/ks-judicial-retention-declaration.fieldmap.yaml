@@ -1,0 +1,17 @@
+form_id: ks-judicial-retention-declaration
+sha256: 1b4379d7b03e825f5818e5679249cd24cd71b3965731e4c3ca927704ffcb0644
+flatten: true
+rows_per_sheet: null
+# The form has no signature field: the candidate signs and dates it on paper. The office checkboxes,
+# the position, division and judicial district numbers, the address and telephone fields and the
+# "not be made public" checkbox are the candidate's own and are left for the candidate.
+never_fill: []
+fields:
+  - {
+      pdf_name: 'Name',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: '"Name (exactly as it will appear on the ballot, including ALL punctuation)".',
+    }
