@@ -2276,7 +2276,7 @@
   fields:
     - 'F3X, SB23, SA11AI, SA16, SE, SA3L, F1: field positions from data/funding/fec-mapping/mapping.json, versions 8.1 to 8.5'
   cadence: daily
-  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+  schedule: { workflow: pipeline-money.yml, job: categories, cron: '07 13 * * *' }
 
 - id: fec-rss
   kind: dataset
@@ -2300,7 +2300,7 @@
     - guid
     - dc:date
   cadence: daily
-  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+  schedule: { workflow: pipeline-money.yml, job: categories, cron: '07 13 * * *' }
 
 - id: fec-api
   kind: dataset
@@ -3537,7 +3537,7 @@
     - MEMO_TEXT
     - SUB_ID
   cadence: on_publication
-  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '41 12 2 1,4,7,10 *' }
+  schedule: { workflow: pipeline-money.yml, job: categories, cron: '07 13 * * *' }
   publication: { name: "The FEC's rebuild of the individual contributions file", every_days: 7 }
 
 - id: fec-status
