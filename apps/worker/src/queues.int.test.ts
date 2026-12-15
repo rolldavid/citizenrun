@@ -1862,7 +1862,7 @@ describe('the feed job queues and schedules', () => {
     'partitions.ensure',
   ] as const satisfies readonly JobName[];
 
-  it('the milestone 6 queues and schedules', async () => {
+  it('the feed queues and schedules', async () => {
     const registry = QUEUE_REGISTRY.filter((definition) =>
       (FEED_QUEUES as readonly string[]).includes(definition.name),
     );
