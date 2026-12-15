@@ -229,11 +229,11 @@ describe('the register files', () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
     // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
-    // and LegiScan (D-331), and the Colorado and Nebraska Secretaries of State, whose terms forbid
-    // automated collection and whose lists (the candidate lists and TRACER's candidate
-    // registrations) are read only from owner-saved copies (D-989), and the Senate's eFD search,
-    // behind a terms gate (D-331 rule 2, D-942); robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(14);
+    // and LegiScan (D-331), and the Colorado, Nebraska and Florida election offices, whose terms
+    // forbid automated collection and whose lists (the candidate lists and TRACER's candidate
+    // registrations) are read only from owner-saved copies (D-989, D-1005), and the Senate's eFD
+    // search, behind a terms gate (D-331 rule 2, D-942); robots.txt alone forbids none (D-982).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(15);
     expect(
       sources
         .filter((entry) => entry.results_host)
