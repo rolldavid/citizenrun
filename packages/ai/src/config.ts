@@ -13,7 +13,7 @@ export const CHARS_PER_TOKEN = 2.5; // D-282
 /** Carried by every fixed instruction block. */
 export const CACHE_CONTROL = { type: 'ephemeral', ttl: '1h' } as const; // D-282
 /** The monthly shares of the AI budget in US dollars. */
-export const AI_SHARE_USD = { pipeline: 42, screening: 8 } as const; // D-283
+export const AI_SHARE_USD = { pipeline: 142, screening: 8 } as const; // D-283; D-942 O-I
 /** Prompt tokens per page of a PDF sent as a document: page text plus page image. */
 export const NATIVE_PDF_TOKENS_PER_PAGE = 5500; // PIPE-text-extract
 /** Pass A and pass B of a label: the first max_tokens. */

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { AI_SHARE_USD } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import { EnvError, LABELS_BUDGET_MAX_USD, PipelineEnvSchema, loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
@@ -226,9 +227,17 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '0.01' }, log).AI_BUDGET_USD).toBe(0.01);
   });
 
-  it('AI_BUDGET_USD of 43 fails naming the variable', () => {
+  it('AI_BUDGET_USD above the pipeline share fails naming the variable', () => {
     const { log } = captureLogger();
-    for (const value of ['43', '42.01', '1000', '4.123', '-1', 'forty']) {
+    const share = AI_SHARE_USD.pipeline;
+    for (const value of [
+      String(share + 1),
+      `${String(share)}.01`,
+      '1000',
+      '4.123',
+      '-1',
+      'forty',
+    ]) {
       const message = envErrorMessage(() => loadEnv({ ...BASE, AI_BUDGET_USD: value }, log));
       expect(message).toContain('AI_BUDGET_USD');
       expect(message).not.toContain(value);
@@ -243,21 +252,76 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...BASE, AI_BUDGET_USD: '' }, log).AI_BUDGET_USD).toBeNull();
   });
 
-  it('AI_LABELS_BUDGET_USD parses 5 and 0 and 14.5', () => {
+  it('AI_LABELS_BUDGET_USD parses 5 and 0 and 14.5 and 15 and 99.99', () => {
     const { log } = captureLogger();
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '5' }, log).AI_LABELS_BUDGET_USD).toBe(5);
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '0' }, log).AI_LABELS_BUDGET_USD).toBe(0);
     expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '14.5' }, log).AI_LABELS_BUDGET_USD).toBe(14.5);
-    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '15' }, log).AI_LABELS_BUDGET_USD).toBe(
-      LABELS_BUDGET_MAX_USD,
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '15' }, log).AI_LABELS_BUDGET_USD).toBe(15);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '99.99' }, log).AI_LABELS_BUDGET_USD).toBe(
+      99.99,
     );
   });
 
-  it('AI_LABELS_BUDGET_USD of 16 fails naming the variable', () => {
+  it('AI_LABELS_BUDGET_USD of 101 fails naming the variable', () => {
     const { log } = captureLogger();
-    for (const value of ['16', '15.01', '100', '4.125', '-1', 'five']) {
+    for (const value of ['101', '100.01', '1000', '4.125', '-1', 'five']) {
       const message = envErrorMessage(() => loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: value }, log));
       expect(message).toContain('AI_LABELS_BUDGET_USD');
+      expect(message).not.toContain(value);
+    }
+  });
+
+  it('the labels cap is 100 and the pipeline share holds it with the page share', () => {
+    expect(LABELS_BUDGET_MAX_USD).toBe(100);
+    expect(AI_SHARE_USD.pipeline).toBeGreaterThanOrEqual(LABELS_BUDGET_MAX_USD + 42);
+    expect(AI_SHARE_USD.screening).toBe(8);
+  });
+
+  it('AI_LABELS_BUDGET_USD accepts 60 and 100, and refuses 101', () => {
+    const { log } = captureLogger();
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '60' }, log).AI_LABELS_BUDGET_USD).toBe(60);
+    expect(loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: '100' }, log).AI_LABELS_BUDGET_USD).toBe(
+      LABELS_BUDGET_MAX_USD,
+    );
+    const budget = String(AI_SHARE_USD.pipeline);
+    const both = loadEnv({ ...BASE, AI_BUDGET_USD: budget, AI_LABELS_BUDGET_USD: '100' }, log);
+    expect(both.AI_LABELS_BUDGET_USD).toBe(100);
+    expect(both.AI_BUDGET_USD).toBe(AI_SHARE_USD.pipeline);
+    const message = envErrorMessage(() =>
+      loadEnv({ ...BASE, AI_BUDGET_USD: budget, AI_LABELS_BUDGET_USD: '101' }, log),
+    );
+    expect(message).toContain('AI_LABELS_BUDGET_USD');
+    expect(message).not.toContain('101');
+  });
+
+  it('AI_LABELS_BUDGET_USD above a set AI_BUDGET_USD is refused naming the labels variable', () => {
+    const { log, lines } = captureLogger();
+    for (const [budget, labels] of [
+      ['42', '60'],
+      ['50', '50.01'],
+      ['0', '5'],
+    ] as const) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, AI_BUDGET_USD: budget, AI_LABELS_BUDGET_USD: labels }, log),
+      );
+      expect(message).toContain('AI_LABELS_BUDGET_USD');
+      expect(message).not.toContain(labels);
+    }
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('50.01');
+    const equal = loadEnv({ ...BASE, AI_BUDGET_USD: '60', AI_LABELS_BUDGET_USD: '60' }, log);
+    expect(equal.AI_LABELS_BUDGET_USD).toBe(60);
+    expect(equal.AI_BUDGET_USD).toBe(60);
+  });
+
+  it('AI_BUDGET_USD at the new share is accepted and above it refused', () => {
+    const { log } = captureLogger();
+    const share = AI_SHARE_USD.pipeline;
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: String(share) }, log).AI_BUDGET_USD).toBe(share);
+    expect(loadEnv({ ...BASE, AI_BUDGET_USD: '142' }, log).AI_BUDGET_USD).toBe(142);
+    for (const value of ['142.01', '143']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, AI_BUDGET_USD: value }, log));
+      expect(message).toContain('AI_BUDGET_USD');
       expect(message).not.toContain(value);
     }
   });
@@ -494,14 +558,14 @@ describe('the labels sub-cap in regular use', () => {
     expect(loadEnv(example, captureLogger().log).AI_LABELS_BUDGET_USD).toBe(5);
   });
 
-  it('a value above 15 or below 0 is refused naming the variable and not the value', () => {
+  it('a value above 100 or below 0 is refused naming the variable and not the value', () => {
     const { log, lines } = captureLogger();
-    for (const value of ['15.5', '-0.5', '-5']) {
+    for (const value of ['100.5', '-0.5', '-5']) {
       const message = envErrorMessage(() => loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: value }, log));
       expect(message).toContain('AI_LABELS_BUDGET_USD');
       expect(message).not.toContain(value);
     }
-    expect(lines.map((line) => line.raw).join('\n')).not.toContain('15.5');
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('100.5');
   });
 
   it('a label submit with the key set and AI_LABELS_BUDGET_USD unset fails at start with env.invalid', async () => {
