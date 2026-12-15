@@ -276,6 +276,26 @@ import {
   runOfficeCoverageReport,
 } from './ops/office-coverage/report/index.ts';
 import type { KindRequest } from './ops/office-coverage/report/index.ts';
+import {
+  ImmutableConflict,
+  MANUAL_DISPATCHER,
+  MAX_WINDOW_DAYS,
+  PARTITION_IDS,
+  ReplayPlanMissing,
+  ReplayScopeError,
+  ghDispatcher,
+  readLanes,
+  replayExecuteLines,
+  replayPlanLines,
+  replayShadowLines,
+  routeIds,
+  runReplayExecute,
+  runReplayPlan,
+  runReplayResume,
+  runReplayShadow,
+  runReplayStop,
+} from './ops/replay/index.ts';
+import type { PartitionId, Repair } from './ops/replay/index.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -431,6 +451,11 @@ export type Command = {
    * usage error, or nothing to run), null goes on to `run`.
    */
   beforeEnv?: (args: ParsedArgs) => Promise<number | null>;
+  /**
+   * Runs with a dry-run bucket and leaves no run record, with or without `--dry-run`: a command
+   * that only reads.
+   */
+  dryOnly?: true;
 };
 
 function requireFetcher(fetcher: PipelineFetcher | null): PipelineFetcher {
@@ -4609,6 +4634,293 @@ const officeCoverageCommand: Command = {
   },
 };
 
+// --- recovery of due work (the replay ledger) ---
+
+const REPLAY_PLAN_USAGE =
+  'replay plan --state <ST,ST> [--partitions <id,id>] [--repair <route[@period],...>] [--as-of <instant>] [--days <n>]';
+const REPLAY_SHADOW_USAGE =
+  'replay shadow --state <ST,ST> [--partitions <id,id>] [--repair <route[@period],...>] [--days <n>] [--cycle normal|interruption]';
+const REPLAY_EXECUTE_USAGE =
+  'replay execute --plan <id> --target staging [--max <1-3>] [--dispatch manual|gh]';
+const REPLAY_STOP_USAGE =
+  'replay stop --state <ST,ST|all> [--lanes <lane,lane>] [--partitions <id,id>]';
+const REPLAY_RESUME_USAGE = 'replay resume --state <ST,ST|all>';
+const REPLAY_SCOPE_FLAGS: ReadonlySet<string> = new Set(['partitions', 'repair', 'as-of', 'days']);
+const REPLAY_DEFAULT_DAYS = 8;
+const REPAIR_ROUTE = /^([a-z]+\.[a-z]+)(?:@([a-z0-9-]{1,40}))?$/;
+
+function replayPartitions(value: string | undefined): PartitionId[] | null {
+  if (value === undefined) return [];
+  const known: readonly string[] = PARTITION_IDS;
+  const list = value.split(',');
+  return list.every((entry) => known.includes(entry)) ? (list as PartitionId[]) : null;
+}
+
+/** The scope flags of `replay plan` and `replay shadow`, or null for a usage error. Never all. */
+function replayScopeArgs(
+  args: ParsedArgs,
+  allowed: ReadonlySet<string>,
+): {
+  states: string[];
+  partitions: PartitionId[];
+  repairs: Repair[];
+  asOf: string | undefined;
+  days: number;
+} | null {
+  if ([...args.flags.keys()].some((flag) => !allowed.has(flag))) return null;
+  const { states } = args;
+  if (states === null || states === 'all' || states.includes('US') || states.length > 20)
+    return null;
+  const partitions = replayPartitions(args.flags.get('partitions'));
+  if (partitions === null) return null;
+  const repairs: Repair[] = [];
+  const listed = args.flags.get('repair');
+  for (const entry of listed === undefined ? [] : listed.split(',')) {
+    const match = REPAIR_ROUTE.exec(entry);
+    if (match === null || !routeIds().includes(match[1] ?? '')) return null;
+    repairs.push({ route: match[1] ?? '', period: match[2] ?? null });
+  }
+  const asOf = args.flags.get('as-of');
+  if (asOf !== undefined && !AS_OF.test(asOf)) return null;
+  const daysText = args.flags.get('days') ?? String(REPLAY_DEFAULT_DAYS);
+  if (!/^\d{1,2}$/.test(daysText)) return null;
+  const days = Number(daysText);
+  if (days < 1 || days > MAX_WINDOW_DAYS) return null;
+  return { states: [...states], partitions, repairs, asOf, days };
+}
+
+/** A replay failure the command reports by its message: exit 2 for a scope, 1 otherwise. */
+function replayFailure(error: unknown): number | null {
+  if (error instanceof ReplayScopeError) {
+    console.error(error.message);
+    return 2;
+  }
+  if (error instanceof ImmutableConflict || error instanceof ReplayPlanMissing) {
+    console.error(error.message);
+    return 1;
+  }
+  return null;
+}
+
+/**
+ * `replay plan`: the dry recovery plan of named states. Reads the replay ledger, the run records
+ * and the checkout; writes nothing and leaves no run record (always dry). Deterministic for a given
+ * `--as-of`. Exit 2 on a usage error or an empty, `all` or unknown scope.
+ */
+const replayPlanCommand: Command = {
+  name: 'replay plan',
+  usage: REPLAY_PLAN_USAGE,
+  needsFetcher: () => false,
+  dryOnly: true,
+  beforeEnv(args) {
+    if (replayScopeArgs(args, REPLAY_SCOPE_FLAGS) === null) {
+      console.error(`usage: pnpm run pipeline ${REPLAY_PLAN_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = replayScopeArgs(args, REPLAY_SCOPE_FLAGS);
+    if (parsed === null) return 2;
+    try {
+      const plan = await runReplayPlan(ctx, {
+        states: parsed.states,
+        partitions: parsed.partitions,
+        repairs: parsed.repairs,
+        ...(parsed.asOf === undefined ? {} : { asOf: parsed.asOf }),
+        windowDays: parsed.days,
+        repoRoot: repoRoot(),
+      });
+      for (const line of replayPlanLines(plan)) console.log(line);
+      return 0;
+    } catch (error) {
+      const code = replayFailure(error);
+      if (code !== null) return code;
+      throw error;
+    }
+  },
+};
+
+const REPLAY_SHADOW_FLAGS: ReadonlySet<string> = new Set(['partitions', 'repair', 'days', 'cycle']);
+
+/**
+ * `replay shadow`: persists the plan of named states and its expected work under reports/replay/,
+ * sends nothing, and checks the cycle (`interruption` stops halfway and resumes). Exit 1 when a
+ * check fails, 2 on a usage error.
+ */
+const replayShadowCommand: Command = {
+  name: 'replay shadow',
+  usage: REPLAY_SHADOW_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const cycle = args.flags.get('cycle') ?? 'normal';
+    if (
+      args.dryRun ||
+      replayScopeArgs(args, REPLAY_SHADOW_FLAGS) === null ||
+      (cycle !== 'normal' && cycle !== 'interruption')
+    ) {
+      console.error(`usage: pnpm run pipeline ${REPLAY_SHADOW_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = replayScopeArgs(args, REPLAY_SHADOW_FLAGS);
+    if (parsed === null) return 2;
+    const cycle = args.flags.get('cycle') === 'interruption' ? 'interruption' : 'normal';
+    try {
+      const result = await runReplayShadow(ctx, {
+        states: parsed.states,
+        partitions: parsed.partitions,
+        repairs: parsed.repairs,
+        windowDays: parsed.days,
+        repoRoot: repoRoot(),
+        cycle,
+      });
+      for (const line of replayShadowLines(result)) console.log(line);
+      return result.shadow.passed ? 0 : 1;
+    } catch (error) {
+      const code = replayFailure(error);
+      if (code !== null) return code;
+      throw error;
+    }
+  },
+};
+
+const REPLAY_EXECUTE_FLAGS: ReadonlySet<string> = new Set(['plan', 'target', 'max', 'dispatch']);
+const REPLAY_PLAN_ID = /^rp-\d{8}T\d{6}Z-[0-9a-f]{12}$/;
+
+function replayExecuteArgs(
+  args: ParsedArgs,
+): { plan: string; max: number; dispatch: 'manual' | 'gh' } | null {
+  if ([...args.flags.keys()].some((flag) => !REPLAY_EXECUTE_FLAGS.has(flag))) return null;
+  if (args.states !== null || args.dryRun) return null;
+  const plan = args.flags.get('plan');
+  if (plan === undefined || !REPLAY_PLAN_ID.test(plan)) return null;
+  // The executor sends to the staging Environment's workflows only.
+  if (args.flags.get('target') !== 'staging') return null;
+  const max = args.flags.get('max') ?? '1';
+  if (!/^[1-3]$/.test(max)) return null;
+  const dispatch = args.flags.get('dispatch') ?? 'manual';
+  if (dispatch !== 'manual' && dispatch !== 'gh') return null;
+  return { plan, max: Number(max), dispatch };
+}
+
+/**
+ * `replay execute`: sends at most `--max` dispatches of a shadowed plan, after shadow parity, when
+ * planning again decides the same. `--dispatch manual` (the default) prints them and sends and
+ * writes nothing; `gh` runs them on main through this machine's GitHub command line. Exit 1 when
+ * the plan is refused or a dispatch is refused, 2 on a usage error.
+ */
+const replayExecuteCommand: Command = {
+  name: 'replay execute',
+  usage: REPLAY_EXECUTE_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (replayExecuteArgs(args) === null) {
+      console.error(`usage: pnpm run pipeline ${REPLAY_EXECUTE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = replayExecuteArgs(args);
+    if (parsed === null) return 2;
+    try {
+      const result = await runReplayExecute(ctx, {
+        plan: parsed.plan,
+        max: parsed.max,
+        dispatcher: parsed.dispatch === 'gh' ? ghDispatcher() : MANUAL_DISPATCHER,
+        repoRoot: repoRoot(),
+      });
+      for (const line of replayExecuteLines(result)) console.log(line);
+      return result.refused.length > 0 ||
+        result.sent.some((entry) => entry.result.result !== 'sent')
+        ? 1
+        : 0;
+    } catch (error) {
+      const code = replayFailure(error);
+      if (code !== null) return code;
+      throw error;
+    }
+  },
+};
+
+const REPLAY_STOP_FLAGS: ReadonlySet<string> = new Set(['lanes', 'partitions']);
+
+function replayStopArgs(args: ParsedArgs): {
+  states: string[] | null;
+  lanes: ReturnType<typeof readLanes>;
+  partitions: PartitionId[] | null;
+} | null {
+  if ([...args.flags.keys()].some((flag) => !REPLAY_STOP_FLAGS.has(flag))) return null;
+  if (args.states === null || args.dryRun) return null;
+  if (args.states !== 'all' && args.states.includes('US')) return null;
+  const laneText = args.flags.get('lanes');
+  const lanes = laneText === undefined ? null : readLanes(laneText);
+  if (laneText !== undefined && lanes === null) return null;
+  const partitions = replayPartitions(args.flags.get('partitions'));
+  if (partitions === null) return null;
+  return {
+    states: args.states === 'all' ? null : [...args.states].sort(),
+    lanes,
+    partitions: partitions.length === 0 ? null : partitions,
+  };
+}
+
+/** `replay stop`: holds every planned operation of the scope until `replay resume` lifts it. */
+const replayStopCommand: Command = {
+  name: 'replay stop',
+  usage: REPLAY_STOP_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (replayStopArgs(args) === null) {
+      console.error(`usage: pnpm run pipeline ${REPLAY_STOP_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const parsed = replayStopArgs(args);
+    if (parsed === null) return 2;
+    const stop = await runReplayStop(ctx, {
+      states: parsed.states,
+      lanes: parsed.lanes,
+      partitions: parsed.partitions,
+    });
+    console.log(`stop ${stop.id} states ${stop.scope.states?.join(',') ?? 'all'}`);
+    return 0;
+  },
+};
+
+/** `replay resume`: lifts the stops whose states are exactly the ones named (`all`: every state's). */
+const replayResumeCommand: Command = {
+  name: 'replay resume',
+  usage: REPLAY_RESUME_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (
+      args.flags.size > 0 ||
+      args.dryRun ||
+      args.states === null ||
+      (args.states !== 'all' && args.states.includes('US'))
+    ) {
+      console.error(`usage: pnpm run pipeline ${REPLAY_RESUME_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const lifted = await runReplayResume(
+      ctx,
+      args.states === 'all' || args.states === null ? null : args.states,
+    );
+    for (const id of lifted) console.log(`lifted ${id}`);
+    console.log(`lifted ${String(lifted.length)}`);
+    return 0;
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -4920,6 +5232,11 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     coverageCommand,
     coverageDiffCommand,
     officeCoverageCommand,
+    replayPlanCommand,
+    replayShadowCommand,
+    replayExecuteCommand,
+    replayStopCommand,
+    replayResumeCommand,
     crawlSizeCommand,
     crawlInventoryCommand,
     crawlRegistryCommand,
@@ -5869,6 +6186,9 @@ export async function main(
     }
   }
 
+  if (command.dryOnly === true) {
+    args = { ...args, dryRun: true };
+  }
   let made: CommandContext;
   try {
     made = await commandContext(deps, {
