@@ -37,6 +37,7 @@ import {
   readLabelQueue,
   writeLabelQueue,
 } from './label-queue.ts';
+import type { TierRank } from './label-queue.ts';
 import { emptyGroundDrops, groundOwnWordsCounted } from './own-words-ground.ts';
 import type { GroundDrops } from './own-words-ground.ts';
 import { rebuildQuoteHistory } from './own-words-history.ts';
@@ -99,7 +100,7 @@ const FILING = /^filing:([A-Z]{2})\|/;
 const FILING_PREFIX = 'filing:';
 
 /** PIPE-ai-label 5.2's TIER_RANK: a copy of the queue's table, with the same values. */
-export const TIER_RANK: Readonly<Record<OwnWordsTier, number>> = {
+export const TIER_RANK: Readonly<Record<OwnWordsTier, TierRank>> = {
   congress: 0,
   statewide: 1,
   state: 2,
@@ -432,8 +433,8 @@ export function outOfScopeEntries(
 export function pageTiers(
   records: ReadonlyMap<string, PageRecord>,
   holders: Pick<OwnWordsHolders, 'tierOf'>,
-): Map<string, number> {
-  const out = new Map<string, number>();
+): Map<string, TierRank> {
+  const out = new Map<string, TierRank>();
   for (const record of records.values()) {
     const tier = holders.tierOf(record.personKey);
     if (tier === null) continue;
@@ -462,7 +463,7 @@ async function enqueueOwnWords(
   ctx: RunContext,
   texts: readonly PageText[],
   inputs: OwnWordsInputs,
-  tiers: ReadonlyMap<string, number>,
+  tiers: ReadonlyMap<string, TierRank>,
 ): Promise<number> {
   const firstBySha = new Map<string, PageText>();
   for (const text of texts) {
@@ -477,13 +478,16 @@ async function enqueueOwnWords(
   if (pending.length === 0) return 0;
   const existing = await readLabelQueue(ctx.bucket);
   const added = ownWordsEntries(
-    pending.map((text) => ({
-      pageUrl: text.pageUrl,
-      textSha256: text.textSha256,
-      textChars: text.textChars,
-      // The person's TIER_RANK for the queue order of PIPE-ai-label 5.2; null with no seat.
-      tier: tiers.get(text.pageUrl) ?? null,
-    })),
+    pending.map((text) => {
+      // The person's TIER_RANK for the queue order of PIPE-ai-label 5.2; absent with no seat.
+      const tier = tiers.get(text.pageUrl);
+      return {
+        pageUrl: text.pageUrl,
+        textSha256: text.textSha256,
+        textChars: text.textChars,
+        ...(tier === undefined ? {} : { tier }),
+      };
+    }),
     ownWordsFixedBlock(inputs.issues).length,
     ctx.now,
   );
