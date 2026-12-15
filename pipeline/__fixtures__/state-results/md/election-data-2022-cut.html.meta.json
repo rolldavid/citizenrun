@@ -1,0 +1,11 @@
+{
+  "url": "https://elections.maryland.gov/elections/archive/2022/election_data/index.html",
+  "fetchedAt": "2026-12-15T01:53:00.000Z",
+  "sha256": "9eca67714621efc4258a745dd6cc262771f021177d65eafe30fc7472fe55777f",
+  "contentType": "text/html",
+  "originalSha256": "a6180e71ec85167263d7e21ca13c5f0d7c212bd832232a5cf99a304ba7372711",
+  "transformations": [
+    "cut to lines 243 to 308 (the statewide data files table and the first county table), inside html and body elements; every kept line unchanged",
+    "CRLF line ends converted to LF"
+  ]
+}
