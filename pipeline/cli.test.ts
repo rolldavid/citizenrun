@@ -269,6 +269,7 @@ describe('the command line', () => {
         'sample-bundle',
         'snapshots',
         'spike-labels',
+        'spike-donors',
         'spike-fec-selftest',
         'reachability',
         'browser-probe',

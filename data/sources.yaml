@@ -2271,7 +2271,7 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: "Posted filings only; the report viewer pages are never fetched. Fields are separated by ASCII 28. robots.txt of docquery.fec.gov, read on 2026-11-30, asks every agent for a crawl delay of 10 seconds and disallows three report viewer paths and no posted file. Filings name individual contributors: they are kept only under raw/fec-filings/ while they are parsed. When docquery.fec.gov refuses a posted file, the FEC's daily e-filing zip https://www.fec.gov/files/bulk-downloads/electronic/<YYYYMMDD>.zip of the filing date and of the next day is streamed and only the entry <file number>.fec is read."
+  notes: "Posted filings only; the report viewer pages are never fetched. Fields are separated by ASCII 28. robots.txt of docquery.fec.gov, read on 2026-11-30, asks every agent for a crawl delay of 10 seconds and disallows three report viewer paths and no posted file. Filings name individual contributors: they are kept only under raw/fec-filings/ while they are parsed. When docquery.fec.gov refuses a posted file, the FEC's daily e-filing zip https://www.fec.gov/files/bulk-downloads/electronic/<YYYYMMDD>.zip of the filing date and of the next day is streamed and only the entry <file number>.fec is read. Read daily for new filings (D-945): the donor categories read each new filing's individual rows in memory and keep only category sums (D-946)."
   fetch_class: adapter
   fields:
     - 'F3X, SB23, SA11AI, SA16, SE, SA3L, F1: field positions from data/funding/fec-mapping/mapping.json, versions 8.1 to 8.5'
@@ -2290,7 +2290,7 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-11-30
   ci_status: unknown
-  notes: 'Verified on 2026-11-30: RSS 2.0, 1,907 items over the last seven days. Each item description carries its metadata between two runs of nine asterisks as CommitteeId | FilingId | FormType | CoverageFrom (MM/DD/YYYY) | CoverageThrough | ReportType. The help page documents a custom feed by committee id, but it is a form post to https://efilingapps.fec.gov/rss/display with a page token and no documented URL, so the ALL feed is read once per run and filtered by committee id in memory. robots.txt of efilingapps.fec.gov answered 404 (no rules).'
+  notes: 'Verified on 2026-11-30: RSS 2.0, 1,907 items over the last seven days. Each item description carries its metadata between two runs of nine asterisks as CommitteeId | FilingId | FormType | CoverageFrom (MM/DD/YYYY) | CoverageThrough | ReportType. The help page documents a custom feed by committee id, but it is a form post to https://efilingapps.fec.gov/rss/display with a page token and no documented URL, so the ALL feed is read once per run and filtered by committee id in memory. robots.txt of efilingapps.fec.gov answered 404 (no rules). Read daily (D-945): the feed names the new filings whose rows the donor categories read (D-946).'
   fetch_class: api
   fields:
     - title
@@ -2299,7 +2299,7 @@
     - pubDate
     - guid
     - dc:date
-  cadence: weekly
+  cadence: daily
   schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
 
 - id: fec-api
@@ -3512,7 +3512,7 @@
   attribution: Federal Election Commission
   robots_checked_on: 2026-12-04
   ci_status: unknown
-  notes: 'Streamed, never stored: every name, address, employer, occupation and memo text of a row is read only in memory and dropped. Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/contributions-individuals-file-description/ and indiv26.zip (2,697,230,560 bytes): pipe-delimited, no header, line feed line ends, 21 fields in the order below; the zip holds one member, itcont.txt, read from the front of the stream. TRANSACTION_DT is MMDDYYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  notes: 'Streamed, never stored: every name, address, employer, occupation and memo text of a row is read only in memory and dropped; the donor categories read the employer and occupation in memory and keep only a category code (D-946). Verified on 2026-12-04 against the description page https://www.fec.gov/campaign-finance-data/contributions-individuals-file-description/ and indiv26.zip (2,697,230,560 bytes): pipe-delimited, no header, line feed line ends, 21 fields in the order below; the zip holds one member, itcont.txt, read from the front of the stream. TRANSACTION_DT is MMDDYYYY. robots.txt of www.fec.gov, read on 2026-12-04, allows the files. Rebuilt on publication (D-945): the bulk data page https://www.fec.gov/data/browse-data/?tab=bulk-data, read on 2026-12-15, says "The update schedule of these files varies from daily to weekly."; the run checks the file''s Last-Modified daily and streams it again only when it changed. The description page, read on 2026-12-15, says "Transaction types 10, 11, 15, 15C, 15E, 15I, 15T, 19, 22Y, 24I, 24T, 20Y and 21Y are included in the INDIV file."'
   fetch_class: dataset
   fields:
     - CMTE_ID
@@ -3536,8 +3536,9 @@
     - MEMO_CD
     - MEMO_TEXT
     - SUB_ID
-  cadence: monthly
+  cadence: on_publication
   schedule: { workflow: pipeline-money.yml, job: weekly, cron: '41 12 2 1,4,7,10 *' }
+  publication: { name: "The FEC's rebuild of the individual contributions file", every_days: 7 }
 
 - id: fec-status
   kind: dataset
@@ -3556,6 +3557,89 @@
   credit: false
   cadence: weekly
   schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: census-naics-2022
+  kind: dataset
+  name: North American Industry Classification System 2022, codes and descriptions
+  publisher: U.S. Census Bureau
+  url: https://www.census.gov/naics/2022NAICS/2-6%20digit_2022_Codes.xlsx
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The Census Bureau's citation policy asks users who create their own estimates to cite the Census Bureau as the source of the original data.
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: 'The 2022 NAICS structure, 2-6 digit_2022_Codes.xlsx, and its descriptions, https://www.census.gov/naics/2022NAICS/2022_NAICS_Descriptions.xlsx; the donor category scheme names its sectors and subsectors from them (D-946). robots.txt of www.census.gov, read on 2026-12-15, disallows only /search-results.html for every agent. On 2026-12-15 https://www.census.gov/naics/ answered the pipeline''s user agent with a Cloudflare challenge page (403, "Attention Required! | Cloudflare"), so the host was stopped for that run and neither spreadsheet has been read: no column list is verified yet. Reading them waits for a hand fetch (OI-local-fetches); the citation policy page answered 200.'
+  cadence: on_publication
+  fetch_class: dataset
+  schedule:
+    by_hand: 'Read once per NAICS revision for data/funding/donor-categories.yaml; money-categories --check grounds its quotes from the fetch cache and no scheduled command fetches it.'
+  publication: { name: 'The next NAICS revision (2027)', every_days: 1830 }
+
+- id: census-naics-index-2022
+  kind: dataset
+  name: North American Industry Classification System 2022, index file
+  publisher: U.S. Census Bureau
+  url: https://www.census.gov/naics/2022NAICS/2022_NAICS_Index_File.xlsx
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105). The Census Bureau's citation policy asks users who create their own estimates to cite the Census Bureau as the source of the original data.
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "The 2022 NAICS index entries; each employer and occupation rule of the donor categories rests on one (D-946). robots.txt of www.census.gov, read on 2026-12-15, disallows only /search-results.html for every agent. On 2026-12-15 https://www.census.gov/naics/ answered the pipeline's user agent with a Cloudflare challenge page (403), so the host was stopped for that run and the index file has not been read: no column list is verified yet. Reading it waits for a hand fetch (OI-local-fetches)."
+  cadence: on_publication
+  fetch_class: dataset
+  schedule:
+    by_hand: 'Read once per NAICS revision for data/funding/donor-category-rules.yaml; money-categories --check grounds its quotes from the fetch cache and no scheduled command fetches it.'
+  publication: { name: 'The next NAICS revision (2027)', every_days: 1830 }
+
+- id: fec-committee-types
+  kind: dataset
+  name: Committee type code descriptions
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/campaign-finance-data/committee-type-code-descriptions/
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-15
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). The page lists code values only and holds no contributor information.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: 'Read on 2026-12-15 with the pipeline''s user agent: 200, one table of 16 committee type codes (C, D, E, H, I, N, O, P, Q, S, U, V, W, X, Y, Z) with the columns below. The committee designation (CMTE_DSGN: A, B, D, J, P, U) and organisation type (ORG_TP, "Interest group category": C, L, M, T, V, W) codes are described on the committee master file description page https://www.fec.gov/campaign-finance-data/committee-master-file-description/, read the same day. The donor categories decide an organisation''s category from these filed codes (D-946). robots.txt of www.fec.gov, read on 2026-12-15, disallows no path under /campaign-finance-data/.'
+  cadence: on_publication
+  fetch_class: dataset
+  fields:
+    - Committee type code
+    - Committee type
+    - Explanation
+  schedule:
+    by_hand: 'Read when the FEC revises its code tables, for data/funding/donor-categories.yaml; money-categories --check grounds its quotes from the fetch cache and no scheduled command fetches it.'
+  publication: { name: 'An FEC revision of the code table', every_days: 1830 }
+
+- id: fec-transaction-types
+  kind: dataset
+  name: Transaction type code descriptions
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/campaign-finance-data/transaction-type-code-descriptions/
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-15
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105). The page lists code values only and holds no contributor information.'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: "Read on 2026-12-15 with the pipeline's user agent: 200, one table of 108 transaction type codes with the columns below. The donor categories count a row of the individual contributions file as an individual's receipt at the recipient by its type, quoting this table (D-946); the INDIV description adds types in 2016 and 2020. robots.txt of www.fec.gov, read on 2026-12-15, disallows no path under /campaign-finance-data/."
+  cadence: on_publication
+  fetch_class: dataset
+  fields:
+    - Transaction type
+    - Transaction type description
+  schedule:
+    by_hand: 'Read when the FEC revises its code tables, for data/funding/donor-category-rules.yaml; money-categories --check grounds its quotes from the fetch cache and no scheduled command fetches it.'
+  publication: { name: 'An FEC revision of the code table', every_days: 1830 }
 
 - id: voteview-rollcalls
   kind: dataset
