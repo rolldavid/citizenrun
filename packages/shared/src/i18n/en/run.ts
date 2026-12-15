@@ -68,6 +68,7 @@ export const run = {
     },
   },
   steps: {
+    next: 'Next step · {{done}} of {{total}} done',
     progress: '{{done}} of {{total}} done',
     due: 'due {{date}}',
     dueAt: 'due {{date}} at {{time}}',

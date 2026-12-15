@@ -419,7 +419,13 @@ function sectionsOf(
  * panel applies each change at once. The issue is the chip row's choice and is taken at once at
  * every width.
  */
-export function ExploreFilters({ data }: { data: ExploreReadyData }): JSX.Element | null {
+export function ExploreFilters({
+  data,
+  dialog = false,
+}: {
+  data: ExploreReadyData;
+  dialog?: boolean;
+}): JSX.Element | null {
   const { t, locale } = useExploreT();
   const expanded = useBreakpoint().breakpoint === 'expanded';
   const { filters, filtersOpen } = data;
@@ -432,7 +438,7 @@ export function ExploreFilters({ data }: { data: ExploreReadyData }): JSX.Elemen
     if (filtersOpen) setPending(filters);
   }
   // The panel is no overlay, so Escape is the screen's to give it.
-  useEscapeListener(data.onCloseFilters, expanded && filtersOpen);
+  useEscapeListener(data.onCloseFilters, expanded && !dialog && filtersOpen);
 
   const change = (next: Filters): void => {
     if (expanded) {
@@ -445,13 +451,15 @@ export function ExploreFilters({ data }: { data: ExploreReadyData }): JSX.Elemen
 
   const sheet = (
     <FilterSheet
+      dialog={dialog}
       open={filtersOpen}
       onClose={data.onCloseFilters}
       title={t('explore:filters.title')}
       sections={sectionsOf(data, expanded ? filters : pending, change, t, locale)}
-      applyLabel={presentApplyLabel(data.pendingTotal, t)}
+      applyLabel={presentApplyLabel(expanded ? data.total : data.pendingTotal, t)}
       onApply={() => {
-        data.onApplyFilters(pending);
+        // Desktop choices are already live, including in a narrow desktop dialog.
+        if (!expanded) data.onApplyFilters(pending);
         data.onCloseFilters();
       }}
       clearLabel={t('explore:filters.clear')}
@@ -462,7 +470,7 @@ export function ExploreFilters({ data }: { data: ExploreReadyData }): JSX.Elemen
       testID={EXPLORE_TEST_IDS.filter}
     />
   );
-  if (!expanded) {
+  if (!expanded || dialog) {
     return sheet;
   }
   return filtersOpen ? <View style={PANEL_SLOT}>{sheet}</View> : null;

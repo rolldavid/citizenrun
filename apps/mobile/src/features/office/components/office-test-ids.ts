@@ -15,6 +15,8 @@ export const OFFICE_TEST_IDS = {
   /** Base: one id per kind of notice. */
   notice: 'office.notice',
   noticeClerk: 'office.notice-clerk',
+  /** Base: one shortcut per section. */
+  jump: 'office.jump',
   dealLine: 'office.deal-line',
   /** Base: one id per issue. */
   issue: 'office.issue',
