@@ -1,4 +1,5 @@
-import type { PersonDetail } from '@citizenrun/shared';
+import type { OfficeDetail, MapMeta, PersonDetail } from '@citizenrun/shared';
+import { districtMapModel } from '@/lib/view-models/district-map';
 
 import type { ItemFocus, RecordSectionModel } from '@/features/record';
 import type { ItemMenu, ReportFlow } from '@/lib/view-models/common.types';
@@ -7,6 +8,12 @@ import type { PersonReadyData, PersonSocialKey } from './person.types';
 import { showsSolicitingControl } from './soliciting';
 
 export type BuildPersonInput = {
+  seatMap?: {
+    office: Pick<OfficeDetail, 'title' | 'slug' | 'outline' | 'district'> | null;
+    meta: MapMeta | null;
+    open: (slug: string) => void;
+  };
+
   person: PersonDetail;
   /** Whether the office of the current seat is partisan; null while that is not known. */
   seatPartisan: boolean | null;
@@ -89,6 +96,7 @@ function opener(url: string | null, openExternal: (url: string) => void): (() =>
 export function buildPerson({
   person,
   seatPartisan,
+  seatMap,
   openExternal,
   onRefresh,
   help = null,
@@ -103,6 +111,16 @@ export function buildPerson({
   const asked = recordSectionInput(person, help);
   return {
     person,
+    where:
+      !seatMap || !person.seats.some((seat) => seat.current)
+        ? null
+        : seatMap.office === null
+          ? { status: 'loading' }
+          : {
+              status: 'ready',
+              officeTitle: seatMap.office.title,
+              map: districtMapModel(seatMap.office, seatMap.meta, seatMap.open),
+            },
     showParty: person.party !== null && seatPartisan === true,
     onToggleFollow: null,
     links,
