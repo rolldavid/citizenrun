@@ -458,3 +458,77 @@ describe('New York courts part', () => {
     }
   });
 });
+
+// The statute pass: the elected city court judges outside New York City (Uniform City Court Act
+// § 2104) are entries of the city type. Their papers go to the county's board (§ 6-144), their
+// designating signers follow the city's population (§ 6-136(2)(d) to (f), "cities or counties")
+// and their independent signers are § 6-142(2)(a)'s, "any county or portion thereof outside the
+// city of New York". The populations below are test inputs, not any city's count.
+describe('New York courts part, statute pass', () => {
+  const cityCourt = (templateKey: string, countyGeoid: string, population: number | null) =>
+    office(ERIE_COUNTY_COURT, {
+      templateKey,
+      jurisdictionKind: 'city',
+      countyGeoid,
+      population,
+      termYears: 10,
+    });
+  const large = cityCourt('city-court-buffalo', '36029', 300_000);
+  const middle = cityCourt('city-court-ithaca', '36109', 30_000);
+  const small = cityCourt('city-court-part-time-glens-falls', '36113', 10_000);
+  const westchesterCity = cityCourt('city-court-yonkers', '36119', 200_000);
+  const unknownPopulation = cityCourt('city-court-rome', '36065', null);
+
+  function first(o: OfficeRef, contest: ContestRef) {
+    const [track, ...more] = tracks(o, contest);
+    expect(more).toEqual([]);
+    return track;
+  }
+
+  it('a city court outside New York City files at its county board', () => {
+    for (const o of [large, middle, small]) {
+      for (const contest of [PRIMARY_2026, GENERAL_2026]) {
+        const track = first(o, contest);
+        expect([track?.whereToFile?.value, track?.closesTime?.value], o.templateKey).toEqual([
+          'the board of elections of the county',
+          '17:00',
+        ]);
+        expect(track?.whereToFile?.citation.quote).toContain('Board of Elections of the county');
+      }
+    }
+    // Westchester's board takes papers until midnight on the last day (§ 1-106(1)).
+    expect(first(westchesterCity, PRIMARY_2026)?.closesTime).toBeNull();
+    // New York City's surrogates still file at the city's board.
+    expect(first(newYorkSurrogate, PRIMARY_2026)?.whereToFile?.value).toBe(
+      'the Board of Elections in the City of New York',
+    );
+  });
+
+  it('city court signatures follow the city population', () => {
+    const designating = (o: OfficeRef) => first(o, PRIMARY_2026)?.signatures;
+    expect(designating(large)?.value).toEqual({ kind: 'fixed', count: 2000 });
+    expect(designating(large)?.citation.quote).toContain('cities or counties, except the city');
+    expect(designating(middle)?.value).toEqual({ kind: 'fixed', count: 1000 });
+    expect(designating(small)?.value).toEqual({ kind: 'fixed', count: 500 });
+    expect(designating(small)?.citation.quote).toContain('any other city or county');
+    expect(designating(unknownPopulation)).toBeNull();
+    for (const o of [large, middle, small, westchesterCity]) {
+      const independent = first(o, GENERAL_2026)?.signatures;
+      expect(independent?.value, o.templateKey).toEqual({ kind: 'fixed', count: 1500 });
+      expect(independent?.citation.quote).toContain('any county or portion thereof outside');
+    }
+    expect(designating(newYorkSurrogate)?.value).toEqual({ kind: 'fixed', count: 4000 });
+  });
+
+  it('a city court has a primary per party and the general', () => {
+    expect(rules.contests({ office: middle, year: 2027 }).map((c) => [c.kind, c.party])).toEqual([
+      ['primary', 'democratic'],
+      ['primary', 'republican'],
+      ['primary', 'conservative'],
+      ['primary', 'working_families'],
+      ['general', null],
+    ]);
+    expect(tracks(middle, PRIMARY_2027).map((t) => t.track)).toEqual(['party_primary']);
+    expect(tracks(middle, { date: '2027-11-02', kind: 'retention', party: null })).toEqual([]);
+  });
+});

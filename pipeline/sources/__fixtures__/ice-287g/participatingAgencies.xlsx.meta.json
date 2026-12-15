@@ -1,0 +1,12 @@
+{
+  "url": "https://www.ice.gov/doclib/about/offices/ero/287g/participatingAgencies.xlsx",
+  "fetchedAt": "2026-12-14T05:14:15.000Z",
+  "sha256": "e1fba8df1e73a3f4b180f0e4d9b70d4e7d6f50801d12c3f77cdc27e05e5aa6f2",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "6ecd370471699f6d1b72767d30d9a86a7df3666201755eee04b3d7bd1ba0a2ab",
+  "transformations": [
+    "docProps/core.xml: the creator and last-modified-by names emptied",
+    "xl/workbook.xml: the saving machine's folder path (mc:AlternateContent) removed",
+    "re-zipped; every other part, the sheet, its links and its strings included, unchanged"
+  ]
+}

@@ -1,0 +1,47 @@
+# Alameda County's certified results page: one table per contest, named by the heading before it.
+state: CA
+county_fips: '06001'
+county: Alameda County
+election_date: 2020-11-03
+kind: general
+election_name: General Election
+url: https://alamedacountyca.gov/rovresults/241/indexA.htm
+found_on: https://acvote.alamedacountyca.gov/election-information/elections?id=241
+found_on_read: 2026-12-14
+certified: null
+format: html
+header: [Contest, Votes, Percentage]
+contest_column: null
+columns: { candidate: Contest, votes: Votes }
+candidate_pattern: '^(?:(?<party>[A-Z]{2,4}) - )?(?<name>.+)$'
+html:
+  contest_heading: .racePanelHeading
+  vote_for: { selector: div.votefor, pattern: '\((?<n>\d+)\)' }
+# Federal, state, legislative and appellate contests, ranked-choice contests (the table holds first
+# choices only), measures, recall questions, presidential preference, and districts that reach into
+# another county or whose reach the page does not state.
+exclude_contests:
+  - '^U\.S\. '
+  - '^President'
+  - '^(?:Governor|Lieutenant Governor|Secretary of State|Controller|Treasurer|Attorney General|Insurance Commissioner)$'
+  - 'Board of Equalization'
+  - '^State (?:Senator|Assembly)'
+  - 'Superintendent of Public Instruction'
+  - '^Propositions?\b'
+  - 'Justice'
+  - '\(RCV\)'
+  - '\bMeasure\b'
+  - '\bJoint\b'
+  - '^BART '
+  - '^AC Transit'
+  - '^EBMUD'
+  - '^East Bay Regional Park'
+  - 'Dublin-San Ramon Services'
+  - '^Registration'
+  - '\bJUSD\b'
+  - '^Chabot'
+  - '^Ohlone'
+  - '^San Joaquin Delta'
+  - '^East Bay Municipal'
+  - '^Recall\b'
+  - 'Presidential'

@@ -171,7 +171,10 @@ describe('pnpm pipeline freshness', () => {
     expect(status.get('wikidata')?.status).toBe('stale');
     expect(status.get('acs5')?.status).toBe('never_fetched');
     expect(status.get('voteview-rollcalls')?.status).toBe('unscheduled');
-    expect(status.get('unit-websites')?.status).toBe('schedule_below_target');
+    // A daily source on the weekly-gated crawl job is below target; unit-websites moved to the
+    // daily crawl (PIPE-extract-on-change) and has no fetch in this home.
+    expect(status.get('il-sbe')?.status).toBe('schedule_below_target');
+    expect(status.get('unit-websites')?.status).toBe('never_fetched');
     expect(status.get('fec-weball')?.status).toBe('never_fetched');
     expect(result.report.families).toEqual([
       {

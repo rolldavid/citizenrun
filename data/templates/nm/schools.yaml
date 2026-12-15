@@ -54,7 +54,22 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: "B. employ a local superintendent for the school district and fix the superintendent's salary; C. review and approve the annual school district budget;"
+            citation: 'NMSA 1978, § 22-5-4(B), (C)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'A local school board may adopt a resolution to submit to the qualified electors of the school district the question of whether a property tax at a rate not to exceed the rate specified in the resolution should be imposed upon the net taxable value of property allocated to the school district under the Property Tax Code [Chapter 7, Articles 35 to 38 NMSA 1978] for the purpose of capital improvements to public schools in the school district.'
+            citation: 'NMSA 1978, § 22-26-3(A)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: "B. employ a local superintendent for the school district and fix the superintendent's salary;"
+            citation: 'NMSA 1978, § 22-5-4(B)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -130,7 +145,22 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: "B. employ a local superintendent for the school district and fix the superintendent's salary; C. review and approve the annual school district budget;"
+            citation: 'NMSA 1978, § 22-5-4(B), (C)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'A local school board may adopt a resolution to submit to the qualified electors of the school district the question of whether a property tax at a rate not to exceed the rate specified in the resolution should be imposed upon the net taxable value of property allocated to the school district under the Property Tax Code [Chapter 7, Articles 35 to 38 NMSA 1978] for the purpose of capital improvements to public schools in the school district.'
+            citation: 'NMSA 1978, § 22-26-3(A)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: "B. employ a local superintendent for the school district and fix the superintendent's salary;"
+            citation: 'NMSA 1978, § 22-5-4(B)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -206,7 +236,22 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: "B. employ a local superintendent for the school district and fix the superintendent's salary; C. review and approve the annual school district budget;"
+            citation: 'NMSA 1978, § 22-5-4(B), (C)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'A local school board may adopt a resolution to submit to the qualified electors of the school district the question of whether a property tax at a rate not to exceed the rate specified in the resolution should be imposed upon the net taxable value of property allocated to the school district under the Property Tax Code [Chapter 7, Articles 35 to 38 NMSA 1978] for the purpose of capital improvements to public schools in the school district.'
+            citation: 'NMSA 1978, § 22-26-3(A)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: "B. employ a local superintendent for the school district and fix the superintendent's salary;"
+            citation: 'NMSA 1978, § 22-5-4(B)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -277,7 +322,22 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: "B. employ a local superintendent for the school district and fix the superintendent's salary; C. review and approve the annual school district budget;"
+            citation: 'NMSA 1978, § 22-5-4(B), (C)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'A local school board may adopt a resolution to submit to the qualified electors of the school district the question of whether a property tax at a rate not to exceed the rate specified in the resolution should be imposed upon the net taxable value of property allocated to the school district under the Property Tax Code [Chapter 7, Articles 35 to 38 NMSA 1978] for the purpose of capital improvements to public schools in the school district.'
+            citation: 'NMSA 1978, § 22-26-3(A)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: "B. employ a local superintendent for the school district and fix the superintendent's salary;"
+            citation: 'NMSA 1978, § 22-5-4(B)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -348,7 +408,22 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: "B. employ a local superintendent for the school district and fix the superintendent's salary; C. review and approve the annual school district budget;"
+            citation: 'NMSA 1978, § 22-5-4(B), (C)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: 'A local school board may adopt a resolution to submit to the qualified electors of the school district the question of whether a property tax at a rate not to exceed the rate specified in the resolution should be imposed upon the net taxable value of property allocated to the school district under the Property Tax Code [Chapter 7, Articles 35 to 38 NMSA 1978] for the purpose of capital improvements to public schools in the school district.'
+            citation: 'NMSA 1978, § 22-26-3(A)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+            quote: "B. employ a local superintendent for the school district and fix the superintendent's salary;"
+            citation: 'NMSA 1978, § 22-5-4(B)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -432,7 +507,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: '(1) determine the financial and educational policies of the technical and vocational institute and provide for the execution of these policies by selecting a competent president for the institute'
+            citation: 'NMSA 1978, § 21-16-6(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'In each college district, the board may call an election within the college district for the purpose of authorizing that board to levy taxes on all taxable property within the district to be used for current operations, maintenance and capital improvements of the college district.'
+            citation: 'NMSA 1978, § 21-2A-5(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -492,7 +577,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'It is the duty of the community college board to determine financial and educational policies of the community college. The community college board shall provide for the management of the community college and execution of these policies by selecting a competent president for the community college'
+            citation: 'NMSA 1978, § 21-13-10(A)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'In each college district, the board may call an election within the college district for the purpose of authorizing that board to levy taxes on all taxable property within the district to be used for current operations, maintenance and capital improvements of the college district.'
+            citation: 'NMSA 1978, § 21-2A-5(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -557,7 +652,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'It is the duty of the community college board to determine financial and educational policies of the community college. The community college board shall provide for the management of the community college and execution of these policies by selecting a competent president for the community college'
+            citation: 'NMSA 1978, § 21-13-10(A)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'In each college district, the board may call an election within the college district for the purpose of authorizing that board to levy taxes on all taxable property within the district to be used for current operations, maintenance and capital improvements of the college district.'
+            citation: 'NMSA 1978, § 21-2A-5(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -622,7 +727,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'It is the duty of the community college board to determine financial and educational policies of the community college. The community college board shall provide for the management of the community college and execution of these policies by selecting a competent president for the community college'
+            citation: 'NMSA 1978, § 21-13-10(A)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18521/1/document.do'
+            quote: 'In each college district, the board may call an election within the college district for the purpose of authorizing that board to levy taxes on all taxable property within the district to be used for current operations, maintenance and capital improvements of the college district.'
+            citation: 'NMSA 1978, § 21-2A-5(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -689,7 +804,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
       citation: 'NMSA 1978, § 1-8-33(C)(1)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.'
+        citation: 'NMSA 1978, § 22-2-2.2(A)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -746,7 +866,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
       citation: 'NMSA 1978, § 1-8-33(C)(1)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.'
+        citation: 'NMSA 1978, § 22-2-2.2(A)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -803,7 +928,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
       citation: 'NMSA 1978, § 1-8-33(C)(1)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.'
+        citation: 'NMSA 1978, § 22-2-2.2(A)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -860,7 +990,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
       citation: 'NMSA 1978, § 1-8-33(C)(1)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.'
+        citation: 'NMSA 1978, § 22-2-2.2(A)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -917,7 +1052,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
       citation: 'NMSA 1978, § 1-8-33(C)(1)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.'
+        citation: 'NMSA 1978, § 22-2-2.2(A)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -974,7 +1114,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
       citation: 'NMSA 1978, § 1-8-33(C)(1)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.'
+        citation: 'NMSA 1978, § 22-2-2.2(A)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1031,7 +1176,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
       citation: 'NMSA 1978, § 1-8-33(C)(1)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.'
+        citation: 'NMSA 1978, § 22-2-2.2(A)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1088,7 +1238,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
       citation: 'NMSA 1978, § 1-8-33(C)(1)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.'
+        citation: 'NMSA 1978, § 22-2-2.2(A)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1145,7 +1300,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
       citation: 'NMSA 1978, § 1-8-33(C)(1)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.'
+        citation: 'NMSA 1978, § 22-2-2.2(A)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1202,7 +1362,12 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
       citation: 'NMSA 1978, § 1-8-33(C)(1)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The commission shall work with the department to develop the five-year strategic plan for public elementary and secondary education in the state.'
+        citation: 'NMSA 1978, § 22-2-2.2(A)'
     pay:
       kind: 'none'
       amount_cents: 0

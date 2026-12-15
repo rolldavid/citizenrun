@@ -2,7 +2,7 @@ name: pipeline-local
 
 on:
   schedule:
-    - cron: '17 3 * * *' # daily: local holders, vacancies and agendas (D-945)
+    - cron: '17 3 * * *' # daily: local holders, vacancies, rosters and agendas (D-945)
   workflow_dispatch:
     inputs:
       states:
@@ -17,19 +17,72 @@ concurrency:
   group: pipeline-local
   cancel-in-progress: false
 
-# The job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
-# One process for every state asked, so the day's Legistar request budget is shared (D-770).
+# Every job reads the staging Environment's data bucket, so it runs once staging exists (D-561).
+# The plan job lists the states stage 4 wrote (a dispatch, the states it names) and splits the
+# day's 700 Legistar requests evenly across them, so the matrix together stays inside D-770's
+# budget. Each state is its own process (D-1016 ruling 1), four at a time so the hosts every state
+# shares (CourtListener, Wikidata, Corpus Law and Legistar) are read gently; a failed state does
+# not stop the others. The month's Corpus Law ledger has one writer (D-1025 item 3), and nothing
+# else coordinates it across runners: while the key is set the states run one at a time, and the
+# Sunday schedule, the day of pipeline-crawl's weekly collect run (whose Corpus Law shard writes
+# the same ledger), runs without the key, four at a time, leaving the charters due to Monday.
 # Logs print counts only, and no job uploads an artifact (D-116).
 jobs:
-  local-bodies:
+  plan:
     if: vars.RAILWAY_STAGING_READY == 'true'
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 120
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      states: ${{ steps.plan.outputs.states }}
+      budget: ${{ steps.plan.outputs.budget }}
+      parallel: ${{ steps.plan.outputs.parallel }}
+      corpus: ${{ steps.plan.outputs.corpus }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The schedule plans every state; a dispatch plans the states it names. The input reaches the
+      # command only through env. The plan sees only whether the Corpus Law key is set, never the key.
+      - id: plan
+        env:
+          STATES: ${{ inputs.states || 'all' }}
+          EVENT: ${{ github.event_name }}
+          CORPUS_KEY_SET: ${{ secrets.CORPUS_KEY != '' }}
+        run: |
+          pnpm run pipeline local-bodies --state "$STATES" --plan-out "$RUNNER_TEMP/local-plan.json"
+          echo "states=$(jq -c .states "$RUNNER_TEMP/local-plan.json")" >> "$GITHUB_OUTPUT"
+          echo "budget=$(jq '[700 / ([(.states | length), 1] | max) | floor, 1] | max' "$RUNNER_TEMP/local-plan.json")" >> "$GITHUB_OUTPUT"
+          corpus=false
+          if [ "$CORPUS_KEY_SET" = "true" ]; then corpus=true; fi
+          if [ "$EVENT" = "schedule" ] && [ "$(date -u +%u)" = "7" ]; then corpus=false; fi
+          if [ "$corpus" = "true" ]; then parallel=1; else parallel=4; fi
+          echo "corpus=$corpus" >> "$GITHUB_OUTPUT"
+          echo "parallel=$parallel" >> "$GITHUB_OUTPUT"
+
+  local-bodies:
+    needs: plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.states != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 240
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     defaults:
       run:
         shell: bash
+    strategy:
+      matrix:
+        state: ${{ fromJSON(needs.plan.outputs.states) }}
+      # One at a time while the Corpus Law key is set (the ledger's single writer), else four.
+      max-parallel: ${{ fromJSON(needs.plan.outputs.parallel) }}
+      fail-fast: false
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -39,10 +92,16 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       PIPELINE_BROWSER: '1'
-      # The schedule reads every state; a dispatch reads the states it names. The input reaches
-      # the command only through env.
-      STATES: ${{ inputs.states || 'all' }}
+      # The charter pass's key travels in its header only (D-1005); unset, the pass reads nothing
+      # and keeps the charters it has. The plan withholds it from a run that is not serial.
+      CORPUS_LAW_KEY: ${{ needs.plan.outputs.corpus == 'true' && secrets.CORPUS_KEY || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline local-bodies --state "$STATES"
+      # The judges read unpacks CourtListener's bulk files with the system bzip2
+      # (pipeline/sources/courtlistener.ts), which the Playwright image lacks.
+      - run: apt-get update && apt-get install -y --no-install-recommends bzip2
+      - env:
+          STATE: ${{ matrix.state }}
+          LEGISTAR_BUDGET: ${{ needs.plan.outputs.budget }}
+        run: pnpm run pipeline local-bodies --state "$STATE" --legistar-budget "$LEGISTAR_BUDGET"

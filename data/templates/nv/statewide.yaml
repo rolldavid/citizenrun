@@ -53,7 +53,27 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
       citation: 'NRS 293.175(2)'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-286.html'
+        quote: 'The governing authority of the System shall be a board of seven persons appointed by the Governor.'
+        citation: 'NRS 286.120(1)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
+        quote: 'The State Board of Finance shall review and approve or disapprove the policies established by the State Treasurer for investment of money of the State and of money in the Local Government Pooled Investment Fund.'
+        citation: 'NRS 355.045'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+        quote: 'Every bill which may have passed the Legislature, shall, before it becomes a law be presented to the Governor. If he approve it, he shall sign it, but if not he shall return it with his objections, to the House in which it originated'
+        citation: 'Nev. Const. art. 4, § 35'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-703.html'
+        quote: 'The Commission consists of three Commissioners appointed by the Governor for terms of 4 years.'
+        citation: 'NRS 703.030(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -118,7 +138,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
       citation: 'NRS 293.175(2)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+        quote: 'He shall be President of the Senate, but shall only have a casting vote therein.'
+        citation: 'Nev. Const. art. 5, § 17'
     pay: null
     pay_range: null
     benefits: null
@@ -183,7 +208,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
       citation: 'NRS 293.175(2)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+        quote: 'The Secretary of State shall serve as the Chief Officer of Elections for this State. As Chief Officer, the Secretary of State is responsible for the execution and enforcement of the provisions of title 24 of NRS and all other provisions of state and federal law relating to elections in this State.'
+        citation: 'NRS 293.124(1)'
+      - power: 'election-rules-enforcement'
+        relevance: 3
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+        quote: 'The Secretary of State shall adopt regulations, not inconsistent with the election laws of this State, for the conduct of primary, presidential preference primary, general, special and district elections in all cities and counties.'
+        citation: 'NRS 293.247(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -248,7 +283,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
       citation: 'NRS 293.175(2)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-226.html'
+        quote: 'Shall establish the policies to be followed in the investment of money of the State, subject to the periodic review and approval or disapproval of those policies by the State Board of Finance.'
+        citation: 'NRS 226.110(1)(c)'
     pay: null
     pay_range: null
     benefits: null
@@ -313,7 +353,12 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
       citation: 'NRS 293.175(2)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-355.html'
+        quote: 'The State Board of Finance shall review and approve or disapprove the policies established by the State Treasurer for investment of money of the State and of money in the Local Government Pooled Investment Fund.'
+        citation: 'NRS 355.045'
     pay: null
     pay_range: null
     benefits: null
@@ -378,7 +423,17 @@ statewide:
       source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
       quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
       citation: 'NRS 293.175(2)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-228.html'
+        quote: 'Appear in, take exclusive charge of and conduct any prosecution in any court of this State for a violation of any law of this State, when in his or her opinion it is necessary, or when requested to do so by the Governor.'
+        citation: 'NRS 228.120(3)'
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-607.html'
+        quote: 'Upon the complaint of the Labor Commissioner, the Attorney General shall prosecute all criminal violations of law that are reported to the Attorney General by the Labor Commissioner.'
+        citation: 'NRS 607.220'
     pay: null
     pay_range: null
     benefits: null
@@ -456,7 +511,17 @@ legislature:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-218A.html'
         quote: 'Is registered to vote in the district the office represents; and'
         citation: 'NRS 218A.200(4)'
-    job_restrictions: []
+      - kind: 'registered_voter'
+        value: 'qualified elector of the county and district represented'
+        source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+        quote: 'Senators and members of the Assembly shall be duly qualified electors in the respective counties and districts which they represent'
+        citation: 'Nev. Const. art. 4, § 5'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not exercise any function of the executive or judicial department, except where the Constitution directs or permits it'
+        source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+        quote: 'no persons charged with the exercise of powers properly belonging to one of these departments shall exercise any functions, appertaining to either of the others, except in the cases expressly directed or permitted in this constitution.'
+        citation: 'Nev. Const. art. 3, § 1(1)'
   - office_type: 'state-house'
     title: 'Member of the Assembly, District {label}'
     seats_per_district: null
@@ -501,7 +566,17 @@ legislature:
         source_url: 'https://www.leg.state.nv.us/NRS/NRS-218A.html'
         quote: 'Is registered to vote in the district the office represents; and'
         citation: 'NRS 218A.200(4)'
-    job_restrictions: []
+      - kind: 'registered_voter'
+        value: 'qualified elector of the county and district represented'
+        source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+        quote: 'Senators and members of the Assembly shall be duly qualified electors in the respective counties and districts which they represent'
+        citation: 'Nev. Const. art. 4, § 5'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not exercise any function of the executive or judicial department, except where the Constitution directs or permits it'
+        source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+        quote: 'no persons charged with the exercise of powers properly belonging to one of these departments shall exercise any functions, appertaining to either of the others, except in the cases expressly directed or permitted in this constitution.'
+        citation: 'Nev. Const. art. 3, § 1(1)'
 federal:
   us_house:
     partisan:

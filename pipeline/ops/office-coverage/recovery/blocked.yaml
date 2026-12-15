@@ -1,0 +1,122 @@
+# Local cycle sources that could not be read, by unit and office type: the host, why, when it
+# was seen, what has to happen before it is tried again, and who takes it next. Read by
+# pipeline/ops/office-coverage/recovery/cli.ts queue --blocked.
+schema_version: 1
+sources:
+  # Los Angeles County
+  - state: CA
+    unit_key: 'census:123085'
+    office_type_id: county-commission
+    host: content.lavote.gov
+    reason: challenge
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # Riverside County
+  - state: CA
+    unit_key: 'census:161108'
+    office_type_id: county-commission
+    host: www.voteinfo.net
+    reason: refused
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # San Bernardino County
+  - state: CA
+    unit_key: 'census:161110'
+    office_type_id: county-commission
+    host: uploads.rov.sbcounty.gov
+    reason: maintenance
+    observed_on: '2026-12-14'
+    retry_trigger: 'the next cycle discovery run after the page is back'
+    next_owner: source_reader
+  # Santa Clara County
+  - state: CA
+    unit_key: 'census:183756'
+    office_type_id: county-commission
+    host: vote.santaclaracounty.gov
+    reason: refused
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # Contra Costa County
+  - state: CA
+    unit_key: 'census:161097'
+    office_type_id: county-commission
+    host: contracostavote.gov
+    reason: refused
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # San Joaquin County
+  - state: CA
+    unit_key: 'census:161112'
+    office_type_id: county-commission
+    host: www.sjgov.org
+    reason: challenge
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # Tulare County
+  - state: CA
+    unit_key: 'census:123091'
+    office_type_id: county-commission
+    host: tularecounty.ca.gov
+    reason: refused
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # Monterey County
+  - state: CA
+    unit_key: 'census:100633'
+    office_type_id: county-commission
+    host: countyofmonterey.gov
+    reason: refused
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # Placer County
+  - state: CA
+    unit_key: 'census:123087'
+    office_type_id: county-commission
+    host: placer.ca.gov
+    reason: refused
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # Merced County
+  - state: CA
+    unit_key: 'census:161105'
+    office_type_id: county-commission
+    host: countyofmerced.com
+    reason: refused
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # Marin County
+  - state: CA
+    unit_key: 'census:100630'
+    office_type_id: county-commission
+    host: marincounty.gov
+    reason: refused
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # Shasta County
+  - state: CA
+    unit_key: 'census:161115'
+    office_type_id: county-commission
+    host: elections.shastacounty.gov
+    reason: refused
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader
+  # Napa County
+  - state: CA
+    unit_key: 'census:161107'
+    office_type_id: county-commission
+    host: napacounty.gov
+    reason: refused
+    observed_on: '2026-12-14'
+    retry_trigger: 'local-cycles --check can ground a row from an owner save of the page; then the page is saved'
+    next_owner: source_reader

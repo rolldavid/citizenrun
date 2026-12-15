@@ -1,0 +1,10 @@
+{
+  "url": "https://www.sos.alabama.gov/alabama-votes/voter/election-information/2020",
+  "fetchedAt": "2026-12-14T17:20:00.000Z",
+  "sha256": "5b987dab7e967648c908c968b2e42df60db763d42b9a988c7d0920fdee95fa21",
+  "contentType": "text/html",
+  "originalSha256": "0c612dabe92b72d7396f5b8809efdaa4076a80dfefc4222cba3fe356b8d59e30",
+  "transformations": [
+    "kept the title and, unchanged and in page order, the page's 10 h3 headings; every other element was dropped"
+  ]
+}

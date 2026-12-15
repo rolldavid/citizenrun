@@ -44,9 +44,11 @@ async function largeBulk() {
   const { ctx, events } = buildContext(bucket);
   await writeBulk(ctx, (files) => {
     files['fec_oth_2026'] = earmarks(KEPT_ROWS);
-    // money-raw reads every loaded period of scopes.yaml; 2022's parses hold no row.
+    // money-raw reads every loaded period of scopes.yaml; 2018's to 2022's parses hold no row.
     for (const name of CORE_BULK_DATASETS) {
-      files[bulkFileName(name, 2022)] = [];
+      for (const cycle of [2018, 2020, 2022]) {
+        files[bulkFileName(name, cycle)] = [];
+      }
     }
   });
   return { ctx, events };

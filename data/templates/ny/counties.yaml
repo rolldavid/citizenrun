@@ -86,7 +86,15 @@ government_types:
           quote: 'COUNTY: Sheriff - 4 Year Term'
           citation: 'N.Y. Const. art. XIII, § 13(a), as the Tompkins County Board of Elections’ 2026 Political Calendar states the term'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT400'
+          quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
+          citation: 'N.Y. County Law § 400(1)'
         retention: null
         schedule: 'ny_county_constitutional'
         track_set: 'ny_county_partisan'
@@ -95,7 +103,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/COR500-C'
+            quote: 'Except as provided in subdivision two of this section, the sheriff of each county shall have custody of the county jail of such county.'
+            citation: 'N.Y. Correction Law § 500-c(1)'
         pay:
           local: true
         pay_range: null
@@ -135,7 +148,15 @@ government_types:
           quote: 'County Clerk - 4 Year Term'
           citation: 'N.Y. Const. art. XIII, § 13(a), as the Tompkins County Board of Elections’ 2026 Political Calendar states the term'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT400'
+          quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
+          citation: 'N.Y. County Law § 400(1)'
         retention: null
         schedule: 'ny_county_constitutional'
         track_set: 'ny_county_partisan'
@@ -179,7 +200,15 @@ government_types:
           quote: 'Erie County Family Court Judge 10 year VACANT District Attorney 4 year'
           citation: 'N.Y. Const. art. XIII, § 13(a), as the Erie County Board of Elections’ 2024 Offices to be Elected states the term'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT400'
+          quote: 'The term of office of the district attorney of each county outside of New York city shall be for four years commencing on the first day of January following the general election for district attorney in each respective county.'
+          citation: 'N.Y. County Law § 400(1-a)'
         retention: null
         schedule: 'ny_county_constitutional'
         track_set: 'ny_county_partisan'
@@ -188,7 +217,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT700'
+            quote: 'it shall be the duty of every district attorney to conduct all prosecutions for crimes and offenses cognizable by the courts of the county for which he or she shall have been elected or appointed'
+            citation: 'N.Y. County Law § 700(1)'
         pay:
           local: true
         pay_range: null
@@ -222,11 +256,19 @@ government_types:
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.nysenate.gov/legislation/laws/CNT/400'
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT400'
           quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
           citation: 'N.Y. County Law § 400(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT400'
+          quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
+          citation: 'N.Y. County Law § 400(1)'
         retention: null
         schedule: 'ny_county_even_year'
         track_set: 'ny_county_partisan'
@@ -235,7 +277,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT550'
+            quote: 'The county treasurer shall receive and be the custodian of all money belonging to the county or in which the county has an interest'
+            citation: 'N.Y. County Law § 550(2)'
         pay:
           local: true
         pay_range: null
@@ -269,11 +316,19 @@ government_types:
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.nysenate.gov/legislation/laws/CNT/400'
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT400'
           quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
           citation: 'N.Y. County Law § 400(1)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT400'
+          quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
+          citation: 'N.Y. County Law § 400(1)'
         retention: null
         schedule: 'ny_county_even_year'
         track_set: 'ny_county_partisan'
@@ -282,7 +337,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT550'
+            quote: 'The county treasurer shall receive and be the custodian of all money belonging to the county or in which the county has an interest'
+            citation: 'N.Y. County Law § 550(2)'
         pay:
           local: true
         pay_range: null
@@ -360,7 +420,52 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GMU239-C'
+            quote: 'the county legislative body alone, or in collaboration with the legislative bodies of the municipalities in such county may establish a county planning board. (b) Membership. Members and officers of such board shall be selected in a number and manner determined by the county legislative body.'
+            citation: 'N.Y. General Municipal Law § 239-c(2)(a), (b)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT485-B'
+            quote: 'A county, city, town or village may, by local law, and a school district, except a city school district to which article fifty-two of the education law applies, may, by resolution, reduce the per centum of exemption otherwise allowed pursuant to this section'
+            citation: 'N.Y. Real Property Tax Law § 485-b(7)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBH340'
+            quote: 'The board of supervisors of any county, with the approval of the commissioner shall have power to establish a county or part-county health district and in such event shall appoint a board of health for such county or part-county health district.'
+            citation: 'N.Y. Public Health Law § 340(1)(a); County Law § 150-a(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/HAY115'
+            quote: 'The county superintendent of highways of each county shall prepare a map showing a proposed county road system for such county to be constructed with moneys from the county road fund, such system not to include a state highway, except that a designated state highway not under state maintenance may be included in such system and be improved by a county. This map must be approved by the board of supervisors of such county before it becomes effective'
+            citation: 'N.Y. Highway Law § 115; County Law § 150-a(2)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT900'
+            quote: 'Not later than the thirty-first day of December in each year, the board of supervisors of each county shall levy the taxes for the county upon the basis of the full valuation of the taxable real property'
+            citation: 'N.Y. Real Property Tax Law § 900(1); County Law § 150-a(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT205'
+            quote: 'Subject to the constitution and the civil service law but notwithstanding the provisions of any other general law or of any special law to the contrary, the compensation of all employees paid from county funds shall be fixed by the board of supervisors.'
+            citation: 'N.Y. County Law §§ 205, 150-a(2)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN3-204'
+            quote: 'Commissioners of election shall be appointed by the county legislative body, or in the city of New York, by the city council.'
+            citation: 'N.Y. Election Law § 3-204(4)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/GMU11'
+            quote: 'The governing board of any local government or, if the governing board so delegates, the chief fiscal officer or other officer having custody of the moneys may temporarily invest moneys not required for immediate expenditure'
+            citation: 'N.Y. General Municipal Law § 11(2)(a)'
+          - power: 'soil-water-conservation'
+            relevance: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CNT223'
+            quote: 'The board of supervisors shall have power to, and may, appropriate and pay out for the general improvement of agriculture and the soil such sums as it may deem proper for the expense of creating and maintaining soil conservation districts, and assisting districts in carrying out the provisions of the soil conservation districts law.'
+            citation: 'N.Y. County Law §§ 223(1), 150-a(2)'
         pay: null
         pay_range: null
         benefits: null

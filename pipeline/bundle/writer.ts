@@ -53,6 +53,7 @@ import type { PublishedFile } from '../filings/state-files.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { runStage as runnerRunStage } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
+import { keepRegisteredSlugs, loadSlugRegistry } from '../lib/slug.ts';
 import { s01Base } from '../stages/s01-base.ts';
 import { s02Coops } from '../stages/s02-coops.ts';
 import { s02Known } from '../stages/s02-known.ts';
@@ -80,11 +81,13 @@ import type { AssembledRows, FullFileName } from './assemble.ts';
 import { renderBundleAttribution, usedHosts, usedRegisterDatasets } from './attribution.ts';
 import {
   copyStage1Checks,
+  failureCounts,
   integrityCheck,
+  manifestCheck,
   personalDataCheck,
   updateSlugRegistries,
 } from './checks.ts';
-import type { ManifestCheck } from './checks.ts';
+import type { CheckResult, ManifestCheck } from './checks.ts';
 import { CoverageStatsSchema, coverageStats } from './coverage.ts';
 import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
@@ -224,7 +227,7 @@ export function keepElectorContests(
 }
 
 /** The check `elector_contests_personal_data`: no candidate name of a contest looks personal (D-084). */
-function electorContestsPersonalCheck(contests: readonly BElectorContest[]): ManifestCheck {
+function electorContestsPersonalCheck(contests: readonly BElectorContest[]): CheckResult {
   const matches = contests
     .filter((contest) => (contest.candidates ?? []).some((c) => looksPersonal(c.name)))
     .map((contest) => contest.source_key);
@@ -232,11 +235,12 @@ function electorContestsPersonalCheck(contests: readonly BElectorContest[]): Man
     name: 'elector_contests_personal_data',
     passed: matches.length === 0,
     detail: matches.length === 0 ? 'none' : matches.slice(0, 20).join(' ').slice(0, 2000),
+    ...(matches.length === 0 ? {} : { failures: { elector_contests: matches.length } }),
   };
 }
 
 /** The nation's stage 1 check `geometry_valid:US`, as copyStage1Checks writes a state's. */
-function nationGeometryCheck(inputs: BundleInputs): ManifestCheck | null {
+function nationGeometryCheck(inputs: BundleInputs): CheckResult | null {
   const nation = inputs.nation ?? null;
   if (nation === null) return null;
   const { meta, failure } = nation.base;
@@ -251,6 +255,7 @@ function nationGeometryCheck(inputs: BundleInputs): ManifestCheck | null {
     name: `geometry_valid:${nation.state}`,
     passed: !bad,
     detail: bad ? 'the newest stage 1 run failed geometry_valid' : 'passed',
+    ...(bad ? { failures: { stage1_runs: 1 } } : {}),
   };
 }
 
@@ -493,8 +498,14 @@ export async function runBundle(
   const stop = (
     reason: Extract<BundleRunResult, { status: 'stopped' }>['reason'],
     failed: readonly string[],
+    results: readonly CheckResult[] = [],
   ): BundleRunResult => {
-    ctx.log.error('bundle.stopped', { reason, failed: [...failed], failedCount: failed.length });
+    ctx.log.error('bundle.stopped', {
+      reason,
+      failed: [...failed],
+      failedCount: failed.length,
+      ...(results.length === 0 ? {} : { checks: failureCounts(failed, results) }),
+    });
     return { status: 'stopped', reason, failed };
   };
   const checks: ManifestCheck[] = [];
@@ -670,8 +681,8 @@ export async function runBundle(
     ...(withElectorContests ? [electorContestsPersonalCheck(electorContests.contests)] : []),
   ];
   const stepFailed = [...failed, ...stepChecks.filter((c) => !c.passed).map((c) => c.name)];
-  if (stepFailed.length > 0) return stop('checks_failed', stepFailed);
-  checks.push(...stepChecks);
+  if (stepFailed.length > 0) return stop('checks_failed', stepFailed, stepChecks);
+  checks.push(...stepChecks.map(manifestCheck));
   if (fullFiles.includes('results')) {
     checks.push(resultsWithoutOfficeCheck(withoutOffice));
   }
@@ -685,15 +696,19 @@ export async function runBundle(
     return stop('form_asset_missing', forms.missing.map(hashPrefix));
   }
 
-  // 6. Slugs. A geometry bundle publishes no office, so it registers no slug.
+  // 6. Slugs. A person the registry holds keeps its registered slug whatever its name now gives
+  // (PIPE-slugs); then the check. A geometry bundle publishes no office, so it registers no slug.
+  const registered = keepRegisteredSlugs(rows.people, await loadSlugRegistry(ctx.bucket, 'people'));
+  rows.people = registered.rows;
+  ctx.log.info('bundle.person_slugs_kept', { kept: registered.kept });
   const slugs = await updateSlugRegistries(
     ctx,
     assembled.officeRefs,
     rows.people,
     opts.dryRun || opts.kind === 'geometry',
   );
-  if (!slugs.passed) return stop('checks_failed', [slugs.name]);
-  checks.push(slugs);
+  if (!slugs.passed) return stop('checks_failed', [slugs.name], [slugs]);
+  checks.push(manifestCheck(slugs));
 
   const sha = await deps.gitSha(root);
   const sources = await loadSources();

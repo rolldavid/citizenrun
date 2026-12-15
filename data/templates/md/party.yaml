@@ -26,6 +26,9 @@ party_committee:
     source_url: 'https://elections.maryland.gov/candidacy/qualifications.html'
     quote: "Central Committee 4 years Specified by the Party's bylaws"
     citation: 'State Board of Elections, Qualifications for Filing Candidacy (Party Offices)'
+  # No entry has a term_start (O-D): a member's tenure begins when the results of the election are
+  # certified, and a Republican member's on the 14th day after the gubernatorial general election
+  # (Election Law § 4-202(f)), neither a fixed day of the year.
   # The principal political parties (Election Law § 1-101(kk)): the majority party and the principal
   # minority party, as the State Board lists their central committees among the 2026 offices.
   parties:
@@ -79,6 +82,16 @@ party_committee:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=4-202&enactments=false'
           quote: 'An individual elected to serve as a member of a party central committee shall be a resident of the county in which that central committee is located.'
           citation: 'Md. Code, Election Law § 4-202(c)(1)'
+        - kind: 'registered_voter'
+          value: 'a registered voter at an address that meets any residence requirement for the office'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-202&enactments=false'
+          quote: 'A candidate for public or party office must be a registered voter at an address that satisfies any residence requirement for the office that is imposed by law and, in the case of a party office, by party rules.'
+          citation: 'Md. Code, Election Law § 5-202'
+        - kind: 'other'
+          value: "meets the qualifications the party's constitution or bylaws establish for the office"
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-201&enactments=false'
+          quote: 'An individual may become a candidate for a public or party office only if the individual satisfies the qualifications for that office established by law and, in the case of a party office, by party constitution or bylaws.'
+          citation: 'Md. Code, Election Law § 5-201'
       job_restrictions: []
       district: null
       wikidata_position: null
@@ -127,6 +140,16 @@ party_committee:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=4-202&enactments=false'
           quote: 'An individual elected to serve as a member of a party central committee shall be a resident of the county in which that central committee is located.'
           citation: 'Md. Code, Election Law § 4-202(c)(1)'
+        - kind: 'registered_voter'
+          value: 'a registered voter at an address that meets any residence requirement for the office'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-202&enactments=false'
+          quote: 'A candidate for public or party office must be a registered voter at an address that satisfies any residence requirement for the office that is imposed by law and, in the case of a party office, by party rules.'
+          citation: 'Md. Code, Election Law § 5-202'
+        - kind: 'other'
+          value: "meets the qualifications the party's constitution or bylaws establish for the office"
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-201&enactments=false'
+          quote: 'An individual may become a candidate for a public or party office only if the individual satisfies the qualifications for that office established by law and, in the case of a party office, by party constitution or bylaws.'
+          citation: 'Md. Code, Election Law § 5-201'
       job_restrictions: []
       district: null
       wikidata_position: null

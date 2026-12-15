@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-02-29 08:04:21.119831+00",
+      "2024-03-08 00:21:33.163325+00",
+      "{}",
+      "ocd-vote/0f7651de-b4d9-4aa0-94e7-e39781bdb8d9",
+      "",
+      "INDEFINITELY POSTPONE",
+      "{passage}",
+      "2023-06-07",
+      "fail",
+      "ocd-bill/3c1078c3-c4b4-4682-8c76-84250fe66b9a",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280088643&chamber=Senate&serialnumber=225"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "20866b87-d4f6-438c-b429-8605012bcd32",
+        "yes",
+        "12",
+        "ocd-vote/0f7651de-b4d9-4aa0-94e7-e39781bdb8d9"
+      ],
+      [
+        "395cd198-e7d6-4053-bdf4-8106500a44a6",
+        "no",
+        "23",
+        "ocd-vote/0f7651de-b4d9-4aa0-94e7-e39781bdb8d9"
+      ],
+      [
+        "20f299f5-7768-446b-91fa-21c3ede3c7aa",
+        "other",
+        "0",
+        "ocd-vote/0f7651de-b4d9-4aa0-94e7-e39781bdb8d9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-11 23:27:57.259464+00",
+      "2024-11-22 16:19:41.248306+00",
+      "{\"ld_number\": \"LD 1621\"}",
+      "ocd-bill/3c1078c3-c4b4-4682-8c76-84250fe66b9a",
+      "LD 1621",
+      "An Act Regarding Environmental Justice",
+      "{bill}",
+      "{\"ENVIRONMENTAL AWARENESS\",\"ENVIRONMENTAL JUSTICE\",PLANNING}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-04-12",
+      "2024-11-20",
+      "Died in Possession of the Senate Upon Conclusion of the 131st Legislature and PLACED IN THE LEGISLATIVE FILES. (DEAD)",
+      "2023-06-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "da5e2d8b-16a4-47ac-8940-2732d0ebc42f",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/3c1078c3-c4b4-4682-8c76-84250fe66b9a",
+        "{}",
+        ""
+      ],
+      [
+        "6f1f584c-344e-42aa-8159-3468031d4e87",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/3c1078c3-c4b4-4682-8c76-84250fe66b9a",
+        "{}",
+        ""
+      ],
+      [
+        "392be185-44f3-4d9d-a58d-d3cc48ece2ae",
+        "Status In Committee",
+        "",
+        "ocd-bill/3c1078c3-c4b4-4682-8c76-84250fe66b9a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

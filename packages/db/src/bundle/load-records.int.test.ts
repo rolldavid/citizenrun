@@ -175,13 +175,14 @@ describe('loadRecordsBundle', () => {
     expect(row.status).toBe('loaded');
     expect(row.loaded_at).not.toBeNull();
     const stats = KindBundleStatsSchema.parse(row.stats);
-    expect(Object.keys(stats.files ?? {})).toHaveLength(18);
+    // Six unparted, four measure files of ZZ, and five body files of each of the two bodies.
+    expect(Object.keys(stats.files ?? {})).toHaveLength(20);
     expect(
       Object.keys(stats.files ?? {})
         .filter((key) => key.endsWith('/'))
         .sort(),
     ).toEqual([...UNPARTED].sort());
-    expect(stats.parts_loaded).toHaveLength(18);
+    expect(stats.parts_loaded).toHaveLength(20);
     expect(stats.pending_filings).toBe(0);
     expect(stats.race_downgrades).toBeNull();
     expect(stats.holds_orphaned).toBe(0);
@@ -198,7 +199,7 @@ describe('loadRecordsBundle', () => {
       expect(count.updated, table).toBe(0);
       expect(count.retired, table).toBe(0);
     }
-    expect(Object.keys(second.stats.files ?? {})).toHaveLength(18);
+    expect(Object.keys(second.stats.files ?? {})).toHaveLength(20);
     expect(await snapshotRecords(db)).toEqual(before);
   });
 
@@ -684,7 +685,7 @@ describe('loadRecordsBundle', () => {
       fixture: { version: 'sample-20261116T120000Z-records' },
     });
     expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
-    expect(result.stats.gates).toHaveLength(16);
+    expect(result.stats.gates).toHaveLength(18);
   });
 
   describe('person documents', () => {

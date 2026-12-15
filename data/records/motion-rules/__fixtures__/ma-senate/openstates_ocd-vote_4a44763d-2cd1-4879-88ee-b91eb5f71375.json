@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:13:42.528661+00",
+      "2026-10-27 00:13:42.528678+00",
+      "{}",
+      "ocd-vote/4a44763d-2cd1-4879-88ee-b91eb5f71375",
+      "187",
+      "Passing the bill to be engrossed,",
+      "{passage}",
+      "2026-06-04",
+      "pass",
+      "ocd-bill/f53347f2-b59b-42a0-bb81-e2eee9334435",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d713de8d-abc0-4863-94f5-8e42a7a02128",
+        "yes",
+        "39",
+        "ocd-vote/4a44763d-2cd1-4879-88ee-b91eb5f71375"
+      ],
+      [
+        "c5e4684e-745d-44d2-89c0-17913af0a28b",
+        "no",
+        "0",
+        "ocd-vote/4a44763d-2cd1-4879-88ee-b91eb5f71375"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-11 06:02:57.779683+00",
+      "2026-07-09 07:32:20.294486+00",
+      "{}",
+      "ocd-bill/f53347f2-b59b-42a0-bb81-e2eee9334435",
+      "S 1884",
+      "An Act relative to teacher retirement election",
+      "{bill}",
+      "{}",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-02-27",
+      "2025-08-14",
+      "Bill reported favorably by committee and referred to the committee on Senate Ways and Means",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7dced888-592d-486f-a5a9-422b2e5effb1",
+        "Bill Text",
+        "",
+        "ocd-bill/f53347f2-b59b-42a0-bb81-e2eee9334435",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

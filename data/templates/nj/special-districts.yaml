@@ -54,7 +54,19 @@ special_districts:
         schedule: 'nj_district_fire'
         track_set: 'nj_district_fire'
         partisan: null
-        powers: []
+        # D-942: the board shares the levy with the district's voters (40A:14-72(e)), and with the
+        # municipal governing body when the voters reject the budget (40A:14-78.5(b)).
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+            quote: 'is voted affirmatively upon by a majority of the legal voters voting in the election, the budget shall be considered finally adopted, and the board of fire commissioners shall certify the amount to be raised by taxation to support the district budget to the assessor of the municipality'
+            citation: 'N.J.S.A. 40A:14-78.5(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+            quote: 'The commissioners shall, by resolution, appoint persons to, determine the terms of, fix the compensation for, and prescribe the powers, functions and duties of all paid positions so established.'
+            citation: 'N.J.S.A. 40A:14-81.1(a)'
         pay:
           local: true
         pay_range: null

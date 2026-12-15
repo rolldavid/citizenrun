@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-04 20:09:02.046598+00",
+      "2026-10-27 00:13:23.856947+00",
+      "{}",
+      "ocd-vote/d5e20493-aba4-41fb-9f0c-80d65fb577ac",
+      "",
+      "S. 2545 On acceptance",
+      "{passage}",
+      "2025-06-26T18:47:00+00:00",
+      "pass",
+      "ocd-bill/a53ed6d2-baed-467e-8641-1e7e44ad7248",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "712c8269-3573-4e0c-89f3-54b549717078",
+        "yes",
+        "147",
+        "ocd-vote/d5e20493-aba4-41fb-9f0c-80d65fb577ac"
+      ],
+      [
+        "9a880dae-0967-4207-85d3-20bedf5a0f28",
+        "no",
+        "2",
+        "ocd-vote/d5e20493-aba4-41fb-9f0c-80d65fb577ac"
+      ],
+      [
+        "5bebb870-168f-4ec5-bab0-b15030097848",
+        "not voting",
+        "10",
+        "ocd-vote/d5e20493-aba4-41fb-9f0c-80d65fb577ac"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-25 00:47:31.537033+00",
+      "2026-11-20 07:57:58.40578+00",
+      "{}",
+      "ocd-bill/a53ed6d2-baed-467e-8641-1e7e44ad7248",
+      "S 2545",
+      "An Act  Joint Rules for the Senate and House of Representatives for the 2025-2026 Legislative Session",
+      "{bill}",
+      "{}",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-06-26",
+      "2025-06-26",
+      "Committee of conference report accepted, in concurrence - 147 YEAS to 2 NAYS (See YEA and NAY No. 58 )",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6ae5e9bc-ecf1-4440-9d74-dac850c837ca",
+        "Bill Text",
+        "",
+        "ocd-bill/a53ed6d2-baed-467e-8641-1e7e44ad7248",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

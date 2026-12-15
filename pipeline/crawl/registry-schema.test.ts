@@ -4,11 +4,20 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { DataFileError } from '../lib/yaml.ts';
 import {
+  CRAWL_CATEGORIES,
   CrawlRegistryEntrySchema,
   CrawlRegistryFileSchema,
+  GOVERNING_BODIES_FILE,
+  GoverningBodiesFileSchema,
+  GoverningBodyEntrySchema,
+  GoverningBodyRowSchema,
+  REGISTRY_FILES,
   TermsDecisionSchema,
   TermsDecisionsFileSchema,
+  crawlRegistriesDir,
+  forbiddenPlatformOf,
   loadCrawlRegistries,
+  loadGoverningBodies,
 } from './registry-schema.ts';
 
 function entry(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -207,5 +216,161 @@ describe('loadCrawlRegistries', () => {
     expect((await loadError(dir)).problems.join('\n')).toMatch(
       /courts\.yaml: \[0\]\.site \(line 4\)/,
     );
+  });
+});
+
+function body(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    unit_key: 'census:000101',
+    office_type_ids: ['county-commission'],
+    name: 'Board of Commissioners',
+    site: 'https://www.fixture-county.example.gov/',
+    platform: 'civicplus',
+    pages: [
+      {
+        url: 'https://www.fixture-county.example.gov/170/Board-of-Commissioners',
+        page_kind: 'site',
+        role: 'home',
+      },
+      {
+        url: 'https://www.fixture-county.example.gov/171/Commissioners',
+        page_kind: 'roster',
+        role: 'members',
+      },
+    ],
+    found_via: 'unit_website',
+    read_on: '2026-12-14',
+    terms: { url: null, read_on: '2026-12-14', decision: 'no_terms_found' },
+    ...overrides,
+  };
+}
+
+/** The DataFileError loading the governing bodies of `dir` throws. */
+async function bodiesError(dir: string): Promise<DataFileError> {
+  try {
+    await loadGoverningBodies(dir);
+  } catch (error) {
+    if (error instanceof DataFileError) {
+      return error;
+    }
+    throw error;
+  }
+  throw new Error('the governing bodies loaded');
+}
+
+describe('the governing_body category', () => {
+  it('is a crawl category with no registry file of the entry schema', () => {
+    expect(CRAWL_CATEGORIES).toContain('governing_body');
+    expect(Object.keys(REGISTRY_FILES)).not.toContain('governing_body');
+    expect(Object.values(REGISTRY_FILES)).not.toContain(GOVERNING_BODIES_FILE);
+  });
+
+  it('knows the hosts of the platforms that are never crawled', () => {
+    expect(forbiddenPlatformOf('go.boarddocs.com')).toBe('boarddocs');
+    expect(forbiddenPlatformOf('fixture.civicweb.net')).toBe('civicweb');
+    expect(forbiddenPlatformOf('fixture.portal.civicclerk.com')).toBe('civicclerk');
+    expect(forbiddenPlatformOf('notboarddocs.com')).toBeNull();
+    expect(forbiddenPlatformOf('fixture.legistar.com')).toBeNull();
+  });
+});
+
+describe('GoverningBodyRowSchema', () => {
+  it('parses a body row', () => {
+    expect(GoverningBodyRowSchema.parse(body())).toMatchObject({ unit_key: 'census:000101' });
+  });
+
+  it('refuses a person in the row: a name with no body word, an email, a phone or an address', () => {
+    for (const name of [
+      'Fixture Person',
+      'Board of Commissioners, fixture@example.test',
+      'Board of Commissioners 919-555-0100',
+      'Board of Commissioners, 123 Fixture Street',
+    ]) {
+      expect(GoverningBodyRowSchema.safeParse(body({ name })).success).toBe(false);
+    }
+    const page = {
+      url: 'https://www.fixture-county.example.gov/contact/fixture@example.test',
+      page_kind: 'site',
+      role: 'contact',
+    };
+    expect(GoverningBodyRowSchema.safeParse(body({ pages: [page] })).success).toBe(false);
+    expect(
+      GoverningBodyRowSchema.safeParse(body({ members: [{ name: 'Fixture Person' }] })).success,
+    ).toBe(false);
+  });
+
+  it('refuses a page or site on a platform that is not crawled, and an http page', () => {
+    const boarddocs = {
+      url: 'https://go.boarddocs.com/zz/fixture/Board.nsf/Public',
+      page_kind: 'site',
+      role: 'meetings',
+    };
+    expect(GoverningBodyRowSchema.safeParse(body({ pages: [boarddocs] })).success).toBe(false);
+    expect(
+      GoverningBodyRowSchema.safeParse(body({ site: 'https://fixture.civicweb.net/Portal' }))
+        .success,
+    ).toBe(false);
+    const http = {
+      url: 'http://www.fixture-county.example.gov/a',
+      page_kind: 'site',
+      role: 'home',
+    };
+    expect(GoverningBodyRowSchema.safeParse(body({ pages: [http] })).success).toBe(false);
+  });
+
+  it('watches a members page as a roster and every other page as a site page', () => {
+    const valid = (page_kind: string, role: string) =>
+      GoverningBodyRowSchema.safeParse(
+        body({ pages: [{ url: 'https://www.fixture-county.example.gov/a', page_kind, role }] }),
+      ).success;
+    expect(valid('roster', 'members')).toBe(true);
+    expect(valid('site', 'members')).toBe(false);
+    expect(valid('roster', 'meetings')).toBe(false);
+    expect(valid('site', 'compensation')).toBe(true);
+  });
+
+  it('refuses 13 pages, no page, a page listed twice and an office type listed twice', () => {
+    const pages = (n: number) =>
+      Array.from({ length: n }, (_, index) => ({
+        url: `https://www.fixture-county.example.gov/meetings-${String(index)}`,
+        page_kind: 'site',
+        role: 'meetings',
+      }));
+    expect(GoverningBodyRowSchema.safeParse(body({ pages: pages(12) })).success).toBe(true);
+    expect(GoverningBodyRowSchema.safeParse(body({ pages: pages(13) })).success).toBe(false);
+    expect(GoverningBodyRowSchema.safeParse(body({ pages: [] })).success).toBe(false);
+    const [first] = pages(1);
+    expect(GoverningBodyRowSchema.safeParse(body({ pages: [first, first] })).success).toBe(false);
+    expect(
+      GoverningBodyRowSchema.safeParse(
+        body({ office_type_ids: ['county-commission', 'county-commission'] }),
+      ).success,
+    ).toBe(false);
+  });
+
+  it('refuses a unit key that is not a Census unit', () => {
+    expect(GoverningBodyRowSchema.safeParse(body({ unit_key: 'state:ZZ' })).success).toBe(false);
+  });
+});
+
+describe('governing-bodies.yaml', () => {
+  it('takes an entry with its state, and refuses one without and a unit listed twice', () => {
+    const entry = { state: 'ZZ', ...body(), notes: 'Corrects the members page.' };
+    expect(GoverningBodyEntrySchema.safeParse(entry).success).toBe(true);
+    expect(GoverningBodyEntrySchema.safeParse(body()).success).toBe(false);
+    expect(GoverningBodiesFileSchema.safeParse([entry, entry]).success).toBe(false);
+  });
+
+  it('reads as an empty list when absent, and the committed file is valid', async () => {
+    expect(await loadGoverningBodies(await registryDir({}))).toEqual([]);
+    await expect(loadGoverningBodies(crawlRegistriesDir())).resolves.toBeInstanceOf(Array);
+  });
+
+  it('is not read as a registry file of the entry schema, and reports its own problems', async () => {
+    const dir = await registryDir({
+      [GOVERNING_BODIES_FILE]: '- state: ZZ\n  unit_key: census:000101\n',
+    });
+    expect((await loadCrawlRegistries(dir)).entries).toEqual([]);
+    expect((await bodiesError(dir)).problems.join('\n')).toMatch(/governing-bodies\.yaml/);
   });
 });

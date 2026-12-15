@@ -27,7 +27,15 @@ statewide:
       quote: 'Each eligible justice of the supreme court shall be subject to retention or rejection at the general election in the last year of the eight-year term of office for the position in which the justice is serving.'
       citation: 'NMSA 1978, § 1-26-3(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -96,7 +104,15 @@ statewide:
       quote: 'Each eligible judge of the court of appeals shall be subject to retention or rejection at the general election in the last year of the eight-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-4(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -168,7 +184,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -183,7 +207,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -236,7 +270,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -251,7 +293,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -304,7 +356,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -319,7 +379,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -372,7 +442,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -387,7 +465,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -440,7 +528,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -455,7 +551,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -508,7 +614,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -523,7 +637,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -576,7 +700,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -591,7 +723,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -642,7 +784,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -657,7 +807,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -710,7 +870,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -725,7 +893,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -778,7 +956,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -793,7 +979,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -846,7 +1042,15 @@ statewide:
       quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
       citation: 'NMSA 1978, § 1-26-5(A)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+      citation: 'N.M. Const. art. XX, § 3(A)'
     retention:
       threshold_pct:
         value: 57
@@ -861,7 +1065,17 @@ statewide:
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
       quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
       citation: 'NMSA 1978, § 1-26-2(A)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+        quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+        citation: 'N.M. Const. art. VI, § 13'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+        quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+        citation: 'NMSA 1978, § 47-8-10(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -987,7 +1201,15 @@ government_types:
           quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
           citation: 'NMSA 1978, § 1-26-5(A)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention:
           threshold_pct:
             value: 57
@@ -1002,7 +1224,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
           citation: 'NMSA 1978, § 1-26-2(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+            citation: 'N.M. Const. art. VI, § 13'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1057,7 +1289,15 @@ government_types:
           quote: 'Each eligible district court judge shall be subject to retention or rejection at the general election in the last year of the six-year term of office for the position in which the judge is serving.'
           citation: 'NMSA 1978, § 1-26-5(A)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention:
           threshold_pct:
             value: 57
@@ -1072,7 +1312,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
           citation: 'NMSA 1978, § 1-26-2(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.'
+            citation: 'N.M. Const. art. VI, § 13'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1126,7 +1376,15 @@ government_types:
           quote: 'The term of office for each judge of the metropolitan court is four years.'
           citation: 'NMSA 1978, § 34-8A-4.1'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention:
           threshold_pct:
             value: 57
@@ -1141,7 +1399,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A justice of the supreme court, judge of the court of appeals, district court judge or metropolitan court judge is eligible for nonpartisan judicial retention after the justice or judge has first been elected to that position in a partisan election.'
           citation: 'NMSA 1978, § 1-26-2(A)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+            quote: 'In addition to the jurisdiction provided by law for magistrate courts, a metropolitan court shall have jurisdiction within the county boundaries over all: (1) offenses and complaints pursuant to ordinances of the county and of a municipality located within the county in which the court is located'
+            citation: 'NMSA 1978, § 34-8A-3(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+            quote: 'Any party aggrieved by a judgment rendered by the metropolitan court in a civil action brought pursuant to the Uniform Owner-Resident Relations Act may appeal to the district court of the county in which the metropolitan court is located within fifteen days after the judgment was rendered.'
+            citation: 'NMSA 1978, § 34-8A-6(C)'
         pay: null
         pay_range: null
         benefits: null
@@ -1183,7 +1451,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1192,7 +1468,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1249,7 +1535,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1258,7 +1552,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1315,7 +1619,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1324,7 +1636,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1381,7 +1703,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1390,7 +1720,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1447,7 +1787,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1456,7 +1804,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1513,7 +1871,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1522,7 +1888,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1579,7 +1955,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1588,7 +1972,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1645,7 +2039,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1654,7 +2056,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1711,7 +2123,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1720,7 +2140,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1777,7 +2207,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1786,7 +2224,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1843,7 +2291,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1852,7 +2308,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1909,7 +2375,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1918,7 +2392,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -1975,7 +2459,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -1984,7 +2476,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2041,7 +2543,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2050,7 +2560,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2107,7 +2627,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2116,7 +2644,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2173,7 +2711,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2182,7 +2728,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2239,7 +2795,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2248,7 +2812,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2305,7 +2879,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2314,7 +2896,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2371,7 +2963,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2380,7 +2980,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2437,7 +3047,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2446,7 +3064,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2503,7 +3131,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2512,7 +3148,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2569,7 +3215,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2578,7 +3232,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2635,7 +3299,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2644,7 +3316,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2701,7 +3383,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2710,7 +3400,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2767,7 +3467,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2776,7 +3484,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2833,7 +3551,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2842,7 +3568,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2899,7 +3635,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2908,7 +3652,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -2965,7 +3719,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -2974,7 +3736,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -3031,7 +3803,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -3040,7 +3820,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -3097,7 +3887,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -3106,7 +3904,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -3163,7 +3971,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -3172,7 +3988,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -3229,7 +4055,15 @@ government_types:
           quote: 'Subsequent terms shall be for four years.'
           citation: 'NMSA 1978, § 35-1-3'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_magistrate'
         track_set: 'nm_court_partisan'
@@ -3238,7 +4072,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
           quote: 'Except as otherwise provided by law, magistrates shall be nominated and elected at large within each magistrate district at the primary and general elections.'
           citation: 'NMSA 1978, § 35-1-3'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.'
+            citation: 'NMSA 1978, § 35-3-4(A)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do'
+            quote: 'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.'
+            citation: 'NMSA 1978, § 47-8-10(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -3296,7 +4140,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         retention: null
         schedule: 'nm_court_probate'
         track_set: 'nm_court_partisan'
@@ -3351,7 +4203,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -3408,7 +4265,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -3473,7 +4335,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -3538,7 +4405,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -3702,7 +4574,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -3767,7 +4644,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -3832,7 +4714,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -4029,7 +4916,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -4094,7 +4986,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -4159,7 +5056,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -4315,7 +5217,12 @@ government_types:
           source_url: 'https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English'
           quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
           citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null
@@ -4405,7 +5312,12 @@ government_types:
           source_url: 'https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English'
           quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
           citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do'
+            quote: 'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.'
+            citation: 'NMSA 1978, § 35-14-2(A)'
         pay:
           local: true
         pay_range: null

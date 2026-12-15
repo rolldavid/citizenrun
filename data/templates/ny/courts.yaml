@@ -44,7 +44,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -110,7 +120,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -176,7 +196,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -242,7 +272,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -308,7 +348,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -374,7 +424,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -440,7 +500,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -506,7 +576,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -572,7 +652,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -638,7 +728,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -704,7 +804,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -770,7 +880,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -836,7 +956,17 @@ statewide:
       source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-106'
       quote: 'Party nominations for the office of justice of the supreme court shall be made by the judicial district convention.'
       citation: 'N.Y. Election Law § 6-106'
-    powers: []
+    powers:
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/RPT702'
+        quote: '1. A proceeding to review an assessment of real property under this article shall be brought at a special term of the supreme court in the judicial district in which the assessment to be reviewed was made.'
+        citation: 'N.Y. Real Prop. Tax Law § 702(1)'
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+        quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+        citation: 'N.Y. Crim. Proc. Law § 530.40'
     pay: null
     pay_range: null
     benefits: null
@@ -1013,7 +1143,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+            quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.40'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1087,7 +1227,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+            quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.40'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1161,7 +1311,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+            quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.40'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1235,7 +1395,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+            quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.40'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1309,7 +1479,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+            quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.40'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1383,7 +1563,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+            quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.40'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1457,7 +1647,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+            quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.40'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1531,7 +1731,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+            quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.40'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1605,7 +1815,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+            quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.40'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1679,7 +1899,17 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.40'
+            quote: 'When a criminal action is pending in a superior court, such court, upon application of a defendant, must or may order recognizance or bail as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.40'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1810,15 +2040,7 @@ government_types:
           quote: 'The judges of the family court outside the city of New York, shall be chosen by the electors of the counties wherein they reside for terms of ten years.'
           citation: 'N.Y. Const. art. VI, § 13(a)'
         term_limit_terms: null
-        term_start:
-          value:
-            month: 1
-            day: 1
-            nth_weekday: null
-            year_offset: 1
-          source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA6S10'
-          quote: 'b. The terms of the judges of the county court shall be ten years from and including the first day of January next after their election.'
-          citation: 'N.Y. Const. art. VI, § 10(b)'
+        term_start: null
         retention: null
         schedule: 'ny_court_primary_general'
         track_set: 'ny_court_designating'
@@ -2006,6 +2228,2831 @@ government_types:
         district: { county_union: 'court-kings-county' }
         wikidata_position: null
         roster_url: null
+      - key: 'city-court-albany'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Albany city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '1 Albany, five full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '1 Albany, five full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-amsterdam'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Amsterdam city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '2 Amsterdam, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '2 Amsterdam, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-part-time-amsterdam'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Amsterdam city$'
+          population_min: null
+          population_max: null
+        title: 'Part-Time City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '2 Amsterdam, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '2 Amsterdam, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-auburn'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Auburn city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '3 Auburn, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '3 Auburn, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-batavia'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Batavia city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '4 Batavia, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '4 Batavia, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-beacon'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Beacon city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '5 Beacon, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '5 Beacon, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-binghamton'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Binghamton city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '6 Binghamton, three full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '6 Binghamton, three full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-buffalo'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 14
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '7 Buffalo, fourteen full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 14
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '7 Buffalo, fourteen full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-canandaigua'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Canandaigua city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '8 Canandaigua, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '8 Canandaigua, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-corning'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Corning city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '10 Corning, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '10 Corning, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-cortland'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Cortland city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '11 Cortland, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '11 Cortland, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-dunkirk'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Dunkirk city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '12 Dunkirk, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '12 Dunkirk, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-elmira'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Elmira city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '13 Elmira, two full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '13 Elmira, two full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-fulton'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Fulton city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '14 Fulton, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '14 Fulton, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-glens-falls'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Glens Falls city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '17 Glens Falls, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '17 Glens Falls, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-part-time-glens-falls'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Glens Falls city$'
+          population_min: null
+          population_max: null
+        title: 'Part-Time City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '17 Glens Falls, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '17 Glens Falls, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-gloversville'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Gloversville city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '18 Gloversville, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '18 Gloversville, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-ithaca'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Ithaca city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '21 Ithaca, two full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '21 Ithaca, two full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-jamestown'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Jamestown city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '22 Jamestown, two full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '22 Jamestown, two full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-kingston'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Kingston city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '24 Kingston, two full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '24 Kingston, two full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-lackawanna'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Lackawanna city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '25 Lackawanna, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '25 Lackawanna, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-lockport'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Lockport city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '27 Lockport, two full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '27 Lockport, two full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-long-beach'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Long Beach city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '28 Long Beach, two full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '28 Long Beach, two full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-mount-vernon'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Mount Vernon city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '31 Mount Vernon, three full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '31 Mount Vernon, three full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-niagara-falls'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Niagara Falls city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '34 Niagara Falls, four full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '34 Niagara Falls, four full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-north-tonawanda'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^North Tonawanda city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '35 North Tonawanda, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '35 North Tonawanda, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-ogdensburg'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Ogdensburg city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '37 Ogdensburg, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '37 Ogdensburg, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of St. Lawrence County'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'the judges of the Ogdensburg city court may reside anywhere in St. Lawrence county'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-olean'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Olean city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '38 Olean, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '38 Olean, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-oneida'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Oneida city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '39 Oneida, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '39 Oneida, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-oswego'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Oswego city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '41 Oswego, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '41 Oswego, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-rochester'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Rochester city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 10
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '47 Rochester, ten full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '47 Rochester, ten full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-rome'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Rome city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '48 Rome, two full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '48 Rome, two full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-schenectady'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Schenectady city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '52 Schenectady, four full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '52 Schenectady, four full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-syracuse'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Syracuse city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '54 Syracuse, nine full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '54 Syracuse, nine full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-tonawanda'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Tonawanda city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '55 Tonawanda, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '55 Tonawanda, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-troy'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Troy city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '56 Troy, two full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '56 Troy, two full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-part-time-troy'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Troy city$'
+          population_min: null
+          population_max: null
+        title: 'Part-Time City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '56 Troy, two full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '56 Troy, two full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-utica'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Utica city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '57 Utica, three full-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '57 Utica, three full-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-watertown'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Watertown city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '58 Watertown, one full-time and one part-time;'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '58 Watertown, one full-time and one part-time;'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'city-court-yonkers'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Yonkers city$'
+          population_min: null
+          population_max: null
+        title: 'City Court Judge of {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: '61 Yonkers, seven full-time.'
+            citation: 'N.Y. Uniform City Court Act § 2104(d)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '61 Yonkers, seven full-time.'
+          citation: 'N.Y. Uniform City Court Act § 2104(d)'
+        stagger: []
+        term_years:
+          value: 10
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+          quote: '(3) serve a term of six years, except that full-time judges each shall serve a term of ten years.'
+          citation: 'N.Y. Uniform City Court Act § 2104(b)(3)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_court_primary_general'
+        track_set: 'ny_court_designating'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to practice law in New York for at least five years'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be an attorney admitted to practice law in this state for at least five years as of the date he or she commences the duties of office'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the city'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'be a resident of the city in which he or she is elected or appointed'
+            citation: 'N.Y. Uniform City Court Act § 2104(b)(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no practice of law, arbitration or other interfering professional business'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UCT2104'
+            quote: 'A full-time judge of a city court shall not engage in the practice of law, act as an arbitrator, referee, or compensated mediator in any action or proceeding, or engage in the conduct of any other professional business that interferes with the performance of his or her judicial duties.'
+            citation: 'N.Y. Uniform City Court Act § 2104(c)'
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: 'township'
     offices:
       - key: 'town-justice'
@@ -2050,12 +5097,42 @@ government_types:
           source_url: 'https://legislation.nysenate.gov/pdf/laws/ELN6-110'
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/CPL530.20'
+            quote: 'When a criminal action is pending in a local criminal court, such court, upon application of a defendant, shall proceed as follows:'
+            citation: 'N.Y. Crim. Proc. Law § 530.20'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/RPA701'
+            quote: '1. A special proceeding to recover real property may be maintained in a county court, the court of a police justice of the village, a justice court, a court of civil jurisdiction in a city, or a district court.'
+            citation: 'N.Y. Real Prop. Acts. Law § 701(1)'
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'elector of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN23'
+            quote: 'Every elective officer of the town at the time of his election and throughout his term of office, shall be an elector of the town.'
+            citation: 'N.Y. Town Law § 23(1)'
+          - kind: 'other'
+            value: 'a justice not admitted to practice law in New York completes the prescribed course of education and training before taking office'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UJC105'
+            quote: 'No town or village justice selected for a term of office commencing on or after September first, nineteen hundred sixty-seven, except one who has been admitted to practice law in this state, shall assume the functions of his office unless he has filed with the clerk of his municipality a certificate of completion of a course of education and training prescribed by the administrative board.'
+            citation: 'N.Y. Uniform Justice Court Act § 105(a)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no employment as a peace officer or police officer'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UJC105'
+            quote: '(c) No town or village justice selected for a term of office commencing on or after July first, nineteen hunded seventy-five, shall engage in or accept any employment as a "peace officer" or a "police officer", as those terms are defined in the criminal procedure law.'
+            citation: 'N.Y. Uniform Justice Court Act § 105(c)'
+          - kind: 'outside_employment_ban'
+            value: 'no seat on the town board of a town of the second class'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/UJC105'
+            quote: '(d) No town justice selected for a term of office commencing on or after July first, nineteen hundred seventy-seven, shall serve as a member of a town board in a town of the second class.'
+            citation: 'N.Y. Uniform Justice Court Act § 105(d)'
         district: null
         wikidata_position: null
         roster_url: null

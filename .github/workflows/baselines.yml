@@ -38,6 +38,15 @@ jobs:
       - run: pnpm build:web
       - run: pnpm build:api
       - run: pnpm build:worker
+      # scripts/e2e-stack.ts drops and creates the stack's database with psql, which the Playwright
+      # image lacks (as docker/e2e.Dockerfile installs it for the local job).
+      - run: apt-get update && apt-get install -y --no-install-recommends postgresql-client
+      # The classifier files the worker checks at boot (D-279), cached by the manifest's hash.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/worker/models/*.onnx
+          key: classifier-${{ hashFiles('apps/worker/models/models.json') }}
+      - run: node scripts/fetch-models.ts
       - run: pnpm --filter @citizenrun/mobile exec playwright test --update-snapshots
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

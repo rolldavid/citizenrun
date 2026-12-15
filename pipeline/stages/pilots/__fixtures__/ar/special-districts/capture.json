@@ -1,0 +1,26 @@
+{
+  "state": "AR",
+  "counties": [
+    "05015",
+    "05029",
+    "05035",
+    "05143"
+  ],
+  "captured_at": "2026-12-14T08:26:22.700Z",
+  "stage1_finished_at": "2026-12-14T04:59:04.239Z",
+  "stage2_finished_at": "2026-12-04T11:37:44.149Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 17,
+    "districts": 21,
+    "district_fallbacks": 16,
+    "geometry": 21,
+    "listing": 16,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 16 special districts of the counties 05015, 05029, 05035, 05143 (one per block of the fragment but two, and one no block classifies) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

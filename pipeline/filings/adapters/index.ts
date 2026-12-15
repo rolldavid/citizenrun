@@ -1,17 +1,22 @@
 // The registered filing adapters, sorted by id in byte order. A source is registered once its
 // adapter has been built and tested on a real list; a source left with no list is not. A list
 // with a reviewed configuration under data/filings/table-adapters/ is registered by that file
-// alone (the configured table adapter), through `loadFilingRegistry`.
+// alone (the configured table adapter), through `loadFilingRegistry`. The notice adapters of the
+// fragmented states (8.8) read stage 6's candidates file, not a list of their own.
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { FilingAdapter } from '../types.ts';
 import { caSos } from './ca-sos/adapter.ts';
 import { coSos } from './co-sos/adapter.ts';
 import { coTracerCandidates } from './co-tracer-candidates/adapter.ts';
+import { CRAWL_NOTICE_ADAPTERS } from './crawl-notices/adapter.ts';
+import type { ClassCState } from './crawl-notices/adapter.ts';
 import { dcBoeAnc } from './dc-boe-anc/adapter.ts';
 import { dcBoeGeneral } from './dc-boe-general/adapter.ts';
 import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { idSos } from './id-sos/adapter.ts';
+import { kySos } from './ky-sos/adapter.ts';
+import { kySosStatewide } from './ky-sos-statewide/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
 import { mdSbeLocal } from './md-sbe-local/adapter.ts';
 import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
@@ -20,10 +25,12 @@ import { mtSos } from './mt-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { neSos } from './ne-sos/adapter.ts';
 import { nhSos } from './nh-sos/adapter.ts';
+import { njSos } from './nj-sos/adapter.ts';
 import { nmSos } from './nm-sos/adapter.ts';
 import { makeTableAdapter } from './table/adapter.ts';
 import { loadTableAdapterConfigs } from './table/config.ts';
 import type { TableAdapterConfig } from './table/config.ts';
+import { scEc } from './sc-ec/adapter.ts';
 import { tnSos } from './tn-sos/adapter.ts';
 import { txFinance } from './tx-finance/adapter.ts';
 import { txSos } from './tx-sos/adapter.ts';
@@ -33,8 +40,19 @@ import { waFinance } from './wa-finance/adapter.ts';
 import { waSos } from './wa-sos/adapter.ts';
 import { wvSos } from './wv-sos/adapter.ts';
 
+/** The `<st>-notices` adapter of a class (c) state (8.8). */
+function notices(state: ClassCState): FilingAdapter {
+  const adapter = CRAWL_NOTICE_ADAPTERS.find((candidate) => candidate.state === state);
+  if (adapter === undefined) {
+    throw new Error(`no notice adapter for ${state}`);
+  }
+  return adapter;
+}
+
 /** The adapters with code of their own. */
 export const FILING_ADAPTERS: readonly FilingAdapter[] = [
+  notices('AZ'),
+  notices('CA'),
   caSos,
   coSos,
   coTracerCandidates,
@@ -42,16 +60,28 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   dcBoeGeneral,
   fecAdapter,
   fecF2Adapter,
+  notices('FL'),
+  notices('GA'),
   idSos,
+  notices('IL'),
+  kySos,
+  kySosStatewide,
   laSos,
   mdSbeLocal,
   mdSbeStatewide,
+  notices('MI'),
   moSos,
+  notices('MS'),
   mtSos,
   ncSbe,
   neSos,
   nhSos,
+  notices('NJ'),
+  njSos,
   nmSos,
+  notices('OH'),
+  notices('PA'),
+  scEc,
   tnSos,
   txFinance,
   txSos,
@@ -59,6 +89,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   vaElections,
   waFinance,
   waSos,
+  notices('WI'),
   wvSos,
 ];
 

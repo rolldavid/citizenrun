@@ -1,0 +1,58 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: al-senate
+version: '2026.1'
+rules:
+  - id: al-senate-concur-executive-amendment
+    match: { question_pattern: 'Concur[- ]In and Adopt Executive Amendment' }
+    kind: amendment
+  - id: al-senate-motion-to-adopt-on-a-bill
+    match:
+      question_pattern: '^(\S+( \(\w\))? )?motion to Adopt ?- ?(Adopted|Lost) Roll Call \d+$'
+      measure_types: [bill]
+    kind: amendment
+  - id: al-senate-third-reading-status
+    match: { question_pattern: '^Third Reading in (House of Origin|Second House)$' }
+    kind: procedure
+  - id: al-senate-motion-to-table
+    match: { question_pattern: 'motion to Table' }
+    kind: procedure
+  - id: al-senate-petition-to-end-debate
+    match: { question_pattern: 'Petition to (Close|Cease) Debate' }
+    kind: procedure
+  - id: al-senate-non-concur-and-appoint-conference
+    match: { question_pattern: 'Non-Concur and Appoint Conference Committee' }
+    kind: procedure
+  - id: al-senate-local-certification-resolution
+    match: { question_pattern: 'Local ?Certification ?Resolution' }
+    kind: procedure
+  - id: al-senate-numbered-roll-without-question
+    match:
+      {
+        question_pattern: '^Roll of the S for Vote \d+ on [A-Z]+ ?\d+ \(\d{4} [A-Za-z ]+ Session\)$',
+      }
+    kind: procedure
+  - id: al-senate-concur-house-amendment
+    match: { question_pattern: 'Concur[- ]In (and Adopt )?House Amendm' }
+    kind: passage
+  - id: al-senate-conference-committee-report
+    match: { question_pattern: 'Concur[- ]In and Adopt (in )?Conference Committee' }
+    kind: passage
+  - id: al-senate-concur-in-and-adopt
+    match:
+      {
+        question_pattern: '^(\S+( \(\w\))? )?(motion to )?Concur[- ]In and Adopt ?(- ?(Adopted|Lost) )?Roll Call \d+$',
+      }
+    kind: passage
+  - id: al-senate-third-reading-and-passage
+    match:
+      {
+        question_pattern: '^(\S+( \(\w\))? )?motion to Read a Third Time and Pass( as Amended)? ?- ?(Adopted|Lost) Roll Call \d+$',
+      }
+    kind: passage
+  - id: al-senate-adopt-a-resolution
+    match:
+      question_pattern: '^(\S+( \(\w\))? )?motion to Adopt ?- ?(Adopted|Lost) Roll Call \d+$'
+      measure_types: [resolution, joint_resolution, concurrent_resolution]
+    kind: passage
+default: unknown

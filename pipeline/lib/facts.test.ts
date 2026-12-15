@@ -175,6 +175,45 @@ describe('facts', () => {
     ).toThrow(UnknownFactFieldError);
   });
 
+  it('a fact for an optional column the row leaves out sets it; one the row type lacks throws', () => {
+    // A row whose stage did not write its optional `website`, as a parsed row leaves it out.
+    const written: Omit<JurisdictionRow, 'website'> & { website?: string | null } = {
+      source_key: BASE_ROW.source_key,
+      name: BASE_ROW.name,
+      state: BASE_ROW.state,
+      field_meta: {},
+    };
+    const fact = pageFact(SITE);
+    const merged = mergeFacts(
+      'jurisdictions',
+      [written],
+      groupFacts([fact]),
+      () => null,
+      NOW,
+      new Set(['website']),
+    );
+    expect(merged.rows[0]?.website).toBe(SITE);
+    expect(merged.rows[0]?.field_meta['website']?.source_url).toBe(SITE);
+    // The input row is not changed.
+    expect(Object.hasOwn(written, 'website')).toBe(false);
+    // Not named optional, the same fact is a column the row does not have.
+    expect(() =>
+      mergeFacts('jurisdictions', [written], groupFacts([fact]), () => null, NOW),
+    ).toThrow(UnknownFactFieldError);
+    // Naming other columns optional does not admit a column the row type lacks.
+    const motto: Fact = { ...fact, field: 'motto' };
+    expect(() =>
+      mergeFacts(
+        'jurisdictions',
+        [BASE_ROW],
+        groupFacts([motto]),
+        baseEvidence,
+        NOW,
+        new Set(['website']),
+      ),
+    ).toThrow(UnknownFactFieldError);
+  });
+
   it('groups evidence by table, key and field', () => {
     const a = pageFact(SITE);
     const b = pageFact('https://b.example.gov/');

@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'OR'
+name: 'Oregon'
+rules_module: 'or'
+notes: null

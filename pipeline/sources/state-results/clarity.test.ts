@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import type { PipelineEnv } from '../../env.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
@@ -13,17 +14,24 @@ import {
   CLARITY_CERTIFIED_LABELS,
   ClarityElectionsSchema,
   carriesCertifiedLabel,
+  clarityExportState,
   claritySource,
   currentVersionUrl,
   detailXmlUrl,
+  enhancedVotingAnswerSite,
+  enhancedVotingScope,
+  enhancedVotingSource,
+  isClaritySite,
   loadClarityElections,
   parseClarityDetailXml,
 } from './clarity.ts';
+import { listStoredExports, readDateTallies } from './store.ts';
 import type { ClarityElection } from './clarity.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
 
 const FIXTURES = join(import.meta.dirname, '../../__fixtures__/state-results');
+const EV_FIXTURES = join(import.meta.dirname, '../__fixtures__/enhanced-voting');
 const COUNTY_ZIP = join(FIXTURES, 'clarity/allegheny-detailxml-2024-11-05-cut.zip');
 const STATEWIDE_ZIP = join(FIXTURES, 'co/detailxml-2024-11-05-cut.zip');
 
@@ -280,7 +288,7 @@ describe('the Clarity sources', () => {
     expect(fetcher.requests.every((r) => r.class === 'adapter' && r.state === 'PA')).toBe(true);
     expect(stored).toMatchObject({
       date: '2024-11-05',
-      objectKey: 'datasets/clarity-enr-20241105/2026-12-06/42003-122424-detailxml.zip',
+      objectKey: 'datasets/pa-clarity-enr-20241105/2026-12-06/42003-122424-detailxml.zip',
       url: detailXmlUrl(SITE, '355869'),
     });
     // The stored export parses as the saved one does.
@@ -345,7 +353,10 @@ describe('the Clarity sources', () => {
     const list = await loadClarityElections();
     expect(list.length).toBeGreaterThan(0);
     expect(list.some((e) => e.state === 'CO' && e.county_fips === null)).toBe(true);
-    expect(list.every((e) => e.found_on_read <= '2026-12-06')).toBe(true);
+    const today = new Date().toISOString().slice(0, 10);
+    expect(list.every((e) => e.found_on_read <= today)).toBe(true);
+    // The file lists Enhanced Voting sites beside Clarity's.
+    expect(list.some((e) => !isClaritySite(e.site_url))).toBe(true);
     expect(ClarityElectionsSchema.safeParse([COUNTY_ENTRY]).success).toBe(true);
     expect(ClarityElectionsSchema.safeParse([{ ...COUNTY_ENTRY, note: 'x' }]).success).toBe(false);
     // A county site needs its county code, a statewide one none, and the host is Clarity's.
@@ -361,5 +372,498 @@ describe('the Clarity sources', () => {
       false,
     );
     expect(ClarityElectionsSchema.safeParse([COUNTY_ENTRY, COUNTY_ENTRY]).success).toBe(false);
+    // The page's name for the election is kept; null when it names none.
+    expect(
+      ClarityElectionsSchema.safeParse([{ ...COUNTY_ENTRY, kind: 'General Election' }]).success,
+    ).toBe(true);
+    expect(ClarityElectionsSchema.safeParse([{ ...COUNTY_ENTRY, kind: null }]).success).toBe(true);
+  });
+
+  it('an Enhanced Voting site is listed once whichever host serves it, in its own state', () => {
+    expect(ClarityElectionsSchema.safeParse([SACRAMENTO_ENTRY]).success).toBe(true);
+    const onOwnHost = {
+      ...SACRAMENTO_ENTRY,
+      site_url:
+        'https://app.enhancedvoting.com/results/public/sacramento-county-ca/elections/2022-General',
+    };
+    expect(ClarityElectionsSchema.safeParse([onOwnHost]).success).toBe(true);
+    expect(ClarityElectionsSchema.safeParse([SACRAMENTO_ENTRY, onOwnHost]).success).toBe(false);
+    expect(ClarityElectionsSchema.safeParse([{ ...SACRAMENTO_ENTRY, state: 'NV' }]).success).toBe(
+      false,
+    );
+    expect(
+      ClarityElectionsSchema.safeParse([{ ...SACRAMENTO_ENTRY, county_fips: null }]).success,
+    ).toBe(false);
+  });
+
+  it('a county Clarity source reads the Clarity sites alone and keeps one export per site', async () => {
+    const elections = () => Promise.resolve([COUNTY_ENTRY, SACRAMENTO_ENTRY]);
+    const ctx = runOf(createMemoryBucket(), fixtureFetcher(createMemoryBucket(), '1'));
+    expect(await claritySource('CA', 'county', elections).listDates(ctx)).toEqual([]);
+    expect(claritySource('PA', 'county', elections).severalPerDate).toBe(true);
+    expect(claritySource('CO', 'statewide', elections).severalPerDate).toBe(false);
+    // A label given in place of the recorded one is the one the source reads.
+    expect(claritySource('PA', 'county', elections, 'Official Results').certifiedLabel).toBe(
+      'Official Results',
+    );
+  });
+});
+
+const SACRAMENTO_SITE =
+  'https://results.saccounty.gov/results/public/sacramento-county-ca/elections/2022-General';
+const SACRAMENTO_ENTRY: ClarityElection = {
+  state: 'CA',
+  county_fips: '06067',
+  election_date: '2022-11-08',
+  kind: 'General Election',
+  site_url: SACRAMENTO_SITE,
+  found_on: 'https://example.test/past-elections',
+  found_on_read: '2026-12-14',
+};
+const SACRAMENTO_DATA =
+  'https://results.saccounty.gov/results/public/api/elections/sacramento-county-ca/2022-General/data';
+
+/** Answers every download with the saved Enhanced Voting answer `file`. */
+function answerFetcher(bucket: DataBucket, file: string): Fetcher & { requests: FetchRequest[] } {
+  const requests: FetchRequest[] = [];
+  return {
+    requests,
+    fetch: () => Promise.reject(new Error('the source fetches no page')),
+    async download(req, key) {
+      requests.push(req);
+      const written = await bucket.putBytes(
+        key,
+        bytes(join(EV_FIXTURES, file)),
+        'application/json',
+      );
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'application/json',
+        etag: null,
+        lastModified: null,
+        sha256: written.sha256,
+        bytes: written.bytes,
+        cacheKey: key,
+      };
+    },
+    stream: () => Promise.reject(new Error('the source streams nothing')),
+  };
+}
+
+describe('the Enhanced Voting source', () => {
+  it("stores each listed site's data answer and lists its dates without a request", async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = answerFetcher(bucket, 'sacramento-county-ca-2022-General-data-cut.json');
+    const ctx = runOf(bucket, fetcher);
+    const source = enhancedVotingSource('CA', () =>
+      Promise.resolve([COUNTY_ENTRY, SACRAMENTO_ENTRY]),
+    );
+    expect(source.id).toBe('enhanced-voting');
+    expect(source.severalPerDate).toBe(true);
+    expect(await source.listDates(ctx)).toEqual(['2022-11-08']);
+    expect(fetcher.requests).toEqual([]);
+    const stored = await source.fetchDate(ctx, '2022-11-08', null);
+    expect(fetcher.requests.map((r) => [r.url, r.class, r.state])).toEqual([
+      [SACRAMENTO_DATA, 'adapter', 'CA'],
+    ]);
+    expect(stored).toMatchObject({
+      date: '2022-11-08',
+      objectKey:
+        'datasets/ca-enhanced-voting-20221108/2026-12-06/06067-sacramento-county-ca-2022-General-data.json',
+      url: SACRAMENTO_DATA,
+    });
+    expect((await listStoredExports(ctx, source)).map((s) => s.objectKey)).toEqual([
+      stored?.objectKey,
+    ]);
+  });
+
+  it('a county answer is read in its county and its official flag is the certified status', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = runOf(
+      bucket,
+      answerFetcher(bucket, 'sacramento-county-ca-2022-General-data-cut.json'),
+    );
+    const source = enhancedVotingSource('CA', () => Promise.resolve([SACRAMENTO_ENTRY]));
+    const stored = await source.fetchDate(ctx, '2022-11-08', null);
+    if (stored === null) throw new Error('not stored');
+    const { read, failed } = await readDateTallies(ctx, source, '2022-11-08', [stored]);
+    expect(failed).toEqual([]);
+    expect(read[0]?.certifiedStated).toBe(true);
+    const governor = read[0]?.tallies.find((t) => t.contestName === 'Governor');
+    expect(governor?.jurisdictionText).toBe('Sacramento County');
+    // Read without its stored URL, the answer's scope is not known: no county is named.
+    const raw = await bucket.getBytes(stored.objectKey);
+    const loose = await source.parse(raw ?? new Uint8Array(), '2022-11-08');
+    expect(loose.find((t) => t.contestName === 'Governor')?.jurisdictionText).toBeNull();
+  });
+
+  it('an answer the site does not mark official is not certified', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = runOf(bucket, answerFetcher(bucket, 'shoshone-county-id-nov2026-data-cut.json'));
+    const entry: ClarityElection = {
+      ...SACRAMENTO_ENTRY,
+      state: 'ID',
+      county_fips: '16079',
+      election_date: '2026-11-03',
+      site_url: 'https://results.voteidaho.gov/results/public/shoshone-county-id/elections/nov2026',
+    };
+    const source = enhancedVotingSource('ID', () => Promise.resolve([entry]));
+    const stored = await source.fetchDate(ctx, '2026-11-03', null);
+    if (stored === null) throw new Error('not stored');
+    const { read } = await readDateTallies(ctx, source, '2026-11-03', [stored]);
+    expect(read[0]?.certifiedStated).toBe(false);
+  });
+
+  it('the scope of a stored answer is its client: a state code, or a county', () => {
+    expect(enhancedVotingScope(SACRAMENTO_DATA)).toBe('county');
+    expect(
+      enhancedVotingScope(
+        'https://results.voteidaho.gov/results/public/api/elections/id/nov2026/data',
+      ),
+    ).toBe('statewide');
+    expect(() => enhancedVotingScope('https://example.test/other')).toThrow(ResultsFormatError);
+  });
+});
+
+// --- sources that serve several states ------------------------------------------------------------
+// Made-up sites and answers: Franklin County is a county of Washington and of Idaho, Washington
+// County one of Pennsylvania and of Texas, and every site below holds the election id `nov2024`.
+
+const NOV_2024 = '2024-11-05';
+
+function evEntry(
+  state: ClarityElection['state'],
+  countyFips: string | null,
+  siteUrl: string,
+): ClarityElection {
+  return {
+    state,
+    county_fips: countyFips,
+    election_date: NOV_2024,
+    kind: 'General Election',
+    site_url: siteUrl,
+    found_on: 'https://example.test/past-elections',
+    found_on_read: '2026-12-14',
+  };
+}
+
+const WA_STATE = evEntry(
+  'WA',
+  null,
+  'https://results.votewa.gov/results/public/wa/elections/nov2024',
+);
+const ID_STATE = evEntry(
+  'ID',
+  null,
+  'https://results.voteidaho.gov/results/public/id/elections/nov2024',
+);
+const WA_FRANKLIN = evEntry(
+  'WA',
+  '53021',
+  'https://app.enhancedvoting.com/results/public/franklin-county-wa/elections/nov2024',
+);
+const ID_FRANKLIN = evEntry(
+  'ID',
+  '16041',
+  'https://results.voteidaho.gov/results/public/franklin-county-id/elections/nov2024',
+);
+// A city's site in Franklin County, Washington: the same county code and election id as the county's.
+const WA_PASCO = evEntry(
+  'WA',
+  '53021',
+  'https://app.enhancedvoting.com/results/public/city-of-pasco-wa/elections/nov2024',
+);
+const SHARED_SITES = [WA_STATE, ID_STATE, WA_FRANKLIN, ID_FRANKLIN, WA_PASCO];
+
+/** A made-up `/data` answer: one contest in `place` with one candidate. */
+function madeUpAnswer(place: string, contest: string, candidate: string): Uint8Array {
+  const text = (value: string) => [{ languageId: 'en', text: value }];
+  return Buffer.from(
+    JSON.stringify({
+      jurisdiction: { name: text(place) },
+      election: {
+        name: text('General Election'),
+        electionDate: '2024-11-05T00:00:00',
+        isOfficialResults: true,
+      },
+      ballotItems: [
+        {
+          name: text(contest),
+          voteFor: text('Vote for 1'),
+          contestType: null,
+          partyName: null,
+          summaryResults: {
+            ballotOptions: [
+              {
+                name: text(candidate),
+                voteCount: 12,
+                party: null,
+                isWriteIn: false,
+                isQualifiedWriteIn: false,
+              },
+            ],
+          },
+        },
+      ],
+    }),
+    'utf8',
+  );
+}
+
+/** The answer of each made-up site, by its `/data` URL. */
+const ANSWERS: ReadonlyMap<string, Uint8Array> = new Map([
+  [
+    'https://results.votewa.gov/results/public/api/elections/wa/nov2024/data',
+    madeUpAnswer('Washington', 'Fixture Statewide Measure', 'Yes'),
+  ],
+  [
+    'https://results.voteidaho.gov/results/public/api/elections/id/nov2024/data',
+    madeUpAnswer('Idaho', 'Fixture Statewide Measure', 'No'),
+  ],
+  [
+    'https://app.enhancedvoting.com/results/public/api/elections/franklin-county-wa/nov2024/data',
+    madeUpAnswer('Franklin County', 'County Commissioner District 1', 'Ada Washingfixture'),
+  ],
+  [
+    'https://results.voteidaho.gov/results/public/api/elections/franklin-county-id/nov2024/data',
+    madeUpAnswer('Franklin County', 'County Commissioner District 1', 'Bo Idafixture'),
+  ],
+  [
+    'https://app.enhancedvoting.com/results/public/api/elections/city-of-pasco-wa/nov2024/data',
+    madeUpAnswer('City of Pasco', 'City Council Position 1', 'Cy Pascofixture'),
+  ],
+]);
+
+/** Answers each download with the made-up answer or archive of its URL; a page with `version`. */
+function byUrlFetcher(
+  bucket: DataBucket,
+  bodies: ReadonlyMap<string, Uint8Array>,
+  version = '1',
+): Fetcher & { requests: FetchRequest[] } {
+  const requests: FetchRequest[] = [];
+  return {
+    requests,
+    async fetch(req) {
+      requests.push(req);
+      const key = `cache/raw/${String(requests.length)}-current-ver.txt`;
+      const written = await bucket.putBytes(key, Buffer.from(version), 'text/plain');
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'text/plain',
+        etag: null,
+        lastModified: null,
+        sha256: written.sha256,
+        bytes: written.bytes,
+        cacheKey: key,
+      };
+    },
+    async download(req, key) {
+      requests.push(req);
+      const body = bodies.get(req.url);
+      if (body === undefined) return { kind: 'error', status: 404, reason: 'http_status' };
+      const written = await bucket.putBytes(key, body, 'application/octet-stream');
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'application/octet-stream',
+        etag: null,
+        lastModified: null,
+        sha256: written.sha256,
+        bytes: written.bytes,
+        cacheKey: key,
+      };
+    },
+    stream: () => Promise.reject(new Error('the source streams nothing')),
+  };
+}
+
+/** Every candidate name of a state's tallies of the date, sorted. */
+async function candidatesRead(
+  ctx: ReturnType<typeof runOf>,
+  source: ReturnType<typeof enhancedVotingSource>,
+  date: string,
+): Promise<string[]> {
+  const { read, failed } = await readDateTallies(
+    ctx,
+    source,
+    date,
+    await listStoredExports(ctx, source),
+  );
+  expect(failed).toEqual([]);
+  return read.flatMap((r) => r.tallies.flatMap((t) => t.candidates.map((c) => c.name))).sort();
+}
+
+describe('a results source that serves several states', () => {
+  it("two states with a county of one name never see each other's contests", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = runOf(bucket, byUrlFetcher(bucket, ANSWERS));
+    const elections = () => Promise.resolve([WA_FRANKLIN, ID_FRANKLIN]);
+    const wa = enhancedVotingSource('WA', elections);
+    const id = enhancedVotingSource('ID', elections);
+    await wa.fetchDate(ctx, NOV_2024, null);
+    await id.fetchDate(ctx, NOV_2024, null);
+
+    // Each state lists its own county's export alone, under its own key.
+    expect((await listStoredExports(ctx, wa)).map((s) => s.objectKey)).toEqual([
+      'datasets/wa-enhanced-voting-20241105/2026-12-06/53021-franklin-county-wa-nov2024-data.json',
+    ]);
+    expect((await listStoredExports(ctx, id)).map((s) => s.objectKey)).toEqual([
+      'datasets/id-enhanced-voting-20241105/2026-12-06/16041-franklin-county-id-nov2024-data.json',
+    ]);
+    // Both contests are in "Franklin County"; each state reads its own candidate only.
+    for (const [source, own] of [
+      [wa, 'Ada Washingfixture'],
+      [id, 'Bo Idafixture'],
+    ] as const) {
+      const { read } = await readDateTallies(
+        ctx,
+        source,
+        NOV_2024,
+        await listStoredExports(ctx, source),
+      );
+      expect(read.flatMap((r) => r.tallies.map((t) => t.jurisdictionText))).toEqual([
+        'Franklin County',
+      ]);
+      expect(await candidatesRead(ctx, source, NOV_2024)).toEqual([own]);
+    }
+    // Each state's cache holds its own export alone.
+    for (const state of ['WA', 'ID'] as const) {
+      const cached = await bucket.getBytes(`pipeline-state/results/${state}/${NOV_2024}.json.gz`);
+      expect(cached).not.toBeNull();
+      const text = gunzipSync(cached ?? new Uint8Array()).toString('utf8');
+      expect(text).toContain(`${state.toLowerCase()}-enhanced-voting-20241105`);
+      expect(text).not.toContain(`${(state === 'WA' ? 'ID' : 'WA').toLowerCase()}-enhanced-voting`);
+    }
+  });
+
+  it('two sites with one election id on one date are two stored files', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = runOf(bucket, byUrlFetcher(bucket, ANSWERS));
+    const elections = () => Promise.resolve(SHARED_SITES);
+    const wa = enhancedVotingSource('WA', elections);
+    const id = enhancedVotingSource('ID', elections);
+    await wa.fetchDate(ctx, NOV_2024, null);
+    await id.fetchDate(ctx, NOV_2024, null);
+
+    const waStored = await listStoredExports(ctx, wa);
+    const idStored = await listStoredExports(ctx, id);
+    // Two statewide sites of two states, and a county's and a city's site of one county.
+    expect(waStored.map((s) => s.objectKey.split('/').at(-1))).toEqual([
+      '53021-city-of-pasco-wa-nov2024-data.json',
+      '53021-franklin-county-wa-nov2024-data.json',
+      'state-wa-nov2024-data.json',
+    ]);
+    expect(idStored.map((s) => s.objectKey.split('/').at(-1))).toEqual([
+      '16041-franklin-county-id-nov2024-data.json',
+      'state-id-nov2024-data.json',
+    ]);
+    // No file overwrote another: each holds the answer of its own URL.
+    for (const stored of [...waStored, ...idStored]) {
+      expect(Buffer.from((await bucket.getBytes(stored.objectKey)) ?? [])).toEqual(
+        Buffer.from(ANSWERS.get(stored.url) ?? []),
+      );
+    }
+    expect(await candidatesRead(ctx, wa, NOV_2024)).toEqual([
+      'Ada Washingfixture',
+      'Cy Pascofixture',
+      'Yes',
+    ]);
+    expect(await candidatesRead(ctx, id, NOV_2024)).toEqual(['Bo Idafixture', 'No']);
+  });
+
+  it("a county Clarity site of one name in two states: each state reads its own county's contests", async () => {
+    const site = (state: string, id: string) =>
+      `https://results.enr.clarityelections.com/${state}/Washington/${id}/`;
+    const entry = (state: 'PA' | 'TX', fips: string, id: string): ClarityElection => ({
+      state,
+      county_fips: fips,
+      election_date: NOV_2024,
+      site_url: site(state, id),
+      found_on: 'https://example.test/past-elections',
+      found_on_read: '2026-12-14',
+    });
+    const zipOf = (candidate: string) =>
+      new Uint8Array(
+        storedZip([
+          {
+            name: 'detail.xml',
+            data: zzCountyXml(
+              '<Contest key="1" text="County Commissioner" voteFor="1" isQuestion="false">' +
+                `<Choice key="1" text="${candidate}" party="NON" totalVotes="7" /></Contest>\r\n`,
+            ),
+          },
+        ]),
+      );
+    const bucket = createMemoryBucket();
+    // One election id in both states' sites, as two counties' sites may hold.
+    const fetcher = byUrlFetcher(
+      bucket,
+      new Map([
+        [detailXmlUrl(site('PA', '120000'), '1'), zipOf('Dee Pennfixture')],
+        [detailXmlUrl(site('TX', '120000'), '1'), zipOf('Eli Texfixture')],
+      ]),
+    );
+    const ctx = runOf(bucket, fetcher);
+    const elections = () =>
+      Promise.resolve([entry('PA', '42125', '120000'), entry('TX', '48477', '120000')]);
+    const pa = claritySource('PA', 'county', elections);
+    const tx = claritySource('TX', 'county', elections);
+    await pa.fetchDate(ctx, NOV_2024, null);
+    await tx.fetchDate(ctx, NOV_2024, null);
+    for (const [source, key, own] of [
+      [
+        pa,
+        'datasets/pa-clarity-enr-20241105/2026-12-06/42125-120000-detailxml.zip',
+        'Dee Pennfixture',
+      ],
+      [
+        tx,
+        'datasets/tx-clarity-enr-20241105/2026-12-06/48477-120000-detailxml.zip',
+        'Eli Texfixture',
+      ],
+    ] as const) {
+      const stored = await listStoredExports(ctx, source);
+      expect(stored.map((s) => s.objectKey)).toEqual([key]);
+      const { read } = await readDateTallies(ctx, source, NOV_2024, stored);
+      expect(read.flatMap((r) => r.tallies.map((t) => t.jurisdictionText))).toEqual(['Fixture']);
+      expect(
+        read.flatMap((r) => r.tallies.flatMap((t) => t.candidates.map((c) => c.name))),
+      ).toEqual([own]);
+    }
+  });
+
+  it("a stored export's URL names its state", () => {
+    expect(
+      clarityExportState(
+        'https://results.enr.clarityelections.com/PA/Allegheny/122424/355869/reports/detailxml.zip',
+      ),
+    ).toBe('PA');
+    expect(
+      clarityExportState('https://results.enr.clarityelections.com/PA/Allegheny/122424/'),
+    ).toBe(null);
+    expect(clarityExportState('https://example.test/PA/Allegheny/1/2/reports/detailxml.zip')).toBe(
+      null,
+    );
+    expect(enhancedVotingAnswerSite(SACRAMENTO_DATA)).toEqual({
+      client: 'sacramento-county-ca',
+      election: '2022-General',
+      state: 'CA',
+    });
+    expect(
+      enhancedVotingAnswerSite(
+        'https://results.voteidaho.gov/results/public/api/elections/id/nov2026/data',
+      ),
+    ).toEqual({ client: 'id', election: 'nov2026', state: 'ID' });
+    expect(
+      enhancedVotingAnswerSite(
+        'https://app.enhancedvoting.com/results/public/api/elections/somewhere-zz/x/data',
+      ),
+    ).toBeNull();
+    expect(enhancedVotingAnswerSite('https://example.test/other')).toBeNull();
   });
 });

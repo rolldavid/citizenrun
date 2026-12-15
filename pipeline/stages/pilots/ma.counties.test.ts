@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { maRules } from '@citizenrun/rules/states/ma';
 import {
   MA_COUNTY_ASSEMBLY,
   MA_COUNTY_PARTY,
@@ -17,7 +18,8 @@ import {
 } from '@citizenrun/rules/states/ma/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -388,5 +390,261 @@ describe('Massachusetts counties fragment', () => {
         t.closes_on,
       ]),
     ).toEqual([['nonpartisan', '2026-07-21', '2026-08-18']]);
+  });
+});
+
+// The statute pass on the merged template (D-942): every family's fragment together, expanded over
+// the same captured county rows with the state's composed rules.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ma');
+const LAWS = 'https://malegislature.gov/Laws/GeneralLaws/';
+const CHARTER =
+  'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf';
+
+type PowerRow = readonly [string, number, string];
+
+/** A county board under the General Laws: roads, county salaries and the county tax. */
+const COMMISSIONERS: readonly PowerRow[] = [
+  ['local-transport-funding', 2, `${LAWS}PartI/TitleXIV/Chapter82/Section1`],
+  ['property-tax-levy', 2, `${LAWS}PartI/TitleVI/Chapter35/Section30`],
+  ['public-employee-bargaining', 2, `${LAWS}PartI/TitleVI/Chapter35/Section53`],
+];
+
+describe('Massachusetts statute pass, county', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: maRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const template = merged.template.template;
+    const found = [
+      ...template.government_types.flatMap((t) => t.offices),
+      ...template.statewide,
+    ].filter((o) => o.key === key);
+    const [first] = found;
+    if (first === undefined || found.length !== 1) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return first;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [first] = found;
+    if (first === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return first;
+  }
+
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  function sorted(rows: readonly PowerRow[]): PowerRow[] {
+    return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  it('statute powers carry their quotes', () => {
+    const cases: readonly (readonly [string, string, string, readonly PowerRow[]])[] = [
+      [NORFOLK_COUNTY, 'Norfolk County Commissioner', 'norfolk-county-commissioner', COMMISSIONERS],
+      // Dukes County's seven commissioners hold the General Laws' county powers too.
+      [DUKES_COUNTY, 'Dukes County Commissioner', 'dukes-county-commissioner', COMMISSIONERS],
+      // The charter gives the regional commissioners the county commissioners' powers (s. 3-1(a));
+      // the county tax is replaced by the regional assessment the assembly sets (s. 5A-1).
+      [
+        BARNSTABLE_COUNTY,
+        'Barnstable County Regional Commissioner',
+        'barnstable-regional-commissioner',
+        [['local-transport-funding', 2, `${LAWS}PartI/TitleXIV/Chapter82/Section1`]],
+      ],
+      [
+        BARNSTABLE_COUNTY,
+        'Barnstable County Assembly Delegate, Truro',
+        'barnstable-assembly-delegate-truro',
+        [['property-tax-levy', 2, CHARTER]],
+      ],
+      [
+        BRISTOL_COUNTY,
+        'Bristol County Treasurer',
+        'bristol-county-treasurer',
+        [['public-fund-investment', 2, `${LAWS}PartI/TitleVI/Chapter35/Section22`]],
+      ],
+      [
+        STATE,
+        'Norfolk County Sheriff',
+        'norfolk-sheriff',
+        [['jail-and-patrol', 3, `${LAWS}PartI/TitleXVIII/Chapter126/Section16`]],
+      ],
+      [
+        STATE,
+        'Dukes County Sheriff',
+        'dukes-sheriff',
+        [['jail-and-patrol', 3, `${LAWS}PartI/TitleXVIII/Chapter126/Section16`]],
+      ],
+      // The attorney general takes control of a case when present (c. 12, s. 27): a shared power.
+      [
+        STATE,
+        'District Attorney, Cape and Islands District',
+        'district-attorney-cape-and-islands',
+        [['charging-decisions', 2, `${LAWS}PartI/TitleII/Chapter12/Section27`]],
+      ],
+    ];
+    for (const [jurisdiction, title, key, expected] of cases) {
+      const rows = powerRows(jurisdiction, title);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        title,
+      ).toEqual(sorted(expected));
+      // Each row carries its entry's own quote, never a national default's empty one.
+      const quotes = new Map(entry(key).powers.map((p) => [p.power, p.quote]));
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+        expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+      }
+    }
+    // Two quotes as the General Laws give them.
+    expect(powerRows(STATE, 'Bristol County Sheriff')[0]?.quote).toBe(
+      'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.',
+    );
+    const levy = powerRows(NORFOLK_COUNTY, 'Norfolk County Commissioner').find(
+      (p) => p.power_id === 'property-tax-levy',
+    );
+    expect(levy?.quote).toBe(
+      'The amount which the county commissioners of each county, except Suffolk and Nantucket, shall levy as the county tax shall be as voted by the county commissioners and approved by the advisory board on county expenditures',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The registers and clerks give no powers (no power id names recording deeds, probate records
+    // or court files) and county-row-other has no national default, so they have no rows.
+    for (const key of ['norfolk-register-of-deeds', 'norfolk-register-of-probate']) {
+      expect(entry(key).powers, key).toEqual([]);
+    }
+    expect(powerRows(NORFOLK_COUNTY, 'Norfolk County Register of Deeds')).toEqual([]);
+    expect(powerRows(STATE, 'Norfolk County Register of Probate')).toEqual([]);
+    expect(powerRows(STATE, 'Norfolk County Clerk of Courts')).toEqual([]);
+    // A commissioner entry with statute powers carries no default the pass could not quote: the
+    // county chapters grant no zoning, building code, abatement, wage standard, jail budget or
+    // health power, so those national defaults are gone.
+    for (const [jurisdiction, title] of [
+      [BRISTOL_COUNTY, 'Bristol County Commissioner'],
+      [BARNSTABLE_COUNTY, 'Barnstable County Regional Commissioner'],
+      [BARNSTABLE_COUNTY, 'Barnstable County Assembly Delegate, Bourne'],
+    ] as const) {
+      const board = powerRows(jurisdiction, title);
+      for (const dropped of [
+        'zoning-land-use',
+        'building-energy-codes',
+        'tax-abatements',
+        'local-wage-labor-standards',
+        'police-jail-budget',
+        'public-health-programs',
+      ]) {
+        expect(
+          board.map((p) => p.power_id),
+          `${title} ${dropped}`,
+        ).not.toContain(dropped);
+      }
+      expect(board.length, title).toBeGreaterThan(0);
+      expect(board.every((p) => p.quote !== null && p.source_url !== null)).toBe(true);
+    }
+  });
+
+  it('terms start as the law says', async () => {
+    const firstWednesdayNextYear = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'wed' },
+      year_offset: 1,
+    };
+    const cases: readonly (readonly [string, string, string, number])[] = [
+      // Set by the wave (c. 34, s. 4; c. 35, s. 1; c. 37, s. 1), kept by the pass.
+      [
+        'norfolk-county-commissioner',
+        `${LAWS}PartI/TitleVI/Chapter34/Section4`,
+        'M.G.L. c. 34, § 4',
+        4,
+      ],
+      [
+        'bristol-county-treasurer',
+        `${LAWS}PartI/TitleVI/Chapter35/Section1`,
+        'M.G.L. c. 35, § 1',
+        6,
+      ],
+      ['dukes-sheriff', `${LAWS}PartI/TitleVI/Chapter37/Section1`, 'M.G.L. c. 37, § 1', 6],
+      // Written by the pass, with the term the same sentence gives.
+      [
+        'district-attorney-cape-and-islands',
+        `${LAWS}PartI/TitleII/Chapter12/Section12`,
+        'M.G.L. c. 12, § 12',
+        4,
+      ],
+      [
+        'norfolk-register-of-probate',
+        `${LAWS}PartIII/TitleI/Chapter217/Section4`,
+        'M.G.L. c. 217, § 4',
+        6,
+      ],
+      [
+        'dukes-clerk-of-courts',
+        `${LAWS}PartIII/TitleI/Chapter221/Section3`,
+        'M.G.L. c. 221, § 3',
+        6,
+      ],
+      [
+        'barnstable-clerk-of-courts',
+        `${LAWS}PartIII/TitleI/Chapter221/Section3`,
+        'M.G.L. c. 221, § 3',
+        6,
+      ],
+    ];
+    for (const [key, url, citation, years] of cases) {
+      const rule = entry(key).term_start;
+      expect(rule?.value, key).toEqual(firstWednesdayNextYear);
+      expect([rule?.source_url, rule?.citation], key).toEqual([url, citation]);
+      expect(entry(key).term_years?.value, key).toBe(years);
+    }
+    // Every district attorney, register of probate and clerk of the fragment, the counties outside
+    // the capture and Suffolk's three clerks included, has its section's rule (c. 12, s. 12;
+    // c. 217, s. 4; c. 221, s. 3).
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const ruled = whole.template.statewide.filter(
+      (o) =>
+        o.office_type === 'district-attorney' ||
+        o.key.endsWith('-register-of-probate') ||
+        o.key.includes('-clerk-of-'),
+    );
+    expect(ruled).toHaveLength(41);
+    for (const o of ruled) {
+      expect(o.term_start?.value, o.key).toEqual(firstWednesdayNextYear);
+      expect(o.term_years?.value, o.key).toBe(o.office_type === 'district-attorney' ? 4 : 6);
+    }
+    // No section read fixes when Barnstable's charter officers or Dukes County's commissioners
+    // begin their terms ("the first business day in January" is no fixed day or nth weekday).
+    for (const key of [
+      'barnstable-regional-commissioner',
+      'barnstable-assembly-delegate-truro',
+      'dukes-county-commissioner',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+    // A district attorney elected on 3 November 2026 enters office on 6 January 2027, the first
+    // Wednesday of the year after the election.
+    const rule = entry('district-attorney-cape-and-islands').term_start;
+    expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-06');
+    expect(electionDates(STATE, 'District Attorney, Cape and Islands District')).toEqual(
+      ELECTED_2026,
+    );
   });
 });

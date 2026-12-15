@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-09 02:08:56.901085+00",
+      "2023-12-07 08:12:22.237537+00",
+      "{}",
+      "ocd-vote/daf2b5f2-9478-4b95-837c-28fb6fafda70",
+      "",
+      "Concur",
+      "{passage}",
+      "2023-06-08T14:10:04-04:00",
+      "pass",
+      "ocd-bill/08fb1148-fc13-469f-9404-ca5b461cc847",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H190"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "5cdfe9f5-9c85-4a0f-a4bb-859266fc13d0",
+        "yes",
+        "326",
+        "ocd-vote/daf2b5f2-9478-4b95-837c-28fb6fafda70"
+      ],
+      [
+        "438f7491-7c7e-4c41-bba9-33c715c80f46",
+        "no",
+        "53",
+        "ocd-vote/daf2b5f2-9478-4b95-837c-28fb6fafda70"
+      ],
+      [
+        "bbacd846-26b6-4b1b-b7ab-e6987f2af6b1",
+        "other",
+        "17",
+        "ocd-vote/daf2b5f2-9478-4b95-837c-28fb6fafda70"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-02 02:04:15.768054+00",
+      "2023-11-27 06:06:39.096026+00",
+      "{\"_code\": \"3007\"}",
+      "ocd-bill/08fb1148-fc13-469f-9404-ca5b461cc847",
+      "HB 2",
+      "relative to state fees, funds, revenues, and expenditures.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-03-01",
+      "2023-06-21",
+      "Signed by Governor Sununu 06/20/2023; Chapter 79; Eff: 07/01/2023",
+      "2023-06-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "84693896-5941-481a-85cb-84d6779f3fd1",
+        "Amendment #2023-2179e",
+        "",
+        "ocd-bill/08fb1148-fc13-469f-9404-ca5b461cc847",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

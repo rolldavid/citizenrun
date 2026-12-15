@@ -1,0 +1,11 @@
+{
+  "url": "https://www.elections.virginia.gov/media/boardpapers/calendar/SWCD_27_39.pdf",
+  "fetchedAt": "2026-12-14T15:23:20.000Z",
+  "sha256": "f6d0627a96c6c69d53ae359b93ef46ea02817dc9b9f70aa281b6727b6fa4f74e",
+  "contentType": "application/json",
+  "originalSha256": "cddec41e805c23952b3af23bfb41a62669deaaf85e4b29fae155ce18da4c38ec",
+  "transformations": [
+    "the text pieces of pages 1, 4 of 5, as the reader takes them from the PDF",
+    "the document itself and its metadata are not kept"
+  ]
+}

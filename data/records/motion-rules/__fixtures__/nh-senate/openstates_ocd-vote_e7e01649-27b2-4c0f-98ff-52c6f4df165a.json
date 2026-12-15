@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-11 08:15:22.347623+00",
+      "2024-12-13 08:19:31.581152+00",
+      "{}",
+      "ocd-vote/e7e01649-27b2-4c0f-98ff-52c6f4df165a",
+      "",
+      "Remove from Table",
+      "{passage}",
+      "2024-10-10T00:00:00-04:00",
+      "fail",
+      "ocd-bill/b5aced4c-a142-411f-b7e4-11d0bb235828",
+      null,
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2024S117"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2cfe7f8f-5393-4ef1-8988-e2131ecce498",
+        "yes",
+        "10",
+        "ocd-vote/e7e01649-27b2-4c0f-98ff-52c6f4df165a"
+      ],
+      [
+        "c1d38666-0095-4102-95e2-dd7a0a74d2bc",
+        "no",
+        "13",
+        "ocd-vote/e7e01649-27b2-4c0f-98ff-52c6f4df165a"
+      ],
+      [
+        "a64433fc-8173-4a48-8906-c3f910c6cd9f",
+        "other",
+        "1",
+        "ocd-vote/e7e01649-27b2-4c0f-98ff-52c6f4df165a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-06 04:08:47.703476+00",
+      "2024-12-04 06:13:54.730036+00",
+      "{\"_code\": \"5040\"}",
+      "ocd-bill/b5aced4c-a142-411f-b7e4-11d0bb235828",
+      "HB 1711",
+      "authorizing the state to report mental health data for firearms background check purposes and providing for processes for confiscation of firearms following certain mental health-related court proceedings and for relief from mental health-related firearms disabilities.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "2024-01-03",
+      "2024-10-24",
+      "Inexpedient to Legislate, Senate Rule 3-23, Adjournment 10/10/2024;  SJ 18",
+      "2024-03-28",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b8255a37-2de4-41a9-a379-d42699d0c53d",
+        "latest version",
+        "",
+        "ocd-bill/b5aced4c-a142-411f-b7e4-11d0bb235828",
+        "{}",
+        ""
+      ],
+      [
+        "f3a5a180-383c-4691-9510-b4ef51962820",
+        "Amendment #2024-0431h",
+        "",
+        "ocd-bill/b5aced4c-a142-411f-b7e4-11d0bb235828",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

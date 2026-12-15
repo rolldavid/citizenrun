@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:30:14.01654+00",
+      "2026-10-30 23:30:14.016562+00",
+      "{}",
+      "ocd-vote/9c2236fb-936d-4d12-86ed-601f79e822a8",
+      "",
+      "Motion to Read a Third Time and Pass as Amended - Adopted Roll Call 557",
+      "{}",
+      "2026-02-24",
+      "pass",
+      "ocd-bill/592f8731-f96e-47a5-b18a-6484a2cadfd9",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "0",
+      "SB227#upper#557"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ebee240f-953a-4430-9926-fa8305e12db1",
+        "yes",
+        "28",
+        "ocd-vote/9c2236fb-936d-4d12-86ed-601f79e822a8"
+      ],
+      [
+        "8f6c08ef-0206-4d5e-8ee7-f8bb5531947f",
+        "no",
+        "4",
+        "ocd-vote/9c2236fb-936d-4d12-86ed-601f79e822a8"
+      ],
+      [
+        "2a284c32-6196-4a0b-8894-04613926096c",
+        "abstain",
+        "0",
+        "ocd-vote/9c2236fb-936d-4d12-86ed-601f79e822a8"
+      ],
+      [
+        "40cc12dd-b5b2-474d-b5cc-e6a2f21daddc",
+        "not voting",
+        "3",
+        "ocd-vote/9c2236fb-936d-4d12-86ed-601f79e822a8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-29 20:15:42.413276+00",
+      "2026-11-25 23:15:38.551188+00",
+      "{\"AL_BILL_ID\": \"22284703\"}",
+      "ocd-bill/592f8731-f96e-47a5-b18a-6484a2cadfd9",
+      "SB 227",
+      "Office of Occupational and Professional Licensing established within Alabama Department of Workforce, powers and duties of Secretary of Workforce and executive director specified, Sunset Committee to consider transfer to office in recommendation for modification",
+      "{bill}",
+      "{\"Occupational Licensing Boards\"}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-01-29T05:00:00+00:00",
+      "2026-02-25T05:00:00+00:00",
+      "Read for the first time and referred to the House Committee on County and Municipal Government",
+      "2026-02-24T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7150de31-3117-4522-be90-362eda151f64",
+        "Introduced",
+        "",
+        "ocd-bill/592f8731-f96e-47a5-b18a-6484a2cadfd9",
+        "{}",
+        ""
+      ],
+      [
+        "6400e0a6-6d41-4c4a-950c-a460762cf937",
+        "Engrossed",
+        "",
+        "ocd-bill/592f8731-f96e-47a5-b18a-6484a2cadfd9",
+        "{}",
+        ""
+      ],
+      [
+        "1b306fe3-de19-4b70-96d5-53e0a2b3c5ae",
+        "Coleman-Madison motion to Adopt - Lost Roll Call 556",
+        "",
+        "ocd-bill/592f8731-f96e-47a5-b18a-6484a2cadfd9",
+        "{}",
+        ""
+      ],
+      [
+        "2698ef53-b590-4e7a-9cee-e08b08686a3c",
+        "Smitherman motion to Adopt - Adopted Roll Call 555",
+        "",
+        "ocd-bill/592f8731-f96e-47a5-b18a-6484a2cadfd9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

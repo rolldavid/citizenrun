@@ -25,6 +25,7 @@ import {
   assertPathAllowed,
   hostIsOrUnder,
   isForbiddenHost,
+  isSharedStorageHost,
   keyedApiFor,
   keyRegisteredHosts,
   keyedApiGapMs,
@@ -531,6 +532,15 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       await hostModes();
       const loaded = new HostRegistry(bucket);
       await loaded.load();
+      // In CI, a first-request 403 mark on shared object storage is one the rule no longer sets
+      // (a 403 there is one object's answer): it is lifted, so the host is asked again.
+      if (deps.isCi) {
+        const lifted = loaded.liftSharedStorageBlocks();
+        if (lifted.length > 0) {
+          await loaded.save();
+          log.info('fetch.hosts_lifted', { reason: 'shared_storage_403', hosts: lifted.join(',') });
+        }
+      }
       return loaded;
     })();
     return registryLoad;
@@ -764,7 +774,11 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         if (status === 403) {
           const head = fetchClass === 'api' ? bodyHeadOf(scan) : undefined;
           // An API that answers "Token is required" has answered; the host is not refusing us.
-          const answered = fetchClass === 'api' && scanned.includes(TOKEN_REQUIRED_TEXT);
+          // Shared object storage answers 403 for a key that does not exist: that object's answer,
+          // not the host refusing us. A challenge page from either was caught above.
+          const answered =
+            (fetchClass === 'api' && scanned.includes(TOKEN_REQUIRED_TEXT)) ||
+            isSharedStorageHost(target.url.hostname);
           return firstRequest && !answered
             ? { kind: 'block', status, reason: 'first_request_403' }
             : {

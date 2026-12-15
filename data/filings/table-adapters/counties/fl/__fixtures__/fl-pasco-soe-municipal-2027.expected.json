@@ -1,0 +1,201 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-pasco-soe-municipal-2027|2027-04-13|new port richey councilperson|Bertell C. Butler, IV",
+      "election_kind": "general",
+      "row": {
+        "name": "Bertell C. Butler, IV",
+        "first_name": "Bertell",
+        "middle_name": "C.",
+        "last_name": "Butler",
+        "suffix": "iv",
+        "office_text": "New Port Richey Councilperson",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-13",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-municipal-2027|2027-04-13|new port richey councilperson|Jacqueline R. Phillips",
+      "election_kind": "general",
+      "row": {
+        "name": "Jacqueline R. Phillips",
+        "first_name": "Jacqueline",
+        "middle_name": "R.",
+        "last_name": "Phillips",
+        "suffix": null,
+        "office_text": "New Port Richey Councilperson",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-13",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-municipal-2027|2027-04-13|new port richey councilperson|Marlowe Jones",
+      "election_kind": "general",
+      "row": {
+        "name": "Marlowe Jones",
+        "first_name": "Marlowe",
+        "middle_name": null,
+        "last_name": "Jones",
+        "suffix": null,
+        "office_text": "New Port Richey Councilperson",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-13",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-municipal-2027|2027-04-13|new port richey councilperson|MJ Faqouseh",
+      "election_kind": "general",
+      "row": {
+        "name": "MJ Faqouseh",
+        "first_name": "MJ",
+        "middle_name": null,
+        "last_name": "Faqouseh",
+        "suffix": null,
+        "office_text": "New Port Richey Councilperson",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-13",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-municipal-2027|2027-04-13|port richey councilperson|Matthew J. Douglas",
+      "election_kind": "general",
+      "row": {
+        "name": "Matthew J. Douglas",
+        "first_name": "Matthew",
+        "middle_name": "J.",
+        "last_name": "Douglas",
+        "suffix": null,
+        "office_text": "Port Richey Councilperson",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-13",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-municipal-2027|2027-04-13|port richey councilperson|Patricia S. Deremer",
+      "election_kind": "general",
+      "row": {
+        "name": "Patricia S. Deremer",
+        "first_name": "Patricia",
+        "middle_name": "S.",
+        "last_name": "Deremer",
+        "suffix": null,
+        "office_text": "Port Richey Councilperson",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-13",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-municipal-2027|2027-04-13|port richey councilperson|Robert A. Hubbard",
+      "election_kind": "general",
+      "row": {
+        "name": "Robert A. Hubbard",
+        "first_name": "Robert",
+        "middle_name": "A.",
+        "last_name": "Hubbard",
+        "suffix": null,
+        "office_text": "Port Richey Councilperson",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-13",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-municipal-2027|2027-04-13|zephyrhills councilperson, seat 2|Georgina Rivera-Singletary",
+      "election_kind": "general",
+      "row": {
+        "name": "Georgina Rivera-Singletary",
+        "first_name": "Georgina",
+        "middle_name": null,
+        "last_name": "Rivera-Singletary",
+        "suffix": null,
+        "office_text": "Zephyrhills Councilperson, Seat 2",
+        "district_text": "2",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-13",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-municipal-2027|2027-04-13|zephyrhills councilperson, seat 2|Tracy F. Mahon",
+      "election_kind": "general",
+      "row": {
+        "name": "Tracy F. Mahon",
+        "first_name": "Tracy",
+        "middle_name": "F.",
+        "last_name": "Mahon",
+        "suffix": null,
+        "office_text": "Zephyrhills Councilperson, Seat 2",
+        "district_text": "2",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-13",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41"
+      }
+    },
+    {
+      "filing_key": "FL|fl-pasco-soe-municipal-2027|2027-04-13|zephyrhills mayor|Melonie Bahr Monson",
+      "election_kind": "general",
+      "row": {
+        "name": "Melonie Bahr Monson",
+        "first_name": "Melonie",
+        "middle_name": "Bahr",
+        "last_name": "Monson",
+        "suffix": null,
+        "office_text": "Zephyrhills Mayor",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-13",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "NPA"
+  ],
+  "statusLabels": [
+    "Prefiled"
+  ]
+}

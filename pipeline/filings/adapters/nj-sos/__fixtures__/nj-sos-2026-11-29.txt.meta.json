@@ -1,0 +1,18 @@
+{
+  "url": "https://www.nj.gov/state/elections/election-information-2026.shtml",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "c66f347f8e621bf4eb31c6796bbf167ddc604cc6239f0eeb1ca3877d2754e38e",
+  "contentType": "text/plain",
+  "originalSha256": "478acb7afbfcda0b0a44e49e257a73f56c744fb340818b7fc733b94adbe4dcc2",
+  "transformations": [
+    "the original is the combined text layer of the four official lists of 2026, read with unpdf 2.2.2 and combined by combineNjParts",
+    "primary U.S. Senate PDF sha256 4387f819286cdceeb33ed428d949397a2b39b2359e047628b2149cffdf513468; primary U.S. House PDF sha256 866f06b88263c3cec98f226ae995efa52f0c5e3ca98005288c24395fa328e294",
+    "general U.S. Senate PDF sha256 f1458af2e44ef482ed01314ddadc515dc351d7b6c963533ba5504ea5a873422e; general U.S. House PDF sha256 d1816b5eaf0edcd287159047da6ccbbe33e8152546e4ac2f57755fcc28b0f603",
+    "kept two parts, the general U.S. House list and the primary U.S. Senate list, and dropped the other two",
+    "kept 18 of 96 candidate lines (13 of 35 and all 5), each with its designation and county slogan lines, and the district headings of the kept ones, in file order",
+    "kept the first page header, office heading, column header and title line of each part and dropped their repeats on later pages",
+    "every address line overwritten with 123 Fixture St, its place line with Testville, ZZ 00000 (split as Testville, ZZ and 00000 where the ZIP wrapped)",
+    "rewrote each part's totals section to count the kept candidate lines by designation",
+    "the lists carry no phone or email text, so none was overwritten"
+  ]
+}

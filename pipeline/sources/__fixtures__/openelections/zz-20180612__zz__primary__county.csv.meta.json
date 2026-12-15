@@ -1,0 +1,5 @@
+{
+  "url": "https://example.test/zz/openelections",
+  "fixture": true,
+  "synthetic": "Hand-written ZZ rows of a primary in the OpenElections statewide county layout; every name is a fixture name."
+}

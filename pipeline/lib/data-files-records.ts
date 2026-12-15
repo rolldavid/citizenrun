@@ -897,6 +897,28 @@ const JurisdictionKeySchema = z
     'not a jurisdiction key',
   );
 
+/** A name list of the executive actions key: 1 to 20 distinct names, each as the client writes it. */
+const LegistarNamesSchema = z
+  .array(z.string().min(1).max(200))
+  .min(1)
+  .max(20)
+  .superRefine((names, ctx) => {
+    const seen = new Set<string>();
+    names.forEach((name, i) => {
+      if (name.trim() !== name) issue(ctx, [i], 'a name is written without surrounding spaces');
+      if (seen.has(name)) issue(ctx, [i], 'names are distinct');
+      seen.add(name);
+    });
+  });
+
+/** The `executive_actions` key of a client: its verified veto statuses and action names. */
+export const LegistarExecutiveActionsSchema = z.strictObject({
+  veto_status_names: LegistarNamesSchema,
+  veto_action_names: LegistarNamesSchema,
+  verified_on: IsoDateSchema,
+});
+export type LegistarExecutiveActions = z.infer<typeof LegistarExecutiveActionsSchema>;
+
 const LegistarClientSchema = z
   .strictObject({
     client: z
@@ -912,6 +934,9 @@ const LegistarClientSchema = z
       .min(1)
       .max(50),
     from: IsoDateSchema,
+    // PIPE-records-executive: the client's verified veto statuses and history action names, each
+    // as the client writes it; absent for a client with none.
+    executive_actions: LegistarExecutiveActionsSchema.optional(),
   })
   .superRefine((entry, ctx) => {
     if (entry.body !== `legistar:${entry.client}`) {
@@ -1102,7 +1127,8 @@ export const RULE_FILE_MISSING = 'a votes body of Congress or a state needs its 
  * body has a motion-rule file exactly when its tier is congress or state and
  * its coverage is votes (a local body never has one); a local votes body has its Legistar clients
  * entry; a clients entry whose body bodies.yaml lists names a local body with that client; the
- * clients' office types are office types; an earlier office's body is a body; a salience family
+ * clients' office types are office types; no two local bodies (or clients) seat one office type of
+ * one jurisdiction; an earlier office's body is a body; a salience family
  * is a rubric family; an aliases file is named after an upper-case state code.
  */
 export function checkRecordsFiles(
@@ -1220,6 +1246,66 @@ function checkLocalFiles(
       }
     });
   });
+  // One local body per jurisdiction and office type: two would seat the same offices and list
+  // each record twice (12a T-record_bodies, "Which offices sit in a body"). Where a city's own
+  // vote set or CivicClerk tenant (12a 1.3) and a Legistar client read one council, the named
+  // set's body stays and the Legistar client's is the finding; otherwise the later entry is.
+  const sourceOf = (key: string, client: string | null): string =>
+    bodyByKey.get(key)?.source ??
+    (client !== null && /^(socrata|civicclerk)-/.test(client) ? 'other' : 'legistar');
+  const twice = (
+    entries: readonly {
+      key: string;
+      client: string | null;
+      jurisdiction: string | null;
+      types: readonly string[];
+    }[],
+  ): number[] => {
+    const flagged = new Set<number>();
+    entries.forEach((a, i) => {
+      entries.forEach((b, j) => {
+        if (j <= i || a.jurisdiction === null || a.jurisdiction !== b.jurisdiction) return;
+        if (!a.types.some((type) => b.types.includes(type))) return;
+        const aLegistar = sourceOf(a.key, a.client) === 'legistar';
+        const bLegistar = sourceOf(b.key, b.client) === 'legistar';
+        flagged.add(aLegistar && !bLegistar ? i : j);
+      });
+    });
+    return [...flagged].sort((x, y) => x - y);
+  };
+  const localBodies = bodies.flatMap((entry, i) =>
+    entry.tier === 'local'
+      ? [
+          {
+            i,
+            key: entry.key,
+            client: entry.legistar_client,
+            jurisdiction: entry.jurisdiction,
+            types: entry.office_type_ids,
+          },
+        ]
+      : [],
+  );
+  for (const k of twice(localBodies)) {
+    at(
+      'data/records/bodies.yaml',
+      `[${String(localBodies[k]?.i ?? k)}].jurisdiction`,
+      'another local body seats the same office type of this jurisdiction',
+    );
+  }
+  const clientEntries = clients.map((entry) => ({
+    key: entry.body,
+    client: entry.client,
+    jurisdiction: entry.jurisdiction,
+    types: entry.office_type_ids,
+  }));
+  for (const k of twice(clientEntries)) {
+    at(
+      'data/records/legistar-clients.yaml',
+      `[${String(k)}].jurisdiction`,
+      'another client seats the same office type of this jurisdiction',
+    );
+  }
   (files.priorOffice ?? []).forEach((entry, i) => {
     if (!bodyByKey.has(entry.body)) {
       at(

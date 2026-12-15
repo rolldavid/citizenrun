@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { civicId } from '../bundle/civic-id.ts';
 import type { CivicTable } from '../bundle/civic-id.ts';
 import {
+  attendanceKey,
   bodyKey,
   bodyMemberKey,
+  committeeKey,
+  committeeSeatKey,
   claimEvidenceKey,
   claimKey,
   congressMeasureKey,
   congressMeasureTypeOf,
+  executiveActionKey,
   familyKey,
   measureLabelKey,
   measureSlug,
@@ -15,10 +19,14 @@ import {
   measureVersionKey,
   memberVoteKey,
   openStatesMeasureKey,
+  parseAttendanceKey,
   parseBodyKey,
   parseBodyMemberKey,
   parseClaimEvidenceKey,
   parseClaimKey,
+  parseCommitteeKey,
+  parseCommitteeSeatKey,
+  parseExecutiveActionKey,
   parseFamilyKey,
   parseMeasureKey,
   parseMeasureLabelKey,
@@ -31,6 +39,7 @@ import {
   personQuoteKey,
   quoteHash16,
   rollCallKey,
+  sessionPeriodKey,
   splitClaimsTargetKey,
   textVersionCode,
 } from './keys.ts';
@@ -468,5 +477,223 @@ describe('malformed parts', () => {
   it('a split-claims target key is not a claim key', () => {
     expect(parseClaimKey('bioguide:X000001|*')).toBeNull();
     expect(parseClaimKey(`${PIPE_PERSON}|*`)).toBeNull();
+  });
+});
+
+describe('committee and attendance keys', () => {
+  const ORG = 'ocd-organization/5b8e8d4c-1f2a-4b3c-9d4e-5f6a7b8c9d0e';
+
+  it('committee keys round-trip', () => {
+    expect(committeeKey({ congressThomasId: 'HSAG' })).toBe('congress-committee:HSAG');
+    expect(parseCommitteeKey('congress-committee:HSAG')).toEqual({
+      source: 'congress',
+      thomasId: 'HSAG',
+      parentThomasId: null,
+    });
+    expect(committeeKey({ congressThomasId: 'HSAG15' })).toBe('congress-committee:HSAG15');
+    expect(parseCommitteeKey('congress-committee:HSAG15')).toEqual({
+      source: 'congress',
+      thomasId: 'HSAG15',
+      parentThomasId: 'HSAG',
+    });
+    const state = committeeKey({ openstatesOrgId: ORG });
+    expect(state).toBe(`openstates:${ORG}`);
+    expect(parseCommitteeKey(state)).toEqual({ source: 'openstates', organizationId: ORG });
+  });
+
+  it('a five-letter thomas id is refused', () => {
+    expect(() => committeeKey({ congressThomasId: 'HSAGX' })).toThrow(RangeError);
+    expect(parseCommitteeKey('congress-committee:HSAGX')).toBeNull();
+    expect(() => committeeKey({ congressThomasId: 'hsag' })).toThrow(RangeError);
+    expect(() => committeeKey({ congressThomasId: 'HSAG1' })).toThrow(RangeError);
+    expect(parseCommitteeKey('congress-committee:HSAG123')).toBeNull();
+    expect(() => committeeKey({ openstatesOrgId: 'ocd-organization/not-a-uuid' })).toThrow(
+      RangeError,
+    );
+    expect(parseCommitteeKey(`openstates:${ORG.toUpperCase()}`)).toBeNull();
+    expect(
+      parseCommitteeKey('openstates:ocd-bill/5b8e8d4c-1f2a-4b3c-9d4e-5f6a7b8c9d0e'),
+    ).toBeNull();
+  });
+
+  it('committee seat keys round-trip, a person key with a pipe included', () => {
+    const seat = committeeSeatKey('congress-committee:SSAF', 'bioguide:X000001');
+    expect(seat).toBe('congress-committee:SSAF|bioguide:X000001');
+    expect(parseCommitteeSeatKey(seat)).toEqual({
+      committeeKey: 'congress-committee:SSAF',
+      personKey: 'bioguide:X000001',
+    });
+    const piped = committeeSeatKey(`openstates:${ORG}`, 'filing:ZZ|a|b');
+    expect(parseCommitteeSeatKey(piped)).toEqual({
+      committeeKey: `openstates:${ORG}`,
+      personKey: 'filing:ZZ|a|b',
+    });
+    expect(() => committeeSeatKey('congress-committee:SSA', 'bioguide:X000001')).toThrow(
+      RangeError,
+    );
+    expect(() => committeeSeatKey('congress-committee:SSAF', '')).toThrow(RangeError);
+    expect(parseCommitteeSeatKey('congress-committee:SSAF')).toBeNull();
+    expect(parseCommitteeSeatKey('congress-committee:SSAF|')).toBeNull();
+  });
+
+  it('session period keys replace spaces', () => {
+    expect(sessionPeriodKey('2023 Special Session 1')).toBe('s2023-Special-Session-1');
+    expect(sessionPeriodKey('2025-2026')).toBe('s2025-2026');
+    expect(sessionPeriodKey('89(1)')).toBe('s89-1-');
+    expect(sessionPeriodKey('2023  /  2024')).toBe('s2023-2024');
+    expect(() => sessionPeriodKey('')).toThrow(RangeError);
+  });
+
+  it('a session period key is cut to 60 characters after the s', () => {
+    const key = sessionPeriodKey('x'.repeat(70));
+    expect(key).toBe(`s${'x'.repeat(60)}`);
+    expect(parseAttendanceKey(`tx-house|openstates:p|${key}`)?.periodKind).toBe('session');
+  });
+
+  it('attendance keys round-trip', () => {
+    const congress = attendanceKey('us-house', 'bioguide:X000001', 'c119');
+    expect(congress).toBe('us-house|bioguide:X000001|c119');
+    expect(parseAttendanceKey(congress)).toEqual({
+      bodyKey: 'us-house',
+      personKey: 'bioguide:X000001',
+      periodKey: 'c119',
+      periodKind: 'congress',
+    });
+    const session = attendanceKey(
+      'tx-house',
+      'openstates:ocd-person/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+      sessionPeriodKey('89(1)'),
+    );
+    expect(parseAttendanceKey(session)).toEqual({
+      bodyKey: 'tx-house',
+      personKey: 'openstates:ocd-person/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+      periodKey: 's89-1-',
+      periodKind: 'session',
+    });
+    const term = attendanceKey('us-senate', 'filing:ZZ|a|b', 'term');
+    expect(parseAttendanceKey(term)).toEqual({
+      bodyKey: 'us-senate',
+      personKey: 'filing:ZZ|a|b',
+      periodKey: 'term',
+      periodKind: 'term',
+    });
+  });
+
+  it('an attendance key with a bad part is refused', () => {
+    expect(() => attendanceKey('us-house', 'bioguide:X000001', 'c0')).toThrow(RangeError);
+    expect(() => attendanceKey('us-house', 'bioguide:X000001', 'c1191')).toThrow(RangeError);
+    expect(() => attendanceKey('us-house', 'bioguide:X000001', 's')).toThrow(RangeError);
+    expect(() => attendanceKey('us-house', 'bioguide:X000001', 's a')).toThrow(RangeError);
+    expect(() => attendanceKey('us-house', 'bioguide:X000001', 'terms')).toThrow(RangeError);
+    expect(() => attendanceKey('legistar:seattle', 'bioguide:X000001', 'term')).toThrow(RangeError);
+    expect(() => attendanceKey('us-house', '', 'term')).toThrow(RangeError);
+    expect(parseAttendanceKey('us-house|bioguide:X000001')).toBeNull();
+    expect(parseAttendanceKey('us-house||term')).toBeNull();
+    expect(parseAttendanceKey('us-house|bioguide:X000001|c007')).toBeNull();
+    expect(parseAttendanceKey('xx-house|bioguide:X000001|term')).toBeNull();
+  });
+});
+
+describe('executive action keys', () => {
+  const ROUND_TRIPS: [Parameters<typeof executiveActionKey>[0], string][] = [
+    [
+      { scope: 'US', kind: 'bill_signed', ref: 'congress:119:hr:2102' },
+      'exec:US:bill_signed:congress:119:hr:2102',
+    ],
+    [
+      { scope: 'US', kind: 'bill_vetoed', ref: 'congress:118:sjres:9' },
+      'exec:US:bill_vetoed:congress:118:sjres:9',
+    ],
+    [
+      { scope: 'ZZ', kind: 'bill_line_item_veto', ref: `openstates:${BILL}` },
+      `exec:ZZ:bill_line_item_veto:openstates:${BILL}`,
+    ],
+    [
+      { scope: 'US', kind: 'bill_pocket_veto', ref: 'congress:118:hr:7' },
+      'exec:US:bill_pocket_veto:congress:118:hr:7',
+    ],
+    [
+      { scope: 'ZZ', kind: 'bill_became_law_unsigned', ref: `openstates:${BILL}` },
+      `exec:ZZ:bill_became_law_unsigned:openstates:${BILL}`,
+    ],
+    [
+      { scope: 'ZZ', kind: 'veto_overridden', ref: `openstates:${BILL}@2025-04-02` },
+      `exec:ZZ:veto_overridden:openstates:${BILL}@2025-04-02`,
+    ],
+    [{ scope: 'US', kind: 'executive_order', ref: '14148' }, 'exec:US:executive_order:14148'],
+    [
+      { scope: 'US', kind: 'tie_breaking_vote', ref: 'senate:119:1:72' },
+      'exec:US:tie_breaking_vote:senate:119:1:72',
+    ],
+    [
+      { scope: 'ZZ', kind: 'agreement_287g', ref: 'fixture-county-sheriff@2025-02-20' },
+      'exec:ZZ:agreement_287g:fixture-county-sheriff@2025-02-20',
+    ],
+    [
+      { scope: 'ZZ', kind: 'matter_vetoed', ref: 'legistar:fixture-city:4410@2025-06-11' },
+      'exec:ZZ:matter_vetoed:legistar:fixture-city:4410@2025-06-11',
+    ],
+  ];
+
+  it.each(ROUND_TRIPS.map(([parts, key]) => [parts.kind, parts, key] as const))(
+    '%s round-trips',
+    (_kind, parts, key) => {
+      expect(executiveActionKey(parts)).toBe(key);
+      expect(parseExecutiveActionKey(key)).toEqual(parts);
+    },
+  );
+
+  it('covers every kind', () => {
+    expect(new Set(ROUND_TRIPS.map(([parts]) => parts.kind)).size).toBe(10);
+  });
+
+  it('a key over 300 characters is refused by the builder and the parser', () => {
+    const ref = '9'.repeat(300 - 'exec:US:executive_order:'.length);
+    expect(executiveActionKey({ scope: 'US', kind: 'executive_order', ref })).toHaveLength(300);
+    expect(() =>
+      executiveActionKey({ scope: 'US', kind: 'executive_order', ref: `${ref}9` }),
+    ).toThrow(RangeError);
+    expect(parseExecutiveActionKey(`exec:US:executive_order:${ref}9`)).toBeNull();
+  });
+
+  it('a reference of the wrong form for its kind is refused', () => {
+    expect(() =>
+      executiveActionKey({ scope: 'US', kind: 'bill_signed', ref: 'senate:119:1:72' }),
+    ).toThrow(RangeError);
+    expect(() =>
+      executiveActionKey({ scope: 'US', kind: 'veto_overridden', ref: 'congress:118:hr:7' }),
+    ).toThrow(RangeError);
+    expect(() =>
+      executiveActionKey({
+        scope: 'ZZ',
+        kind: 'agreement_287g',
+        ref: 'Fixture Sheriff@2025-02-20',
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
+      executiveActionKey({
+        scope: 'ZZ',
+        kind: 'matter_vetoed',
+        ref: 'legistar:fixture-city:4410@2025-02-30',
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
+      executiveActionKey({ scope: 'US', kind: 'tie_breaking_vote', ref: 'congress:119:hr:2102' }),
+    ).toThrow(RangeError);
+    expect(() => executiveActionKey({ scope: 'US', kind: 'executive_order', ref: '' })).toThrow(
+      RangeError,
+    );
+    expect(() => executiveActionKey({ scope: 'us', kind: 'executive_order', ref: '1' })).toThrow(
+      RangeError,
+    );
+  });
+
+  it('the parser returns null for anything that is not exactly the form', () => {
+    expect(parseExecutiveActionKey('exec:US:proclamation:10886')).toBeNull();
+    expect(parseExecutiveActionKey('exec:USA:executive_order:14148')).toBeNull();
+    expect(parseExecutiveActionKey('exec:US:executive_order:')).toBeNull();
+    expect(parseExecutiveActionKey('exec:US:bill_signed:congress:119:hr')).toBeNull();
+    expect(parseExecutiveActionKey('US:executive_order:14148')).toBeNull();
+    expect(parseExecutiveActionKey('exec:US:executive_order:14 148')).toBeNull();
   });
 });

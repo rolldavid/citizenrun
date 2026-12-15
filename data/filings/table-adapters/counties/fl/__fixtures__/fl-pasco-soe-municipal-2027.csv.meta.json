@@ -1,0 +1,13 @@
+{
+  "url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=pasco&election=41",
+  "fetchedAt": "2026-12-14T20:04:18.000Z",
+  "sha256": "9959d780b4eb2010ddf885b42a7932dd1314855fd93a264e3dc177f2179ef724",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "a34e025de756de790981431109bcc104dd6c31036cc16f07b91755bda578b766",
+  "transformations": [
+    "columns Address1, City, State and Zip overwritten with 123 Fixture St, Testville, ZZ and 00000 in every kept row; Address2 emptied",
+    "column email overwritten with fixture@example.test in every kept row",
+    "columns phone1 and phone2 overwritten with 555-0100 where the list gave a value, left empty where it gave none",
+    "fields quoted only where needed, and CRLF line ends converted to LF"
+  ]
+}

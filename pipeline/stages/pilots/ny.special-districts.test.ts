@@ -10,11 +10,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nyRules } from '@citizenrun/rules/states/ny';
 import { nySpecialDistrictsPart } from '@citizenrun/rules/states/ny/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { SidecarSchema } from '../../testing/saved-sample.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
@@ -396,5 +398,150 @@ describe('New York special districts', () => {
     ]);
     expect(electionsOf(run, officeOf('206847', 'special-district-other').slug)).toEqual([]);
     expect(electionsOf(run, officeOf('153088', 'special-district-other').slug)).toEqual([]);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/ny), expanded with the
+// registered New York module over this family's saved units. Every expected value is written by
+// hand from the cited sections of the Town Law, the General Municipal Law and the Public Officers
+// Law. Only the fire districts elect: every other block is appointed or chosen by members, and an
+// unclassified district keeps its bare placeholder.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ny');
+const LAWS = 'https://legislation.nysenate.gov/pdf/laws/';
+
+// An office's power rows, compared sorted by power id.
+type PowerRow = [string, number, string | null, string | null];
+
+const COMMISSIONER_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    2,
+    'the board of supervisors shall assess and levy upon the taxable real property within the several fire districts the amounts to be raised by tax for the purposes of the respective districts as specified in such annual fire district budget',
+    `${LAWS}TWN181/`,
+  ],
+  [
+    'public-employee-bargaining',
+    3,
+    'May employ such persons as may be necessary to effectuate the objects and purposes of the district. Persons may be employed as paid firefighters, however, only after a public hearing in relation to such employment. Any such hearing shall be held by the board of fire commissioners and the notice of the hearing shall state the time when and place in the district where the hearing will be held, the number of paid firefighters to be employed and the total annual amount to be spent for the salaries or other compensation of such firefighters.',
+    `${LAWS}TWN176/`,
+  ],
+  [
+    'public-fund-investment',
+    3,
+    'The board of fire commissioners shall designate in the manner provided by section ten of the general municipal law the depositaries in which the fire district treasurer shall, within ten days, deposit and secure all moneys coming into his or her hands by virtue of his or her office.',
+    `${LAWS}TWN177/`,
+  ],
+];
+
+const TREASURER_POWERS: readonly PowerRow[] = [
+  [
+    'public-fund-investment',
+    2,
+    'The governing board of any local government or, if the governing board so delegates, the chief fiscal officer or other officer having custody of the moneys may temporarily invest moneys not required for immediate expenditure',
+    `${LAWS}GMU11/`,
+  ],
+];
+
+describe('New York statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nyRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function powersOf(jurisdictionKey: string): [string, PowerRow[]][] {
+    return officesOf(merged, jurisdictionKey).map((office) => [
+      office.office_type_id,
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office.slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)),
+    ]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Town Law 181(4), 176(18-a) and 177 give the commissioners three powers; the treasurer, the
+    // district's fiscal officer (177), invests only when the board delegates it (General Municipal
+    // Law 11(2)(a)). Neither type has a national default, so these rows are all they get.
+    for (const pid6 of ['206847', '205041']) {
+      expect(powersOf(`census:${pid6}`), pid6).toEqual([
+        ['fire-district-board', COMMISSIONER_POWERS],
+        ['special-district-other', TREASURER_POWERS],
+      ]);
+    }
+    // The placeholder of an unclassified district has no entry, so no power row.
+    expect(powersOf('census:153088')).toEqual([['special-district-other', []]]);
+    // Every fire block's two entries carry the same lists.
+    const fire = merged.template.template.special_districts.filter((b) => b.elected.value);
+    expect(fire.map((b) => b.key)).toEqual([
+      'fire-island-fire-district',
+      'salisbury-fire-district',
+      'belfast-fire-district',
+      'fire-district',
+    ]);
+    for (const block of fire) {
+      expect(
+        block.offices.map((o) => [o.office_type, o.powers.map((p) => [p.power, p.relevance])]),
+        block.key,
+      ).toEqual([
+        [
+          'fire-district-board',
+          [
+            ['property-tax-levy', 2],
+            ['public-employee-bargaining', 3],
+            ['public-fund-investment', 3],
+          ],
+        ],
+        ['special-district-other', [['public-fund-investment', 2]]],
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Public Officers Law 4(1): no section of the Town Law fixes when a commissioner's or a
+    // treasurer's term begins, so it is the first day of January after the election, whichever
+    // day of the year the district votes (December, July on Fire Island, November in Salisbury).
+    const rule = {
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: `${LAWS}PBO4/`,
+      quote:
+        'The term of office of an elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next after his election, if the commencement thereof be not otherwise fixed by law.',
+      citation: 'N.Y. Public Officers Law § 4(1)',
+    };
+    const entries = merged.template.template.special_districts.flatMap((b) => b.offices);
+    expect(entries).toHaveLength(8);
+    for (const entry of entries) {
+      expect(entry.term_start, entry.key).toEqual(rule);
+    }
+    expect(termStartDate(rule.value, 2026)).toBe('2027-01-01');
+    expect(termStartDate(rule.value, 2029)).toBe('2030-01-01');
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Town Law 174(3): commissioners "shall receive no compensation" (pay none, cited), and the
+    // treasurer is paid what the commissioners determine, with no cap ({ local: true }, every
+    // column null). No section read sets a maximum, so no office has a pay maximum.
+    const columns = (pid6: string) =>
+      officesOf(merged, `census:${pid6}`).map((o) => [
+        o.office_type_id,
+        o.pay_kind,
+        o.pay_amount_cents,
+        o.pay_period,
+        o.pay_max_cents,
+        o.pay_max_period,
+      ]);
+    for (const pid6 of ['206847', '205041']) {
+      expect(columns(pid6), pid6).toEqual([
+        ['fire-district-board', 'none', 0, 'year', null, null],
+        ['special-district-other', null, null, null, null, null],
+      ]);
+    }
+    expect(columns('153088')).toEqual([['special-district-other', null, null, null, null, null]]);
   });
 });

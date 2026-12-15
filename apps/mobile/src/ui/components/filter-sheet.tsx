@@ -18,6 +18,8 @@ import { StickyFooter } from './sticky-footer';
 import { Text } from './text';
 
 export type FilterSheetProps = {
+  /** Use a dialog when the desktop has no room for a panel beside the results. */
+  dialog?: boolean;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -164,6 +166,7 @@ function Panel({
  * sections' controls, what they apply and when, and the apply button's words are the caller's.
  */
 export function FilterSheet({
+  dialog = false,
   open,
   onClose,
   title,
@@ -176,7 +179,7 @@ export function FilterSheet({
 }: FilterSheetProps): JSX.Element | null {
   const { breakpoint } = useBreakpoint();
 
-  if (breakpoint === 'expanded') {
+  if (breakpoint === 'expanded' && !dialog) {
     return open ? (
       <Panel
         onClose={onClose}

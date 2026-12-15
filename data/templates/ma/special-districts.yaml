@@ -81,8 +81,24 @@ special_districts:
         schedule: 'ma_district_town_election'
         track_set: 'ma_district_town_nomination'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section32'
+            quote: 'To this end, an authority shall fix the rents for dwelling units in its projects in accordance with regulations issued by the department'
+            citation: 'M.G.L. c. 121B, § 32'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section7'
+            quote: 'may employ counsel, an executive director who shall be ex officio secretary of the authority, a treasurer who may be a member of the authority and such other officers, agents and employees as it deems necessary or proper, and shall determine their qualifications, duties and compensation'
+            citation: 'M.G.L. c. 121B, § 7'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section11'
+            quote: 'To invest in securities legal for the investment of funds of savings banks any funds held by it and not required for immediate disbursement'
+            citation: 'M.G.L. c. 121B, § 11(i)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

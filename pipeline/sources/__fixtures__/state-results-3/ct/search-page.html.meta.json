@@ -1,0 +1,11 @@
+{
+  "url": "https://electionhistory.ct.gov/search",
+  "fetchedAt": "2026-12-14T16:49:00.000Z",
+  "sha256": "632a8ada3409cd697b1d8c5be6b5e679d2fdcb47e1144757a9e541dd8c1f61a7",
+  "contentType": "text/html",
+  "originalSha256": "08dbb0acd25e638ba763dce6db1062d234f2e2d9a1d7e5aa87b47939621aca36",
+  "transformations": [
+    "kept the title and the script element __NEXT_DATA__ only, in a bare document",
+    "kept of that script's JSON only props.pageProps.suggestions.events, its first 60 entries unchanged and in order, written without spaces"
+  ]
+}

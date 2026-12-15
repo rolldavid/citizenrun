@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { moRules } from '@citizenrun/rules/states/mo';
 import {
   MO_COUNTY_MIDTERM,
   MO_COUNTY_PARTISAN,
@@ -17,7 +18,9 @@ import {
 } from '@citizenrun/rules/states/mo/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -464,5 +467,337 @@ describe('Missouri counties fragment', () => {
       ['independent', '2026-07-27', '17:00'],
       ['write_in', '2026-10-23', '17:00'],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, data/templates/mo, expanded with the
+// registered Missouri module over the same captured counties. Every expected value is written by
+// hand from the fragment and the cited sections of the Revised Statutes and the Jackson County
+// charter.
+describe('Missouri statute pass, county', () => {
+  const TEMPLATE_FOLDER = join(repoRoot(), 'data', 'templates', 'mo');
+  const RSMO = (section: string) =>
+    `https://revisor.mo.gov/main/OneSection.aspx?section=${section}`;
+  const CHARTER =
+    'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf';
+  const JACKSON = (where: string) => `Jackson County Constitutional Home Rule Charter, ${where}`;
+  const COMMISSION_POWERS: [string, number, string][] = [
+    ['zoning-land-use', 3, RSMO('64.850')],
+    ['property-tax-levy', 2, RSMO('137.055')],
+    ['police-jail-budget', 2, RSMO('50.610')],
+    ['public-health-programs', 2, RSMO('192.300')],
+    ['local-transport-funding', 2, RSMO('137.555')],
+  ];
+  const LEGISLATURE_POWERS: [string, number, string][] = [
+    ['zoning-land-use', 3, CHARTER],
+    ['building-energy-codes', 2, CHARTER],
+    ['public-health-programs', 2, CHARTER],
+    ['police-jail-budget', 2, CHARTER],
+    ['property-tax-levy', 2, CHARTER],
+  ];
+  type StartRule = {
+    month: number;
+    day: number | null;
+    nth_weekday: { n: number; weekday: string } | null;
+    year_offset: number;
+  };
+  const JANUARY_1: StartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+  let merged: StateTemplate;
+  let lawRun: PilotRun;
+  let classesRun: PilotRun;
+  let jacksonRun: PilotRun;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE_FOLDER);
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(text, {
+      state: 'MO',
+      officeTypeIds,
+      powerIds,
+      rules: moRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('\n'));
+    }
+    merged = result.template;
+    const run = async (folder: string, rename?: [string, string]) => {
+      const units = await loadPilotUnits(join(FIXTURES, folder));
+      return runPilotExpansion({
+        templatePath: TEMPLATE_FOLDER,
+        rules: moRules,
+        units:
+          rename === undefined
+            ? units
+            : {
+                ...units,
+                jurisdictions: units.jurisdictions.map((j) =>
+                  j.source_key === rename[0] ? { ...j, name: rename[1] } : j,
+                ),
+              },
+        today: TODAY,
+        now: NOW,
+      });
+    };
+    lawRun = await run('general-law');
+    classesRun = await run('classes');
+    // The charter entries are narrowed by name: the captured charter county's unit stands in for
+    // Jackson County under that name.
+    jacksonRun = await run('classes', [ST_LOUIS_COUNTY, 'Jackson County']);
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = merged.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one county entry ${key}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  type PowerRow = [string, number, string | null, string | null];
+
+  function byPower(rows: PowerRow[]): PowerRow[] {
+    return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  /** The expansion's power rows of one office, ordered by power id. */
+  function powersOf(run: PilotRun, key: string, title: string): PowerRow[] {
+    const slug = officeByTitle(run, key, title).slug;
+    return byPower(
+      run.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote]),
+    );
+  }
+
+  /** The entry's powers in the same shape and order. */
+  function entryRows(key: string): PowerRow[] {
+    return byPower(
+      entry(key).powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote]),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const key of ['presiding-commissioner', 'district-commissioner']) {
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.source_url]),
+        key,
+      ).toEqual(COMMISSION_POWERS);
+    }
+    for (const key of [
+      'jackson-county-legislator-district',
+      'jackson-county-legislator-at-large',
+    ]) {
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.source_url]),
+        key,
+      ).toEqual(LEGISLATURE_POWERS);
+    }
+    expect(entry('presiding-commissioner').powers[0]?.quote).toBe(
+      'the county commission of any county of the first class not having a charter form of government, or of any county of the second, third or fourth class may, after approval by vote of the people as provided in section 64.845, regulate and restrict, by order of record, in the unincorporated portions of the county, the height, number of stories, and size of buildings, the percentage of lots that may be occupied, the size of yards, courts and other open spaces, the density of population, the location and use of buildings, structures and land for trade, industry, residence or other purposes.',
+    );
+    // One office of each core type of the family, with the entry it comes from and its sections.
+    const cases: [PilotRun, string, string, string, [string, number, string][]][] = [
+      [
+        lawRun,
+        ADAIR,
+        'Adair County Presiding Commissioner',
+        'presiding-commissioner',
+        COMMISSION_POWERS,
+      ],
+      [
+        classesRun,
+        JOHNSON,
+        'Johnson County Commissioner, District 2',
+        'district-commissioner',
+        COMMISSION_POWERS,
+      ],
+      [
+        lawRun,
+        BOONE,
+        'Boone County Clerk of the County Commission',
+        'county-clerk',
+        [['election-administration', 3, RSMO('115.015')]],
+      ],
+      [
+        lawRun,
+        ADAIR,
+        'Adair County Collector of Revenue',
+        'collector-1',
+        [['public-fund-investment', 2, RSMO('139.031')]],
+      ],
+      [
+        lawRun,
+        HARRISON,
+        'Harrison County Collector-Treasurer',
+        'collector-treasurer',
+        [['public-fund-investment', 2, RSMO('139.031')]],
+      ],
+      [
+        lawRun,
+        BOONE,
+        'Boone County Treasurer',
+        'treasurer-first-second-class',
+        [['public-fund-investment', 2, RSMO('110.270')]],
+      ],
+      [
+        lawRun,
+        ADAIR,
+        'Adair County Treasurer',
+        'treasurer-third-fourth-class-1',
+        [['public-fund-investment', 2, RSMO('110.270')]],
+      ],
+      [
+        lawRun,
+        CALLAWAY,
+        'Callaway County Assessor',
+        'assessor',
+        [['property-assessment', 3, RSMO('137.115')]],
+      ],
+      [
+        classesRun,
+        PLATTE,
+        'Platte County Prosecuting Attorney',
+        'prosecuting-attorney',
+        [['charging-decisions', 3, RSMO('56.060')]],
+      ],
+      [lawRun, ADAIR, 'Adair County Sheriff', 'sheriff', [['jail-and-patrol', 3, RSMO('221.020')]]],
+      [
+        jacksonRun,
+        ST_LOUIS_COUNTY,
+        'Jackson County Legislator, At-Large District 3',
+        'jackson-county-legislator-at-large',
+        LEGISLATURE_POWERS,
+      ],
+      [
+        jacksonRun,
+        ST_LOUIS_COUNTY,
+        'Jackson County County Executive',
+        'jackson-county-executive',
+        [
+          ['zoning-land-use', 2, CHARTER],
+          ['police-jail-budget', 2, CHARTER],
+        ],
+      ],
+      [
+        jacksonRun,
+        ST_LOUIS_COUNTY,
+        'Jackson County Prosecuting Attorney',
+        'jackson-county-prosecuting-attorney',
+        [['charging-decisions', 3, RSMO('56.060')]],
+      ],
+      [
+        jacksonRun,
+        ST_LOUIS_COUNTY,
+        'Jackson County Sheriff',
+        'jackson-county-sheriff',
+        [['jail-and-patrol', 3, CHARTER]],
+      ],
+    ];
+    for (const [run, unit, title, key, powers] of cases) {
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.source_url]),
+        key,
+      ).toEqual(powers);
+      expect(powersOf(run, unit, title), title).toEqual(entryRows(key));
+    }
+    expect(powersOf(lawRun, ADAIR, 'Adair County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        RSMO('221.020'),
+        'the sheriff of each county in this state shall have the custody, rule, keeping and charge of the jail within his county, and of all the prisoners in such jail, and may appoint a jailer under him, for whose conduct he shall be responsible.',
+      ],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The auditor takes the county-clerk type by its alias; no power id covers an auditor's
+    // duties, so its entry writes none and keeps the type's national defaults, unquoted.
+    expect(entry('auditor').powers).toEqual([]);
+    expect(powersOf(lawRun, BOONE, 'Boone County Auditor')).toEqual([
+      ['election-administration', 3, null, null],
+      ['election-rules-enforcement', 3, null, null],
+    ]);
+    // A county row office of no core type has no defaults and no statute powers.
+    expect(powersOf(lawRun, ADAIR, 'Adair County Circuit Clerk')).toEqual([]);
+    expect(powersOf(lawRun, ADAIR, 'Adair County Public Administrator')).toEqual([]);
+    // The statute list replaces the defaults: the commission's tax-abatement, local wage,
+    // building-code and bargaining defaults are not carried, and every row it gives is quoted.
+    const commission = powersOf(lawRun, ADAIR, 'Adair County Commissioner, District 1');
+    expect(commission.map(([power]) => power)).toEqual([
+      'local-transport-funding',
+      'police-jail-budget',
+      'property-tax-levy',
+      'public-health-programs',
+      'zoning-land-use',
+    ]);
+    expect(commission.every(([, , url, quote]) => url !== null && quote !== null)).toBe(true);
+    // The clerk's statewide election-rules default is not carried.
+    expect(powersOf(lawRun, ADAIR, 'Adair County Clerk of the County Commission')).toEqual(
+      entryRows('county-clerk'),
+    );
+    expect(entryRows('county-clerk').map(([power]) => power)).toEqual(['election-administration']);
+  });
+
+  it('terms start as the law says', () => {
+    const cases: [string, StartRule, string][] = [
+      ['presiding-commissioner', JANUARY_1, 'RSMo 49.020'],
+      ['district-commissioner', JANUARY_1, 'RSMo 49.020'],
+      ['county-clerk', JANUARY_1, 'RSMo 51.020'],
+      ['treasurer-first-second-class', JANUARY_1, 'RSMo 54.030'],
+      ['treasurer-third-fourth-class-1', JANUARY_1, 'RSMo 54.030'],
+      ['treasurer-third-fourth-class-2', JANUARY_1, 'RSMo 54.030'],
+      ['treasurer-third-fourth-class-3', JANUARY_1, 'RSMo 54.030'],
+      ['assessor', { month: 9, day: 1, nth_weekday: null, year_offset: 1 }, 'RSMo 53.010.1'],
+      ['prosecuting-attorney', JANUARY_1, 'RSMo 56.020'],
+      ['sheriff', JANUARY_1, 'RSMo 57.010.1'],
+      ['circuit-clerk', JANUARY_1, 'RSMo 483.015.1'],
+      ['recorder-of-deeds', JANUARY_1, 'RSMo 59.020'],
+      ['coroner', JANUARY_1, 'RSMo 58.020'],
+      ['coroner-first-class', JANUARY_1, 'RSMo 58.020'],
+      [
+        'auditor',
+        { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+        'RSMo 55.050',
+      ],
+      ['jackson-county-executive', JANUARY_1, JACKSON('art. III, § 1')],
+      ['jackson-county-legislator-district', JANUARY_1, JACKSON('art. II, § 6')],
+      ['jackson-county-legislator-at-large', JANUARY_1, JACKSON('art. II, § 6')],
+      ['jackson-county-prosecuting-attorney', JANUARY_1, JACKSON('art. V, § 1')],
+      ['jackson-county-sheriff', JANUARY_1, JACKSON('art. VII, § 1')],
+    ];
+    for (const [key, value, citation] of cases) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.citation], key).toEqual([value, citation]);
+    }
+    // The assessor elected at the 2028 general takes office on 1 September 2029, the auditor
+    // elected in 2026 on Monday 4 January 2027, and the sheriff elected in 2028 on 1 January 2029.
+    const at = (key: string, year: number) => {
+      const start = entry(key).term_start;
+      return start === null ? null : termStartDate(start.value, year);
+    };
+    expect([at('assessor', 2028), at('auditor', 2026), at('sheriff', 2028)]).toEqual([
+      '2029-09-01',
+      '2027-01-04',
+      '2029-01-01',
+    ]);
+    // No section read states the day a collector's, collector-treasurer's, public
+    // administrator's or surveyor's term begins (RSMo 52.015 states when a collector's ends).
+    for (const key of [
+      'collector-1',
+      'collector-2',
+      'collector-3',
+      'collector-4',
+      'collector-treasurer',
+      'public-administrator',
+      'surveyor',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
   });
 });

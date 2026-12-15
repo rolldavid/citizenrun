@@ -22,7 +22,8 @@ import {
   yesRelationOf,
 } from './motion-rules.ts';
 import type { CompiledMotionRules, DecidingInput } from './motion-rules.ts';
-import type { ClassifiedRollCall, SelectionRow } from './types.ts';
+import type { LocalSalienceFile } from '../lib/data-files.ts';
+import type { BodyTier, ClassifiedRollCall, SelectionRow } from './types.ts';
 import { tieCongressVersion, tieStateVersion } from './versions.ts';
 
 export { contestOf };
@@ -40,10 +41,13 @@ const CONGRESS_SELECTING: ReadonlySet<RollCallKind> = new Set(['passage', 'fast_
  * `selected: false, lopsided_only: true`. The screen is left for records-build.
  */
 export function selectMeasures(
-  tier: 'congress' | 'state',
+  tier: BodyTier,
   bodyKey: string,
   rollCalls: readonly ClassifiedRollCall[],
 ): SelectionRow[] {
+  if (tier === 'local') {
+    throw new RangeError('a local body is selected by selectLocalMeasures');
+  }
   const byMeasure = new Map<string, ClassifiedRollCall[]>();
   for (const row of rollCalls) {
     if (row.body_key !== bodyKey || row.measure_key === null) continue;
@@ -86,6 +90,58 @@ export function selectMeasures(
     }
   }
   return out;
+}
+
+const salienceCache = new WeakMap<LocalSalienceFile, readonly RegExp[]>();
+
+/** Every pattern of every family of the salience list, compiled with flags `iu`. */
+function saliencePatterns(salience: LocalSalienceFile): readonly RegExp[] {
+  const found = salienceCache.get(salience);
+  if (found !== undefined) return found;
+  const compiled = salience.flatMap((entry) =>
+    entry.patterns.map((pattern) => new RegExp(pattern, 'iu')),
+  );
+  salienceCache.set(salience, compiled);
+  return compiled;
+}
+
+/**
+ * Rule 4 (local bodies): one selection row per measure with a roll call in the body, selected
+ * `local_dissent` when any of its roll calls is not unanimous (a recorded dissent), else
+ * `local_salience` when its whole title (`titles`, by measure key) matches a pattern of any family
+ * of the salience list; otherwise not selected. A local body has no screen and no lopsided mark.
+ */
+export function selectLocalMeasures(
+  bodyKey: string,
+  rollCalls: readonly ClassifiedRollCall[],
+  titles: ReadonlyMap<string, string>,
+  salience: LocalSalienceFile,
+): SelectionRow[] {
+  const patterns = saliencePatterns(salience);
+  const dissent = new Map<string, boolean>();
+  for (const row of rollCalls) {
+    if (row.body_key !== bodyKey || row.measure_key === null) continue;
+    dissent.set(
+      row.measure_key,
+      (dissent.get(row.measure_key) ?? false) || row.contest !== 'unanimous',
+    );
+  }
+  return [...dissent.keys()].sort().map((measureKey): SelectionRow => {
+    const title = titles.get(measureKey) ?? '';
+    const basis: SelectionRow['basis'] = dissent.get(measureKey)
+      ? 'local_dissent'
+      : patterns.some((pattern) => pattern.test(title))
+        ? 'local_salience'
+        : null;
+    return {
+      body_key: bodyKey,
+      measure_key: measureKey,
+      selected: basis !== null,
+      basis,
+      lopsided_only: false,
+      screen: null,
+    };
+  });
 }
 
 /** Rule 5: the first roll-call reason that applies, in L-claim-rule's order; null when none. */

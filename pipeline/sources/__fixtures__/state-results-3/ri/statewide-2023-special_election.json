@@ -1,0 +1,19 @@
+{ "election_name" : "Special Election", "election_date" : "September 5, 2023", "last_updated" : "September 11, 2023 04:08 PM", "precinct_count" : "94", "precincts_reporting" : "94", "contests" : [
+  { "name" : "REP Representative in Congress District 1", "contest_number" : "3", "precinct_count" : "90", "precincts_reporting" : "89", "total_votes" : "4065", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Gerry W. Leonard, Jr.*", "party_code" : "REP", "votes" : "3076" }, 
+    { "name" : "Terri Flynn", "party_code" : "REP", "votes" : "989" } ] },
+  { "name" : "DEM Representative in Congress District 1", "contest_number" : "4", "precinct_count" : "90", "precincts_reporting" : "90", "total_votes" : "39980", "votes_allowed" : "1", "candidates" : [
+    { "name" : "Gabriel Amo", "party_code" : "DEM", "votes" : "12946" }, 
+    { "name" : "J. Aaron Regunberg", "party_code" : "DEM", "votes" : "9960" }, 
+    { "name" : "Sandra C. Cano", "party_code" : "DEM", "votes" : "5574" }, 
+    { "name" : "Sabina Matos", "party_code" : "DEM", "votes" : "3210" }, 
+    { "name" : "Stephen M. Casey", "party_code" : "DEM", "votes" : "2329" }, 
+    { "name" : "Walter Berbrick", "party_code" : "DEM", "votes" : "1453" }, 
+    { "name" : "Ana Quezada", "party_code" : "DEM", "votes" : "1415" }, 
+    { "name" : "John Goncalves", "party_code" : "DEM", "votes" : "1118" }, 
+    { "name" : "Donald R. Carlson", "party_code" : "DEM", "votes" : "690" }, 
+    { "name" : "Allen R. Waters", "party_code" : "DEM", "votes" : "503" }, 
+    { "name" : "Stephanie Beaute", "party_code" : "DEM", "votes" : "428" }, 
+    { "name" : "Spencer Dickinson", "party_code" : "DEM", "votes" : "354" }
+  ]}
+]}

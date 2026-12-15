@@ -1,0 +1,13 @@
+{
+  "url": "https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip",
+  "fetchedAt": "2026-12-14T10:58:07.744Z",
+  "sha256": "e0aade3259ac56dffcf4a4c0138e41fb347e24870d908044705cf0d8d4fd5693",
+  "contentType": "text/csv",
+  "originalSha256": "12d3e54a210e41d5568a84edca74d53e045a091e8996fd3d62b09113177e6aa6",
+  "transformations": [
+    "cut to 12 rows of filers 00051630, 00069367, 00087672, 00087716, dated 2023-01-01 to 2024-12-31 but one row before and one after, from 119 contribs entries (originalSha256 over them in archive order)",
+    "redacted: contributionDescr, contributorEmployer, contributorNameFirst, contributorNameLast, contributorOccupation, contributorPacFein, contributorStreetCity, contributorStreetCountryCd,",
+    "and contributorStreetPostalCode, contributorStreetStateCd replaced by fixture values",
+    "ids replaced by FIXTURE-<n>"
+  ]
+}

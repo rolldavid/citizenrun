@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-03 11:02:37.825729+00",
+      "2026-11-19 09:53:35.062281+00",
+      "{}",
+      "ocd-vote/26997716-2e39-401e-ad8b-a13d33255dbb",
+      "House Vote #876 - 2025-2026 Regular Session",
+      "Adopt CCR",
+      "{passage}",
+      "2026-04-02",
+      "pass",
+      "ocd-bill/ae120f46-73df-4959-93da-287bced93e9a",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "HB 974 in 2025_26#2026-04-02#House Vote #876 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "293e2cd0-0c6f-4e46-a85c-85dceb581856",
+        "yes",
+        "163",
+        "ocd-vote/26997716-2e39-401e-ad8b-a13d33255dbb"
+      ],
+      [
+        "fec625cc-8240-4220-9711-9e80946583af",
+        "no",
+        "5",
+        "ocd-vote/26997716-2e39-401e-ad8b-a13d33255dbb"
+      ],
+      [
+        "a72ba0db-ece1-48f9-9755-8d13e5598afc",
+        "other",
+        "8",
+        "ocd-vote/26997716-2e39-401e-ad8b-a13d33255dbb"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-16 07:28:48.449681+00",
+      "2026-11-19 09:09:30.990224+00",
+      "{\"guid\": 72234}",
+      "ocd-bill/ae120f46-73df-4959-93da-287bced93e9a",
+      "HB 974",
+      "General appropriations; State Fiscal Year July 1, 2026 - June 30, 2027",
+      "{bill}",
+      "{\"GENERAL ASSEMBLY\"}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2026-01-15",
+      "2026-05-12",
+      "Effective Date",
+      "2026-03-27",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 655\", \"effective\": null, \"publication\": \"Acts of Georgia, 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d15d4e70-9ae8-4af8-bd16-8ebd5907e33a",
+        "LC 33 9854/db",
+        "",
+        "ocd-bill/ae120f46-73df-4959-93da-287bced93e9a",
+        "{\"_version_id\": 2, \"_internal_document_id\": 239888}",
+        ""
+      ]
+    ]
+  }
+}

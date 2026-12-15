@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { idRules } from '@citizenrun/rules/states/id';
 import {
   ID_COUNTY_COMMISSION,
   ID_COUNTY_OFFICER,
@@ -247,5 +248,190 @@ describe('Idaho counties fragment', () => {
     const offices = [ADA, CLARK, KOOTENAI].flatMap((key) => officesOf(run, key));
     expect(offices).toHaveLength(21);
     expect(offices.map((o) => o.pay_annual_cents).filter((pay) => pay !== null)).toEqual([]);
+  });
+});
+
+// The statute pass (D-941, D-942): the merged template data/templates/id, expanded with the
+// registered module over the same saved county units. Each expected power, relevance and URL is
+// written by hand from the cited sections; the quotes are compared with the merged entries.
+describe('Idaho statute pass, county', () => {
+  const TEMPLATE = join(repoRoot(), 'data', 'templates', 'id');
+  const CODE = 'https://legislature.idaho.gov/statutesrules/idstat/';
+  const URL = {
+    zoning: `${CODE}Title67/T67CH65/SECT67-6511/`,
+    buildingCodes: `${CODE}Title39/T39CH41/SECT39-4116/`,
+    abatement: `${CODE}Title63/T63CH6/SECT63-602NN/`,
+    budget: `${CODE}Title31/T31CH16/SECT31-1605/`,
+    salaries: `${CODE}Title31/T31CH8/SECT31-816/`,
+    healthTax: `${CODE}Title31/T31CH8/SECT31-862/`,
+    roads: `${CODE}Title31/T31CH8/SECT31-805/`,
+    equalization: `${CODE}Title63/T63CH5/SECT63-501/`,
+    precincts: `${CODE}Title31/T31CH8/SECT31-804/`,
+    hospitalBoard: `${CODE}Title31/T31CH36/SECT31-3603/`,
+    electionsOfficer: `${CODE}Title34/T34CH3/SECT34-305/`,
+    electionJudges: `${CODE}Title34/T34CH3/SECT34-303/`,
+    sheriff: `${CODE}Title31/T31CH22/SECT31-2202/`,
+    investment: `${CODE}Title31/T31CH21/SECT31-2127/`,
+    valuation: `${CODE}Title63/T63CH3/SECT63-314/`,
+    prosecution: `${CODE}Title31/T31CH26/SECT31-2604/`,
+  };
+  type PowerRow = [string, number, string | null];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: idRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function countyEntry(key: string) {
+    const entry = merged.template.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (entry === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(jurisdiction: string, title: string) {
+    const found = officesOf(merged, jurisdiction).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(jurisdiction: string, title: string) {
+    const office = mergedOffice(jurisdiction, title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .slice()
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  function rowsOf(jurisdiction: string, title: string): PowerRow[] {
+    return powersOf(jurisdiction, title).map((p): PowerRow => [
+      p.power_id,
+      p.relevance,
+      p.source_url,
+    ]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const cases: [string, string, string, PowerRow[]][] = [
+      [
+        ADA,
+        'Ada County Board of County Commissioners',
+        'county-commissioners',
+        [
+          ['assessment-appeals', 2, URL.equalization],
+          ['building-energy-codes', 2, URL.buildingCodes],
+          ['election-administration', 2, URL.precincts],
+          ['local-transport-funding', 2, URL.roads],
+          ['police-jail-budget', 2, URL.budget],
+          ['property-tax-levy', 3, URL.budget],
+          ['public-employee-bargaining', 3, URL.salaries],
+          ['public-health-programs', 1, URL.healthTax],
+          ['public-hospital-governance', 1, URL.hospitalBoard],
+          ['tax-abatements', 3, URL.abatement],
+          ['zoning-land-use', 3, URL.zoning],
+        ],
+      ],
+      [
+        CLARK,
+        'Clark County Clerk of the District Court',
+        'clerk-of-the-district-court',
+        [
+          ['election-administration', 3, URL.electionsOfficer],
+          ['poll-worker-appointments', 2, URL.electionJudges],
+        ],
+      ],
+      [CLARK, 'Clark County Sheriff', 'sheriff', [['jail-and-patrol', 3, URL.sheriff]]],
+      [
+        KOOTENAI,
+        'Kootenai County Treasurer',
+        'treasurer',
+        [['public-fund-investment', 2, URL.investment]],
+      ],
+      [
+        KOOTENAI,
+        'Kootenai County Assessor',
+        'assessor',
+        [['property-assessment', 3, URL.valuation]],
+      ],
+      [
+        ADA,
+        'Ada County Prosecuting Attorney',
+        'prosecuting-attorney',
+        [['charging-decisions', 3, URL.prosecution]],
+      ],
+    ];
+    for (const [jurisdiction, title, key, expected] of cases) {
+      expect(rowsOf(jurisdiction, title), title).toEqual(expected);
+      const entry = countyEntry(key);
+      expect(entry.powers.length, key).toBe(expected.length);
+      for (const row of powersOf(jurisdiction, title)) {
+        const cited = entry.powers.find((p) => p.power === row.power_id);
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+        expect(row.quote, `${title} ${row.power_id}`).toBe(cited?.quote);
+      }
+    }
+    // Every county carries the same rows: 31-2001 gives each county the same officers.
+    expect(rowsOf(CLARK, 'Clark County Board of County Commissioners')).toEqual(
+      rowsOf(ADA, 'Ada County Board of County Commissioners'),
+    );
+    // The sheriff's quote is the jail clause of 31-2202(6).
+    expect(powersOf(CLARK, 'Clark County Sheriff')[0]?.quote).toBe(
+      'Take charge of and keep the county jail and the prisoners therein.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The commission's national default that no Idaho section quoted is not carried.
+    const commission = rowsOf(KOOTENAI, 'Kootenai County Board of County Commissioners').map(
+      ([id]) => id,
+    );
+    expect(commission).not.toContain('local-wage-labor-standards');
+    // Statewide election rules are the Secretary of State's (34-201, 34-202), not the clerk's.
+    const clerk = rowsOf(ADA, 'Ada County Clerk of the District Court').map(([id]) => id);
+    expect(clerk).not.toContain('election-rules-enforcement');
+    // A default kept by its id takes the statute's relevance: the board fixes its own levy.
+    expect(rowsOf(ADA, 'Ada County Board of County Commissioners')).toContainEqual([
+      'property-tax-levy',
+      3,
+      URL.budget,
+    ]);
+    // A county-row-other office has no national default and no statute power: no rows.
+    for (const key of [ADA, CLARK, KOOTENAI]) {
+      const coroner = officesOf(merged, key).filter((o) => o.office_type_id === 'county-row-other');
+      expect(coroner).toHaveLength(1);
+      expect(merged.expand.officePowers.filter((p) => p.office_key === coroner[0]?.slug)).toEqual(
+        [],
+      );
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // No Idaho section read fixes when a county officer's term begins: 59-404 sets only the day
+    // the oath is taken, and 31-703 and 34-617 to 34-623 give the lengths and the election years.
+    // Every county entry keeps a null term start, so none is derived.
+    for (const key of [
+      'county-commissioners',
+      'clerk-of-the-district-court',
+      'sheriff',
+      'treasurer',
+      'assessor',
+      'coroner',
+      'prosecuting-attorney',
+    ]) {
+      expect(countyEntry(key).term_start, key).toBeNull();
+    }
   });
 });

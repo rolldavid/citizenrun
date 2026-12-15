@@ -1,4 +1,6 @@
 import type { StateRules } from '../types.ts';
+import { alRules } from './al.ts';
+import { arRules } from './ar.ts';
 import { azRules } from './az.ts';
 import { caRules } from './ca.ts';
 import { coRules } from './co.ts';
@@ -9,6 +11,7 @@ import { iaRules } from './ia.ts';
 import { idRules } from './id.ts';
 import { ilRules } from './il.ts';
 import { inRules } from './in.ts';
+import { kyRules } from './ky.ts';
 import { laRules } from './la.ts';
 import { maRules } from './ma.ts';
 import { mdRules } from './md.ts';
@@ -24,6 +27,7 @@ import { nmRules } from './nm.ts';
 import { nvRules } from './nv.ts';
 import { nyRules } from './ny.ts';
 import { ohRules } from './oh.ts';
+import { orRules } from './or.ts';
 import { paRules } from './pa.ts';
 import { scRules } from './sc.ts';
 import { sdRules } from './sd.ts';
@@ -32,10 +36,13 @@ import { txRules } from './tx.ts';
 import { utRules } from './ut.ts';
 import { vaRules } from './va.ts';
 import { waRules } from './wa.ts';
+import { wiRules } from './wi.ts';
 import { wvRules } from './wv.ts';
 
 /** The state rules modules by two-letter code; a state with no module yet is absent. */
 export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, StateRules>([
+  ['AL', alRules],
+  ['AR', arRules],
   ['AZ', azRules],
   ['CA', caRules],
   ['CO', coRules],
@@ -46,6 +53,7 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['ID', idRules],
   ['IL', ilRules],
   ['IN', inRules],
+  ['KY', kyRules],
   ['LA', laRules],
   ['MA', maRules],
   ['MD', mdRules],
@@ -61,6 +69,7 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['NV', nvRules],
   ['NY', nyRules],
   ['OH', ohRules],
+  ['OR', orRules],
   ['PA', paRules],
   ['SC', scRules],
   ['SD', sdRules],
@@ -69,5 +78,6 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['UT', utRules],
   ['VA', vaRules],
   ['WA', waRules],
+  ['WI', wiRules],
   ['WV', wvRules],
 ]);

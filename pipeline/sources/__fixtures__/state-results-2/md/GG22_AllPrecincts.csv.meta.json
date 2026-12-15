@@ -1,0 +1,13 @@
+{
+  "url": "https://elections.maryland.gov/elections/archive/2022/election_data/GG22_AllPrecincts.csv",
+  "fetchedAt": "2026-12-14T15:01:00.000Z",
+  "sha256": "17b27530bff5e4adc6b2d9f1352f9759ebf9b5255dba0fc58a48067181d048ca",
+  "contentType": "application/octet-stream",
+  "originalSha256": "2110e1768a2aa28cc6020af721934f36c0809530e56475685415d3d7997064ad",
+  "transformations": [
+    "kept the header line and the rows of six contests in two counties, unchanged and in file order",
+    "county 01 (Allegany): Governor, Board of Education, County Commissioner, Mayor of Cumberland and Judge Spec Appeal at Lg",
+    "county 06 (Caroline): Governor",
+    "CRLF line ends converted to LF, as the repository stores text files with LF"
+  ]
+}

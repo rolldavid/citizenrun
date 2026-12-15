@@ -1,0 +1,10 @@
+{
+  "state": "NE",
+  "source": "MEDSL precinct returns, local rows (2022 blank-dataverse rows read as local)",
+  "years_read": [2022,2024],
+  "groups": 2075,
+  "years": {"2022":{"groups":1268,"placed":0},"2024":{"groups":807,"placed":0}},
+  "unplaced": {"local":{"no_rule":1237},"state":{"no_rule":190},"ballot":{"no_rule":648}},
+  "families": [],
+  "units": []
+}

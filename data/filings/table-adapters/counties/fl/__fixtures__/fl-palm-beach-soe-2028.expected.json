@@ -1,0 +1,50 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-palm-beach-soe-2028|2028-11-07|sheriff|Alexander Freeman",
+      "election_kind": "general",
+      "row": {
+        "name": "Alexander Freeman",
+        "first_name": "Alexander",
+        "middle_name": null,
+        "last_name": "Freeman",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "democratic",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=palmbeach&election=13"
+      }
+    },
+    {
+      "filing_key": "FL|fl-palm-beach-soe-2028|2028-11-07|sheriff|Beau C. Cisco",
+      "election_kind": "general",
+      "row": {
+        "name": "Beau C. Cisco",
+        "first_name": "Beau",
+        "middle_name": "C.",
+        "last_name": "Cisco",
+        "suffix": null,
+        "office_text": "Sheriff",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": "republican",
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=palmbeach&election=13"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "DEM",
+    "REP"
+  ],
+  "statusLabels": [
+    "Filed"
+  ]
+}

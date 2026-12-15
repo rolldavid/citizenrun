@@ -1,18 +1,21 @@
 // Nevada's party family (the county parties' convention delegates and central committee members)
 // checked as its own fragment, before the state's folder has state.yaml. Every expected value below
 // is written by hand from data/templates/nv/party.yaml, NRS 293.033 and 293.168 and the family's
-// rules part.
+// rules part. The statute pass's block reads the merged folder with the registered module (D-942,
+// D-950).
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nvRules } from '@citizenrun/rules/states/nv';
 import { nvPartyPart } from '@citizenrun/rules/states/nv/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -23,6 +26,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-08';
 const NOW = new Date('2026-12-08T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'nv', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'nv');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'nv', 'party');
 
 /** The two major parties of D-318's fallback, as the fragment lists them. */
@@ -273,5 +277,90 @@ describe('Nevada party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+describe('Nevada statute pass, party', () => {
+  /** Chapter 293, whose party sections the pass read for a term start or a qualification. */
+  const NRS_293 = 'https://www.leg.state.nv.us/NRS/NRS-293.html';
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'NV',
+      officeTypeIds,
+      powerIds,
+      rules: nvRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: nvRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's party block unchanged.
+    expect(asWritten(merged.party_committee)).toEqual(asWritten(fragment.template.party_committee));
+    const entries = merged.party_committee.offices;
+    expect(entries.map((o) => o.key)).toEqual(PARTY_KEYS);
+
+    // Chapter 293 fixes no term, no term start and no qualification for a convention delegate or a
+    // central committee member (NRS 293.033 and 293.168(2) are its only words on them), so none is
+    // written, in the template or in the template output.
+    for (const [index, entry] of entries.entries()) {
+      expect(entry.term_start, entry.key).toBeNull();
+      expect(entry.term_years, entry.key).toBeNull();
+      expect(entry.eligibility, entry.key).toEqual([]);
+      expect(entry.job_restrictions, entry.key).toEqual([]);
+      expect(mergedRun.template.template.party_committee.offices[index]?.term_start).toBeNull();
+    }
+    expect(merged.party_committee.term_years).toBeNull();
+
+    // With no row of its own, a party office takes the state's common rows and nothing else, none of
+    // them from chapter 293's party sections. The harness grounds nothing, so each row is low.
+    const common = merged.eligibility_common.map((row) => ({
+      kind: row.kind,
+      value: row.value,
+      quote: row.quote,
+      source_url: row.source_url,
+      confidence: 'low',
+    }));
+    const byText = (a: unknown, b: unknown) => JSON.stringify(a).localeCompare(JSON.stringify(b));
+    let seen = 0;
+    for (const [geoid] of COUNTIES) {
+      for (const party of PARTIES) {
+        const key = `party:NV:${geoid}:${party}`;
+        const offices = officesOf(mergedRun, key);
+        expect(offices.map((o) => o.office_type_id).sort(), key).toEqual([
+          'party-committee',
+          'party-precinct-committee',
+        ]);
+        for (const office of offices) {
+          const rows = office.eligibility ?? [];
+          expect([...rows].sort(byText), office.title).toEqual([...common].sort(byText));
+          expect(
+            rows.filter((row) => (row.quote ?? '').includes('central committee')),
+            office.title,
+          ).toEqual([]);
+          expect(office.term_years, office.title).toBeNull();
+          expect(office.party_selection, office.title).toBe('party_meeting');
+          expect(office.field_meta['party_selection']?.rule_citation).toBe('NRS 293.168(2)');
+          expect(office.field_meta['party_selection']?.source_url).toBe(NRS_293);
+          expect(electionsOf(mergedRun, office.slug), office.title).toEqual([]);
+          seen += 1;
+        }
+      }
+    }
+    expect(seen).toBe(COUNTIES.length * PARTIES.length * PARTY_KEYS.length);
   });
 });

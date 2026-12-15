@@ -510,3 +510,134 @@ describe('New Mexico, the merged template', () => {
     }
   });
 });
+
+// The statute pass (D-942, D-950) on the merged folder: one value each family wrote in its fragment,
+// read on the merged expansion over that family's saved units. The party family changed nothing in
+// its fragment, so it has no case here. Every expected value is written by hand from the fragments
+// and the cited sections.
+describe('New Mexico statute pass, merged', () => {
+  const NMSA = (item: number) =>
+    `https://nmonesource.com/nmos/nmsa-unanno/en/${String(item)}/1/document.do`;
+  const CONSTITUTION = 'https://nmonesource.com/nmos/c/en/5916/1/document.do';
+  const SOS_CONSTITUTION =
+    'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf';
+
+  type PowerRow = [string, number, string | null];
+
+  /** The office's power rows as `[power, relevance, source]`, by power id. */
+  function powersOf(run: PilotRun, slug: string): PowerRow[] {
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url])
+      .sort(byFirst);
+  }
+
+  /** The entry's list as written, by power id. */
+  function listed(rows: PowerRow[]): PowerRow[] {
+    return [...rows].sort(byFirst);
+  }
+
+  function quoteOf(run: PilotRun, slug: string, power: string): string | null | undefined {
+    return run.expand.officePowers.find((p) => p.office_key === slug && p.power_id === power)
+      ?.quote;
+  }
+
+  it("statewide: the Governor's powers", () => {
+    // Art. IV, sec. 22(A); art. XI, sec. 1(B); 6-8-2(B); 22-11-3(B)(6); 9-26-5(A).
+    const run = capture('statewide');
+    const governor = officeByTitle(run, STATE, 'Governor of New Mexico');
+    expect(powersOf(run, governor.slug)).toEqual(
+      listed([
+        ['state-legislation', 2, CONSTITUTION],
+        ['utility-rates', 1, CONSTITUTION],
+        ['public-fund-investment', 2, NMSA(18506)],
+        ['pension-investment', 1, NMSA(18522)],
+        ['labor-law-enforcement', 1, NMSA(18509)],
+      ]),
+    );
+  });
+
+  it("counties: the sheriff's power", () => {
+    const run = capture('counties');
+    const sheriff = officeByTitle(run, BERNALILLO_COUNTY, 'Bernalillo County Sheriff');
+    expect(powersOf(run, sheriff.slug)).toEqual([['jail-and-patrol', 3, NMSA(18505)]]);
+    expect(quoteOf(run, sheriff.slug, 'jail-and-patrol')).toBe(
+      'The sheriff shall be conservator of the peace within his county; shall suppress assaults and batteries, and apprehend and commit to jail, all felons and traitors, and cause all offenders to keep the peace and to appear at the next term of the court and answer such charges as may be preferred against them.',
+    );
+  });
+
+  it("municipal: a council district's thirteen powers", () => {
+    // 3-21-1(A), 3-17-6(A), 7-38-33(A), 3-64-3(A), 10-7E-17(A)(1), 3-12-4(A), 3-44-3(B),
+    // 3-44-1(A) to (D), 3-34-1, 3-18-1(H), 3-24-1(A), 3-37-1(A), 1-22-3.2(D).
+    const run = capture('municipal');
+    const district = officeByTitle(run, ALBUQUERQUE, 'Albuquerque city Council, District 1');
+    expect(powersOf(run, district.slug)).toEqual(
+      listed([
+        ['zoning-land-use', 3, NMSA(18504)],
+        ['building-energy-codes', 2, NMSA(18504)],
+        ['property-tax-levy', 1, NMSA(18507)],
+        ['tax-abatements', 3, NMSA(18504)],
+        ['public-employee-bargaining', 2, NMSA(18510)],
+        ['police-jail-budget', 2, NMSA(18504)],
+        ['public-health-programs', 2, NMSA(18504)],
+        ['public-hospital-governance', 2, NMSA(18504)],
+        ['local-transport-funding', 2, NMSA(18504)],
+        ['water-supply-rates', 3, NMSA(18504)],
+        ['public-power-governance', 3, NMSA(18504)],
+        ['public-fund-investment', 2, NMSA(18504)],
+        ['local-campaign-finance', 2, NMSA(18502)],
+      ]),
+    );
+  });
+
+  it("schools: a board member's powers and pay", () => {
+    // 22-5-4(B), (C); 22-26-3(A); 22-5-4(B); without compensation (22-5-5(A)).
+    const run = capture('schools');
+    const member = officeByTitle(
+      run,
+      ALBUQUERQUE_SCHOOLS,
+      'Albuquerque Public Schools Board of Education, District 1',
+    );
+    expect(powersOf(run, member.slug)).toEqual(
+      listed([
+        ['school-governance', 3, NMSA(18522)],
+        ['property-tax-levy', 2, NMSA(18522)],
+        ['public-employee-bargaining', 2, NMSA(18522)],
+      ]),
+    );
+    expect([member.pay_kind, member.pay_amount_cents, member.pay_max_cents]).toEqual([
+      'none',
+      0,
+      null,
+    ]);
+  });
+
+  it("special districts: a water and sanitation board's powers", () => {
+    // 73-21-16(L), 73-21-17.
+    const run = capture('special-districts/units');
+    const board = officeByTitle(
+      run,
+      WATER_SANITATION,
+      'Ranchos De Placitas Water and Sanitation District Board of Directors',
+    );
+    expect(powersOf(run, board.slug)).toEqual(
+      listed([
+        ['water-supply-rates', 3, NMSA(18576)],
+        ['property-tax-levy', 3, NMSA(18576)],
+      ]),
+    );
+  });
+
+  it("courts: a judicial district's judges on their county union", () => {
+    // Art. VI, sec. 13; 47-8-10(A).
+    const run = capture('courts');
+    const judges = officeByTitle(run, STATE, 'Judge of the First Judicial District Court');
+    expect([judges.seats, judges.district_key]).toEqual([11, 'county_union:NM:court-district-1']);
+    expect(powersOf(run, judges.slug)).toEqual(
+      listed([
+        ['bail-and-sentencing', 3, SOS_CONSTITUTION],
+        ['housing-court', 2, NMSA(18550)],
+      ]),
+    );
+  });
+});

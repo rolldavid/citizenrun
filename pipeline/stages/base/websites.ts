@@ -1,0 +1,244 @@
+// Website discovery for units whose listing row names no web address (PIPE-base-load step 10,
+// D-320): a candidate from the CISA .gov registry, then from the official website (P856) of the
+// unit's Wikidata item, kept only when it validates as a listed address does and its home page
+// names the unit. A search engine, a directory or a guessed domain is never a source.
+import type { FieldMetaRow } from '@citizenrun/shared';
+import { namesUnit, unitNameKey } from '../../crawlers/website-confirm.ts';
+import { websiteRequestUrl } from '../../crawlers/website-validate.ts';
+import type { WebsiteVerdict } from '../../crawlers/website-validate.ts';
+import type { DotgovRow } from '../../sources/dotgov.ts';
+import type { OfficialWebsite } from '../../sources/wikidata-websites.ts';
+
+export const DISCOVERY_COUNTERS = [
+  'website_discovered:dotgov',
+  'website_discovered:wikidata',
+  'website_discovery_unconfirmed',
+] as const;
+export type DiscoveryCounter = (typeof DISCOVERY_COUNTERS)[number];
+
+/** Units whose candidates are checked at once; each host keeps its own pace in the fetcher. */
+const DISCOVERY_CONCURRENCY = 8;
+/** The longest official website a Wikidata candidate may give; a longer value is not a home page. */
+const SITE_MAX = 500;
+
+/** The TIGER feature a unit owns, by its layer and GEOID. */
+export type UnitFeature = { readonly layer: string; readonly geoid: string };
+
+export type DiscoveryUnit = {
+  readonly pid6: string;
+  /** The jurisdiction's name, which the name key and the home page check read. */
+  readonly name: string;
+  /** The TIGER feature the unit owns, or null (special districts, unmatched units). */
+  readonly feature: UnitFeature | null;
+  /**
+   * True when the listing row, `data/unit-overrides.yaml` or, for a school unit, the NCES
+   * directory gives a web address: never discovered.
+   */
+  readonly listed: boolean;
+};
+
+export type DiscoveredSite = { readonly url: string; readonly meta: FieldMetaRow };
+
+export type DiscoveryInput = {
+  readonly state: string;
+  /** Every unit of the state: the name key must match exactly one of them. */
+  readonly units: readonly DiscoveryUnit[];
+  /** The registry's local rows and the file's URL; null when no edition could be read. */
+  readonly dotgov: { readonly sourceUrl: string; readonly rows: readonly DotgovRow[] } | null;
+  /** The state's items with one official website; null when the query failed. */
+  readonly wikidata: readonly OfficialWebsite[] | null;
+  /** Validates a candidate exactly as a listed address (PIPE-base-load step 10). */
+  readonly validate: (address: string) => Promise<WebsiteVerdict>;
+  /** The home page body the validation of `address` fetched, or null when it cannot be read. */
+  readonly fetchHome: (address: string) => Promise<string | null>;
+  /** The website of the state's last good output, kept when discovery reaches no verdict. */
+  readonly previous: (pid6: string) => DiscoveredSite | null;
+  readonly checkedAt: string;
+  readonly count: (counter: DiscoveryCounter) => void;
+};
+
+type Candidate = {
+  readonly address: string;
+  readonly source: 'dotgov' | 'wikidata';
+  readonly meta: (checkedAt: string) => FieldMetaRow;
+};
+
+/** The Wikidata code that keys a unit's item: P774 for a place, consolidated city or county subdivision, P882 for a county, P2483 for a school district. */
+export function wikidataCode(
+  feature: UnitFeature | null,
+): { readonly property: 'fips' | 'county' | 'nces'; readonly code: string } | null {
+  if (feature === null) return null;
+  const { layer, geoid } = feature;
+  switch (layer) {
+    case 'county':
+      return /^\d{5}$/.test(geoid) ? { property: 'county', code: geoid } : null;
+    case 'place':
+    case 'concity':
+      return /^\d{7}$/.test(geoid) ? { property: 'fips', code: geoid } : null;
+    case 'cousub':
+      // A county subdivision's GEOID is state, county and subdivision; FIPS 55 drops the county.
+      return /^\d{10}$/.test(geoid)
+        ? { property: 'fips', code: `${geoid.slice(0, 2)}${geoid.slice(5)}` }
+        : null;
+    case 'unsd':
+    case 'elsd':
+    case 'scsd':
+      return /^\d{7}$/.test(geoid) ? { property: 'nces', code: geoid } : null;
+    default:
+      return null;
+  }
+}
+
+function byText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function pushTo<K, V>(map: Map<K, V[]>, key: K, value: V): void {
+  const list = map.get(key);
+  if (list === undefined) map.set(key, [value]);
+  else list.push(value);
+}
+
+/** Each unit's candidates in order: the registry's domains, then its item's website. */
+function candidatesOf(input: DiscoveryInput): Map<string, Candidate[]> {
+  const byKey = new Map<string, string[]>();
+  for (const unit of input.units) {
+    const key = unitNameKey(unit.name);
+    if (key !== '') pushTo(byKey, key, unit.pid6);
+  }
+  const wanted = new Set(input.units.filter((unit) => !unit.listed).map((unit) => unit.pid6));
+  const out = new Map<string, Candidate[]>();
+
+  // (a) The .gov registry: a local row of the state whose organization keys to exactly one unit.
+  if (input.dotgov !== null) {
+    const { sourceUrl } = input.dotgov;
+    const rows = input.dotgov.rows
+      .filter((row) => row.state === input.state)
+      .sort((a, b) => byText(a.domain, b.domain));
+    for (const row of rows) {
+      const matched = byKey.get(unitNameKey(row.organization)) ?? [];
+      const [pid6] = matched;
+      if (matched.length !== 1 || pid6 === undefined || !wanted.has(pid6)) continue;
+      pushTo(out, pid6, {
+        address: `https://${row.domain}`,
+        source: 'dotgov',
+        meta: (checkedAt) => ({
+          source_url: sourceUrl,
+          quote: `${row.domain} | ${row.organization} | ${row.state}`,
+          confidence: 'medium',
+          checked_at: checkedAt,
+        }),
+      });
+    }
+  }
+
+  // (b) Wikidata: the one item whose code is the unit's, when no other unit has that code.
+  if (input.wikidata !== null) {
+    const items = new Map<string, OfficialWebsite[]>();
+    for (const item of input.wikidata) {
+      for (const code of item.fips) pushTo(items, `fips:${code}`, item);
+      for (const code of item.county) pushTo(items, `county:${code}`, item);
+      for (const code of item.nces) pushTo(items, `nces:${code}`, item);
+    }
+    const unitsByCode = new Map<string, string[]>();
+    for (const unit of input.units) {
+      const code = wikidataCode(unit.feature);
+      if (code !== null) pushTo(unitsByCode, `${code.property}:${code.code}`, unit.pid6);
+    }
+    for (const unit of input.units) {
+      if (unit.listed) continue;
+      const code = wikidataCode(unit.feature);
+      if (code === null) continue;
+      const key = `${code.property}:${code.code}`;
+      const found = items.get(key) ?? [];
+      const [item] = found;
+      if (found.length !== 1 || item === undefined || unitsByCode.get(key)?.length !== 1) continue;
+      if (item.site.length > SITE_MAX) continue;
+      pushTo(out, unit.pid6, {
+        address: item.site,
+        source: 'wikidata',
+        meta: (checkedAt) => ({
+          source_url: `https://www.wikidata.org/wiki/${item.qid}`,
+          quote: `${item.qid} P856 ${item.site}`,
+          confidence: 'low',
+          checked_at: checkedAt,
+        }),
+      });
+    }
+  }
+
+  // One request per address: a candidate the registry and Wikidata both give is checked once.
+  for (const [pid6, list] of out) {
+    const seen = new Set<string>();
+    out.set(
+      pid6,
+      list.filter((candidate) => {
+        const url = websiteRequestUrl(candidate.address);
+        if (url === null) return true;
+        if (seen.has(url)) return false;
+        seen.add(url);
+        return true;
+      }),
+    );
+  }
+  return out;
+}
+
+async function pool<T>(
+  items: readonly T[],
+  size: number,
+  work: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  const runners = Array.from({ length: Math.min(size, items.length) }, async () => {
+    while (next < items.length) {
+      const item = items[next];
+      next += 1;
+      if (item !== undefined) await work(item);
+    }
+  });
+  await Promise.all(runners);
+}
+
+/**
+ * The discovered website of each unit with no listed address, candidates in order: the first one
+ * that validates and whose home page names the unit is kept with its registry as the source. A
+ * candidate that validates but does not name the unit counts `website_discovery_unconfirmed`. A
+ * unit none of whose candidates reached a verdict (refused or deferred by the crawl policy, a
+ * challenge, an unreadable home page, or a source that could not be read) keeps the website of the
+ * state's last good output; otherwise it has none. Every unit with no listed address is in the map.
+ */
+export async function discoverWebsites(
+  input: DiscoveryInput,
+): Promise<Map<string, DiscoveredSite | null>> {
+  const candidates = candidatesOf(input);
+  const out = new Map<string, DiscoveredSite | null>();
+  const units = input.units.filter((unit) => !unit.listed);
+  await pool(units, DISCOVERY_CONCURRENCY, async (unit) => {
+    // A source that could not be read may have named a candidate for the unit.
+    let undecided =
+      input.dotgov === null || (input.wikidata === null && wikidataCode(unit.feature) !== null);
+    for (const candidate of candidates.get(unit.pid6) ?? []) {
+      const verdict = await input.validate(candidate.address);
+      if (verdict.kind === 'unchecked') {
+        undecided = true;
+        continue;
+      }
+      if (verdict.kind === 'invalid') continue;
+      const html = await input.fetchHome(candidate.address);
+      if (html === null) {
+        undecided = true;
+        continue;
+      }
+      if (!namesUnit(html, unit.name)) {
+        input.count('website_discovery_unconfirmed');
+        continue;
+      }
+      input.count(`website_discovered:${candidate.source}`);
+      out.set(unit.pid6, { url: verdict.website, meta: candidate.meta(input.checkedAt) });
+      return;
+    }
+    out.set(unit.pid6, undecided ? input.previous(unit.pid6) : null);
+  });
+  return out;
+}

@@ -7,9 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { moRules } from '@citizenrun/rules/states/mo';
 import { moSpecialDistrictsPart } from '@citizenrun/rules/states/mo/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -19,6 +22,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mo', 'special-districts.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'mo');
 const FIXTURE = join(
   repoRoot(),
   'pipeline',
@@ -285,5 +289,163 @@ describe('Missouri special districts', () => {
     for (const key of [RAY_NURSING_HOME, KEARNEY_FIRE, HIGHWAY_210_TDD, LIBERTY_HILLS_SEWER]) {
       expect(elections(key), key).toEqual([]);
     }
+  });
+});
+
+describe('Missouri statute pass, special-district', () => {
+  // The merged template folder (read by readTemplateFile) with the registered module, over the
+  // family's saved units (D-942 A1).
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: moRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.special_districts
+      .flatMap((block) => block.offices)
+      .find((office) => office.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    expect(found, jurisdictionKey).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office for ${jurisdictionKey}`);
+    }
+    return office;
+  }
+
+  type PowerRow = [string, number, string | null, string | null];
+
+  function powerRows(jurisdictionKey: string): PowerRow[] {
+    const office = onlyOffice(jurisdictionKey);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Each board's entry names the powers its enabling act grants, with the granting passage; the
+    // expansion writes exactly those rows, in power-id order, in place of the type's defaults.
+    const cases: [string, string, [string, number, string][]][] = [
+      [
+        CLAY_WATER_8,
+        'public-water-supply-district-directors',
+        [
+          ['water-supply-rates', 3, 'RSMo 247.110.1'],
+          ['property-tax-levy', 2, 'RSMo 247.120.1'],
+          ['public-employee-bargaining', 3, 'RSMo 247.080.2'],
+        ],
+      ],
+      [
+        NEW_LIBERTY_HOSPITAL,
+        'hospital-district-directors',
+        [
+          ['public-hospital-governance', 3, 'RSMo 206.110.2'],
+          ['property-tax-levy', 2, 'RSMo 206.060.1'],
+        ],
+      ],
+      [
+        LIBERTY_SPECIAL_ROAD_5,
+        'special-road-district-commissioners',
+        [
+          ['local-transport-funding', 3, 'RSMo 233.190.2'],
+          ['public-employee-bargaining', 3, 'RSMo 233.190.2'],
+        ],
+      ],
+      [
+        EASTERN_CLAY_AMBULANCE,
+        'ambulance-district-directors',
+        [
+          ['public-employee-bargaining', 3, 'RSMo 190.060.1(8)'],
+          ['property-tax-levy', 2, 'RSMo 190.074'],
+        ],
+      ],
+      [
+        RAY_NURSING_HOME,
+        'nursing-home-district-directors',
+        [['property-tax-levy', 2, 'RSMo 198.263']],
+      ],
+    ];
+    for (const [unit, key, expected] of cases) {
+      const powers = entry(key).powers;
+      expect(
+        powers.map((p) => [p.power, p.relevance, p.citation]),
+        key,
+      ).toEqual(expected);
+      expect(powerRows(unit), key).toEqual(
+        powers
+          .map((p): PowerRow => [p.power, p.relevance, p.quote, p.source_url])
+          .sort((a, b) => a[0].localeCompare(b[0])),
+      );
+    }
+    // The consolidated water district has the same board and the same rows.
+    expect(powerRows(RAY_CONSOLIDATED_WATER_2)).toEqual(powerRows(CLAY_WATER_8));
+    // A district no block classifies keeps its placeholder, and special-district-other has no
+    // national default: no power row.
+    for (const unit of [KEARNEY_FIRE, HIGHWAY_210_TDD, LIBERTY_HILLS_SEWER, EXCELSIOR_ROAD_10]) {
+      expect(onlyOffice(unit).placeholder, unit).toBe(true);
+      expect(powerRows(unit), unit).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 247.060.4: water directors elected after 2010 serve from the first Tuesday in April.
+    const water = entry('public-water-supply-district-directors').term_start;
+    expect(water?.value).toEqual({
+      month: 4,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' },
+      year_offset: 0,
+    });
+    expect(water?.citation).toBe('RSMo 247.060.4');
+    expect(water === null ? null : termStartDate(water.value, 2027)).toBe('2027-04-06');
+    // The hospital, road, ambulance and nursing home acts fix no day: each director serves until
+    // a successor is elected and qualified (206.090.1, 233.040.1, 190.050.1(2), 198.280.1).
+    for (const key of [
+      'hospital-district-directors',
+      'special-road-district-commissioners',
+      'ambulance-district-directors',
+      'nursing-home-district-directors',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+    // 198.280.1: nursing home directors serve three years, with no cycle of regular elections.
+    expect(entry('nursing-home-district-directors').term_years?.value).toBe(3);
+    expect(electionsOf(merged, onlyOffice(RAY_NURSING_HOME).slug)).toEqual([]);
+  });
+
+  it('school and district pay and ceilings', () => {
+    type PayRow = [string | null, number | null, string | null, number | null];
+    function pay(unit: string): PayRow {
+      const o = onlyOffice(unit);
+      return [o.pay_kind, o.pay_amount_cents, o.pay_period, o.pay_annual_cents];
+    }
+    // 206.100.2 and 198.290.2: "shall serve without compensation".
+    expect(pay(NEW_LIBERTY_HOSPITAL)).toEqual(['none', 0, 'year', 0]);
+    expect(pay(RAY_NURSING_HOME)).toEqual(['none', 0, 'year', 0]);
+    // 247.060.5 and 190.055.4 give an attendance fee "not to exceed one hundred dollars" a
+    // meeting: a ceiling, so the board sets the pay and the template writes none (O-C); the
+    // maximum belongs to the state's statute pay file.
+    expect(entry('public-water-supply-district-directors').pay).toEqual({ local: true });
+    expect(entry('ambulance-district-directors').pay).toEqual({ local: true });
+    expect(pay(CLAY_WATER_8)).toEqual([null, null, null, null]);
+    expect(pay(EASTERN_CLAY_AMBULANCE)).toEqual([null, null, null, null]);
+    // The three kinds of special road district pay differently (233.060, 233.280.3, 233.420.3)
+    // and the listing cannot tell them apart: not known yet.
+    expect(entry('special-road-district-commissioners').pay).toBeNull();
+    expect(pay(LIBERTY_SPECIAL_ROAD_5)).toEqual([null, null, null, null]);
   });
 });

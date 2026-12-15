@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:12:12.494142+00",
+      "2026-10-27 00:12:12.494161+00",
+      "{}",
+      "ocd-vote/4207b30c-fdc4-4d75-b9f0-3f6902975b5e",
+      "69",
+      "Passing the bill to be engrossed, mr. rodrigues moved to amend the bill by inserting after section 1 the following 2 sections:“section 1a. section 34m of said chapter 90, as so appearing, is hereby amended by striking out, in line 2, the words ‘thirty-four a’ and inserting in place thereof the following words:- 34a or as required under section 32e. section 1b. said section 34m of said chapter 90, as so appearing, is hereby further amended by striking out, in line 32, the words ‘section thirty-four a’ and inserting in place thereof the following words:- sections 34a or 32e.” the amendment was adopted. after remarks, the question on passing the bill to be engrossed",
+      "{passage}",
+      "2025-09-18",
+      "pass",
+      "ocd-bill/b0dacae0-542f-4d62-8c5f-2222095a3adf",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "73da9885-8262-436b-bd83-8d301e309194",
+        "yes",
+        "39",
+        "ocd-vote/4207b30c-fdc4-4d75-b9f0-3f6902975b5e"
+      ],
+      [
+        "99c98e23-1116-481d-abbc-bf8ed0eda040",
+        "no",
+        "0",
+        "ocd-vote/4207b30c-fdc4-4d75-b9f0-3f6902975b5e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-09-12 05:50:39.248631+00",
+      "2026-11-20 08:02:01.662263+00",
+      "{}",
+      "ocd-bill/b0dacae0-542f-4d62-8c5f-2222095a3adf",
+      "S 2603",
+      "An Act relative to affordable car rentals",
+      "{bill}",
+      "{}",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-09-11",
+      "2025-09-18",
+      "Reprinted, as amended see S2616",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c77d06fe-251f-4c0b-8c16-7047a91a65ca",
+        "Bill Text",
+        "",
+        "ocd-bill/b0dacae0-542f-4d62-8c5f-2222095a3adf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

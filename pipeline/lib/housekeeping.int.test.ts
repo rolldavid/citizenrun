@@ -14,13 +14,16 @@ import {
 } from './bucket.ts';
 import type { DataBucket } from './bucket.ts';
 import type { FundingFiles } from './data-files-funding.ts';
+import { EDITION_RECORD_FILE } from '../sources/dataset.ts';
 import {
+  EDITION_RECORD,
   HousekeepingGuardError,
   HousekeepingRowError,
   PagesNamedSchema,
   housekeeping,
   isKept,
   recordsKeepSet,
+  yearEditionDatasets,
 } from './housekeeping.ts';
 import { encodeNdjsonGz } from './ndjson.ts';
 
@@ -31,6 +34,18 @@ const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 async function put(bucket: DataBucket, keys: readonly string[]): Promise<void> {
   for (const key of keys) {
     await bucket.putBytes(key, Buffer.from('x'), 'application/octet-stream');
+  }
+}
+
+/** Writes each key, an edition record of a fetched (not seeded) edition where the key names one. */
+async function putEditions(bucket: DataBucket, keys: readonly string[]): Promise<void> {
+  for (const key of keys) {
+    const record = key.endsWith(`/${EDITION_RECORD_FILE}`);
+    await bucket.putBytes(
+      key,
+      Buffer.from(record ? JSON.stringify({ seeded: false }) : 'x'),
+      record ? 'application/json' : 'application/octet-stream',
+    );
   }
 }
 
@@ -172,16 +187,234 @@ describe('housekeeping', () => {
       'datasets/acs5/2018-2022/b01001.csv',
       'datasets/acs5/2018-2022/parsed.ndjson.gz',
       'datasets/acs5/2019-2023/b01001.csv',
+      'datasets/acs5/2019-2023/parsed.ndjson.gz',
       'datasets/acs5/2020-2024/b01001.csv',
+      'datasets/acs5/2020-2024/parsed.ndjson.gz',
       'datasets/tiger/2026/state.zip',
     ]);
     const report = await housekeeping(bucket, NOW, captureLogger().log);
     expect(report.datasets).toBe(2);
     expect(await keysOf(bucket)).toEqual([
       'datasets/acs5/2019-2023/b01001.csv',
+      'datasets/acs5/2019-2023/parsed.ndjson.gz',
       'datasets/acs5/2020-2024/b01001.csv',
+      'datasets/acs5/2020-2024/parsed.ndjson.gz',
       'datasets/tiger/2026/state.zip',
     ]);
+  });
+
+  it('a dataset with one file per FEC cycle keeps the two newest copies of each cycle file', async () => {
+    const { bucket } = await getTestBucket('data');
+    // Each cycle's file is stored under the edition of its own Last-Modified, so the closed cycles
+    // sit in the oldest editions and the open ones are stored again on each change.
+    const edition = (stamp: string, file: string) => [
+      `datasets/fec-cm/${stamp}/${file}`,
+      `datasets/fec-cm/${stamp}/${EDITION_RECORD_FILE}`,
+    ];
+    const kept = [
+      ...edition('20190105T000000Z', 'cm18.zip'),
+      ...edition('20210105T000000Z', 'cm20.zip'),
+      ...edition('20230105T000000Z', 'cm22.zip'),
+      ...edition('20261101T000000Z', 'cm24.zip'),
+      ...edition('20261108T000000Z', 'cm24.zip'),
+      ...edition('20261108T000001Z', 'cm26.zip'),
+      ...edition('20261115T000000Z', 'cm26.zip'),
+    ];
+    const superseded = [
+      ...edition('20261025T000000Z', 'cm24.zip'),
+      ...edition('20261101T000001Z', 'cm26.zip'),
+    ];
+    await putEditions(bucket, [...kept, ...superseded]);
+    const report = await housekeeping(bucket, NOW, captureLogger().log, {
+      yearEditions: new Set(),
+    });
+    expect(report.datasets).toBe(4);
+    expect(await keysOf(bucket)).toEqual([...kept].sort());
+  });
+
+  it('the State Auditor reports keep every year edition without the year-keyed list', async () => {
+    const { bucket } = await getTestBucket('data');
+    const years = ['2019', '2020', '2021', '2022', '2023'];
+    const reports = years.flatMap((year) => [
+      `datasets/mn-osa-special-district-finances/${year}/sdred_data_${year.slice(2)}.xlsx`,
+      `datasets/mn-osa-special-district-finances/${year}/${EDITION_RECORD_FILE}`,
+    ]);
+    const cities = ['2021', '2022', '2023'].map(
+      (year) => `datasets/mn-osa-city-finances/${year}/cired_${year.slice(2)}_data.xlsx`,
+    );
+    // A dataset whose editions hold the same file keeps two, as before.
+    const same = ['2026-11-13', '2026-11-14', '2026-11-15'].map(
+      (day) => `datasets/fixture-legislators/${day}/legislators-current.csv`,
+    );
+    await putEditions(bucket, [...reports, ...cities, ...same]);
+    const { log, lines } = captureLogger();
+    const report = await housekeeping(bucket, NOW, log, { yearEditions: new Set() });
+    expect(report.datasets).toBe(1);
+    expect(await keysOf(bucket)).toEqual([...reports, ...cities, ...same.slice(1)].sort());
+    const kept = lines.find((line) => line.parsed.event === 'housekeeping.file_editions_kept');
+    expect(kept?.parsed).toMatchObject({ kept: 4 });
+  });
+
+  it('neither the edition record nor a partial download keeps an edition', async () => {
+    const { bucket } = await getTestBucket('data');
+    const id = 'fixture-ward-layers';
+    await putEditions(bucket, [
+      `datasets/${id}/2026-11-01/city-a.geojson`,
+      `datasets/${id}/2026-11-01/city-b.geojson.part-run-1`,
+      `datasets/${id}/2026-11-01/${EDITION_RECORD_FILE}`,
+      `datasets/${id}/2026-11-02/city-a.geojson`,
+      `datasets/${id}/2026-11-03/city-a.geojson`,
+      `datasets/${id}/2026-11-04/city-c.geojson`,
+    ]);
+    const report = await housekeeping(bucket, NOW, captureLogger().log, {
+      yearEditions: new Set(),
+    });
+    expect(report.datasets).toBe(3);
+    expect(await keysOf(bucket)).toEqual([
+      `datasets/${id}/2026-11-02/city-a.geojson`,
+      `datasets/${id}/2026-11-03/city-a.geojson`,
+      `datasets/${id}/2026-11-04/city-c.geojson`,
+    ]);
+  });
+
+  it('every year edition of a year-keyed dataset stays, and a dated dataset keeps two', async () => {
+    const { bucket } = await getTestBucket('data');
+    const years = ['2018', '2020', '2022', '2024', '2026'];
+    const pastLayers = years.map((year) => `datasets/tiger-cd-past/${year}/tl_${year}_us_cd.zip`);
+    const payYears = years.map((year) => `datasets/ca-gcc/${year}/export.csv`);
+    const plans = ['datasets/ncleg-district-plans/2020/congress-sl-2019-249.zip'];
+    await put(bucket, [
+      ...pastLayers,
+      ...payYears,
+      ...plans,
+      'datasets/fec-weball/2026-11-01/weball26.zip',
+      'datasets/fec-weball/2026-11-08/weball26.zip',
+      'datasets/fec-weball/2026-11-15/weball26.zip',
+      'datasets/fec-weball/2026-11-15/_edition.json',
+      // A vintage keyed by year that is not a data year keeps two, as before.
+      'datasets/tiger/2024/state.zip',
+      'datasets/tiger/2025/state.zip',
+      'datasets/tiger/2026/state.zip',
+    ]);
+    const report = await housekeeping(bucket, NOW, captureLogger().log);
+    expect(report.datasets).toBe(2);
+    expect(await keysOf(bucket)).toEqual(
+      [
+        ...pastLayers,
+        ...payYears,
+        ...plans,
+        'datasets/fec-weball/2026-11-08/weball26.zip',
+        'datasets/fec-weball/2026-11-15/_edition.json',
+        'datasets/fec-weball/2026-11-15/weball26.zip',
+        'datasets/tiger/2025/state.zip',
+        'datasets/tiger/2026/state.zip',
+      ].sort(),
+    );
+  });
+
+  it('a year-keyed dataset keeps its non-year editions two by the same rule', async () => {
+    const { bucket } = await getTestBucket('data');
+    const id = 'socrata-pay-fixture';
+    await put(bucket, [
+      `datasets/${id}/2018/answer.json`,
+      `datasets/${id}/2019/answer.json`,
+      `datasets/${id}/current/answer.json`,
+      `datasets/${id}/2026-01-01/answer.json`,
+      `datasets/${id}/2026-02-01/answer.json`,
+    ]);
+    const report = await housekeeping(bucket, NOW, captureLogger().log, {
+      yearEditions: new Set([id]),
+    });
+    expect(report.datasets).toBe(1);
+    expect(await keysOf(bucket)).toEqual([
+      `datasets/${id}/2018/answer.json`,
+      `datasets/${id}/2019/answer.json`,
+      `datasets/${id}/2026-02-01/answer.json`,
+      `datasets/${id}/current/answer.json`,
+    ]);
+    // Without the declaration the same bucket keeps only the two greatest editions.
+    await housekeeping(bucket, NOW, captureLogger().log, { yearEditions: new Set() });
+    expect(await keysOf(bucket)).toEqual([
+      `datasets/${id}/2026-02-01/answer.json`,
+      `datasets/${id}/current/answer.json`,
+    ]);
+  });
+
+  it('the year-keyed datasets are the past layers, the plans and every pay register', () => {
+    const ids = yearEditionDatasets();
+    for (const id of [
+      'tiger-cd-past',
+      'tiger-sld-past',
+      'ncleg-district-plans',
+      'ca-gcc',
+      'ca-gcc-raw-export',
+      'fl-edr-county-salaries',
+      'socrata-pay-datacambridgemagov-ixg8-tyau',
+    ]) {
+      expect(ids.has(id), id).toBe(true);
+    }
+    for (const id of ['tiger', 'acs5', 'fec-weball', 'house-fd']) {
+      expect(ids.has(id), id).toBe(false);
+    }
+  });
+
+  it('an edition datasets seed stored stays whatever its age', async () => {
+    const { bucket } = await getTestBucket('data');
+    expect(EDITION_RECORD).toBe(EDITION_RECORD_FILE);
+    const record = (edition: string, seeded: boolean) =>
+      JSON.stringify({
+        dataset: 'fixture-pay',
+        edition,
+        downloaded_on: '2026-11-01',
+        source_url: 'https://example.org/pay',
+        seeded,
+        files: [],
+      });
+    // One file name in every edition, so only the seeded rule keeps an older edition.
+    await put(bucket, [
+      'datasets/fixture-pay/2021/salaries.pdf',
+      'datasets/fixture-pay/2022/salaries.pdf',
+      'datasets/fixture-pay/2023/salaries.pdf',
+      'datasets/fixture-pay/2024/salaries.pdf',
+      'datasets/fixture-pay/2025/salaries.pdf',
+    ]);
+    for (const [edition, seeded] of [
+      ['2021', false],
+      ['2022', true],
+      ['2024', true],
+      ['2025', false],
+    ] as const) {
+      await bucket.putBytes(
+        `datasets/fixture-pay/${edition}/${EDITION_RECORD_FILE}`,
+        Buffer.from(record(edition, seeded)),
+        'application/json',
+      );
+    }
+    // A record that cannot be read may be a seeded one, so its edition stays too.
+    await bucket.putBytes(
+      `datasets/fixture-pay/2023/${EDITION_RECORD_FILE}`,
+      Buffer.from('{not json'),
+      'application/json',
+    );
+    await put(bucket, ['datasets/fixture-other/2019/a.csv', 'datasets/fixture-other/2020/a.csv']);
+    await put(bucket, ['datasets/fixture-other/2021/a.csv']);
+    const { log, lines } = captureLogger();
+    const report = await housekeeping(bucket, NOW, log);
+    expect(report.datasets).toBe(3);
+    expect((await keysOf(bucket)).filter((key) => key.startsWith('datasets/'))).toEqual([
+      'datasets/fixture-other/2020/a.csv',
+      'datasets/fixture-other/2021/a.csv',
+      'datasets/fixture-pay/2022/_edition.json',
+      'datasets/fixture-pay/2022/salaries.pdf',
+      'datasets/fixture-pay/2023/_edition.json',
+      'datasets/fixture-pay/2023/salaries.pdf',
+      'datasets/fixture-pay/2024/_edition.json',
+      'datasets/fixture-pay/2024/salaries.pdf',
+      'datasets/fixture-pay/2025/_edition.json',
+      'datasets/fixture-pay/2025/salaries.pdf',
+    ]);
+    const kept = lines.find((line) => line.parsed.event === 'housekeeping.seeded_editions_kept');
+    expect(kept?.parsed).toMatchObject({ kept: 2 });
   });
 
   it('old cache objects go', async () => {

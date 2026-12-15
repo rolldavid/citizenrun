@@ -57,7 +57,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -101,7 +136,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -146,7 +216,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -191,7 +296,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -235,7 +375,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -279,7 +454,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -323,7 +533,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -367,7 +612,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -411,7 +691,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -455,7 +770,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -500,7 +850,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -545,7 +930,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -590,7 +1010,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -634,7 +1089,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -679,7 +1169,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -724,7 +1249,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -769,7 +1329,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -813,7 +1408,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=22-104&enactments=false'
+            quote: 'The Montgomery County district council or the Prince George’s County district council, in accordance with the requirements of this division as to the portion of the regional district located in the respective county, may: (1) by local law adopt and amend the text of the zoning law for that county; and (2) by local law adopt and amend any map accompanying the text of the zoning law for that county.'
+            citation: 'Md. Code, Land Use § 22-104(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -858,7 +1488,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=22-104&enactments=false'
+            quote: 'The Montgomery County district council or the Prince George’s County district council, in accordance with the requirements of this division as to the portion of the regional district located in the respective county, may: (1) by local law adopt and amend the text of the zoning law for that county; and (2) by local law adopt and amend any map accompanying the text of the zoning law for that county.'
+            citation: 'Md. Code, Land Use § 22-104(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -903,7 +1568,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=22-104&enactments=false'
+            quote: 'The Montgomery County district council or the Prince George’s County district council, in accordance with the requirements of this division as to the portion of the regional district located in the respective county, may: (1) by local law adopt and amend the text of the zoning law for that county; and (2) by local law adopt and amend any map accompanying the text of the zoning law for that county.'
+            citation: 'Md. Code, Land Use § 22-104(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -948,7 +1648,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=22-104&enactments=false'
+            quote: 'The Montgomery County district council or the Prince George’s County district council, in accordance with the requirements of this division as to the portion of the regional district located in the respective county, may: (1) by local law adopt and amend the text of the zoning law for that county; and (2) by local law adopt and amend any map accompanying the text of the zoning law for that county.'
+            citation: 'Md. Code, Land Use § 22-104(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -993,7 +1728,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -1037,7 +1807,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -1081,7 +1886,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -1125,7 +1965,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -1169,7 +2044,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -1213,7 +2123,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -1258,7 +2203,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -1302,7 +2282,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -1347,7 +2362,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glu&section=4-201&enactments=false'
+            quote: 'Within the districts and zones, the legislative body may regulate the construction, alteration, repair, or use of buildings, structures, or land.'
+            citation: 'Md. Code, Land Use § 4-201(b)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -1391,7 +2441,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -1436,7 +2521,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -1481,7 +2601,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -1526,7 +2681,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -1571,7 +2761,42 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=10-324&enactments=false'
+            quote: 'A county may enact local laws relating to zoning and planning to protect and promote public safety, health, morals, and welfare'
+            citation: 'Md. Code, Local Government § 10-324(a)(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gps&section=12-504&enactments=false'
+            quote: 'A local jurisdiction may adopt local amendments to the Standards if the local amendments do not:'
+            citation: 'Md. Code, Public Safety § 12-504(a)(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcs&section=11-102&enactments=false'
+            quote: 'The governing body of one or more counties may establish and maintain a local correctional facility.'
+            citation: 'Md. Code, Correctional Services § 11-102(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghg&section=3-201&enactments=false'
+            quote: 'Except as provided in subsection (b) of this section, the governing body of a county is ex officio the board of health for the county.'
+            citation: 'Md. Code, Health-General § 3-201(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtp&section=6-302&enactments=false'
+            quote: 'the Mayor and City Council of Baltimore City or the governing body of each county annually shall set the tax rate for the next taxable year on all assessments of property subject to that county’s property tax.'
+            citation: 'Md. Code, Tax-Property § 6-302(a)'
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'Each county board shall submit an annual school budget in writing to the county commissioners, county council, or county executive.'
+            citation: 'Md. Code, Education § 5-102(b)(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=17-101&enactments=false'
+            quote: 'a governmental entity or its authorized agent: (1) in accordance with § 6–222 of the State Finance and Procurement Article may: (i) invest and reinvest in obligations or repurchase agreements all unexpended money in any fund or account of which the governmental entity or its authorized agent has custody or control;'
+            citation: 'Md. Code, Local Government § 17-101(c)(1)(i)'
         pay:
           local: true
         pay_range: null
@@ -1612,7 +2837,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'The county executive shall indicate in writing which major categories of the annual budget of the county board have been denied in whole or reduced in part and the reason for the denial or reduction.'
+            citation: 'Md. Code, Education § 5-102(c)(2)(i)'
         pay:
           local: true
         pay_range: null
@@ -1653,7 +2883,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'The county executive shall indicate in writing which major categories of the annual budget of the county board have been denied in whole or reduced in part and the reason for the denial or reduction.'
+            citation: 'Md. Code, Education § 5-102(c)(2)(i)'
         pay:
           local: true
         pay_range: null
@@ -1694,7 +2929,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'The county executive shall indicate in writing which major categories of the annual budget of the county board have been denied in whole or reduced in part and the reason for the denial or reduction.'
+            citation: 'Md. Code, Education § 5-102(c)(2)(i)'
         pay:
           local: true
         pay_range: null
@@ -1735,7 +2975,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'The county executive shall indicate in writing which major categories of the annual budget of the county board have been denied in whole or reduced in part and the reason for the denial or reduction.'
+            citation: 'Md. Code, Education § 5-102(c)(2)(i)'
         pay:
           local: true
         pay_range: null
@@ -1776,7 +3021,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'The county executive shall indicate in writing which major categories of the annual budget of the county board have been denied in whole or reduced in part and the reason for the denial or reduction.'
+            citation: 'Md. Code, Education § 5-102(c)(2)(i)'
         pay:
           local: true
         pay_range: null
@@ -1817,7 +3067,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'The county executive shall indicate in writing which major categories of the annual budget of the county board have been denied in whole or reduced in part and the reason for the denial or reduction.'
+            citation: 'Md. Code, Education § 5-102(c)(2)(i)'
         pay:
           local: true
         pay_range: null
@@ -1858,7 +3113,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'The county executive shall indicate in writing which major categories of the annual budget of the county board have been denied in whole or reduced in part and the reason for the denial or reduction.'
+            citation: 'Md. Code, Education § 5-102(c)(2)(i)'
         pay:
           local: true
         pay_range: null
@@ -1899,7 +3159,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'The county executive shall indicate in writing which major categories of the annual budget of the county board have been denied in whole or reduced in part and the reason for the denial or reduction.'
+            citation: 'Md. Code, Education § 5-102(c)(2)(i)'
         pay:
           local: true
         pay_range: null
@@ -1940,7 +3205,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 1
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=5-102&enactments=false'
+            quote: 'The county executive shall indicate in writing which major categories of the annual budget of the county board have been denied in whole or reduced in part and the reason for the denial or reduction.'
+            citation: 'Md. Code, Education § 5-102(c)(2)(i)'
         pay:
           local: true
         pay_range: null
@@ -2139,6 +3409,17 @@ government_types:
           quote: 'There shall be an Attorney for the State in each county and the City of Baltimore, to be styled “The State’s Attorney”, who shall be elected by the voters thereof, respectively, and shall hold his office for four years from the first Monday in January next ensuing his election, and until his successor shall be elected and qualified;'
           citation: 'Md. Const. art. V, § 7'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c5&section=7&enactments=false'
+          quote: 'There shall be an Attorney for the State in each county and the City of Baltimore, to be styled “The State’s Attorney”, who shall be elected by the voters thereof, respectively, and shall hold his office for four years from the first Monday in January next ensuing his election, and until his successor shall be elected and qualified;'
+          citation: 'Md. Const. art. V, § 7'
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:
@@ -2146,7 +3427,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcp&section=15-102&enactments=false'
+            quote: 'Subject to Title 14 of this article, a State’s Attorney shall, in the county served by the State’s Attorney, prosecute and defend on the part of the State all cases in which the State may be interested.'
+            citation: 'Md. Code, Criminal Procedure § 15-102'
         pay: null
         pay_range: null
         benefits: null
@@ -2306,6 +3592,17 @@ government_types:
           quote: 'There shall be an Attorney for the State in each county and the City of Baltimore, to be styled “The State’s Attorney”, who shall be elected by the voters thereof, respectively, and shall hold his office for four years from the first Monday in January next ensuing his election, and until his successor shall be elected and qualified;'
           citation: 'Md. Const. art. V, § 7'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=c5&section=7&enactments=false'
+          quote: 'There shall be an Attorney for the State in each county and the City of Baltimore, to be styled “The State’s Attorney”, who shall be elected by the voters thereof, respectively, and shall hold his office for four years from the first Monday in January next ensuing his election, and until his successor shall be elected and qualified;'
+          citation: 'Md. Const. art. V, § 7'
         schedule: 'md_county_gubernatorial'
         track_set: 'md_county_partisan'
         partisan:
@@ -2313,7 +3610,12 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-202&enactments=false'
           quote: 'A principal political party, as determined by the statement of registration issued by the State Board: (1) shall use the primary election to: (i) nominate its candidates for public office; and'
           citation: 'Md. Code, Election Law § 8-202(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcp&section=15-102&enactments=false'
+            quote: 'Subject to Title 14 of this article, a State’s Attorney shall, in the county served by the State’s Attorney, prosecute and defend on the part of the State all cases in which the State may be interested.'
+            citation: 'Md. Code, Criminal Procedure § 15-102'
         pay: null
         pay_range: null
         benefits: null

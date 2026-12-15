@@ -823,8 +823,18 @@ function withReport(report: Partial<OfficeFieldReport>): OfficeViewModel {
 }
 
 const BOARD_HOLDERS = [
-  holder(CAROL_WYNN, '2019-01-01'),
-  holder(ADA_FERREIRA, '2021-01-01'),
+  {
+    ...holder(CAROL_WYNN, '2019-01-01'),
+    seatLabel: 'Seat 1',
+    termEnd: '2027-01-04',
+    fieldMeta: {
+      termEnd: proof(
+        'https://wrencounty.example/board/roster',
+        'Seat 1 runs through January 4, 2027.',
+      ),
+    },
+  },
+  { ...holder(ADA_FERREIRA, '2021-01-01'), seatLabel: 'Seat 2', termEnd: '2029-01-02' },
   holder(BEN_HOLLOWAY, '2023-01-01'),
 ];
 

@@ -1,0 +1,74 @@
+# Fixture local bodies for the local stage's tests (DATA-records-bodies). The jurisdiction keys
+# are fixture codes, not real ones.
+- key: legistar:seattle
+  name: Fixture Seattle City Council
+  tier: local
+  scope: WA
+  state: WA
+  office_type_ids: [city-council]
+  jurisdiction: census:999001
+  legistar_client: seattle
+  source: legistar
+  screen: null
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2025-01-01
+  minutes_url: null
+  official_hosts: [seattle.legistar.com, webapi.legistar.com]
+  sort: 1001
+- key: legistar:a2gov
+  name: Fixture Ann Arbor City Council
+  tier: local
+  scope: MI
+  state: MI
+  office_type_ids: [city-council]
+  jurisdiction: census:999002
+  legistar_client: a2gov
+  source: legistar
+  screen: null
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2025-01-01
+  minutes_url: null
+  official_hosts: [a2gov.legistar.com, webapi.legistar.com]
+  sort: 1002
+- key: legistar:emeryville
+  name: Fixture Emeryville City Council
+  tier: local
+  scope: CA
+  state: CA
+  office_type_ids: [city-council]
+  jurisdiction: census:999003
+  legistar_client: emeryville
+  source: legistar
+  screen: null
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2025-01-01
+  minutes_url: null
+  official_hosts: [emeryville.legistar.com, webapi.legistar.com]
+  sort: 1003
+- key: legistar:fixture-city
+  name: Fixture City Council
+  tier: local
+  scope: ZZ
+  state: ZZ
+  office_type_ids: [city-council]
+  jurisdiction: census:999004
+  legistar_client: fixture-city
+  source: legistar
+  screen: null
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2025-01-01
+  minutes_url: null
+  official_hosts: [fixture-city.example.test]
+  sort: 1004

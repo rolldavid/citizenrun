@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:11:37.66934+00",
+      "2026-10-27 00:11:37.669365+00",
+      "{}",
+      "ocd-vote/bc482a89-b461-4c18-8076-8e47e84947c8",
+      "153",
+      "Adoption of the ways and means amendment striking out all after the enacting clause and inserting in place thereof the text of senate document numbered 3072 and pending the main question on ordering the bill to a third reading, messrs. tarr and fattman and ms. dooner offered an order relative to requesting the opinions of the honorable justices of the supreme judicial court on important questions of law relative to promoting rule of law, oversight, trust and equal constitutional treatment (senate, no. 3083). mr. tarr moved that the rules be suspended to considered the order forthwith, after debate, the question on suspension of the rules",
+      "{amendment}",
+      "2026-05-07",
+      "fail",
+      "ocd-bill/b40b5ce1-ad58-4f19-9ad5-592fc8dabf85",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "42391db1-e98e-4576-9828-5d7ca1f2c161",
+        "yes",
+        "5",
+        "ocd-vote/bc482a89-b461-4c18-8076-8e47e84947c8"
+      ],
+      [
+        "199b69b1-0c87-4ecf-9e43-ee393603026e",
+        "no",
+        "35",
+        "ocd-vote/bc482a89-b461-4c18-8076-8e47e84947c8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-05-07 23:44:00.869275+00",
+      "2026-07-09 11:39:36.395445+00",
+      "{}",
+      "ocd-bill/b40b5ce1-ad58-4f19-9ad5-592fc8dabf85",
+      "S 3083",
+      "Order relative to requesting the opinions of the Honorable Justices of the Supreme Judicial Court on important questions of law relative to promoting rule of law, oversight, trust and equal constitutional treatment",
+      "{bill}",
+      "{}",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2026-05-07",
+      "2026-05-07",
+      "Referred to the committee on Senate Rules",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2476eb17-5418-49c1-a685-ba83a6580d47",
+        "Bill Text",
+        "",
+        "ocd-bill/b40b5ce1-ad58-4f19-9ad5-592fc8dabf85",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

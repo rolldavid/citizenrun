@@ -1,0 +1,586 @@
+schema_version: 1
+state: TX
+calendar_pages:
+  - url: https://www.sos.texas.gov/elections/candidates-guide-for-local-political-subdivisions
+    scope: special_district
+    notes: The Secretary of State's guide for candidates of local political subdivisions, water and other districts among them, with their filing periods and uniform election dates
+special_districts:
+  # Fire: emergency services districts (Health and Safety Code ch. 775) have no block. A district
+  # wholly in one county has a board the commissioners court appoints (§ 775.034), except in the
+  # counties § 775.0345 names by population and boundary, and a district in more than one county
+  # elects its board (§ 775.035); the listing names one county per district and no population for
+  # it, so each district takes the placeholder office. Hospital and health care districts
+  # (Health and Safety Code chs. 281 to 286 and special acts) elect or appoint their boards by the
+  # chapter or act that created each, so they also take the placeholder.
+  - key: municipal-utility-district
+    enabling_statute:
+      value: Tex. Water Code ch. 54 (municipal utility districts)
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+      quote: A municipal utility district may be created under and subject to the authority, conditions, and restrictions of Article XVI, Section 59, of the Texas Constitution.
+      citation: Tex. Water Code § 54.011
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+      quote: Unless a district holds its general election for officers on a date as otherwise provided by statute, after confirmation of a district, an election shall be held on the uniform election date, provided by Section 41.001, Election Code, in May of each even-numbered year to elect the appropriate number of directors.
+      citation: Tex. Water Code § 49.103(b)
+    classifier:
+      function_names:
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 91 - WATER SUPPLY UTILITY
+        - 80 - SEWERAGE
+      name_patterns:
+        - municipal utility district
+        - '\bm\.?u\.?d\.?(\s|$)'
+    offices:
+      - key: municipal-utility-district-directors
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+            quote: A district shall be governed by a board of five directors.
+            citation: Tex. Water Code § 54.101
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+          quote: A district shall be governed by a board of five directors.
+          citation: Tex. Water Code § 54.101
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+        term_limit_terms: null
+        schedule: tx_district_may_even
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        # Fees of office for each day of service, set by the board by resolution (§ 49.060).
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+            quote: To be qualified to serve as a director, a person shall be at least 18 years old, a resident citizen of the State of Texas, and either own land subject to taxation in the district or be a qualified voter within the district.
+            citation: Tex. Water Code § 54.102
+          - kind: residency
+            value: resident citizen of Texas
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+            quote: To be qualified to serve as a director, a person shall be at least 18 years old, a resident citizen of the State of Texas, and either own land subject to taxation in the district or be a qualified voter within the district.
+            citation: Tex. Water Code § 54.102
+          - kind: other
+            value: owns land subject to taxation in the district or is a qualified voter within the district
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.54.htm
+            quote: To be qualified to serve as a director, a person shall be at least 18 years old, a resident citizen of the State of Texas, and either own land subject to taxation in the district or be a qualified voter within the district.
+            citation: Tex. Water Code § 54.102
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The five directors serve staggered four-year terms and an election is held each even
+        # year, so part of the board is up at each one; no source gives a district's split (D-993).
+        elected_in_part:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+  - key: water-control-and-improvement-district
+    enabling_statute:
+      value: Tex. Water Code ch. 51 (water control and improvement districts)
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.51.htm
+      quote: A water control and improvement district may be created under and subject to the authority, conditions, and restrictions of either Article III, Section 52, of the Texas Constitution, or Article XVI, Section 59, of the Texas Constitution.
+      citation: Tex. Water Code § 51.011
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+      quote: Unless a district holds its general election for officers on a date as otherwise provided by statute, after confirmation of a district, an election shall be held on the uniform election date, provided by Section 41.001, Election Code, in May of each even-numbered year to elect the appropriate number of directors.
+      citation: Tex. Water Code § 49.103(b)
+    classifier:
+      function_names:
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 91 - WATER SUPPLY UTILITY
+        - 80 - SEWERAGE
+        - 63 - FLOOD CONTROL
+        - 51 - DRAINAGE
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 64 - IRRIGATION
+      name_patterns:
+        - 'water control (and |& )?improvement district'
+        - '\bwcid\b'
+    offices:
+      - key: water-control-and-improvement-district-directors
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.51.htm
+            quote: The governing body of a district is the board of directors, which shall consist of five directors.
+            citation: Tex. Water Code § 51.071
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.51.htm
+          quote: The governing body of a district is the board of directors, which shall consist of five directors.
+          citation: Tex. Water Code § 51.071
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+        term_limit_terms: null
+        schedule: tx_district_may_even
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        # Fees of office for each day of service, set by the board by resolution (§ 49.060).
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.51.htm
+            quote: (3) be at least 18 years of age.
+            citation: Tex. Water Code § 51.072(a)(3)
+          - kind: residency
+            value: resident of Texas
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.51.htm
+            quote: (1) be a resident of the state;
+            citation: Tex. Water Code § 51.072(a)(1)
+          - kind: other
+            value: owns land subject to taxation in the district or is a qualified voter in the district
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.51.htm
+            quote: (2) own land subject to taxation in the district or be a qualified voter in the district; and
+            citation: Tex. Water Code § 51.072(a)(2)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Staggered four-year terms with an election each even year; no source gives the split
+        # (D-993).
+        elected_in_part:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+  - key: fresh-water-supply-district
+    enabling_statute:
+      value: Tex. Water Code ch. 53 (fresh water supply districts)
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.53.htm
+      quote: A district created under this chapter is governed by a board of five elected supervisors.
+      citation: Tex. Water Code § 53.062
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.53.htm
+      quote: A district created under this chapter is governed by a board of five elected supervisors.
+      citation: Tex. Water Code § 53.062
+    classifier:
+      function_names:
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 91 - WATER SUPPLY UTILITY
+        - 80 - SEWERAGE
+      name_patterns:
+        - fresh water supply district
+        - '\bfwsd\b'
+    offices:
+      - key: fresh-water-supply-district-supervisors
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.53.htm
+            quote: A district created under this chapter is governed by a board of five elected supervisors.
+            citation: Tex. Water Code § 53.062
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.53.htm
+          quote: A district created under this chapter is governed by a board of five elected supervisors.
+          citation: Tex. Water Code § 53.062
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+        term_limit_terms: null
+        schedule: tx_district_may_even
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        # Fees of office for each day of service, set by the board by resolution (§ 49.060).
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: a resident of Texas at least 18 years old who owns taxable property in the district, or a registered voter of the district (only a registered voter of the district in Denton County)
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.53.htm
+            quote: '(a) Except as provided by Subsection (b), to be qualified for election as a supervisor: (1) a person must be: (A) a resident of this state; (B) the owner of taxable property in the district; and (C) at least 18 years of age; or (2) a person must be a registered voter of the district. (b) To be qualified for election as a supervisor of a district located wholly or partly in Denton County, a person must be a registered voter of the district.'
+            citation: Tex. Water Code § 53.063
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Staggered four-year terms with an election each even year; no source gives the split
+        # (D-993).
+        elected_in_part:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+  # The drainage districts of Calhoun, Matagorda and Victoria counties elect all three directors
+  # every odd year (§ 56.064(b)); the pattern names the county the statute names.
+  - key: drainage-district-calhoun-matagorda-victoria
+    enabling_statute:
+      value: Tex. Water Code ch. 56 (drainage districts)
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+      quote: A drainage district may be created in the manner prescribed by this subchapter, either under and subject to the limitations of Article III, Section 52, of the Texas Constitution, or under Article XVI, Section 59, of the Texas Constitution.
+      citation: Tex. Water Code § 56.011
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+      quote: Subsequent directors of the district are elected every two years on the first Saturday in May in each odd-numbered year, for a term of two years beginning on May 15 following the election.
+      citation: Tex. Water Code § 56.064(b)
+    classifier:
+      function_names:
+        - 51 - DRAINAGE
+      name_patterns:
+        - '^(calhoun|matagorda|victoria) county drainage district'
+    offices:
+      - key: drainage-district-directors-odd-years
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+            quote: (a) In those districts referred to in Subsection (b) of Section 56.064, until otherwise ordered by the board of directors, the three persons receiving the highest number of votes at each election are elected.
+            citation: Tex. Water Code § 56.0641(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+          quote: (a) A district is governed by a board of three directors unless special law provides otherwise.
+          citation: Tex. Water Code § 56.061(a)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+          quote: Subsequent directors of the district are elected every two years on the first Saturday in May in each odd-numbered year, for a term of two years beginning on May 15 following the election.
+          citation: Tex. Water Code § 56.064(b)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 5
+            day: 15
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+          quote: Subsequent directors of the district are elected every two years on the first Saturday in May in each odd-numbered year, for a term of two years beginning on May 15 following the election.
+          citation: Tex. Water Code § 56.064(b)
+        schedule: tx_district_may_odd
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: meets the requirements for a candidate for public elective office of Election Code § 141.001(a)
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+            quote: To be eligible to serve as a director, a person must satisfy the requirements of Section 141.001(a), Election Code.
+            citation: Tex. Water Code § 56.062
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: drainage-district
+    enabling_statute:
+      value: Tex. Water Code ch. 56 (drainage districts)
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+      quote: A drainage district may be created in the manner prescribed by this subchapter, either under and subject to the limitations of Article III, Section 52, of the Texas Constitution, or under Article XVI, Section 59, of the Texas Constitution.
+      citation: Tex. Water Code § 56.011
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+      quote: (b) When a district is established, the commissioners court shall appoint three directors for the district to serve until permanent directors are elected.
+      citation: Tex. Water Code § 56.061(b)
+    classifier:
+      function_names:
+        - 51 - DRAINAGE
+        - 63 - FLOOD CONTROL
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns:
+        - '^(?!.*irrigation).*drainage district'
+    offices:
+      - key: drainage-district-directors
+        office_type: water-district-board
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+            quote: (a) A district is governed by a board of three directors unless special law provides otherwise.
+            citation: Tex. Water Code § 56.061(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+          quote: (a) A district is governed by a board of three directors unless special law provides otherwise.
+          citation: Tex. Water Code § 56.061(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+        term_limit_terms: null
+        schedule: tx_district_may_even
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        # Fees of office for each day of service, set by the board by resolution (§ 49.060).
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: meets the requirements for a candidate for public elective office of Election Code § 141.001(a)
+            source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.56.htm
+            quote: To be eligible to serve as a director, a person must satisfy the requirements of Section 141.001(a), Election Code.
+            citation: Tex. Water Code § 56.062
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Staggered four-year terms with an election each even year; no source gives the split
+        # (D-993).
+        elected_in_part:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.49.htm
+          quote: Except as provided by Section 49.102, the members of the board of a district shall serve staggered four-year terms.
+          citation: Tex. Water Code § 49.103(a)
+  # Landowner electorate (D-690): only an owner of irrigable land, or the owner's registered
+  # representative, votes in an irrigation district's election (§§ 58.222, 58.224(e)).
+  - key: irrigation-district
+    enabling_statute:
+      value: Tex. Water Code ch. 58 (irrigation districts)
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.58.htm
+      quote: An irrigation district may be created under and subject to the authority, conditions, and restrictions of either Article III, Section 52, of the Texas Constitution, or Article XVI, Section 59, of the Texas Constitution.
+      citation: Tex. Water Code § 58.011
+    elected:
+      value: false
+      source_url: https://tcss.legis.texas.gov/resources/WA/htm/WA.58.htm
+      quote: (e) Only an individual landowner or a registered representative of a landowner whose name appears on the list of qualified voters is eligible to vote in a district election.
+      citation: Tex. Water Code § 58.224(e)
+    classifier:
+      function_names:
+        - 64 - IRRIGATION
+        - 59 - OTHER NATURAL RESOURCES
+        - 97 - NATURAL RESOURCES AND WATER SUPPLY
+        - 51 - DRAINAGE
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns:
+        - '^(?!.*drainage).*irrigation district'
+    offices: []
+  # Landowner electorate (D-690): the directors are elected by the eligible voters who own land in
+  # the district, at a meeting of those voters (§§ 201.003, 201.073).
+  - key: soil-and-water-conservation-district
+    enabling_statute:
+      value: Tex. Agric. Code ch. 201 (soil and water conservation districts)
+      source_url: https://tcss.legis.texas.gov/resources/AG/htm/AG.201.htm
+      quote: (1) "Conservation district" means a soil and water conservation district.
+      citation: Tex. Agric. Code § 201.002(1)
+    elected:
+      value: false
+      source_url: https://tcss.legis.texas.gov/resources/AG/htm/AG.201.htm
+      quote: (a) Except as provided for the initial election of directors, the persons who are eligible voters and own land in a conservation district are entitled to elect the directors for the district.
+      citation: Tex. Agric. Code § 201.073(a)
+    classifier:
+      function_names:
+        - 88 - SOIL AND WATER CONSERVATION
+      name_patterns:
+        - '^(?!.*(groundwater|underground|ground water|subsidence)).*conservation district'
+    offices: []
+  - key: housing-authority
+    enabling_statute:
+      value: Tex. Local Gov't Code ch. 392 (housing authorities established by municipalities and counties)
+      source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.392.htm
+      quote: (a) A housing authority is created in each municipality in the state.
+      citation: Tex. Local Gov't Code § 392.011(a)
+    elected:
+      value: false
+      source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.392.htm
+      quote: The presiding officer of the governing body of a municipality shall appoint five, seven, nine, or 11 persons to serve as commissioners of the authority.
+      citation: Tex. Local Gov't Code § 392.031(a)
+    classifier:
+      function_names:
+        - 50 - HOUSING AND COMMUNITY DEVELOPMENT
+      name_patterns:
+        - housing
+    offices: []
+  - key: emergency-communication-district
+    enabling_statute:
+      value: Tex. Health & Safety Code ch. 772 (local administration of emergency communications)
+      source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.772.htm
+      quote: It is the purpose of this subchapter to establish the number 9-1-1 as the primary emergency telephone number for use by certain local governments in this state
+      citation: Tex. Health & Safety Code § 772.102
+    elected:
+      value: false
+      source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.772.htm
+      quote: '(a) A district is governed by a board of managers. (b) If the most populous municipality in the district has a population of more than 140,000, the board consists of: (1) one member for each county in the district appointed by the commissioners court of each county;'
+      citation: Tex. Health & Safety Code § 772.306
+    classifier:
+      function_names:
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns:
+        - '9-?1-?1'
+        - emergency communication
+    offices: []
+  - key: housing-finance-corporation
+    enabling_statute:
+      value: Tex. Local Gov't Code ch. 394 (housing finance corporations in municipalities and counties)
+      source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.394.htm
+      quote: (a) The purpose of this chapter is to provide a means to finance the cost of residential ownership and development that will provide decent, safe, and sanitary housing at affordable prices for residents of local governments.
+      citation: Tex. Local Gov't Code § 394.002(a)
+    elected:
+      value: false
+      source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.394.htm
+      quote: After the initial directors, the governing body of the local government shall appoint directors in the manner and for the terms provided by the articles of incorporation or the bylaws.
+      citation: Tex. Local Gov't Code § 394.021(b)
+    classifier:
+      function_names:
+        - 42 - MORTGAGE CREDIT
+      name_patterns:
+        - housing finance corporation
+    offices: []
+  # The trustees are elected each year on a uniform election date the board chooses (§ 326.043(b)),
+  # so their schedule gives no contest until a notice names the date (D-330).
+  - key: library-district
+    enabling_statute:
+      value: Tex. Local Gov't Code ch. 326 (library districts)
+      source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+      quote: (2) the creation of library districts in underserved areas would make valuable information resources more readily available to public school students and other residents of the state.
+      citation: Tex. Local Gov't Code § 326.001(2)
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+      quote: (b) The general election for trustees shall be held annually on an authorized uniform election date under Chapter 41, Election Code.
+      citation: Tex. Local Gov't Code § 326.043(b)
+    classifier:
+      function_names:
+        - 52 - LIBRARIES
+      name_patterns:
+        - library district
+    offices:
+      - key: library-district-trustees
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Trustee'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+            quote: A district shall be governed by a board of five trustees.
+            citation: Tex. Local Gov't Code § 326.041
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+          quote: A district shall be governed by a board of five trustees.
+          citation: Tex. Local Gov't Code § 326.041
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+          quote: (a) Trustees shall serve two-year terms.
+          citation: Tex. Local Gov't Code § 326.043(a)
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the district
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+            quote: A person may not be elected to the board of trustees unless the person is a resident of the district and a registered voter of the county in which the district is located.
+            citation: Tex. Local Gov't Code § 326.042
+          - kind: registered_voter
+            value: registered voter of the county in which the district is located
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+            quote: A person may not be elected to the board of trustees unless the person is a resident of the district and a registered voter of the county in which the district is located.
+            citation: Tex. Local Gov't Code § 326.042
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Two-year terms with an election each year: part of the board is up at each one, and the
+        # split after the first board (§ 326.030(b)) is no district's stated turn (D-993).
+        elected_in_part:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+          quote: (b) The two trustees elected who received the fewest number of votes shall serve until the next board of trustees election following the confirmation election, and the three trustees who received the highest number of votes shall serve until the second succeeding trustee election after the confirmation election.
+          citation: Tex. Local Gov't Code § 326.030(b)

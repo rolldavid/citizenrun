@@ -1,0 +1,84 @@
+form_id: tx-judicial-application-convention
+sha256: 7899cb8cdeb5ac6e3758a91ec39c380b611dafb44ddf276c5674ac0453ab49d8
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The jurat of the oath (English page and Spanish page).
+  - day
+  - month
+  - year
+  - Printed Name of Officer Authorized to Administer Oath
+  - Title of Officer Authorized to Administer Oath
+  - dia
+  - mes
+  - ano
+  - Nombre del oficial autorizado para administrar juramentos
+  - Título del oficial autorizado para administrar el juramento
+  # To be completed by the filing officer (English page and Spanish page).
+  - methodA
+  - methodB
+  - methodC
+  - methodD
+  - methodE
+  - VRSV
+  - Number of pages received
+  - Filing amount
+  - Date Filed Month
+  - Date Filed Day
+  - Date Filed Year
+  - Date Accepted Month
+  - Date Accepted Day
+  - Date Accepted Year
+  - Date Rejected Month
+  - Date Rejected Day
+  - Date Rejected Year
+  - methodA2
+  - methodB2
+  - methodC2
+  - methodD2
+  - methodE2
+  - VRSV2
+  - Number of pages received 2
+  - Filing fee 2
+  - Date Filed Month 2
+  - Date Filed Day 2
+  - Date Filed Year 2
+  - Date Accepted Month 2
+  - Date Accepted Day 2
+  - Date Accepted Year 2
+  - Date Rejected Month 2
+  - Date Rejected Day 2
+  - Date Rejected Year 2
+fields:
+  - {
+      pdf_name: Name of Party,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'The party that nominates by convention.',
+    }
+  - {
+      pdf_name: OFFICE SOUGHT Include any place number or other distinguishing number if any,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: FULL NAME First Middle Last,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: PRINT NAME AS YOU WANT IT TO APPEAR ON THE BALLOT,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

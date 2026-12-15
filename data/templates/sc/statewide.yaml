@@ -51,7 +51,32 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
       citation: 'S.C. Code § 7-11-210'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 1
+        source_url: 'https://www.scstatehouse.gov/code/t07c003.php'
+        quote: 'There is hereby created the State Election Commission composed of five members, at least one of whom shall be a member of the majority political party represented in the General Assembly and at least one of whom shall be a member of the largest minority political party represented in the General Assembly, to be appointed by the Governor to serve terms of four years and until their successors have been appointed and qualify.'
+        citation: 'S.C. Code § 7-3-10(A)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://www.scstatehouse.gov/code/t38c003.php'
+        quote: 'The department must be managed and operated by a director appointed by the Governor upon the advice and consent of the Senate.'
+        citation: 'S.C. Code § 38-3-10'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.scstatehouse.gov/code/t09c016.php'
+        quote: '(A) There is established the "Retirement System Investment Commission" (RSIC) consisting of eight members, seven of which have voting privileges, as follows: (1) two members appointed by the Governor, one of which is an active member of the South Carolina Retirement System, Police Officers Retirement System, the Judges and Solicitors Retirement System, or the National Guard Retirement System;'
+        citation: 'S.C. Code § 9-16-315(A)(1)'
+      - power: 'public-power-governance'
+        relevance: 1
+        source_url: 'https://www.scstatehouse.gov/code/t58c031.php'
+        quote: '(A)(1) The Public Service Authority consists of a board of twelve directors who reside in South Carolina and who have the qualifications stated in this section, as determined by the State Regulation of Public Utilities Review Committee pursuant to Section 58-3-530(14), before being appointed by the Governor with the advice and consent of the Senate as follows:'
+        citation: 'S.C. Code § 58-31-20(A)(1)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+        quote: 'Every bill or joint resolution which shall have passed the General Assembly, except on a question of adjournment, shall, before it becomes a law, be presented to the Governor, and if he approves he shall sign it; if not, he shall return it, with his objections, to the house in which it originated'
+        citation: 'S.C. Const. art. IV, § 21'
     pay: null
     pay_range: null
     benefits: null
@@ -211,7 +236,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
       citation: 'S.C. Code § 7-11-210'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+        quote: 'The Attorney General shall be the chief prosecuting officer of the State with authority to supervise the prosecution of all criminal cases in courts of record.'
+        citation: 'S.C. Const. art. V, § 24'
     pay: null
     pay_range: null
     benefits: null
@@ -256,7 +286,17 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
       citation: 'S.C. Code § 7-11-210'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.scstatehouse.gov/code/t09c016.php'
+        quote: '(A) There is established the "Retirement System Investment Commission" (RSIC) consisting of eight members, seven of which have voting privileges, as follows: (1) two members appointed by the Governor, one of which is an active member of the South Carolina Retirement System, Police Officers Retirement System, the Judges and Solicitors Retirement System, or the National Guard Retirement System; (2) one member appointed by the State Treasurer;'
+        citation: 'S.C. Code § 9-16-315(A)(2)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t11c009.php'
+        quote: 'The State Treasurer has full power to invest and reinvest all funds of the State in any of the following:'
+        citation: 'S.C. Code § 11-9-660(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -301,7 +341,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
       citation: 'S.C. Code § 7-11-210'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.scstatehouse.gov/code/t09c016.php'
+        quote: '(A) There is established the "Retirement System Investment Commission" (RSIC) consisting of eight members, seven of which have voting privileges, as follows: (1) two members appointed by the Governor, one of which is an active member of the South Carolina Retirement System, Police Officers Retirement System, the Judges and Solicitors Retirement System, or the National Guard Retirement System; (2) one member appointed by the State Treasurer; (3) one member appointed by the Comptroller General;'
+        citation: 'S.C. Code § 9-16-315(A)(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -370,6 +415,11 @@ legislature:
       quote: 'The Senate shall be composed of one member from each County, to be elected for the term of four years by the qualified electors in each County, in the same manner in which members of the House of Representatives are chosen.'
       citation: 'S.C. Const. art. III, § 6'
     term_limit_terms: null
+    term_start:
+      value: { month: 11, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 0 }
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+      quote: 'The terms of office of the Senators and Representatives chosen at a general election shall begin on the Monday following such election.'
+      citation: 'S.C. Const. art. III, § 10'
     partisan:
       value: true
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
@@ -395,7 +445,22 @@ legislature:
         source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
         quote: 'No person is eligible for a seat in the Senate or House of Representatives who, at the time of his election, is not a duly qualified elector under this Constitution in the district in which he may be chosen.'
         citation: 'S.C. Const. art. III, § 7'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'citizen of the United States and of South Carolina (a qualified elector)'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A02.pdf'
+        quote: 'Only a citizen of the United States and of this State of the age of eighteen and upwards who is properly registered is entitled to vote as provided by law.'
+        citation: 'S.C. Const. art. II, § 4; art. III, § 7'
+      - kind: 'other'
+        value: 'not convicted of, and no plea of guilty or nolo contendere to, a felony or an election offense the section lists, unless pardoned or filing fifteen years or more after the sentence, probation and parole end'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'No person who has been convicted of a felony under state or federal law or convicted of tampering with a voting machine, fraudulent registration or voting, bribery at elections, procuring or offering to procure votes by bribery, voting more than once at elections, impersonating a voter, or swearing falsely at elections/taking oath in another’s name, or who has pled guilty or nolo contendere to these offenses, is eligible to serve as a member of the Senate or the House of Representatives. However, notwithstanding any other provision of this Constitution, this prohibition does not apply to a person who has been pardoned under state or federal law or to a person who files for public office fifteen years or more after the completion date of service of the sentence, including probation and parole time,'
+        citation: 'S.C. Const. art. III, § 7'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office or position of profit or trust under South Carolina, the United States or any other power, other than in the militia, a fire department, as a constable or as a notary public'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'No person is eligible to a seat in the General Assembly while he holds any office or position of profit or trust under this State, the United States of America, or any of them, or under any other power, except officers in the militia, members of lawfully and regularly organized fire departments, constables, and notaries public.'
+        citation: 'S.C. Const. art. III, § 24'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -410,6 +475,11 @@ legislature:
       quote: 'The House of Representatives shall be composed of members chosen by ballot every second year by citizens of this State, qualified as in this Constitution is provided.'
       citation: 'S.C. Const. art. III, § 2'
     term_limit_terms: null
+    term_start:
+      value: { month: 11, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 0 }
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+      quote: 'The terms of office of the Senators and Representatives chosen at a general election shall begin on the Monday following such election.'
+      citation: 'S.C. Const. art. III, § 10'
     partisan:
       value: true
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
@@ -435,7 +505,22 @@ legislature:
         source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
         quote: 'No person is eligible for a seat in the Senate or House of Representatives who, at the time of his election, is not a duly qualified elector under this Constitution in the district in which he may be chosen.'
         citation: 'S.C. Const. art. III, § 7'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'citizen of the United States and of South Carolina (a qualified elector)'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A02.pdf'
+        quote: 'Only a citizen of the United States and of this State of the age of eighteen and upwards who is properly registered is entitled to vote as provided by law.'
+        citation: 'S.C. Const. art. II, § 4; art. III, § 7'
+      - kind: 'other'
+        value: 'not convicted of, and no plea of guilty or nolo contendere to, a felony or an election offense the section lists, unless pardoned or filing fifteen years or more after the sentence, probation and parole end'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'No person who has been convicted of a felony under state or federal law or convicted of tampering with a voting machine, fraudulent registration or voting, bribery at elections, procuring or offering to procure votes by bribery, voting more than once at elections, impersonating a voter, or swearing falsely at elections/taking oath in another’s name, or who has pled guilty or nolo contendere to these offenses, is eligible to serve as a member of the Senate or the House of Representatives. However, notwithstanding any other provision of this Constitution, this prohibition does not apply to a person who has been pardoned under state or federal law or to a person who files for public office fifteen years or more after the completion date of service of the sentence, including probation and parole time,'
+        citation: 'S.C. Const. art. III, § 7'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office or position of profit or trust under South Carolina, the United States or any other power, other than in the militia, a fire department, as a constable or as a notary public'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'No person is eligible to a seat in the General Assembly while he holds any office or position of profit or trust under this State, the United States of America, or any of them, or under any other power, except officers in the militia, members of lawfully and regularly organized fire departments, constables, and notaries public.'
+        citation: 'S.C. Const. art. III, § 24'
 federal:
   us_house:
     partisan:

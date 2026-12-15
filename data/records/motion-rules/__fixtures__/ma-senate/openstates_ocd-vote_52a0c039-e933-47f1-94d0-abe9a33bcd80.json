@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:12:18.5817+00",
+      "2026-10-27 00:12:18.581718+00",
+      "{}",
+      "ocd-vote/52a0c039-e933-47f1-94d0-abe9a33bcd80",
+      "108",
+      "Passing the bill to be enacted",
+      "{passage}",
+      "2025-11-19",
+      "pass",
+      "ocd-bill/21195e3d-cfcf-447c-b62a-f1145529e75b",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f8a10b89-66df-414a-83a7-fb8cb8198afe",
+        "yes",
+        "37",
+        "ocd-vote/52a0c039-e933-47f1-94d0-abe9a33bcd80"
+      ],
+      [
+        "9e04cc80-6e71-4f7f-992e-2313fd930877",
+        "no",
+        "0",
+        "ocd-vote/52a0c039-e933-47f1-94d0-abe9a33bcd80"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-11-17 23:34:47.195865+00",
+      "2026-11-21 21:58:26.568091+00",
+      "{}",
+      "ocd-bill/21195e3d-cfcf-447c-b62a-f1145529e75b",
+      "H 4761",
+      "An Act making appropriations for the fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-11-17",
+      "2025-11-25",
+      "Signed by the Governor, Chapter 73 of the Acts of 2025",
+      "2025-11-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4edefa0c-a1c7-4b5f-bd4e-07e3ca5803f9",
+        "Bill Text",
+        "",
+        "ocd-bill/21195e3d-cfcf-447c-b62a-f1145529e75b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

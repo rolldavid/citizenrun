@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-01 21:09:39.584199+00",
+      "2024-12-11 01:25:22.91589+00",
+      "{}",
+      "ocd-vote/ae12d7c2-a2d1-4f8a-9d7d-bfa31941bf9a",
+      "53",
+      "Senate Conference Committee - Final Passage",
+      "{passage}",
+      "2024-03-01",
+      "pass",
+      "ocd-bill/112f40d4-8795-4b70-915f-94fa2ad52e25",
+      null,
+      "10f5dc78-4162-4655-b579-17fce723051c",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fb15bad0-3374-45ca-b1a4-e28534a5bed5",
+        "yes",
+        "23",
+        "ocd-vote/ae12d7c2-a2d1-4f8a-9d7d-bfa31941bf9a"
+      ],
+      [
+        "b7403324-3303-4eab-9fc4-7141fb2ace64",
+        "no",
+        "4",
+        "ocd-vote/ae12d7c2-a2d1-4f8a-9d7d-bfa31941bf9a"
+      ],
+      [
+        "d3b8ca53-f729-40f3-8bb3-12d7498319df",
+        "other",
+        "2",
+        "ocd-vote/ae12d7c2-a2d1-4f8a-9d7d-bfa31941bf9a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-05 21:00:20.648945+00",
+      "2024-03-21 18:12:28.06977+00",
+      "{}",
+      "ocd-bill/112f40d4-8795-4b70-915f-94fa2ad52e25",
+      "SB 61",
+      "S.B. 61 Electronic Cigarette Amendments",
+      "{bill}",
+      "{\"Electronic Cigarettes\",\"Health and Human Services\",\"Local Health Departments\",\"Tobacco and Other Nicotine Products\"}",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "10f5dc78-4162-4655-b579-17fce723051c",
+      "2024-01-05",
+      "2024-03-20",
+      "Governor Signed",
+      "2024-03-01",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a0a9f3d5-883c-44dd-9577-d09f52391806",
+        "Introduced",
+        "",
+        "ocd-bill/112f40d4-8795-4b70-915f-94fa2ad52e25",
+        "{}",
+        ""
+      ],
+      [
+        "e08943c2-5872-48da-8568-43883d569022",
+        "Enrolled",
+        "",
+        "ocd-bill/112f40d4-8795-4b70-915f-94fa2ad52e25",
+        "{}",
+        ""
+      ],
+      [
+        "107bd6cf-b52a-4a91-801d-be0525adbf37",
+        "Conference Committee Report 1",
+        "",
+        "ocd-bill/112f40d4-8795-4b70-915f-94fa2ad52e25",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -32,13 +32,13 @@ government_types:
           district_count:
             value: 5
             source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-872/download'
-            quote: 'For the purpose of electing members of the board of education, the Gwinnett County School District is divided into five education districts'
+            quote: 'School District is divided into five education districts which shall consist of the described'
             citation: 'Ga. L. 1972, p. 4058, § 1(b), as amended by HB 872 (2022)'
           label_pattern: 'District {n}'
         body_size:
           value: 5
           source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-872/download'
-          quote: 'For the purpose of electing members of the board of education, the Gwinnett County School District is divided into five education districts'
+          quote: 'School District is divided into five education districts which shall consist of the described'
           citation: 'Ga. L. 1972, p. 4058, § 1(b), as amended by HB 872 (2022)'
         stagger: []
         term_years:
@@ -52,13 +52,29 @@ government_types:
         partisan:
           value: false
           source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/sb-369/download'
-          quote: 'All elections for members of the board conducted after the effective date of this subsection shall be nonpartisan elections as provided for in Code Section 21-2-139 of the O.C.G.A.'
+          quote: 'the effective date of this subsection shall be nonpartisan elections as provided for in Code'
           citation: 'Ga. L. 1972, p. 4058, § 1(g), as amended by SB 369 (2022)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Each school system shall be under the management and control of a board of education, the members of which shall be elected as provided by law.'
+            citation: 'Ga. Const. Art. VIII, Sec. V, Para. II'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The board of education of each school system shall annually certify to its fiscal authority or authorities a school tax not greater than 20 mills per dollar for the support and maintenance of education.'
+            citation: 'Ga. Const. Art. VIII, Sec. VI, Para. I(a)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the territory of the school system'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'School board members shall reside within the territory embraced by the school system'
+            citation: 'Ga. Const. Art. VIII, Sec. V, Para. II'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -76,13 +92,13 @@ government_types:
           district_count:
             value: 7
             source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/sb-466/download'
-            quote: 'For purposes of electing members of the board of education, the DeKalb County School District is divided into seven education districts. One member of the board shall be elected from each such district.'
+            quote: 'School District is divided into seven education districts. One member of the board shall'
             citation: 'Ga. L. 1963, p. 3424, § 1(b)(1), as amended by SB 466 (2022)'
           label_pattern: 'District {n}'
         body_size:
           value: 7
           source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/sb-466/download'
-          quote: 'The board of education shall consist of seven members elected as provided in subsection (b) of this section.'
+          quote: 'shall consist of seven members elected as provided in subsection (b) of this section.'
           citation: 'Ga. L. 1963, p. 3424, § 1(a), as amended by SB 466 (2022)'
         stagger: []
         term_years: null
@@ -94,11 +110,32 @@ government_types:
           source_url: 'https://dekalbcountyga.gov/sites/default/files/2026-06/Sample%20Ballot%20booklet_6.26.pdf'
           quote: 'Nonpartisan General Election For County Board of Education District 4'
           citation: 'DeKalb County Voter Registration and Elections, General Primary and Nonpartisan Runoff Sample Ballots, June 16, 2026 (O.C.G.A. § 21-2-139)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Each school system shall be under the management and control of a board of education, the members of which shall be elected as provided by law.'
+            citation: 'Ga. Const. Art. VIII, Sec. V, Para. II'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The board of education of each school system shall annually certify to its fiscal authority or authorities a school tax not greater than 20 mills per dollar for the support and maintenance of education.'
+            citation: 'Ga. Const. Art. VIII, Sec. VI, Para. I(a)'
+        pay:
+          kind: 'salary'
+          amount_cents: 2500000
+          period: 'year'
+          source_url: 'https://gov.georgia.gov/document/2024-signed-legislation/sb-531/download'
+          quote: 'be paid $25,000.00 per year, paid in equal monthly installments, as compensation for'
+          citation: 'Ga. L. 1963, p. 3424, § 9(a), as amended by SB 531 (2024)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the territory of the school system'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'School board members shall reside within the territory embraced by the school system'
+            citation: 'Ga. Const. Art. VIII, Sec. V, Para. II'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -116,13 +153,13 @@ government_types:
           district_count:
             value: 7
             source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-991/download'
-            quote: 'For the purpose of electing members of the Board of Education of Fulton County, the Fulton County School District is divided into seven education districts. One member of the board shall be elected from each such district.'
+            quote: 'Education of Fulton County, the Fulton County School District is divided into seven'
             citation: 'Ga. L. 1984, p. 3591, § 1(a), as amended by HB 991 (2022)'
           label_pattern: 'District {n}'
         body_size:
           value: 7
           source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-991/download'
-          quote: 'The Board of Education of Fulton County shall be comprised of seven members to be elected as hereinafter provided.'
+          quote: 'The Board of Education of Fulton County shall be comprised of seven members to be'
           citation: 'Ga. L. 1984, p. 3591, § 1(a), as amended by HB 991 (2022)'
         stagger: []
         term_years: null
@@ -134,11 +171,32 @@ government_types:
           source_url: 'https://www.fultoncountyga.gov/-/media/2026-Election/May-19-Election/Non-Partisan-Sample-Ballot-4212026-v2.pdf'
           quote: 'May 19, 2026 General Primary Consolidated NONPARTISAN Sample Ballot'
           citation: 'Fulton County Elections, May 19, 2026 General Primary Nonpartisan Sample Ballot (O.C.G.A. § 21-2-139)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'Each school system shall be under the management and control of a board of education, the members of which shall be elected as provided by law.'
+            citation: 'Ga. Const. Art. VIII, Sec. V, Para. II'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The board of education of each school system shall annually certify to its fiscal authority or authorities a school tax not greater than 20 mills per dollar for the support and maintenance of education.'
+            citation: 'Ga. Const. Art. VIII, Sec. VI, Para. I(a)'
+        pay:
+          kind: 'salary'
+          amount_cents: 2490000
+          period: 'year'
+          source_url: 'https://gov.georgia.gov/document/2024-signed-legislation/hb-1480/download'
+          quote: 'shall be compensated annually in the amount of $24,900.00'
+          citation: 'Ga. L. 1984, p. 3591, § 4(b), as amended by HB 1480 (2024)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the territory of the school system'
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'School board members shall reside within the territory embraced by the school system'
+            citation: 'Ga. Const. Art. VIII, Sec. V, Para. II'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -172,7 +230,12 @@ statewide:
       source_url: 'https://assets.cobbcounty.gov/files/2026-04/CONSOLIDATED%20REP%20BALLOT%20-%20WEB%20FINAL.pdf'
       quote: 'STATE SCHOOL SUPERINTENDENT'
       citation: 'Cobb County Board of Elections and Registration, May 19, 2026 Republican Sample Ballot (O.C.G.A. § 21-2-150)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'There shall be a State School Superintendent, who shall be the executive officer of the State Board of Education, elected at the same time and in the same manner and for the same term as that of the Governor.'
+        citation: 'Ga. Const. Art. VIII, Sec. III, Para. I'
     pay: null
     pay_range: null
     benefits: null

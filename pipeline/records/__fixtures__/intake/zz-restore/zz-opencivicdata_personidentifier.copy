@@ -1,0 +1,10 @@
+--
+-- PostgreSQL database dump
+--
+
+SET client_encoding = 'UTF8';
+
+COPY public.opencivicdata_personidentifier (id, identifier, scheme, person_id) FROM stdin;
+zz-pi-1	ZZL000001	legacy_openstates	ocd-person/00000000-0000-4000-a000-000000000001
+\.
+

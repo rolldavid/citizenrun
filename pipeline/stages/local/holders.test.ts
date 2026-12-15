@@ -2,7 +2,13 @@ import { BOfficeholderSchema, BPersonSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { ConflictRowSchema } from '../../lib/conflicts.ts';
 import type { LocalPositionHolder } from '../../sources/wikidata-local.ts';
-import { localHolders, wikidataItemUrl } from './holders.ts';
+import {
+  PAST_HOLDER_FLOOR,
+  isRecentlyEnded,
+  localHolders,
+  sameTenure,
+  wikidataItemUrl,
+} from './holders.ts';
 import type { LocalHoldersInput, LocalPersonNames } from './holders.ts';
 import type { LocalOffice } from './match.ts';
 import type { StoredRecord } from './state.ts';
@@ -57,6 +63,8 @@ function wikidata(label: string, extra: Partial<LocalPositionHolder> = {}): Loca
     personQid: 'Q990002',
     label,
     start: '2026-01-01',
+    end: null,
+    reference: null,
     photoFile: 'Fixture Mayor portrait.jpg',
     ...extra,
   };
@@ -85,7 +93,7 @@ describe('localHolders', () => {
           rec('1', '7', 'Councilmember', '2024-01-02', '2027-12-31'),
           rec('2', '8', 'Councilmember', '2026-01-05', null),
           rec('3', '9', 'Councilmember', '2027-01-01', null), // not started yet
-          rec('4', '10', 'Councilmember', '2020-01-01', '2023-12-31'), // ended long ago
+          rec('4', '10', 'Councilmember', '2014-01-01', '2017-12-31'), // ended before 2018
         ],
         persons: names('7', '8'),
       }),
@@ -330,5 +338,198 @@ describe('localHolders', () => {
     const text = JSON.stringify(out);
     expect(text).not.toContain('@');
     expect(text).not.toContain('555-0100');
+  });
+});
+
+describe('localHolders history since 2018 (D-1024)', () => {
+  it('a record ended in 2018-06 gives a past holder and one ended in 2017-12 does not', () => {
+    expect(PAST_HOLDER_FLOOR).toBe('2018-01-01');
+    const out = localHolders(
+      input({
+        records: [
+          rec('1', '7', 'Councilmember', '2014-01-06', '2018-06-30'),
+          rec('2', '8', 'Councilmember', '2014-01-06', '2017-12-31'),
+          rec('3', '9', 'Councilmember', '2016-01-04', '2018-01-01'), // on the floor
+          // a past record still matches only today's offices: this city has no mayor office today
+          rec('4', '10', 'Mayor', '2016-01-04', '2019-12-31'),
+        ],
+        offices: OFFICES.filter((office) => office.slug === COUNCIL),
+        persons: names('7', '8', '9', '10'),
+      }),
+    );
+    expect(out.officeholders.map((row) => [row.source_key, row.since, row.until])).toEqual([
+      [`${COUNCIL}|legistar:fixtureville:7|2014-01-06`, '2014-01-06', '2018-06-30'],
+      [`${COUNCIL}|legistar:fixtureville:9|2016-01-04`, '2016-01-04', '2018-01-01'],
+    ]);
+    expect(out.people.map((person) => person.source_key)).toEqual([
+      'legistar:fixtureville:7',
+      'legistar:fixtureville:9',
+    ]);
+    expect(out.counts).toMatchObject({ past_holders: 2, holders_legistar: 0 });
+    expect(isRecentlyEnded({ end: '2018-06-30' }, TODAY)).toBe(true);
+    expect(isRecentlyEnded({ end: '2017-12-31' }, TODAY)).toBe(false);
+    expect(isRecentlyEnded({ end: TODAY }, TODAY)).toBe(false);
+    expect(isRecentlyEnded({ end: null }, TODAY)).toBe(false);
+  });
+
+  it('a past Wikidata mayor alone gives a past holder citing the item and its reference', () => {
+    const past = wikidata('Fixture Former Mayor', {
+      personQid: 'Q990003',
+      start: '2018-01-02',
+      end: '2022-01-03',
+      reference: 'https://www.example.gov/fixtureville-mayors',
+      photoFile: null,
+    });
+    const out = localHolders(
+      input({
+        client: null,
+        requestUrls: { officeRecords: null },
+        wikidata: [
+          { officeKey: MAYOR, holder: wikidata('Fixture Mayor') },
+          { officeKey: MAYOR, holder: past },
+        ],
+      }),
+    );
+    expect(out.officeholders.map((row) => [row.source_key, row.since, row.until])).toEqual([
+      [`${MAYOR}|wikidata:Q990002|2026-01-01`, '2026-01-01', null],
+      [`${MAYOR}|wikidata:Q990003|2018-01-02`, '2018-01-02', '2022-01-03'],
+    ]);
+    const quote =
+      'Q990003 Fixture Former Mayor: position held Q990001, start time 2018-01-02, ' +
+      'end time 2022-01-03, reference https://www.example.gov/fixtureville-mayors';
+    const row = out.officeholders[1];
+    expect(row?.field_meta.person).toEqual({
+      source_url: wikidataItemUrl('Q990003'),
+      quote,
+      confidence: 'medium',
+      checked_at: WIKIDATA_AT,
+    });
+    expect(row?.field_meta.since).toEqual(row?.field_meta.person);
+    expect(row?.term_end).toBeNull();
+    expect(out.people.map((person) => person.source_key)).toEqual([
+      'wikidata:Q990002',
+      'wikidata:Q990003',
+    ]);
+    // a past holder is no current one: no conflict with the current holder and no photo request
+    expect(out.conflicts).toEqual([]);
+    expect(out.photos.map((photo) => photo.personKey)).toEqual(['wikidata:Q990002']);
+    expect(out.counts).toMatchObject({ holders_wikidata: 1, past_holders_wikidata: 1 });
+    for (const officeholder of out.officeholders) {
+      expect(BOfficeholderSchema.parse(officeholder)).toEqual(officeholder);
+    }
+  });
+
+  it('a past Wikidata holding that has not ended by today, or has no start, gives no row', () => {
+    const out = localHolders(
+      input({
+        client: null,
+        requestUrls: { officeRecords: null },
+        wikidata: [
+          {
+            officeKey: MAYOR,
+            holder: wikidata('Fixture Mayor', { start: '2022-01-03', end: TODAY }),
+          },
+          {
+            officeKey: MAYOR,
+            holder: wikidata('Fixture Former Mayor', { start: null, end: '2021-12-31' }),
+          },
+        ],
+      }),
+    );
+    expect(out.officeholders).toEqual([]);
+    expect(out.people).toEqual([]);
+  });
+
+  it('a past Wikidata holding that agrees with a past Legistar record raises it to high', () => {
+    const out = localHolders(
+      input({
+        records: [rec('1', '3', 'Mayor', '2018-01-01', '2021-12-31')],
+        persons: new Map([
+          ['3', { firstName: 'Fixture', lastName: 'Mayor', fullName: 'Fixture Q. Mayor' }],
+        ]),
+        wikidata: [
+          {
+            officeKey: MAYOR,
+            holder: wikidata('Fixture Mayor', { start: '2018-01-02', end: '2022-01-03' }),
+          },
+        ],
+      }),
+    );
+    expect(out.officeholders).toHaveLength(1);
+    expect(out.officeholders[0]).toMatchObject({
+      person_key: 'legistar:fixtureville:3',
+      until: '2021-12-31',
+    });
+    expect(out.officeholders[0]?.field_meta.person).toMatchObject({
+      source_url: RECORDS_URL,
+      confidence: 'high',
+      second_source_url: wikidataItemUrl('Q990002'),
+    });
+    expect(out.counts).toMatchObject({ past_holders: 1, past_holders_both: 1 });
+  });
+
+  it('a past Wikidata holding naming someone else keeps the Legistar holder and records the conflict', () => {
+    const out = localHolders(
+      input({
+        records: [rec('1', '3', 'Mayor', '2018-01-01', '2021-12-31')],
+        persons: names('3'),
+        wikidata: [
+          {
+            officeKey: MAYOR,
+            holder: wikidata('Fixture Other Mayor', { start: '2018-01-02', end: '2022-01-03' }),
+          },
+        ],
+      }),
+    );
+    expect(out.officeholders.map((row) => row.person_key)).toEqual(['legistar:fixtureville:3']);
+    const [holder] = out.officeholders;
+    expect(holder?.field_meta.person).toMatchObject({
+      confidence: 'medium',
+      conflict: [
+        expect.objectContaining({
+          value: 'Fixture Other Mayor',
+          source_url: wikidataItemUrl('Q990002'),
+          checked_at: WIKIDATA_AT,
+        }),
+      ],
+    });
+    expect(out.conflicts).toHaveLength(1);
+    expect(ConflictRowSchema.safeParse(out.conflicts[0]).success).toBe(true);
+    expect(out.review).toEqual([
+      expect.objectContaining({ wikidata_label: 'Fixture Other Mayor' }),
+    ]);
+    expect(out.counts).toMatchObject({ past_holder_conflict: 1, past_holders_wikidata: 0 });
+  });
+
+  it('a predecessor whose dates only touch the Legistar holder is a past holder, not a conflict', () => {
+    const out = localHolders(
+      input({
+        records: [rec('1', '3', 'Mayor', '2022-01-03', '2025-12-31')],
+        persons: names('3'),
+        wikidata: [
+          {
+            officeKey: MAYOR,
+            holder: wikidata('Fixture Former Mayor', { start: '2018-01-02', end: '2022-01-03' }),
+          },
+        ],
+      }),
+    );
+    expect(out.conflicts).toEqual([]);
+    expect(out.officeholders.map((row) => [row.person_key, row.until])).toEqual([
+      ['legistar:fixtureville:3', '2025-12-31'],
+      ['wikidata:Q990002', '2022-01-03'],
+    ]);
+    expect(
+      sameTenure(
+        { since: '2018-01-02', until: '2022-01-03' },
+        { since: '2022-01-03', until: '2025-12-31' },
+      ),
+    ).toBe(false);
+    expect(
+      sameTenure(
+        { since: '2018-01-02', until: '2022-01-03' },
+        { since: '2018-01-01', until: '2021-12-31' },
+      ),
+    ).toBe(true);
   });
 });

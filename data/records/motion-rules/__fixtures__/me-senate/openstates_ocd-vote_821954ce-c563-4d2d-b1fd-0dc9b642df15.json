@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-17 21:15:26.190942+00",
+      "2026-10-17 07:27:45.51719+00",
+      "{}",
+      "ocd-vote/821954ce-c563-4d2d-b1fd-0dc9b642df15",
+      "S-RC 770",
+      "ENACTMENT-EMERGENCY",
+      "{passage}",
+      "2026-03-17",
+      "fail",
+      "ocd-bill/b8d31291-05ad-4506-a98a-aec27af50d5d",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280101189&chamber=Senate&serialnumber=770"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e3bfb455-11dd-4710-a4a3-51668e02a7aa",
+        "yes",
+        "19",
+        "ocd-vote/821954ce-c563-4d2d-b1fd-0dc9b642df15"
+      ],
+      [
+        "dd725d74-ab25-47fd-ae58-f9d2a78a72f9",
+        "no",
+        "14",
+        "ocd-vote/821954ce-c563-4d2d-b1fd-0dc9b642df15"
+      ],
+      [
+        "3518ec1c-dd75-4694-b0a4-4a65c7bad914",
+        "other",
+        "2",
+        "ocd-vote/821954ce-c563-4d2d-b1fd-0dc9b642df15"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-07 02:04:33.218258+00",
+      "2026-10-17 07:12:26.96187+00",
+      "{\"ld_number\": \"LD 2156\"}",
+      "ocd-bill/b8d31291-05ad-4506-a98a-aec27af50d5d",
+      "LD 2156",
+      "An Act To Provide For The 2026 And 2027 Allocations Of The State Ceiling On Private Activity Bonds",
+      "{bill}",
+      "{\"ECONOMIC DEVELOPMENT\",\"PRIVATE ACTIVITY BONDS\",\"STATE CEILING\"}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2026-01-07",
+      "2026-04-03",
+      "Signed by Governor",
+      "2026-03-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "84a7de96-48a4-4444-8799-67c0a98d7e84",
+        "LD 2156 SP 875",
+        "",
+        "ocd-bill/b8d31291-05ad-4506-a98a-aec27af50d5d",
+        "{}",
+        ""
+      ],
+      [
+        "edc055eb-e9dd-4aaa-9abd-cd2b475718b5",
+        "Amendment C-A (S-510)",
+        "",
+        "ocd-bill/b8d31291-05ad-4506-a98a-aec27af50d5d",
+        "{}",
+        "amendment"
+      ],
+      [
+        "6d532968-0a3f-451a-b6c2-f92a777f883c",
+        "Amendment H-B to C-A (H-864)",
+        "",
+        "ocd-bill/b8d31291-05ad-4506-a98a-aec27af50d5d",
+        "{}",
+        "amendment"
+      ],
+      [
+        "ee8b2a1e-16ac-443c-a87a-0f00c53f8c03",
+        "ACTPS  Chapter 19",
+        "",
+        "ocd-bill/b8d31291-05ad-4506-a98a-aec27af50d5d",
+        "{}",
+        ""
+      ],
+      [
+        "1ee5d22b-4ba9-4d37-899f-1b232e2c2742",
+        "Amendment H-A to C-A (H-862)",
+        "",
+        "ocd-bill/b8d31291-05ad-4506-a98a-aec27af50d5d",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

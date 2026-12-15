@@ -16,7 +16,6 @@ import type {
   BRollCall,
   RecordsFileName,
 } from '@citizenrun/shared/kinds';
-import { bodyMemberKey } from '@citizenrun/shared/record';
 import type {
   LabelChangeRow,
   OverrideResolutionRow,
@@ -193,7 +192,9 @@ export function adjustMembers(
     if (next !== undefined && next.option === vote.option) {
       continue;
     }
-    const key = bodyMemberKey({ bodyKey: body, personKey: vote.person_key });
+    // The body member key; written out because the shared builder takes chamber keys only and a
+    // local body's members are `legistar:<client>|<person>`.
+    const key = `${body}|${vote.person_key}`;
     const change = delta.get(key) ?? { linked: 0, cast: 0 };
     if (next === undefined) {
       change.linked -= 1;

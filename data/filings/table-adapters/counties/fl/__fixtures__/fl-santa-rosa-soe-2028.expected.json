@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-santa-rosa-soe-2028|2028-11-07|school board district 2|Elizabeth A Hewey",
+      "election_kind": "general",
+      "row": {
+        "name": "Elizabeth A Hewey",
+        "first_name": "Elizabeth",
+        "middle_name": "A",
+        "last_name": "Hewey",
+        "suffix": null,
+        "office_text": "School Board District 2",
+        "district_text": "2",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2028-11-07",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=santarosa&election=13"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [],
+  "statusLabels": [
+    "Prefiled"
+  ]
+}

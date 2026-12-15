@@ -1,0 +1,18 @@
+form_id: or-sel-105d
+sha256: e62453cb4579ef990f61e64b2779f2a2ceb0efeae6f6ae46b9d0c42cb8445d9b
+flatten: true
+rows_per_sheet: null
+# The candidate's signature and the date beside it. The name boxes are left to the candidate: the
+# first-name box shares its field ("Name of Candidate") with the precinct name box.
+never_fill:
+  - Candidate Signature
+  - Date
+fields:
+  - {
+      pdf_name: Residence Address street city state zip,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Residence address: street, city, state and zip on one line.',
+    }

@@ -589,7 +589,72 @@ government_types:
           source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare, a zoning authority may regulate and restrict within its jurisdiction the: (1) height, number of stories and size of buildings and other structures; (2) percentage of a lot that may be occupied; (3) size of yards, courts and other open space; (4) density of population; and (5) location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: 'NMSA 1978, § 3-21-1(A)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may adopt by ordinance the conditions, provisions, limitations and terms of: (1) an administrative code; (2) an air pollution code; (3) a building code that includes provisions for plan review, permitting and inspections for general, electrical, mechanical and plumbing construction;'
+            citation: 'NMSA 1978, § 3-17-6(A)'
+          - power: property-tax-levy
+            relevance: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18507/1/document.do
+            quote: 'No later than September 1 of each year, the secretary of finance and administration shall by written order set the property tax rates for the governmental units sharing in the tax in accordance with the Property Tax Code and the budget of each as approved by the department of finance and administration.'
+            citation: 'NMSA 1978, § 7-38-33(A)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of a county or a municipality may by a majority vote of the members elected to the governing body adopt a resolution exempting commercial personal property of a new business facility located in the county or municipality from the imposition of any property tax on commercial personal property authorized to be imposed by the respective governing body'
+            citation: 'NMSA 1978, § 3-64-3(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do
+            quote: 'public employers and exclusive representatives: (1) shall bargain in good faith on wages, hours and all other terms and conditions of employment and other issues agreed to by the parties.'
+            citation: 'NMSA 1978, § 10-7E-17(A)(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of each municipality shall provide for the office of clerk, treasurer and police officer.'
+            citation: 'NMSA 1978, § 3-12-4(A)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: "If a county-municipal hospital is authorized, the board of county commissioners and the governing body of the municipality may jointly: A. lease the hospital upon such terms and conditions as they may determine to a person, firm, corporation, association or the county or municipality for the operation and maintenance of the hospital, provided that the lease may be terminated by the board of county commissioners and the governing body of the municipality without cause upon one hundred eighty days' notice after the first three years of the lease; B. enter into an agreement with the state human services department [health care authority department] for the care of sick or indigent persons;"
+            citation: 'NMSA 1978, § 3-44-3(B)'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may: A. control and regulate hospitals; B. construct hospitals and medical dispensaries; C. contribute to the support of any county hospital located within the municipality; D. own, maintain and operate hospitals;'
+            citation: 'NMSA 1978, § 3-44-1(A) to (D)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of any municipality may, by ordinance, establish a "street improvement fund" into which may be placed all or any part of the distributions of the amounts of tax revenues distributed to the municipality under the provisions of Section 7-1-6.9 NMSA 1978 as the governing body has, in any ordinance, determined necessary for use as a fund in the financing of street improvement projects within the municipality.'
+            citation: 'NMSA 1978, § 3-34-1'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'establish rates for services provided by municipal utilities and revenue-producing projects, including amounts which the governing body determines to be reasonable and consistent with amounts received by private enterprise in the operation of similar facilities.'
+            citation: 'NMSA 1978, § 3-18-1(H)'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'Any municipality may, by ordinance, acquire, operate and maintain an electric utility for the generation and distribution of electricity to persons residing within its service area.'
+            citation: 'NMSA 1978, § 3-24-1(A)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body is the board of finance of the municipality and the members of the governing body shall serve without compensation additional to the compensation authorized by law for their services as members of the governing body.'
+            citation: 'NMSA 1978, § 3-37-1(A)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: 'In any municipality implementing public financing for its municipal elections consistent with this section and notwithstanding any provision to the contrary in the ordinances or charter of the municipality:'
+            citation: 'NMSA 1978, § 1-22-3.2(D)'
         pay:
           local: true
         pay_range: null
@@ -644,7 +709,72 @@ government_types:
           source_url: https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English
           quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
           citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare, a zoning authority may regulate and restrict within its jurisdiction the: (1) height, number of stories and size of buildings and other structures; (2) percentage of a lot that may be occupied; (3) size of yards, courts and other open space; (4) density of population; and (5) location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: 'NMSA 1978, § 3-21-1(A)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may adopt by ordinance the conditions, provisions, limitations and terms of: (1) an administrative code; (2) an air pollution code; (3) a building code that includes provisions for plan review, permitting and inspections for general, electrical, mechanical and plumbing construction;'
+            citation: 'NMSA 1978, § 3-17-6(A)'
+          - power: property-tax-levy
+            relevance: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18507/1/document.do
+            quote: 'No later than September 1 of each year, the secretary of finance and administration shall by written order set the property tax rates for the governmental units sharing in the tax in accordance with the Property Tax Code and the budget of each as approved by the department of finance and administration.'
+            citation: 'NMSA 1978, § 7-38-33(A)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of a county or a municipality may by a majority vote of the members elected to the governing body adopt a resolution exempting commercial personal property of a new business facility located in the county or municipality from the imposition of any property tax on commercial personal property authorized to be imposed by the respective governing body'
+            citation: 'NMSA 1978, § 3-64-3(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do
+            quote: 'public employers and exclusive representatives: (1) shall bargain in good faith on wages, hours and all other terms and conditions of employment and other issues agreed to by the parties.'
+            citation: 'NMSA 1978, § 10-7E-17(A)(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of each municipality shall provide for the office of clerk, treasurer and police officer.'
+            citation: 'NMSA 1978, § 3-12-4(A)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: "If a county-municipal hospital is authorized, the board of county commissioners and the governing body of the municipality may jointly: A. lease the hospital upon such terms and conditions as they may determine to a person, firm, corporation, association or the county or municipality for the operation and maintenance of the hospital, provided that the lease may be terminated by the board of county commissioners and the governing body of the municipality without cause upon one hundred eighty days' notice after the first three years of the lease; B. enter into an agreement with the state human services department [health care authority department] for the care of sick or indigent persons;"
+            citation: 'NMSA 1978, § 3-44-3(B)'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may: A. control and regulate hospitals; B. construct hospitals and medical dispensaries; C. contribute to the support of any county hospital located within the municipality; D. own, maintain and operate hospitals;'
+            citation: 'NMSA 1978, § 3-44-1(A) to (D)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of any municipality may, by ordinance, establish a "street improvement fund" into which may be placed all or any part of the distributions of the amounts of tax revenues distributed to the municipality under the provisions of Section 7-1-6.9 NMSA 1978 as the governing body has, in any ordinance, determined necessary for use as a fund in the financing of street improvement projects within the municipality.'
+            citation: 'NMSA 1978, § 3-34-1'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'establish rates for services provided by municipal utilities and revenue-producing projects, including amounts which the governing body determines to be reasonable and consistent with amounts received by private enterprise in the operation of similar facilities.'
+            citation: 'NMSA 1978, § 3-18-1(H)'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'Any municipality may, by ordinance, acquire, operate and maintain an electric utility for the generation and distribution of electricity to persons residing within its service area.'
+            citation: 'NMSA 1978, § 3-24-1(A)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body is the board of finance of the municipality and the members of the governing body shall serve without compensation additional to the compensation authorized by law for their services as members of the governing body.'
+            citation: 'NMSA 1978, § 3-37-1(A)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: 'In any municipality implementing public financing for its municipal elections consistent with this section and notwithstanding any provision to the contrary in the ordinances or charter of the municipality:'
+            citation: 'NMSA 1978, § 1-22-3.2(D)'
         pay:
           local: true
         pay_range: null
@@ -708,7 +838,72 @@ government_types:
           source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare, a zoning authority may regulate and restrict within its jurisdiction the: (1) height, number of stories and size of buildings and other structures; (2) percentage of a lot that may be occupied; (3) size of yards, courts and other open space; (4) density of population; and (5) location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: 'NMSA 1978, § 3-21-1(A)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may adopt by ordinance the conditions, provisions, limitations and terms of: (1) an administrative code; (2) an air pollution code; (3) a building code that includes provisions for plan review, permitting and inspections for general, electrical, mechanical and plumbing construction;'
+            citation: 'NMSA 1978, § 3-17-6(A)'
+          - power: property-tax-levy
+            relevance: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18507/1/document.do
+            quote: 'No later than September 1 of each year, the secretary of finance and administration shall by written order set the property tax rates for the governmental units sharing in the tax in accordance with the Property Tax Code and the budget of each as approved by the department of finance and administration.'
+            citation: 'NMSA 1978, § 7-38-33(A)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of a county or a municipality may by a majority vote of the members elected to the governing body adopt a resolution exempting commercial personal property of a new business facility located in the county or municipality from the imposition of any property tax on commercial personal property authorized to be imposed by the respective governing body'
+            citation: 'NMSA 1978, § 3-64-3(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do
+            quote: 'public employers and exclusive representatives: (1) shall bargain in good faith on wages, hours and all other terms and conditions of employment and other issues agreed to by the parties.'
+            citation: 'NMSA 1978, § 10-7E-17(A)(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of each municipality shall provide for the office of clerk, treasurer and police officer.'
+            citation: 'NMSA 1978, § 3-12-4(A)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: "If a county-municipal hospital is authorized, the board of county commissioners and the governing body of the municipality may jointly: A. lease the hospital upon such terms and conditions as they may determine to a person, firm, corporation, association or the county or municipality for the operation and maintenance of the hospital, provided that the lease may be terminated by the board of county commissioners and the governing body of the municipality without cause upon one hundred eighty days' notice after the first three years of the lease; B. enter into an agreement with the state human services department [health care authority department] for the care of sick or indigent persons;"
+            citation: 'NMSA 1978, § 3-44-3(B)'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may: A. control and regulate hospitals; B. construct hospitals and medical dispensaries; C. contribute to the support of any county hospital located within the municipality; D. own, maintain and operate hospitals;'
+            citation: 'NMSA 1978, § 3-44-1(A) to (D)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of any municipality may, by ordinance, establish a "street improvement fund" into which may be placed all or any part of the distributions of the amounts of tax revenues distributed to the municipality under the provisions of Section 7-1-6.9 NMSA 1978 as the governing body has, in any ordinance, determined necessary for use as a fund in the financing of street improvement projects within the municipality.'
+            citation: 'NMSA 1978, § 3-34-1'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'establish rates for services provided by municipal utilities and revenue-producing projects, including amounts which the governing body determines to be reasonable and consistent with amounts received by private enterprise in the operation of similar facilities.'
+            citation: 'NMSA 1978, § 3-18-1(H)'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'Any municipality may, by ordinance, acquire, operate and maintain an electric utility for the generation and distribution of electricity to persons residing within its service area.'
+            citation: 'NMSA 1978, § 3-24-1(A)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body is the board of finance of the municipality and the members of the governing body shall serve without compensation additional to the compensation authorized by law for their services as members of the governing body.'
+            citation: 'NMSA 1978, § 3-37-1(A)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: 'In any municipality implementing public financing for its municipal elections consistent with this section and notwithstanding any provision to the contrary in the ordinances or charter of the municipality:'
+            citation: 'NMSA 1978, § 1-22-3.2(D)'
         pay:
           local: true
         pay_range: null
@@ -744,6 +939,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
         schedule: nm_muni_local
         track_set: nm_muni_local_filing
         partisan:
@@ -751,7 +955,72 @@ government_types:
           source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare, a zoning authority may regulate and restrict within its jurisdiction the: (1) height, number of stories and size of buildings and other structures; (2) percentage of a lot that may be occupied; (3) size of yards, courts and other open space; (4) density of population; and (5) location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: 'NMSA 1978, § 3-21-1(A)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may adopt by ordinance the conditions, provisions, limitations and terms of: (1) an administrative code; (2) an air pollution code; (3) a building code that includes provisions for plan review, permitting and inspections for general, electrical, mechanical and plumbing construction;'
+            citation: 'NMSA 1978, § 3-17-6(A)'
+          - power: property-tax-levy
+            relevance: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18507/1/document.do
+            quote: 'No later than September 1 of each year, the secretary of finance and administration shall by written order set the property tax rates for the governmental units sharing in the tax in accordance with the Property Tax Code and the budget of each as approved by the department of finance and administration.'
+            citation: 'NMSA 1978, § 7-38-33(A)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of a county or a municipality may by a majority vote of the members elected to the governing body adopt a resolution exempting commercial personal property of a new business facility located in the county or municipality from the imposition of any property tax on commercial personal property authorized to be imposed by the respective governing body'
+            citation: 'NMSA 1978, § 3-64-3(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do
+            quote: 'public employers and exclusive representatives: (1) shall bargain in good faith on wages, hours and all other terms and conditions of employment and other issues agreed to by the parties.'
+            citation: 'NMSA 1978, § 10-7E-17(A)(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of each municipality shall provide for the office of clerk, treasurer and police officer.'
+            citation: 'NMSA 1978, § 3-12-4(A)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: "If a county-municipal hospital is authorized, the board of county commissioners and the governing body of the municipality may jointly: A. lease the hospital upon such terms and conditions as they may determine to a person, firm, corporation, association or the county or municipality for the operation and maintenance of the hospital, provided that the lease may be terminated by the board of county commissioners and the governing body of the municipality without cause upon one hundred eighty days' notice after the first three years of the lease; B. enter into an agreement with the state human services department [health care authority department] for the care of sick or indigent persons;"
+            citation: 'NMSA 1978, § 3-44-3(B)'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may: A. control and regulate hospitals; B. construct hospitals and medical dispensaries; C. contribute to the support of any county hospital located within the municipality; D. own, maintain and operate hospitals;'
+            citation: 'NMSA 1978, § 3-44-1(A) to (D)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of any municipality may, by ordinance, establish a "street improvement fund" into which may be placed all or any part of the distributions of the amounts of tax revenues distributed to the municipality under the provisions of Section 7-1-6.9 NMSA 1978 as the governing body has, in any ordinance, determined necessary for use as a fund in the financing of street improvement projects within the municipality.'
+            citation: 'NMSA 1978, § 3-34-1'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'establish rates for services provided by municipal utilities and revenue-producing projects, including amounts which the governing body determines to be reasonable and consistent with amounts received by private enterprise in the operation of similar facilities.'
+            citation: 'NMSA 1978, § 3-18-1(H)'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'Any municipality may, by ordinance, acquire, operate and maintain an electric utility for the generation and distribution of electricity to persons residing within its service area.'
+            citation: 'NMSA 1978, § 3-24-1(A)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body is the board of finance of the municipality and the members of the governing body shall serve without compensation additional to the compensation authorized by law for their services as members of the governing body.'
+            citation: 'NMSA 1978, § 3-37-1(A)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: 'In any municipality implementing public financing for its municipal elections consistent with this section and notwithstanding any provision to the contrary in the ordinances or charter of the municipality:'
+            citation: 'NMSA 1978, § 1-22-3.2(D)'
         pay: null
         pay_range: null
         benefits: null
@@ -784,7 +1053,72 @@ government_types:
           source_url: https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English
           quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
           citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare, a zoning authority may regulate and restrict within its jurisdiction the: (1) height, number of stories and size of buildings and other structures; (2) percentage of a lot that may be occupied; (3) size of yards, courts and other open space; (4) density of population; and (5) location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: 'NMSA 1978, § 3-21-1(A)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may adopt by ordinance the conditions, provisions, limitations and terms of: (1) an administrative code; (2) an air pollution code; (3) a building code that includes provisions for plan review, permitting and inspections for general, electrical, mechanical and plumbing construction;'
+            citation: 'NMSA 1978, § 3-17-6(A)'
+          - power: property-tax-levy
+            relevance: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18507/1/document.do
+            quote: 'No later than September 1 of each year, the secretary of finance and administration shall by written order set the property tax rates for the governmental units sharing in the tax in accordance with the Property Tax Code and the budget of each as approved by the department of finance and administration.'
+            citation: 'NMSA 1978, § 7-38-33(A)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of a county or a municipality may by a majority vote of the members elected to the governing body adopt a resolution exempting commercial personal property of a new business facility located in the county or municipality from the imposition of any property tax on commercial personal property authorized to be imposed by the respective governing body'
+            citation: 'NMSA 1978, § 3-64-3(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do
+            quote: 'public employers and exclusive representatives: (1) shall bargain in good faith on wages, hours and all other terms and conditions of employment and other issues agreed to by the parties.'
+            citation: 'NMSA 1978, § 10-7E-17(A)(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of each municipality shall provide for the office of clerk, treasurer and police officer.'
+            citation: 'NMSA 1978, § 3-12-4(A)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: "If a county-municipal hospital is authorized, the board of county commissioners and the governing body of the municipality may jointly: A. lease the hospital upon such terms and conditions as they may determine to a person, firm, corporation, association or the county or municipality for the operation and maintenance of the hospital, provided that the lease may be terminated by the board of county commissioners and the governing body of the municipality without cause upon one hundred eighty days' notice after the first three years of the lease; B. enter into an agreement with the state human services department [health care authority department] for the care of sick or indigent persons;"
+            citation: 'NMSA 1978, § 3-44-3(B)'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may: A. control and regulate hospitals; B. construct hospitals and medical dispensaries; C. contribute to the support of any county hospital located within the municipality; D. own, maintain and operate hospitals;'
+            citation: 'NMSA 1978, § 3-44-1(A) to (D)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of any municipality may, by ordinance, establish a "street improvement fund" into which may be placed all or any part of the distributions of the amounts of tax revenues distributed to the municipality under the provisions of Section 7-1-6.9 NMSA 1978 as the governing body has, in any ordinance, determined necessary for use as a fund in the financing of street improvement projects within the municipality.'
+            citation: 'NMSA 1978, § 3-34-1'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'establish rates for services provided by municipal utilities and revenue-producing projects, including amounts which the governing body determines to be reasonable and consistent with amounts received by private enterprise in the operation of similar facilities.'
+            citation: 'NMSA 1978, § 3-18-1(H)'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'Any municipality may, by ordinance, acquire, operate and maintain an electric utility for the generation and distribution of electricity to persons residing within its service area.'
+            citation: 'NMSA 1978, § 3-24-1(A)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body is the board of finance of the municipality and the members of the governing body shall serve without compensation additional to the compensation authorized by law for their services as members of the governing body.'
+            citation: 'NMSA 1978, § 3-37-1(A)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: 'In any municipality implementing public financing for its municipal elections consistent with this section and notwithstanding any provision to the contrary in the ordinances or charter of the municipality:'
+            citation: 'NMSA 1978, § 1-22-3.2(D)'
         pay: null
         pay_range: null
         benefits: null
@@ -817,7 +1151,72 @@ government_types:
           source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'For the purpose of promoting health, safety, morals or the general welfare, a zoning authority may regulate and restrict within its jurisdiction the: (1) height, number of stories and size of buildings and other structures; (2) percentage of a lot that may be occupied; (3) size of yards, courts and other open space; (4) density of population; and (5) location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: 'NMSA 1978, § 3-21-1(A)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may adopt by ordinance the conditions, provisions, limitations and terms of: (1) an administrative code; (2) an air pollution code; (3) a building code that includes provisions for plan review, permitting and inspections for general, electrical, mechanical and plumbing construction;'
+            citation: 'NMSA 1978, § 3-17-6(A)'
+          - power: property-tax-levy
+            relevance: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18507/1/document.do
+            quote: 'No later than September 1 of each year, the secretary of finance and administration shall by written order set the property tax rates for the governmental units sharing in the tax in accordance with the Property Tax Code and the budget of each as approved by the department of finance and administration.'
+            citation: 'NMSA 1978, § 7-38-33(A)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of a county or a municipality may by a majority vote of the members elected to the governing body adopt a resolution exempting commercial personal property of a new business facility located in the county or municipality from the imposition of any property tax on commercial personal property authorized to be imposed by the respective governing body'
+            citation: 'NMSA 1978, § 3-64-3(A)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do
+            quote: 'public employers and exclusive representatives: (1) shall bargain in good faith on wages, hours and all other terms and conditions of employment and other issues agreed to by the parties.'
+            citation: 'NMSA 1978, § 10-7E-17(A)(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of each municipality shall provide for the office of clerk, treasurer and police officer.'
+            citation: 'NMSA 1978, § 3-12-4(A)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: "If a county-municipal hospital is authorized, the board of county commissioners and the governing body of the municipality may jointly: A. lease the hospital upon such terms and conditions as they may determine to a person, firm, corporation, association or the county or municipality for the operation and maintenance of the hospital, provided that the lease may be terminated by the board of county commissioners and the governing body of the municipality without cause upon one hundred eighty days' notice after the first three years of the lease; B. enter into an agreement with the state human services department [health care authority department] for the care of sick or indigent persons;"
+            citation: 'NMSA 1978, § 3-44-3(B)'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'A municipality may: A. control and regulate hospitals; B. construct hospitals and medical dispensaries; C. contribute to the support of any county hospital located within the municipality; D. own, maintain and operate hospitals;'
+            citation: 'NMSA 1978, § 3-44-1(A) to (D)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body of any municipality may, by ordinance, establish a "street improvement fund" into which may be placed all or any part of the distributions of the amounts of tax revenues distributed to the municipality under the provisions of Section 7-1-6.9 NMSA 1978 as the governing body has, in any ordinance, determined necessary for use as a fund in the financing of street improvement projects within the municipality.'
+            citation: 'NMSA 1978, § 3-34-1'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'establish rates for services provided by municipal utilities and revenue-producing projects, including amounts which the governing body determines to be reasonable and consistent with amounts received by private enterprise in the operation of similar facilities.'
+            citation: 'NMSA 1978, § 3-18-1(H)'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'Any municipality may, by ordinance, acquire, operate and maintain an electric utility for the generation and distribution of electricity to persons residing within its service area.'
+            citation: 'NMSA 1978, § 3-24-1(A)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The governing body is the board of finance of the municipality and the members of the governing body shall serve without compensation additional to the compensation authorized by law for their services as members of the governing body.'
+            citation: 'NMSA 1978, § 3-37-1(A)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: 'In any municipality implementing public financing for its municipal elections consistent with this section and notwithstanding any provision to the contrary in the ordinances or charter of the municipality:'
+            citation: 'NMSA 1978, § 1-22-3.2(D)'
         pay: null
         pay_range: null
         benefits: null

@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 04:32:51.593743+00",
+      "2024-10-02 23:54:56.38063+00",
+      "{}",
+      "ocd-vote/2a537eed-d135-49b4-8853-dfdc3703738c",
+      "",
+      "INDEF PP of H-A (H-2)",
+      "{passage}",
+      "2023-01-04",
+      "pass",
+      "ocd-bill/9de7b7ee-07a6-49ff-9253-680029f1bc9e",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085072&chamber=House&serialnumber=3"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ace24836-4a38-4f3e-b13e-27c8674dce4f",
+        "yes",
+        "79",
+        "ocd-vote/2a537eed-d135-49b4-8853-dfdc3703738c"
+      ],
+      [
+        "1c8d0c17-e1c3-4ed0-804b-9998eadf78b2",
+        "no",
+        "64",
+        "ocd-vote/2a537eed-d135-49b4-8853-dfdc3703738c"
+      ],
+      [
+        "438e51e5-f4ef-4090-a833-33c8b9e49e18",
+        "other",
+        "8",
+        "ocd-vote/2a537eed-d135-49b4-8853-dfdc3703738c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-17 04:03:17.996409+00",
+      "2024-10-02 23:54:50.269656+00",
+      "{\"ld_number\": \"LD 3\"}",
+      "ocd-bill/9de7b7ee-07a6-49ff-9253-680029f1bc9e",
+      "LD 3",
+      "An Act To Establish The Winter Energy Relief Payment Program To Aid Residents With High Heating Costs And To Finalize The Covid Pandemic Relief Payment Program",
+      "{bill}",
+      "{\"HEAT ASSISTANCE AND COVID RELIEF\",\"HUMAN SERVICES\",SPENDING}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2022-12-16",
+      "2023-01-04",
+      "Signed by Governor",
+      "2023-01-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "df734741-276e-4460-a83e-8da1d22e0ee4",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/9de7b7ee-07a6-49ff-9253-680029f1bc9e",
+        "{}",
+        ""
+      ],
+      [
+        "dca3511f-6856-4836-9100-29acc53b0e71",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/9de7b7ee-07a6-49ff-9253-680029f1bc9e",
+        "{}",
+        ""
+      ],
+      [
+        "b360cd4f-5723-463a-a8fe-e7d681ce20a6",
+        "Final Disposition",
+        "",
+        "ocd-bill/9de7b7ee-07a6-49ff-9253-680029f1bc9e",
+        "{}",
+        ""
+      ],
+      [
+        "98a6527d-226e-4e19-b602-bb86d7ad6289",
+        "Status In Committee",
+        "",
+        "ocd-bill/9de7b7ee-07a6-49ff-9253-680029f1bc9e",
+        "{}",
+        ""
+      ],
+      [
+        "4393a12a-6179-4d48-92c4-a60f077a2a4f",
+        "Divided Reports",
+        "",
+        "ocd-bill/9de7b7ee-07a6-49ff-9253-680029f1bc9e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

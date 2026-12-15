@@ -204,3 +204,72 @@ describe('the disclosure and ethics sources', () => {
     expect(efd === undefined ? [] : sourceHosts(efd)).toContain('efdsearch.senate.gov');
   });
 });
+
+/** Washington's lobbying datasets (D-942 O-P, D-945) and the report link column each lists. */
+const WA_LOBBYING_SOURCES = [
+  { id: 'wa-pdc-lobby-employers', dataset: 'biux-xiwe', reportLink: 'url' },
+  { id: 'wa-pdc-lobby-sources', dataset: '9nnw-c693', reportLink: 'url' },
+  { id: 'wa-pdc-lobby-l7', dataset: 'ef7g-tyg8', reportLink: 'pdc_report_url' },
+] as const;
+
+describe("Washington's lobbying datasets", () => {
+  it('each is registered as a daily api source with its terms and verified fields', async () => {
+    const sources = await loadSources();
+    for (const want of WA_LOBBYING_SOURCES) {
+      const entry = sources.find((candidate) => candidate.id === want.id);
+      expect(entry, want.id).toBeDefined();
+      if (entry === undefined) {
+        continue;
+      }
+      expect(entry.kind, want.id).toBe('dataset');
+      expect(isReadSource(entry), want.id).toBe(true);
+      expect(entry.url, want.id).toBe(`https://data.wa.gov/resource/${want.dataset}.json`);
+      expect(entry.fetch_class, want.id).toBe('api');
+      expect(entry.cadence, want.id).toBe('daily');
+      expect(entry.schedule, want.id).toBeDefined();
+      expect(entry.state, want.id).toBe('WA');
+      expect(entry.terms_url, want.id).not.toBeNull();
+      expect(new URL(entry.terms_url ?? 'http://none').protocol, want.id).toBe('https:');
+      expect(entry.terms_read_on, want.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(entry.robots_checked_on, want.id).not.toBeNull();
+      expect(entry.licence_spdx, want.id).toBe('LicenseRef-WA-PDC-terms');
+      expect(entry.attribution, want.id).toBe('Washington State Public Disclosure Commission');
+      expect(entry.basis, want.id).toContain('may not be used for commercial purposes');
+      expect(entry.fields?.length ?? 0, want.id).toBeGreaterThan(0);
+      expect(entry.fields, want.id).toContain(want.reportLink);
+      expect(entry.fields?.at(0), want.id).toBe('id');
+      expect(sourceHosts(entry), want.id).toEqual(['data.wa.gov']);
+    }
+  });
+
+  it('the L7 entry lists the filer columns its reader drops, so a column change is caught', async () => {
+    const sources = await loadSources();
+    const l7 = sources.find((entry) => entry.id === 'wa-pdc-lobby-l7');
+    expect(l7?.fields).toEqual([
+      'id',
+      'report_number',
+      'amended_by',
+      'amends',
+      'receipt_date',
+      'firm_id',
+      'client_id',
+      'lobbyist_type',
+      'lobbyist_name',
+      'lobbyist_address',
+      'lobbyist_city',
+      'lobbyist_state',
+      'lobbyist_postcode',
+      'employee_name',
+      'lobbyist_employment_compensation',
+      'lobbyist_employment_description',
+      'public_employment_description',
+      'user_data',
+      'pdc_report_url',
+    ]);
+    for (const dropped of ['lobbyist_name', 'lobbyist_address', 'lobbyist_postcode', 'user_data']) {
+      expect(l7?.notes ?? '', dropped).toMatch(
+        new RegExp(`Dropped at parse: [^.]*\\b${dropped}\\b`),
+      );
+    }
+  });
+});

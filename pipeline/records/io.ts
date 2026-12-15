@@ -9,7 +9,8 @@ import type { RunContext, StageOutput } from '../lib/runner.ts';
 import { RecordsIngestReportSchema } from './rows.ts';
 import type { RecordsIngestFile, RecordsIngestReport } from './rows.ts';
 
-export type RecordsIngestStage = 's13-records-congress' | 's13-records-openstates';
+export type RecordsIngestStage =
+  's13-records-congress' | 's13-records-openstates' | 's13-records-local';
 
 /** The report's file name beside the NDJSON files. */
 export const INGEST_REPORT_FILE = 'report.json';

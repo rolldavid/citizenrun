@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-27 00:43:39.81539+00",
+      "2026-10-17 07:30:02.335362+00",
+      "{}",
+      "ocd-vote/659ad9a1-9f37-4c8e-bc2b-89311359299f",
+      "H-RC 686",
+      "ha \"a\" be indef pp",
+      "{passage}",
+      "2026-03-26",
+      "pass",
+      "ocd-bill/5e031fdb-140a-4e1b-b023-7e7b76501e3e",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280098884&chamber=House&serialnumber=686"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8ee543ee-c949-4079-afc1-bc4724729ae4",
+        "yes",
+        "84",
+        "ocd-vote/659ad9a1-9f37-4c8e-bc2b-89311359299f"
+      ],
+      [
+        "b82326b8-9891-4105-a557-6c49820f7193",
+        "no",
+        "59",
+        "ocd-vote/659ad9a1-9f37-4c8e-bc2b-89311359299f"
+      ],
+      [
+        "37a9aa5e-445d-44cd-b9a0-b128a29fb001",
+        "other",
+        "7",
+        "ocd-vote/659ad9a1-9f37-4c8e-bc2b-89311359299f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-04-28 23:46:29.195978+00",
+      "2026-10-17 07:11:01.462292+00",
+      "{\"ld_number\": \"LD 1822\"}",
+      "ocd-bill/5e031fdb-140a-4e1b-b023-7e7b76501e3e",
+      "LD 1822",
+      "An Act To Enact The Maine Online Data Privacy Act",
+      "{bill}",
+      "{\"HUMAN RIGHTS\",\"PERSONAL DATA\",PRIVACY}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-04-29",
+      "2026-04-13",
+      "Placed in Legislative Files (DEAD)",
+      "2026-04-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ab975a26-635d-43bf-b49c-cc6b2cd04124",
+        "LD 1822 HP 1220",
+        "",
+        "ocd-bill/5e031fdb-140a-4e1b-b023-7e7b76501e3e",
+        "{}",
+        ""
+      ],
+      [
+        "b1077b88-0f58-4375-849b-7aebd5f2ec09",
+        "Amendment C-A (H-716)",
+        "",
+        "ocd-bill/5e031fdb-140a-4e1b-b023-7e7b76501e3e",
+        "{}",
+        "amendment"
+      ],
+      [
+        "e157faa7-933b-4141-ae75-c97704e6f5b4",
+        "Amendment H-B to C-A (H-906)",
+        "",
+        "ocd-bill/5e031fdb-140a-4e1b-b023-7e7b76501e3e",
+        "{}",
+        "amendment"
+      ],
+      [
+        "b92e62d7-9af8-41e7-860b-5f76988d0e70",
+        "Amendment C-B (H-717)",
+        "",
+        "ocd-bill/5e031fdb-140a-4e1b-b023-7e7b76501e3e",
+        "{}",
+        "amendment"
+      ],
+      [
+        "19f52d24-e8ee-4288-9772-b84d82ce21d7",
+        "Amendment H-A to C-A (H-788)",
+        "",
+        "ocd-bill/5e031fdb-140a-4e1b-b023-7e7b76501e3e",
+        "{}",
+        "amendment"
+      ],
+      [
+        "ddfa7bbb-4414-469f-a4a8-10e3b339c272",
+        "Amendment S-A to C-A (S-528)",
+        "",
+        "ocd-bill/5e031fdb-140a-4e1b-b023-7e7b76501e3e",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

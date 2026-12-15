@@ -191,10 +191,11 @@ describe('WA rules module', () => {
     });
   });
 
-  it('every primary is top-two', async () => {
+  it("every primary but the precinct committee officers' is top-two", async () => {
     await eachZone(() => {
       for (let year = 2024; year <= 2028; year++) {
-        for (const schedule of waRules.schedules) {
+        // The precinct committee officers' primary elects (RCW 29A.80.051); its own test covers it.
+        for (const schedule of waRules.schedules.filter((s) => s !== 'wa_state_primary')) {
           const ref = office({ ...SCHEDULE_OFFICES[schedule], schedule });
           for (const contest of waRules.contests({ office: ref, year })) {
             expect(contest.party).toBeNull();
@@ -531,6 +532,29 @@ describe('WA offices whose election years no source gives (D-923)', () => {
       expect(waRules.contests({ office: officer, year: 2026 }).map((c) => c.kind)).toEqual([
         'primary',
       ]);
+    });
+  });
+
+  it("the precinct committee officers' primary elects outright", async () => {
+    // RCW 29A.80.051: "The candidate receiving the highest number of votes will be declared elected."
+    await eachZone(() => {
+      const officer = office({
+        ...SCHEDULE_OFFICES.wa_state_primary,
+        schedule: 'wa_state_primary',
+      });
+      const primaries: readonly (readonly [number, string])[] = [
+        [2024, '2024-08-06'],
+        [2026, '2026-08-04'],
+        [2028, '2028-08-01'],
+      ];
+      for (const [year, date] of primaries) {
+        expect(
+          waRules
+            .contests({ office: officer, year })
+            .map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+        ).toEqual([[date, 'primary', null, true]]);
+      }
+      expect(waRules.contests({ office: officer, year: 2027 })).toEqual([]);
     });
   });
 });

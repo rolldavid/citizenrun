@@ -1,0 +1,11 @@
+{
+  "url": "https://sos.wyo.gov/Elections/ElectionResults.aspx",
+  "fetchedAt": "2026-12-14T17:01:00.000Z",
+  "sha256": "2e31ac64c1747f5df5ae5ad302e02d98c3e86be6c88ff8d0c77fd0c3752239f0",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "686176f3ba1f78934371d662637c1249f300f835edd14416e40ef4a754f1a2b7",
+  "transformations": [
+    "kept the title and, unchanged and in page order, the first of each of the page's 18 distinct links to the pages of 2014 to 2026;",
+    "every other element of the page was dropped; line endings written as LF"
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-01 07:41:41.338175+00",
+      "2026-11-19 09:52:38.537781+00",
+      "{}",
+      "ocd-vote/629ae351-e9bc-4d08-8e53-fe1a935d18b8",
+      "House Vote #349 - 2025-2026 Regular Session",
+      "Reconsider",
+      "{}",
+      "2025-03-31",
+      "pass",
+      "ocd-bill/b98e6445-c6dd-4764-9a93-64e60262e405",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "SB 8 in 2025_26#2025-03-31#House Vote #349 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0f21d781-00bd-409a-b165-5de9b7449cd6",
+        "yes",
+        "94",
+        "ocd-vote/629ae351-e9bc-4d08-8e53-fe1a935d18b8"
+      ],
+      [
+        "717292fa-6f0a-4350-b835-f735ff3aff07",
+        "no",
+        "74",
+        "ocd-vote/629ae351-e9bc-4d08-8e53-fe1a935d18b8"
+      ],
+      [
+        "86fd2560-6941-4959-b1ec-be9e412c93aa",
+        "other",
+        "12",
+        "ocd-vote/629ae351-e9bc-4d08-8e53-fe1a935d18b8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-15 06:09:12.071994+00",
+      "2026-11-19 08:53:06.037034+00",
+      "{\"guid\": 69327}",
+      "ocd-bill/b98e6445-c6dd-4764-9a93-64e60262e405",
+      "SB 8",
+      "Courts; arrest warrant requirements when juvenile courts are acting as courts of inquiry; provide",
+      "{bill}",
+      "{COURTS,\"CRIMINAL PROCEDURE\"}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-01-14",
+      "2026-03-27",
+      "House Passed/Adopted By Substitute",
+      "2026-03-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "372955d3-58da-48a1-9605-2b7aebdb6a51",
+        "LC 44 3546S/hss",
+        "",
+        "ocd-bill/b98e6445-c6dd-4764-9a93-64e60262e405",
+        "{\"_version_id\": 9, \"_internal_document_id\": 247222}",
+        ""
+      ],
+      [
+        "ede89e37-edd4-4fbf-aff3-4361fcd2e988",
+        "Sen Floor Amend 2",
+        "",
+        "ocd-bill/b98e6445-c6dd-4764-9a93-64e60262e405",
+        "{\"_version_id\": 7, \"_internal_document_id\": 249026}",
+        ""
+      ],
+      [
+        "6e7a2f3a-2693-45aa-8e82-1170963f2b77",
+        "Floor Amend 1",
+        "",
+        "ocd-bill/b98e6445-c6dd-4764-9a93-64e60262e405",
+        "{\"_version_id\": 6, \"_internal_document_id\": 248633}",
+        ""
+      ],
+      [
+        "776e37d5-a02d-4ea4-b13e-132c7a9cf12e",
+        "Sen Floor Amend 1B",
+        "",
+        "ocd-bill/b98e6445-c6dd-4764-9a93-64e60262e405",
+        "{\"_version_id\": 5, \"_internal_document_id\": 249015}",
+        ""
+      ],
+      [
+        "4af2fbb8-c336-4826-9ffd-ad5467313639",
+        "Floor Amend 1A",
+        "",
+        "ocd-bill/b98e6445-c6dd-4764-9a93-64e60262e405",
+        "{\"_version_id\": 4, \"_internal_document_id\": 248634}",
+        ""
+      ],
+      [
+        "efc6acb1-8f28-43fb-9509-6ba1ae699776",
+        "As passed Senate",
+        "",
+        "ocd-bill/b98e6445-c6dd-4764-9a93-64e60262e405",
+        "{\"_version_id\": 3, \"_internal_document_id\": 231752}",
+        ""
+      ],
+      [
+        "5259dd6e-348c-4965-8121-f4ee913e67e1",
+        "As Introduced LC 57 0179",
+        "",
+        "ocd-bill/b98e6445-c6dd-4764-9a93-64e60262e405",
+        "{\"_version_id\": 2, \"_internal_document_id\": 229860}",
+        ""
+      ]
+    ]
+  }
+}

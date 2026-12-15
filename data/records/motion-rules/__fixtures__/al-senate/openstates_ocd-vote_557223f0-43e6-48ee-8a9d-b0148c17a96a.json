@@ -1,0 +1,128 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:32:08.551601+00",
+      "2026-10-30 23:32:08.551621+00",
+      "{}",
+      "ocd-vote/557223f0-43e6-48ee-8a9d-b0148c17a96a",
+      "",
+      "Waggoner motion to Adopt - Adopted Roll Call 1305",
+      "{}",
+      "2026-04-09",
+      "pass",
+      "ocd-bill/82c600a2-c1f3-4500-ba4f-0aafe90276ad",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "0",
+      "SR123#upper#1305"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fc5f13a1-10df-4165-b0ba-e3cda0661130",
+        "yes",
+        "26",
+        "ocd-vote/557223f0-43e6-48ee-8a9d-b0148c17a96a"
+      ],
+      [
+        "b95cebff-b7a4-4649-88b8-dafcc0a1c08c",
+        "no",
+        "6",
+        "ocd-vote/557223f0-43e6-48ee-8a9d-b0148c17a96a"
+      ],
+      [
+        "cbc8b85a-c8b6-4b46-98ef-acbea4019814",
+        "abstain",
+        "0",
+        "ocd-vote/557223f0-43e6-48ee-8a9d-b0148c17a96a"
+      ],
+      [
+        "2d68b22e-63ab-4240-bbf5-44ff79fff2d0",
+        "not voting",
+        "3",
+        "ocd-vote/557223f0-43e6-48ee-8a9d-b0148c17a96a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-04-09 20:35:49.93297+00",
+      "2026-07-09 22:36:20.537755+00",
+      "{\"AL_BILL_ID\": \"30514186\"}",
+      "ocd-bill/82c600a2-c1f3-4500-ba4f-0aafe90276ad",
+      "SR 123",
+      "SPECIAL ORDER CALENDAR",
+      "{resolution}",
+      "{\"SPECIAL ORDER CALENDAR\"}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-04-09T04:00:00+00:00",
+      "2026-04-09T04:00:00+00:00",
+      "Introduced",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7753c9af-7941-49ef-ac99-43c7ded108a3",
+        "Introduced",
+        "",
+        "ocd-bill/82c600a2-c1f3-4500-ba4f-0aafe90276ad",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
