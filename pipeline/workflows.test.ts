@@ -2543,6 +2543,11 @@ describe('pipeline-ops.yml', () => {
    */
   function holds(condition: string, context: Readonly<Record<string, string>>): boolean {
     return condition.split(' && ').every((term) => {
+      const prefix = /^(!?)startsWith\(([a-z_.A-Z]+), '([^']*)'\)$/.exec(term.trim());
+      if (prefix !== null) {
+        const [, not = '', name = '', start = ''] = prefix;
+        return (context[name] ?? '').startsWith(start) !== (not === '!');
+      }
       const match = /^([a-z_.A-Z]+) (==|!=) '([^']*)'$/.exec(term.trim());
       expect(match, term).not.toBeNull();
       const [, name = '', op, value] = match ?? [];
@@ -2569,10 +2574,11 @@ describe('pipeline-ops.yml', () => {
       'coverage-diff',
       'office-coverage',
       'results-rekey',
+      'replay',
     ]);
     const entry = ops.jobs.ops;
     expect(entry?.if).toBe(
-      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey'",
+      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff' && inputs.command != 'office-coverage' && inputs.command != 'results-rekey' && !startsWith(inputs.command, 'replay-')",
     );
     expect(entry?.environment).toBe('staging');
     expect(entry?.['runs-on']).toBe('ubuntu-24.04');
@@ -2605,7 +2611,17 @@ describe('pipeline-ops.yml', () => {
       command: {
         description: 'Which command to run',
         type: 'choice',
-        options: ['ops-snapshot', 'coverage-diff', 'office-coverage', 'results-rekey'],
+        options: [
+          'ops-snapshot',
+          'coverage-diff',
+          'office-coverage',
+          'results-rekey',
+          'replay-plan',
+          'replay-shadow',
+          'replay-shadow-interruption',
+          'replay-stop',
+          'replay-resume',
+        ],
         default: 'ops-snapshot',
       },
       before: {
@@ -2622,10 +2638,18 @@ describe('pipeline-ops.yml', () => {
       filings: officeCoverage('the filings bundle version, or latest; empty for none'),
       records: officeCoverage('the records bundle version; empty for none'),
       money: officeCoverage('the money bundle version; empty for none'),
-      states: officeCoverage('a comma list of state codes (never all)'),
-      jurisdictions: officeCoverage(
-        'a comma list of jurisdiction keys in those states; empty for every one',
-      ),
+      states: {
+        description:
+          'office-coverage and replay, a comma list of state codes (never all; replay-stop and replay-resume also take all)',
+        type: 'string',
+        default: '',
+      },
+      jurisdictions: {
+        description:
+          'office-coverage, a comma list of jurisdiction keys in those states, empty for every one; replay-plan and replay-shadow, the repair routes as route@period',
+        type: 'string',
+        default: '',
+      },
       baseline: officeCoverage('an earlier office-coverage report id to compare with'),
     });
     // GitHub reads at most ten inputs of a dispatch.
@@ -2742,6 +2766,128 @@ describe('pipeline-ops.yml', () => {
     // One pipeline command, and none that loads, seeds, publishes or promotes.
     expect(run.match(/pnpm run pipeline /g)).toHaveLength(1);
     expect(run).not.toMatch(/owner-saves|promote|publish|seed|bundle|--dry-run/);
+  });
+
+  const REPLAY_COMMANDS = [
+    'replay-plan',
+    'replay-shadow',
+    'replay-shadow-interruption',
+    'replay-stop',
+    'replay-resume',
+  ];
+
+  it('the replay job runs alone, on a dispatch of a replay command only', () => {
+    const replayIf = ops.jobs.replay?.if ?? '';
+    const others = ['ops', 'coverage-diff', 'office-coverage', 'results-rekey'].map(
+      (name) => ops.jobs[name]?.if ?? '',
+    );
+    expect(holds(replayIf, SCHEDULE)).toBe(false);
+    for (const command of REPLAY_COMMANDS) {
+      expect(holds(replayIf, dispatch({ 'inputs.command': command })), command).toBe(true);
+      for (const other of others) {
+        expect(holds(other, dispatch({ 'inputs.command': command })), command).toBe(false);
+      }
+      expect(
+        holds(replayIf, { 'github.event_name': 'workflow_dispatch', 'inputs.command': command }),
+      ).toBe(false);
+    }
+    for (const command of ['ops-snapshot', 'coverage-diff', 'office-coverage', 'results-rekey']) {
+      expect(holds(replayIf, dispatch({ 'inputs.command': command })), command).toBe(false);
+    }
+    // The schedule still runs the snapshot.
+    expect(holds(ops.jobs.ops?.if ?? '', SCHEDULE)).toBe(true);
+  });
+
+  it('the replay job holds no permission to dispatch and reads its inputs only through env', () => {
+    const entry = ops.jobs.replay;
+    expect(ops.permissions).toEqual({ contents: 'read' });
+    expect(entry?.environment).toBe('staging');
+    expect(entry?.['runs-on']).toBe('ubuntu-24.04');
+    expect(entry?.['timeout-minutes']).toBe(15);
+    expect(entry?.env).toEqual(ENV);
+    const steps = entry?.steps ?? [];
+    expect(steps.map((step) => step.uses ?? 'run')).toEqual([
+      'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      './.github/actions/setup',
+      'run',
+    ]);
+    expect(steps[2]?.env).toEqual({
+      COMMAND: '${{ inputs.command }}',
+      STATES: '${{ inputs.states }}',
+      REPAIRS: '${{ inputs.jurisdictions }}',
+    });
+    const run = steps[2]?.run ?? '';
+    expect(run.match(/pnpm run pipeline /g)).toHaveLength(1);
+    expect(run).not.toMatch(/gh |execute|owner-saves|promote|publish|seed|bundle/);
+  });
+
+  /** Runs the replay step in bash with `pnpm` stubbed: its exit status and the pipeline call. */
+  function runReplayStep(env: Readonly<Record<string, string>>): {
+    status: number;
+    args: string[];
+  } {
+    const dir = mkdtempSync(join(tmpdir(), 'ops-replay-'));
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    const calls = join(dir, 'calls.txt');
+    writeFileSync(join(bin, 'pnpm'), '#!/usr/bin/env bash\nprintf "%s\\n" "$@" >> "$STUB_CALLS"\n');
+    chmodSync(join(bin, 'pnpm'), 0o755);
+    const result = spawnSync(
+      'bash',
+      ['--noprofile', '--norc', '-e', '-c', ops.jobs.replay?.steps[2]?.run ?? 'exit 9'],
+      { env: { PATH: `${bin}:/usr/bin:/bin`, STUB_CALLS: calls, ...env } },
+    );
+    const recorded = existsSync(calls) ? readFileSync(calls, 'utf8') : '';
+    return { status: result.status ?? -1, args: recorded.split('\n').filter((arg) => arg !== '') };
+  }
+
+  it('the replay step passes named states and repairs, and never widens an empty scope', () => {
+    const base = ['run', 'pipeline'];
+    expect(runReplayStep({ COMMAND: 'replay-plan', STATES: 'KY,WA', REPAIRS: '' })).toEqual({
+      status: 0,
+      args: [...base, 'replay', 'plan', '--state', 'KY,WA'],
+    });
+    expect(
+      runReplayStep({
+        COMMAND: 'replay-shadow',
+        STATES: 'WA',
+        REPAIRS: 'results.history@from-2018',
+      }),
+    ).toEqual({
+      status: 0,
+      args: [
+        ...base,
+        'replay',
+        'shadow',
+        '--state',
+        'WA',
+        '--cycle',
+        'normal',
+        '--repair',
+        'results.history@from-2018',
+      ],
+    });
+    expect(
+      runReplayStep({ COMMAND: 'replay-shadow-interruption', STATES: 'WA', REPAIRS: '' }).args,
+    ).toEqual([...base, 'replay', 'shadow', '--state', 'WA', '--cycle', 'interruption']);
+    // A stop or resume takes no repairs.
+    expect(
+      runReplayStep({ COMMAND: 'replay-stop', STATES: 'all', REPAIRS: 'results.history' }).args,
+    ).toEqual([...base, 'replay', 'stop', '--state', 'all']);
+    expect(runReplayStep({ COMMAND: 'replay-resume', STATES: 'WA', REPAIRS: '' }).args).toEqual([
+      ...base,
+      'replay',
+      'resume',
+      '--state',
+      'WA',
+    ]);
+    for (const env of [
+      { COMMAND: 'replay-plan', STATES: '', REPAIRS: '' },
+      { COMMAND: 'replay-stop', STATES: '', REPAIRS: '' },
+      { COMMAND: 'replay-execute', STATES: 'WA', REPAIRS: '' },
+    ]) {
+      expect(runReplayStep(env), JSON.stringify(env)).toEqual({ status: 2, args: [] });
+    }
   });
 });
 
