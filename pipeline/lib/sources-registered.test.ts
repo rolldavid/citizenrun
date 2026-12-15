@@ -4,7 +4,13 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { isReadSource, loadSnapshotSources, loadSources, sourceHosts } from './data-files.ts';
+import {
+  isReadSource,
+  loadSnapshotSources,
+  loadSources,
+  sourceHostRules,
+  sourceHosts,
+} from './data-files.ts';
 import { RECORD_HOST_CLASSES } from './fetch/hosts.ts';
 import { repoRoot } from './paths.ts';
 
@@ -270,6 +276,96 @@ describe("Washington's lobbying datasets", () => {
       expect(l7?.notes ?? '', dropped).toMatch(
         new RegExp(`Dropped at parse: [^.]*\\b${dropped}\\b`),
       );
+    }
+  });
+});
+
+/** The local vote sources and the platforms that are never read (12b 1.8). */
+const LOCAL_VOTE_SOURCES = [
+  { id: 'socrata-vote-catalog', kind: 'dataset', fetchClass: 'api', cadence: 'monthly' },
+  { id: 'minutes-sites', kind: 'crawl_host', fetchClass: 'crawl', cadence: 'daily' },
+] as const;
+
+const FORBIDDEN_PLATFORM_SOURCES = [
+  { id: 'boarddocs', hosts: ['go.boarddocs.com', 'boarddocs.com'] },
+  { id: 'civicweb', hosts: ['civicweb.net'] },
+  { id: 'civicclerk-portal', hosts: ['www.civicclerk.com', 'portal.civicclerk.com'] },
+] as const;
+
+describe('the local vote sources', () => {
+  it('each is registered and read, with its class, cadence and a schedule', async () => {
+    const sources = await loadSources();
+    for (const want of LOCAL_VOTE_SOURCES) {
+      const entry = sources.find((candidate) => candidate.id === want.id);
+      expect(entry, want.id).toBeDefined();
+      if (entry === undefined) {
+        continue;
+      }
+      expect(entry.kind, want.id).toBe(want.kind);
+      expect(isReadSource(entry), want.id).toBe(true);
+      expect(entry.fetch_class, want.id).toBe(want.fetchClass);
+      expect(entry.cadence, want.id).toBe(want.cadence);
+      expect(entry.schedule, want.id).toBeDefined();
+      expect(new URL(entry.url).protocol, want.id).toBe('https:');
+    }
+  });
+
+  it('the catalog is read from api.us.socrata.com with its terms and robots reading', async () => {
+    const sources = await loadSources();
+    const catalog = sources.find((entry) => entry.id === 'socrata-vote-catalog');
+    expect(catalog?.url).toBe('https://api.us.socrata.com/api/catalog/v1');
+    expect(catalog === undefined ? [] : sourceHosts(catalog)).toEqual(['api.us.socrata.com']);
+    expect(RECORD_HOST_CLASSES['api.us.socrata.com']).toBe('api');
+    expect(catalog?.terms_url).not.toBeNull();
+    expect(catalog?.terms_read_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(catalog?.robots_checked_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(catalog?.attribution).not.toBeNull();
+    // It finds sets and shows none of its own data.
+    expect(catalog?.credit).toBe(false);
+    // The ward and district searches keep their own row on the same host.
+    const wards = sources.find((entry) => entry.id === 'socrata-catalog');
+    expect(wards === undefined ? [] : sourceHosts(wards)).toEqual(['api.us.socrata.com']);
+  });
+
+  it('the minutes sites read each host under its own robots and terms', async () => {
+    const sources = await loadSources();
+    const minutes = sources.find((entry) => entry.id === 'minutes-sites');
+    expect(minutes?.basis).toContain('pipeline-state/records/minutes-index/');
+    expect(minutes?.notes ?? '').toMatch(
+      /^URL pattern: per unit, from the unit's validated website/,
+    );
+    expect(minutes?.hosts).toBeUndefined();
+  });
+
+  it('BoardDocs, CivicWeb and the CivicClerk portals are forbidden and never read', async () => {
+    const sources = await loadSources();
+    const rules = sourceHostRules(sources);
+    for (const want of FORBIDDEN_PLATFORM_SOURCES) {
+      const entry = sources.find((candidate) => candidate.id === want.id);
+      expect(entry?.forbidden, want.id).toBe(true);
+      expect(entry === undefined ? true : isReadSource(entry), want.id).toBe(false);
+      expect(entry?.fields, want.id).toBeUndefined();
+      expect(entry?.schedule, want.id).toBeUndefined();
+      expect(entry?.robots_checked_on, want.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(entry?.basis, want.id).toMatch(/^Never fetched\./);
+      expect(entry === undefined ? [] : sourceHosts(entry), want.id).toEqual(want.hosts);
+      for (const host of want.hosts) {
+        expect(rules.forbiddenHosts, host).toContain(host);
+      }
+    }
+  });
+
+  it('the CivicClerk API tenants keep their own entry, which no forbidden host covers', async () => {
+    const sources = await loadSources();
+    const civic = sources.find((entry) => entry.id === 'civicclerk-votes');
+    expect(civic?.forbidden).toBe(false);
+    expect(civic === undefined ? false : isReadSource(civic)).toBe(true);
+    const forbidden = sourceHostRules(sources).forbiddenHosts;
+    for (const host of civic === undefined ? [] : sourceHosts(civic)) {
+      expect(
+        forbidden.filter((listed) => host === listed || host.endsWith(`.${listed}`)),
+        host,
+      ).toEqual([]);
     }
   });
 });

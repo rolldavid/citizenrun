@@ -3319,6 +3319,24 @@
   cadence: weekly
   schedule: { none: 'Read by the local records stage, whose workflow is not yet in place.' }
 
+- id: socrata-vote-catalog
+  kind: dataset
+  name: Socrata Discovery API (search for council-vote sets)
+  publisher: Tyler Technologies, Data & Insights (formerly Socrata)
+  url: https://api.us.socrata.com/api/catalog/v1
+  terms_url: https://www.tylertech.com/terms
+  terms_read_on: 2026-12-15
+  basis: 'The Discovery API''s documentation (https://dev.socrata.com/docs/other/discovery) says the API opens the platform''s government data "for automated searching, research, and exploration" and needs no authentication for read-only access to public assets. Only public catalog records are read; each set it finds is read under its own portal''s terms.'
+  licence_spdx: null
+  attribution: Tyler Technologies Data & Insights (Socrata) Discovery API
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: 'Read through the fetcher on 2026-12-15: https://api.us.socrata.com/robots.txt answered 404 (no rules). The specification https://dev.socrata.com/apis/discovery.yaml names https://api.us.socrata.com/api/catalog/v1 the endpoint for North American domains and asks that programmatic use carry an app token; https://dev.socrata.com/docs/app-tokens.html says a request without one is throttled by address (429). A token needs a Socrata profile, so none is used and the monthly search stays small. Tyler''s Terms of Use (https://www.tylertech.com/terms, effective April 29, 2024) cover its online services "except where terms specific to a particular Service may apply instead" and bar robots that monitor or copy the services'' pages; the Discovery API is read as its own documentation describes. One search (q=council votes, only=dataset, limit=1) answered 200 with a results array whose first record was Dallas''s ts5d-gdq6. Read monthly by records-local --socrata-catalog. The ward and district searches read the same API under the socrata-catalog row.'
+  fetch_class: api
+  credit: false
+  cadence: monthly
+  schedule: { none: 'Read by records-local --socrata-catalog, monthly in pipeline-records.yml once its schedule is in place.' }
+
 - id: wa-pdc-contributions
   kind: dataset
   name: Washington PDC contributions (kv7h-kjye)
@@ -25019,6 +25037,71 @@
   cadence: daily
   schedule:
     none: 'Fetched by the daily crawl (the crawl-daily row), whose page index is the evidence; discovery runs in pipeline-crawl.yml bodies.'
+
+- id: minutes-sites
+  kind: crawl_host
+  name: Published minutes on the government units' own sites
+  publisher: Each local government on its own site
+  url: https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip
+  terms_url: null
+  terms_read_on: null
+  basis: "Public minutes pages and documents of the government units with a validated website. Each host's robots.txt and stated terms are read before its first request and recorded per body in pipeline-state/records/minutes-index/."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "URL pattern: per unit, from the unit's validated website (the base load's websites part, from the Census listing). records-minutes --discover finds a body's minutes index on that site; records-minutes checks each index once a day by conditional request and text hash and fetches only new minutes documents (HTML, or a PDF with a text layer; scans are not read). A robots.txt disallow is recorded and does not limit the request (D-982); a challenge page or a first-request 403 stops the host and is recorded for the local fetch; a host whose stated terms forbid automated collection gets no body. BoardDocs, CivicWeb and CivicClerk portal hosts are never requested (the boarddocs, civicweb and civicclerk-portal rows)."
+  fetch_class: crawl
+  cadence: daily
+  schedule: { none: 'Read by records-minutes, daily in pipeline-records.yml once its schedule is in place.' }
+
+- id: boarddocs
+  kind: crawl_host
+  name: BoardDocs
+  publisher: Diligent Corporation
+  url: https://go.boarddocs.com/
+  terms_url: https://www.diligent.com/legal/terms-of-use
+  terms_read_on: 2026-12-15
+  basis: 'Never fetched. go.boarddocs.com answered a challenge page (403) to the first request, for robots.txt, and Diligent''s Terms of Use bar "any robot, spider, scraper, deep link or other automated data gathering or extraction tools" on diligent.com and its associated websites.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: 'Read through the fetcher on 2026-12-15: https://go.boarddocs.com/robots.txt answered a challenge page (403), which stops the host. Diligent''s Terms of Use (https://www.diligent.com/legal/terms-of-use, updated January 6th 2022) cover "diligent.com and its associated websites" and bar using "any robot, spider, scraper, deep link or other automated data gathering or extraction tools, program, algorithm or methodology to access, acquire, copy or monitor any portion of the Diligent Websites". Every host under boarddocs.com is refused by the fetcher before any request; a body published there is recorded with its platform and never read.'
+  hosts: [go.boarddocs.com, boarddocs.com]
+  forbidden: true
+
+- id: civicweb
+  kind: crawl_host
+  name: CivicWeb (Diligent Community)
+  publisher: Diligent Corporation
+  url: https://tuscolacounty.civicweb.net/Portal/
+  terms_url: https://www.diligent.com/legal/terms-of-use
+  terms_read_on: 2026-12-15
+  basis: 'Never fetched. Diligent''s Terms of Use bar "any robot, spider, scraper, deep link or other automated data gathering or extraction tools" on diligent.com and its associated websites, and a tenant''s robots.txt disallows every path to every agent but named search engines, and the documents (/FileStorage/) to those too.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: 'Read through the fetcher on 2026-12-15: the robots.txt of one tenant, https://tuscolacounty.civicweb.net/robots.txt, has a * group with Disallow: /, a list of blocked bots, and groups for named search engines (msnbot, Slurp, Googlebot and others) that disallow /FileStorage/, /WorkSpace/ and the script paths, with Crawl-delay: 120. The tenant''s portal page links no terms of its own. Diligent''s Terms of Use (https://www.diligent.com/legal/terms-of-use, updated January 6th 2022) bar automated data gathering on diligent.com and its associated websites. Every host under civicweb.net is refused by the fetcher before any request; a body published there is recorded with its platform and never read.'
+  hosts: [civicweb.net]
+  forbidden: true
+
+- id: civicclerk-portal
+  kind: crawl_host
+  name: CivicClerk public portals
+  publisher: CivicPlus
+  url: https://www.civicclerk.com/
+  terms_url: null
+  terms_read_on: 2026-12-15
+  basis: 'Never fetched. The robots.txt of www.civicclerk.com and of a tenant portal disallow every path to named AI crawlers (ClaudeBot, anthropic-ai, Claude-Web, GPTBot and others) and state content signals (ai-train=no) as a condition of access; www.civicclerk.com and www.civicplus.com answered challenge pages, so the vendor''s terms could not be read.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: 'Read through the fetcher on 2026-12-15: https://www.civicclerk.com/robots.txt and https://stjosephmo.portal.civicclerk.com/robots.txt (Cloudflare managed) open with "As a condition of accessing this website, you agree to abide by the following content signals", set Content-Signal: search=yes,ai-train=no,use=reference and Allow: / for *, and Disallow: / for a list of AI crawlers. The home pages https://www.civicclerk.com/ and https://www.civicplus.com/ answered challenge pages (403), which stop those hosts; the tenant portal is a page drawn by script and links no terms. The portal pages and every other host under civicclerk.com are refused by the fetcher before any request. Hosts under api.civicclerk.com are not portal pages: the two tenants of civicclerk-votes keep that entry and stay allowed.'
+  hosts: [www.civicclerk.com, portal.civicclerk.com]
+  forbidden: true
 
 - id: ca-roster
   kind: crawl_host

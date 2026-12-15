@@ -226,8 +226,10 @@ describe('the register files', () => {
     // and LegiScan (D-331), and the Colorado and Nebraska Secretaries of State, whose terms forbid
     // automated collection and whose lists (the candidate lists and TRACER's candidate
     // registrations) are read only from owner-saved copies (D-989), and the Senate's eFD search,
-    // behind a terms gate (D-331 rule 2, D-942); robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(14);
+    // behind a terms gate (D-331 rule 2, D-942), and BoardDocs, CivicWeb and the CivicClerk
+    // portals, the meeting platforms that refuse collection (12b 1.8); robots.txt alone forbids
+    // none (D-982).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(17);
     expect(
       sources
         .filter((entry) => entry.results_host)
