@@ -1,0 +1,15 @@
+{
+  "url": "https://sos.ks.gov/elections/elections_upcoming_candidate.aspx",
+  "fetchedAt": "2026-12-15T20:18:22.960Z",
+  "sha256": "8b5e085fda2ad91646be9f29cfa1b711fe13dfe32843f27d1d0510582bc1859f",
+  "contentType": "text/html",
+  "originalSha256": "6641843c82a2ac9127b6940395cf0880def229a00ab0d9d6c5d178b9e90cb570",
+  "transformations": [
+    "the original is the results panel the browser session read after choosing \"2026 General\" and pressing Submit; the part keeps its election label and its table, as the adapter does",
+    "kept the table header and data rows 3, 12, 17, 20, 28, 30, 106, 135, 154, 252, 257, 263, 269, 291, 301, 343, 357 of 362, in page order",
+    "cells Home Address, Home City, Home Zip, Mailing Address, Mailing City, Mailing Zip, Web Address, Ballot City, Running Mate Ballot City overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row where not empty",
+    "cells Home Phone, Work Phone, Cell Phone overwritten with 555-0100 in every kept row where not empty",
+    "cells Email overwritten with fixture@example.test in every kept row where not empty",
+    "a line end added after the part"
+  ]
+}
