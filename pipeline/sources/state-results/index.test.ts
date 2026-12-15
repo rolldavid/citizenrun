@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { ParseContext } from '../../filings/types.ts';
 import type { PipelineEnv } from '../../env.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
+import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import type { FetchRequest, Fetcher } from '../../lib/fetch/types.ts';
 import { NO_FETCHER, createRunContext } from '../../lib/runner.ts';
 import type { RunContext } from '../../lib/runner.ts';
@@ -26,6 +27,9 @@ import {
   yearCounts,
 } from './index.ts';
 import type { ArchivedContest } from './index.ts';
+import { fetchPage } from './read.ts';
+import { downloadExport } from './store.ts';
+import type { ResultsSourceId, StateResultsSource } from './types.ts';
 
 const ENV: PipelineEnv = Object.freeze({
   DATA_BUCKET: 'fixture',
@@ -342,6 +346,91 @@ describe('history mode', () => {
     const { outcome } = await run(bucket, scheduled, {});
     expect(scheduled.requests).toEqual([]);
     expect(outcome.rows.map((r) => r.election_date)).toEqual([PRIMARY_2018, MUNICIPAL_2023]);
+  });
+});
+
+describe('a refused host', () => {
+  const REFUSED = 'refused.example.test';
+
+  /** The fixture fetcher, refusing every request to REFUSED as the fetcher refuses a forbidden host. */
+  function refusingFetcher(bucket: DataBucket): Fetcher & { requests: FetchRequest[] } {
+    const inner = fixtureFetcher(bucket);
+    const refuse = (url: string): void => {
+      const host = new URL(url).hostname;
+      if (host === REFUSED) throw new ForbiddenHostError(host);
+    };
+    return {
+      requests: inner.requests,
+      async fetch(req) {
+        await Promise.resolve();
+        refuse(req.url);
+        return inner.fetch(req);
+      },
+      async download(req, key) {
+        await Promise.resolve();
+        refuse(req.url);
+        return inner.download(req, key);
+      },
+      stream: (req, consume) => inner.stream(req, consume),
+    };
+  }
+
+  /** A made-up export source of the state on the refused host, counting its calls. */
+  function refusedSource(id: string, listsDates: boolean) {
+    const calls = { listDates: 0, fetchDate: 0 };
+    const made: StateResultsSource = {
+      id: id as ResultsSourceId,
+      state: 'PA',
+      status: 'export',
+      resolver: 'inventory',
+      certifiedLabel: null,
+      parserVersion: 1,
+      async listDates(ctx) {
+        calls.listDates += 1;
+        if (!listsDates) return [PRIMARY_2018, MUNICIPAL_2023];
+        await fetchPage(ctx, made, `https://${REFUSED}/elections`);
+        return null;
+      },
+      fetchDate(ctx, date, previous) {
+        calls.fetchDate += 1;
+        return downloadExport(ctx, made, {
+          date,
+          url: `https://${REFUSED}/results/${date}.csv`,
+          fileName: 'results.csv',
+          previous,
+        });
+      },
+      parse: () => Promise.resolve([]),
+    };
+    return { source: made, calls };
+  }
+
+  it("is the source's refusal: no further request to it, and the state's other sources still run", async () => {
+    const bucket = createMemoryBucket();
+    const fetcher = refusingFetcher(bucket);
+    const listing = refusedSource('zz-refused-listing', true);
+    const download = refusedSource('zz-refused-download', false);
+    const { ctx, raw } = runOf(bucket, fetcher);
+    const outcome = await runStateResults(ctx, 'PA', {
+      parseContext: parseContext(ctx),
+      certificationByElectionKey: new Map(),
+      inventory: INVENTORY,
+      history: { fromYear: 2018 },
+      sources: [listing.source, download.source, source()],
+    });
+    // A refused listing asks for no date; a refused download asks for no second date.
+    expect(listing.calls).toEqual({ listDates: 1, fetchDate: 0 });
+    expect(download.calls).toEqual({ listDates: 1, fetchDate: 1 });
+    expect(fetcher.requests.some((r) => new URL(r.url).hostname === REFUSED)).toBe(false);
+    // The Clarity source after them reads both elections.
+    expect(outcome.rows.map((r) => r.election_date)).toEqual([PRIMARY_2018, MUNICIPAL_2023]);
+    const checks = new Map((outcome.checks ?? []).map((c) => [c.name, c] as const));
+    for (const id of ['zz-refused-listing', 'zz-refused-download']) {
+      const check = checks.get(`results_export:PA:${id}`);
+      expect(check?.passed).toBe(true);
+      expect(JSON.parse(check?.detail ?? '{}')).toMatchObject({ status: 'robots', dates: 0 });
+    }
+    expect(raw().match(/results_export\.refused/g)).toHaveLength(2);
   });
 });
 
