@@ -23,6 +23,7 @@ export const PUBLIC_ROUTES = [
   'GET /v1/openapi.json',
   'GET /v1/people/:id/documents',
   'GET /v1/people/:id/executive-actions',
+  'GET /v1/people/:id/issues',
   'GET /v1/people/:id/money',
   'GET /v1/people/:id/money/rows',
   'GET /v1/people/:id/posts',

@@ -2032,6 +2032,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listPersonQuotes: 'Codes, keys and cursors only.',
   getPersonDocuments: 'Codes, keys and cursors only.',
   listPersonExecutiveActions: 'Codes, keys and cursors only.',
+  getPersonIssueLens: 'Issue ids from the reference list only.',
   listOfficeExecutiveActions: 'Codes, keys and cursors only.',
   getTopicMoneyList: 'Codes, keys and cursors only.',
   deletePersonReply: 'Codes, keys and cursors only.',
