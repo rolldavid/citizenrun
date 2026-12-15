@@ -757,15 +757,15 @@ export type WhereProps = { map: MiniMapStillProps; membersLine: string | null };
 
 export function presentWhere(
   office: OfficeDetail,
-  mapRow: OfficeReadyData['mapRow'],
+  where: OfficeReadyData['where'],
   t: TFunction,
 ): WhereProps {
   return {
     map: {
-      outline: office.outline,
-      placeName: office.district.name,
-      ...miniMapText(office.district, t),
-      onPress: mapRow.onOpen,
+      outline: where.outline,
+      placeName: where.district.name,
+      ...miniMapText(where.district, t),
+      onPress: where.onOpen,
       testID: OFFICE_TEST_IDS.miniMap,
     },
     membersLine: office.electorate === 'members' ? t('office:electorate.members') : null,

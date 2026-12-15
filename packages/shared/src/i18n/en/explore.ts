@@ -100,6 +100,8 @@ export const explore = {
     keyboardHint:
       'Arrow keys move the map. Plus and minus zoom. Enter opens what is at the centre. The list shows the same offices.',
     touchHint: 'The list shows the same offices.',
+    districtMapAlt: 'Map with {{place}} highlighted',
+    selectionCleared: 'Showing the whole map.',
     miniOpen: 'Show {{place}} on the map',
     miniApproximate: 'Check which district you live in.',
     levelSwitchLabel: 'District level',

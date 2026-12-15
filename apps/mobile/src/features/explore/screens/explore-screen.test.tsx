@@ -335,8 +335,17 @@ afterEach(() => {
 });
 
 describe('ExploreScreenView', () => {
+  it('announces a cleared selection without announcing an initial selection', () => {
+    draw(fixtures.exploreMapOpenedOnOffice);
+    expect(screen.getByTestId('explore.map-cleared').textContent).toBe('');
+    draw(fixtures.exploreMapClearedFromOffice);
+    const region = screen.getByTestId('explore.map-cleared');
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    expect(region.textContent).toBe('Showing the whole map.');
+  });
+
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(31);
+    expect(Object.keys(FIXTURES)).toHaveLength(33);
   });
 
   // One case for each state and window, so none of them is a long one.

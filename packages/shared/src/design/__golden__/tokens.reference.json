@@ -217,6 +217,7 @@
     "mapPulse": "text"
   },
   "opacity": {
+    "mapVeil": 0.6,
     "mapDim": 0.4,
     "skeletonLow": 0.55,
     "pulseLow": 0.25,

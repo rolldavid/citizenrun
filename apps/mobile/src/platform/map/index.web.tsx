@@ -300,6 +300,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     maxZoom,
     attributionCompact,
     attributionPosition,
+    attributionButton,
     webStyle,
     accessibilityLabel,
     handleRef,
@@ -411,7 +412,8 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           touchPitch: false,
           maxPitch: 0,
           attributionControl: false,
-          keyboard: true,
+          keyboard: p.focusable,
+          interactive: p.focusable,
         });
       } catch (error) {
         report({
@@ -435,22 +437,28 @@ function Surface(props: MapSurfaceProps): JSX.Element {
         // North up (rule 1): no rotation by touch, and none by Shift with the arrow keys.
         map.touchZoomRotate.disableRotation();
         map.keyboard.disableRotation();
-        t.attribution = addAttribution(map, gl, p.attributionCompact, p.attributionPosition);
+        if (p.attributionButton)
+          t.attribution = addAttribution(map, gl, p.attributionCompact, p.attributionPosition);
       } catch {
         report({ kind: 'error', code: 'map.load_failed' });
         return;
       }
 
       const canvas = map.getCanvas();
-      canvas.addEventListener('focus', () => {
-        latest.current.onFocusChange?.({
-          focused: true,
-          keyboard: canvas.matches(':focus-visible'),
+      if (!p.focusable) {
+        canvas.tabIndex = -1;
+        canvas.setAttribute('aria-hidden', 'true');
+      } else {
+        canvas.addEventListener('focus', () => {
+          latest.current.onFocusChange?.({
+            focused: true,
+            keyboard: canvas.matches(':focus-visible'),
+          });
         });
-      });
-      canvas.addEventListener('blur', () => {
-        latest.current.onFocusChange?.({ focused: false, keyboard: false });
-      });
+        canvas.addEventListener('blur', () => {
+          latest.current.onFocusChange?.({ focused: false, keyboard: false });
+        });
+      }
       // Enter presses the centre; Escape clears and is left to the page as well (no preventDefault).
       canvas.addEventListener('keydown', (event) => {
         const command = keyCommandFor(event);
@@ -625,11 +633,21 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   useEffect(() => {
     const t = track.current;
     const current = t.attribution;
-    if (surface === null || current === null) return;
-    if (current.compact === attributionCompact && current.position === attributionPosition) return;
+    if (surface === null) return;
+    if (!attributionButton && current === null) return;
+    if (
+      attributionButton &&
+      current?.compact === attributionCompact &&
+      current.position === attributionPosition
+    )
+      return;
     try {
-      current.release();
-      surface.map.removeControl(current.control);
+      if (current) {
+        current.release();
+        surface.map.removeControl(current.control);
+        t.attribution = null;
+      }
+      if (!attributionButton) return;
       t.attribution = addAttribution(
         surface.map,
         surface.gl,
@@ -639,7 +657,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     } catch {
       t.attribution = null;
     }
-  }, [surface, attributionCompact, attributionPosition]);
+  }, [surface, attributionCompact, attributionPosition, attributionButton]);
 
   const webCss = webStyle?.css ?? null;
   const webVariables = webStyle === null ? null : JSON.stringify(webStyle.cssVariables);
@@ -665,6 +683,10 @@ function Surface(props: MapSurfaceProps): JSX.Element {
   useImperativeHandle(
     handleRef,
     (): MapHandle => ({
+      focusCanvas() {
+        if (latest.current.focusable)
+          track.current.surface?.map.getCanvas().focus({ preventScroll: true });
+      },
       setFeatureState(target, state) {
         const t = track.current;
         if (t.surface === null || !t.ready) return;
