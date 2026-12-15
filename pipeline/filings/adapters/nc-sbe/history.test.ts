@@ -175,6 +175,9 @@ describe('the past candidate files fetch', () => {
       fetch() {
         return Promise.reject(new Error('the history fetch reads no page'));
       },
+      stream() {
+        return Promise.reject(new Error('the history fetch streams nothing'));
+      },
       async download(req, key) {
         requests.push(req);
         const year = Number(/Elections\/(\d{4})\//u.exec(req.url)?.[1]);
@@ -203,7 +206,7 @@ describe('the past candidate files fetch', () => {
           cacheKey: 'unused',
         } as FetchResult;
       },
-    } as Fetcher;
+    };
     return { fetcher, requests };
   }
 
