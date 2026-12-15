@@ -275,7 +275,7 @@ describe('Alaska composed rules', () => {
           withdrawalDeadline: '2026-06-27',
         },
       ]);
-      // R-016's independent filer under the top-four primary: the same declaration.
+      // A candidate registered with no party files the same declaration.
       expect(caseOf('ak-2026-house-no-party-declaration').expect).toEqual(
         caseOf('ak-2026-house-declaration').expect,
       );
