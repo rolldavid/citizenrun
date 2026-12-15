@@ -1,11 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { AllowedFilingRow } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { coParseContext } from '../../filings/adapters/co-sos/__fixtures__/zz-parse-context.fixtures.ts';
 import type { ParseContext } from '../../filings/types.ts';
-import { loadSources } from '../../lib/data-files.ts';
-import { SOURCE, SOURCE_IDS } from './co.ts';
+import { loadParties, loadSources } from '../../lib/data-files.ts';
+import { normaliseParty } from '../../lib/party.ts';
+import { parseClarityDetailXml } from './clarity.ts';
+import type { ClarityElection } from './clarity.ts';
+import { CO_HISTORY_ELECTIONS, SOURCE, SOURCE_IDS, coElections } from './co.ts';
+import { CO_RESULTS_CONTEST_RULES, coResultsRuleOf, resolveOffice } from './contest-maps/co.ts';
 import { resolveResultContest } from './contest.ts';
 import type { InventoryResolveContext } from './contest.ts';
+import { ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsState } from './types.ts';
 
 const ZIP = join(
@@ -110,5 +117,197 @@ describe('co-sos-results', () => {
     const entry = (await loadSources()).find((s) => s.id === SOURCE_IDS[0]);
     expect(entry).toMatchObject({ state: 'CO', results_host: true });
     expect(entry?.hosts).toContain('results.enr.clarityelections.com');
+  });
+});
+
+const ZIP_2022 = join(
+  import.meta.dirname,
+  '../../__fixtures__/state-results/co/detailxml-2022-11-08-cut.zip',
+);
+
+function contest(list: readonly ContestTally[], name: string): ContestTally {
+  const found = list.find((t) => t.contestName === name);
+  if (found === undefined) throw new Error(`no contest ${name}`);
+  return found;
+}
+
+describe('co-sos-results history', () => {
+  it('parses the certified file', async () => {
+    const list = await SOURCE.parse(new Uint8Array(readFileSync(ZIP_2022)), '2022-11-08');
+    expect(list).toHaveLength(9);
+    // Hand-summed over each choice's votes by county and voting method; each equals its totalVotes.
+    const senate = contest(list, 'United States Senator');
+    expect(senate.candidates.map((c) => [c.name, c.partyText, c.votes])).toEqual([
+      ['Brian Peotter', 'LBR', 43534],
+      ['Frank Atwood', 'APV', 11354],
+      ["Joe O'Dea", 'REP', 1031693],
+      ['Michael Bennet', 'DEM', 1397170],
+      ['T.J. Cole', 'UNI', 16379],
+    ]);
+    expect(senate).toMatchObject({
+      magnitude: 1,
+      electionLabel: '2022 General',
+      jurisdictionText: null,
+    });
+    const house = contest(list, 'State Representative - District 1');
+    expect(house.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Guillermo Diaz', 8981],
+      ['Javier Mabrey', 17903],
+      ['Kyle Furey', 742],
+    ]);
+    // Every vote of the district is in one county.
+    expect(house.jurisdictionText).toBe('Denver');
+  });
+
+  it('an unknown header fails', () => {
+    const notClarity = new TextEncoder().encode(
+      '<?xml version="1.0"?><Results><Contest/></Results>',
+    );
+    expect(() => parseClarityDetailXml(notClarity, 'statewide', 'co-sos-results')).toThrow(
+      ResultsFormatError,
+    );
+  });
+
+  it('lists the 2018 and 2020 generals beside the listed sites', async () => {
+    const [, history2020] = CO_HISTORY_ELECTIONS;
+    if (history2020 === undefined) throw new Error('no 2020 history site');
+    const listed: readonly ClarityElection[] = [
+      {
+        state: 'CO',
+        county_fips: null,
+        election_date: '2022-11-08',
+        site_url: 'https://results.enr.clarityelections.com/CO/115903/',
+        found_on: 'https://www.mesacounty.us/election-results-past-colorado-elections',
+        found_on_read: '2026-12-06',
+      },
+      // The YAML's own entry for a history site wins.
+      { ...history2020, found_on_read: '2026-12-20' },
+    ];
+    const all = await coElections(() => Promise.resolve(listed));
+    expect(all.map((e) => [e.election_date, e.found_on_read])).toEqual([
+      ['2022-11-08', '2026-12-06'],
+      ['2020-11-03', '2026-12-20'],
+      ['2018-11-06', '2026-12-14'],
+    ]);
+    expect(await SOURCE.listDates({} as never)).toEqual(
+      expect.arrayContaining(['2018-11-06', '2020-11-03', '2022-11-08', '2024-11-05']),
+    );
+  });
+
+  it('with no certified label a past election stays unofficial', async () => {
+    // The Clarity host prints no statewide certified label (data/sources.yaml records none), so
+    // PIPE-results-state rule 3 never makes a past Colorado result certified by label.
+    const entry = (await loadSources()).find((s) => s.id === SOURCE_IDS[0]);
+    expect(entry?.certified_label).toBeUndefined();
+    expect(SOURCE.certifiedLabel).toBeNull();
+  });
+
+  it('party labels are known to data/parties.yaml, but for the ones listed', async () => {
+    // The Secretary of State's codes for the American Constitution and Approval Voting parties are
+    // not aliases in data/parties.yaml; they are listed here until the file gains them, and any
+    // other unknown label fails.
+    const unknownToParties = ['ACN', 'APV'];
+    const parties = await loadParties();
+    const known = new Set(Object.keys(parties.aliases));
+    const list = await SOURCE.parse(new Uint8Array(readFileSync(ZIP_2022)), '2022-11-08');
+    const labels = new Set(list.flatMap((t) => t.candidates.map((c) => c.partyText ?? '')));
+    const unknown = [...labels].filter((label) => {
+      const key = normaliseParty(label, parties);
+      return key !== null && !known.has(key);
+    });
+    expect(unknown.sort()).toEqual(unknownToParties);
+  });
+});
+
+// --- the contest map ------------------------------------------------------------------------------
+
+/** A state board seat the co-sos fixture context lacks, made up for its rule's case. */
+const BOARD_SEAT = {
+  slug: 'fixture-state-board-of-education-congressional-district-8',
+  title: 'Colorado State Board of Education, Congressional District 8',
+  jurisdictionKey: 'state:CO',
+  districtKey: 'parent_fallback:state:CO:congressional-district-8',
+  officeTypeId: 'state-education-board',
+  seats: 1,
+  placeholder: false,
+};
+const PARSE: ParseContext = {
+  ...coParseContext,
+  offices: [...coParseContext.offices, BOARD_SEAT],
+};
+
+function row(office: string, date = '2026-11-03'): AllowedFilingRow {
+  return {
+    name: 'Fixture Candidate',
+    first_name: null,
+    middle_name: null,
+    last_name: null,
+    suffix: null,
+    office_text: office,
+    district_text: null,
+    jurisdiction_text: null,
+    party: null,
+    filed_on: null,
+    status: 'filed',
+    election_date: date,
+    source_url: 'https://results.enr.clarityelections.com/CO/115903/316199/reports/detailxml.zip',
+  };
+}
+
+/** One case per rule: a Clarity contest name and the slug of the co-sos fixture context. */
+const CASES: readonly { rule: string; office: string; slug: string }[] = [
+  { rule: 'us-senate', office: 'United States Senator', slug: 'co-colorado-u-s-senator-class-2' },
+  {
+    rule: 'us-house',
+    office: 'Representative to the 118th United States Congress - District 5',
+    slug: 'co-colorado-u-s-representative-congressional-district-5',
+  },
+  { rule: 'governor', office: 'Governor/Lieutenant Governor', slug: 'co-governor-of-colorado' },
+  { rule: 'statewide', office: 'Secretary of State', slug: 'co-colorado-secretary-of-state' },
+  {
+    rule: 'state-board-of-education',
+    office: 'State Board of Education Member - Congressional District 8',
+    slug: BOARD_SEAT.slug,
+  },
+  {
+    rule: 'university-regent',
+    office: 'Regent of the University of Colorado - Congressional District 2',
+    slug: 'co-regent-of-the-university-of-colorado-congressional-district-2',
+  },
+  {
+    rule: 'state-senate',
+    office: 'State Senator - District 35',
+    slug: 'co-colorado-state-senate-district-35',
+  },
+  {
+    rule: 'state-house',
+    office: 'State Representative - District 38',
+    slug: 'co-colorado-state-house-district-38',
+  },
+  {
+    rule: 'rtd-director',
+    office: 'Regional Transportation District Director - District B',
+    slug: 'co-regional-transportation-district-director-district-b',
+  },
+];
+
+describe('co contest map', () => {
+  it('has one case per rule', () => {
+    expect(CASES.map((c) => c.rule)).toEqual(CO_RESULTS_CONTEST_RULES.map((r) => r.id));
+  });
+
+  it('contest names map to offices', () => {
+    for (const c of CASES) {
+      expect(coResultsRuleOf(c.office)?.rule.id, c.office).toBe(c.rule);
+      expect(resolveOffice(row(c.office), PARSE), c.office).toBe(c.slug);
+    }
+    expect(resolveOffice(row('Regent of the University of Colorado - At Large'), PARSE)).toBe(
+      'co-regent-of-the-university-of-colorado-at-large',
+    );
+  });
+
+  it('a contest no rule rewrites gets null', () => {
+    expect(resolveOffice(row('Amendment D (CONSTITUTIONAL)'), PARSE)).toBeNull();
+    expect(resolveOffice(row('Town of Erie Council Member - District 2'), PARSE)).toBeNull();
   });
 });
