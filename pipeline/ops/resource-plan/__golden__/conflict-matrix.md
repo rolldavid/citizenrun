@@ -21,7 +21,7 @@ Schedule overlaps are counted over the 52 weeks from
 | publish-filings | publish_pointer | global | filings' pointer | pipeline-filings.yml#publish |
 | publish-full | publish_pointer | global | the full bundle's pointer | pipeline-bundle.yml#bundle |
 | publish-money | publish_pointer | global | money's pointer | pipeline-money.yml#daily<br>pipeline-money.yml#lobbying<br>pipeline-money.yml#weekly |
-| publish-records | publish_pointer | global | records' pointer | pipeline-records-daily.yml#congress<br>pipeline-records-daily.yml#local<br>pipeline-records-daily.yml#states-build<br>pipeline-records.yml#congress<br>pipeline-records.yml#documents-bundle<br>pipeline-records.yml#executive-checks<br>pipeline-records.yml#local<br>pipeline-records.yml#states-build |
+| publish-records | publish_pointer | global | records' pointer | pipeline-records-daily.yml#congress<br>pipeline-records-daily.yml#local<br>pipeline-records-daily.yml#states-build<br>pipeline-records.yml#congress<br>pipeline-records.yml#documents-bundle<br>pipeline-records.yml#executive-checks<br>pipeline-records.yml#local<br>pipeline-records.yml#minutes<br>pipeline-records.yml#states-build |
 
 ## Pairs
 
@@ -111,6 +111,7 @@ Schedule overlaps are counted over the 52 weeks from
 | publish-records | pipeline-records-daily.yml#congress | pipeline-records.yml#documents-bundle | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#congress | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#congress | pipeline-records.yml#local | run_group | serialized |  |  |
+| publish-records | pipeline-records-daily.yml#congress | pipeline-records.yml#minutes | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#congress | pipeline-records.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#local | (itself) | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#local | pipeline-records-daily.yml#states-build | needs_order | serialized |  |  |
@@ -118,27 +119,35 @@ Schedule overlaps are counted over the 52 weeks from
 | publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#documents-bundle | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#local | run_group | serialized |  |  |
+| publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#minutes | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#local | pipeline-records.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | (itself) | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#congress | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#documents-bundle | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#local | run_group | serialized |  |  |
+| publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#minutes | run_group | serialized |  |  |
 | publish-records | pipeline-records-daily.yml#states-build | pipeline-records.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | (itself) | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | pipeline-records.yml#documents-bundle | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | pipeline-records.yml#local | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#congress | pipeline-records.yml#minutes | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#congress | pipeline-records.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#documents-bundle | (itself) | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#documents-bundle | pipeline-records.yml#executive-checks | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#documents-bundle | pipeline-records.yml#local | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#documents-bundle | pipeline-records.yml#minutes | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#documents-bundle | pipeline-records.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#executive-checks | (itself) | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#executive-checks | pipeline-records.yml#local | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#executive-checks | pipeline-records.yml#minutes | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#executive-checks | pipeline-records.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#local | (itself) | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#local | pipeline-records.yml#minutes | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#local | pipeline-records.yml#states-build | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#minutes | (itself) | run_group | serialized |  |  |
+| publish-records | pipeline-records.yml#minutes | pipeline-records.yml#states-build | run_group | serialized |  |  |
 | publish-records | pipeline-records.yml#states-build | (itself) | run_group | serialized |  |  |
 
 ## Unsafe resources and their repair

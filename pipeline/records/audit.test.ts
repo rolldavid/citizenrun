@@ -1,5 +1,26 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { stringify } from 'yaml';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import {
+  MINUTES_DRAW_SIZE,
+  MinutesDrawMetaSchema,
+  minutesDrawCandidates,
+  minutesDrawPrefix,
+  runMinutesAuditCheck,
+} from './audit-minutes.ts';
+import { auditCommandProblem, runRecordsAudit } from './build-audit.ts';
+import { buildContext } from './build-testing.ts';
+import { readMinutesOutput } from './minutes.ts';
+import {
+  MINUTES_NOW,
+  minutesAudits,
+  writeMinutesOutput,
+} from './__fixtures__/minutes-bundle/zz-minutes-bundle.ts';
 import {
   fairnessFixture,
   FAIRNESS_FIXTURE_ISSUES,
@@ -475,5 +496,93 @@ describe('worksheet rows', () => {
     expect(row.line).toBe(renderClaimLine(claim, ctx));
     expect(row.line).not.toMatch(/record\./);
     expect(row.evidence.split(';')).toHaveLength(claim.evidence.length);
+  });
+});
+
+describe('the minutes draw (records-audit --draw minutes --state <ST>)', () => {
+  it('the minutes draw picks 20 rows by the hash order and the check passes only with no wrong row', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = buildContext(bucket, { now: MINUTES_NOW });
+    // Twelve agreed meetings, four printed votes each: 48 candidate rows.
+    await writeMinutesOutput(ctx, { meetings: 12 });
+    const output = await readMinutesOutput(ctx, 'ZZ');
+    if (output === null) throw new Error('no minutes output');
+    const candidates = minutesDrawCandidates(output);
+    expect(candidates).toHaveLength(48);
+    const lines: string[] = [];
+    const cmd = { body: null, draw: 'minutes' as const, check: false, state: 'ZZ' };
+    expect(auditCommandProblem(cmd)).toBeNull();
+    expect(await runRecordsAudit(ctx, cmd, { print: (line) => lines.push(line) })).toBe(0);
+    expect(lines.join('\n')).toContain('drew 20 of 48 rows');
+    const prefix = minutesDrawPrefix('ZZ', ctx.today);
+    expect(prefix).toBe(`reports/records/audit/minutes-ZZ/${ctx.today}/`);
+    const meta = await bucket.getJson(`${prefix}run.json`, MinutesDrawMetaSchema);
+    expect(meta).toMatchObject({ draw: 'minutes', state: 'ZZ', candidates: 48, rows: 20 });
+    const csv = Buffer.from((await bucket.getBytes(`${prefix}rows.csv`)) ?? new Uint8Array())
+      .toString('utf8')
+      .trim()
+      .split('\n');
+    expect(csv[0]).toBe(
+      'member_vote,body_key,meeting_date,document_url,printed_name,option,quote,read_name,read_option,verdict',
+    );
+    const drawn = csv.slice(1).map((line) => line.split(',')[0] ?? '');
+    expect(drawn).toHaveLength(MINUTES_DRAW_SIZE);
+    // The order is sha256(<draw date>|<member-vote key>), smallest first.
+    const rank = (key: string) =>
+      createHash('sha256').update(`${ctx.today}|${key}`, 'utf8').digest('hex');
+    const expected = candidates
+      .map((row) => row.member_vote)
+      .sort((a, b) => (rank(a) < rank(b) ? -1 : rank(a) > rank(b) ? 1 : 0))
+      .slice(0, MINUTES_DRAW_SIZE);
+    expect(drawn).toEqual(expected);
+    // Each row carries its printed name, option, document and vote sentence; never a direction.
+    const first = candidates.find((row) => row.member_vote === drawn[0]);
+    expect(first).toMatchObject({ printed_name: expect.stringMatching(/^Fixture Member [1-4]$/) });
+    expect(first?.quote).toContain('Ayes:');
+    expect(first?.document_url).toMatch(/^https:\/\/www\.fixture-city\.example\/minutes\//);
+
+    // The check reads data/records/audits/minutes-ZZ.yaml: passed with no wrong row, else 1.
+    const dir = mkdtempSync(join(tmpdir(), 'zz-minutes-audit-'));
+    try {
+      const audits = join(dir, 'records', 'audits');
+      mkdirSync(audits, { recursive: true });
+      const out: string[] = [];
+      const err: string[] = [];
+      const check = () =>
+        runMinutesAuditCheck(
+          'ZZ',
+          dir,
+          '2026-01-20',
+          (line) => out.push(line),
+          (line) => err.push(line),
+        );
+      expect(check()).toBe(0);
+      expect(out).toEqual(['no runs']);
+      writeFileSync(join(audits, 'minutes-ZZ.yaml'), stringify(minutesAudits('2026-01-15')));
+      expect(check()).toBe(0);
+      expect(out.at(-1)).toMatch(/ rows 4 wrong 0 result passed$/);
+      writeFileSync(join(audits, 'minutes-ZZ.yaml'), stringify(minutesAudits('2026-01-15', 1)));
+      expect(check()).toBe(1);
+      expect(out.at(-1)).toMatch(/ rows 4 wrong 1 result failed$/);
+      // A file that states passed with a wrong row is refused by its schema.
+      const lying = { ...minutesAudits('2026-01-15', 1) };
+      writeFileSync(
+        join(audits, 'minutes-ZZ.yaml'),
+        stringify({ ...lying, runs: lying.runs.map((run) => ({ ...run, result: 'passed' })) }),
+      );
+      expect(check()).toBe(1);
+      expect(err.length).toBeGreaterThan(0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    // The forms: a draw needs its state, a check its state alone, and no body goes with either.
+    expect(auditCommandProblem({ body: null, draw: 'minutes', check: false })).not.toBeNull();
+    expect(auditCommandProblem({ body: null, draw: null, check: true, state: 'ZZ' })).toBeNull();
+    expect(
+      auditCommandProblem({ body: 'us-house', draw: 'minutes', check: false, state: 'ZZ' }),
+    ).not.toBeNull();
+    expect(
+      auditCommandProblem({ body: null, draw: 'monthly', check: false, state: 'ZZ' }),
+    ).not.toBeNull();
   });
 });

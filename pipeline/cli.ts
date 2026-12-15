@@ -244,6 +244,7 @@ import {
   runRecordsAudit,
 } from './records/build-audit.ts';
 import type { AuditCommand } from './records/build-audit.ts';
+import { runMinutesAuditCheck } from './records/audit-minutes.ts';
 import { dumpCheckLines, runDumpCheck } from './records/build-dump-check.ts';
 import { recordsBundleExitCode, runRecordsBundle } from './records/bundle.ts';
 import type { RecordsBundleOptions, RecordsBundleOutcome } from './records/bundle.ts';
@@ -3847,6 +3848,7 @@ const AUDIT_DRAWS: readonly NonNullable<AuditCommand['draw']>[] = [
   'monthly',
   'recall',
   'fairness',
+  'minutes',
 ];
 
 /** The usage line on standard error and exit 2. */
@@ -3943,10 +3945,17 @@ function auditCommandOf(args: ParsedArgs): AuditCommand | null {
   ) {
     return null;
   }
+  // `--state <ST>`: the minutes draw and its check take one state code (D-942 O-Q).
+  let state: string | null = null;
+  if (args.states !== null) {
+    if (args.states === 'all' || args.states.length !== 1) return null;
+    state = args.states[0] ?? null;
+  }
   return {
     body,
     draw: draw === undefined ? null : (draw as AuditCommand['draw']),
     check: check !== undefined,
+    ...(state === null ? {} : { state }),
   };
 }
 
@@ -4166,6 +4175,14 @@ function recordsMinutesCommand(deps: CliDeps): Command {
             `dry run ${RECORDS_MINUTES}: ${result.files.length.toString()} files; ${result.checks.map((check) => `${check.name}=${check.detail}`).join(' ')}`,
           );
         }
+        // The states whose output was written and that records-build knows (a scope of
+        // bodies.yaml), for the daily job's builds (12b 8.3).
+        const scopes = new Set((files.bodies ?? []).map((body) => body.scope));
+        const written = result.checks
+          .filter((check) => check.passed && check.name.startsWith('minutes_output:'))
+          .map((check) => check.name.slice('minutes_output:'.length))
+          .filter((state) => scopes.has(state));
+        console.log(`states=${JSON.stringify(written)}`);
         return result.checks.some((check) => !check.passed) ? 1 : 0;
       } catch (error) {
         return fullBundleMissing(ctx, error);
@@ -4253,9 +4270,25 @@ function recordsCommands(deps: CliDeps): Command[] {
       description: "draw an audit worksheet, or check a body's committed audits file",
       needsFetcher: () => false,
       beforeEnv(args) {
-        const cmd = onlyFlags(args, ['body', 'draw', CHECK]) ? auditCommandOf(args) : null;
+        const cmd = onlyFlags(args, ['body', 'draw', CHECK], true) ? auditCommandOf(args) : null;
         if (cmd === null || auditCommandProblem(cmd) !== null) {
           return usageExit(RECORDS_AUDIT_USAGE);
+        }
+        if (cmd.check && cmd.state !== undefined && cmd.state !== null) {
+          // The minutes check reads the repository only, as the body check does.
+          return Promise.resolve(
+            runMinutesAuditCheck(
+              cmd.state,
+              dataDir(),
+              new Date().toISOString().slice(0, 10),
+              (line) => {
+                console.log(line);
+              },
+              (line) => {
+                console.error(line);
+              },
+            ),
+          );
         }
         if (cmd.check && cmd.body !== null) {
           // The check reads the repository only: no environment and no bucket.

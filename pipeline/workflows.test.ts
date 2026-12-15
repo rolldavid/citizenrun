@@ -1124,6 +1124,7 @@ describe('the stage 6 workflows', () => {
     expect(runs(submit, 'ai-submit')).toEqual([
       'pnpm run pipeline ai-submit',
       'pnpm run pipeline ai-submit --kind label',
+      'pnpm run pipeline ai-submit --kind minutes',
     ]);
     expect(runs(submit, 'ai-submit-urgent')).toEqual(['pnpm run pipeline ai-submit --urgent']);
     expect(runs(submit, 'spike-labels')).toEqual(['pnpm run pipeline spike-labels --part "$PART"']);
@@ -1161,9 +1162,10 @@ describe('the stage 6 workflows', () => {
       expect(entry.steps[0]?.uses, label).toBe(CHECKOUT);
       expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
       // The phrases-draft job also uploads its draft after the command; the daily submit job
-      // submits the labels queue after the pages; the crawl job runs the forms change guard.
+      // submits the labels queue and then the minutes passes after the pages; the crawl job runs
+      // the forms change guard.
       expect(entry.steps.length, label).toBe(
-        label === PHRASES_JOB || label === SUBMIT_JOB || label === CRAWL_JOB ? 4 : 3,
+        label === SUBMIT_JOB ? 5 : label === PHRASES_JOB || label === CRAWL_JOB ? 4 : 3,
       );
       expect(entry.steps[2]?.uses, label).toBeUndefined();
       expect(entry.steps[2]?.run, label).toMatch(/^(if .*; then )?pnpm run pipeline /);
@@ -1329,7 +1331,12 @@ describe('the stage 6 workflows', () => {
     for (const flow of [submit, collect]) {
       expect(flow.env, flow.name).toBeUndefined();
       for (const [id, entry] of Object.entries(flow.jobs)) {
-        expect(entry.env, `${flow.name} ${id}`).toEqual(AI_ENV);
+        // The daily submit job alone also sends the minutes passes, under their sub-cap.
+        expect(entry.env, `${flow.name} ${id}`).toEqual(
+          flow === submit && id === 'ai-submit'
+            ? { ...AI_ENV, AI_MINUTES_BUDGET_USD: '${{ vars.AI_MINUTES_BUDGET_USD }}' }
+            : AI_ENV,
+        );
       }
     }
     expect(crawl.env).toBeUndefined();
@@ -1410,11 +1417,13 @@ describe('the stage 6 workflows', () => {
     }
   });
 
-  it('the daily ai-submit job runs ai-submit --kind label after the page submit', () => {
+  it('the daily ai-submit job runs ai-submit --kind label after the page submit, then --kind minutes', () => {
     const steps = job(submit, 'ai-submit').steps;
     expect(steps[2]?.run?.trim()).toBe('pnpm run pipeline ai-submit');
     expect(steps[3]?.run?.trim()).toBe('pnpm run pipeline ai-submit --kind label');
     expect(steps[3]?.uses).toBeUndefined();
+    expect(steps[4]?.run?.trim()).toBe('pnpm run pipeline ai-submit --kind minutes');
+    expect(steps[4]?.uses).toBeUndefined();
   });
 
   it('both AI workflows pass AI_LABELS_BUDGET_USD and stay in the pipeline-ai group', () => {
@@ -3402,7 +3411,15 @@ describe('the records workflow', () => {
       const other = { schedule: '', name: 'workflow_dispatch', command };
       expect(holds(condition('committees'), other), command).toBe(false);
     }
-    for (const cron of ['11 7 * * *', '19 8 * * 3', DOCUMENTS_DAILY, '17 6 * * *', '29 9 * * 6']) {
+    for (const cron of [
+      '11 7 * * *',
+      '19 8 * * 3',
+      DOCUMENTS_DAILY,
+      '17 6 * * *',
+      '29 9 * * *',
+      '17 16 * * *',
+      '41 9 3 * *',
+    ]) {
       expect(holds(condition('committees'), { ...daily, schedule: cron }), cron).toBe(false);
     }
     // The dispatch job's script refuses the command if it were ever reached.

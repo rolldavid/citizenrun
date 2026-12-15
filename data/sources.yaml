@@ -3335,7 +3335,7 @@
   fetch_class: api
   credit: false
   cadence: monthly
-  schedule: { none: 'Read by records-local --socrata-catalog, monthly in pipeline-records.yml once its schedule is in place.' }
+  schedule: { workflow: pipeline-records.yml, job: socrata-catalog, cron: '41 9 3 * *' }
 
 - id: wa-pdc-contributions
   kind: dataset
@@ -25053,7 +25053,7 @@
   notes: "URL pattern: per unit, from the unit's validated website (the base load's websites part, from the Census listing). records-minutes --discover finds a body's minutes index on that site; records-minutes checks each index once a day by conditional request and text hash and fetches only new minutes documents (HTML, or a PDF with a text layer; scans are not read). A robots.txt disallow is recorded and does not limit the request (D-982); a challenge page or a first-request 403 stops the host and is recorded for the local fetch; a host whose stated terms forbid automated collection gets no body. BoardDocs, CivicWeb and CivicClerk portal hosts are never requested (the boarddocs, civicweb and civicclerk-portal rows)."
   fetch_class: crawl
   cadence: daily
-  schedule: { none: 'Read by records-minutes, daily in pipeline-records.yml once its schedule is in place.' }
+  schedule: { workflow: pipeline-records.yml, job: minutes, cron: '17 16 * * *' }
 
 - id: boarddocs
   kind: crawl_host

@@ -18,11 +18,26 @@ export function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
 }
 
-/** A roll call as the bundle carries it; null for one with no measure (never sent out). */
-export function bundleRollCall(row: RecordsRollCallRow): BRollCall | null {
+/** A roll call row, or a minutes one with where it was read and its grounded sentence (T-roll_calls). */
+export type RollCallSourceRow = RecordsRollCallRow | MinutesRollCallSource;
+
+type MinutesRollCallSource = Omit<RecordsRollCallRow, 'cross_check'> & {
+  readonly cross_check: 'minutes';
+  readonly read_from: 'minutes';
+  readonly source_quote: string;
+};
+
+/**
+ * A roll call as the bundle carries it; null for one with no measure (never sent out). A roll call
+ * read from minutes carries `read_from: 'minutes'` and its `source_quote`; a structured one carries
+ * neither, which the loader reads as `structured` with no quote (D-942 O-Q).
+ */
+export function bundleRollCall(row: RollCallSourceRow): BRollCall | null {
   if (row.measure_key === null) {
     return null;
   }
+  const minutes =
+    'read_from' in row ? { read_from: row.read_from, source_quote: row.source_quote } : {};
   return {
     source_key: row.source_key,
     body_key: row.body_key,
@@ -46,6 +61,7 @@ export function bundleRollCall(row: RecordsRollCallRow): BRollCall | null {
     not_counted_reason: row.not_counted_reason,
     source_url: row.source_url,
     checked_at: row.checked_at,
+    ...minutes,
   };
 }
 
