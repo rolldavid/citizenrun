@@ -158,6 +158,7 @@ const COUNT_NAMES = [
   'versions',
   'texts_fetched',
   'text_missing',
+  'version_invalid',
   'measure_from_clerk',
   'measure_from_billstatus',
   'billstatus_missing',
@@ -787,12 +788,11 @@ export function createRecordsCongressStage(
         crsSummary: status === undefined ? null : newestSummary(status),
         labelBlockChars: method.labelBlockChars(),
       });
-      for (const unit of label.units) {
-        if (!opts.dryRun) await storeText(ctx.bucket, unit.text);
-      }
       const one = label.units.length === 1 ? label.units[0] : undefined;
       const many = label.units.length > 1;
-      versions.set(versionKey, {
+      // A version row its schema refuses fails alone: it keeps no text, as one whose text could
+      // not be read, and is counted and logged by key, so the other versions and the run go on.
+      const checked = RecordsVersionRowSchema.safeParse({
         ...version,
         raw_sha256: text.rawSha256,
         full_text_sha256: text.textSha256,
@@ -804,6 +804,22 @@ export function createRecordsCongressStage(
         units_from_summary: label.unitsFromSummary,
         code_half: label.codeHalf,
       });
+      if (!checked.success) {
+        counts.add('version_invalid', body);
+        ctx.log.warn('records.version_invalid', {
+          stage: STAGE_ID,
+          versionKey,
+          units: label.units.length,
+          issues: checked.error.issues
+            .slice(0, 5)
+            .map((issue) => `${issue.path.join('.')} ${issue.code}`),
+        });
+        continue;
+      }
+      for (const unit of label.units) {
+        if (!opts.dryRun) await storeText(ctx.bucket, unit.text);
+      }
+      versions.set(versionKey, checked.data);
     }
     for (const body of BODIES) {
       const map = methodState.versionMaps.get(body) ?? [];
