@@ -1,11 +1,12 @@
 import { createI18n } from '@citizenrun/shared';
-import type { CommitteeDetail } from '@citizenrun/shared';
+import type { CommitteeDetail, TopicMoneyList } from '@citizenrun/shared';
 import { ROW_FLOOR_CENTS } from '@citizenrun/shared/funding';
 import { line } from '@citizenrun/shared/record';
 import type { RenderedLine } from '@citizenrun/shared/record';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 
+import type { BasisSheetProps } from '@/ui/components/basis-sheet';
 import type { CommitteeFactsProps } from '@/ui/components/committee-facts';
 import type { CommitteeHeaderProps } from '@/ui/components/committee-header';
 import type { CommitteeTotalsProps } from '@/ui/components/committee-totals';
@@ -14,7 +15,7 @@ import type { MethodSectionProps } from '@/ui/components/method-section';
 import type { MethodTableProps } from '@/ui/components/method-table';
 import type { RecordReportSheetProps } from '@/ui/components/record-report-sheet';
 
-import { presentCommittee } from './present-committee';
+import { presentBasisSheet, presentCommittee, presentCommitteeTopics } from './present-committee';
 import type { CommitteePresentation } from './present-committee';
 import type { ReportControl } from './present-funding';
 
@@ -578,5 +579,214 @@ describe('the props of the seven components', () => {
       expect(made.has(key), key).toBe(false);
     }
     expect(made.has('reach')).toBe(true);
+  });
+});
+
+type Topic = CommitteeDetail['topics'][number];
+type ListItem = TopicMoneyList['items'][number];
+
+function topic(issueId: string, topicName: string, basisLine: RenderedLine, held = false): Topic {
+  return {
+    issueId,
+    topicName,
+    basis: 'name',
+    line: basisLine,
+    underReview: held,
+    itemUrl: `/committees/${FEC_ID}?topic=${issueId}`,
+    reportTarget: { targetType: 'entity_topic_link', targetKey: `fixture-topic-key-${issueId}` },
+  };
+}
+
+const BY_NAME = topic(
+  'schools',
+  'Fixture Topic C',
+  line('money.basis_name', { term: 'fixture term one' }),
+);
+const BY_OWN_STATEMENT = topic(
+  'climate',
+  'Fixture Topic A',
+  line('money.basis_own_statement', {
+    quote: 'a committee that supports fixture program A',
+    site: 'fixture-committee-a.example',
+    readOn: '2027-03-01',
+  }),
+);
+const BY_CONNECTED_ORG = topic(
+  'healthcare',
+  'Fixture Topic B',
+  line('money.basis_connected_org', {
+    organization: 'Fixture Industries Group',
+    quote: 'we work for fixture program B',
+    site: 'fixture-industries-group.example',
+    readOn: '2027-03-02',
+  }),
+);
+
+const LIST_ITEM: ListItem = {
+  key: `fec:${FEC_ID}`,
+  fecId: FEC_ID,
+  name: NAME,
+  basis: 'own_statement',
+  line: BY_OWN_STATEMENT.line,
+  reviewedOn: '2027-03-03',
+  underReview: false,
+  itemUrl: `/committees/${FEC_ID}?topic=climate`,
+  reportTarget: { targetType: 'entity_topic_link', targetKey: 'fixture-topic-key-climate' },
+};
+
+describe('presentCommitteeTopics', () => {
+  const report = { label: 'Report a problem', onPress: (): void => undefined };
+  const bind = {
+    topicListHref: (issueId: string): string => `/how-we-count#topic-${issueId}`,
+    topicReport: (): ReportControl => report,
+  };
+
+  it('no topics, no block', () => {
+    expect(presentCommitteeTopics([], t, bind)).toBeNull();
+  });
+
+  it('entries keep the order sent', () => {
+    const asked: string[] = [];
+    const block = presentCommitteeTopics([BY_NAME, BY_OWN_STATEMENT, BY_CONNECTED_ORG], t, {
+      ...bind,
+      topicReport: (each) => {
+        asked.push(each.reportTarget.targetKey);
+        return report;
+      },
+    });
+    expect(block?.title).toBe('Topic lists');
+    // Not by name and not by issue id: as the server sent them.
+    expect(block?.entries.map((entry) => entry.topic)).toEqual([
+      'Fixture Topic C',
+      'Fixture Topic A',
+      'Fixture Topic B',
+    ]);
+    expect(block?.entries.map((entry) => entry.href)).toEqual([
+      '/how-we-count#topic-schools',
+      '/how-we-count#topic-climate',
+      '/how-we-count#topic-healthcare',
+    ]);
+    expect(block?.entries.map((entry) => entry.basis)).toEqual([
+      "On this topic's list because its name includes 'fixture term one'.",
+      "On this topic's list because its own description says: 'a committee that supports fixture program A' (fixture-committee-a.example, read Monday, March 1, 2027).",
+      "On this topic's list because its FEC registration names Fixture Industries Group as its connected organization, whose own description says: 'we work for fixture program B' (fixture-industries-group.example, read Tuesday, March 2, 2027).",
+    ]);
+    expect(block?.entries.every((entry) => entry.underReview === null)).toBe(true);
+    expect(block?.entries.every((entry) => entry.report === report)).toBe(true);
+    // Each report control is asked for with its own placement, and ids go by position.
+    expect(asked).toEqual([
+      'fixture-topic-key-schools',
+      'fixture-topic-key-climate',
+      'fixture-topic-key-healthcare',
+    ]);
+    expect(block?.entries.map((entry) => entry.testIDs)).toEqual([
+      {
+        row: 'committee.topic-0',
+        link: 'committee.topic-link-0',
+        report: 'committee.topic-report-0',
+      },
+      {
+        row: 'committee.topic-1',
+        link: 'committee.topic-link-1',
+        report: 'committee.topic-report-1',
+      },
+      {
+        row: 'committee.topic-2',
+        link: 'committee.topic-link-2',
+        report: 'committee.topic-report-2',
+      },
+    ]);
+    expect(block?.dropped).toBe(0);
+  });
+
+  it('a held placement shows only under review', () => {
+    const topicReport = vi.fn<() => ReportControl>(() => report);
+    const block = presentCommitteeTopics([BY_NAME, { ...BY_OWN_STATEMENT, underReview: true }], t, {
+      ...bind,
+      topicReport,
+    });
+    const held = block?.entries[1];
+    // The held entry keeps its place and its topic's name, and carries nothing else of itself.
+    expect(held?.topic).toBe('Fixture Topic A');
+    expect(held?.underReview).toBe('Under review');
+    expect(held?.basis).toBeNull();
+    expect(held?.report).toBeNull();
+    expect(held?.testIDs.row).toBe('committee.topic-1');
+    expect(JSON.stringify(block)).not.toContain('a committee that supports fixture program A');
+    expect(topicReport).toHaveBeenCalledTimes(1);
+    expect(block?.entries[0]?.underReview).toBeNull();
+    expect(block?.dropped).toBe(0);
+  });
+
+  it('an unknown basis template is dropped and counted', () => {
+    const block = presentCommitteeTopics(
+      [BY_NAME, { ...BY_OWN_STATEMENT, line: newer('money.basis_from_a_newer_server') }],
+      t,
+      bind,
+    );
+    // The entry stays with its topic's name and its control; only its sentence is left out.
+    expect(block?.entries).toHaveLength(2);
+    expect(block?.entries[1]?.topic).toBe('Fixture Topic A');
+    expect(block?.entries[1]?.basis).toBeNull();
+    expect(block?.entries[1]?.report).toBe(report);
+    expect(block?.dropped).toBe(1);
+  });
+});
+
+describe('presentBasisSheet', () => {
+  const onClose = (): void => undefined;
+  const report = { label: 'Report a problem', onPress: (): void => undefined };
+  const bind = {
+    committeeHref: (fecId: string): string => `/committees/${fecId}`,
+    report,
+    onClose,
+    testID: 'method.basis-sheet',
+  };
+
+  it('the basis sheet carries the review date', () => {
+    const props = presentBasisSheet(LIST_ITEM, 'Fixture Topic A', t, ctx, bind);
+    expectTypeOf(props).toEqualTypeOf<BasisSheetProps>();
+    expect(props).toEqual({
+      open: true,
+      onClose,
+      title: NAME,
+      topic: 'Fixture Topic A',
+      basis:
+        "On this topic's list because its own description says: 'a committee that supports fixture program A' (fixture-committee-a.example, read Monday, March 1, 2027).",
+      underReview: null,
+      reviewedOn: 'Reviewed Wednesday, March 3, 2027',
+      committee: { label: NAME, href: `/committees/${FEC_ID}` },
+      report,
+      testID: 'method.basis-sheet',
+    });
+  });
+
+  it('a held placement carries nothing of its basis', () => {
+    const props = presentBasisSheet(
+      { ...LIST_ITEM, underReview: true },
+      'Fixture Topic A',
+      t,
+      ctx,
+      bind,
+    );
+    expect(props.underReview).toBe('Under review');
+    expect(props.basis).toBeNull();
+    expect(props.reviewedOn).toBeNull();
+    // The committee is still named, and its page is still the way on.
+    expect(props.title).toBe(NAME);
+    expect(props.committee).toEqual({ label: NAME, href: `/committees/${FEC_ID}` });
+  });
+
+  it('a basis this build has no words for is left out', () => {
+    const props = presentBasisSheet(
+      { ...LIST_ITEM, line: newer('money.basis_from_a_newer_server') },
+      'Fixture Topic A',
+      t,
+      ctx,
+      bind,
+    );
+    expect(props.basis).toBeNull();
+    expect(props.underReview).toBeNull();
+    expect(props.reviewedOn).toBe('Reviewed Wednesday, March 3, 2027');
   });
 });
