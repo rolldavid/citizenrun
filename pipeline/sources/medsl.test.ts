@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { text } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { UnmappedRowSchema } from '../stages/s07-results.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import { datasetEntry } from './dataset.ts';
@@ -19,6 +21,7 @@ import {
   looksLikeMedslFile,
   medslDate,
   missingMedslColumns,
+  MEDSL_FILE_ALIASES,
   pickDataverseFile,
   readMedslRows,
   yearChecked,
@@ -27,6 +30,7 @@ import type { DataverseDataset, MedslRow, MedslSkip } from './medsl.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
 const MEDSL_FIXTURES = join(import.meta.dirname, '__fixtures__', 'medsl');
+const REPAIR_FIXTURES = join(import.meta.dirname, '__fixtures__', 'medsl-repair');
 const CODES: ReadonlySet<string> = new Set(['NC', 'WA', 'MD', 'IN']);
 
 function linesOf(text: string): AsyncIterable<string> {
@@ -720,5 +724,139 @@ describe('loadMedslYear', () => {
       datasetId: 'medsl-precinct-2018',
       detail: 'no_dataset',
     });
+  });
+});
+
+describe('file aliases', () => {
+  const ALIAS_NAME = 'precinct-general-fixture.csv';
+  const ALIAS_ID = 4343;
+
+  /** A 2024 release whose ZZ file is named with no state token; `csv` answers its download. */
+  function aliasedDataverse(csv: string) {
+    const md5 = createHash('md5').update(csv).digest('hex');
+    return (url: string): Answer | undefined => {
+      if (url === DATAVERSE_SEARCH_URL) {
+        return json({
+          status: 'OK',
+          data: { items: [{ name: TITLE_2024_RELEASE, global_id: DOI }] },
+        });
+      }
+      if (url === `${DATAVERSE}/api/datasets/:persistentId/?persistentId=${DOI}`) {
+        return json({
+          status: 'OK',
+          data: {
+            latestVersion: {
+              releaseTime: '2026-05-01T14:12:59Z',
+              versionNumber: 1,
+              versionMinorNumber: 0,
+              files: [
+                { dataFile: { id: 1, filename: 'README.md' } },
+                { dataFile: { id: 2, filename: '2024-wa-precinct-general.tab' } },
+                { dataFile: { id: ALIAS_ID, filename: ALIAS_NAME, md5 } },
+              ],
+            },
+          },
+        });
+      }
+      if (url === `${DATAVERSE}/api/access/datafile/${String(ALIAS_ID)}`) {
+        return { kind: 'body', contentType: 'text/csv', body: csv };
+      }
+      return undefined;
+    };
+  }
+  const aliases = { 2024: { ZZ: ALIAS_NAME } };
+
+  it('an alias picks an irregular file', () => {
+    const release: DataverseDataset = {
+      doi: DOI,
+      title: TITLE_2024_RELEASE,
+      releaseDate: '2026-05-01',
+      version: '1.0',
+      guestbook: false,
+      files: [
+        { id: 2, name: '2024-wa-precinct-general.tab', md5: null, originalName: null },
+        { id: 3, name: 'cleaned_final_v3.csv', md5: null, originalName: null },
+      ],
+    };
+    expect(pickDataverseFile([release], 2024, 'MD', CODES)).toEqual({
+      notFound: `no_file:${DOI}`,
+    });
+    expect(
+      pickDataverseFile([release], 2024, 'MD', CODES, { 2024: { MD: 'cleaned_final_v3.csv' } }),
+    ).toMatchObject({ file: { name: 'cleaned_final_v3.csv' }, alias: true });
+    // An alias of another year or state names nothing here.
+    expect(
+      pickDataverseFile([release], 2024, 'MD', CODES, { 2022: { MD: 'cleaned_final_v3.csv' } }),
+    ).toEqual({ notFound: `no_file:${DOI}` });
+    // A state the pick rules find never reads its alias.
+    expect(
+      pickDataverseFile([release], 2024, 'WA', CODES, { 2024: { WA: 'cleaned_final_v3.csv' } }),
+    ).toMatchObject({ file: { name: '2024-wa-precinct-general.tab' } });
+    expect(MEDSL_FILE_ALIASES).toEqual({});
+  });
+
+  it('an alias file whose rows all carry the state is read', async () => {
+    const csv = (await readFile(join(FIXTURES, 'zz-medsl.fixtures.csv'), 'utf8'))
+      .split('\n')
+      .filter((line, i) => i === 0 || line === '' || line.split(',')[3] === 'ZZ')
+      .join('\n');
+    const { ctx } = scriptedRun(aliasedDataverse(csv));
+    const year = await loadMedslYear(ctx, 2024, 'ZZ', aliases);
+    expect(year).toMatchObject({ status: 'ok', datasetId: 'medsl-precinct-2024' });
+    if (year.status !== 'ok') throw new Error('not ok');
+    expect((await linesFrom(year))[0]).toBe(csv.split('\n')[0]);
+    // Without the alias the same release has no ZZ file.
+    const plain = scriptedRun(aliasedDataverse(csv));
+    await expect(loadMedslYear(plain.ctx, 2024, 'ZZ')).resolves.toMatchObject({
+      status: 'not_found',
+      detail: `no_file:${DOI}`,
+    });
+  });
+
+  it("an alias with another state's rows is refused", async () => {
+    // The fixture file holds one row of another state.
+    const csv = await readFile(join(FIXTURES, 'zz-medsl.fixtures.csv'), 'utf8');
+    expect(csv.split('\n').some((line) => /^[^,]*,[^,]*,[^,]*,(?!ZZ,)[A-Z]{2},/.test(line))).toBe(
+      true,
+    );
+    const { ctx } = scriptedRun(aliasedDataverse(csv));
+    await expect(loadMedslYear(ctx, 2024, 'ZZ', aliases)).resolves.toEqual({
+      status: 'not_found',
+      datasetId: 'medsl-precinct-2024',
+      detail: 'alias_other_state',
+    });
+  });
+});
+
+describe("New Mexico's files", () => {
+  // The 2022 and 2024 runs failed with a ZodError on the unmapped file's `office` field, then text
+  // of at most 400 characters: New Mexico writes its ballot questions' whole text as the office.
+  it("New Mexico's rows parse", async () => {
+    for (const [name, year] of [
+      ['medsl-2022-nm-long-office-excerpt.csv', 2022],
+      ['medsl-2024-nm-long-office-excerpt.csv', 2024],
+    ] as const) {
+      const body = Buffer.from((await readSavedSample(join(REPAIR_FIXTURES, name))).bytes).toString(
+        'utf8',
+      );
+      const rows = await collect(body, 'NM', year);
+      expect(rows).toHaveLength(20);
+      const parsed = rows.flatMap((row) => ('skip' in row ? [] : [row]));
+      expect(parsed).toHaveLength(20);
+      expect(parsed.every((row) => row.office.length > 400 && row.statePo === 'NM')).toBe(true);
+      for (const row of parsed) {
+        expect(text(400).safeParse(row.office).success).toBe(false);
+        const unmapped = UnmappedRowSchema.safeParse({
+          source_key: `${String(row.year)}|${row.dataverse}|${row.office}|${row.district}|office_string`,
+          year: row.year,
+          dataverse: row.dataverse,
+          office: row.office,
+          district: row.district,
+          reason: 'office_string',
+          rows: 1,
+        });
+        expect(unmapped.success).toBe(true);
+      }
+    }
   });
 });
