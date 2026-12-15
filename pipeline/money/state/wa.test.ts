@@ -47,7 +47,14 @@ import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, givenNameRule, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, spellingKey } from './rows.ts';
-import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
+import { windowsFor } from './scope.ts';
+import type {
+  LinksFileEntry,
+  StateContributionRow,
+  StateFiler,
+  StateScopeEntry,
+  StateWindow,
+} from './types.ts';
 
 const FIXTURE_DIR = join(import.meta.dirname, '__fixtures__', 'wa');
 const NOW = new Date('2026-12-13T12:00:00.000Z');
@@ -601,7 +608,8 @@ describe('the wa-pdc queries', () => {
     ]);
     expect(data[1]?.searchParams.get('$order')).toBe(data[0]?.searchParams.get('$order'));
     expect(data[1]?.searchParams.get('$where')).toBe(data[0]?.searchParams.get('$where'));
-    expect(data[0]?.searchParams.get('$where')).toContain(`election_year >= ${String(2026 - 6)}`);
+    // Every campaign since 2018, whatever the year of the run (D-1024).
+    expect(data[0]?.searchParams.get('$where')).toContain('election_year >= 2018');
     expect(filers).toHaveLength(SOCRATA_PAGE_ROWS + committeesOf(rows).length);
   });
 
@@ -730,7 +738,8 @@ describe('the wa-pdc join and links', () => {
       today: TODAY,
     });
     expect(noFiler).toEqual([]);
-    expect(proposals).toEqual([
+    // Every campaign for the seat since 2018 is proposed, the capture year's among them.
+    expect(proposals.filter((p) => p.cycle === CYCLE)).toEqual([
       expect.objectContaining({
         personKey: someone.personKey,
         filerId: filer.filerId,
@@ -739,6 +748,16 @@ describe('the wa-pdc join and links', () => {
         outcome: 'given_name_disagrees',
       }),
     ]);
+    const seatCampaigns = filers.filter(
+      (f) =>
+        f.district === filer.district &&
+        waPdcProfile.chamberOf(f.officeText) === 'senate' &&
+        f.candidateName.toUpperCase().includes((family ?? '').toUpperCase()),
+    );
+    expect(proposals.map((p) => p.filerId).sort()).toEqual(
+      seatCampaigns.map((f) => f.filerId).sort(),
+    );
+    expect(new Set(proposals.map((p) => p.outcome))).toEqual(new Set(['given_name_disagrees']));
     const used = usedLinks({
       state: 'WA',
       rule: 'latest_campaign',
@@ -748,9 +767,14 @@ describe('the wa-pdc join and links', () => {
       filers: new Map(filers.map((f) => [f.filerId, f])),
     });
     expect(used.links).toEqual([]);
-    expect(used.queue).toEqual([
-      expect.objectContaining({ kind: 'state_given_name_disagrees', personKey: someone.personKey }),
-    ]);
+    expect(used.queue).toEqual(
+      proposals.map(() =>
+        expect.objectContaining({
+          kind: 'state_given_name_disagrees',
+          personKey: someone.personKey,
+        }),
+      ),
+    );
   });
 
   it('a nickname agrees and the parenthetical second name is a variant', () => {
@@ -782,7 +806,7 @@ describe('the wa-pdc join and links', () => {
       pairs: NO_PAIRS,
       today: TODAY,
     }).proposals;
-    expect(proposed).toEqual([
+    expect(proposed.filter((p) => p.cycle === CYCLE)).toEqual([
       expect.objectContaining({ filerId: twoForms.filerId, outcome: 'proposed' }),
     ]);
 
@@ -807,7 +831,7 @@ describe('the wa-pdc join and links', () => {
       pairs,
       today: TODAY,
     }).proposals;
-    expect(withPairs).toEqual([
+    expect(withPairs.filter((p) => p.cycle === CYCLE)).toEqual([
       expect.objectContaining({
         filerId: plain.filerId,
         outcome: 'proposed',
@@ -822,7 +846,88 @@ describe('the wa-pdc join and links', () => {
       pairs: NO_PAIRS,
       today: TODAY,
     }).proposals;
-    expect(withoutPairs.map((p) => p.outcome)).toEqual(['given_name_disagrees']);
+    expect(withoutPairs.filter((p) => p.cycle === CYCLE).map((p) => p.outcome)).toEqual([
+      'given_name_disagrees',
+    ]);
+  });
+
+  it('a filer with 2018, 2020 and 2024 campaigns gives three windows; a 2016 campaign gives none', () => {
+    const campaign = (filerId: string, year: number): StateFiler => ({
+      filerId,
+      officeText: 'STATE REPRESENTATIVE',
+      district: '7',
+      candidateName: 'Jane Fixture',
+      electionYear: year,
+    });
+    const filers = [
+      campaign('F2016', 2016),
+      campaign('F2018', 2018),
+      campaign('F2020', 2020),
+      campaign('F2024', 2024),
+    ];
+    const jane = person({ firstName: 'Jane', lastName: 'Fixture', chamber: 'house', district: 7 });
+    const { proposals, noFiler } = proposeLinks({
+      persons: [jane],
+      filers,
+      profile: waPdcProfile,
+      rule: 'latest_campaign',
+      pairs: NO_PAIRS,
+      today: TODAY,
+    });
+    expect(noFiler).toEqual([]);
+    expect(proposals.map((p) => [p.filerId, p.cycle, p.outcome])).toEqual([
+      ['F2018', 2018, 'proposed'],
+      ['F2020', 2020, 'proposed'],
+      ['F2024', 2024, 'proposed'],
+    ]);
+    const byId = new Map(filers.map((f) => [f.filerId, f]));
+    // Unreviewed, nothing is used: each older campaign goes to the review queue.
+    const unreviewed = usedLinks({
+      state: 'WA',
+      rule: 'latest_campaign',
+      proposals,
+      noFiler,
+      entries: [],
+      filers: byId,
+    });
+    expect(unreviewed.links).toEqual([]);
+    expect(unreviewed.queue.map((q) => [q.kind, q.filerId, q.cycle])).toEqual([
+      ['state_link_proposed', 'F2018', 2018],
+      ['state_link_proposed', 'F2020', 2020],
+      ['state_link_proposed', 'F2024', 2024],
+    ]);
+    // Reviewed, each campaign is its own window of its own election year.
+    const entries: LinksFileEntry[] = proposals.map((p) => ({
+      person: p.personKey,
+      scope: 'WA',
+      decision: 'link',
+      cycle: p.cycle ?? 0,
+      fec_candidate_id: null,
+      fec_committee_id: null,
+      state_filer_id: p.filerId,
+      link_kind: 'campaign',
+      decided_on: '2026-12-01',
+    }));
+    const used = usedLinks({
+      state: 'WA',
+      rule: 'latest_campaign',
+      proposals,
+      noFiler,
+      entries,
+      filers: byId,
+    });
+    expect(used.queue).toEqual([]);
+    const windows = windowsFor({
+      rule: 'latest_campaign',
+      links: used.links,
+      chamberOf: () => 'house',
+      termYears: null,
+    });
+    expect(windows.map((w) => [w.cycle, w.from, w.to, w.filerIds])).toEqual([
+      [2018, '2017-01-01', '2018-12-31', ['F2018']],
+      [2020, '2019-01-01', '2020-12-31', ['F2020']],
+      [2024, '2023-01-01', '2024-12-31', ['F2024']],
+    ]);
   });
 
   it('an unreviewed spelling is never named', () => {
