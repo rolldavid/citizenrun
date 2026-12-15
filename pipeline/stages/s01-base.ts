@@ -53,6 +53,8 @@ import {
 } from '../sources/dataset.ts';
 import { UNIT_FILE_LAYOUT, readGovFinance, totalThousands } from '../sources/gov-finance.ts';
 import type { GovFinanceInputs } from '../sources/gov-finance.ts';
+import { CCD_LEA, F33, loadNces, ncesWebsite, schoolCrosswalk } from '../sources/nces-edge.ts';
+import type { NcesWebsite } from '../sources/nces-edge.ts';
 import {
   PL_DATASET,
   PL_EDITION,
@@ -515,6 +517,9 @@ export async function runState(
   if (school.needsSeed) needsSeed.push(SCHOOL_FINANCE_DATASET);
   const acs = await once(ctx, 'acs', () => loadAcs(ctx));
   if (acs.needsSeed) needsSeed.push(ACS_DATASET);
+  // The NCES files (F-33 crosswalk, LEA directory): national, read once; absent ones are skipped.
+  const nces = await loadNces(ctx);
+  needsSeed.push(...nces.needsSeed);
   const register = await once(ctx, 'register', () => loadTimezoneRegister());
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
   const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
@@ -560,10 +565,15 @@ export async function runState(
     elsd: geoids(layers, 'elsd'),
     scsd: geoids(layers, 'scsd'),
   };
+  const schoolIds = schoolCrosswalk(
+    school.map,
+    nces.f33?.rows ?? null,
+    (geoid) => tiger.unsd.has(geoid) || tiger.elsd.has(geoid) || tiger.scsd.has(geoid),
+  );
   const joined = joinUnits(
     units.map((unit) => ({ ...unit.row, kind: unit.kind })),
     tiger,
-    school.map ?? new Map(),
+    schoolIds.ids,
   );
   const refused = refusedPlaceOverrides(
     units.map((unit) => unit.row),
@@ -585,6 +595,11 @@ export async function runState(
   const permille = schoolJoinPermille(joined);
   if (permille !== null) coverage.set('school_join_rate_permille', permille);
   coverage.set('district_shared', joined.shared.length);
+  coverage.set(
+    'school_join_nces_f33',
+    units.filter((unit) => schoolIds.fromF33.has(unit.row.pid6) && joined.joins.has(unit.row.pid6))
+      .length,
+  );
 
   // Feature names, for district and jurisdiction names.
   const featureByKey = new Map<string, LayerFeature>();
@@ -850,13 +865,27 @@ export async function runState(
   // Websites (crawl class: a refusal by the crawl policy leaves them unchecked).
   const previous = await previousWebsites(ctx, state);
   const websites = new Map<string, { url: string; meta: FieldMetaRow } | null>();
-  const withWebsite = units.filter((unit) => unit.row.web_address !== null);
+  // A school unit the listing gives no address takes its NCES agency's directory website.
+  const ncesSites = new Map<string, NcesWebsite>();
+  for (const unit of units) {
+    if (unit.kind !== 'school_district' || unit.row.web_address !== null) continue;
+    const leaid = schoolIds.ids.get(unit.row.pid6);
+    const site = ncesWebsite(leaid === undefined ? undefined : nces.leas?.get(leaid), checkedAt);
+    if (site !== null) ncesSites.set(unit.row.pid6, site);
+  }
+  const withWebsite = units.filter(
+    (unit) => unit.row.web_address !== null || ncesSites.has(unit.row.pid6),
+  );
   coverage.set('units_with_website', withWebsite.length);
+  coverage.set('units_website_from_nces', ncesSites.size);
   for (const name of ['units_website_valid', 'website_invalid', 'website_unchecked'] as const) {
     coverage.set(name, 0);
   }
   await pool(withWebsite, WEBSITE_CONCURRENCY, async (unit) => {
-    const address = unit.row.web_address ?? '';
+    const ncesSite = unit.row.web_address === null ? ncesSites.get(unit.row.pid6) : undefined;
+    const address = unit.row.web_address ?? ncesSite?.address ?? '';
+    const freshMeta = (): FieldMetaRow =>
+      ncesSite?.meta ?? websiteMeta(unit.row.pid6, address, checkedAt);
     const verdict = await validateWebsite(ctx.fetcher, address, state);
     const before = previous.get(unitKey(unit.row.pid6)) ?? null;
     const outcome = websiteOutcome(verdict, before?.url ?? null);
@@ -866,12 +895,12 @@ export async function runState(
     } else if (outcome.kept && before !== null) {
       websites.set(unit.row.pid6, {
         url: outcome.website,
-        meta: before.meta ?? websiteMeta(unit.row.pid6, address, checkedAt),
+        meta: before.meta ?? freshMeta(),
       });
     } else {
       websites.set(unit.row.pid6, {
         url: outcome.website,
-        meta: websiteMeta(unit.row.pid6, address, checkedAt),
+        meta: freshMeta(),
       });
     }
   });
@@ -965,6 +994,8 @@ export async function runState(
     [ACS_DATASET, ACS_EDITION],
     [PL_DATASET, PL_EDITION],
   ];
+  if (nces.f33 !== null) used.push([F33.dataset, F33.edition]);
+  if (nces.leas !== null) used.push([CCD_LEA.dataset, CCD_LEA.edition]);
   for (const [dataset, edition] of finance.used) used.push([dataset, edition]);
   return { files, checks, datasets: datasetEntries(ctx, used) };
 }

@@ -71,6 +71,144 @@
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
   publication: { name: 'Annual Survey of School System Finances', every_days: 400 }
 
+- id: nces-f33
+  kind: dataset
+  name: School District Finance Survey (F-33), fiscal year 2023, flat file sdf23_2a
+  publisher: National Center for Education Statistics, U.S. Department of Education
+  url: https://nces.ed.gov/ccd/Data/zip/sdf23_2a.zip
+  terms_url: https://ies.ed.gov/about/privacy-security
+  terms_read_on: 2026-12-14
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: National Center for Education Statistics, Common Core of Data
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'The Common Core of Data''s school district finance file, read for its crosswalk (D-311): each row carries the NCES LEAID, which is the GEOID of a TIGER school district, and, for the agencies the Census Bureau''s school finance file also holds, the Census PID6. A listing school district whose Census school finance NCESID is missing or names no school district feature joins through this LEAID. Listed on 2026-12-14 by the CCD files page''s file list (https://nces.ed.gov/ccd/datatables/api/File/1/5/37/0/0/0, fiscal, district level) and downloaded with the crawler''s user agent under the host lock: application/x-zip-compressed, 4,522,843 bytes, Last-Modified Fri, 16 Oct 2026 16:12:08 GMT, ETag "766ab817895ddd1:0". One entry, sdf23_2a.txt (22,913,273 bytes): tab-delimited, no quoting, CR LF, a header of 353 columns and 19,575 rows, YEAR 23 on every row. PID6 is six digits on the 14,413 rows with CENFILE 1 and the mark N on the other 5,162. V33 is fall membership, with -1, -2 and -3 marking missing, not applicable and suppressed values. No PID6 is on two rows. Checked on 2026-12-14 against the 2026 listing''s school tabs, elsec24t.xlsx and the 2025 Gazetteer school district GEOIDs: 15 listing school units with no elsec24t row join a school district feature through this file. The IES web policy page states no limit on reading or reuse. robots.txt of nces.ed.gov has no group for the crawler''s token; its * group disallows only search, College Navigator and locator paths.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  robots_decisions:
+    - {
+        url: 'https://nces.ed.gov/ccd/Data/zip/sdf23_2a.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  files:
+    - name: 'sdf23_2a.txt'
+      columns:
+        [
+          'LEAID',
+          'PID6',
+          'UNIT_TYPE',
+          'FIPST',
+          'CONUM',
+          'CSA',
+          'CBSA',
+          'NAME',
+          'STNAME',
+          'STABBR',
+          'SCHLEV',
+          'AGCHRT',
+          'YEAR',
+          'CCDNF',
+          'CENFILE',
+          'GSLO',
+          'GSHI',
+          'V33',
+        ]
+
+- id: nces-ccd-lea
+  kind: dataset
+  name: Common Core of Data, Local Education Agency Universe Survey, Directory, 2024-25 (v.1a)
+  publisher: National Center for Education Statistics, U.S. Department of Education
+  url: https://nces.ed.gov/ccd/Data/zip/ccd_lea_029_2425_w_1a_073025.zip
+  terms_url: https://ies.ed.gov/about/privacy-security
+  terms_read_on: 2026-12-14
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: National Center for Education Statistics, Common Core of Data
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'The CCD directory of local education agencies, read by LEAID for each school unit''s agency: its website, which a school unit with no WEB_ADDRESS in the listing takes as the address to validate (D-310), its status, type, charter mark and grade span. Address and phone columns are never read (D-084). Listed on 2026-12-14 by the CCD files page''s file list (https://nces.ed.gov/ccd/datatables/api/File/0/5/39/0/0/0, nonfiscal, district level, 2024-2025) and downloaded with the crawler''s user agent under the host lock: application/x-zip-compressed, 2,830,266 bytes, Last-Modified Fri, 26 Dec 2025 22:31:08 GMT, ETag "ef17a954b776dc1:0". The first request that day was answered with a 531-byte ''experiencing high traffic'' HTML page with no content type (HTTP/1.0 200); the next request had the file. The zip holds ccd_lea_029_2425_w_1a_073025.csv (8,117,392 bytes, ASCII, comma-delimited, 58 columns, 19,630 rows) and a SAS copy. UPDATED_STATUS: 1 open, 2 closed, 3 new, 4 added, 5 changed boundary or agency, 6 inactive, 7 future, 8 reopened. WEBSITE is empty on 2,409 rows and an http or https address on the rest. Checked on 2026-12-14: 763 of the 1,255 listing school units with no WEB_ADDRESS have an agency here with a website. The membership file (ccd_lea_052, 62 MB, long format) is not read. The IES web policy page states no limit on reading or reuse. robots.txt of nces.ed.gov has no group for the crawler''s token; its * group disallows only search, College Navigator and locator paths.'
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  robots_decisions:
+    - {
+        url: 'https://nces.ed.gov/ccd/Data/zip/ccd_lea_029_2425_w_1a_073025.zip',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-14,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-14 }
+  files:
+    - name: 'ccd_lea_029_2425_w_1a_073025.csv'
+      columns:
+        [
+          'SCHOOL_YEAR',
+          'FIPST',
+          'STATENAME',
+          'ST',
+          'LEA_NAME',
+          'STATE_AGENCY_NO',
+          'UNION',
+          'ST_LEAID',
+          'LEAID',
+          'MSTREET1',
+          'MSTREET2',
+          'MSTREET3',
+          'MCITY',
+          'MSTATE',
+          'MZIP',
+          'MZIP4',
+          'LSTREET1',
+          'LSTREET2',
+          'LSTREET3',
+          'LCITY',
+          'LSTATE',
+          'LZIP',
+          'LZIP4',
+          'PHONE',
+          'WEBSITE',
+          'SY_STATUS',
+          'SY_STATUS_TEXT',
+          'UPDATED_STATUS',
+          'UPDATED_STATUS_TEXT',
+          'EFFECTIVE_DATE',
+          'LEA_TYPE',
+          'LEA_TYPE_TEXT',
+          'OUT_OF_STATE_FLAG',
+          'CHARTER_LEA',
+          'CHARTER_LEA_TEXT',
+          'NOGRADES',
+          'G_PK_OFFERED',
+          'G_KG_OFFERED',
+          'G_1_OFFERED',
+          'G_2_OFFERED',
+          'G_3_OFFERED',
+          'G_4_OFFERED',
+          'G_5_OFFERED',
+          'G_6_OFFERED',
+          'G_7_OFFERED',
+          'G_8_OFFERED',
+          'G_9_OFFERED',
+          'G_10_OFFERED',
+          'G_11_OFFERED',
+          'G_12_OFFERED',
+          'G_13_OFFERED',
+          'G_UG_OFFERED',
+          'G_AE_OFFERED',
+          'GSLO',
+          'GSHI',
+          'LEVEL',
+          'IGOFFERED',
+          'OPERATIONAL_SCHOOLS',
+        ]
+    - name: 'ccd_lea_029_2425_w_1a_073025.sas7bdat'
+      columns: []
+
 - id: acs5
   kind: dataset
   name: American Community Survey 5-year table-based Summary File, 2020-2024
