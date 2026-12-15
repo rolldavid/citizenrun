@@ -297,8 +297,8 @@ describe('OfficeRow', () => {
     const tile = tileOf(frame);
     expect(tile.getAttribute('aria-hidden')).toBe('true');
     expect(precedes(tile, title)).toBe(true);
-    // No day count without its date, and the line is one line.
-    expect(window.getComputedStyle(line).whiteSpace).toBe('nowrap');
+    // Keep the full place and pay visible.
+    expect(window.getComputedStyle(line).whiteSpace).not.toBe('nowrap');
   });
 
   it('the result line under the row line', () => {
@@ -332,8 +332,8 @@ describe('OfficeRow', () => {
           expect(parseFloat(result.style.fontSize), name).toBeCloseTo(
             (typography.caption.style.fontSize ?? 0) * scale,
           );
-          // The line is cut at one; the result wraps, so a figure is never cut with an ellipsis.
-          expect(window.getComputedStyle(line).whiteSpace, name).toBe('nowrap');
+          // Both pay and results wrap so every figure stays visible.
+          expect(window.getComputedStyle(line).whiteSpace, name).not.toBe('nowrap');
           expect(window.getComputedStyle(result).whiteSpace, name).not.toBe('nowrap');
           expect(result.style.webkitLineClamp, name).toBe('');
         }
@@ -448,8 +448,8 @@ describe('OfficeRow', () => {
       );
       const frame = frameOf(row);
       const line = within(frame).getByText(fixture.line);
-      // Who can see the run is one line, cut with an ellipsis.
-      expect(window.getComputedStyle(line).whiteSpace, state).toBe('nowrap');
+      // Keep the full visibility status legible.
+      expect(window.getComputedStyle(line).whiteSpace, state).not.toBe('nowrap');
       if (fixture.deadline !== null) {
         expect(precedes(line, within(frame).getByText(fixture.deadline)), state).toBe(true);
       }

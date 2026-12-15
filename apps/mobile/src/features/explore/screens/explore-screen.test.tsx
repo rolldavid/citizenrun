@@ -777,6 +777,8 @@ describe('ExploreScreenView', () => {
       ]);
       expect(nameOf(accounts[0] ?? list)).toContain('Bell Fixture');
       expect(nameOf(accounts[0] ?? list)).toContain('@test_bell');
+      const handle = within(accounts[0] ?? list).getByText('@test_bell');
+      expect(window.getComputedStyle(handle).whiteSpace).not.toBe('nowrap');
       // A small Follow stands beside each account but the viewer's own, a target of its own.
       const follows = screen.getAllByTestId(`${EXPLORE_TEST_IDS.searchAccount}-follow`);
       expect(follows.map((follow) => follow.textContent)).toEqual(['Following', 'Follow']);
@@ -823,12 +825,49 @@ describe('ExploreScreenView', () => {
     expect(screen.queryByTestId(`${EXPLORE_TEST_IDS.searchAccount}-follow`)).toBeNull();
   });
 
+  it('keeps the full search label when only a short hint fits', () => {
+    draw(fixtures.exploreSearchEmpty, [320, 650], { textScale: 1.3 });
+    const field = screen.getByRole('textbox', { name: 'Search offices and places' });
+    expect(field.getAttribute('placeholder')).toBe('Search');
+  });
+
+  it('narrows mixed results and resets to all when the query changes', () => {
+    const onQueryChange = vi.fn();
+    draw(withSearch(fixtures.exploreSearch, { onQueryChange }));
+    const kinds = EXPLORE_TEST_IDS.searchKinds;
+    fireEvent.click(screen.getByTestId(`${kinds}-offices`));
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchPlace)).toBeNull();
+    expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchResult)).toHaveLength(4);
+    expect(onQueryChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId(`${kinds}-places`));
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchResult)).toBeNull();
+    expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchPlace)).toHaveLength(2);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'School' } });
+    expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchResult)).toHaveLength(4);
+    expect(screen.getByTestId(`${kinds}-all`).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('offers a new search on request and never offers the same query twice in a row', () => {
+    const onQueryChange = vi.fn();
+    const onOpenOffice = vi.fn();
+    draw(withSearch(fixtures.exploreSearchEmpty, { onQueryChange, onOpenOffice }));
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchKinds)).toBeNull();
+    expect(onQueryChange).not.toHaveBeenCalled();
+    const school = `${EXPLORE_TEST_IDS.searchExample}-school`;
+    fireEvent.click(screen.getByTestId(school));
+    expect(onQueryChange).toHaveBeenCalledExactlyOnceWith('School board');
+    expect(screen.getByRole('textbox')).toHaveProperty('value', 'School board');
+    expect(screen.queryByTestId(school)).toBeNull();
+    expect(onOpenOffice).not.toHaveBeenCalled();
+    draw(withSearch(fixtures.exploreSearchEmpty, { status: 'idle' }));
+    expect(screen.getByText('Search for a place, office or account.')).toBeTruthy();
+    expect(screen.queryByTestId(school)).toBeNull();
+  });
+
   it('draws a search with nothing found, and one still running', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       draw(fixtures.exploreSearchEmpty, viewport);
-      expect(screen.getByTestId(EXPLORE_TEST_IDS.searchEmpty).textContent).toBe(
-        'Nothing found. Try a place, an office or a question such as: who sets electric rates?',
-      );
+      expect(screen.getByTestId(EXPLORE_TEST_IDS.searchEmpty).textContent).toBe('No matches');
       expect(screen.queryAllByTestId(EXPLORE_TEST_IDS.searchResult)).toHaveLength(0);
 
       draw(fixtures.exploreSearchLoading, viewport);

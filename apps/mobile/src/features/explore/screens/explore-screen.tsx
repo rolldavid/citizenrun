@@ -111,7 +111,7 @@ function NarrowLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.
   if (search.active) {
     body = (
       <View style={[FILL, column]}>
-        <ExploreSearchResults search={search} ctx={ctx} />
+        <ExploreSearchResults search={search} field={field} ctx={ctx} />
       </View>
     );
   } else if (showMap) {
@@ -189,7 +189,7 @@ function WideLayout({ vm, mapRef, field, headingRef, ctx }: LayoutProps): JSX.El
 
   let results: JSX.Element;
   if (search.active) {
-    results = <ExploreSearchResults search={search} ctx={ctx} />;
+    results = <ExploreSearchResults search={search} field={field} ctx={ctx} />;
   } else {
     results = (
       <>

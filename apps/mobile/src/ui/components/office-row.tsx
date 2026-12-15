@@ -14,7 +14,7 @@ export type OfficeRowProps = {
   illustration: string | null;
   /** The office's title. */
   title: string;
-  /** One line built by presentOfficeRow: place and pay, or a status the caller words. */
+  /** Place and pay from presentOfficeRow, or a status the caller words. Both wrap. */
   line: string;
   /** How the last general election went, in words, under `line`; null draws nothing. */
   result: string | null;
@@ -95,7 +95,7 @@ export function OfficeRow({
         subtitle={
           <View>
             <WordSpace />
-            <Text role="caption" tone="secondary" numberOfLines={1}>
+            <Text role="caption" tone="secondary">
               {line}
             </Text>
             {result === null ? null : (
