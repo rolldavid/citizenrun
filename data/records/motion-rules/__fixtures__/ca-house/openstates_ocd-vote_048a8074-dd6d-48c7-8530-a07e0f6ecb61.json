@@ -1,0 +1,194 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-28 09:56:17.573088+00",
+      "2026-08-28 09:56:17.573132+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/048a8074-dd6d-48c7-8530-a07e0f6ecb61",
+      "",
+      "Do pass.",
+      "{}",
+      "2026-08-27T07:00:00+00:00",
+      "pass",
+      "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260SB957#9"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "617a7743-b666-44fc-882d-8a52a7e28800",
+        "yes",
+        "9",
+        "ocd-vote/048a8074-dd6d-48c7-8530-a07e0f6ecb61"
+      ],
+      [
+        "951a860a-7b4c-4564-9f98-ee475e7fcd79",
+        "no",
+        "3",
+        "ocd-vote/048a8074-dd6d-48c7-8530-a07e0f6ecb61"
+      ],
+      [
+        "2423fbcf-e5f2-4bbb-ba79-f1a8565712a4",
+        "other",
+        "3",
+        "ocd-vote/048a8074-dd6d-48c7-8530-a07e0f6ecb61"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-03 08:29:35.777857+00",
+      "2026-11-25 09:16:24.997713+00",
+      "{\"tags\": [\"fiscal committee\"], \"impact_clause\": \"An act to add Division 123 (commencing with Section 153000) to the Health and Safety Code, relating to civil detention facilities.\"}",
+      "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+      "SB 957",
+      "Civil detention facilities.",
+      "{bill}",
+      "{Civildetentionfacilities}",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2026-02-02",
+      "2026-09-29",
+      "Chaptered by Secretary of State. Chapter 756, Statutes of 2026.",
+      "2026-08-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f3d29494-36c4-46c7-99b4-f7450797fa67",
+        "SB957",
+        "",
+        "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+        "{}",
+        ""
+      ],
+      [
+        "7f3f7cbc-4ead-433d-8917-b547b1046822",
+        "02/02/26 - Introduced",
+        "2026-02-02",
+        "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+        "{}",
+        ""
+      ],
+      [
+        "45e74b62-6d6c-4244-9f7c-b84dae4c76aa",
+        "03/26/26 - Amended Senate",
+        "2026-03-26",
+        "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+        "{}",
+        ""
+      ],
+      [
+        "04afc4f2-5424-47e4-a6bf-a8911b458c42",
+        "04/27/26 - Amended Senate",
+        "2026-04-27",
+        "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+        "{}",
+        ""
+      ],
+      [
+        "e5f1598c-8698-420f-bbf7-d29b6c9004e0",
+        "06/18/26 - Amended Assembly",
+        "2026-06-18",
+        "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+        "{}",
+        ""
+      ],
+      [
+        "9b4010da-3164-409c-bc7d-be8dc3da71b7",
+        "08/13/26 - Amended Assembly",
+        "2026-08-13",
+        "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+        "{}",
+        ""
+      ],
+      [
+        "8ed9a6dc-b581-46f4-ad85-3495d15d30f9",
+        "08/21/26 - Amended Assembly",
+        "2026-08-21",
+        "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+        "{}",
+        ""
+      ],
+      [
+        "a7d7fc66-3e87-4ddb-821c-3d89943ff792",
+        "08/25/26 - Amended Assembly",
+        "2026-08-25",
+        "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+        "{}",
+        ""
+      ],
+      [
+        "e1606208-b35d-4599-aa14-25d32b2ed94e",
+        "09/01/26 - Enrolled",
+        "2026-09-01",
+        "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+        "{}",
+        ""
+      ],
+      [
+        "2de11c27-4fcf-49eb-98a4-f1e3728d86fb",
+        "09/29/26 - Chaptered",
+        "2026-09-29",
+        "ocd-bill/26ceeedc-91a9-4522-b681-3a5cdca88d9f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

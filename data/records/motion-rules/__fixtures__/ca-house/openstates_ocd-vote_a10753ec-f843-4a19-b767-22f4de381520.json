@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-02 12:17:34.374747+00",
+      "2024-10-09 00:38:15.517069+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/a10753ec-f843-4a19-b767-22f4de381520",
+      "",
+      "AB 93 Bryan Motion to Reconsider",
+      "{}",
+      "2023-06-01T19:16:32+00:00",
+      "pass",
+      "ocd-bill/a3a639c4-84f2-4ea2-83ea-c22a25dd6db8",
+      null,
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202320240AB93#2"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0a44be93-d973-4612-8660-743a0ae3395d",
+        "yes",
+        "53",
+        "ocd-vote/a10753ec-f843-4a19-b767-22f4de381520"
+      ],
+      [
+        "f94c417f-50ac-46e1-bb90-b42ba82ba15d",
+        "no",
+        "17",
+        "ocd-vote/a10753ec-f843-4a19-b767-22f4de381520"
+      ],
+      [
+        "d3050fb3-209e-485e-ac84-11845d8b72fe",
+        "other",
+        "10",
+        "ocd-vote/a10753ec-f843-4a19-b767-22f4de381520"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 12:01:40.732917+00",
+      "2023-09-16 12:16:51.1837+00",
+      "{\"tags\": [], \"impact_clause\": \"An act to add Section 833.6 to the Penal Code, relating to criminal law.\"}",
+      "ocd-bill/a3a639c4-84f2-4ea2-83ea-c22a25dd6db8",
+      "AB 93",
+      "Criminal procedure: consensual searches.",
+      "{bill}",
+      "{\"Criminal procedure\",\"consensual searches\"}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "4afff259-c0ff-42d7-b4b6-e9254e23bd5b",
+      "2023-01-09",
+      "2023-06-01",
+      "Read third time. Refused passage. (Ayes 35. Noes 22. Page 2145.).",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c43616dd-e72a-45e8-a74b-35ae284d2632",
+        "AB93",
+        "",
+        "ocd-bill/a3a639c4-84f2-4ea2-83ea-c22a25dd6db8",
+        "{}",
+        ""
+      ],
+      [
+        "188fcc2a-e93c-4b68-b6fc-79789ef940cd",
+        "01/09/23 - Introduced",
+        "2023-01-09",
+        "ocd-bill/a3a639c4-84f2-4ea2-83ea-c22a25dd6db8",
+        "{}",
+        ""
+      ],
+      [
+        "5847f7b0-56ef-4c27-8644-c30d9ed24e04",
+        "02/23/23 - Amended Assembly",
+        "2023-02-23",
+        "ocd-bill/a3a639c4-84f2-4ea2-83ea-c22a25dd6db8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-09-02 10:39:30.862523+00",
+      "2026-09-02 10:39:30.862556+00",
+      "{\"threshold\": \"2/3\"}",
+      "ocd-vote/a5c06697-0699-40d3-94c3-52c9cc326277",
+      "",
+      "3rd Reading AB1642 Harabedian et al. By Allen",
+      "{passage}",
+      "2026-08-31T07:00:00+00:00",
+      "pass",
+      "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260AB1642#6"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "87fb60b6-35df-47e2-bf7d-1efb30a93ff7",
+        "yes",
+        "30",
+        "ocd-vote/a5c06697-0699-40d3-94c3-52c9cc326277"
+      ],
+      [
+        "048a7436-9d32-42e9-a22d-4e01f167e2bd",
+        "no",
+        "2",
+        "ocd-vote/a5c06697-0699-40d3-94c3-52c9cc326277"
+      ],
+      [
+        "343d064b-6bd6-4ed2-89c9-921e0e2dc059",
+        "other",
+        "8",
+        "ocd-vote/a5c06697-0699-40d3-94c3-52c9cc326277"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-28 08:45:51.231737+00",
+      "2026-10-27 17:55:07.960829+00",
+      "{\"tags\": [\"fiscal committee\"], \"impact_clause\": \"An act to add Chapter 6.9.2 (commencing with Section 25402.1) to Division 20 of the Health and Safety Code, relating to wildfires.\"}",
+      "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+      "AB 1642",
+      "Wildfires: contamination standards.",
+      "{bill}",
+      "{Wildfires,contaminationstandards}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2026-01-27",
+      "2026-09-15",
+      "Chaptered by Secretary of State - Chapter 239, Statutes of 2026.",
+      "2026-08-31",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b76d3dbe-33d1-40f0-bb96-b123143fe53a",
+        "AB1642",
+        "",
+        "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+        "{}",
+        ""
+      ],
+      [
+        "4a663777-0976-4c0a-9a98-8176f8b2531f",
+        "01/27/26 - Introduced",
+        "2026-01-27",
+        "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+        "{}",
+        ""
+      ],
+      [
+        "80a03f53-fec8-4102-a63e-2f6dafb7fc89",
+        "03/02/26 - Amended Assembly",
+        "2026-03-02",
+        "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+        "{}",
+        ""
+      ],
+      [
+        "21502901-dbe3-4a34-8ba8-452d69c6dad5",
+        "05/18/26 - Amended Assembly",
+        "2026-05-18",
+        "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+        "{}",
+        ""
+      ],
+      [
+        "40067295-b7e6-4fdf-a7c2-c15e73112bf7",
+        "05/22/26 - Amended Assembly",
+        "2026-05-22",
+        "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+        "{}",
+        ""
+      ],
+      [
+        "3e12eb01-39cd-42ae-9aaf-00d4935518e3",
+        "06/22/26 - Amended Senate",
+        "2026-06-22",
+        "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+        "{}",
+        ""
+      ],
+      [
+        "b600c18c-1eae-4b61-a7ae-3c8156efbbb0",
+        "07/02/26 - Amended Senate",
+        "2026-07-02",
+        "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+        "{}",
+        ""
+      ],
+      [
+        "a768fca9-5f0b-4a22-9b6e-3f8109cb8168",
+        "08/28/26 - Amended Senate",
+        "2026-08-28",
+        "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+        "{}",
+        ""
+      ],
+      [
+        "f4282a70-5f57-4ec8-ac14-d1b7dff982bb",
+        "09/04/26 - Enrolled",
+        "2026-09-04",
+        "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+        "{}",
+        ""
+      ],
+      [
+        "2eb90fc7-3fbc-419e-8762-738f0fc4797d",
+        "09/15/26 - Chaptered",
+        "2026-09-15",
+        "ocd-bill/bab42946-20c5-4d46-9f05-4769cb18e4a9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
