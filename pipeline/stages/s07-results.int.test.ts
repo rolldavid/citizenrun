@@ -687,6 +687,33 @@ describe('s07-results', () => {
       detail: `not_found:no_file:${DOI}`,
     });
   });
+
+  it('a history run reads every MEDSL year, so its output keeps the rows before its year', async () => {
+    const { bucket } = await getTestBucket('data');
+    const first = context(bucket, csv, true);
+    await seed(first);
+    expect((await runStage(stage, first, ['ZZ'], { dryRun: false })).exitCode).toBe(0);
+    const before = await rows(bucket, 'results', BResultSchema);
+    expect(before.map((row) => row.election_date)).toEqual([
+      '2018-11-06',
+      '2024-11-05',
+      '2018-11-06',
+    ]);
+    // A window that starts after every MEDSL year still reads them all and writes the same rows.
+    const { exitCode, summaries } = await runStage(
+      stage.withFrom(2026),
+      context(bucket, csv, true),
+      ['ZZ'],
+      { dryRun: false },
+    );
+    expect(summaries.map((s) => [s.errorClass, s.failedChecks])).toEqual([[null, []]]);
+    expect(exitCode).toBe(0);
+    expect(await rows(bucket, 'results', BResultSchema)).toEqual(before);
+    const names = (await readStageMeta(bucket, 's07-results', 'ZZ'))?.checks.map((c) => c.name);
+    for (const year of ['2018', '2020', '2022', '2024']) {
+      expect(names).toContain(`dataset:medsl-precinct-${year}`);
+    }
+  });
 });
 
 describe('s07-results parts', () => {

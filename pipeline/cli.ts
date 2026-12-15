@@ -525,8 +525,8 @@ const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
  * runs only for the states with a results source (runResults). `--plan-out` writes the states and
  * each one's mode for this hour's run of the results workflow (PIPE-wf-results, D-945).
- * `--from <year>` is history mode: every archived election from 1 January of the year on is asked
- * for, and the MEDSL years and stored exports from then on are read.
+ * `--from <year>` is history mode: every archived election from 1 January of the year on is also
+ * asked for, and every MEDSL year and stored export is read, so the output only grows.
  */
 function resultsCommand(module: StageModule): Command {
   const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all] [--from <year>]`;
@@ -1370,8 +1370,8 @@ const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run] [--from <y
 /**
  * `contests` (PIPE-contest-inventory): the stage over `--state`, one line per state with its status
  * and its counts (`groups`, `placed` and one per reason). MEDSL's years are opened through the
- * fetcher, as `results` opens them. `--from <year>` reads the MEDSL years and stored exports from
- * 1 January of the year on.
+ * fetcher, as `results` opens them. `--from <year>` is accepted for the history command and reads
+ * what a run without it reads: every MEDSL year and stored export.
  */
 function contestsCommand(module: StageModule): Command {
   return {

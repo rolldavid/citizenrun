@@ -170,8 +170,9 @@ export type S07ResultsDeps = {
   /** The state's units for the inventory resolver; stage 1's jurisdictions and the Census listing by default. */
   readonly loadUnits?: (ctx: RunContext, state: string) => Promise<readonly UnitIndexEntry[]>;
   /**
-   * History mode (`results --from <year>`): the state part asks for every archived election from
-   * 1 January of the year on, and the run reads MEDSL years and stored exports from that year on.
+   * History mode (`results --from <year>`): the state part also asks for every archived election
+   * from 1 January of the year on. The run still reads every MEDSL year and every stored export,
+   * so the state's output gains the new elections and keeps every older row.
    */
   readonly fromYear?: number;
 };
@@ -1396,16 +1397,16 @@ async function medslPart(
   const datasets: Record<string, { edition: string; downloaded_on: string; source_url: string }> =
     {};
   const sources = new Map<MedslYear, MedslYearSource>();
-  // History mode reads the years from its first year on.
-  const years = MEDSL_YEARS.filter((year) => deps.fromYear === undefined || year >= deps.fromYear);
-  for (const year of years) {
+  // Every year, in history mode too: its first year bounds what the state part asks for, never
+  // which years the output holds.
+  for (const year of MEDSL_YEARS) {
     const source = await loadMedslYear(ctx, year, state);
     sources.set(year, source);
     if (source.status === 'ok') {
       datasets[source.datasetId] = datasetEntry(ctx, source.datasetId, source.edition);
     }
   }
-  const okYears = years.filter((year) => sources.get(year)?.status === 'ok');
+  const okYears = MEDSL_YEARS.filter((year) => sources.get(year)?.status === 'ok');
 
   // 3. Past layers and the overlap.
   const past: PastShape[] = [];
@@ -1454,7 +1455,7 @@ async function medslPart(
   const dates = new Map<string, DateOffices>();
   const contests: Accumulator[] = [];
   const yearsRead: number[] = [];
-  for (const year of years) {
+  for (const year of MEDSL_YEARS) {
     const source = sources.get(year);
     if (source === undefined) {
       continue;

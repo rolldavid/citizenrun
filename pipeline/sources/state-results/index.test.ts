@@ -322,16 +322,33 @@ describe('history mode', () => {
     });
   });
 
-  it('asks for nothing before the year given and reads nothing before it', async () => {
+  it('asks for nothing before the year given and still reads what is stored before it', async () => {
     const bucket = createMemoryBucket();
     const fetcher = fixtureFetcher(bucket);
     await run(bucket, fetcher, { history: { fromYear: 2018 } });
     const later = fixtureFetcher(bucket);
     const { outcome } = await run(bucket, later, { history: { fromYear: 2020 } });
-    // Both are stored already: nothing is asked again, and 2018 is not read.
+    // Both are stored already: nothing is asked again, and the 2018 primary, outside the window,
+    // is still read.
     expect(later.requests).toEqual([]);
-    expect(outcome.rows.map((r) => r.election_date)).toEqual([MUNICIPAL_2023]);
-    expect(yearDetail(outcome.yearChecks, '2018')).toBeUndefined();
+    expect(outcome.rows.map((r) => r.election_date)).toEqual([PRIMARY_2018, MUNICIPAL_2023]);
+    expect(yearDetail(outcome.yearChecks, '2018')).toMatchObject({ contests: 1, placed: 1 });
+  });
+
+  it('a history run leaves the rows outside its window as a scheduled run gives them', async () => {
+    const bucket = createMemoryBucket();
+    // A 2018 history run stores both elections; a scheduled run then reads both.
+    await run(bucket, fixtureFetcher(bucket), { history: { fromYear: 2018 } });
+    const scheduled = await run(bucket, fixtureFetcher(bucket), {});
+    expect(scheduled.outcome.rows.map((r) => r.election_date)).toEqual([
+      PRIMARY_2018,
+      MUNICIPAL_2023,
+    ]);
+    // A history run whose window starts after the 2018 primary keeps that row as it was, and
+    // never gives fewer rows than the scheduled run.
+    const narrow = await run(bucket, fixtureFetcher(bucket), { history: { fromYear: 2023 } });
+    expect(narrow.outcome.rows).toEqual(scheduled.outcome.rows);
+    expect(narrow.outcome.yearChecks).toEqual(scheduled.outcome.yearChecks);
   });
 
   it('without history mode only the due window is asked for, and every stored export is read', async () => {
