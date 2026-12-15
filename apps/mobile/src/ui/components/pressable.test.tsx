@@ -287,6 +287,99 @@ describe('Pressable', () => {
     expect(enabled.style.cursor).toBe('pointer');
   });
 
+  it('a control that waits is inactive, and keeps its Tab stop and its focus (D-971)', () => {
+    const onPress = vi.fn();
+    const onLongPress = vi.fn();
+    const element = draw({ onPress, onLongPress, haptic: 'light', state: { busy: true } });
+    fireEvent.click(element);
+    pressKey(element, 'Enter');
+    pressKey(element, ' ');
+    expect(onPress).not.toHaveBeenCalled();
+    expect(hapticsFake.calls).toEqual([]);
+    expect(nativeProps().onLongPress).toBeUndefined();
+    // It says it is disabled, and busy.
+    expect(element.getAttribute('aria-busy')).toBe('true');
+    expect(element.getAttribute('aria-disabled')).toBe('true');
+    // The attribute alone: the element is not switched off, so it stays a Tab stop and holds focus.
+    expect(element.hasAttribute('disabled')).toBe(false);
+    expect(element.getAttribute('tabindex')).toBe('0');
+    expect(document.activeElement).toBe(element);
+    // A phone hears the same from the state, and its press target is not switched off either.
+    expect(nativeProps()['aria-disabled']).toBe(true);
+    expect(nativeProps().disabled).toBeUndefined();
+
+    // Every role, an element that is no button among them.
+    const row = draw({ role: 'switch', onPress, state: { checked: true, busy: true } });
+    pressKey(row, ' ');
+    expect(onPress).not.toHaveBeenCalled();
+    expect(row.getAttribute('aria-disabled')).toBe('true');
+    expect(row.getAttribute('tabindex')).toBe('0');
+
+    // A control that is not waiting says nothing of the kind, to the page or to a phone.
+    const idle = draw({ onPress, state: { busy: false } });
+    expect(idle.getAttribute('aria-disabled')).toBeNull();
+    expect(nativeProps()['aria-disabled']).toBe(false);
+    fireEvent.click(idle);
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('the wait ends, and the control is active again', () => {
+    cleanup();
+    const onPress = vi.fn();
+    const probe = (busy: boolean, disabled = false): ReactElement => (
+      <Pressable
+        role="button"
+        label="Open the office"
+        testID={PROBE}
+        onPress={onPress}
+        disabled={disabled}
+        state={{ busy }}
+      >
+        {line}
+      </Pressable>
+    );
+    const view = renderWithProviders(probe(true));
+    const element = screen.getByTestId(PROBE);
+    act(() => {
+      element.focus();
+    });
+    expect(element.getAttribute('aria-disabled')).toBe('true');
+    view.rerender(probe(false));
+    // The same element, with the focus it had while it waited.
+    expect(screen.getByTestId(PROBE)).toBe(element);
+    expect(document.activeElement).toBe(element);
+    expect(element.getAttribute('aria-disabled')).toBeNull();
+    fireEvent.click(element);
+    expect(onPress).toHaveBeenCalledTimes(1);
+
+    // A control that waits and is disabled as well is disabled: it leaves the Tab order.
+    view.rerender(probe(true, true));
+    expect(element.getAttribute('aria-disabled')).toBe('true');
+    expect(element.getAttribute('tabindex')).toBe('-1');
+    // When it is no longer disabled it still waits, and says so.
+    view.rerender(probe(true));
+    expect(element.getAttribute('aria-disabled')).toBe('true');
+    expect(element.getAttribute('tabindex')).toBe('0');
+    view.rerender(probe(false));
+    expect(element.getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('a link that waits is not followed', () => {
+    const onPress = vi.fn();
+    const link = draw({
+      role: 'link',
+      href: '/office/fixture-office',
+      onPress,
+      state: { busy: true },
+    });
+    expect(link.tagName).not.toBe('A');
+    expect(link.getAttribute('href')).toBeNull();
+    expect(link.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(link);
+    pressKey(link, 'Enter');
+    expect(onPress).not.toHaveBeenCalled();
+  });
+
   it('Enter and Space press a button, once each', () => {
     const onPress = vi.fn();
     const button = draw({ onPress });

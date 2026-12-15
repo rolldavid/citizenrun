@@ -241,6 +241,45 @@ describe('Notice', () => {
     expect(draw(STATES.info).style.flexDirection).toBe('row');
   });
 
+  it('with larger text on a phone the action moves under the text, and the sentence has the row', () => {
+    const state = STATES.infoWithAction;
+    // A phone that is not narrow, at the text size the type roles are drawn at: one row.
+    setViewport(...COMPACT);
+    expect(draw(state).style.flexDirection).toBe('row');
+    // The same phone with larger text. Beside the sentence the action would leave it a column a
+    // few letters wide: words would break in their middle.
+    for (const scale of [1.15, 1.3]) {
+      const larger = draw(state, { textScale: scale });
+      const button = within(larger).getByTestId(state.action.testID);
+      expect(['', 'column'], String(scale)).toContain(larger.style.flexDirection);
+      expect(larger.style.alignItems, String(scale)).toBe('flex-start');
+      // The words run the width of the notice: the action is no longer beside them.
+      const words = [...larger.children].find((child) =>
+        child.contains(sentenceOf(larger, state.text)),
+      );
+      expect(words?.contains(button), String(scale)).toBe(false);
+      expect((words instanceof HTMLElement ? words : null)?.style.alignSelf, String(scale)).toBe(
+        'stretch',
+      );
+      // Under the sentence, at its first letter.
+      expect(
+        sentenceOf(larger, state.text).compareDocumentPosition(button) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        String(scale),
+      ).toBeTruthy();
+      const holder = [...larger.children].find((child) => child.contains(button));
+      expect((holder instanceof HTMLElement ? holder : null)?.style.marginLeft, String(scale)).toBe(
+        `${String(size.icon.medium + space.x3)}px`,
+      );
+    }
+    // A wider window has the room: the action stays at the right at any text size.
+    setViewport(...MEDIUM);
+    expect(draw(state, { textScale: 1.3 }).style.flexDirection).toBe('row');
+    // A notice with no action is one row at any text size.
+    setViewport(...COMPACT);
+    expect(draw(STATES.info, { textScale: 1.3 }).style.flexDirection).toBe('row');
+  });
+
   it('has a label and a role', () => {
     setViewport(...COMPACT);
     for (const state of STATE_NAMES) {

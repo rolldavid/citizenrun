@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { useTheme } from '@/ui/theme';
-import { rule, size, space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { Checkbox } from './checkbox';
 import { Chip } from './chip';
@@ -76,7 +75,6 @@ export function TagPicker({
   searchLabel,
   testID,
 }: TagPickerProps): JSX.Element {
-  const theme = useTheme();
   const { t } = useTranslation('common');
   const chosenIds = new Set(chosen.map((tag) => tag.id));
   const full = chosen.length >= max;
@@ -124,17 +122,11 @@ export function TagPicker({
       ) : null}
       {status === 'ready' ? (
         <View style={RESULTS}>
-          {results.map((result, row) => {
+          {results.map((result) => {
             const isChosen = chosenIds.has(result.id);
             return (
-              <View
-                key={result.id}
-                style={
-                  row === 0
-                    ? null
-                    : { borderTopWidth: rule.hairline, borderTopColor: theme.color.ruleSoft }
-                }
-              >
+              // Rows are told apart by the room each keeps: no line is drawn between them (D-907).
+              <View key={result.id}>
                 <Checkbox
                   checked={isChosen}
                   position="end"
