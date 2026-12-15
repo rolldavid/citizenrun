@@ -1,0 +1,24 @@
+# Made-up DATA-funding-topics entries: two own-words listings, one whose saved copy exists and one
+# whose copy is missing and whose page no fetch can reach.
+issue: rent-housing
+decisions:
+  - entity: state:WA:fixture-own-words-fund
+    status: listed
+    basis: own_statement
+    term: null
+    quote: 'The Fixture Own Words PAC works to support fixture policies that keep test data honest.'
+    quote_url: https://fixture-own-words.example.org/about
+    read_on: '2026-11-18'
+    saved_copy_sha256: 62c1d930e97c6681692410ff8cd3fdd4f9d2d0ee581bd737816b480020efdb7e
+    connected_org: null
+    decided_on: '2026-12-01'
+  - entity: state:WA:fixture-missing-copy-fund
+    status: listed
+    basis: own_statement
+    term: null
+    quote: 'The Fixture Own Words PAC works to support fixture policies that keep test data honest.'
+    quote_url: https://fixture-own-words.example.org/missing
+    read_on: '2026-11-18'
+    saved_copy_sha256: 62c1d930e97c6681692410ff8cd3fdd4f9d2d0ee581bd737816b480020efdb7e
+    connected_org: null
+    decided_on: '2026-12-01'

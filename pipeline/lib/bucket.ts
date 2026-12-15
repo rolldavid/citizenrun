@@ -411,6 +411,10 @@ export const bucketKeys = Object.freeze({
   },
   /** A filing's header read once and cached, because a file number never changes. */
   filingHeaderKey: (n: number) => `${MONEY_PREFIXES.state}filing-headers/${fileNumber(n)}.json`,
+  /** One committee a raw backfill has read and not yet written to its stage output (rule 13). */
+  rawBackfillEntry: (committeeId: string) =>
+    `${MONEY_PREFIXES.state}raw-backfill/${committee(committeeId)}.json`,
+  rawBackfillPrefix: () => `${MONEY_PREFIXES.state}raw-backfill/`,
   fundingReportKey: (version: string, path: string) =>
     `${MONEY_PREFIXES.reports}${check(version, VERSION, 'version')}/${relPath(path)}`,
   labelsQueue: () => 'pipeline-state/ai/labels-queue.ndjson.gz',

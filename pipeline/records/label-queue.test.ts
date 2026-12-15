@@ -29,7 +29,10 @@ import {
 import {
   LABEL_BODY_ORDER,
   LabelQueueEntrySchema,
+  TIER_RANK,
+  bodyTierRank,
   compareLabelQueue,
+  holderTierRank,
   customIdForLabel,
   enqueueLabels,
   labelAEntries,
@@ -44,7 +47,7 @@ import {
   tagOnlyEntries,
   writeLabelQueue,
 } from './label-queue.ts';
-import type { LabelQueueEntry } from './label-queue.ts';
+import type { LabelQueueEntry, TierRank } from './label-queue.ts';
 
 // The commands-level cases here run with the rubric gate open (an empty issue list); the gate
 // itself is covered in extract/submit.test.ts.
@@ -763,5 +766,151 @@ describe('tag_only entries', () => {
     });
     expect(pages.batches).toHaveLength(1);
     expect(pages.stopped).toBeNull();
+  });
+});
+
+describe('the tier order (5.2)', () => {
+  const D = 'd'.repeat(64);
+  const E = 'e'.repeat(64);
+  // A state body sorted ahead of Congress, so only the tier can put Congress first.
+  const bodySort = new Map([
+    ['nc-house', 1],
+    ['us-house', 10],
+    ['legistar:fixture-county', 2],
+    ['legistar:fixture-city', 3],
+  ]);
+  const bodyTiers = new Map<string, TierRank>([
+    ['nc-house', TIER_RANK.state_legislature],
+    ['us-house', TIER_RANK.federal],
+    ['legistar:fixture-county', TIER_RANK.county],
+    ['legistar:fixture-city', TIER_RANK.local],
+  ]);
+  const order = (entries: readonly LabelQueueEntry[]) =>
+    orderLabelsQueue(entries, bodySort, bodyTiers).map((e) => [e.kind, e.body ?? e.tier]);
+
+  it("a federal label_a precedes a state one whatever their bodies' sort", () => {
+    const entries = [
+      labelEntry('label_a', SHA_A, { body: 'nc-house', last_vote_on: '2026-11-01' }),
+      labelEntry('label_a', SHA_B, { body: 'us-house', last_vote_on: '2026-01-01' }),
+    ];
+    expect(order(entries)).toEqual([
+      ['label_a', 'us-house'],
+      ['label_a', 'nc-house'],
+    ]);
+    // The same with the registry's tiers, and in the comparator the queue is written with.
+    expect(orderLabelsQueue(entries, bodySort).map((e) => e.body)).toEqual([
+      'us-house',
+      'nc-house',
+    ]);
+    expect([...entries].sort(compareLabelQueue).map((e) => e.body)).toEqual([
+      'us-house',
+      'nc-house',
+    ]);
+  });
+
+  it('a county own-words entry follows a state one; a federal one leads; no tier goes last', () => {
+    const page = (sha: string, tier?: TierRank) =>
+      labelEntry('own_words', sha, tier === undefined ? {} : { tier });
+    const entries = [
+      page(SHA_A, TIER_RANK.county),
+      page(SHA_B),
+      page(SHA_C, TIER_RANK.statewide),
+      page(D, TIER_RANK.state_legislature),
+      page(E, TIER_RANK.federal),
+    ];
+    expect(order(entries)).toEqual([
+      ['own_words', TIER_RANK.federal],
+      ['own_words', TIER_RANK.statewide],
+      ['own_words', TIER_RANK.state_legislature],
+      ['own_words', TIER_RANK.county],
+      ['own_words', undefined],
+    ]);
+    expect(
+      [...entries]
+        .reverse()
+        .sort(compareLabelQueue)
+        .map((e) => e.tier),
+    ).toEqual([0, 1, 2, 3, undefined]);
+  });
+
+  it('label_b still first; then each kind by tier, a county body before a city', () => {
+    const entries = [
+      labelEntry('tag_only', SHA_A, { body: 'legistar:fixture-city' }),
+      labelEntry('tag_only', SHA_B, { body: 'legistar:fixture-county' }),
+      labelEntry('issue_screen', SHA_C, { body: 'nc-house' }),
+      labelEntry('label_a', SHA_A, { body: 'nc-house' }),
+      labelEntry('label_b', SHA_B, { body: 'nc-house' }),
+      labelEntry('label_a', SHA_C, { body: 'us-house' }),
+      labelEntry('own_words', D, { tier: TIER_RANK.statewide }),
+    ];
+    expect(order(entries)).toEqual([
+      ['label_b', 'nc-house'],
+      ['label_a', 'us-house'],
+      ['label_a', 'nc-house'],
+      ['issue_screen', 'nc-house'],
+      ['own_words', TIER_RANK.statewide],
+      ['tag_only', 'legistar:fixture-county'],
+      ['tag_only', 'legistar:fixture-city'],
+    ]);
+    expect(orderLabelsQueue([...entries].reverse(), bodySort, bodyTiers)).toEqual(
+      orderLabelsQueue(entries, bodySort, bodyTiers),
+    );
+  });
+
+  it('within a tier, the body sort, then the newest vote, then the hash', () => {
+    const entries = [
+      labelEntry('label_a', SHA_C, { body: 'tx-house', last_vote_on: '2026-10-01' }),
+      labelEntry('label_a', SHA_B, { body: 'nc-house', last_vote_on: '2026-09-01' }),
+      labelEntry('label_a', SHA_A, { body: 'nc-house', last_vote_on: '2026-10-01' }),
+    ];
+    expect(
+      orderLabelsQueue(entries, new Map([...bodySort, ['tx-house', 5]])).map((e) => [
+        e.body,
+        e.last_vote_on,
+      ]),
+    ).toEqual([
+      ['nc-house', '2026-10-01'],
+      ['nc-house', '2026-09-01'],
+      ['tx-house', '2026-10-01'],
+    ]);
+  });
+
+  it("a holder's and a body's tier", () => {
+    expect(holderTierRank('us-president', 'federal')).toBe(TIER_RANK.federal);
+    expect(holderTierRank('governor', 'state')).toBe(TIER_RANK.statewide);
+    expect(holderTierRank('state-senate', 'state')).toBe(TIER_RANK.state_legislature);
+    expect(holderTierRank('sheriff', 'county')).toBe(TIER_RANK.county);
+    expect(holderTierRank('mayor', 'local')).toBe(TIER_RANK.local);
+    expect(holderTierRank('school-board', 'local')).toBe(TIER_RANK.local);
+    expect(holderTierRank('water-district-board', 'special')).toBe(TIER_RANK.local);
+    const levels = new Map([
+      ['county-commission', 'county'],
+      ['city-council', 'local'],
+    ]);
+    const levelOf = (id: string) => levels.get(id) ?? null;
+    expect(bodyTierRank({ tier: 'congress', office_type_ids: ['us-house'] }, levelOf)).toBe(0);
+    expect(bodyTierRank({ tier: 'state', office_type_ids: ['state-house'] }, levelOf)).toBe(2);
+    expect(bodyTierRank({ tier: 'local', office_type_ids: ['county-commission'] }, levelOf)).toBe(
+      3,
+    );
+    expect(bodyTierRank({ tier: 'local', office_type_ids: ['city-council'] }, levelOf)).toBe(4);
+  });
+
+  it('an own-words page carries its tier into the queue, which keeps it', () => {
+    const [entry] = ownWordsEntries(
+      [
+        {
+          pageUrl: 'https://fixture.example.test/p',
+          textSha256: SHA_A,
+          textChars: 10,
+          tier: TIER_RANK.county,
+        },
+      ],
+      0,
+      new Date(FIXTURE_NOW),
+    );
+    expect(entry?.tier).toBe(TIER_RANK.county);
+    expect(LabelQueueEntrySchema.parse(entry).tier).toBe(TIER_RANK.county);
+    expect(() => LabelQueueEntrySchema.parse({ ...entry, tier: 5 })).toThrow();
   });
 });

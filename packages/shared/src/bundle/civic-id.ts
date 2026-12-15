@@ -42,6 +42,7 @@ export type CivicTable =
   | 'person_quotes'
   | 'person_documents'
   | 'executive_actions'
+  | 'executive_action_labels'
   | 'record_body_members'
   | 'record_committees';
 
