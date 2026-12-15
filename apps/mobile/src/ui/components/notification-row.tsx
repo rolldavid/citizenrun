@@ -90,7 +90,12 @@ const DOT: ViewStyle = {
 // The part of a row that is a link while its action is a target of its own.
 const LINK_PART: ViewStyle = { flex: 1, minWidth: 0 };
 const PINNED_ACTION: ViewStyle = { marginTop: space.x2, alignItems: 'flex-end' };
-const ACTION_UNDER: ViewStyle = PINNED_ACTION;
+// A row, so the action stands at the end whatever its own alignment.
+const ACTION_UNDER: ViewStyle = {
+  marginTop: space.x2,
+  flexDirection: 'row',
+  justifyContent: 'flex-end',
+};
 const UNSEEN = {
   'aria-hidden': true,
   accessibilityElementsHidden: true,

@@ -533,7 +533,12 @@ describe('NotificationRow', () => {
           expect(lines.indexOf(under as Element), name).toBeGreaterThan(
             lines.indexOf(first as Element),
           );
-          expect(under instanceof HTMLElement ? under.style.alignItems : '', name).toBe('flex-end');
+          // At the card's end: a row whose content is pushed to its end, so no alignment of the
+          // button's own can move it back to the start.
+          const holder = under instanceof HTMLElement ? under : null;
+          expect(holder?.style.flexDirection, name).toBe('row');
+          expect(holder?.style.justifyContent, name).toBe('flex-end');
+          expect(holder?.firstElementChild?.contains(action), name).toBe(true);
           // Still its own target: the row's link does not hold it.
           expect(row.contains(action), name).toBe(false);
           // The unread dot stays at the end of the row's line.
