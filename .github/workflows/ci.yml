@@ -28,9 +28,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # What this run has to do (D-1038, D-1039): the scope of a branch's change, the test mode, and
-  # for a push of main, staging or production an earlier green full run of the same commit whose
-  # verdict stands. It reads the job token, with read permissions only, for that lookup.
+  # What this run has to do (D-1038, D-1039, D-1041): the scope of a branch's change, whether it
+  # changes a server or image input, the test mode, and for a push of main, staging or production
+  # an earlier green full run of the same commit whose verdict stands. It reads the job token,
+  # with read permissions only, for that lookup.
   plan:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -39,6 +40,7 @@ jobs:
       actions: read
     outputs:
       scope: ${{ steps.plan.outputs.scope }}
+      images: ${{ steps.plan.outputs.images }}
       mode: ${{ steps.plan.outputs.mode }}
       reuse: ${{ steps.plan.outputs.reuse }}
     steps:
@@ -280,7 +282,7 @@ jobs:
           FULL_RESULT: ${{ needs.integration-full.result }}
         run: node scripts/ci-timing/aggregate.ts --suite integration --count 3 --dir "$RUNNER_TEMP/ci-timing"
 
-  # web, images and e2e reach only the app; a branch change outside it skips them (D-1039).
+  # web and e2e reach only the app; a branch change outside it skips them (D-1039).
   web:
     needs: plan
     if: needs.plan.outputs.reuse == '' && needs.plan.outputs.scope == 'full'
@@ -308,9 +310,11 @@ jobs:
           path: apps/mobile/dist
           retention-days: 3
 
+  # The server images run only when a branch changes a server or image input (D-1041 item 2);
+  # main, staging, production and scheduled runs always build them.
   images:
     needs: plan
-    if: needs.plan.outputs.reuse == '' && needs.plan.outputs.scope == 'full'
+    if: needs.plan.outputs.reuse == '' && needs.plan.outputs.images == 'run'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     services:
@@ -539,8 +543,8 @@ jobs:
           echo "range $range"
           ./.gitleaks-bin/gitleaks git --redact --no-banner --config .gitleaks.toml --log-opts="$range"
 
-  # The one verdict over every required job (D-1038, D-1039): each passed, or was skipped by the
-  # plan's scope or by an earlier green run of this commit.
+  # The one verdict over every required job (D-1038, D-1039, D-1041): each passed, or was skipped
+  # by the plan's scope or images output or by an earlier green run of this commit.
   verdict:
     needs: [plan, static, unit, integration, web, images, e2e, audit, secrets]
     if: always()

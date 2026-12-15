@@ -1,7 +1,8 @@
-// The last job of ci.yml: one verdict over every required job (D-1038, D-1039).
+// The last job of ci.yml: one verdict over every required job (D-1038, D-1039, D-1041).
 //   NEEDS_JSON='${{ toJSON(needs) }}' node scripts/ci-timing/verdict.ts
-// Every required job must have passed. The plan's scoped run may skip web, images and e2e; its
-// reuse of an earlier green run of the commit may also skip static. Anything else fails.
+// Every required job must have passed. The plan's scoped run may skip web and e2e, and its
+// images=skip may skip images; its reuse of an earlier green run of the commit may skip all of
+// them and static. Anything else fails.
 import { appendFileSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -16,7 +17,8 @@ export const REQUIRED_JOBS: readonly string[] = [
   'secrets',
 ];
 
-const APP_JOBS: readonly string[] = ['web', 'images', 'e2e'];
+/** The jobs a scoped run skips (D-1039); images follows the plan's own images output (D-1041). */
+const APP_JOBS: readonly string[] = ['web', 'e2e'];
 
 export type Verdict = { readonly ok: boolean; readonly lines: string[]; readonly errors: string[] };
 
@@ -43,6 +45,7 @@ export function verdict(needs: unknown): Verdict {
   const outputs = field(plan, 'outputs');
   const scope = field(outputs, 'scope');
   const reuse = field(outputs, 'reuse');
+  const images = field(outputs, 'images');
   const reuseRun = typeof reuse === 'string' && /^\d+$/.test(reuse) ? reuse : null;
   const reused = reuseRun !== null;
   if (planResult !== 'success') {
@@ -54,6 +57,10 @@ export function verdict(needs: unknown): Verdict {
       lines.push(`${name}: success`);
     } else if (result === 'skipped' && APP_JOBS.includes(name) && (scope === 'scoped' || reused)) {
       lines.push(`${name}: skipped (${reused ? `run ${reuseRun} stands` : 'scoped change'})`);
+    } else if (result === 'skipped' && name === 'images' && (images === 'skip' || reused)) {
+      lines.push(
+        `${name}: skipped (${reused ? `run ${reuseRun} stands` : 'no image input changed'})`,
+      );
     } else if (result === 'skipped' && name === 'static' && reused) {
       lines.push(`${name}: skipped (run ${reuseRun} stands)`);
     } else {
