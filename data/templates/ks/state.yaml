@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'KS'
+name: 'Kansas'
+rules_module: 'ks'
+notes: null

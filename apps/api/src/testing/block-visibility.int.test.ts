@@ -6,7 +6,7 @@ import { buildOpenApiDocument } from '../openapi.ts';
 // blocked pair sees nothing of each other there. The meta-test reads the document's schemas, so a
 // later list of user content fails here until its row is added (D-236).
 
-type MatrixRow = { route: string; file: string; caseName: string; milestone: 5 };
+type MatrixRow = { route: string; file: string; caseName: string; milestone: 5 | 6 };
 
 const PAIRS = 'apps/api/src/routes/users/block-pairs.int.test.ts';
 
@@ -106,6 +106,18 @@ const BLOCK_MATRIX: ReadonlyArray<MatrixRow> = [
     file: PAIRS,
     caseName: 'tagging is refused between the pair',
     milestone: 5,
+  },
+  {
+    route: 'GET /v1/feed',
+    file: PAIRS,
+    caseName: 'feed: a blocked pair sees nothing of each other',
+    milestone: 6,
+  },
+  {
+    route: 'GET /v1/suggestions',
+    file: PAIRS,
+    caseName: 'suggestions: a blocked pair sees nothing',
+    milestone: 6,
   },
   {
     route: 'notification fan-out',

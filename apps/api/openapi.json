@@ -661,6 +661,14 @@
           "nextCursor"
         ]
       },
+      "CarouselScope": {
+        "type": "string",
+        "enum": [
+          "districts",
+          "state",
+          "nation"
+        ]
+      },
       "ClaimCategory": {
         "type": [
           "string",
@@ -2732,6 +2740,7 @@
                   "cannot_block_self",
                   "invalid_parent",
                   "cannot_report_self",
+                  "snapshot_expired",
                   "outcome_not_allowed",
                   "target_gone",
                   "use_legal_hold",
@@ -3218,6 +3227,958 @@
           "rubricVersion",
           "lines",
           "sideRule"
+        ]
+      },
+      "FeedEventInput": {
+        "type": "object",
+        "properties": {
+          "snapshotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 299
+          },
+          "itemKey": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "impression",
+              "dwell",
+              "open",
+              "like",
+              "comment",
+              "repost",
+              "share",
+              "follow",
+              "bookmark",
+              "run",
+              "help"
+            ]
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 600000
+          }
+        },
+        "required": [
+          "snapshotId",
+          "position",
+          "itemKey",
+          "event"
+        ]
+      },
+      "FeedItem": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "post"
+                ]
+              },
+              "post": {
+                "$ref": "#/components/schemas/PostView"
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "post"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "repost"
+                ]
+              },
+              "original": {
+                "$ref": "#/components/schemas/PostView"
+              },
+              "reposts": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/RepostEntry"
+                },
+                "maxItems": 3
+              },
+              "repostCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "original",
+              "reposts",
+              "repostCount"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "office_share"
+                ]
+              },
+              "post": {
+                "$ref": "#/components/schemas/PostView"
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "post"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "run_against"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/OfficeSummary"
+              },
+              "featuredPerson": {
+                "$ref": "#/components/schemas/PersonSummary"
+              },
+              "lastResult": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ResultView"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "office",
+              "featuredPerson",
+              "lastResult"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "sleeper_win"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/OfficeSummary"
+              },
+              "sleeper": {
+                "type": "string",
+                "enum": [
+                  "uncontested",
+                  "close"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/ResultView"
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "office",
+              "sleeper",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "issue_spotlight"
+                ]
+              },
+              "issueId": {
+                "type": "string"
+              },
+              "scope": {
+                "$ref": "#/components/schemas/CarouselScope"
+              },
+              "offices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OfficeSummary"
+                },
+                "minItems": 3,
+                "maxItems": 5
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "issueId",
+              "scope",
+              "offices"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "deadline"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/OfficeSummary"
+              },
+              "election": {
+                "$ref": "#/components/schemas/ElectionView"
+              },
+              "trigger": {
+                "type": "string",
+                "enum": [
+                  "closing",
+                  "opened"
+                ]
+              },
+              "pinned": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "office",
+              "election",
+              "trigger",
+              "pinned"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "new_filing"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/OfficeSummary"
+              },
+              "candidacy": {
+                "$ref": "#/components/schemas/CandidacyView"
+              },
+              "filedCount": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "office",
+              "candidacy",
+              "filedCount"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "paid_offices"
+                ]
+              },
+              "scope": {
+                "$ref": "#/components/schemas/CarouselScope"
+              },
+              "thresholdCents": {
+                "type": "integer"
+              },
+              "offices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OfficeSummary"
+                },
+                "minItems": 3,
+                "maxItems": 5
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "scope",
+              "thresholdCents",
+              "offices"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "results"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/OfficeSummary"
+              },
+              "result": {
+                "$ref": "#/components/schemas/ResultView"
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "office",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "nationwide_story"
+                ]
+              },
+              "officeType": {
+                "$ref": "#/components/schemas/OfficeType"
+              },
+              "electionYear": {
+                "type": "integer"
+              },
+              "states": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "minItems": 3
+              },
+              "offices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/OfficeSummary"
+                },
+                "minItems": 1,
+                "maxItems": 5
+              },
+              "seatsUp": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "unfiledSeats": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "officeType",
+              "electionYear",
+              "states",
+              "offices",
+              "seatsUp",
+              "unfiledSeats"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "suggested_follows"
+                ]
+              },
+              "suggestions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SuggestionView"
+                },
+                "minItems": 1,
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type",
+              "suggestions"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "set_location"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "key": {
+                "type": "string",
+                "maxLength": 128,
+                "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+              },
+              "position": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 299
+              },
+              "snapshotId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "reason": {
+                "$ref": "#/components/schemas/FeedReasonView"
+              },
+              "explore": {
+                "type": "boolean"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "confirm_districts"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "key",
+              "position",
+              "snapshotId",
+              "reason",
+              "explore",
+              "type"
+            ]
+          }
+        ]
+      },
+      "FeedPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedItem"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snapshotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "snapshotCreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endOfFeed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "snapshotId",
+          "snapshotCreatedAt",
+          "endOfFeed"
+        ]
+      },
+      "FeedReason": {
+        "type": "string",
+        "enum": [
+          "follow",
+          "district",
+          "state",
+          "issue",
+          "deadline",
+          "popular",
+          "explore"
+        ]
+      },
+      "FeedReasonView": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/FeedReason"
+          },
+          "labelKey": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "office": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "place": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "issue": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "office",
+              "place",
+              "state",
+              "issue"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "labelKey",
+          "params"
         ]
       },
       "FieldMeta": {
@@ -4153,6 +5114,30 @@
           "status"
         ]
       },
+      "HideFeedItemBody": {
+        "type": "object",
+        "properties": {
+          "snapshotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 299
+          },
+          "itemKey": {
+            "type": "string",
+            "maxLength": 128,
+            "pattern": "^((post|share|office|result|deadline|candidacy):[0-9a-f-]{36}|spotlight:[a-z0-9]+(-[a-z0-9]+)*|paid:(districts|state|nation)|story:[a-z0-9]+(-[a-z0-9]+)*:[0-9]{4}|suggestions|set_location|confirm_districts)$"
+          }
+        },
+        "required": [
+          "snapshotId",
+          "position",
+          "itemKey"
+        ]
+      },
       "ImpactLabel": {
         "type": "string",
         "enum": [
@@ -5066,6 +6051,9 @@
           },
           "flags": {
             "$ref": "#/components/schemas/KillSwitches"
+          },
+          "personalize": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -5098,7 +6086,8 @@
           "calendarFeedEnabled",
           "tagPolicy",
           "bioHeld",
-          "flags"
+          "flags",
+          "personalize"
         ]
       },
       "MeasureDetail": {
@@ -11737,6 +12726,44 @@
           "bodies"
         ]
       },
+      "RecordFeedEventsBody": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedEventInput"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "sessionId",
+          "events"
+        ]
+      },
+      "RecordFeedEventsResponse": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dropped": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "accepted",
+          "dropped"
+        ]
+      },
       "RecordReportCreated": {
         "type": "object",
         "properties": {
@@ -12444,6 +13471,34 @@
         "required": [
           "targetType",
           "targetKey"
+        ]
+      },
+      "RepostEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "author",
+          "note",
+          "createdAt"
         ]
       },
       "RequestExportBody": {
@@ -14113,6 +15168,122 @@
           "kind"
         ]
       },
+      "SuggestionView": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "targetType": {
+                "type": "string",
+                "enum": [
+                  "user"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "co_follow",
+                  "declared_in_district",
+                  "posts_in_district"
+                ]
+              },
+              "reasonLabelKey": {
+                "type": "string"
+              },
+              "user": {
+                "$ref": "#/components/schemas/UserSummary"
+              }
+            },
+            "required": [
+              "targetType",
+              "reason",
+              "reasonLabelKey",
+              "user"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targetType": {
+                "type": "string",
+                "enum": [
+                  "person"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "candidate_in_district",
+                  "candidate_on_issue"
+                ]
+              },
+              "reasonLabelKey": {
+                "type": "string"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              }
+            },
+            "required": [
+              "targetType",
+              "reason",
+              "reasonLabelKey",
+              "person"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targetType": {
+                "type": "string",
+                "enum": [
+                  "office"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "similar_office"
+                ]
+              },
+              "reasonLabelKey": {
+                "type": "string"
+              },
+              "office": {
+                "$ref": "#/components/schemas/OfficeSummary"
+              }
+            },
+            "required": [
+              "targetType",
+              "reason",
+              "reasonLabelKey",
+              "office"
+            ]
+          }
+        ]
+      },
+      "SuggestionViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SuggestionView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "SuspendedReason": {
         "type": "string",
         "enum": [
@@ -14564,6 +15735,9 @@
           },
           "tagPolicy": {
             "$ref": "#/components/schemas/TagPolicy"
+          },
+          "personalize": {
+            "type": "boolean"
           }
         }
       },
@@ -17270,6 +18444,314 @@
           },
           "426": {
             "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/feed": {
+      "get": {
+        "operationId": "getFeed",
+        "tags": [
+          "feed"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "feed.read"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "snapshot_expired",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 12
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "name": "refresh",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the feed snapshot, every item hydrated with current data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The cursor names a snapshot that is gone, too old or not the caller’s.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests, or a continuation inside 30 seconds of the last build.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/feed/events": {
+      "post": {
+        "operationId": "recordFeedEvents",
+        "tags": [
+          "feed"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "feed.events"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordFeedEventsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The events stored and the events dropped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordFeedEventsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/feed/hide": {
+      "post": {
+        "operationId": "hideFeedItem",
+        "tags": [
+          "feed"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "feed.hide"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HideFeedItemBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The item is hidden; a repeat answers the same."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
             "content": {
               "application/json": {
                 "schema": {
@@ -24906,6 +26388,97 @@
           },
           "426": {
             "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/suggestions": {
+      "get": {
+        "operationId": "listSuggestions",
+        "tags": [
+          "feed"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "social.list"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 3
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The best suggestions of the nightly build, never paged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
             "content": {
               "application/json": {
                 "schema": {

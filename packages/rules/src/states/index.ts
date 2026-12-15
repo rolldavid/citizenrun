@@ -1,32 +1,38 @@
 import type { StateRules } from '../types.ts';
+import { akRules } from './ak.ts';
 import { alRules } from './al.ts';
 import { arRules } from './ar.ts';
 import { azRules } from './az.ts';
 import { caRules } from './ca.ts';
 import { coRules } from './co.ts';
 import { dcRules } from './dc.ts';
+import { flRules } from './fl.ts';
 import { gaRules } from './ga.ts';
 import { hiRules } from './hi.ts';
 import { iaRules } from './ia.ts';
 import { idRules } from './id.ts';
 import { ilRules } from './il.ts';
 import { inRules } from './in.ts';
+import { ksRules } from './ks.ts';
 import { kyRules } from './ky.ts';
 import { laRules } from './la.ts';
 import { maRules } from './ma.ts';
 import { mdRules } from './md.ts';
 import { meRules } from './me.ts';
+import { miRules } from './mi.ts';
 import { mnRules } from './mn.ts';
 import { moRules } from './mo.ts';
 import { msRules } from './ms.ts';
 import { mtRules } from './mt.ts';
 import { ncRules } from './nc.ts';
+import { ndRules } from './nd.ts';
 import { neRules } from './ne.ts';
 import { njRules } from './nj.ts';
 import { nmRules } from './nm.ts';
 import { nvRules } from './nv.ts';
 import { nyRules } from './ny.ts';
 import { ohRules } from './oh.ts';
+import { okRules } from './ok.ts';
 import { orRules } from './or.ts';
 import { paRules } from './pa.ts';
 import { scRules } from './sc.ts';
@@ -41,34 +47,40 @@ import { wvRules } from './wv.ts';
 
 /** The state rules modules by two-letter code; a state with no module yet is absent. */
 export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, StateRules>([
+  ['AK', akRules],
   ['AL', alRules],
   ['AR', arRules],
   ['AZ', azRules],
   ['CA', caRules],
   ['CO', coRules],
   ['DC', dcRules],
+  ['FL', flRules],
   ['GA', gaRules],
   ['HI', hiRules],
   ['IA', iaRules],
   ['ID', idRules],
   ['IL', ilRules],
   ['IN', inRules],
+  ['KS', ksRules],
   ['KY', kyRules],
   ['LA', laRules],
   ['MA', maRules],
   ['MD', mdRules],
   ['ME', meRules],
+  ['MI', miRules],
   ['MN', mnRules],
   ['MO', moRules],
   ['MS', msRules],
   ['MT', mtRules],
   ['NC', ncRules],
+  ['ND', ndRules],
   ['NE', neRules],
   ['NJ', njRules],
   ['NM', nmRules],
   ['NV', nvRules],
   ['NY', nyRules],
   ['OH', ohRules],
+  ['OK', okRules],
   ['OR', orRules],
   ['PA', paRules],
   ['SC', scRules],

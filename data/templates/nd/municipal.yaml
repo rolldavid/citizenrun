@@ -1,0 +1,695 @@
+# North Dakota: municipalities and townships (the municipal fragment, D-950).
+schema_version: 1
+state: 'ND'
+calendar_pages:
+  - url: 'https://bismarcknd.gov/1197/Vote'
+    scope: 'city'
+    notes: 'City of Bismarck: the city election date, the petition filing deadline and the offices on the next city ballot'
+government_types:
+  - key: 'city'
+    kind: 'city'
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://ndlegis.gov/cencode/t40c14.pdf'
+      quote: 'The following officers must be elected in each city operating under the council form of government:'
+      citation: 'N.D.C.C. § 40-14-01'
+    offices:
+      # Fargo's board of city commissioners (commission system, chapters 40-09 and 40-15).
+      - key: 'fargo-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Fargo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://fargond.gov/city-government/city-commission'
+            quote: 'The Mayor and four Commissioners are elected at large, meaning that every citizen has an opportunity to vote for each of them.'
+            citation: 'City of Fargo, City Commission'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://fargond.gov/city-government/city-commission'
+          quote: 'The Mayor and four Commissioners are elected at large, meaning that every citizen has an opportunity to vote for each of them.'
+          citation: 'City of Fargo, City Commission'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t40c09.pdf'
+          quote: 'Each commissioner and the president of the board of city commissioners shall hold office for four years commencing on the first day of July of the year in which the officer was elected and until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 40-09-04'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t40c09.pdf'
+          quote: 'Each commissioner and the president of the board of city commissioners shall hold office for four years commencing on the first day of July of the year in which the officer was elected and until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 40-09-04'
+        schedule: 'nd_muni_city'
+        track_set: 'nd_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. § 40-21-06'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the city'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+          - kind: 'residency'
+            value: 'resident of the city for at least nine months before the election'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fargo-city-commissioners'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Fargo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of City Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://fargond.gov/city-government/city-commission'
+            quote: 'The Mayor and four Commissioners are elected at large, meaning that every citizen has an opportunity to vote for each of them.'
+            citation: 'City of Fargo, City Commission'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: 'https://fargond.gov/city-government/city-commission'
+          quote: 'The Mayor and four Commissioners are elected at large, meaning that every citizen has an opportunity to vote for each of them.'
+          citation: 'City of Fargo, City Commission'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://fargond.gov/city-government/city-commission'
+          quote: 'Commissioners are elected for four-year terms and are limited to three consecutive terms.'
+          citation: 'City of Fargo, City Commission'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://fargond.gov/city-government/city-commission'
+          quote: 'Commissioners are elected for four-year terms and are limited to three consecutive terms.'
+          citation: 'City of Fargo, City Commission'
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t40c15.pdf'
+          quote: 'The term of each elective officer in a city operating under the commission system of government commences on the first day of July of the year in which the officer is elected.'
+          citation: 'N.D.C.C. § 40-15-03'
+        schedule: 'nd_muni_city'
+        track_set: 'nd_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. § 40-21-06'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the city'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+          - kind: 'residency'
+            value: 'resident of the city for at least nine months before the election'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://ndlegis.gov/cencode/t40c09.pdf'
+          quote: 'The commission shall establish by ordinance a procedure whereby one-half of all commissioners, as nearly as practicable, are elected biennially.'
+          citation: 'N.D.C.C. § 40-09-04'
+      # Bismarck's board of city commissioners; its president is the type's mayor entry below.
+      - key: 'bismarck-city-commissioners'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Bismarck city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of City Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://bismarcknd.gov/Directory.aspx?did=21'
+            quote: 'The City of Bismarck’s City Commission has four City Commissioners and one President of the Commission, the Mayor.'
+            citation: 'City of Bismarck, City Commission'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: 'https://bismarcknd.gov/Directory.aspx?did=21'
+          quote: 'The City of Bismarck’s City Commission has four City Commissioners and one President of the Commission, the Mayor.'
+          citation: 'City of Bismarck, City Commission'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://bismarcknd.gov/Directory.aspx?did=21'
+          quote: 'Commissioners and the Mayor are elected for four-year terms.'
+          citation: 'City of Bismarck, City Commission'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t40c15.pdf'
+          quote: 'The term of each elective officer in a city operating under the commission system of government commences on the first day of July of the year in which the officer is elected.'
+          citation: 'N.D.C.C. § 40-15-03'
+        schedule: 'nd_muni_city'
+        track_set: 'nd_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. § 40-21-06'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the city'
+            source_url: 'https://bismarcknd.gov/1197/Vote'
+            quote: 'Any person who is a qualified elector and a resident of the City of Bismarck is qualified to be a member of the Board of City Commissioners and Board of Park Commissioners.'
+            citation: 'City of Bismarck, City Elections'
+          - kind: 'residency'
+            value: 'resident of the city for at least nine months before the election'
+            source_url: 'https://bismarcknd.gov/1197/Vote'
+            quote: 'Election candidates must be over the age of 18 years and have been a resident of the City of Bismarck for at least nine months prior to the election.'
+            citation: 'City of Bismarck, City Elections'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://ndlegis.gov/cencode/t40c09.pdf'
+          quote: 'The commission shall establish by ordinance a procedure whereby one-half of all commissioners, as nearly as practicable, are elected biennially.'
+          citation: 'N.D.C.C. § 40-09-04'
+      # Minot's city council (modern council form, chapter 40-04.1).
+      - key: 'minot-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Minot city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://minotnd.gov/252/City-Council'
+            quote: 'The governing body of the City of Minot is the city council, which is composed of seven (7) members, one (1) being the mayor and six (6) being aldermen.'
+            citation: 'Minot Code of Ordinances, ch. 2, arts. II and III'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://minotnd.gov/252/City-Council'
+          quote: 'The governing body of the City of Minot is the city council, which is composed of seven (7) members, one (1) being the mayor and six (6) being aldermen.'
+          citation: 'Minot Code of Ordinances, ch. 2, arts. II and III'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://minotnd.gov/252/City-Council'
+          quote: 'The Mayor shall be elected at large and shall hold office for four years and until his successor is elected and qualified.'
+          citation: 'Minot Code of Ordinances, ch. 2, arts. II and III'
+        term_limit_terms: null
+        term_start:
+          value: { month: 6, day: null, nth_weekday: { n: 4, weekday: tue }, year_offset: 0 }
+          source_url: 'https://minotnd.gov/252/City-Council'
+          quote: 'The term of office of the mayor shall commence on the fourth Tuesday in June in the year in which elected and shall continue until his or her successor is elected and qualified.'
+          citation: 'Minot Code of Ordinances, ch. 2, arts. II and III'
+        schedule: 'nd_muni_city'
+        track_set: 'nd_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. § 40-21-06'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the city'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+          - kind: 'residency'
+            value: 'resident of the city for at least nine months before the election'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not hold another city office or one paid from the city treasury'
+            source_url: 'https://ndlegis.gov/cencode/t40c04-1.pdf'
+            quote: 'A city council member is not eligible for any other office the salary of which is payable out of the city treasury and may not hold any other office under the city government.'
+            citation: 'N.D.C.C. § 40-04.1-04'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'minot-aldermen'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Minot city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://minotnd.gov/252/City-Council'
+            quote: 'The governing body of the City of Minot is the city council, which is composed of seven (7) members, one (1) being the mayor and six (6) being aldermen.'
+            citation: 'Minot Code of Ordinances, ch. 2, arts. II and III'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://minotnd.gov/252/City-Council'
+          quote: 'The governing body of the City of Minot is the city council, which is composed of seven (7) members, one (1) being the mayor and six (6) being aldermen.'
+          citation: 'Minot Code of Ordinances, ch. 2, arts. II and III'
+        # The council roster: three terms "June 2026 - June 2030" and three ending June 2028.
+        stagger:
+          - group: 'A'
+            seats: 3
+            every: 4
+            first: 2026
+          - group: 'B'
+            seats: 3
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: 'https://minotnd.gov/252/City-Council'
+          quote: 'The terms of aldermen of the city council shall be four (4) years, or until their successors are elected and qualified.'
+          citation: 'Minot Code of Ordinances, ch. 2, arts. II and III'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t40c04-1.pdf'
+          quote: 'The terms of members of the council is four years, commencing on the first of July of the year in which the member was elected and until their successors are elected and qualified.'
+          citation: 'N.D.C.C. § 40-04.1-01'
+        schedule: 'nd_muni_city'
+        track_set: 'nd_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. § 40-21-06'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the city'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+          - kind: 'residency'
+            value: 'resident of the city for at least nine months before the election'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not hold another city office or one paid from the city treasury'
+            source_url: 'https://ndlegis.gov/cencode/t40c04-1.pdf'
+            quote: 'A city council member is not eligible for any other office the salary of which is payable out of the city treasury and may not hold any other office under the city government.'
+            citation: 'N.D.C.C. § 40-04.1-04'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Every city elects its executive officer: the mayor of a council or modern council city, or
+      # the president of the board of city commissioners of a commission city (40-01-01(2),
+      # 40-04.1-01, 40-14-01, 40-15-01). Fargo and Minot have their own entries above.
+      - key: 'mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^(?!(Fargo city|Minot city)$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t40c01.pdf'
+            quote: '2. "Executive officer" means the mayor in council cities or the president of the board of city commissioners in commission cities.'
+            citation: 'N.D.C.C. § 40-01-01(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t40c01.pdf'
+          quote: '2. "Executive officer" means the mayor in council cities or the president of the board of city commissioners in commission cities.'
+          citation: 'N.D.C.C. § 40-01-01(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t40c08.pdf'
+          quote: 'The mayor shall be a qualified elector within the city and shall hold office for four years and until a successor is elected and qualified.'
+          citation: 'N.D.C.C. § 40-08-14'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t40c14.pdf'
+          quote: 'Under the city council form of government, the term of each elective officer commences on the first day of July of the year in which the officer is elected.'
+          citation: 'N.D.C.C. § 40-14-03'
+        schedule: 'nd_muni_city'
+        track_set: 'nd_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. § 40-21-06'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the city'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+          - kind: 'residency'
+            value: 'resident of the city for at least nine months before the election'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The city council or board of city commissioners: "not less than three" members (40-08-03,
+      # 40-09-01) or "not less than four" (40-04.1-01), changed by each city's vote (40-06-09), so
+      # every city no entry above sizes gets this entry's office (PIPE-expand step 2).
+      - key: 'city-governing-body'
+        office_type: 'city-council'
+        applies_to: null
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t40c08.pdf'
+          quote: 'Council members shall hold office for four years and until their successors are elected and qualified.'
+          citation: 'N.D.C.C. § 40-08-06'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t40c14.pdf'
+          quote: 'Under the city council form of government, the term of each elective officer commences on the first day of July of the year in which the officer is elected.'
+          citation: 'N.D.C.C. § 40-14-03'
+        schedule: 'nd_muni_city'
+        track_set: 'nd_muni_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. § 40-21-06'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the city'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+          - kind: 'residency'
+            value: 'resident of the city for at least nine months before the election'
+            source_url: 'https://ndlegis.gov/cencode/t40c13.pdf'
+            quote: 'A person is not eligible to hold an elective municipal office unless that person is a qualified elector of the municipality and has been a resident of the municipality for at least nine months preceding the election.'
+            citation: 'N.D.C.C. § 40-13-01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'township'
+    kind: 'township'
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+      quote: 'The elected officers of a civil township must be:'
+      citation: 'N.D.C.C. § 58-05-02'
+    offices:
+      # Three supervisors, one elected at each annual meeting for three years (58-05-02); a township
+      # whose electors chose five (58-04-02.1) is a local exception left to its notices (D-330).
+      - key: 'township-supervisors'
+        office_type: 'township-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://ndlegis.gov/cencode/t58c04.pdf'
+            quote: 'At the annual township meeting or a special meeting, the electors of the township may approve expansion of the board of township supervisors from three to five members.'
+            citation: 'N.D.C.C. § 58-04-02.1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://ndlegis.gov/cencode/t58c04.pdf'
+          quote: 'At the annual township meeting or a special meeting, the electors of the township may approve expansion of the board of township supervisors from three to five members.'
+          citation: 'N.D.C.C. § 58-04-02.1'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 3
+            first: 2024
+          - group: 'B'
+            seats: 1
+            every: 3
+            first: 2025
+          - group: 'C'
+            seats: 1
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+          quote: 'In townships with three-member boards of township supervisors, one supervisor must be elected at each annual township meeting and shall hold office for a term of three years.'
+          citation: 'N.D.C.C. § 58-05-02'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_muni_township_meeting'
+        track_set: 'nd_muni_meeting'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified to vote at a township meeting'
+            source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+            quote: 'Every person qualified to vote at a township meeting is eligible to any township office.'
+            citation: 'N.D.C.C. § 58-05-01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'township-clerk'
+        office_type: 'township-officer'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+            quote: '2. One township clerk.'
+            citation: 'N.D.C.C. § 58-05-02(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+          quote: '2. One township clerk.'
+          citation: 'N.D.C.C. § 58-05-02(2)'
+        # Elected in even-numbered years (58-05-04).
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 2
+            first: 2026
+        term_years:
+          value: 2
+          source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+          quote: 'The other elective officers must be elected every two years and shall hold their respective offices for a term of two years.'
+          citation: 'N.D.C.C. § 58-05-02'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_muni_township_meeting'
+        track_set: 'nd_muni_meeting'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified to vote at a township meeting'
+            source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+            quote: 'Every person qualified to vote at a township meeting is eligible to any township office.'
+            citation: 'N.D.C.C. § 58-05-01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'township-treasurer'
+        office_type: 'township-officer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+            quote: '4. One treasurer.'
+            citation: 'N.D.C.C. § 58-05-02(4)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+          quote: '4. One treasurer.'
+          citation: 'N.D.C.C. § 58-05-02(4)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 2
+            first: 2026
+        term_years:
+          value: 2
+          source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+          quote: 'The other elective officers must be elected every two years and shall hold their respective offices for a term of two years.'
+          citation: 'N.D.C.C. § 58-05-02'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_muni_township_meeting'
+        track_set: 'nd_muni_meeting'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified to vote at a township meeting'
+            source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+            quote: 'Every person qualified to vote at a township meeting is eligible to any township office.'
+            citation: 'N.D.C.C. § 58-05-01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Elected unless the annual meeting made the office appointive or contracted it out (58-05-02):
+      # those townships are local exceptions left to their notices (D-330).
+      - key: 'township-assessor'
+        office_type: 'township-officer'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+            quote: '3. One assessor except as herein provided.'
+            citation: 'N.D.C.C. § 58-05-02(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+          quote: '3. One assessor except as herein provided.'
+          citation: 'N.D.C.C. § 58-05-02(3)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 2
+            first: 2026
+        term_years:
+          value: 2
+          source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+          quote: 'The other elective officers must be elected every two years and shall hold their respective offices for a term of two years.'
+          citation: 'N.D.C.C. § 58-05-02'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+          quote: 'In any township in which an assessor is elected at the annual township meeting, the term of office of the assessor elected at such meeting commences on the first Monday in January next succeeding that election.'
+          citation: 'N.D.C.C. § 58-05-03.1'
+        schedule: 'nd_muni_township_meeting'
+        track_set: 'nd_muni_meeting'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified to vote at a township meeting'
+            source_url: 'https://ndlegis.gov/cencode/t58c05.pdf'
+            quote: 'Every person qualified to vote at a township meeting is eligible to any township office.'
+            citation: 'N.D.C.C. § 58-05-01'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

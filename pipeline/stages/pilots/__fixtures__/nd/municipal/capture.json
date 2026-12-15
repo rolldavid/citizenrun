@@ -1,0 +1,26 @@
+{
+  "state": "ND",
+  "counties": [
+    "38015",
+    "38017",
+    "38101"
+  ],
+  "captured_at": "2026-12-15T00:53:45.740Z",
+  "stage1_finished_at": "2026-12-14T05:04:05.797Z",
+  "stage2_finished_at": "2026-12-04T11:38:43.717Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 6,
+    "district_fallbacks": 0,
+    "geometry": 6,
+    "listing": 5,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 38015, 38017, 38101 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut the counties to the state and 5 units: 171371, 131872, 184081, 110214, 110297.",
+    "Kept no stage 2 office ref: the municipal and township offices read none."
+  ]
+}

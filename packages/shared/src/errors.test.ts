@@ -127,6 +127,11 @@ const SOCIAL_CODE_STATUSES: Record<string, number> = {
   cannot_report_self: 422,
 };
 
+// The feed's code (FEED area).
+const FEED_CODE_STATUSES: Record<string, number> = {
+  snapshot_expired: 409,
+};
+
 // The codes the moderation admin routes answer with: status, developer message and `errors:` text,
 // written out by hand. Five of them were registered earlier for the records routes (D-980).
 const ADMIN_MODERATION_CODES: Record<string, { status: number; message: string; text: string }> = {
@@ -389,7 +394,16 @@ describe('error registry', () => {
     expect(ERROR_CODES.internal).toEqual({ status: 500, message: 'Internal error.' });
   });
 
-  it('holds exactly the starting, account, bundle, civic, run, record, social and admin moderation codes', () => {
+  it('snapshot_expired is 409', () => {
+    expect(ERROR_CODES.snapshot_expired).toEqual({
+      status: FEED_CODE_STATUSES['snapshot_expired'],
+      message: "The feed snapshot is gone, expired or not the caller's.",
+    });
+    expect(new ApiError('snapshot_expired').status).toBe(409);
+    expect(errors.snapshot_expired).toBe('Your feed has changed. Refresh to see the latest.');
+  });
+
+  it('holds exactly the starting, account, bundle, civic, run, record, social, feed and admin moderation codes', () => {
     expect(Object.keys(ERROR_CODES).sort()).toEqual(
       [
         ...new Set([
@@ -401,6 +415,7 @@ describe('error registry', () => {
           ...Object.keys(RECORD_CODE_STATUSES),
           ...Object.keys(RECORD_ADMIN_CODE_STATUSES),
           ...Object.keys(SOCIAL_CODE_STATUSES),
+          ...Object.keys(FEED_CODE_STATUSES),
           ...Object.keys(ADMIN_MODERATION_CODES),
         ]),
       ].sort(),
@@ -540,7 +555,6 @@ describe('error registry', () => {
 
   it('no later code is registered', () => {
     for (const code of [
-      'snapshot_expired',
       'repost_not_allowed',
       'report_target_empty',
       'help_not_available',

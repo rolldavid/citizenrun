@@ -217,6 +217,7 @@ export const MeSchema = z
     unreadNotifications: z.number().int().min(0).max(1000),
     calendarFeedEnabled: z.boolean(),
     ...MeSocialFieldsSchema.shape,
+    personalize: z.boolean(),
   })
   .meta({ id: 'Me' });
 
@@ -474,6 +475,9 @@ export const ExportFileSchema = z
       }),
     ),
     copyrightStrikes: ExportFileSocialSectionsSchema.shape.copyrightStrikes,
+    // The items the user hid from their feed, and their feed weights.
+    feedHides: z.array(z.object({ itemKey: z.string(), createdAt: z.iso.datetime() })),
+    affinities: z.array(z.object({ kind: z.string(), key: z.string(), weight: z.number() })),
     // Every record report the user filed; never the deciding admin or the decision note.
     recordReportsFiled: z.array(
       z.strictObject({
@@ -517,6 +521,7 @@ export const UpdateMeBodySchema = z
     avatarUploadKey: z.string().min(1).max(200).nullable().optional(),
     locale: z.literal('en').optional(),
     tagPolicy: TagPolicySchema.optional(),
+    personalize: z.boolean().optional(),
   })
   .meta({ id: 'UpdateMeBody' });
 

@@ -156,6 +156,9 @@ describe('rate-limit policies', () => {
       'report.create': [
         { subject: 'user', action: 'report', limit: 10, window: '1m', store: 'db' },
       ],
+      'feed.read': [{ subject: 'user', action: 'feed', limit: 120, window: '1m', store: 'db' }],
+      'feed.events': [{ subject: 'user', action: 'feed_ev', limit: 6, window: '1m', store: 'db' }],
+      'feed.hide': [{ subject: 'user', action: 'feed_hide', limit: 60, window: '1m', store: 'db' }],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
       ],

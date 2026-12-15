@@ -1,0 +1,404 @@
+schema_version: 1
+state: 'FL'
+special_districts:
+  # D-321: fire first. Chapter 191 governs every independent special fire control district and
+  # supersedes the special acts on its board (s. 191.004); a board kept at three members by a
+  # special act of 1997 or later, or one appointed collectively, stays on this default until a
+  # source names it.
+  - key: 'independent-special-fire-control-district'
+    enabling_statute:
+      value: 'Chapter 191, F.S. (Independent Special Fire Control District Act)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.004'
+      quote: 'Each district, regardless of any other, more specific provision of any special act or general law of local application creating the charter of the district, shall comply with this act.'
+      citation: 's. 191.004, F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+      quote: 'The board shall be elected in nonpartisan elections by the electors of the district.'
+      citation: 's. 191.005(1)(a), F.S.'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['fire']
+    offices:
+      - key: 'fire-control-district-commissioners'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+            quote: 'the business affairs of each district shall be conducted and administered by a five-member board.'
+            citation: 's. 191.005(1)(a), F.S.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'the business affairs of each district shall be conducted and administered by a five-member board.'
+          citation: 's. 191.005(1)(a), F.S.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'each member shall be elected for a term of 4 years and serve until the member’s successor assumes office.'
+          citation: 's. 191.005(1)(a), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'The board shall be elected in nonpartisan elections by the electors of the district.'
+          citation: 's. 191.005(1)(a), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range:
+          min_cents: 0
+          max_cents: 600000
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'Members of the board may each be paid a salary or honorarium to be determined by at least a majority plus one vote of the board, which salary or honorarium may not exceed $500 per month for each member.'
+          citation: 's. 191.005(4), F.S.'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district when qualifying and throughout the term'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+            quote: 'Each member of the board must be a qualified elector at the time he or she qualifies and continually throughout his or her term.'
+            citation: 's. 191.005(2), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Seats 1, 3 and 5 and seats 2 and 4 are elected at alternate general elections, and which
+        # pair a district elects in a year is its own (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/191.005'
+          quote: 'However, in the first election following the effective date of this act, seats 1, 3, and 5 shall be designated for 4-year terms and seats 2 and 4 shall be designated for 2-year terms.'
+          citation: 's. 191.005(1)(b)3., F.S.'
+  # Water: single-purpose water control districts, whose supervisors the landowners elect one vote
+  # per acre (s. 298.11), with the exemption from the popular-election transition of s. 189.041(5).
+  # The Broward County districts, whose special acts the county's 2026 general election notice shows
+  # elected by the voters, are left out.
+  - key: 'water-control-district'
+    enabling_statute:
+      value: 'Chapter 298, F.S. (water control districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/189.041'
+      quote: 'Those districts established as single-purpose water control districts, and which continue to act as single-purpose water control districts, pursuant to chapter 298, pursuant to a special act, pursuant to a local government ordinance, or pursuant to a judicial decree, shall be exempt from the provisions of this section.'
+      citation: 's. 189.041(5), F.S.'
+    elected:
+      value: false
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/298.11'
+      quote: 'At the election, each and every acre of assessable land in the district shall represent one share, and each owner shall be entitled to one vote in person or by proxy in writing duly signed, for every acre of assessable land owned by him or her in the district, and the three persons receiving the highest number of votes shall be declared elected as supervisors.'
+      citation: 's. 298.11(2), F.S.'
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+        - '63 - FLOOD CONTROL'
+        - '64 - IRRIGATION'
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '^(?!(broward county|central broward|old plantation|sunshine|pine ?tree) )(.+ )?water control( \(drainage\)| drainage)? district'
+    offices: []
+  # Soil and water conservation districts (chapter 582).
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'Chapter 582, F.S. (soil and water conservation districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.18'
+      quote: 'The election of supervisors for each soil and water conservation district shall be held every 2 years, with one supervisor elected from each of the five numbered subdivisions created by the department pursuant to s. 582.15(4).'
+      citation: 's. 582.18(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.18'
+      quote: 'All qualified electors residing within the district shall be eligible to vote in such election.'
+      citation: 's. 582.18(1)(c), F.S.'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['soil( and)?( water)? conservation district$']
+    offices:
+      - key: 'soil-water-conservation-district-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.19'
+            quote: 'The governing body of the district shall consist of five supervisors, elected as provided in s. 582.18.'
+            citation: 's. 582.19(1), F.S.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.19'
+          quote: 'The governing body of the district shall consist of five supervisors, elected as provided in s. 582.18.'
+          citation: 's. 582.19(1), F.S.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.19'
+          quote: 'The term of office of each supervisor shall be 4 years, except that two supervisors shall be elected to serve for initial terms of 2 years, respectively, from the date of their election as provided in this chapter.'
+          citation: 's. 582.19(2), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.18'
+          quote: 'The office of the supervisor of a soil and water conservation district is a nonpartisan office, and candidates for such office are prohibited from campaigning or qualifying for election based on party affiliation.'
+          citation: 's. 582.18(1), F.S.'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.19'
+          quote: 'A supervisor shall receive no compensation for her or his services, but she or he shall, with approval of the supervisors of the district, be reimbursed for travel expenses as provided in s. 112.061.'
+          citation: 's. 582.19(2), F.S.'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'eligible voter who resides in the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.19'
+            quote: 'To qualify to serve on the governing body of a district, a supervisor must be an eligible voter who resides in the district and who:'
+            citation: 's. 582.19(1)(a), F.S.'
+          - kind: 'other'
+            value: 'engaged in agriculture (or retired after 10 years of it), employed by an agricultural producer, or owning, leasing or employed on land classified as agricultural'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.19'
+            quote: 'Is actively engaged in, or retired after 10 years of being engaged in, agriculture as defined in s. 570.02;'
+            citation: 's. 582.19(1)(a)1.-3., F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # One supervisor from each numbered subdivision at each biennial election; which
+        # subdivisions a district elects in a year is its own (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/582.18'
+          quote: 'In the case of a newly created district participating in a regular election for the first time, candidates shall be elected from district subdivisions 1, 3, and 5 for terms of 4 years, and candidates shall be elected from district subdivisions 2 and 4 for initial terms of 2 years.'
+          citation: 's. 582.18(1)(c), F.S.'
+  # Then the other elected kinds, largest unit count first: mosquito control districts (chapter
+  # 388). Three commissioners on the county officers' cycle is the default; a board that resolved
+  # to sit five or to stagger its terms (s. 388.101(2), (3)) stays on it until a source names it.
+  - key: 'mosquito-control-district'
+    enabling_statute:
+      value: 'Chapter 388, F.S. (mosquito control special districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+      quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+      citation: 's. 388.101(1), F.S.'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns: ['mosquito']
+    offices:
+      - key: 'mosquito-control-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+            quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+            citation: 's. 388.101(1), F.S.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        # The constitutional county officers are chosen in each year that is a multiple of 4
+        # (s. 100.041(1)).
+        stagger:
+          - { group: 'A', seats: 3, every: 4, first: 2024 }
+        term_years:
+          value: 4
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'The three persons receiving the highest number of votes cast in the general election shall serve 4 years and shall take office at the same time as do other county officers, on the first Tuesday after the first Monday in January next after their election, and serve on the same cycle as do other constitutional county officers.'
+          citation: 's. 388.101(1), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+          quote: 'Following the creation of the district, and in the general election each 4 years thereafter, the district board of commissioners shall be elected on a nonpartisan basis by the electors of the district.'
+          citation: 's. 388.101(1), F.S.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'resident registered elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/388.101'
+            quote: 'Members of the district board of commissioners shall be resident registered electors.'
+            citation: 's. 388.101(5), F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Mobile home park recreation districts (s. 418.30): nine elected trustees, elected each year on
+  # the date the creating ordinance sets, so the schedule gives no contest (D-330).
+  - key: 'mobile-home-park-recreation-district'
+    enabling_statute:
+      value: 'Sections 418.30-418.309, F.S. (mobile home park recreation districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/418.30'
+      quote: 'Each such district shall be limited to the boundaries of a mobile home park and shall be established by an ordinance approved by a vote of the electors residing in the proposed district.'
+      citation: 's. 418.30, F.S.'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/418.302'
+      quote: 'The governing body of a recreation district created pursuant to s. 418.30 shall consist of a nine-member board of trustees elected by the electors of the district.'
+      citation: 's. 418.302(1), F.S.'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS', '61 - PARKS AND RECREATION']
+      name_patterns: ['mobile home (park )?recreation district$']
+    offices:
+      - key: 'mobile-home-park-recreation-district-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Trustee'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/418.302'
+            quote: 'The governing body of a recreation district created pursuant to s. 418.30 shall consist of a nine-member board of trustees elected by the electors of the district.'
+            citation: 's. 418.302(1), F.S.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/418.302'
+          quote: 'The governing body of a recreation district created pursuant to s. 418.30 shall consist of a nine-member board of trustees elected by the electors of the district.'
+          citation: 's. 418.302(1), F.S.'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/418.302'
+          quote: 'Thereafter, elections for the board of trustees shall be held annually on a date to be specified in the ordinance creating the district, and those persons elected after the initial election shall be elected to serve for terms of 2 years each.'
+          citation: 's. 418.302(3), F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_ordinance_date'
+        track_set: 'fl_district_ordinance_petition'
+        partisan: null
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/418.302'
+          quote: 'The trustees may not receive any compensation for their services, but shall be entitled to be reimbursed from funds of the district for any authorized disbursements they may properly incur in behalf of the district.'
+          citation: 's. 418.302(4), F.S.'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/418.302'
+            quote: 'A person desiring to have her or his name placed on the ballot for election as a trustee of the district shall be a qualified elector of the district and shall present a written petition, signed by the applicant and not fewer than 25 other electors of the district, to the supervisor of elections of the county not less than 60 days prior to the date of the election.'
+            citation: 's. 418.302(1), F.S.'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/418.302'
+          quote: 'Thereafter, elections for the board of trustees shall be held annually on a date to be specified in the ordinance creating the district, and those persons elected after the initial election shall be elected to serve for terms of 2 years each.'
+          citation: 's. 418.302(3), F.S.'
+  # Then the appointed kinds, largest unit count first: no public office and no placeholder.
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'Chapter 421, part I, F.S. (housing authorities)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/421.05'
+      quote: 'When the governing body of a city adopts a resolution as aforesaid, the mayor, with the approval of the governing body, shall promptly appoint no fewer than five persons, and no more than seven persons, as commissioners of the authority created for such city.'
+      citation: 's. 421.05(1), F.S.'
+    elected:
+      value: false
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/421.05'
+      quote: 'When the governing body of a city adopts a resolution as aforesaid, the mayor, with the approval of the governing body, shall promptly appoint no fewer than five persons, and no more than seven persons, as commissioners of the authority created for such city.'
+      citation: 's. 421.05(1), F.S.'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['housing authority']
+    offices: []
+  - key: 'local-workforce-development-board'
+    enabling_statute:
+      value: 'Section 445.007, F.S. (local workforce development boards)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/445.007'
+      quote: 'One local workforce development board shall be appointed in each designated service delivery area and shall serve as the local workforce development board pursuant to Pub. L. No. 113-128.'
+      citation: 's. 445.007(1), F.S.'
+    elected:
+      value: false
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/445.007'
+      quote: 'One local workforce development board shall be appointed in each designated service delivery area and shall serve as the local workforce development board pursuant to Pub. L. No. 113-128.'
+      citation: 's. 445.007(1), F.S.'
+    classifier:
+      function_names: ['89 - OTHER SINGLE FUNCTION DISTRICTS']
+      name_patterns: ['workforce', 'careersource', 'jobs and education partnership']
+    offices: []
+  - key: 'housing-finance-authority'
+    enabling_statute:
+      value: 'Chapter 159, part IV, F.S. (housing finance authorities)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/159.605'
+      quote: 'Each housing finance authority shall be composed of not less than five members appointed by the governing body of the county for which the housing finance authority is created, one of whom shall be designated chair.'
+      citation: 's. 159.605(1), F.S.'
+    elected:
+      value: false
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/159.605'
+      quote: 'Each housing finance authority shall be composed of not less than five members appointed by the governing body of the county for which the housing finance authority is created, one of whom shall be designated chair.'
+      citation: 's. 159.605(1), F.S.'
+    classifier:
+      function_names: ['42 - MORTGAGE CREDIT', '50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['housing finance authority']
+    offices: []
+  - key: 'childrens-services-council'
+    enabling_statute:
+      value: 'Section 125.901, F.S. (children’s services independent special districts)'
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.901'
+      quote: 'Each county may by ordinance create an independent special district, as defined in ss. 189.012 and 200.001 (8)(e), to provide funding for children’s services throughout the county in accordance with this section.'
+      citation: 's. 125.901(1), F.S.'
+    elected:
+      value: false
+      source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/125.901'
+      quote: 'The remaining five members shall be appointed by the Governor, and shall, to the extent possible, represent the demographic diversity of the population of the county.'
+      citation: 's. 125.901(1)(a), F.S.'
+    classifier:
+      function_names: ['79 - OTHER PUBLIC WELFARE']
+      name_patterns: ['child']
+    offices: []

@@ -1,0 +1,452 @@
+schema_version: 1
+state: 'ND'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.burleigh.gov/elections/'
+    scope: 'county'
+    notes: "Burleigh County Elections: the county auditor's next primary and general election dates and candidate information"
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+      quote: 'The required officers must be chosen by the qualified electors of the respective counties at the general election in each even-numbered year'
+      citation: 'N.D.C.C. § 11-10-02'
+    offices:
+      - key: 'burleigh-county-commissioners'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Burleigh County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.burleigh.gov/media/3kidrx4z/2024-home-rule-charter-approved.pdf'
+            quote: '1. The Board of County Commissioners shall consist of five members who shall be elected on a nonpartisan ballot.'
+            citation: 'Burleigh County Home Rule Charter (2024), art. III, § 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.burleigh.gov/media/3kidrx4z/2024-home-rule-charter-approved.pdf'
+          quote: '1. The Board of County Commissioners shall consist of five members who shall be elected on a nonpartisan ballot.'
+          citation: 'Burleigh County Home Rule Charter (2024), art. III, § 1'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t11c11.pdf'
+          quote: 'A county commissioner shall hold office for the term of four years except as otherwise provided in this title.'
+          citation: 'N.D.C.C. § 11-11-03'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+          quote: "The regular term of office of each county commissioner, when the commissioner is elected for a full term, commences on the first Monday in December next succeeding the officer's election"
+          citation: 'N.D.C.C. § 11-10-05.1'
+        schedule: 'nd_county_nonpartisan'
+        track_set: 'nd_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.burleigh.gov/media/3kidrx4z/2024-home-rule-charter-approved.pdf'
+          quote: '1. The Board of County Commissioners shall consist of five members who shall be elected on a nonpartisan ballot.'
+          citation: 'Burleigh County Home Rule Charter (2024), art. III, § 1'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c11.pdf'
+            quote: '3. To levy a tax not exceeding the amount authorized by law.'
+            citation: 'N.D.C.C. § 11-11-14(3)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c11.pdf'
+            quote: '7. To equalize the assessments of the county in the manner provided by law.'
+            citation: 'N.D.C.C. § 11-11-14(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the county at the time of election'
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
+            citation: 'N.D.C.C. § 11-10-04(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://ndlegis.gov/cencode/t11c07.pdf'
+          quote: 'The determination of the two classes must be by lot so that one-half of the commissioners, as nearly as practicable, may be elected biennially.'
+          citation: 'N.D.C.C. § 11-07-04(2)'
+      - key: 'county-commissioners'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t11c11.pdf'
+          quote: 'A county commissioner shall hold office for the term of four years except as otherwise provided in this title.'
+          citation: 'N.D.C.C. § 11-11-03'
+        term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+          quote: "The regular term of office of each county commissioner, when the commissioner is elected for a full term, commences on the first Monday in December next succeeding the officer's election"
+          citation: 'N.D.C.C. § 11-10-05.1'
+        schedule: 'nd_county_nonpartisan'
+        track_set: 'nd_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
+          quote: '2. Upon receipt of the petition or certificate of endorsement provided for in section 16.1-11-11, accompanied by an affidavit as provided in section 16.1-11-10, the county auditor shall place the name of the applicant on the appropriate section of the no-party primary election ballot if the documentation meets all applicable requirements.'
+          citation: 'N.D.C.C. § 16.1-11-12(2)'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c11.pdf'
+            quote: '3. To levy a tax not exceeding the amount authorized by law.'
+            citation: 'N.D.C.C. § 11-11-14(3)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c11.pdf'
+            quote: '7. To equalize the assessments of the county in the manner provided by law.'
+            citation: 'N.D.C.C. § 11-11-14(7)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'qualified elector of the commissioner district'
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: 'a county commissioner must be a qualified elector in the district from which the commissioner is chosen.'
+            citation: 'N.D.C.C. § 11-10-04(1)'
+          - kind: 'other'
+            value: 'qualified elector of the county at the time of election'
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
+            citation: 'N.D.C.C. § 11-10-04(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'county-auditor'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: '1. One county auditor.'
+            citation: 'N.D.C.C. § 11-10-02(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+          quote: '1. One county auditor.'
+          citation: 'N.D.C.C. § 11-10-02(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/constit/a07.pdf'
+          quote: 'Any elective office provided for by the counties shall be for a term of four years.'
+          citation: 'N.D. Const. art. VII, § 8'
+        term_limit_terms: null
+        term_start:
+          value: { month: 4, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://ndlegis.gov/cencode/t11c13.pdf'
+          quote: "The county auditor shall qualify and enter upon the discharge of the duties of office on the first of April next succeeding the auditor's election."
+          citation: 'N.D.C.C. § 11-13-01'
+        schedule: 'nd_county_nonpartisan'
+        track_set: 'nd_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
+          quote: 'No reference may be made to a party ballot or to the party affiliation of a candidate in a petition and affidavit filed by or on behalf of a candidate for nomination in the primary election to an elective county office'
+          citation: 'N.D.C.C. § 16.1-11-08'
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://ndlegis.gov/cencode/t11c13.pdf'
+            quote: '9. Perform all acts required of the auditor relative to the making out and delivering of notices of general and special elections, making abstracts of and canvassing the votes cast at an election, issuing certificates of election, and forwarding the abstract of votes cast to the secretary of state.'
+            citation: 'N.D.C.C. § 11-13-02(9)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the county at the time of election'
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
+            citation: 'N.D.C.C. § 11-10-04(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'recorder'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: '2. One recorder.'
+            citation: 'N.D.C.C. § 11-10-02(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+          quote: '2. One recorder.'
+          citation: 'N.D.C.C. § 11-10-02(2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/constit/a07.pdf'
+          quote: 'Any elective office provided for by the counties shall be for a term of four years.'
+          citation: 'N.D. Const. art. VII, § 8'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+          quote: "Except as otherwise specifically provided by the laws of this state, the regular term of office of each county officer, when the officer is elected for a full term, shall commence on the first of January next succeeding the officer's election"
+          citation: 'N.D.C.C. § 11-10-05'
+        schedule: 'nd_county_nonpartisan'
+        track_set: 'nd_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
+          quote: 'No reference may be made to a party ballot or to the party affiliation of a candidate in a petition and affidavit filed by or on behalf of a candidate for nomination in the primary election to an elective county office'
+          citation: 'N.D.C.C. § 16.1-11-08'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the county at the time of election'
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
+            citation: 'N.D.C.C. § 11-10-04(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!Burleigh County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: '3. One county treasurer.'
+            citation: 'N.D.C.C. § 11-10-02(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+          quote: '3. One county treasurer.'
+          citation: 'N.D.C.C. § 11-10-02(3)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/constit/a07.pdf'
+          quote: 'Any elective office provided for by the counties shall be for a term of four years.'
+          citation: 'N.D. Const. art. VII, § 8'
+        term_limit_terms: null
+        term_start:
+          value: { month: 5, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://ndlegis.gov/cencode/t11c14.pdf'
+          quote: "The county treasurer shall qualify and enter upon the discharge of the duties of the office on the first of May next succeeding the treasurer's election."
+          citation: 'N.D.C.C. § 11-14-02'
+        schedule: 'nd_county_nonpartisan'
+        track_set: 'nd_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
+          quote: 'No reference may be made to a party ballot or to the party affiliation of a candidate in a petition and affidavit filed by or on behalf of a candidate for nomination in the primary election to an elective county office'
+          citation: 'N.D.C.C. § 16.1-11-08'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the county at the time of election'
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
+            citation: 'N.D.C.C. § 11-10-04(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: "In addition, unless otherwise provided in section 11-10-02.3, each county must have an elected state's attorney and an elected sheriff."
+            citation: 'N.D.C.C. § 11-10-02'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+          quote: "In addition, unless otherwise provided in section 11-10-02.3, each county must have an elected state's attorney and an elected sheriff."
+          citation: 'N.D.C.C. § 11-10-02'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/constit/a07.pdf'
+          quote: 'Any elective office provided for by the counties shall be for a term of four years.'
+          citation: 'N.D. Const. art. VII, § 8'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+          quote: "Except as otherwise specifically provided by the laws of this state, the regular term of office of each county officer, when the officer is elected for a full term, shall commence on the first of January next succeeding the officer's election"
+          citation: 'N.D.C.C. § 11-10-05'
+        schedule: 'nd_county_nonpartisan'
+        track_set: 'nd_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
+          quote: 'No reference may be made to a party ballot or to the party affiliation of a candidate in a petition and affidavit filed by or on behalf of a candidate for nomination in the primary election to an elective county office'
+          citation: 'N.D.C.C. § 16.1-11-08'
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t11c15.pdf'
+            quote: 'f. Take charge of and keep the county jail and the prisoners therein.'
+            citation: 'N.D.C.C. § 11-15-03(1)(f)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county at the time of the election'
+            source_url: 'https://ndlegis.gov/constit/a07.pdf'
+            quote: 'A candidate for election for sheriff must be a resident in the jurisdiction in which the candidate is to serve at the time of the election.'
+            citation: 'N.D. Const. art. VII, § 8'
+          - kind: 'other'
+            value: 'qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t11c15.pdf'
+            quote: 'Except as otherwise specifically provided by state law, the sheriff must be a qualified elector in the county in which the sheriff is elected.'
+            citation: 'N.D.C.C. § 11-15-01.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'states-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: "{jurisdiction} State's Attorney"
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: "In addition, unless otherwise provided in section 11-10-02.3, each county must have an elected state's attorney and an elected sheriff."
+            citation: 'N.D.C.C. § 11-10-02'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+          quote: "In addition, unless otherwise provided in section 11-10-02.3, each county must have an elected state's attorney and an elected sheriff."
+          citation: 'N.D.C.C. § 11-10-02'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/constit/a07.pdf'
+          quote: 'Any elective office provided for by the counties shall be for a term of four years.'
+          citation: 'N.D. Const. art. VII, § 8'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+          quote: "Except as otherwise specifically provided by the laws of this state, the regular term of office of each county officer, when the officer is elected for a full term, shall commence on the first of January next succeeding the officer's election"
+          citation: 'N.D.C.C. § 11-10-05'
+        schedule: 'nd_county_nonpartisan'
+        track_set: 'nd_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t16-1c11.pdf'
+          quote: 'No reference may be made to a party ballot or to the party affiliation of a candidate in a petition and affidavit filed by or on behalf of a candidate for nomination in the primary election to an elective county office'
+          citation: 'N.D.C.C. § 16.1-11-08'
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://ndlegis.gov/cencode/t11c16.pdf'
+            quote: 'a. Attend the district court and conduct on behalf of the state all prosecutions for public offenses.'
+            citation: 'N.D.C.C. § 11-16-01(1)(a)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualified elector of the county at the time of election'
+            source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
+            quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
+            citation: 'N.D.C.C. § 11-10-04(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets: []
