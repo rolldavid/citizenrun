@@ -230,15 +230,20 @@ describe('the register files', () => {
         .map((entry) => entry.id)
         .sort(),
     ).toEqual([
+      'ar-results',
       'clarity-enr',
       'co-sos-results',
       'fl-dos-results',
+      'id-results',
       'la-results',
+      'md-results',
       'mn-sos-results',
       'nc-enrs',
+      'nd-results',
       'ne-sos-results',
       'oh-sos-results',
       'pa-dos-results',
+      'sc-results',
       'va-results',
       'wa-results',
       'wi-wec-results',
@@ -592,20 +597,29 @@ describe('sourceHostRules', () => {
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
     // The hosts of the state results exports, refused on election night (7.1 rule 6).
     expect([...rules.resultsHosts].sort()).toEqual([
+      'archive.sos.idaho.gov',
+      'arkansas.tally-enr.com',
       'electionresults.nebraska.gov',
       'electionresults.sos.mn.gov',
+      'elections.maryland.gov',
       'elections.wi.gov',
       'historical.elections.virginia.gov',
       'results.elections.myflorida.com',
       'results.enr.clarityelections.com',
+      'results.sos.nd.gov',
       'results.vote.wa.gov',
       'results.votewa.gov',
       's3-us-west-2.amazonaws.com',
       's3.amazonaws.com',
+      'scvotes.gov',
       'va2.elstats.civera.com',
+      'voteidaho.gov',
       'voterportal.sos.la.gov',
       'www.electionreturns.pa.gov',
+      'www.enr-scvotes.org',
       'www.ohiosos.gov',
+      'www.sos.arkansas.gov',
+      'www.sos.nd.gov',
     ]);
   });
 
