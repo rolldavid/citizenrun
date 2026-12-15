@@ -210,6 +210,12 @@ import {
 } from './records/intake.ts';
 import { writeRecordsState } from './records/io.ts';
 import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
+import {
+  fetchExecutiveDocumentTexts,
+  labelsPlan,
+  labelsPlanLines,
+  repositoryPlanInputs,
+} from './records/build-issues.ts';
 import { DOCUMENT_SCOPES, isDocumentScope } from './records/documents.ts';
 import type { DocumentsStageOptions } from './records/documents.ts';
 import { documentsStage } from './records/documents-inputs.ts';
@@ -3338,7 +3344,8 @@ function recordsLocalCommand(deps: CliDeps): Command {
 // --- the records build, bundle, audit, own words, notice lists and dump check (PIPE-records) ---
 
 const RECORDS_AUDIT = 'records-audit';
-const RECORDS_BUILD_USAGE = 'records-build --scope <US|ST> [--dry-run]';
+const RECORDS_BUILD_USAGE = 'records-build --scope <US|ST> [--dry-run] [--labels-plan]';
+const LABELS_PLAN = 'labels-plan';
 const RECORDS_BUNDLE_USAGE = 'records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]';
 const OWN_WORDS_USAGE = 'own-words [--state <ST>]';
 const RECORDS_NOTICE_LIST_USAGE = 'records-notice-list --body <key>';
@@ -3476,11 +3483,18 @@ function recordsCommands(deps: CliDeps): Command[] {
     {
       name: 'records-build',
       usage: RECORDS_BUILD_USAGE,
-      description: 'run the records method for one scope from its ingest output; fetches nothing',
+      description:
+        'run the records method for one scope from its ingest output; fetches nothing. With --labels-plan, print the labels queue by kind and tier with what it would reserve, and write nothing',
       needsFetcher: () => false,
       beforeEnv(args) {
         const scope = args.flags.get('scope');
-        if (!onlyFlags(args, ['scope']) || scope === undefined || !SCOPE_CODE.test(scope)) {
+        const plan = args.flags.get(LABELS_PLAN);
+        if (
+          !onlyFlags(args, ['scope', LABELS_PLAN]) ||
+          scope === undefined ||
+          !SCOPE_CODE.test(scope) ||
+          (plan !== undefined && plan !== SWITCH_ON)
+        ) {
           return usageExit(RECORDS_BUILD_USAGE);
         }
         const log = deps.makeLogger('info');
@@ -3494,6 +3508,12 @@ function recordsCommands(deps: CliDeps): Command[] {
       },
       async run(ctx, args) {
         const scope = args.flags.get('scope') ?? '';
+        if (args.flags.get(LABELS_PLAN) === SWITCH_ON) {
+          // The plan reads the one labels queue every scope shares; it reserves and writes nothing.
+          const plan = await labelsPlan(ctx, await repositoryPlanInputs());
+          for (const line of labelsPlanLines(plan)) console.log(line);
+          return 0;
+        }
         try {
           const result = await runRecordsBuild(ctx, scope);
           return result.checks.some((check) => !check.passed) ? 1 : 0;
@@ -3730,6 +3750,15 @@ function recordsCommands(deps: CliDeps): Command[] {
         if (!args.dryRun) {
           await stage.commitChecks(ctx);
           await notePolls(ctx, [...stage.polled].sort());
+        }
+        if (!args.dryRun && !checksOnly) {
+          // The executive orders' texts for the label passes (PIPE-ai-label 5.3, DL-S18): read
+          // here, where the fetcher is, so that records-build fetches nothing.
+          const blockChars = repositoryRecordsMethod().labelBlockChars();
+          for (const summary of summaries) {
+            if (summary.status !== 'done') continue;
+            await fetchExecutiveDocumentTexts(ctx, summary.state, blockChars);
+          }
         }
         if (checksOnly) {
           // build= lists the written scopes that have records bodies: records-build copies their
@@ -5405,7 +5434,8 @@ export async function main(
   const dailySwitch = todaySwitch === null ? null : takeSwitch(todaySwitch.argv, DAILY);
   const checksOnlySwitch = dailySwitch === null ? null : takeSwitch(dailySwitch.argv, CHECKS_ONLY);
   const draftSwitch = checksOnlySwitch === null ? null : takeSwitch(checksOnlySwitch.argv, DRAFT);
-  const replayState = draftSwitch === null ? null : takeReplayState(draftSwitch.argv);
+  const labelsPlanSwitch = draftSwitch === null ? null : takeSwitch(draftSwitch.argv, LABELS_PLAN);
+  const replayState = labelsPlanSwitch === null ? null : takeReplayState(labelsPlanSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -5429,6 +5459,7 @@ export async function main(
     dailySwitch === null ||
     checksOnlySwitch === null ||
     draftSwitch === null ||
+    labelsPlanSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -5477,6 +5508,7 @@ export async function main(
       [dailySwitch.on, DAILY],
       [checksOnlySwitch.on, CHECKS_ONLY],
       [draftSwitch.on, DRAFT],
+      [labelsPlanSwitch.on, LABELS_PLAN],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

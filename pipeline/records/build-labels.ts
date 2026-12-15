@@ -116,8 +116,12 @@ export type BodyLabelWork = {
 
 type MeasureVersions = {
   measureKey: string;
-  versions: { version: VersionRow; lastVoteOn: string }[];
+  /** `lastVoteOn`: the last vote on the version; for a rule 6 or 7 text, its own date (or null). */
+  versions: { version: VersionRow; lastVoteOn: string | null }[];
 };
+
+/** A rule 6 or 7 measure's text with no voted version: the version its rule labels and its date. */
+export type RuleVersion = { readonly version: VersionRow; readonly date: string | null };
 
 /** The voted versions of each measure: the versions the body's roll calls on it are tied to. */
 function votedVersions(
@@ -150,11 +154,12 @@ function votedVersions(
 function newestVersion(versions: MeasureVersions['versions']): VersionRow | null {
   let best: MeasureVersions['versions'][number] | null = null;
   for (const entry of versions) {
+    const on = entry.lastVoteOn ?? '';
+    const bestOn = best?.lastVoteOn ?? '';
     if (
       best === null ||
-      entry.lastVoteOn > best.lastVoteOn ||
-      (entry.lastVoteOn === best.lastVoteOn &&
-        byteOrder(entry.version.source_key, best.version.source_key) > 0)
+      on > bestOn ||
+      (on === bestOn && byteOrder(entry.version.source_key, best.version.source_key) > 0)
     ) {
       best = entry;
     }
@@ -224,6 +229,11 @@ export async function bodyLabelWork(i: {
   readonly selection: readonly SelectionRow[];
   readonly measuresByKey: ReadonlyMap<string, RecordsMeasureRow>;
   readonly versionsByKey: ReadonlyMap<string, VersionRow>;
+  /**
+   * PIPE-records-select rules 6 and 7: the text each selected measure with no voted version is
+   * labelled at (DL-S18); a measure with a voted version keeps its voted versions.
+   */
+  readonly ruleVersions?: ReadonlyMap<string, RuleVersion>;
   readonly screenKeywords: ScreenKeywordsFile | null;
   readonly familyVersions: ReadonlyMap<string, string>;
   readonly familyCountries: ReadonlyMap<string, string | null>;
@@ -236,12 +246,22 @@ export async function bodyLabelWork(i: {
   const selected = i.selection.filter(
     (row) => row.selected && (i.measuresByKey.get(row.measure_key)?.source_url ?? null) !== null,
   );
+  // The recall pool draws from contested votes only: a rule 6 or 7 measure is not one.
   const contested = new Set(
-    selected.filter((row) => !row.lopsided_only).map((row) => row.measure_key),
+    selected
+      .filter((row) => !row.lopsided_only && (row.reason ?? 'vote') === 'vote')
+      .map((row) => row.measure_key),
   );
   const selectedKeys = selected.map((row) => row.measure_key);
   const voted = votedVersions(selectedKeys, i.rollCalls, i.versionsByKey);
-  const votedByMeasure = new Map(voted.map((row) => [row.measureKey, row.versions]));
+  const votedByMeasure = new Map<string, MeasureVersions['versions']>(
+    voted.map((row) => [row.measureKey, row.versions]),
+  );
+  for (const key of selectedKeys) {
+    const rule = i.ruleVersions?.get(key);
+    if (rule === undefined || (votedByMeasure.get(key)?.length ?? 0) > 0) continue;
+    votedByMeasure.set(key, [{ version: rule.version, lastVoteOn: rule.date }]);
+  }
 
   let toLabel = new Set(selectedKeys);
   let screenedOut = new Set<string>();
@@ -269,7 +289,7 @@ export async function bodyLabelWork(i: {
         abstract,
         text,
         lastVoteOn: versions.reduce<string | null>(
-          (n, v) => (n === null || v.lastVoteOn > n ? v.lastVoteOn : n),
+          (n, v) => (v.lastVoteOn !== null && (n === null || v.lastVoteOn > n) ? v.lastVoteOn : n),
           null,
         ),
       });

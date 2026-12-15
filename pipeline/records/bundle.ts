@@ -9,7 +9,12 @@
 // promotion artifact; `last-bundle.json` last. The pipeline never writes a database and never places or releases a
 // hold (INV-82). Logs carry counts, scope codes and body keys only.
 import { rm } from 'node:fs/promises';
-import { BExecutiveActionSchema, BUNDLE_SCHEMA_REVISION } from '@citizenrun/shared';
+import {
+  BExecutiveActionLabelSchema,
+  BExecutiveActionSchema,
+  BUNDLE_SCHEMA_REVISION,
+} from '@citizenrun/shared';
+import type { BExecutiveActionLabel } from '@citizenrun/shared';
 import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R23 } from '@citizenrun/shared/kinds';
 import type {
   BIssueFamily,
@@ -28,6 +33,9 @@ import { applyRecordCorrections } from '../disputes/records-apply.ts';
 import type { RecordsCheckContext } from '../disputes/records-check.ts';
 import { hostOf } from '../disputes/records-types.ts';
 import { bucketKeys, recordsReportKey } from '../lib/bucket.ts';
+import { loadExecutiveActionIssuesSync } from '../lib/data-files.ts';
+import type { ExecutiveActionIssuesFile } from '../lib/data-files.ts';
+import { dataDir } from '../lib/paths.ts';
 import { StageOutputMismatchError, StageOutputMissingError } from '../lib/runner.ts';
 import type { RunContext, StageResult } from '../lib/runner.ts';
 import { fairnessSigned } from './claims.ts';
@@ -106,6 +114,7 @@ import { committeesScopes, copiedServiceScope, copyCommittees } from './build-se
 import { COMMITTEES_STAGE } from './committees.ts';
 import { EXECUTIVE_SCOPES } from './executive.ts';
 import { loadHolderIndex } from './executive-holders.ts';
+import { ruleLabels } from './executive-labels.ts';
 import type { HolderIndex } from './executive-holders.ts';
 import { EXECUTIVE_STAGE, latestExecutiveOutput } from './executive-io.ts';
 import { applyVisibility } from './bundle-visibility.ts';
@@ -291,12 +300,21 @@ async function copyScopeReports(
   return written;
 }
 
-/** One scope's executive actions in the bundle: its part of `executive_actions` and its queues. */
-type ExecutivePart = ScopeExecutive & { readonly scope: string };
+/**
+ * One scope's executive actions in the bundle: its part of `executive_actions`, its part of
+ * `executive_action_labels` (DL-S18) and its queues.
+ */
+type ExecutivePart = Omit<ScopeExecutive, 'labels'> & {
+  readonly scope: string;
+  readonly labels: readonly BExecutiveActionLabel[];
+};
 
 /** The bundle file of the executive actions (DL-S17), one part per scope. */
 const EXECUTIVE_FILE = 'executive_actions';
+/** The bundle file of the executive action labels (DL-S18), one part per scope with its actions. */
+const EXECUTIVE_LABELS_FILE = 'executive_action_labels';
 const GATE_12 = 'records_gate_12';
+const GATE_14 = 'records_gate_14';
 const GATE_DETAIL_MAX = 2000;
 const GATE_SHOWN_KEYS = 20;
 
@@ -308,17 +326,29 @@ function byteOrderOf(a: string, b: string): number {
  * The executive parts: each records scope's actions as `records-build` copied them, then each other
  * executive scope's newest complete `s13-records-executive` output, read directly (a state with no
  * records body has no `s13-records` output to carry it), in scope order. The direct reads' files
- * join the inputs fingerprint.
+ * join the inputs fingerprint. Each part's labels are the ones `records-build` assembled; a part
+ * read directly, or copied before the labels were written, takes the `rule` labels of the rule file
+ * (its only labels: an executive order is labelled only in a records scope), whose content joins
+ * the fingerprint too.
  */
 async function loadExecutiveParts(
   ctx: RunContext,
   outputs: readonly ScopeOutput[],
+  ruleFile: ExecutiveActionIssuesFile | null = loadExecutiveActionIssuesSync(dataDir()),
 ): Promise<{ parts: ExecutivePart[]; fingerprint: Record<string, string> }> {
   const parts: ExecutivePart[] = [];
-  const fingerprint: Record<string, string> = {};
+  const fingerprint: Record<string, string> = {
+    'data/executive_action_issues': sha256Hex(Buffer.from(JSON.stringify(ruleFile), 'utf8')),
+  };
   const records = new Set(outputs.map((output) => output.scope));
   for (const output of outputs) {
-    if (output.executive !== null) parts.push({ scope: output.scope, ...output.executive });
+    if (output.executive === null) continue;
+    const { labels, ...executive } = output.executive;
+    parts.push({
+      scope: output.scope,
+      ...executive,
+      labels: labels ?? ruleLabels(executive.rows, ruleFile),
+    });
   }
   for (const scope of EXECUTIVE_SCOPES) {
     if (records.has(scope)) continue;
@@ -341,6 +371,7 @@ async function loadExecutiveParts(
       holderConflicts: { scope, entries: [...latest.queues.holderConflicts] },
       agenciesUnmatched: { scope, entries: [...latest.queues.agenciesUnmatched] },
       report: latest.report,
+      labels: ruleLabels(latest.rows, ruleFile),
     });
     for (const file of latest.meta.files) {
       fingerprint[`${EXECUTIVE_STAGE}/${scope}/${file.name}`] = file.sha256;
@@ -365,6 +396,25 @@ function encodeExecutivePart(rows: readonly ExecutivePart['rows'][number][]): {
     return result.data;
   });
   parsed.sort((a, b) => byteOrderOf(a.key, b.key));
+  const bytes = gzipFixed(parsed.map((row) => `${JSON.stringify(row)}\n`).join(''));
+  return { bytes, sha256: sha256Hex(bytes), rows: parsed.length };
+}
+
+/**
+ * One executive part's labels as the bundle file: every row parsed with B-executive_action_labels,
+ * sorted by `source_key` in byte order, gzipped with a fixed header.
+ */
+function encodeExecutiveLabelsPart(rows: readonly BExecutiveActionLabel[]): {
+  bytes: Uint8Array;
+  sha256: string;
+  rows: number;
+} {
+  const parsed = rows.map((row) => {
+    const result = BExecutiveActionLabelSchema.safeParse(row);
+    if (!result.success) throw new BundleRowInvalid(EXECUTIVE_LABELS_FILE, row.source_key);
+    return result.data;
+  });
+  parsed.sort((a, b) => byteOrderOf(a.source_key, b.source_key));
   const bytes = gzipFixed(parsed.map((row) => `${JSON.stringify(row)}\n`).join(''));
   return { bytes, sha256: sha256Hex(bytes), rows: parsed.length };
 }
@@ -444,6 +494,45 @@ export function executiveGate(
       : `checked ${String(checked)}; failed ${String(unique.length)}: ${unique.slice(0, GATE_SHOWN_KEYS).join(', ')}`;
   return {
     name: GATE_12,
+    passed: unique.length === 0,
+    detail: detail.length <= GATE_DETAIL_MAX ? detail : `${detail.slice(0, GATE_DETAIL_MAX - 1)}…`,
+  };
+}
+
+/**
+ * records_gate_14, its pipeline side (DL-S18): every executive action label parses with
+ * B-executive_action_labels (its shape check, a family of its own issue, a rule label on a 287(g)
+ * agreement and a pass label on an executive order), its action is an action of its own part, and
+ * its family, when set, is a family of the bundle with the label's issue. No direction exists to
+ * check: the file has none (R2).
+ */
+export function executiveLabelsGate(
+  parts: readonly Pick<ExecutivePart, 'scope' | 'rows' | 'labels'>[],
+  families: readonly Pick<BIssueFamily, 'source_key' | 'issue_id'>[],
+): GateResult {
+  const issueOf = new Map(families.map((family) => [family.source_key, family.issue_id]));
+  const failures: string[] = [];
+  let checked = 0;
+  for (const part of parts) {
+    const actions = new Set(part.rows.map((row) => row.key));
+    for (const label of part.labels) {
+      checked += 1;
+      if (!BExecutiveActionLabelSchema.safeParse(label).success) {
+        failures.push(`${label.source_key}: fields`);
+      } else if (!actions.has(label.action_key)) {
+        failures.push(`${label.source_key}: action`);
+      } else if (label.family_id !== null && issueOf.get(label.family_id) !== label.issue_id) {
+        failures.push(`${label.source_key}: family`);
+      }
+    }
+  }
+  const unique = [...new Set(failures)];
+  const detail =
+    unique.length === 0
+      ? `checked ${String(checked)}; failed 0`
+      : `checked ${String(checked)}; failed ${String(unique.length)}: ${unique.slice(0, GATE_SHOWN_KEYS).join(', ')}`;
+  return {
+    name: GATE_14,
     passed: unique.length === 0,
     detail: detail.length <= GATE_DETAIL_MAX ? detail : `${detail.slice(0, GATE_DETAIL_MAX - 1)}…`,
   };
@@ -919,10 +1008,13 @@ export async function runRecordsBundle(
     }),
     phrases,
     personalDataCheck(rows, documentsPersonalData(documents.rows)),
-    // Gate 12 runs when the bundle carries an executive part, as the database's does.
+    // Gates 12 and 14 run when the bundle carries an executive part, as the database's do.
     ...(executive.parts.length === 0
       ? []
-      : [executiveGate(executive.parts, await executiveGateIndex(ctx, executive.parts))]),
+      : [
+          executiveGate(executive.parts, await executiveGateIndex(ctx, executive.parts)),
+          executiveLabelsGate(executive.parts, rows.issue_families),
+        ]),
   ];
   if (publishers.missing.length > 0) {
     preliminary.push({
@@ -942,7 +1034,9 @@ export async function runRecordsBundle(
 
   // 13 to 15: the files, ATTRIBUTION.md, the manifest, then the pointer.
   let encoded: EncodedFile[];
-  let executiveFiles: (Omit<EncodedFile, 'name'> & { name: typeof EXECUTIVE_FILE })[];
+  let executiveFiles: (Omit<EncodedFile, 'name'> & {
+    name: typeof EXECUTIVE_FILE | typeof EXECUTIVE_LABELS_FILE;
+  })[];
   let texts: EncodedText[];
   let manifest: KindManifest;
   let attribution: string;
@@ -963,13 +1057,22 @@ export async function runRecordsBundle(
     });
     // The manifest lists the files in the load order (stable: parts keep their order).
     encoded.sort((a, b) => loadOrder(a.name) - loadOrder(b.name));
-    // The executive actions, one part per scope, after the files bundle-write lays out.
-    executiveFiles = executive.parts.map((part) => ({
-      name: EXECUTIVE_FILE,
-      part: part.scope,
-      path: filePath(EXECUTIVE_FILE, part.scope),
-      ...encodeExecutivePart(part.rows),
-    }));
+    // The executive actions and their labels, one part each per scope, after the files
+    // bundle-write lays out.
+    executiveFiles = executive.parts.flatMap((part) => [
+      {
+        name: EXECUTIVE_FILE,
+        part: part.scope,
+        path: filePath(EXECUTIVE_FILE, part.scope),
+        ...encodeExecutivePart(part.rows),
+      },
+      {
+        name: EXECUTIVE_LABELS_FILE,
+        part: part.scope,
+        path: filePath(EXECUTIVE_LABELS_FILE, part.scope),
+        ...encodeExecutiveLabelsPart(part.labels),
+      },
+    ]);
     texts = encodeDocumentTexts(documents.rows, documents.texts);
     const written = recordsManifest({
       version,

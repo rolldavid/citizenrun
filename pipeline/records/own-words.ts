@@ -30,6 +30,7 @@ import type { RunContext, StageId, StageMeta, StageResult } from '../lib/runner.
 import { checkoutGitSha } from '../bundle/publish.ts';
 import { readOwnWordsFindings } from './label-collect.ts';
 import {
+  TIER_RANK as QUEUE_TIER_RANK,
   labelFindingsKey,
   mergeLabelsQueue,
   orderLabelsQueue,
@@ -99,13 +100,13 @@ const QUOTES_OBJECT = `${PERSON_QUOTES_FILE}.ndjson.gz`;
 const FILING = /^filing:([A-Z]{2})\|/;
 const FILING_PREFIX = 'filing:';
 
-/** PIPE-ai-label 5.2's TIER_RANK: a copy of the queue's table, with the same values. */
+/** PIPE-ai-label 5.2's TIER_RANK by the report's tier names: the queue's own table. */
 export const TIER_RANK: Readonly<Record<OwnWordsTier, TierRank>> = {
-  congress: 0,
-  statewide: 1,
-  state: 2,
-  county: 3,
-  local: 4,
+  congress: QUEUE_TIER_RANK.federal,
+  statewide: QUEUE_TIER_RANK.statewide,
+  state: QUEUE_TIER_RANK.state_legislature,
+  county: QUEUE_TIER_RANK.county,
+  local: QUEUE_TIER_RANK.local,
 };
 
 /** The offices of scope `US`: the House, the Senate, the presidency and the vice presidency. */

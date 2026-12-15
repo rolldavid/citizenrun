@@ -2212,7 +2212,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
     const { deps } = fixtureDeps();
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
-    expect(help).toContain('  records-build --scope <US|ST> [--dry-run]\n      ');
+    expect(help).toContain('  records-build --scope <US|ST> [--dry-run] [--labels-plan]\n      ');
     expect(help).toContain('  records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]\n      ');
     expect(help).toContain('  own-words [--state <ST>]\n      ');
     expect(help).toContain('  records-notice-list --body <key>\n      ');
@@ -2346,6 +2346,24 @@ describe('the records commands', { timeout: 30_000 }, () => {
         }),
     });
     expect(await main(['records-bundle'], deps)).toBe(1);
+  });
+
+  it('records-build --labels-plan takes no value and refuses one before the environment', async () => {
+    const { deps } = noEnvDeps();
+    expect(await main(['records-build', '--scope', 'US', '--labels-plan', 'yes'], deps)).toBe(2);
+    expect(await main(['records-build', '--labels-plan'], deps)).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('records-build --scope US --labels-plan prints the plan by kind and tier and writes nothing', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = fixtureDeps();
+    expect(await main(['records-build', '--scope', 'US', '--labels-plan'], deps)).toBe(0);
+    // An empty queue: the total line alone, and no full bundle is needed.
+    expect(printed).toEqual(['total entries=0 reserved_usd=0.00']);
+    expect(events(lines, 'full_bundle_missing')).toHaveLength(0);
+    const writes = bucketCalls.calls.filter((call) => /^(put|delete|copy)/.test(call));
+    expect(writes).toEqual([]);
   });
 
   it('records-build with no full bundle exits 1 with full_bundle_missing', async () => {

@@ -3,11 +3,14 @@
 // version tie, the issue screen, the labels queue, the stored labels, the recall pool, the
 // reviewed earlier-office links (PIPE-prior-office), the known people, the members, the audit file
 // and label promotion, the stage, the claims, the composition and the rows that go out; then the
-// state's local bodies (PIPE-records-legistar steps 3 to 5); then the reports, the review queues
-// and the stage output. Every byte read is a stage output, a cached text, a stored finding or a
-// repository file: this stage makes no request, and a voted text that is not cached waits for the
-// next ingest (D-562). Logs carry counts only.
+// state's local bodies (PIPE-records-legistar steps 3 to 5); then the executive orders' entries
+// and the executive action labels (DL-S18); then the reports, the review queues and the stage
+// output. Selection joins rules 6 and 7 (sponsored-only and executive-action measures) after rules
+// 1 to 5. Every byte read is a stage output, a records state object (the executive orders' texts by
+// URL), a cached text, a stored finding or a repository file: this stage makes no request, and a
+// voted text that is not cached waits for the next ingest (D-562). Logs carry counts only.
 import { createHash } from 'node:crypto';
+import { join } from 'node:path';
 import {
   AI_MODEL,
   SCREEN_ISSUE_LINES,
@@ -24,6 +27,7 @@ import type {
   BRecordBodyMember,
   BRollCall,
 } from '@citizenrun/shared/kinds';
+import { loadExecutiveActionIssuesSync } from '../lib/data-files.ts';
 import { loadRecordsFiles } from '../lib/data-files-records.ts';
 import type {
   RecordsAuditsFile,
@@ -52,6 +56,13 @@ import {
 import { BuildReads, bodyLabelWork } from './build-labels.ts';
 import { buildAttendance, copyCommittees } from './build-service.ts';
 import type { BodyLabelWork, LabelledText } from './build-labels.ts';
+import {
+  assembleExecutiveActionLabels,
+  bodySelection,
+  enqueueExecutiveDocuments,
+  selectionInputs,
+} from './build-issues.ts';
+import type { BodySelection } from './build-issues.ts';
 import { loadRecordsBuildInputs, readIngestOutput } from './build-inputs.ts';
 import type { IngestOutput, RecordsBuildInputs } from './build-inputs.ts';
 import type { BodyOutput } from './build-rows.ts';
@@ -276,6 +287,7 @@ type BodyWork = {
   readonly hold: 'no_rule_file' | 'fixtures_failed' | null;
   readonly rollCalls: readonly RecordsRollCallRow[];
   readonly selection: readonly SelectionRow[];
+  readonly ruleCounts: BodySelection['counts'] | null;
   readonly labelWork: BodyLabelWork | null;
   readonly keptVotes: readonly BMemberVote[];
   readonly peopleMissing: number;
@@ -440,6 +452,16 @@ export async function runRecordsBuild(
     votesByBody.set(body, list);
   }
   const keptSponsors = ingest.sponsors.filter((sponsor) => knownPerson(people, sponsor.person_key));
+  // Rules 6 and 7's inputs (DL-S18): the copied executive output, the current members, the sponsors.
+  const executive = await readScopeExecutive(ctx, scope);
+  const ruleInputs = selectionInputs({
+    scope,
+    bodies,
+    localBodies: scopeBodies.filter((body) => body.tier === 'local'),
+    people,
+    ingest,
+    executive,
+  });
 
   // 2. Per body, first pass: everything up to the members.
   const works: BodyWork[] = [];
@@ -452,6 +474,7 @@ export async function runRecordsBuild(
     let hold: BodyWork['hold'] = null;
     let rollCalls: readonly RecordsRollCallRow[] = inWindow;
     let selection: readonly SelectionRow[] = [];
+    let ruleCounts: BodySelection['counts'] | null = null;
     let labelWork: BodyLabelWork | null = null;
     if (rules === null) {
       hold = 'no_rule_file';
@@ -475,7 +498,14 @@ export async function runRecordsBuild(
         today: ctx.today,
       });
       rollCalls = method.decide({ bodyKey: entry.key, rollCalls: classified, versionMap });
-      selection = method.select({ bodyKey: entry.key, tier, rollCalls });
+      const ruled = bodySelection({
+        entry,
+        voted: method.select({ bodyKey: entry.key, tier, rollCalls }),
+        inputs: ruleInputs,
+        versions: ingest.versions,
+      });
+      selection = ruled.rows;
+      ruleCounts = ruled.counts;
       // 2.2 to 2.5: the screen, the queue, the labels and the recall pool.
       labelWork = await bodyLabelWork({
         reads,
@@ -484,6 +514,7 @@ export async function runRecordsBuild(
         selection,
         measuresByKey,
         versionsByKey,
+        ruleVersions: ruled.ruleVersions,
         screenKeywords: inputs.screenKeywords,
         familyVersions,
         familyCountries,
@@ -559,6 +590,7 @@ export async function runRecordsBuild(
       hold,
       rollCalls,
       selection,
+      ruleCounts,
       labelWork,
       keptVotes,
       peopleMissing: applied.votes.length - keptVotes.length,
@@ -643,7 +675,11 @@ export async function runRecordsBuild(
     });
     const versionKeys = new Set<string>(bodyLabels.map((label) => label.version_key));
     for (const row of rollCallsB) if (row.version_key !== null) versionKeys.add(row.version_key);
-    const measureKeys = new Set(rollCallsB.map((row) => row.measure_key));
+    // A sponsored-only or executive-action measure has labels and no roll call (rules 6 and 7).
+    const measureKeys = new Set([
+      ...rollCallsB.map((row) => row.measure_key),
+      ...bodyLabels.map((label) => label.measure_key),
+    ]);
     const measures = [...measureKeys].flatMap((key) => {
       const row = measuresByKey.get(key);
       const converted = row === undefined ? null : bundleMeasure(row);
@@ -770,6 +806,9 @@ export async function runRecordsBuild(
       roll_calls: work.rollCalls.length,
       tally_only: work.rollCalls.filter((r) => r.tally_only).length,
       selected: work.selection.filter((s) => s.selected).length,
+      selected_sponsorship: work.ruleCounts?.selected_sponsorship ?? 0,
+      selected_executive: work.ruleCounts?.selected_executive ?? 0,
+      rule_no_version: work.ruleCounts?.rule_no_version ?? 0,
       measures_to_label: work.labelWork?.counts.measures_to_label ?? 0,
       text_missing: work.labelWork?.counts.text_missing ?? 0,
       labels_read: work.labelWork?.counts.labels_read ?? 0,
@@ -809,15 +848,34 @@ export async function runRecordsBuild(
   linkCounts.moved += local.priorOffice.moved;
   for (const counts of local.bodies) bodyCounts.push({ ...counts });
 
+  // The executive orders' pass A entries and the executive action labels (DL-S18).
+  const documents = await enqueueExecutiveDocuments(
+    ctx,
+    scope,
+    executive,
+    method.labelBlockChars(),
+  );
+  const executiveLabels = await assembleExecutiveActionLabels({
+    reads,
+    executive,
+    texts: documents.texts,
+    ruleFile: loadExecutiveActionIssuesSync(join(inputs.fixtureRoot, 'data')),
+    familyVersions,
+  });
+
   // The labels queue: one read-modify-write for the scope (PC12B-54); tags after own words.
   const added = [
     ...works.flatMap((work) => [
       ...(work.labelWork?.labelEntries ?? []),
       ...(work.labelWork?.screenEntries ?? []),
     ]),
+    ...documents.entries,
     ...tagOnlyEntries(local.tagJobs, tagOnlyFixedBlock(SCREEN_ISSUE_LINES).length, ctx.now),
   ];
-  const labelled = works.flatMap((work) => work.labelWork?.labelled ?? []);
+  const labelled = [
+    ...works.flatMap((work) => work.labelWork?.labelled ?? []),
+    ...executiveLabels.labelled,
+  ];
   const queued = await writeQueue(ctx, inputs, added, labelled, {
     la: new Set(labelled.map((text) => text.textSha256)),
     s: new Set<string>(),
@@ -847,8 +905,8 @@ export async function runRecordsBuild(
     queues: { personMatches: local.personMatches, priorOffice: priorOfficeQueue },
   };
 
-  // 4. Write, with the executive actions copied and their measures carried (DL-S17).
-  const executive = await readScopeExecutive(ctx, scope);
+  // 4. Write, with the executive actions copied and their measures carried (DL-S17), and their
+  // labels (DL-S18).
   const carried = executiveMeasures(executive, (key) => {
     const source = measuresByKey.get(key);
     return source === undefined ? null : bundleMeasure(source);
@@ -875,7 +933,7 @@ export async function runRecordsBuild(
     reports,
     checks,
     ingest.datasets,
-    executive,
+    executive === null ? null : { ...executive, labels: executiveLabels.labels },
     { committees, attendance: attendance.rows },
   );
   const failed = checks.filter((check) => !check.passed).map((check) => check.name);
@@ -890,6 +948,12 @@ export async function runRecordsBuild(
     findings_invalid: reads.invalidFindings,
     executive_actions: executive?.rows.length ?? null,
     executive_measures_missing: carried.missing.length,
+    executive_measures_local: ruleInputs.executiveLocal,
+    executive_measures_unplaced: ruleInputs.executiveUnplaced,
+    executive_orders: documents.counts.orders,
+    executive_texts_missing: documents.counts.text_missing,
+    executive_document_entries: documents.entries.length,
+    executive_labels: executiveLabels.counts,
     prior_office_links_applied: linkCounts.links_applied,
     prior_office_person_unknown: linkCounts.person_unknown,
     prior_office_moved: linkCounts.moved,
