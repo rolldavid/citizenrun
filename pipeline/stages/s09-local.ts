@@ -2228,13 +2228,22 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
   },
   async specialDistricts(ctx, state) {
     try {
+      // A row the roster's schema refuses is left out and counted; the state's other rows stand.
+      const skipped = (counts: Readonly<Record<string, number>>): void => {
+        const districts = counts['districts_invalid'] ?? 0;
+        const holders = counts['holders_invalid'] ?? 0;
+        if (districts + holders > 0)
+          ctx.log.warn('local.special_district_rows_invalid', { state, districts, holders });
+      };
       if (state === 'TX') {
         const roster = await loadSpdpidRoster(ctx);
+        skipped(roster.counts);
         return { districts: roster.districts, holders: roster.holders };
       }
       if (state === 'CO') {
         // Colorado's officials sit behind an interactive-use page: read from an owner save only.
         const listed = await loadDolaDistricts(ctx);
+        skipped(listed.counts);
         return { districts: listed.districts, holders: [] };
       }
     } catch (error) {

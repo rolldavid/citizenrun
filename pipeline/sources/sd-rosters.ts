@@ -71,7 +71,14 @@ export const SdDistrictSchema = z.strictObject({
   name: text(300),
   /** The district kind as the source writes it. */
   kind: text(200).nullable(),
-  county_geoids: z.array(z.string().regex(/^\d{5}$/)).max(60),
+  /**
+   * The counties the district lies in; null when it lies in every county of its state (a
+   * statewide district), whose placement no county narrows.
+   */
+  county_geoids: z
+    .array(z.string().regex(/^\d{5}$/))
+    .max(60)
+    .nullable(),
   /** The district's own site, https; null when none is listed or it is not a usable address. */
   website: SafeUrlSchema.nullable(),
   /** The source row the website came from. */
@@ -464,7 +471,8 @@ function newerBoard(a: SpdpidBoardLine, b: SpdpidBoardLine): number {
  * latest report (report year, then entry time); its board from the board lines of that report, or
  * when that report names none, of the latest report whose board lines there are. A district whose
  * status is stated and is not ACTIVE is skipped. One person is listed once per district; a title
- * holding contact data is dropped from the row and its quote.
+ * holding contact data is dropped from the row and its quote. A district or board row the schema
+ * refuses is counted (`districts_invalid`, `holders_invalid`) and left out; the other rows stand.
  */
 export function spdpidRoster(input: {
   readonly reports: readonly SpdpidReport[];
@@ -514,23 +522,26 @@ export function spdpidRoster(input: {
     }
     const geoids = [...new Set(codes.map(texasCountyGeoid).filter((g): g is string => g !== null))];
     const website = siteUrl(report.website);
-    if (website !== null) bump(counts, 'districts_with_site');
     const year = report.year === null ? '' : String(report.year);
-    districts.push(
-      SdDistrictSchema.parse({
-        source: 'tx-spdpid',
-        state: 'TX',
-        district_id: id,
-        name: report.name,
-        kind: report.kind === '' ? null : report.kind,
-        county_geoids: geoids,
-        website,
-        website_quote:
-          website === null ? null : `${report.name}, ${year}: wbst_url_tx ${report.website}`,
-        report_year: report.year,
-        source_url: entityUrl,
-      }),
-    );
+    const district = SdDistrictSchema.safeParse({
+      source: 'tx-spdpid',
+      state: 'TX',
+      district_id: id,
+      name: report.name,
+      kind: report.kind === '' ? null : report.kind,
+      county_geoids: geoids,
+      website,
+      website_quote:
+        website === null ? null : `${report.name}, ${year}: wbst_url_tx ${report.website}`,
+      report_year: report.year,
+      source_url: entityUrl,
+    });
+    if (!district.success) {
+      bump(counts, 'districts_invalid');
+      continue;
+    }
+    if (website !== null) bump(counts, 'districts_with_site');
+    districts.push(district.data);
 
     let lines = boardByReport.get(report.reportId) ?? [];
     if (lines.length === 0) {
@@ -568,24 +579,27 @@ export function spdpidRoster(input: {
         continue;
       }
       const lineReport = reportById.get(line.reportId);
-      holders.push(
-        SdHolderRowSchema.parse({
-          source: 'tx-spdpid',
-          state: 'TX',
-          district_id: id,
-          district_name: report.name,
-          ...name,
-          title,
-          seat: null,
-          term_start: null,
-          term_end: null,
-          selection: null,
-          report_year: lineReport?.year ?? line.year,
-          source_url: relatedUrl,
-          quote,
-          read_on: input.readOn,
-        }),
-      );
+      const holder = SdHolderRowSchema.safeParse({
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: id,
+        district_name: report.name,
+        ...name,
+        title,
+        seat: null,
+        term_start: null,
+        term_end: null,
+        selection: null,
+        report_year: lineReport?.year ?? line.year,
+        source_url: relatedUrl,
+        quote,
+        read_on: input.readOn,
+      });
+      if (!holder.success) {
+        bump(counts, 'holders_invalid');
+        continue;
+      }
+      holders.push(holder.data);
       bump(counts, 'holders');
     }
   }
@@ -651,7 +665,15 @@ export async function readDolaCounties(
   return byId;
 }
 
-/** The active special districts of the Department's list, with their current counties and sites. */
+/** Colorado's counties: the TIGER/Line 2026 county layer has 64 with state FIPS 08. */
+export const COLORADO_COUNTY_COUNT = 64;
+
+/**
+ * The active special districts of the Department's list, with their current counties and sites. A
+ * district whose current counties are all 64 of Colorado's (an authority its member governments
+ * hold statewide) is statewide: its `county_geoids` is null. A row the schema refuses is counted as
+ * `districts_invalid` and left out; the other rows stand.
+ */
 export function dolaDistricts(input: {
   readonly governments: readonly DolaGovernment[];
   readonly counties: ReadonlyMap<string, readonly string[]>;
@@ -670,21 +692,27 @@ export function dolaDistricts(input: {
     }
     bump(counts, 'districts');
     const website = siteUrl(government.url);
+    const own = [...new Set(input.counties.get(government.lgId) ?? [])].sort();
+    const statewide = own.length === COLORADO_COUNTY_COUNT;
+    const district = SdDistrictSchema.safeParse({
+      source: 'co-dola',
+      state: 'CO',
+      district_id: government.lgId,
+      name: government.name,
+      kind: government.typeName === '' ? null : government.typeName,
+      county_geoids: statewide ? null : own,
+      website,
+      website_quote: website === null ? null : `LG_ID ${government.lgId}: URL ${government.url}`,
+      report_year: null,
+      source_url: infoUrl,
+    });
+    if (!district.success) {
+      bump(counts, 'districts_invalid');
+      continue;
+    }
+    if (statewide) bump(counts, 'districts_statewide');
     if (website !== null) bump(counts, 'districts_with_site');
-    districts.push(
-      SdDistrictSchema.parse({
-        source: 'co-dola',
-        state: 'CO',
-        district_id: government.lgId,
-        name: government.name,
-        kind: government.typeName === '' ? null : government.typeName,
-        county_geoids: [...(input.counties.get(government.lgId) ?? [])].sort(),
-        website,
-        website_quote: website === null ? null : `LG_ID ${government.lgId}: URL ${government.url}`,
-        report_year: null,
-        source_url: infoUrl,
-      }),
-    );
+    districts.push(district.data);
   }
   return { districts, counts };
 }
@@ -934,24 +962,27 @@ export async function readDolaOfficials(
       bump(counts, 'personal_data_dropped');
       continue;
     }
-    holders.push(
-      SdHolderRowSchema.parse({
-        source: 'co-dola',
-        state: 'CO',
-        district_id: district.district_id,
-        district_name: district.name,
-        ...name,
-        title,
-        seat,
-        term_start: termStart,
-        term_end: termEnd,
-        selection: selectionOf(read('selection')),
-        report_year: null,
-        source_url: sourceUrl,
-        quote,
-        read_on: opts.readOn,
-      }),
-    );
+    const holder = SdHolderRowSchema.safeParse({
+      source: 'co-dola',
+      state: 'CO',
+      district_id: district.district_id,
+      district_name: district.name,
+      ...name,
+      title,
+      seat,
+      term_start: termStart,
+      term_end: termEnd,
+      selection: selectionOf(read('selection')),
+      report_year: null,
+      source_url: sourceUrl,
+      quote,
+      read_on: opts.readOn,
+    });
+    if (!holder.success) {
+      bump(counts, 'holders_invalid');
+      continue;
+    }
+    holders.push(holder.data);
     bump(counts, 'holders');
   }
   if (at === null) {
@@ -1041,7 +1072,8 @@ function placeDistricts(
   for (const district of districts) {
     const ref = districtRef(district.source, district.district_id);
     const named = byKey.get(districtNameKey(district.name)) ?? [];
-    const counties = new Set(district.county_geoids);
+    // A statewide district (null) or one whose source names no county is placed by name alone.
+    const counties = new Set(district.county_geoids ?? []);
     const fit =
       counties.size === 0
         ? named
