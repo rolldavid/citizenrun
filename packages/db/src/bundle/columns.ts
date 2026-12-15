@@ -28,6 +28,7 @@ export type LoaderTable =
   | 'district_registrations'
   | 'offices'
   | 'office_powers'
+  | 'office_pay_years'
   | 'elections'
   | 'filing_tracks'
   | 'people'
@@ -69,6 +70,7 @@ export const KEY_COLUMNS: { readonly [T in RevertTable]: readonly string[] } = {
   district_registrations: ['id'],
   offices: ['id'],
   office_powers: ['office_id', 'power_id'],
+  office_pay_years: ['office_id', 'year', 'period'],
   elections: ['id'],
   filing_tracks: ['id'],
   people: ['id'],
@@ -97,6 +99,8 @@ export const KEY_COLUMN_TYPES: Readonly<Record<string, ColumnType>> = {
   alias: 'text',
   canonical: 'text',
   term: 'text',
+  year: 'int',
+  period: 'text',
 };
 
 /** A key column whose type differs from KEY_COLUMN_TYPES on one table. */
@@ -200,6 +204,17 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['quote', 'text'],
     ['source_url', 'text'],
     ['confidence', 'text'],
+    ['checked_at', 'timestamptz'],
+  ),
+  // Every column but created_at (T-office_pay_years, D-1024); deleted, never retired.
+  office_pay_years: cols(
+    ['office_id', 'uuid'],
+    ['year', 'int'],
+    ['period', 'text'],
+    ['amount_cents', 'bigint'],
+    ['basis', 'text'],
+    ['source_url', 'text'],
+    ['quote', 'text'],
     ['checked_at', 'timestamptz'],
   ),
   elections: cols(
