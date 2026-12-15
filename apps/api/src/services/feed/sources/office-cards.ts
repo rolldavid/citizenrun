@@ -75,7 +75,7 @@ type RoundRow = {
   opportunity: number | null;
 };
 
-/** The best `limit` offices of the given states by Opportunity, read per state by the bound scan of 02 section 5.3. */
+/** The best `limit` offices of the given states by Opportunity, read per state by the bound scan. */
 export async function topOfficesByOpportunity(
   tx: Tx,
   ctx: ViewerContext,

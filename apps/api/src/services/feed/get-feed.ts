@@ -11,7 +11,7 @@ import { buildSnapshot, loadSnapshot, newestSnapshot } from './build-snapshot.ts
 import type { FeedDeps, FeedSnapshotRow } from './build-snapshot.ts';
 import { readFeedPage } from './read-page.ts';
 
-// E-FEED-01: reuse, refresh, the one build per 30 seconds (R-151), continuations (R-005) and the
+// E-FEED-01: reuse, refresh, the one build per 30 seconds, continuations and the
 // end of the feed, over the snapshot store and the page reader. Snapshot ages are compared in code
 // against deps.clock (TC-01). Nothing here is logged: no cursor, key, position or arm.
 
@@ -100,7 +100,7 @@ async function firstPage(run: Run, refresh: boolean): Promise<FeedPage> {
     const newest = await newestSnapshot(tx, run.viewer.id);
     if (newest !== null) {
       const age = ageMs(newest, run.now);
-      // R-050: reuse under 24 hours; PC3C-23: a refresh inside 30 seconds returns the newest.
+      // Reuse under 24 hours; PC3C-23: a refresh inside 30 seconds returns the newest.
       if ((!refresh && age < REUSE_MS) || (refresh && age < MIN_INTERVAL_MS)) {
         return pageFrom(tx, run, newest, 0);
       }

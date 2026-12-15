@@ -117,7 +117,7 @@ async function world(): Promise<World> {
   );
   const bookmarked = await insertOffice(db);
   await insertBookmark(db, { userId: u.id, officeId: bookmarked.id });
-  // U's affinity weights (milestone 6), with the marker in a key.
+  // U's affinity weights, with the marker in a key.
   await insertUserAffinity(db, { userId: u.id, kind: 'issue', key: value, weight: 0.3 });
   // Each is suggested to the other, so each one's suggestions show the other.
   await insertSuggestion(db, { userId: v.id, targetType: 'user', targetId: u.id });

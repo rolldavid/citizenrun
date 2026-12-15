@@ -131,7 +131,7 @@ export async function loadDropContext(
   );
   let served: { item_key: string | null }[] = [];
   if (continuation) {
-    // The last 24 hours of R-050, as a primary-key range from the uuid floor.
+    // The last 24 hours of reuse, as a primary-key range from the uuid floor.
     const floor = uuidFloor(new Date(now.getTime() - FEED_CONSTANTS.snapshotReuseHours * HOUR_MS));
     // index: feed_snapshots_user
     served = await tx.execute<{ item_key: string | null }>(

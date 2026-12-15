@@ -17,7 +17,7 @@ import type { ViewerContext } from './viewer-context.ts';
 
 // S6 of L-feed-sources: new-filing cards. Candidacies created in the last days for elections of
 // the viewer's district offices and the offices the viewer follows or declared (not bookmarked
-// ones), leaving out committee registrations (R-002), withdrawn and disqualified candidacies,
+// ones), leaving out committee registrations, withdrawn and disqualified candidacies,
 // candidacies with an open report (D-356) and people that activePeople leaves out. Nothing here
 // is logged.
 

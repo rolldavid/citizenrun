@@ -139,7 +139,7 @@ export const RATE_LIMIT_POLICIES = {
     { subject: 'user', action: 'comment_del', limit: 30, window: '1m', store: 'db' },
   ], // E-CMT-03
   'report.create': [{ subject: 'user', action: 'report', limit: 10, window: '1m', store: 'db' }], // E-SAFE-01
-  // R-151's one build per 30 seconds is checked in the feed service, not here.
+  // The one build per 30 seconds is checked in the feed service, not here.
   'feed.read': [{ subject: 'user', action: 'feed', limit: 120, window: '1m', store: 'db' }], // E-FEED-01
   'feed.events': [{ subject: 'user', action: 'feed_ev', limit: 6, window: '1m', store: 'db' }], // E-FEED-02
   'feed.hide': [{ subject: 'user', action: 'feed_hide', limit: 60, window: '1m', store: 'db' }], // E-FEED-03

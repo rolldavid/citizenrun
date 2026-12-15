@@ -244,7 +244,7 @@ function collect(item: FeedSnapshotItem, ids: WindowIds): void {
 const vp = alias(posts, 'vp');
 const vau = alias(users, 'vau');
 
-/** The ids of the window's posts that still pass visiblePost(viewer) (T:641, 02 section 10.1). */
+/** The ids of the window's posts that still pass visiblePost(viewer). */
 async function visiblePostIds(
   tx: Tx,
   viewerId: string,
@@ -680,7 +680,7 @@ export async function readFeedPage(
   // 4. The next cursor; at the end of the snapshot the next request builds a continuation.
   const nextCursor = encodeFeedCursor({ s: snapshot.id, o: offset + consumed });
 
-  // 5. Feature rows for the items actually returned (R-151, D-402).
+  // 5. Feature rows for the items actually returned (D-402).
   const logged = returned.flatMap((item) =>
     item.features === null ? [] : [{ key: item.key, features: item.features }],
   );

@@ -9,7 +9,7 @@ import type { TestApp } from '../../testing/app.ts';
 import { nudgeAffinities } from './affinity.ts';
 
 // TEST-feed-logic's affinity.ts cases: L-affinity-nudge against the database, row by row of
-// contracts/05 L-affinity-update's table. user_affinities.weight is real, so weights are compared
+// L-affinity-update's table. user_affinities.weight is real, so weights are compared
 // to six decimals.
 
 let testApp: TestApp;

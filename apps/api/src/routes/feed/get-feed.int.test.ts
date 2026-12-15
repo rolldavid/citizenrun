@@ -301,7 +301,7 @@ describe('GET /v1/feed', () => {
       expect(refreshed.snapshotId).not.toBe(first.snapshotId);
       expect(await snapshotCount(v.id)).toBe(2);
 
-      // R-050: a snapshot over 24 hours old is replaced by a call with no cursor.
+      // A snapshot over 24 hours old is replaced by a call with no cursor.
       testApp.fakes.clock.advance(PAST_REUSE_MS);
       const replaced = await page(v.auth);
       expect([first.snapshotId, refreshed.snapshotId]).not.toContain(replaced.snapshotId);
@@ -375,7 +375,7 @@ describe('GET /v1/feed', () => {
         }),
       );
 
-      // The continuation (R-005): no key of the last 24 hours, and state offices the first lacked.
+      // The continuation: no key of the last 24 hours, and state offices the first lacked.
       let last = firstPages.at(-1) ?? first;
       testApp.fakes.clock.advance(NEXT_BUILD_MS);
       const continued = await page(v.auth, { cursor: last.nextCursor ?? '', limit });

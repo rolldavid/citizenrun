@@ -5,7 +5,7 @@ import type { AffinityEvent, AffinityKind } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 
 // L-affinity-nudge: the viewer's affinity weights after a batch of accepted feed events, applied
-// with contracts/05's applyAffinityEvents (the steps and the ±0.5 limit live there and are not
+// with the shared applyAffinityEvents (the steps and the ±0.5 limit live there and are not
 // repeated in SQL). personalize is read fresh in the transaction, so a switch takes effect on the
 // next batch (INV-20). Nothing here is logged: no key, event or weight.
 

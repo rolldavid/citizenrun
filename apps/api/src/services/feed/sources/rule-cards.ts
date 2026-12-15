@@ -25,7 +25,7 @@ import { daysSinceNewestChange, unionOfViewerIssues } from './spotlights.ts';
 import type { ViewerContext } from './viewer-context.ts';
 
 // S8 of L-feed-sources: rule cards. Results of the last days in the viewer's districts and state,
-// one paid-offices carousel (R-067) and up to two nationwide stories (R-062), in the order
+// one paid-offices carousel and up to two nationwide stories, in the order
 // results, paid, stories, further results. SQL filters coarsely on the one Pacific/Pago_Pago date;
 // the exact day test runs in the office's zone (L-days-until). Nothing here is logged.
 

@@ -10,7 +10,7 @@ import { sql } from 'drizzle-orm';
 import { errorClassOf } from '../../lib/process-errors.ts';
 
 // L-model-cache: the active feed ranker models of one API replica, read from model_versions at
-// start and every 60 seconds (R-033). The read runs on the pool, never inside a request's
+// start and every 60 seconds. The read runs on the pool, never inside a request's
 // transaction. Nothing is logged but the versions and an error's class; a model's content never.
 
 /** How often a running replica reads the active models. */

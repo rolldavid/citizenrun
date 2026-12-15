@@ -10,9 +10,9 @@ import { loadSnapshotItems, matchesItem, snapshotItemRefKey } from './match-item
 import type { MatchedItem } from './match-items.ts';
 
 // E-FEED-02: stores what happened to feed items with the arm, model version and session of each
-// event (R-032), marks impressions as seen (R-031) and nudges the viewer's affinities. An event
-// that does not name one of the viewer's live items is dropped and counted, never an error
-// (R-151). Event values, keys, positions and the session id are never logged.
+// event, marks impressions as seen and nudges the viewer's affinities. An event
+// that does not name one of the viewer's live items is dropped and counted, never an error.
+// Event values, keys, positions and the session id are never logged.
 
 type Accepted = { input: FeedEventInput; matched: MatchedItem };
 
@@ -58,7 +58,7 @@ export async function recordFeedEvents(
       await tx.insert(feedEvents).values(rows);
     }
 
-    // 4. Whatever personalize and the switch say (R-031, PC3C-24); keys sorted so two batches
+    // 4. Whatever personalize and the switch say (PC3C-24); keys sorted so two batches
     // of one user lock the same rows in the same order.
     const seen = [
       ...new Set(

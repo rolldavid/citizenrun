@@ -1,7 +1,7 @@
 import { officeItemKey, paidItemKey, postItemKey, spotlightItemKey } from '@citizenrun/shared';
 import type { FeedSnapshotItem } from '@citizenrun/shared';
 
-// Stored feed items in 03c section 3.9's shape, for the event and hide suites. Each names the ids
+// Stored feed items in their stored shape, for the event and hide suites. Each names the ids
 // the affinity step reads: the issue, the office type and the card type.
 
 export type StoredItemOptions = {

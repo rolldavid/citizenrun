@@ -24,7 +24,7 @@ import { signIn } from '../../testing/auth.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
 
 // E-FEED-04 (TEST-api-FEED): the nightly suggestions, best first, leaving out what the viewer
-// follows and what is no longer visible. The endpoint never computes a suggestion (R-117).
+// follows and what is no longer visible. The endpoint never computes a suggestion.
 
 const PATH = '/v1/suggestions';
 const SECOND_MS = 1000;

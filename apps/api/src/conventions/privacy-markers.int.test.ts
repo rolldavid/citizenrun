@@ -416,7 +416,7 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
       closes_time: null,
     },
   });
-  // A's affinity weights (milestone 6), with the marker in a key.
+  // A's affinity weights, with the marker in a key.
   await insertUserAffinity(db, { userId: user.id, kind: 'issue', key: value, weight: 0.3 });
   return {
     userId: user.id,

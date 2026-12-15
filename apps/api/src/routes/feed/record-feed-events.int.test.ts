@@ -34,7 +34,7 @@ import {
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 
 // E-FEED-02 (TEST-feed-events, TEST-api-FEED, CTL-55): events are matched to the viewer's stored
-// items by snapshot and position; what does not match is dropped and counted (R-151). Snapshots
+// items by snapshot and position; what does not match is dropped and counted. Snapshots
 // are inserted with the factory; created_at is stamped by Postgres, and a snapshot older than 24
 // hours is inserted 25 hours back.
 
@@ -44,7 +44,7 @@ const MINUTE_MS = 60 * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;
 const DAY_MS = 24 * HOUR_MS;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-// feed.events: 6 batches a minute per user (R-151).
+// feed.events: 6 batches a minute per user.
 const BATCHES_PER_MINUTE = 6;
 const SCHOOL_BOARD = { issueId: 'schools', officeTypeId: 'school-board' } as const;
 
@@ -408,7 +408,7 @@ describe('POST /v1/feed/events', () => {
     const officeId = newId();
     const items = [postSnapshotItem(newId()), runAgainstSnapshotItem(officeId, SCHOOL_BOARD)];
     const id = await snapshot(v.id, items);
-    // The office page reports its follow with the item that opened it (R-074, R-162).
+    // The office page reports its follow with the item that opened it.
     const key = officeItemKey(officeId);
     expect(await counts(await send(v.auth, [ev(id, 1, key, 'follow')]))).toStrictEqual({
       accepted: 1,

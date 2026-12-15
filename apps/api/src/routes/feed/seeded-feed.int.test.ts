@@ -23,7 +23,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 
-// TEST-seed-runner `has content where screens need it`, the milestone 6 part: the seed runner run
+// TEST-seed-runner `has content where screens need it`, the feed part: the seed runner run
 // on the test database as packages/db/src/seed/index.int.test.ts runs it, then the feed of two
 // seed users. It runs whatever seed steps exist.
 

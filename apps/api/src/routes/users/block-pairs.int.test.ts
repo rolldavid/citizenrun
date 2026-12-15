@@ -607,7 +607,7 @@ describe('a suspended or deleting author is hidden from everyone', () => {
   }
 });
 
-// The feed (milestone 6). A and B live in the world office's district and pick an issue the office
+// The feed. A and B live in the world office's district and pick an issue the office
 // has, so each finds the other's post through the issue source once no block stands between them;
 // C reposts B's post, and each of the pair has a suggestion naming the other and one naming D.
 
@@ -768,7 +768,7 @@ describe('feed: after unblocking both see each other again', () => {
   }
 });
 
-// The suggestions of the desktop right column (milestone 6, E-FEED-04): A and B each have a
+// The suggestions of the desktop right column (E-FEED-04): A and B each have a
 // suggestion naming the other, and C has one naming each. The block-world follows of these targets
 // are lifted, so only the block stands between a suggestion and its reader.
 

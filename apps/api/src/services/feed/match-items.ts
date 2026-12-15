@@ -6,8 +6,8 @@ import { z } from 'zod';
 
 // E-FEED-02 steps 1 and 2, shared with E-FEED-03: an event names its item by snapshot and
 // position (PC3C-36); only the viewer's own snapshots under 24 hours old are read. Another user's
-// snapshot, an expired one and a key that is not the item's all fall out here, never as an error
-// (R-151). Nothing here is logged: no snapshot id, position or key.
+// snapshot, an expired one and a key that is not the item's all fall out here, never as an error.
+// Nothing here is logged: no snapshot id, position or key.
 
 export type SnapshotItemRef = { snapshotId: string; position: number };
 

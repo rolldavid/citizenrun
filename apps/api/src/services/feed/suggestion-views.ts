@@ -15,9 +15,9 @@ import { loadUserSummaries } from '../users/user-summary.ts';
 
 // The suggestion views shared by the feed's suggested-follows module (L-feed-page) and
 // E-FEED-04: a target is shown only while it is still a suggestion of the viewer and still
-// visible. Suggestions are only read here, never computed (R-117).
+// visible. Suggestions are only read here, never computed.
 
-/** The label key of each suggestion reason (SuggestionView, 03c section 3.10). */
+/** The label key of each suggestion reason (SuggestionView). */
 export const SUGGESTION_REASON_LABEL_KEYS: Readonly<Record<SuggestionReason, string>> = {
   co_follow: 'feed:suggestion.coFollow',
   declared_in_district: 'feed:suggestion.declaredInDistrict',
