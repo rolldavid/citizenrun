@@ -1,0 +1,142 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "8bb9e3c5-c2a8-4c53-9abc-97c40024b3d5",
+  "prevIds": [
+    "de1df542-c972-462c-bda8-23501fa2395b",
+    "f4ad17e9-8272-41f9-9b52-5143d3b93417",
+    "28596b83-9446-40df-a3ce-78ca62625aed"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "roll_calls",
+        "read_from"
+      ],
+      "writes": [
+        "s|col|public.roll_calls.read_from",
+        "n|col|public.roll_calls.read_from",
+        "e|col|public.roll_calls.read_from"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "roll_calls",
+        "source_quote"
+      ],
+      "writes": [
+        "s|col|public.roll_calls.source_quote",
+        "n|col|public.roll_calls.source_quote",
+        "e|col|public.roll_calls.source_quote"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "roll_calls"
+      ],
+      "writes": [
+        "s|ck|public.roll_calls.roll_calls_read_from_check",
+        "n|ck|public.roll_calls.roll_calls_read_from_check",
+        "e|ck|public.roll_calls.roll_calls_read_from_check",
+        "n|con|public.roll_calls.roll_calls_read_from_check"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|col|public.roll_calls.read_from"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "roll_calls"
+      ],
+      "writes": [
+        "s|ck|public.roll_calls.roll_calls_source_quote_check",
+        "n|ck|public.roll_calls.roll_calls_source_quote_check",
+        "e|ck|public.roll_calls.roll_calls_source_quote_check",
+        "n|con|public.roll_calls.roll_calls_source_quote_check"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|col|public.roll_calls.read_from",
+        "n|col|public.roll_calls.source_quote"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "read_from",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'structured'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "source_quote",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_read_from_check",
+        "value": "read_from in ('structured', 'minutes')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_source_quote_check",
+        "value": "(read_from = 'structured' and source_quote is null)\n    or (read_from = 'minutes' and source_quote is not null and char_length(source_quote) between 20 and 1200)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
