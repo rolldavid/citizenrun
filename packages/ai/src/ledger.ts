@@ -14,6 +14,7 @@ export const LEDGER_WORKFLOWS = [
   'field-reports',
   'ai-calibrate',
   'spike-labels',
+  'spike-donors',
 ] as const;
 export type LedgerWorkflow = (typeof LEDGER_WORKFLOWS)[number];
 

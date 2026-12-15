@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AiUsage } from '../pricing.ts';
 import {
+  LEDGER_WORKFLOWS,
   LedgerObjectSchema,
   LedgerSession,
   monthState,
@@ -209,6 +210,14 @@ describe('LedgerSession', () => {
     const s = session(10_000, EMPTY);
     s.recordReserve('a1', 'msgbatch_fixture_01', 10);
     const obj = { ...object(s), workflow: 'spike-labels' };
+    expect(LedgerObjectSchema.safeParse(obj).success).toBe(true);
+  });
+
+  it('spike-donors is a ledger workflow', () => {
+    const s = session(10_000, EMPTY);
+    s.recordReserve('a1', 'msgbatch_fixture_01', 10);
+    const obj = { ...object(s), workflow: 'spike-donors' };
+    expect(LEDGER_WORKFLOWS).toContain('spike-donors');
     expect(LedgerObjectSchema.safeParse(obj).success).toBe(true);
   });
 });

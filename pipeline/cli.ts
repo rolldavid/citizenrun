@@ -182,6 +182,7 @@ import {
   runLegistarDiscoverWithResult,
 } from './sources/legistar-discover.ts';
 import { spikeLabelsCommand } from './spike/22/commands.ts';
+import { spikeDonorsCommand } from './spike/donor-categories/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import {
@@ -527,8 +528,8 @@ function historyStage(module: StageModule, fromYear: number | null): StageModule
   if (fromYear === null) return module;
   return hasHistoryMode(module) ? module.withFrom(fromYear) : null;
 }
-/** The commands that take `--part`: `results` (its parts) and `spike-labels` (its own). */
-const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
+/** The commands that take `--part`: `results` (its parts), `spike-labels` and `spike-donors` (their own). */
+const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels', 'spike-donors']);
 
 /**
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
@@ -4667,6 +4668,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       labels: recordsAndSpikeLabelSource,
     }),
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
+    spikeDonorsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     spikeFecSelftestCommand(),
     ...moneyCommands(),
     moneyLobbyingCommand(deps),
@@ -5823,7 +5825,7 @@ export async function main(
     return 2;
   }
   if (args.flags.has(PART) && !PART_COMMANDS.has(name)) {
-    console.error(`--part is an option of results and spike-labels only`);
+    console.error(`--part is an option of results, spike-labels and spike-donors only`);
     console.error(`usage: pnpm run pipeline ${command.usage}`);
     return 2;
   }
