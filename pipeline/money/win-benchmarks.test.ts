@@ -152,10 +152,64 @@ describe('winBenchmarks', () => {
     const input = worldOf([house('ZZ', 1, 2024, 1, thousand(100))], offices);
     const { rows } = winBenchmarks({
       ...input,
-      holders: [{ officeKey: houseOffice('ZZ', 1), personKey: person(2), since: '2025-01-03' }],
+      holders: [
+        { officeKey: houseOffice('ZZ', 1), personKey: person(2), since: '2025-01-03', until: null },
+      ],
       personCycles: [...input.personCycles, personCycle(person(2), 2024, thousand(5))],
     });
     expect(rows[0]?.winner_person_cycles).toEqual([`${person(1)}|federal|2024`]);
+  });
+
+  it('a re-elected incumbent wins: held the seat before the election and after the new term began', () => {
+    const offices = officesOf([{ state: 'ZZ', districts: 4 }]);
+    // Four elections of 2024 (2024-11-05) with no candidacy and no newly seated holder.
+    const input = worldOf(
+      [1, 2, 3, 4].map((n) => ({ ...house('ZZ', n, 2024, n, thousand(100 * n)), by: 'none' })),
+      offices,
+    );
+    const { rows, report } = winBenchmarks({
+      ...input,
+      holders: [
+        // Re-elected: seated since 2019 and holding still.
+        { officeKey: houseOffice('ZZ', 1), personKey: person(1), since: '2019-01-03', until: null },
+        // Re-elected, then left in 2026: the row shows the seat held past the new term's start.
+        {
+          officeKey: houseOffice('ZZ', 2),
+          personKey: person(2),
+          since: '2021-01-03',
+          until: '2026-06-30',
+        },
+        // A lame duck who lost: the seat left when the new term began, 2025-01-03.
+        {
+          officeKey: houseOffice('ZZ', 3),
+          personKey: person(3),
+          since: '2017-01-03',
+          until: '2025-01-03',
+        },
+        // Two holders across the election (a data overlap) name no one.
+        { officeKey: houseOffice('ZZ', 4), personKey: person(4), since: '2019-01-03', until: null },
+        { officeKey: houseOffice('ZZ', 4), personKey: person(5), since: '2023-01-03', until: null },
+      ],
+    });
+    expect(rows[0]?.winner_person_cycles).toEqual([
+      `${person(1)}|federal|2024`,
+      `${person(2)}|federal|2024`,
+    ]);
+    expect(report.counts.winner_unknown).toBe(2);
+  });
+
+  it('an incumbent is not the winner of an election whose new term has not begun by the build', () => {
+    const offices = officesOf([{ state: 'ZZ', districts: 1 }]);
+    // The 2026 general (2026-11-05) and the build of 2026-12-01: the new term begins in 2027.
+    const input = worldOf([{ ...house('ZZ', 1, 2026, 1, thousand(100)), by: 'none' }], offices);
+    const { rows, report } = winBenchmarks({
+      ...input,
+      holders: [
+        { officeKey: houseOffice('ZZ', 1), personKey: person(1), since: '2019-01-03', until: null },
+      ],
+    });
+    expect(rows).toEqual([]);
+    expect(report.counts.winner_unknown).toBe(1);
   });
 
   it('uncovered money is skipped', () => {

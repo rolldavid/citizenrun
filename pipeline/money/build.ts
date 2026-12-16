@@ -972,12 +972,14 @@ async function winBenchmarkStep(
     })),
     results: await loadCertifiedFederalResults(ctx, shared.offices),
     // The filings output states no `won` status (a filing's status ends at `advanced`), so the
-    // holder rule names the winners until a candidacy source that states one is read.
+    // holder rules name the winners (a newly seated holder, or a re-elected incumbent) until a
+    // candidacy source that states one is read.
     candidacies: [],
     holders: holders.map((h) => ({
       officeKey: h.office_key,
       personKey: h.person_key,
       since: h.since,
+      until: h.until,
     })),
     personCycles,
     offices: new Map(

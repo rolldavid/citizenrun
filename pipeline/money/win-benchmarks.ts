@@ -16,7 +16,11 @@ import type { BMoneyPersonCycle } from './types.ts';
 /** The least number of winners a benchmark's median rests on. */
 export const WIN_BENCHMARK_MIN_SAMPLE = 5; // D-943
 
-/** A holder whose `since` falls within this many days after a general election won it. */
+/**
+ * A holder whose `since` falls within this many days after a general election won it; a holder who
+ * held the seat on election day and still held it this many days later, once the new term had
+ * started, was re-elected at it.
+ */
 export const WINNER_SINCE_DAYS = 120;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -33,6 +37,8 @@ export type WinnerHolder = {
   readonly officeKey: string;
   readonly personKey: string;
   readonly since: string | null;
+  /** The last day held; null for a current holder. */
+  readonly until: string | null;
 };
 
 export type WinBenchmarkOffice = {
@@ -168,19 +174,26 @@ function certifiedWinners(results: readonly WinnerResult[]): {
 }
 
 /**
- * The winners of an election: each person with a `won` candidacy for it, else the holder of the
- * office whose `since` is within WINNER_SINCE_DAYS after the election (the earliest such).
+ * The winners of an election: each person with a `won` candidacy for it; else the holder of the
+ * office whose `since` is within WINNER_SINCE_DAYS after the election (the earliest such); else the
+ * incumbent re-elected at it, who held the seat before the election and still held it
+ * WINNER_SINCE_DAYS after it, once the new term had started (a current holder by the build's
+ * day). A lame duck who left when the new term began is never one; with none, no winner.
  */
 function winnersOf(
   election: WinnerElection,
   wonBy: ReadonlyMap<string, readonly string[]>,
   holdersBy: ReadonlyMap<string, readonly WinnerHolder[]>,
+  today: string,
 ): string[] {
   const won = wonBy.get(election.source_key);
   if (won !== undefined && won.length > 0) {
     return [...new Set(won)].sort(byteOrder);
   }
-  const after = (holdersBy.get(election.office_key) ?? [])
+  const holders = holdersBy.get(election.office_key) ?? [];
+  const byStart = (a: WinnerHolder, b: WinnerHolder): number =>
+    byteOrder(a.since ?? '', b.since ?? '') || byteOrder(a.personKey, b.personKey);
+  const after = holders
     .filter((holder) => {
       if (holder.since === null) {
         return false;
@@ -188,9 +201,24 @@ function winnersOf(
       const days = daysAfter(election.election_date, holder.since);
       return days >= 0 && days <= WINNER_SINCE_DAYS;
     })
-    .sort((a, b) => byteOrder(a.since ?? '', b.since ?? '') || byteOrder(a.personKey, b.personKey));
+    .sort(byStart);
   const first = after[0];
-  return first === undefined ? [] : [first.personKey];
+  if (first !== undefined) {
+    return [first.personKey];
+  }
+  const across = holders
+    .filter((holder) => {
+      if (holder.since === null || holder.since >= election.election_date) {
+        return false;
+      }
+      // The last day the row shows the seat held: its `until`, or the build's day for a current holder.
+      const lastHeld = holder.until ?? today;
+      return daysAfter(election.election_date, lastHeld) >= WINNER_SINCE_DAYS;
+    })
+    .sort(byStart);
+  // One incumbent across the election names the winner; two overlapping rows name none.
+  const people = [...new Set(across.map((holder) => holder.personKey))];
+  return people.length === 1 && people[0] !== undefined ? [people[0]] : [];
 }
 
 /** The person cycle of a winner in the scope and the cycle the election falls in. */
@@ -321,7 +349,7 @@ export function winBenchmarks(input: WinBenchmarkInput): {
     elections += 1;
     const scope = scopeOf(office);
     const group = groupOf(office, scope);
-    const winners = winnersOf(election, wonBy, holdersBy);
+    const winners = winnersOf(election, wonBy, holdersBy, input.checkedAt.slice(0, 10));
     if (winners.length === 0) {
       group.winnerUnknown += 1;
       continue;

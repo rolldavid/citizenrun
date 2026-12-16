@@ -154,6 +154,7 @@ export function worldOf(
         officeKey: w.office,
         personKey: w.person,
         since: plusDays(date, w.sinceDays ?? 60),
+        until: null,
       });
     }
     personCycles.push(
