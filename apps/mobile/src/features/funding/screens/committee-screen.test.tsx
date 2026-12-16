@@ -256,20 +256,25 @@ describe('CommitteeScreenView', () => {
     expect(screen.queryByTestId('committee.change-0')).toBeNull();
   });
 
-  it('reported totals stand in blocks on a wide window, each unknown value a whole tag', () => {
+  it('reported totals are a table on a wide window and blocks on a phone', () => {
     setViewport(...EXPANDED);
     draw(fixtures.committeeReady);
-    // Five columns have no room for the unknown tag in each: the rows are blocks, as on a phone.
+    // Past a phone every table of the page is a table, the five columns of the reported totals too.
     const reported = screen.getByTestId('committee.totals-reported');
-    expect(reported.getAttribute('role')).toBe('list');
-    expect(within(reported).queryAllByRole('columnheader')).toHaveLength(0);
+    expect(reported.getAttribute('role')).toBe('table');
+    expect(within(reported).getAllByRole('columnheader')).toHaveLength(5);
+    expect(within(reported).queryAllByRole('listitem')).toHaveLength(0);
     const periods = readyOf(fixtures.committeeReady).data.committee.reported.length;
-    expect(within(reported).getAllByRole('listitem')).toHaveLength(periods);
+    expect(within(reported).getAllByRole('row')).toHaveLength(periods + 1);
     expect(within(reported).getAllByText('not known yet').length).toBeGreaterThanOrEqual(2);
-    // The tables of four columns stay tables.
     expect(screen.getByTestId('committee.totals-shown').getAttribute('role')).toBe('table');
     expect(screen.getByTestId('committee.reach').getAttribute('role')).toBe('table');
+    // On a phone the same rows are blocks: a list with one item for each period.
     setViewport(...COMPACT);
+    draw(fixtures.committeeReady);
+    const blocks = screen.getByTestId('committee.totals-reported');
+    expect(blocks.getAttribute('role')).toBe('list');
+    expect(within(blocks).getAllByRole('listitem')).toHaveLength(periods);
   });
 
   it('a line this build has no words for leaves one plain note', () => {
