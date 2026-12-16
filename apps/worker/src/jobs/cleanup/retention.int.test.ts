@@ -248,6 +248,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   person_documents: { none: 'replaced by each records bundle load' },
   executive_actions: { none: 'replaced by each records bundle load' },
   executive_action_labels: { none: 'replaced by each records bundle load' },
+  position_summaries: { none: 'replaced by each records bundle load' },
   person_replies: 'until_account_deleted',
   record_scope_rules: 'permanent',
   // The switches, the removal log and the dispute tables.

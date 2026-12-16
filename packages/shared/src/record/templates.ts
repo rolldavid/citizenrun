@@ -42,6 +42,10 @@ export const RECORD_TEMPLATE_IDS = [
   'record.has_said',
   'record.office_pointer',
   'record.office_pointer_no_issues',
+  'record.documents_only',
+  'record.no_recorded_votes',
+  'record.approved_unanimous',
+  'record.prior_office',
 ] as const;
 export type RecordTemplateId = (typeof RECORD_TEMPLATE_IDS)[number];
 
@@ -120,6 +124,16 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.basis_own_statement',
   'money.basis_connected_org',
   'money.limits_topic',
+  'money.bundled',
+  'money.bundled_people',
+  'money.bundled_people_small',
+  'money.state_summary',
+  'money.state_row',
+  'money.state_ie_support',
+  'money.state_ie_oppose',
+  'money.link_form3l',
+  'money.link_state_report',
+  'money.platform_total',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -146,6 +160,8 @@ const REPORT_LINK = ['committee', 'report', 'coverageFrom', 'coverageThrough'] a
 const ORGANIZATION_ONLY = ['organization'] as const;
 const DIRECTION = ['count', 'phrase', 'firstYear', 'lastYear', 'body'] as const;
 const POINTER_NONE = ['floorCents', 'name', 'fromCycle', 'toCycle', 'count', 'through'] as const;
+const FORM3L_PERIOD = ['recipientCommittee', 'periodFrom', 'periodTo'] as const;
+const STATE_IE = ['entity', 'amountCents', 'name', 'from', 'to'] as const;
 
 /**
  * The keys of `RenderedLine.values` each template carries on the wire. A nested phrase travels as
@@ -204,6 +220,10 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'record.has_said': ['quote', 'source', 'date'],
   'record.office_pointer': ['count', 'issues'],
   'record.office_pointer_no_issues': COUNT_ONLY,
+  'record.documents_only': NONE,
+  'record.no_recorded_votes': NONE,
+  'record.approved_unanimous': ['yes', 'no'],
+  'record.prior_office': ['office', 'fromYear', 'toYear', 'x', 'count', 'phrase'],
   'money.raised': RAISED,
   'money.raised_campaigns': RAISED,
   'money.direct': ['committee', 'amountCents', 'recipientCommittee', 'cycle'],
@@ -285,6 +305,34 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.basis_own_statement': ['quote', 'site', 'readOn'],
   'money.basis_connected_org': ['organization', 'quote', 'site', 'readOn'],
   'money.limits_topic': NONE,
+  'money.bundled': [
+    'recipientCommittee',
+    'committee',
+    'amountCents',
+    'periodFrom',
+    'periodTo',
+    'thresholdCents',
+  ],
+  'money.bundled_people': ['recipientCommittee', 'amountCents', 'count', 'periodFrom', 'periodTo'],
+  'money.bundled_people_small': FORM3L_PERIOD,
+  'money.state_summary': [
+    'from',
+    'to',
+    'name',
+    'totalCents',
+    'agency',
+    'orgBp',
+    'partyBp',
+    'individualsBp',
+    'floorCents',
+  ],
+  'money.state_row': ['entity', 'amountCents', 'count'],
+  'money.state_ie_support': STATE_IE,
+  'money.state_ie_oppose': STATE_IE,
+  'money.link_form3l': FORM3L_PERIOD,
+  'money.link_state_report': ['agency'],
+  // `platform` is data: the platform's display name.
+  'money.platform_total': ['platform', 'amountCents', 'cycle'],
 };
 
 /** A rendered line; throws `RangeError` when the value keys are not exactly the template's. */

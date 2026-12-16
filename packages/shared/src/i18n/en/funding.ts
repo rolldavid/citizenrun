@@ -141,6 +141,27 @@ export const funding = {
       "On this topic's list because its FEC registration names {{organization}} as its connected organization, whose own description says: '{{quote}}' ({{site}}, read {{readOn, date}}).",
     limits_topic:
       'This line names committees that gave or passed on money. Committees often give to people who already share their views. It does not show why anyone voted as they did.',
+    bundled:
+      '{{recipientCommittee}} reported that {{committee}} forwarded, or was credited with, {{amountCents, money}} in contributions to it, {{periodFrom, date}} to {{periodTo, date}} (FEC Form 3L). Amounts of {{thresholdCents, money}} or less in a period are not reported.',
+    bundled_people_one:
+      '{{recipientCommittee}} reported {{amountCents, money}} bundled by {{count, number}} registered lobbyist, {{periodFrom, date}} to {{periodTo, date}} (FEC Form 3L).',
+    bundled_people_other:
+      '{{recipientCommittee}} reported {{amountCents, money}} bundled by {{count, number}} registered lobbyists, {{periodFrom, date}} to {{periodTo, date}} (FEC Form 3L).',
+    bundled_people_small:
+      '{{recipientCommittee}} reported contributions bundled by fewer than 5 registered lobbyists, {{periodFrom, date}} to {{periodTo, date}} (FEC Form 3L).',
+    state_summary:
+      "From {{from, date}} to {{to, date}}, {{name}}'s campaign reported {{totalCents, money}} in contributions to {{agency}}: {{orgBp, percent}} from organizations, {{partyBp, percent}} from party and caucus committees and {{individualsBp, percent}} from individuals, by the categories the campaign filed. Organizational contributors of {{floorCents, money}} or more, by reviewed donor name, in alphabetical order:",
+    state_row_one: '{{entity}} {{amountCents, money}} (1 contribution)',
+    state_row_other: '{{entity}} {{amountCents, money}} ({{count, number}} contributions)',
+    state_ie_support:
+      '{{entity}} reported spending {{amountCents, money}} supporting {{name}}, {{from, date}} to {{to, date}}. Independent spending is not a contribution to any candidate.',
+    state_ie_oppose:
+      '{{entity}} reported spending {{amountCents, money}} opposing {{name}}, {{from, date}} to {{to, date}}. Independent spending is not a contribution to any candidate.',
+    link_form3l:
+      'The Form 3L {{recipientCommittee}} filed for {{periodFrom, date}} to {{periodTo, date}}.',
+    link_state_report: 'The report as filed with {{agency}}.',
+    platform_total:
+      "Donors' contributions passed on through {{platform}}, a payment platform, as the campaign reported them: {{amountCents, money}} in {{cycle, cycle}}.",
   },
   fecKind: {
     O: 'a super PAC',
@@ -294,6 +315,9 @@ export const funding = {
       ec: 'Electioneering communications',
       via_jfc: 'Through a joint fundraising committee',
       jfc_transfer: 'Joint fundraising transfer',
+      bundled_3l: 'Reported on Form 3L',
+      state_direct: 'State contribution',
+      state_ie: 'State independent spending',
     },
     status: {
       reconciled: "Read from its own filings. Every filing's rows equal its own summary line.",

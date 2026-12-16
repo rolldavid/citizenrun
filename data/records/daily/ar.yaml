@@ -1,0 +1,30 @@
+# DATA-records-daily (Arkansas). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-16. Own source: the
+# legislature's bill pages, opened 2026-12-16.
+state: AR
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ar/government'
+  sessions:
+    - id: '2025'
+      name: '2025 Regular Session'
+      start: 2025-01-13
+      end: 2025-04-11
+    - id: '2026F'
+      name: '2026 Fiscal Session'
+      start: 2026-04-08
+      end: 2026-05-01
+    - id: '2026S1'
+      name: '2026 First Extraordinary Session'
+      start: 2026-05-04
+      end: 2026-08-15
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-11
+      end: 2027-04-28
+own_source:
+  host: www.arkleg.state.ar.us
+  listing_url: 'https://www.arkleg.state.ar.us/Bills/RecentActivities'
+  format: html
+  parser: null
+  reason: "needs a search: no page lists the day's roll calls; each roll call of either chamber is an HTML page per bill (/Bills/Votes), reached from the bill's page; the House Roll Call calendar lists attendance only"
+chambers: [ar-house, ar-senate]

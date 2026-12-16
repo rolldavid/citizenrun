@@ -971,6 +971,12 @@ const SUBMIT_ENV = {
   ...AI_ENV,
   AI_MINUTES_BUDGET_USD: '${{ vars.AI_MINUTES_BUDGET_USD }}',
   AI_DONORS_BUDGET_USD: '${{ vars.AI_DONORS_BUDGET_USD }}',
+  AI_SUMMARY_BUDGET_USD: '${{ vars.AI_SUMMARY_BUDGET_USD }}',
+};
+/** The env of a job that reads the `summaries` sub-cap (D-943): collect and the measurement. */
+const SUMMARY_ENV = {
+  ...AI_ENV,
+  AI_SUMMARY_BUDGET_USD: '${{ vars.AI_SUMMARY_BUDGET_USD }}',
 };
 const ONE_WRITER = { group: 'pipeline-ai', 'cancel-in-progress': false };
 /** The label stage6Jobs gives the phrases-draft job. */
@@ -1084,7 +1090,7 @@ describe('the stage 6 workflows', () => {
       command: {
         description: expect.any(String),
         type: 'choice',
-        options: ['ai-submit', 'ai-calibrate', 'phrases-draft', 'spike-labels'],
+        options: ['ai-submit', 'ai-calibrate', 'phrases-draft', 'spike-labels', 'summary-measure'],
         default: 'ai-submit',
       },
       part: {
@@ -1114,6 +1120,7 @@ describe('the stage 6 workflows', () => {
       'ai-calibrate',
       'phrases-draft',
       'spike-labels',
+      'summary-measure',
     ]);
     expect(Object.keys(collect.jobs)).toEqual(['ai-collect']);
     expect(job(crawl, 'plan')['timeout-minutes']).toBe(15);
@@ -1130,6 +1137,7 @@ describe('the stage 6 workflows', () => {
     expect(job(submit, 'ai-calibrate')['timeout-minutes']).toBe(60);
     expect(job(submit, 'phrases-draft')['timeout-minutes']).toBe(30);
     expect(job(submit, 'spike-labels')['timeout-minutes']).toBe(240);
+    expect(job(submit, 'summary-measure')['timeout-minutes']).toBe(60);
     // An hourly collect ends before the next one starts.
     expect(job(collect, 'ai-collect')['timeout-minutes']).toBe(50);
     expect(runs(crawl, 'crawl')).toEqual([
@@ -1141,9 +1149,14 @@ describe('the stage 6 workflows', () => {
       'pnpm run pipeline ai-submit --kind label',
       'pnpm run pipeline ai-submit --kind minutes',
       'pnpm run pipeline ai-submit --kind donor',
+      'pnpm run pipeline summaries-due',
+      'pnpm run pipeline ai-submit --kind summary',
     ]);
     expect(runs(submit, 'ai-submit-urgent')).toEqual(['pnpm run pipeline ai-submit --urgent']);
     expect(runs(submit, 'spike-labels')).toEqual(['pnpm run pipeline spike-labels --part "$PART"']);
+    expect(runs(submit, 'summary-measure')).toEqual([
+      'pnpm run pipeline summary-measure --per-tier 40',
+    ]);
     expect(runs(submit, 'ai-calibrate')).toEqual(['pnpm run pipeline ai-calibrate --pages 200']);
     expect(runs(submit, 'phrases-draft')).toEqual([
       'pnpm run pipeline phrases-draft --out "$RUNNER_TEMP/phrases-draft.yaml"',
@@ -1178,10 +1191,10 @@ describe('the stage 6 workflows', () => {
       expect(entry.steps[0]?.uses, label).toBe(CHECKOUT);
       expect(entry.steps[1]?.uses, label).toBe('./.github/actions/setup');
       // The phrases-draft job also uploads its draft after the command; the daily submit job
-      // submits the labels queue, then the minutes passes and the donor queue after the pages; the
-      // crawl job runs the forms change guard.
+      // submits the labels queue, then the minutes passes, the donor queue and the position
+      // summaries after the pages; the crawl job runs the forms change guard.
       expect(entry.steps.length, label).toBe(
-        label === SUBMIT_JOB ? 6 : label === PHRASES_JOB || label === CRAWL_JOB ? 4 : 3,
+        label === SUBMIT_JOB ? 8 : label === PHRASES_JOB || label === CRAWL_JOB ? 4 : 3,
       );
       expect(entry.steps[2]?.uses, label).toBeUndefined();
       expect(entry.steps[2]?.run, label).toMatch(/^(if .*; then )?pnpm run pipeline /);
@@ -1347,8 +1360,14 @@ describe('the stage 6 workflows', () => {
     for (const flow of [submit, collect]) {
       expect(flow.env, flow.name).toBeUndefined();
       for (const [id, entry] of Object.entries(flow.jobs)) {
-        // Only the daily submit runs the minutes and donor steps, so only it gets their sub-caps.
-        const expected = flow === submit && id === 'ai-submit' ? SUBMIT_ENV : AI_ENV;
+        // Only the daily submit runs the minutes and donor steps, so only it gets their sub-caps;
+        // collect and the measurement also read the summaries sub-cap (D-943).
+        const expected =
+          flow === submit && id === 'ai-submit'
+            ? SUBMIT_ENV
+            : flow === collect || id === 'summary-measure'
+              ? SUMMARY_ENV
+              : AI_ENV;
         expect(entry.env, `${flow.name} ${id}`).toEqual(expected);
       }
     }
@@ -1446,11 +1465,11 @@ describe('the stage 6 workflows', () => {
     const minutes = commands.indexOf('pnpm run pipeline ai-submit --kind minutes');
     const donor = commands.indexOf('pnpm run pipeline ai-submit --kind donor');
     expect(label).toBeGreaterThan(-1);
-    // After the labels and the minutes passes, as the last step, with no condition: without the
-    // key or with the model switched off the command itself skips and the job passes.
+    // After the labels and the minutes passes, before the summary steps, with no condition:
+    // without the key or with the model switched off the command itself skips and the job passes.
     expect(minutes).toBe(label + 1);
     expect(donor).toBe(minutes + 1);
-    expect(donor).toBe(entry.steps.length - 1);
+    expect(donor).toBe(entry.steps.length - 3);
     expect(entry.steps[donor]?.if).toBeUndefined();
     expect(entry.concurrency).toEqual(ONE_WRITER);
     expect(entry.if).toBe(SUBMIT_DAILY_IF);
@@ -1462,6 +1481,57 @@ describe('the stage 6 workflows', () => {
         expect(JSON.stringify(other.steps), `${flow.name} ${id}`).not.toContain('--kind donor');
         expect(other.env?.['AI_DONORS_BUDGET_USD'], `${flow.name} ${id}`).toBeUndefined();
       }
+    }
+  });
+
+  it('the daily ai-submit job runs summaries-due then ai-submit --kind summary after the label step, in the pipeline-ai group', () => {
+    const entry = job(submit, 'ai-submit');
+    const commands = entry.steps.map((step) => step.run?.trim() ?? '');
+    const label = commands.indexOf('pnpm run pipeline ai-submit --kind label');
+    const due = commands.indexOf('pnpm run pipeline summaries-due');
+    const summary = commands.indexOf('pnpm run pipeline ai-submit --kind summary');
+    expect(label).toBeGreaterThan(-1);
+    expect(due).toBeGreaterThan(label);
+    expect(summary).toBe(due + 1);
+    expect(summary).toBe(entry.steps.length - 1);
+    expect(entry.steps[due]?.if).toBeUndefined();
+    expect(entry.steps[summary]?.if).toBeUndefined();
+    // One ledger writer: the summary steps run only in the daily job of the pipeline-ai group.
+    expect(entry.concurrency).toEqual(ONE_WRITER);
+    expect(entry.if).toBe(SUBMIT_DAILY_IF);
+    expect(entry.env?.['AI_SUMMARY_BUDGET_USD']).toBe('${{ vars.AI_SUMMARY_BUDGET_USD }}');
+    expect(job(collect, 'ai-collect').env?.['AI_SUMMARY_BUDGET_USD']).toBe(
+      '${{ vars.AI_SUMMARY_BUDGET_USD }}',
+    );
+    for (const flow of [submit, collect]) {
+      for (const [id, other] of Object.entries(flow.jobs)) {
+        if (flow === submit && id === 'ai-submit') continue;
+        const steps = JSON.stringify(other.steps);
+        expect(steps, `${flow.name} ${id}`).not.toContain('--kind summary');
+        expect(steps, `${flow.name} ${id}`).not.toContain('summaries-due');
+      }
+    }
+  });
+
+  it('summary-measure is a dispatch command whose job submits the sample only when dispatched with it', () => {
+    expect(submit.on.workflow_dispatch.inputs['command']?.options).toContain('summary-measure');
+    const entry = job(submit, 'summary-measure');
+    expect(entry.if).toBe(
+      `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'summary-measure'`,
+    );
+    expect(entry.concurrency).toEqual(ONE_WRITER);
+    expect(entry.env).toEqual(SUMMARY_ENV);
+    expect(runs(submit, 'summary-measure')).toEqual([
+      'pnpm run pipeline summary-measure --per-tier 40',
+    ]);
+    for (const id of [
+      'ai-submit',
+      'ai-submit-urgent',
+      'ai-calibrate',
+      'phrases-draft',
+      'spike-labels',
+    ]) {
+      expect(job(submit, id).if, id).not.toContain('summary-measure');
     }
   });
 
@@ -1835,6 +1905,7 @@ describe('the phrases-draft dispatch', () => {
       'ai-calibrate',
       'phrases-draft',
       'spike-labels',
+      'summary-measure',
     ]);
   });
 
@@ -1877,8 +1948,8 @@ describe('the phrases-draft dispatch', () => {
     const lines = text('pipeline-ai-submit.yml')
       .split('\n')
       .filter((row) => /uses: (?!\.\/)/.test(row));
-    // One checkout per job (five) and the phrases-draft upload.
-    expect(lines).toHaveLength(6);
+    // One checkout per job (six) and the phrases-draft upload.
+    expect(lines).toHaveLength(7);
     for (const line of lines) {
       expect(line).toMatch(
         /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/,
@@ -3834,30 +3905,41 @@ describe('the governing-body discovery jobs of pipeline-crawl.yml', () => {
   });
 });
 
-/** The container step that gives the CourtListener judges read its `bzip2` (courtlistener.ts). */
+/**
+ * The container step that gives the CourtListener readers their `bzip2`: the judges read of
+ * local-bodies (courtlistener.ts) and the federal judges' disclosures of the US documents
+ * (judicial-disclosures.ts).
+ */
 const BZIP2_INSTALL = 'apt-get update && apt-get install -y --no-install-recommends bzip2';
+/** The calls that can reach a CourtListener bulk file. */
+const BZIP2_READERS = [/pipeline local-bodies --state "\$STATE"/, /\bargs=\(records-documents /];
 
 describe('the jobs that unpack CourtListener bulk files', () => {
-  it('every container job that runs local-bodies installs bzip2 before it', () => {
+  it('every container job that runs local-bodies or records-documents installs bzip2 before it', () => {
     const found: string[] = [];
+    const contained: string[] = [];
     for (const file of readdirSync(join(repoRoot(), '.github', 'workflows'))) {
       if (!/^pipeline-.*\.yml$/.test(file)) continue;
       const flow = ConsumerWorkflowSchema.parse(parse(text(file)));
       for (const [id, entry] of Object.entries(flow.jobs)) {
         const steps = entry.steps ?? [];
         const reads = steps.findIndex((step) =>
-          /pipeline local-bodies --state "\$STATE"/.test(step.run ?? ''),
+          BZIP2_READERS.some((reader) => reader.test(step.run ?? '')),
         );
         if (reads === -1) continue;
         found.push(`${file} ${id}`);
         // On the runner the image has bzip2; the Playwright container does not.
         if (entry.container === undefined) continue;
+        contained.push(`${file} ${id}`);
         const installs = steps.findIndex((step) => step.run === BZIP2_INSTALL);
         expect(installs, `${file} ${id}`).toBeGreaterThan(-1);
         expect(installs, `${file} ${id}`).toBeLessThan(reads);
       }
     }
-    expect(found).toEqual(['pipeline-local.yml local-bodies']);
+    const readers = ['pipeline-local.yml local-bodies', 'pipeline-records.yml documents'];
+    expect(found.sort()).toEqual(readers);
+    // Both run in the container, the documents job for every scope (US among them).
+    expect(contained.sort()).toEqual(readers);
   });
 });
 

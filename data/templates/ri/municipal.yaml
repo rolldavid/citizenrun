@@ -1,0 +1,3816 @@
+# Rhode Island: municipalities and townships (the municipal fragment, D-950). The listing's 8 cities
+# (UNIT_TYPE 2) and 31 towns (UNIT_TYPE 3); Rhode Island has no county government. Every city and
+# town but Scituate governs itself under a home rule or legislative charter (R.I. Const. art. XIII),
+# so no general law fixes a council's size: each unit's offices are written from the Board of
+# Elections' official results of the 2020, 2022 and 2024 general elections (the offices on its
+# ballot and the seats each elects), with terms from the unit's charter (Providence) or the
+# Division of Municipal Finance's summary of the charters where the results agree with it. Local
+# offices are chosen at the biennial November election (R.I. Gen. Laws § 17-18-5) after the
+# September party primary (§ 17-15-7). A four-year office not elected in every one of those years
+# takes the schedule of the years the results show it elected. A unit whose council the results
+# cannot place takes the council's placeholder office (PIPE-expand step 2). School committees are
+# the schools family's; a probate judge is the courts family's.
+schema_version: 1
+state: RI
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-10.htm
+      quote: 'Mayors of cities shall be elected by a plurality of the electors qualified to vote in the election of general officers, who shall vote for the candidates for that office.'
+      citation: 'R.I. Gen. Laws § 45-4-10'
+    offices:
+      # Providence (Home Rule Charter, published by the City Council): elected in 1982 and each fourth year (§ 202).
+      - key: providence-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Providence city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+            quote: 'The elected officials of the city shall consist of a mayor, who shall be elected at -large by the qualified voters of the City of Providence'
+            citation: 'Providence Home Rule Charter § 201'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+          quote: 'The mayor and the members of the city council shall each be elected for a term of four (4) years at a general city election to be held on the Tuesday next after the first Monday in November, A.D. 1982, and each fourth year thereafter.'
+          citation: 'Providence Home Rule Charter § 202'
+        term_limit_terms:
+          value: 2
+          source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+          quote: 'The mayor shall be limited to serving two (2) consecutive full terms'
+          citation: 'Providence Home Rule Charter § 202'
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+          quote: 'The term of office of the mayor and the terms of office of the members of the city council shall begin on the first Monday in January next following their election'
+          citation: 'Providence Home Rule Charter § 202'
+        schedule: ri_muni_partisan_2022
+        track_set: ri_muni_providence_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(6) Mayors for the respective cities.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: providence-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Providence city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 15
+            source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+            quote: 'a city council which shall consist of fifteen (15) members, one elected from each of the fifteen (15) wards into which the city shall be divided'
+            citation: 'Providence Home Rule Charter § 201'
+          label_pattern: 'Ward {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+          quote: 'The mayor and the members of the city council shall each be elected for a term of four (4) years at a general city election to be held on the Tuesday next after the first Monday in November, A.D. 1982, and each fourth year thereafter.'
+          citation: 'Providence Home Rule Charter § 202'
+        term_limit_terms:
+          value: 3
+          source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+          quote: 'council members shall be limited to serving three (3) consecutive full terms'
+          citation: 'Providence Home Rule Charter § 202'
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://council.providenceri.gov/wp-content/uploads/2022/03/Home-Rule-Charter-Editable-Version.pdf
+          quote: 'The term of office of the mayor and the terms of office of the members of the city council shall begin on the first Monday in January next following their election'
+          citation: 'Providence Home Rule Charter § 202'
+        schedule: ri_muni_partisan_2022
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Cranston: the mayor in 2020 and 2024; the council every even year.
+      - key: cranston-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Cranston city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+            quote: 'Mayor CITY OF CRANSTON'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Cranston'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year terms (two consecutive'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Cranston'
+        term_limit_terms: null
+        schedule: ri_muni_partisan_2024
+        track_set: ri_muni_city_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(6) Mayors for the respective cities.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cranston-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Cranston city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+            quote: 'Council - City Wide City of Cranston 3 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Cranston'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Cranston'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_city_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cranston-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Cranston city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+            quote: 'Council Cranston Ward 6'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Cranston'
+          label_pattern: 'Ward {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Cranston'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Warwick, Pawtucket: the mayor and the council every even year.
+      - key: warwick-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Warwick city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/warwick/
+            quote: 'Mayor City of Warwick'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Warwick'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year term'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Warwick'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_city_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(6) Mayors for the respective cities.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: warwick-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Warwick city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://www.ri.gov/election/results/2024/general_election/warwick/
+            quote: 'Council Warwick Ward 9'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Warwick'
+          label_pattern: 'Ward {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Warwick'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: pawtucket-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Pawtucket city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/pawtucket/
+            quote: 'Mayor CITY OF PAWTUCKET'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Pawtucket'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year term'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Pawtucket'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_city_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(6) Mayors for the respective cities.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: pawtucket-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Pawtucket city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/pawtucket/
+            quote: 'Council At - Large City of Pawtucket 3 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Pawtucket'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Pawtucket'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_city_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: pawtucket-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Pawtucket city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.ri.gov/election/results/2024/general_election/pawtucket/
+            quote: 'Council Pawtucket District 6'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Pawtucket'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Pawtucket'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # East Providence: the mayor and the council in 2022 (none in 2020 or 2024), without party marks.
+      - key: east-providence-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^East Providence city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+            quote: 'Mayor City of East Providence'
+            citation: 'R.I. Board of Elections, 2022 General Election results, East Providence'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan_2022
+        track_set: ri_muni_city_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: east-providence-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^East Providence city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+            quote: 'Council-At-Large City of East Providence'
+            citation: 'R.I. Board of Elections, 2022 General Election results, East Providence'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year terms (commencing 2014)'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), East Providence'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan_2022
+        track_set: ri_muni_city_nonpartisan
+        partisan:
+          value: false
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Nonpartisan (even year)'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), East Providence'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: east-providence-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^East Providence city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+            quote: 'Council Ward 4 City of East Providence'
+            citation: 'R.I. Board of Elections, 2022 General Election results, East Providence'
+          label_pattern: 'Ward {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year terms (commencing 2014)'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), East Providence'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan_2022
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Nonpartisan (even year)'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), East Providence'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Woonsocket, Newport, Central Falls: nonpartisan offices (the results mark them so).
+      - key: woonsocket-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Woonsocket city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/woonsocket/
+            quote: 'Non-Partisan Mayor City of Woonsocket'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Woonsocket'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year term'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Woonsocket'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_woonsocket_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/woonsocket/
+          quote: 'Non-Partisan Mayor City of Woonsocket'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Woonsocket'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: woonsocket-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Woonsocket city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/woonsocket/
+            quote: 'Non-Partisan City Council City of Woonsocket 7 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Woonsocket'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Woonsocket'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_woonsocket_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/woonsocket/
+          quote: 'Non-Partisan City Council City of Woonsocket 7 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Woonsocket'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: newport-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Newport city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.ri.gov/election/results/2024/general_election/newport/
+            quote: 'Non-Partisan Council-At-Large City of Newport 4 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Newport'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Newport'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_newport_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/newport/
+          quote: 'Non-Partisan Council-At-Large City of Newport 4 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Newport'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: newport-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Newport city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/newport/
+            quote: 'Non-Partisan Council Newport Ward 3'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Newport'
+          label_pattern: 'Ward {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Newport'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/newport/
+          quote: 'Non-Partisan Council Newport Ward 3'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Newport'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: central-falls-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Central Falls city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/central_falls/
+            quote: 'Non-Partisan Mayor City of Central Falls'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Central Falls'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year term (commencing 2009)'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Central Falls'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan_2024
+        track_set: ri_muni_city_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/central_falls/
+          quote: 'Non-Partisan Mayor City of Central Falls'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Central Falls'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: central-falls-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Central Falls city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.ri.gov/election/results/2024/general_election/central_falls/
+            quote: 'Non-Partisan City Council - At Large City of Central Fal 2 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Central Falls'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms (commencing 2014)'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Central Falls'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_city_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/central_falls/
+          quote: 'Non-Partisan City Council - At Large City of Central Fal 2 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Central Falls'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: central-falls-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Central Falls city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/central_falls/
+            quote: 'Non-Partisan City Council Central Falls Ward 5'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Central Falls'
+          label_pattern: 'Ward {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms (commencing 2014)'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Central Falls'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/central_falls/
+          quote: 'Non-Partisan City Council Central Falls Ward 5'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Central Falls'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # A council its charter sets that no entry above gives: its placeholder office.
+      - key: city-council
+        office_type: city-council
+        applies_to: null
+        title: 'City Council, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_unresolved
+        track_set: ri_muni_unresolved
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: town
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE45/45-4/45-4-1.htm
+      quote: 'The electors in each town shall, on their town election days, choose and elect as many town officers as are required by the laws of the state'
+      citation: 'R.I. Gen. Laws § 45-4-1'
+    offices:
+      # Cumberland: the mayor and the council in 2020 and 2024; the council without party marks from 2024.
+      - key: cumberland-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Cumberland town$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+            quote: 'Mayor TOWN OF CUMBERLAND'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan_2024
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cumberland-council-at-large
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Cumberland town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+            quote: 'Non-Partisan Town Council At-Large Town of Cumberland 2 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan_2024
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: 'Non-Partisan Town Council At-Large Town of Cumberland 2 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cumberland-council-district
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Cumberland town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+            quote: 'Non-Partisan Town Council Cumberland District 5'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan_2024
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: 'Non-Partisan Town Council Cumberland District 5'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cumberland-fire-committee-at-large
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Cumberland town$'
+          population_min: null
+          population_max: null
+        title: 'Fire Committee member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+            quote: 'Non-Partisan Fire Committee At-Large Town of Cumberland 2 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: 'Non-Partisan Fire Committee At-Large Town of Cumberland 2 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cumberland-fire-committee-district
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Cumberland town$'
+          population_min: null
+          population_max: null
+        title: 'Fire Committee member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+            quote: 'Non-Partisan Fire Committee Cumberland District 5'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: 'Non-Partisan Fire Committee Cumberland District 5'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Cumberland'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Coventry: district members on four-year terms elected in turn; two members at large from 2024.
+      - key: coventry-council-district
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Coventry town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+            quote: 'Non-Partisan Town Council Coventry District 5'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Coventry'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Coventry'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+          quote: 'Non-Partisan Town Council Coventry District 5'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Coventry'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: coventry-council-at-large
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Coventry town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+            quote: 'Non-Partisan Town Council At-Large Town of Coventry 2 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Coventry'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Coventry'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+          quote: 'Non-Partisan Town Council At-Large Town of Coventry 2 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Coventry'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # North Providence: the mayor in 2020 and 2024; two members per district elected in turn, one at large in 2022.
+      - key: north-providence-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^North Providence town$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/north_providence/
+            quote: 'Mayor TOWN OF NORTH PROVIDENCE'
+            citation: 'R.I. Board of Elections, 2024 General Election results, North Providence'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year term'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), North Providence'
+        term_limit_terms: null
+        schedule: ri_muni_partisan_2024
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-providence-council-district
+        office_type: township-board
+        applies_to:
+          name_pattern: '^North Providence town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+            quote: 'Elected, 2 from each of 3 districts'
+            citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), North Providence'
+          label_pattern: 'District {n}'
+          per_district: 2
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), North Providence'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-providence-council-at-large
+        office_type: township-board
+        applies_to:
+          name_pattern: '^North Providence town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2022/general_election/north_providence/
+            quote: 'Council At-Large Town of North Providence'
+            citation: 'R.I. Board of Elections, 2022 General Election results, North Providence'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), North Providence'
+        term_limit_terms: null
+        schedule: ri_muni_partisan_2022
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: johnston-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Johnston town$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2022/general_election/johnston/
+            quote: 'Mayor Town of Johnston'
+            citation: 'R.I. Board of Elections, 2022 General Election results, Johnston'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year term (commencing 2014)'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Johnston'
+        term_limit_terms: null
+        schedule: ri_muni_partisan_2022
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: johnston-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Johnston town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/johnston/
+            quote: 'Town Council Johnston District 5'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Johnston'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Johnston'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Lincoln, Bristol and North Smithfield elect their town administrator, the town's chief executive.
+      - key: lincoln-administrator
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Lincoln town$'
+          population_min: null
+          population_max: null
+        title: 'Town Administrator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2022/general_election/lincoln/
+            quote: 'Town Administrator Town of Lincoln'
+            citation: 'R.I. Board of Elections, 2022 General Election results, Lincoln'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year term (commencing 2011)'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Lincoln'
+        term_limit_terms: null
+        schedule: ri_muni_partisan_2022
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lincoln-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Lincoln town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/lincoln/
+            quote: 'Town Council Lincoln District 5'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Lincoln'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Lincoln'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: bristol-administrator
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Bristol town$'
+          population_min: null
+          population_max: null
+        title: 'Town Administrator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/bristol/
+            quote: 'Town Administrator TOWN OF BRISTOL'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Bristol'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year term'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Bristol'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: bristol-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Bristol town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/bristol/
+            quote: 'Town Council TOWN OF BRISTOL 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Bristol'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Bristol'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: bristol-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Bristol town$'
+          population_min: null
+          population_max: null
+        title: 'Town Clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/bristol/
+            quote: 'Town Clerk TOWN OF BRISTOL'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Bristol'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-smithfield-administrator
+        office_type: mayor
+        applies_to:
+          name_pattern: '^North Smithfield town$'
+          population_min: null
+          population_max: null
+        title: 'Town Administrator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/north_smithfield/
+            quote: 'Non-Partisan Town Administrator TOWN OF NORTH SMITHFIELD'
+            citation: 'R.I. Board of Elections, 2024 General Election results, North Smithfield'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan_2024
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/north_smithfield/
+          quote: 'Non-Partisan Town Administrator TOWN OF NORTH SMITHFIELD'
+          citation: 'R.I. Board of Elections, 2024 General Election results, North Smithfield'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-smithfield-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^North Smithfield town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/north_smithfield/
+            quote: 'Non-Partisan Town Council TOWN OF NORTH SMITHFIELD 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, North Smithfield'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), North Smithfield'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/north_smithfield/
+          quote: 'Non-Partisan Town Council TOWN OF NORTH SMITHFIELD 5 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, North Smithfield'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Barrington: three seats in 2020 and 2024, two in 2022.
+      - key: barrington-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Barrington town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+            quote: '5 Town Council'
+            citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Barrington'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: '5 Town Council'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Barrington'
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 2
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year terms (1996)'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Barrington'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: barrington-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Barrington town$'
+          population_min: null
+          population_max: null
+        title: 'Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/barrington/
+            quote: 'Moderator TOWN OF BARRINGTON'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Barrington'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Burrillville: three seats in 2020 and 2024, four in 2022.
+      - key: burrillville-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Burrillville town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+            quote: '7 Town Council'
+            citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Burrillville'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: '7 Town Council'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Burrillville'
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 4
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Four-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Burrillville'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Warren: two seats in 2020 and 2024, three in 2022.
+      - key: warren-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Warren town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+            quote: '5 Town Council'
+            citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Warren'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: '5 Town Council'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Warren'
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2022
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: charlestown-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Charlestown town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/charlestown/
+            quote: 'Town Council TOWN OF CHARLESTOWN 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Charlestown'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Charlestown'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: charlestown-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Charlestown town$'
+          population_min: null
+          population_max: null
+        title: 'Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/charlestown/
+            quote: 'Town Moderator TOWN OF CHARLESTOWN'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Charlestown'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: east-greenwich-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^East Greenwich town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/east_greenwich/
+            quote: 'Town Council TOWN OF EAST GREENWICH 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, East Greenwich'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), East Greenwich'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: exeter-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Exeter town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/exeter/
+            quote: 'Town Council TOWN OF EXETER 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Exeter'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Exeter'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: exeter-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Exeter town$'
+          population_min: null
+          population_max: null
+        title: 'Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/exeter/
+            quote: 'Town Moderator TOWN OF EXETER'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Exeter'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: exeter-sergeant
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Exeter town$'
+          population_min: null
+          population_max: null
+        title: 'Town Sergeant, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/exeter/
+            quote: 'Town Sergeant TOWN OF EXETER'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Exeter'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: exeter-zoning-inspector
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Exeter town$'
+          population_min: null
+          population_max: null
+        title: 'Zoning Inspector, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/exeter/
+            quote: 'Zoning Inspector TOWN OF EXETER'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Exeter'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: foster-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Foster town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/foster/
+            quote: 'Town Council TOWN OF FOSTER 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Foster'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Foster'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: foster-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Foster town$'
+          population_min: null
+          population_max: null
+        title: 'Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/foster/
+            quote: 'Town Moderator TOWN OF FOSTER'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Foster'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: foster-sergeant
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Foster town$'
+          population_min: null
+          population_max: null
+        title: 'Town Sergeant, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/foster/
+            quote: 'Town Sergeant TOWN OF FOSTER'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Foster'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: glocester-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Glocester town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/glocester/
+            quote: 'Town Council TOWN OF GLOCESTER 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Glocester'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Glocester'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: glocester-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Glocester town$'
+          population_min: null
+          population_max: null
+        title: 'Town Clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/glocester/
+            quote: 'Town Clerk TOWN OF GLOCESTER'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Glocester'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: glocester-sergeant
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Glocester town$'
+          population_min: null
+          population_max: null
+        title: 'Town Sergeant, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/glocester/
+            quote: 'Town Sergeant TOWN OF GLOCESTER'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Glocester'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: glocester-human-services
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Glocester town$'
+          population_min: null
+          population_max: null
+        title: 'Director of Human Services, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/glocester/
+            quote: 'Director of Human Services Town of Glocester'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Glocester'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: hopkinton-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Hopkinton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/hopkinton/
+            quote: 'Town Council TOWN OF HOPKINTON 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Hopkinton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Hopkinton'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: hopkinton-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Hopkinton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/hopkinton/
+            quote: 'Town Clerk TOWN OF HOPKINTON'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Hopkinton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: hopkinton-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Hopkinton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/hopkinton/
+            quote: 'Town Moderator TOWN OF HOPKINTON'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Hopkinton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: hopkinton-sergeant
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Hopkinton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Sergeant, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/hopkinton/
+            quote: 'Town Sergeant TOWN OF HOPKINTON'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Hopkinton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: hopkinton-public-welfare
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Hopkinton town$'
+          population_min: null
+          population_max: null
+        title: 'Director of Public Welfare, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/hopkinton/
+            quote: 'Director of Public Welfare Town of Hopkinton'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Hopkinton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: jamestown-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Jamestown town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/jamestown/
+            quote: 'Town Council TOWN OF JAMESTOWN 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Jamestown'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Jamestown'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: jamestown-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Jamestown town$'
+          population_min: null
+          population_max: null
+        title: 'Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/jamestown/
+            quote: 'Town Moderator TOWN OF JAMESTOWN'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Jamestown'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: little-compton-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Little Compton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/little_compton/
+            quote: 'Town Council TOWN OF LITTLE COMPTON 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Little Compton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Little Compton'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: little-compton-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Little Compton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/little_compton/
+            quote: 'Town Moderator TOWN OF LITTLE COMPTON'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Little Compton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: little-compton-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Little Compton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/little_compton/
+            quote: 'Town Clerk TOWN OF LITTLE COMPTON'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Little Compton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: middletown-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Middletown town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/middletown/
+            quote: 'Non-Partisan Town Council TOWN OF MIDDLETOWN 7 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Middletown'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Middletown'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/middletown/
+          quote: 'Non-Partisan Town Council TOWN OF MIDDLETOWN 7 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Middletown'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: narragansett-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Narragansett town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/narragansett/
+            quote: 'Non-Partisan Town Council TOWN OF NARRAGANSETT 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Narragansett'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Narragansett'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/narragansett/
+          quote: 'Non-Partisan Town Council TOWN OF NARRAGANSETT 5 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Narragansett'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: new-shoreham-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^New Shoreham town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+            quote: 'Town Council TOWN OF NEW SHOREHAM 3 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, New Shoreham'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), New Shoreham'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: new-shoreham-first-warden
+        office_type: township-board
+        applies_to:
+          name_pattern: '^New Shoreham town$'
+          population_min: null
+          population_max: null
+        title: 'First Warden, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+            quote: 'First Warden TOWN OF NEW SHOREHAM'
+            citation: 'R.I. Board of Elections, 2024 General Election results, New Shoreham'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: new-shoreham-second-warden
+        office_type: township-board
+        applies_to:
+          name_pattern: '^New Shoreham town$'
+          population_min: null
+          population_max: null
+        title: 'Second Warden, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+            quote: 'Second Warden TOWN OF NEW SHOREHAM'
+            citation: 'R.I. Board of Elections, 2024 General Election results, New Shoreham'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: new-shoreham-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^New Shoreham town$'
+          population_min: null
+          population_max: null
+        title: 'Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+            quote: 'Moderator TOWN OF NEW SHOREHAM'
+            citation: 'R.I. Board of Elections, 2024 General Election results, New Shoreham'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: new-shoreham-assistant-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^New Shoreham town$'
+          population_min: null
+          population_max: null
+        title: 'Assistant Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+            quote: 'Assistant Moderator TOWN OF NEW SHOREHAM'
+            citation: 'R.I. Board of Elections, 2024 General Election results, New Shoreham'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: new-shoreham-sergeant
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^New Shoreham town$'
+          population_min: null
+          population_max: null
+        title: 'Town Sergeant, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+            quote: 'Town Sergeant TOWN OF NEW SHOREHAM'
+            citation: 'R.I. Board of Elections, 2024 General Election results, New Shoreham'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # New Shoreham: land trust trustees, two in 2020 and 2024 and three in 2022.
+      - key: new-shoreham-land-trust
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^New Shoreham town$'
+          population_min: null
+          population_max: null
+        title: 'Block Island Land Trust trustee, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+            quote: '5 Block Island Land Trust'
+            citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), New Shoreham'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: '5 Block Island Land Trust'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), New Shoreham'
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2022
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+          quote: 'Non-Partisan Block Island Land Trust Trustee Town of New 2 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, New Shoreham'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-kingstown-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^North Kingstown town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/north_kingstown/
+            quote: 'Town Council TOWN OF NORTH KINGSTOWN 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, North Kingstown'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), North Kingstown'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: richmond-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Richmond town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/richmond/
+            quote: 'Town Council TOWN OF RICHMOND 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Richmond'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Richmond'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: scituate-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Scituate town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+            quote: 'Town Council TOWN OF SCITUATE 7 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Scituate'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: scituate-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Scituate town$'
+          population_min: null
+          population_max: null
+        title: 'Town Clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+            quote: 'Town Clerk TOWN OF SCITUATE'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Scituate'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: scituate-treasurer
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Scituate town$'
+          population_min: null
+          population_max: null
+        title: 'Town Treasurer, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+            quote: 'Town Treasurer TOWN OF SCITUATE'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Scituate'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: scituate-sergeant
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Scituate town$'
+          population_min: null
+          population_max: null
+        title: 'Town Sergeant, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+            quote: 'Town Sergeant TOWN OF SCITUATE'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Scituate'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: scituate-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Scituate town$'
+          population_min: null
+          population_max: null
+        title: 'Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+            quote: 'Town Moderator TOWN OF SCITUATE'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Scituate'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: scituate-public-welfare
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Scituate town$'
+          population_min: null
+          population_max: null
+        title: 'Director of Public Welfare, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+            quote: 'Director of Public Welfare Town of Scituate'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Scituate'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: smithfield-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Smithfield town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/smithfield/
+            quote: 'Town Council TOWN OF SMITHFIELD 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Smithfield'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Smithfield'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: south-kingstown-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^South Kingstown town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/south_kingstown/
+            quote: 'Town Council TOWN OF SOUTH KINGSTOWN 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, South Kingstown'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), South Kingstown'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tiverton-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Tiverton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+            quote: 'Non-Partisan Town Council TOWN OF TIVERTON 7 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Tiverton'
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+          quote: 'Non-Partisan Town Council TOWN OF TIVERTON 7 to elect'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tiverton-clerk
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Tiverton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Clerk, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+            quote: 'Non-Partisan Town Clerk TOWN OF TIVERTON'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+          quote: 'Non-Partisan Town Clerk TOWN OF TIVERTON'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tiverton-sergeant
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^Tiverton town$'
+          population_min: null
+          population_max: null
+        title: 'Town Sergeant, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+            quote: 'Non-Partisan Town Sergeant TOWN OF TIVERTON'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_nonpartisan
+        track_set: ri_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+          quote: 'Non-Partisan Town Sergeant TOWN OF TIVERTON'
+          citation: 'R.I. Board of Elections, 2024 General Election results, Tiverton'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: west-greenwich-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^West Greenwich town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/west_greenwich/
+            quote: 'Town Council TOWN OF WEST GREENWICH 5 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, West Greenwich'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), West Greenwich'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: west-greenwich-moderator
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^West Greenwich town$'
+          population_min: null
+          population_max: null
+        title: 'Town Moderator, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/west_greenwich/
+            quote: 'Town Moderator TOWN OF WEST GREENWICH'
+            citation: 'R.I. Board of Elections, 2024 General Election results, West Greenwich'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: west-greenwich-sergeant
+        office_type: township-officer
+        applies_to:
+          name_pattern: '^West Greenwich town$'
+          population_min: null
+          population_max: null
+        title: 'Town Sergeant, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/west_greenwich/
+            quote: 'Town Sergeant TOWN OF WEST GREENWICH'
+            citation: 'R.I. Board of Elections, 2024 General Election results, West Greenwich'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(8) All other city or town officials previously nominated by party caucus, convention, or party committees, whose offices are to be filled at the regular or special election next succeeding the primary'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: westerly-council
+        office_type: township-board
+        applies_to:
+          name_pattern: '^Westerly town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/westerly/
+            quote: 'Town Council TOWN OF WESTERLY 7 to elect'
+            citation: 'R.I. Board of Elections, 2024 General Election results, Westerly'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://municipalfinance.ri.gov/sites/g/files/xkgbur546/files/documents/resources/Home_Rule_Charter_Publication.pdf
+          quote: 'Two-year terms'
+          citation: 'R.I. Division of Municipal Finance, Municipal Charters in Rhode Island (rev. 2013), Westerly'
+        term_limit_terms: null
+        schedule: ri_muni_partisan
+        track_set: ri_muni_partisan
+        partisan:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE17/17-15/17-15-7.htm
+          quote: '(7) Members of the city or town councils from the respective towns, wards, and districts.'
+          citation: 'R.I. Gen. Laws § 17-15-7'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # A council its charter sets that no entry above gives: its placeholder office.
+      - key: town-council
+        office_type: township-board
+        applies_to: null
+        title: 'Town Council, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ri_muni_unresolved
+        track_set: ri_muni_unresolved
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: https://www.cranstonri.gov/departments/canvassing-department/election-information/for-candidates/
+    scope: city
+    notes: "The City of Cranston canvassing department's page for candidates: filing periods and deadlines for city offices."

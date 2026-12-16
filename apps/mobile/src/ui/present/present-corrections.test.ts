@@ -86,6 +86,8 @@ describe('presentCorrection', () => {
     const change = presentCorrection(LABEL_CHANGE, fromMethod, ctx);
     expect(change?.date).toBe('Wednesday, November 18, 2026');
     expect(presentCorrection(CORRECTION, fromMethod, ctx)?.date).toBe('Tuesday, December 1, 2026');
+    const fromFunding = createI18n().getFixedT('en', 'funding') as unknown as TFunction;
+    expect(presentCorrection(CORRECTION, fromFunding, ctx)?.date).toBe('Tuesday, December 1, 2026');
     // Nothing else of the row changes with it.
     expect(change).toEqual(presentCorrection(LABEL_CHANGE, t, ctx));
   });

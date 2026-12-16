@@ -337,6 +337,12 @@ export const office = {
       filingClosed: 'Filing has closed for the next election',
       votesEstimated: 'Estimated from population and typical turnout',
       primaryDecides: 'The primary decides this one',
+      turnoutRegistered: 'Turnout measured in past elections here, out of registered voters',
+      turnoutAdults: 'Turnout measured in past elections here, out of adults who live here',
+      turnoutTable: 'Turnout is the national average for this kind of election',
+      openSeatDerived: 'Worked out from the latest election results',
+      retentionOnly: 'Only retention votes are coming up, so there is no race to enter',
+      benchmarkNational: 'Compared with winners of this office nationwide.',
     },
     input: {
       votesToWin: 'Votes to win: {{value}}.',
@@ -365,6 +371,11 @@ export const office = {
       deadlineUnknown: 'When filing closes',
       lean: 'How the district votes: {{lean}}.',
       leanUnknown: 'How the district votes',
+      turnout: 'Turnout used to estimate the votes to win: {{percent}}%.',
+      turnoutUnknown: 'Turnout used to estimate the votes to win',
+      cashAdvantage:
+        "The holder's campaign cash is {{percent}}% of what winners here usually raise ({{amount}}).",
+      cashAdvantageUnknown: 'Campaign cash against what winners here usually raise',
     },
   },
   impact: {

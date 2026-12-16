@@ -3817,7 +3817,7 @@
   attribution: U.S. Census Bureau
   robots_checked_on: 2026-12-15
   ci_status: unknown
-  notes: 'The 2022 NAICS structure, 2-6 digit_2022_Codes.xlsx, and its descriptions, https://www.census.gov/naics/2022NAICS/2022_NAICS_Descriptions.xlsx; the donor category scheme names its sectors and subsectors from them (D-946). robots.txt of www.census.gov, read on 2026-12-15, disallows only /search-results.html for every agent. On 2026-12-15 https://www.census.gov/naics/ answered the pipeline''s user agent with a Cloudflare challenge page (403, "Attention Required! | Cloudflare"), so the host was stopped for that run and neither spreadsheet has been read: no column list is verified yet. Reading them waits for a hand fetch (OI-local-fetches); the citation policy page answered 200.'
+  notes: 'The 2022 NAICS structure and descriptions were verified on 2026-12-16. The codes file has 2,125 rows with sequence, NAICS code and title. The descriptions file at https://www.census.gov/naics/2022NAICS/2022_NAICS_Descriptions.xlsx has 2,125 rows with code, title and description. The landing page challenged the automated reader. Both official files are stored as a manual basis edition for donor classifications. The robots rules disallow only /search-results.html for every agent.'
   cadence: on_publication
   fetch_class: dataset
   schedule:
@@ -3836,7 +3836,7 @@
   attribution: U.S. Census Bureau
   robots_checked_on: 2026-12-15
   ci_status: unknown
-  notes: "The 2022 NAICS index entries; each employer and occupation rule of the donor categories rests on one (D-946). robots.txt of www.census.gov, read on 2026-12-15, disallows only /search-results.html for every agent. On 2026-12-15 https://www.census.gov/naics/ answered the pipeline's user agent with a Cloudflare challenge page (403), so the host was stopped for that run and the index file has not been read: no column list is verified yet. Reading it waits for a hand fetch (OI-local-fetches)."
+  notes: 'The 2022 NAICS index file was verified on 2026-12-16. Its 20,398 rows have columns NAICS22 and INDEX ITEM DESCRIPTION. The landing page challenged the automated reader. The official file is stored as a manual basis edition for donor classifications. The robots rules disallow only /search-results.html for every agent.'
   cadence: on_publication
   fetch_class: dataset
   schedule:
@@ -6148,6 +6148,60 @@
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: primegov
+  kind: dataset
+  name: PrimeGov public portals
+  publisher: Granicus, for each government client
+  url: https://okc.primegov.com/public/portal
+  terms_url: https://granicus.com/trust-center/terms-of-use/
+  terms_read_on: 2026-12-16
+  basis: "Each client is a government publishing its own meetings, agendas, minutes and their documents on its PrimeGov public portal, which a visitor reads without an account. Granicus's Terms of Use (dated July 20, 2026) cover Granicus's own website and material and state no bar on automated reading; the portal links only the vendor's privacy policy."
+  licence_spdx: null
+  attribution: Local governments' meeting records, through their PrimeGov public portals
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "URL pattern: per client, https://<client>.primegov.com/; clients come from the governing-body registry's platform field. Read through the fetcher on 2026-12-16 (okc.primegov.com and lacity.primegov.com): robots.txt answers 200 with User-agent: * and Disallow: /, which is recorded and does not limit the request (D-982); https://www.primegov.com/ redirects to https://granicus.com/. The portal page /public/portal is drawn by script from two keyless GET requests, /api/v2/PublicPortal/ListUpcomingMeetings and /api/v2/PublicPortal/ListArchivedMeetings?year=<yyyy>, each a JSON array of meetings with the keys id, meetingTypeId, committeeId, dateTime, date, time, title, location, videoUrl, meetingState, publishDate and documentList[] (id, templateId, templateName, compileOutputType, publishStatus, publishDate, link, meetingId); compileOutputType 3 is an HTML document and 1 a PDF. An HTML document opens at /Portal/Meeting?meetingTemplateId=<templateId> as a server-drawn page (Oklahoma City's formal agenda of 2025-01-14 names the mayor and each council member with a ward); its attachments are /api/compilemeetingattachmenthistory/historyattachment/?historyId=<guid>. Oklahoma City's 2025 archive lists 624 meetings. The portal's sign-in, request-to-speak, comment and subscription forms are never requested or submitted."
+  fetch_class: api
+  cadence: daily
+  credit: false
+  schedule: { none: 'Read by the meeting platform readers, which no scheduled stage calls yet.' }
+
+- id: escribe
+  kind: dataset
+  name: eScribe public meeting portals
+  publisher: eScribe (OnBoard), for each government client
+  url: https://pub-arcata.escribemeetings.com/
+  terms_url: https://www.escribemeetings.com/privacy-policy/
+  terms_read_on: 2026-12-16
+  basis: "Each client is a government publishing its own meetings, agendas and minutes on its eScribe portal, which a visitor reads without an account. No terms of use are published: the portal links only eScribe's Privacy Policy (effective July 21, 2026), which treats what the public sites show as government-record or publicly available information handled for the government customer, and OnBoard's own site links no terms."
+  licence_spdx: null
+  attribution: Local governments' meeting records, through their eScribe portals
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "URL pattern: per client, https://pub-<client>.escribemeetings.com/; clients come from the governing-body registry's platform field. Read through the fetcher on 2026-12-16 (pub-arcata.escribemeetings.com, the City of Arcata, California): the tenant's robots.txt answers 404 (no rules); https://www.escribemeetings.com/robots.txt disallows only /wp-admin/ and /gated-webinar/; https://www.onboardmeetings.com/terms-of-use/ answers 404. The home page is server-drawn HTML that lists upcoming meetings, each with Meeting.aspx?Id=<guid>&lang=English, the HTML agenda Meeting.aspx?Id=<guid>&Agenda=Agenda&lang=English and its PDFs FileStream.ashx?DocumentId=<n>, and a Past Meetings list of meeting types, each a GET link to meetingscalendarview.aspx?Year=<yyyy>&Expanded=<meeting type>. One past meeting page and its Agenda=PostMinutes page gave no text to the HTML reader, so the minutes and vote markup is still to be seen on a meeting that has minutes. The delegation request, sharing, subscription and video pages are never requested or submitted."
+  fetch_class: crawl
+  cadence: daily
+  credit: false
+  schedule: { none: 'Read by the meeting platform readers, which no scheduled stage calls yet.' }
+
+- id: granicus-peak
+  kind: dataset
+  name: Granicus public view pages (Peak agenda management)
+  publisher: Granicus, for each government client
+  url: https://chanhassen.granicus.com/ViewPublisher.php?view_id=7
+  terms_url: https://granicus.com/trust-center/terms-of-use/
+  terms_read_on: 2026-12-16
+  basis: "Each client is a government publishing its own meetings, agendas, minutes and video on its Granicus view page, which a visitor reads without an account. Granicus's Terms of Use (dated July 20, 2026) cover Granicus's own website and material and state no bar on automated reading."
+  licence_spdx: null
+  attribution: Local governments' meeting records, through their Granicus view pages
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "URL pattern: per client, https://<client>.granicus.com/ViewPublisher.php?view_id=<n>; clients come from the governing-body registry's platform field. Read through the fetcher on 2026-12-16 (chanhassen.granicus.com, the City of Chanhassen, Minnesota, whose page is titled Main View Page (PEAK)): robots.txt answers 200 with Disallow: /JSON.php and Crawl-delay: 10 for named search engines and Disallow: / for *, which is recorded and does not limit the request (D-982); /JSON.php is never requested. The view page is server-drawn HTML with upcoming events and archives by year (2016 to 2026), each meeting with AgendaViewer.php?view_id=<n>&clip_id=<n>, MinutesViewer.php?view_id=<n>&clip_id=<n> (with doc_id=<guid> when several) and its agenda packet. RSS feeds ViewPublisherRSS.php?view_id=<n>&mode=agendas and mode=minutes (text/xml) give one item per meeting with its viewer link. MinutesViewer redirected to DocumentViewer.php?file=<file>.pdf (application/pdf, with ETag and Last-Modified). The page's search (with a Motions/Votes scope) and its email sign-up are not used."
+  fetch_class: crawl
+  cadence: daily
+  credit: false
+  schedule: { none: 'Read by the meeting platform readers, which no scheduled stage calls yet.' }
+
 # --- photo sources ---
 
 - id: congress-portraits
@@ -7558,13 +7612,145 @@
   robots_checked_on: 2026-12-02
   ci_status: unknown
   notes: 'Serves the code sections and constitution articles the California template and rules module cite. leginfo.legislature.ca.gov answered its robots.txt with a Cloudflare challenge (403) on 2026-11-29 and 2026-12-02, so no page and no terms were read there; every quote was read from the bulk export pubinfo_2025.zip on downloads.leginfo.legislature.ca.gov, whose robots.txt answers 404 (every path allowed). Terms: not read on 2026-12-05 either; no request goes to a host that answered a challenge (D-331), so the terms page waits with the statute pages for OI-local-fetches.'
-  hosts: [leginfo.legislature.ca.gov, downloads.leginfo.legislature.ca.gov]
+  hosts: [leginfo.legislature.ca.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
   mode: browser
   mode_reason: refused_plain_client
   mode_checked_on: 2026-12-09
   mirror: corpus_law
+
+- id: ca-leginfo-pubinfo
+  kind: crawl_host
+  name: California legislative information bulk export (pubinfo)
+  publisher: California Legislative Counsel
+  url: https://downloads.leginfo.legislature.ca.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: "The Legislative Counsel's public bulk export of the legislative information database: bills, histories, motions and the floor and committee roll calls with each member's vote, published for download without an account."
+  licence_spdx: null
+  attribution: California Legislative Counsel
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser ca-pubinfo. The host serves the zip exports pubinfo_<yyyy>.zip (a session's full database) and pubinfo_daily_<Mon..Sat>.zip (the day's changes), each holding tab-separated .dat tables; the roll calls are BILL_SUMMARY_VOTE_TBL.dat (one row per roll call with its ayes, noes and abstentions), BILL_DETAIL_VOTE_TBL.dat (one row per member vote: AYE, NOE or ABS) and BILL_MOTION_TBL.dat (the motion texts). robots.txt answered 404 (no rules) on 2026-12-02 and 2026-12-16. The host has no terms page; the terms of leginfo.legislature.ca.gov were not read because that host answers a challenge (see ca-leginfo). Registered apart from ca-leginfo, whose browser mode does not apply to this host."
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: va-lis-data-files
+  kind: crawl_host
+  name: Virginia Legislative Information System data files
+  publisher: Division of Legislative Automated Systems, Virginia General Assembly
+  url: https://lis.blob.core.windows.net/lisfiles/
+  terms_url: null
+  terms_read_on: null
+  basis: "The Legislative Information System's public data files for each session: bills, their histories with each recorded vote's tally, the members and each member's vote on each recorded vote."
+  licence_spdx: null
+  attribution: Virginia General Assembly, Legislative Information System
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser va-lis. Each session's files sit under /lisfiles/<session code>/ (20261 the 2026 regular session): HISTORY.CSV (Bill_id, History_date, History_description, History_refid; a floor vote's action states its tally as (n-Y n-N n-A) and names the vote id), VOTE.CSV (one row per vote id: each member code followed by Y, N, A or X) and Members.csv (MBR_HOU, MBR_MBRNO, MBR_NAME). Read through the fetcher on 2026-12-16: the three files answered 200 as text/csv (3.9 MB, 4.7 MB and 6.7 kB); /robots.txt answered 400 (no rules). No terms page is published with the files."
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: tx-house-journals
+  kind: crawl_host
+  name: Texas House Journal
+  publisher: Texas House of Representatives, through the Texas Legislative Council
+  url: https://journals.house.texas.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'The official journal of the Texas House of Representatives, each day one HTML document with every record vote and the members listed under each tally.'
+  licence_spdx: null
+  attribution: Texas House of Representatives
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser tx-journal. A day's journal is /hjrnl/<legislature><session>/html/<LEG><SESSION>DAY<nn>FINAL.HTM (89r the 89th Legislature's regular session); a record vote is a paragraph '(Record <n>): <n> Yeas, <n> Nays, <n> Present, not voting.' followed by its Yeas, Nays, Present not voting, Absent and Absent Excused lists. Read through the fetcher on 2026-12-16 (89RDAY45FINAL.HTM answered 200). /robots.txt answers the site's script-drawn HTML page, which holds no rules. The Legislature's FTP host ftp.legis.state.tx.us did not answer over HTTPS (network error) on 2026-12-16, so the journals are read here. Terms not found."
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: pa-roll-calls
+  kind: crawl_host
+  name: Pennsylvania General Assembly floor roll calls
+  publisher: Pennsylvania General Assembly
+  url: https://www.palegis.us/house/roll-calls
+  terms_url: null
+  terms_read_on: null
+  basis: "The General Assembly's published floor roll calls of the House and the Senate, each with its date, bill, action, totals and every member's vote."
+  licence_spdx: null
+  attribution: Pennsylvania General Assembly
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser pa-rollcalls. Each chamber's RSS feed /house/rss/session/votes and /senate/rss/session/votes (XML, listed on /data) gives its latest roll calls with their tallies and links; each roll call's page /<chamber>/roll-calls/summary?sessYr=<yyyy>&sessInd=<n>&rcNum=<n> gives the vote date, bill, action, every member's vote and the totals. Read through the fetcher on 2026-12-16. robots.txt names one accessibility scanner's agent only (Disallow /cfdocs/ and /legislation/bills/* for it) and has no rule for any other agent. Terms not found."
+  hosts: [www.palegis.us]
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: fl-vote-records
+  kind: crawl_host
+  name: Florida floor vote records
+  publisher: The Florida Senate
+  url: https://www.flsenate.gov/Session/Bill/2025/180
+  terms_url: null
+  terms_read_on: null
+  basis: "The Senate's bill pages and the PDF vote record of each floor roll call of both chambers, with the tally and every member's vote."
+  licence_spdx: null
+  attribution: The Florida Senate
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser fl-votes. A bill's page /Session/Bill/<yyyy>/<n> lists its floor votes under Vote History - Floor, each linking /Session/Bill/<yyyy>/<n>/Vote/SenateVote_<id>.PDF or HouseVote_<id>.PDF; the record states the sequence, date, session, bill, motion, the tally (Yeas, Nays, Not Voting) and each member as code (Y, N, EX, AV, or none for not voting) and name-district. Read through the fetcher on 2026-12-16. robots.txt (User-agent *) allows /Session/ and asks a Crawl-delay of 10 seconds. Terms not found."
+  hosts: [www.flsenate.gov]
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: ar-bill-votes
+  kind: crawl_host
+  name: Arkansas General Assembly bill votes
+  publisher: Arkansas General Assembly
+  url: 'https://www.arkleg.state.ar.us/Bills/Detail?id=HB1001&ddBienniumSession=2025%2F2025R'
+  terms_url: null
+  terms_read_on: null
+  basis: "The General Assembly's bill pages and the page of each recorded vote, with every tally and the members listed under it."
+  licence_spdx: null
+  attribution: Arkansas General Assembly
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser ar-votes. A bill's page /Bills/Detail?id=<bill>&ddBienniumSession=<yyyy>/<code> lists its status history, each recorded vote linking /Bills/Votes?id=<bill>&rcs=<n>&chamber=<House|Senate>&ddBienniumSession=<...>, whose page gives the chamber and time and each tally (Yeas, Nays, Non Voting, Present, Excused) with its members. Read through the fetcher on 2026-12-16. robots.txt allows / for User-agent * and disallows two named AI agents. Terms not found."
+  hosts: [www.arkleg.state.ar.us]
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: mo-house-journals
+  kind: crawl_host
+  name: Missouri House Journal
+  publisher: Missouri House of Representatives
+  url: https://documents.house.mo.gov/billtracking/bills261/jrnpdf/jrn001.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'The official journal of the Missouri House of Representatives, each day one PDF with every recorded vote and the members listed under each count.'
+  licence_spdx: null
+  attribution: Missouri House of Representatives
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser mo-journal. A day's journal is /billtracking/bills<yy><n>/jrnpdf/jrn<nnn>.pdf (bills261 the 2026 regular session); a recorded vote ends 'by the following vote:' and lists AYES, NOES, PRESENT and ABSENT WITH LEAVE with their counts and members, then VACANCIES. Read through the fetcher on 2026-12-16 (jrn020.pdf of bills261 answered 200, 5.5 MB). robots.txt asks a Crawl-delay of 20 seconds for User-agent * and disallows nothing. Terms not found."
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
+
+- id: ny-openleg-api
+  kind: crawl_host
+  name: New York State Senate Open Legislation API
+  publisher: New York State Senate
+  url: https://legislation.nysenate.gov/static/docs/html/bills.html
+  terms_url: null
+  terms_read_on: null
+  basis: "The Senate's public legislative data service: bills with their actions and the Senate's floor and committee votes with each member's vote."
+  licence_spdx: null
+  attribution: New York State Senate
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: "Read by the native roll-call parser ny-openleg once a key is configured: every /api/3/ request needs a key (the key query parameter) and answered 401 without one on 2026-12-16. The documentation (/static/docs/html/bills.html, read through the fetcher on 2026-12-16) gives a bill's answer /api/3/bills/<session>/<printNo> with votes.items (version, voteType FLOOR or COMMITTEE, voteDate, memberVotes by code) and the updates list /api/3/bills/updates/<from>/<to>?filter=vote. robots.txt has a User-agent * group with no Disallow line. Terms not read."
+  hosts: [legislation.nysenate.gov]
+  cadence: daily
+  schedule: { none: 'Read by the native roll-call parsers, which no scheduled stage calls yet.' }
 
 - id: ca-courts
   kind: crawl_host
@@ -26020,6 +26206,22 @@
   ci_status: unknown
   notes: 'Read through the fetcher on 2026-12-15: https://www.civicclerk.com/robots.txt and https://stjosephmo.portal.civicclerk.com/robots.txt (Cloudflare managed) open with "As a condition of accessing this website, you agree to abide by the following content signals", set Content-Signal: search=yes,ai-train=no,use=reference and Allow: / for *, and Disallow: / for a list of AI crawlers. The home pages https://www.civicclerk.com/ and https://www.civicplus.com/ answered challenge pages (403), which stop those hosts; the tenant portal is a page drawn by script and links no terms. The portal pages and every other host under civicclerk.com are refused by the fetcher before any request. Hosts under api.civicclerk.com are not portal pages: the two tenants of civicclerk-votes keep that entry and stay allowed.'
   hosts: [www.civicclerk.com, portal.civicclerk.com]
+  forbidden: true
+
+- id: municode-meetings
+  kind: crawl_host
+  name: Municode Meetings public sites
+  publisher: CivicPlus (Municode)
+  url: https://meetings.municode.com/
+  terms_url: null
+  terms_read_on: 2026-12-16
+  basis: "Never fetched. The client sites closed the connection without an answer to the project's user agent, and the vendor's sites carry the managed robots.txt of the CivicClerk portals: content signals (ai-train=no) stated as a condition of access, and Disallow: / for named AI crawlers. The vendor's terms could not be read."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  notes: 'Read through the fetcher on 2026-12-16: https://meetings.municode.com/robots.txt and https://www.municode.com/robots.txt (Cloudflare managed) open with "As a condition of accessing this website, you agree to abide by the following content signals", set Content-Signal: search=yes,ai-train=no,use=reference and Allow: / for *, and Disallow: / for a list of AI crawlers (ClaudeBot, anthropic-ai, GPTBot and others). The client sites, https://<client>-<st>.municodemeetings.com/ (sheboygan-wi and norman-ok were tried), resolve and complete TLS, but a request with the project''s user agent got an empty reply (the connection closed with no answer) for robots.txt and the home page; that is a refusal and is not worked around. Every host under municodemeetings.com and meetings.municode.com is refused by the fetcher before any request; a body published there is recorded with its platform and never read. library.municode.com keeps its own entry (us-library-municode-com), and meeting documents the vendor stores on mccmeetingspublic.blob.core.usgovcloudapi.net are not covered by this entry.'
+  hosts: [municodemeetings.com, meetings.municode.com]
   forbidden: true
 
 - id: ca-roster

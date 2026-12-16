@@ -157,6 +157,11 @@ export type MedslPrimarySkip = {
   skip: 'date_not_listed' | 'special_primary' | 'stage' | 'masked' | 'bad_votes';
 };
 
+export type MedslHistorySource = MedslYearSource & {
+  /** Rows withheld before the ordinary precinct reader sees the file. */
+  readonly skipped?: ReadonlyMap<MedslPrimarySkip['skip'], number>;
+};
+
 /**
  * The file's stage values (`pri`, `PRI`, `pri runoff`, `runoff`, `pri, runoff`) as a primary or a
  * primary runoff; null for anything else. Every row of the file is of a primary, so a runoff in it
@@ -425,6 +430,7 @@ export function primaryLines(
   lines: () => AsyncIterable<string>,
   state: string,
   states: Readonly<Record<string, MedslPrimaryState>> = MEDSL_PRIMARY_2018_STATES,
+  skipped?: Map<MedslPrimarySkip['skip'], number>,
 ): () => AsyncIterable<string> {
   let masked: Promise<ReadonlySet<string>> | null = null;
   return async function* written(): AsyncIterable<string> {
@@ -433,9 +439,13 @@ export function primaryLines(
       masked = null;
       throw error;
     });
+    // Each pass reads the same rows for mode checks, aggregation or local placement.
+    skipped?.clear();
     yield MEDSL_PRIMARY_OUTPUT_COLUMNS.join(',');
     for await (const item of readMedslPrimaryRecords(lines(), state, known, states)) {
-      if ('record' in item) {
+      if ('skip' in item) {
+        skipped?.set(item.skip, (skipped.get(item.skip) ?? 0) + 1);
+      } else {
         yield MEDSL_PRIMARY_OUTPUT_COLUMNS.map((name) => csvField(item.record[name] ?? '')).join(
           ',',
         );
@@ -500,7 +510,7 @@ export async function loadMedslPrimary2018(
   state: string,
   release: MedslPrimaryRelease = MEDSL_PRIMARY_2018,
   states: Readonly<Record<string, MedslPrimaryState>> = MEDSL_PRIMARY_2018_STATES,
-): Promise<MedslYearSource> {
+): Promise<MedslHistorySource> {
   const { datasetId } = release;
   const listed = states[state];
   if (listed === undefined) {
@@ -544,12 +554,14 @@ export async function loadMedslPrimary2018(
   if (!matches) {
     return { status: 'needs_seed', datasetId, detail: `file_differs;url=${url}` };
   }
+  const skipped = new Map<MedslPrimarySkip['skip'], number>();
   return {
     status: 'ok',
     datasetId,
     edition: release.edition,
     sourceUrl,
-    lines: primaryLines(zipMemberLines(ctx, result.key, release.member), state, states),
+    skipped,
+    lines: primaryLines(zipMemberLines(ctx, result.key, release.member), state, states, skipped),
   };
 }
 
@@ -715,7 +727,7 @@ export async function loadMedslHistorySources(
   ctx: RunContext,
   state: string,
   fromYear: number,
-): Promise<readonly MedslYearSource[]> {
+): Promise<readonly MedslHistorySource[]> {
   if (fromYear > 2018) {
     return [];
   }

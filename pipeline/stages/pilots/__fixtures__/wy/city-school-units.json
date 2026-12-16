@@ -1,0 +1,1298 @@
+[
+ {
+  "key": "census:115485",
+  "kind": "city",
+  "name": "Basin town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1337
+ },
+ {
+  "key": "census:115488",
+  "kind": "city",
+  "name": "Sinclair town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 361
+ },
+ {
+  "key": "census:115489",
+  "kind": "city",
+  "name": "Hulett town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 341
+ },
+ {
+  "key": "census:115490",
+  "kind": "city",
+  "name": "Pavillion town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 229
+ },
+ {
+  "key": "census:115491",
+  "kind": "city",
+  "name": "LaGrange town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 378
+ },
+ {
+  "key": "census:115492",
+  "kind": "city",
+  "name": "Cheyenne city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 65704
+ },
+ {
+  "key": "census:115495",
+  "kind": "city",
+  "name": "Kemmerer city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2378
+ },
+ {
+  "key": "census:115496",
+  "kind": "city",
+  "name": "Edgerton town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 155
+ },
+ {
+  "key": "census:115497",
+  "kind": "city",
+  "name": "Evansville town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2837
+ },
+ {
+  "key": "census:115498",
+  "kind": "city",
+  "name": "Bar Nunn town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3019
+ },
+ {
+  "key": "census:115499",
+  "kind": "city",
+  "name": "Meeteetse town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 316
+ },
+ {
+  "key": "census:115501",
+  "kind": "city",
+  "name": "Hartville town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 68
+ },
+ {
+  "key": "census:115504",
+  "kind": "city",
+  "name": "Big Piney town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 390
+ },
+ {
+  "key": "census:115507",
+  "kind": "city",
+  "name": "Upton town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 900
+ },
+ {
+  "key": "census:115579",
+  "kind": "school_district",
+  "name": "Big Horn County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115580",
+  "kind": "school_district",
+  "name": "Big Horn County School District 4",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115581",
+  "kind": "school_district",
+  "name": "Carbon County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115582",
+  "kind": "school_district",
+  "name": "Converse County School District 2",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115583",
+  "kind": "school_district",
+  "name": "Converse County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115584",
+  "kind": "school_district",
+  "name": "Crook County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115586",
+  "kind": "school_district",
+  "name": "Fremont County School District 14",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115587",
+  "kind": "school_district",
+  "name": "Johnson County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115589",
+  "kind": "school_district",
+  "name": "Platte County School District 2",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115590",
+  "kind": "school_district",
+  "name": "Sheridan County School District 3",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115591",
+  "kind": "school_district",
+  "name": "Northern Wyoming Community College District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "04 - POST-SECONDARY"
+ },
+ {
+  "key": "census:115592",
+  "kind": "school_district",
+  "name": "Sweetwater County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115594",
+  "kind": "school_district",
+  "name": "Uinta County School District 4",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115595",
+  "kind": "school_district",
+  "name": "Washakie County School District 2",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:115596",
+  "kind": "school_district",
+  "name": "Weston County School District 7",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:119165",
+  "kind": "school_district",
+  "name": "Fremont County School District 6",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:119167",
+  "kind": "school_district",
+  "name": "Laramie County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:119168",
+  "kind": "school_district",
+  "name": "Lincoln County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:119169",
+  "kind": "school_district",
+  "name": "Niobrara County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:119170",
+  "kind": "school_district",
+  "name": "Platte County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:136952",
+  "kind": "city",
+  "name": "Rock River town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 224
+ },
+ {
+  "key": "census:136953",
+  "kind": "city",
+  "name": "Lovell town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2366
+ },
+ {
+  "key": "census:136954",
+  "kind": "city",
+  "name": "Wright town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1660
+ },
+ {
+  "key": "census:136955",
+  "kind": "city",
+  "name": "Elk Mountain town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 148
+ },
+ {
+  "key": "census:136956",
+  "kind": "city",
+  "name": "Glenrock town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2412
+ },
+ {
+  "key": "census:136957",
+  "kind": "city",
+  "name": "Moorcroft town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1025
+ },
+ {
+  "key": "census:136958",
+  "kind": "city",
+  "name": "Hudson town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 436
+ },
+ {
+  "key": "census:136959",
+  "kind": "city",
+  "name": "Lander city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 7451
+ },
+ {
+  "key": "census:136960",
+  "kind": "city",
+  "name": "Lingle town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 398
+ },
+ {
+  "key": "census:136961",
+  "kind": "city",
+  "name": "Kaycee town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 283
+ },
+ {
+  "key": "census:136962",
+  "kind": "city",
+  "name": "Burns town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 379
+ },
+ {
+  "key": "census:136963",
+  "kind": "city",
+  "name": "Thayne town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 432
+ },
+ {
+  "key": "census:136964",
+  "kind": "city",
+  "name": "Casper city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 58823
+ },
+ {
+  "key": "census:136965",
+  "kind": "city",
+  "name": "Manville town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 91
+ },
+ {
+  "key": "census:136966",
+  "kind": "city",
+  "name": "Dayton town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 829
+ },
+ {
+  "key": "census:136967",
+  "kind": "city",
+  "name": "Pinedale town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2005
+ },
+ {
+  "key": "census:136968",
+  "kind": "city",
+  "name": "Evanston city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 11691
+ },
+ {
+  "key": "census:137073",
+  "kind": "school_district",
+  "name": "Fremont County School District 2",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:137074",
+  "kind": "school_district",
+  "name": "Laramie County Community College",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "04 - POST-SECONDARY"
+ },
+ {
+  "key": "census:177842",
+  "kind": "city",
+  "name": "Laramie city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 32957
+ },
+ {
+  "key": "census:177843",
+  "kind": "city",
+  "name": "Byron town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 577
+ },
+ {
+  "key": "census:177844",
+  "kind": "city",
+  "name": "Cowley town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 859
+ },
+ {
+  "key": "census:177845",
+  "kind": "city",
+  "name": "Frannie town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 146
+ },
+ {
+  "key": "census:177846",
+  "kind": "city",
+  "name": "Manderson town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 89
+ },
+ {
+  "key": "census:177847",
+  "kind": "city",
+  "name": "Burlington town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 379
+ },
+ {
+  "key": "census:177848",
+  "kind": "city",
+  "name": "Dixon town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 74
+ },
+ {
+  "key": "census:177850",
+  "kind": "city",
+  "name": "Encampment town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 444
+ },
+ {
+  "key": "census:177851",
+  "kind": "city",
+  "name": "Rawlins city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 7952
+ },
+ {
+  "key": "census:177852",
+  "kind": "city",
+  "name": "Douglas city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 6442
+ },
+ {
+  "key": "census:177853",
+  "kind": "city",
+  "name": "Lost Springs town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4
+ },
+ {
+  "key": "census:177854",
+  "kind": "city",
+  "name": "Sundance town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1123
+ },
+ {
+  "key": "census:177855",
+  "kind": "city",
+  "name": "Pine Haven town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 565
+ },
+ {
+  "key": "census:177856",
+  "kind": "city",
+  "name": "Shoshoni town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 500
+ },
+ {
+  "key": "census:177857",
+  "kind": "city",
+  "name": "Fort Laramie town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 222
+ },
+ {
+  "key": "census:177858",
+  "kind": "city",
+  "name": "East Thermopolis town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 232
+ },
+ {
+  "key": "census:177859",
+  "kind": "city",
+  "name": "Thermopolis town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2748
+ },
+ {
+  "key": "census:177860",
+  "kind": "city",
+  "name": "Buffalo city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4655
+ },
+ {
+  "key": "census:177861",
+  "kind": "city",
+  "name": "Albin town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 162
+ },
+ {
+  "key": "census:177862",
+  "kind": "city",
+  "name": "Cokeville town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 490
+ },
+ {
+  "key": "census:177863",
+  "kind": "city",
+  "name": "Diamondville town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 517
+ },
+ {
+  "key": "census:177864",
+  "kind": "city",
+  "name": "Alpine town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1360
+ },
+ {
+  "key": "census:177865",
+  "kind": "city",
+  "name": "Opal town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 64
+ },
+ {
+  "key": "census:177866",
+  "kind": "city",
+  "name": "La Barge town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 395
+ },
+ {
+  "key": "census:177867",
+  "kind": "city",
+  "name": "Mills town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4584
+ },
+ {
+  "key": "census:177868",
+  "kind": "city",
+  "name": "Lusk town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1401
+ },
+ {
+  "key": "census:177869",
+  "kind": "city",
+  "name": "Van Tassell town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 22
+ },
+ {
+  "key": "census:177870",
+  "kind": "city",
+  "name": "Cody city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 10391
+ },
+ {
+  "key": "census:177871",
+  "kind": "city",
+  "name": "Chugwater town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 169
+ },
+ {
+  "key": "census:177872",
+  "kind": "city",
+  "name": "Glendo town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 238
+ },
+ {
+  "key": "census:177873",
+  "kind": "city",
+  "name": "Wheatland town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3475
+ },
+ {
+  "key": "census:177874",
+  "kind": "city",
+  "name": "Ranchester town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1176
+ },
+ {
+  "key": "census:177875",
+  "kind": "city",
+  "name": "Marbleton town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 845
+ },
+ {
+  "key": "census:177876",
+  "kind": "city",
+  "name": "Granger town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 97
+ },
+ {
+  "key": "census:177877",
+  "kind": "city",
+  "name": "Bairoil town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 66
+ },
+ {
+  "key": "census:177878",
+  "kind": "city",
+  "name": "Lyman town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2191
+ },
+ {
+  "key": "census:177879",
+  "kind": "city",
+  "name": "Worland city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 4765
+ },
+ {
+  "key": "census:183619",
+  "kind": "school_district",
+  "name": "Albany County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183620",
+  "kind": "school_district",
+  "name": "Big Horn County School District 2",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183621",
+  "kind": "school_district",
+  "name": "Big Horn County School District 3",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183623",
+  "kind": "school_district",
+  "name": "Carbon County School District 2",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183625",
+  "kind": "school_district",
+  "name": "Fremont County School District 25",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183626",
+  "kind": "school_district",
+  "name": "Goshen County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183627",
+  "kind": "school_district",
+  "name": "Lincoln County School District 2",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183628",
+  "kind": "school_district",
+  "name": "Northwest College",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "04 - POST-SECONDARY"
+ },
+ {
+  "key": "census:183629",
+  "kind": "school_district",
+  "name": "Sheridan County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183630",
+  "kind": "school_district",
+  "name": "Sublette County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183631",
+  "kind": "school_district",
+  "name": "Uinta County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183632",
+  "kind": "school_district",
+  "name": "Uinta County School District 6",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183634",
+  "kind": "school_district",
+  "name": "Weston County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:183798",
+  "kind": "city",
+  "name": "Jackson town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 10680
+ },
+ {
+  "key": "census:183799",
+  "kind": "city",
+  "name": "Medicine Bow town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 238
+ },
+ {
+  "key": "census:188095",
+  "kind": "city",
+  "name": "Greybull town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1715
+ },
+ {
+  "key": "census:188097",
+  "kind": "city",
+  "name": "Kirby town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 75
+ },
+ {
+  "key": "census:188113",
+  "kind": "school_district",
+  "name": "Central Wyoming College",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "04 - POST-SECONDARY"
+ },
+ {
+  "key": "census:191901",
+  "kind": "city",
+  "name": "Deaver town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 171
+ },
+ {
+  "key": "census:191902",
+  "kind": "city",
+  "name": "Saratoga town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1760
+ },
+ {
+  "key": "census:191903",
+  "kind": "city",
+  "name": "Yoder town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 133
+ },
+ {
+  "key": "census:191904",
+  "kind": "city",
+  "name": "Powell city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 6551
+ },
+ {
+  "key": "census:191905",
+  "kind": "city",
+  "name": "Ten Sleep town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 262
+ },
+ {
+  "key": "census:194270",
+  "kind": "city",
+  "name": "Pine Bluffs town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1111
+ },
+ {
+  "key": "census:194271",
+  "kind": "city",
+  "name": "Clearmont town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 124
+ },
+ {
+  "key": "census:194272",
+  "kind": "city",
+  "name": "Wamsutter town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 197
+ },
+ {
+  "key": "census:194922",
+  "kind": "school_district",
+  "name": "Fremont County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:198292",
+  "kind": "city",
+  "name": "Bear River town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 521
+ },
+ {
+  "key": "census:202891",
+  "kind": "school_district",
+  "name": "Sublette County School District 9",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:202892",
+  "kind": "school_district",
+  "name": "Washakie County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:203900",
+  "kind": "school_district",
+  "name": "Fremont County School District 38",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:203901",
+  "kind": "school_district",
+  "name": "Laramie County School District 2",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:203902",
+  "kind": "school_district",
+  "name": "Natrona County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:203903",
+  "kind": "school_district",
+  "name": "Park County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:205727",
+  "kind": "city",
+  "name": "Afton town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2280
+ },
+ {
+  "key": "census:205728",
+  "kind": "city",
+  "name": "Guernsey town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1094
+ },
+ {
+  "key": "census:205729",
+  "kind": "city",
+  "name": "Green River city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 11474
+ },
+ {
+  "key": "census:205737",
+  "kind": "school_district",
+  "name": "Western Wyoming Community College",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "04 - POST-SECONDARY"
+ },
+ {
+  "key": "census:209932",
+  "kind": "city",
+  "name": "Gillette city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 33846
+ },
+ {
+  "key": "census:209933",
+  "kind": "city",
+  "name": "Hanna town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 660
+ },
+ {
+  "key": "census:209934",
+  "kind": "city",
+  "name": "Riverside town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 66
+ },
+ {
+  "key": "census:209935",
+  "kind": "city",
+  "name": "Rolling Hills town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 426
+ },
+ {
+  "key": "census:209936",
+  "kind": "city",
+  "name": "Dubois town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 989
+ },
+ {
+  "key": "census:209937",
+  "kind": "city",
+  "name": "Riverton city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 10953
+ },
+ {
+  "key": "census:209938",
+  "kind": "city",
+  "name": "Torrington city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 6211
+ },
+ {
+  "key": "census:209939",
+  "kind": "city",
+  "name": "Sheridan city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 19813
+ },
+ {
+  "key": "census:209940",
+  "kind": "city",
+  "name": "Superior town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 183
+ },
+ {
+  "key": "census:209941",
+  "kind": "city",
+  "name": "Mountain View town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 1268
+ },
+ {
+  "key": "census:209942",
+  "kind": "city",
+  "name": "Newcastle city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 3354
+ },
+ {
+  "key": "census:211195",
+  "kind": "school_district",
+  "name": "Campbell County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:211196",
+  "kind": "school_district",
+  "name": "Fremont County School District 24",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:211197",
+  "kind": "school_district",
+  "name": "Eastern Wyoming College",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "04 - POST-SECONDARY"
+ },
+ {
+  "key": "census:211198",
+  "kind": "school_district",
+  "name": "Casper Community College District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "04 - POST-SECONDARY"
+ },
+ {
+  "key": "census:211199",
+  "kind": "school_district",
+  "name": "Park County School District 6",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:211200",
+  "kind": "school_district",
+  "name": "Sheridan County School District 2",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:211201",
+  "kind": "school_district",
+  "name": "Sweetwater County School District 2",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:211495",
+  "kind": "city",
+  "name": "Rock Springs city",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 22967
+ },
+ {
+  "key": "census:211498",
+  "kind": "school_district",
+  "name": "Teton County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:211624",
+  "kind": "school_district",
+  "name": "Fremont County School District 21",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "01 - ELEMENTARY ONLY"
+ },
+ {
+  "key": "census:211625",
+  "kind": "school_district",
+  "name": "Park County School District 16",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:212155",
+  "kind": "city",
+  "name": "Midwest town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 291
+ },
+ {
+  "key": "census:213132",
+  "kind": "school_district",
+  "name": "Hot Springs County School District 1",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "03 - ELEMENTARY AND SECONDARY"
+ },
+ {
+  "key": "census:217919",
+  "kind": "city",
+  "name": "Star Valley Ranch town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 2041
+ },
+ {
+  "key": "census:225105",
+  "kind": "city",
+  "name": "Baggs town",
+  "UNIT_TYPE": "2 - MUNICIPAL",
+  "FUNCTION_NAME": null,
+  "POPULATION": 407
+ },
+ {
+  "key": "census:251630",
+  "kind": "school_district",
+  "name": "Gillette Community College District",
+  "UNIT_TYPE": "5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY",
+  "FUNCTION_NAME": null,
+  "POPULATION": null,
+  "SCHOOL_LEVEL_DESCRIPTION": "04 - POST-SECONDARY"
+ }
+]

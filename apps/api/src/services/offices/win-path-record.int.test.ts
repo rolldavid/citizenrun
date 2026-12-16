@@ -6,11 +6,12 @@ import {
   insertOfficeholder,
   insertPerson,
   insertPersonQuote,
+  insertPositionSummary,
   insertRecordHold,
   insertRecordOverride,
   setOfficeIssues,
 } from '@citizenrun/db/testing';
-import { ISSUE_IDS, newId, WinRecordPartSchema } from '@citizenrun/shared';
+import { ISSUE_IDS, newId, PositionSummarySchema, WinRecordPartSchema } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -295,6 +296,160 @@ describe('buildWinPathRecord', () => {
     });
     expect(publicItems).toEqual(loggedOut);
     expect(loggedOut.get(f.officeId)).not.toBeNull();
+  });
+});
+
+describe('the position summary of the record part', () => {
+  type Cited = {
+    voteKey: string;
+    rollCallKey: string;
+    quoteKey: string;
+    quote: string;
+    quoteUrl: string;
+  };
+
+  /** The member's tier 1 summary on the fixture issue citing their newest vote and their own words. */
+  async function summary(f: RecordFixture): Promise<Cited> {
+    const measure = f.measures[5];
+    if (measure === undefined) {
+      throw new Error('no measure');
+    }
+    const [quote] = await db.execute<{ quote: string; source_url: string }>(
+      sql`select quote, source_url from person_quotes where source_key = ${f.quoteKey}`,
+      'objects',
+    );
+    const cited = {
+      voteKey: `${measure.rollCallKey}|${f.member.key}`,
+      rollCallKey: measure.rollCallKey,
+      quoteKey: f.quoteKey,
+      quote: quote?.quote ?? '',
+      quoteUrl: quote?.source_url ?? '',
+    };
+    await insertPositionSummary(db, {
+      person: { id: f.member.id, sourceKey: f.member.key },
+      issueId: f.issueId,
+      tier: 1,
+      inputHash: 'c'.repeat(64),
+      generatedAt: new Date('2026-12-01T05:00:00.000Z'),
+      sentences: [
+        { text: 'Voted yes on the fixture measure.', cites: [cited.voteKey] },
+        { text: `Said "${cited.quote}" on the official site.`, cites: [cited.quoteKey] },
+      ],
+    });
+    return cited;
+  }
+
+  it('a current summary is served with its cites as links', async () => {
+    const f = await fixture('listed');
+    await recordsOn();
+    const cited = await summary(f);
+    const part = await partFor(f, [f.issueId]);
+    expect(WinRecordPartSchema.parse(part)).toEqual(part);
+    const served = part.topics[0]?.positionSummary;
+    expect(served).not.toBeNull();
+    expect(PositionSummarySchema.parse(served)).toEqual(served);
+    const [identifier] = await db.execute<{ identifier: string }>(
+      sql`select identifier from measures where id = ${f.measures[5]?.id ?? ''}::uuid`,
+      'objects',
+    );
+    expect(served).toEqual({
+      sentences: [
+        {
+          text: 'Voted yes on the fixture measure.',
+          cites: [
+            {
+              itemUrl: `/c/${f.member.slug}/record/${f.issueId}?vote=${encodeURIComponent(cited.rollCallKey)}`,
+              label: identifier?.identifier,
+            },
+          ],
+        },
+        {
+          text: `Said "${cited.quote}" on the official site.`,
+          cites: [
+            {
+              itemUrl: `/c/${f.member.slug}/record/${f.issueId}?quote=${encodeURIComponent(cited.quoteKey)}`,
+              label: new URL(cited.quoteUrl).host,
+            },
+          ],
+        },
+      ],
+      tier: 1,
+      modelTier: 'haiku',
+      generatedAt: '2026-12-01T05:00:00.000Z',
+      quotes: [{ quote: cited.quote, sourceUrl: cited.quoteUrl }],
+    });
+    // The model's version stays in the table for audits and never reaches the client.
+    expect(JSON.stringify(part)).not.toContain('fixture-model');
+  });
+
+  it('a held cited item drops the summary', async () => {
+    const f = await fixture('listed');
+    await recordsOn();
+    await summary(f);
+    await holdVote(f, 5);
+    const topic = (await partFor(f, [f.issueId])).topics[0];
+    expect(topic).toBeDefined();
+    expect(topic?.positionSummary).toBeNull();
+  });
+
+  it('a withdrawn quote and a cite that no longer resolves each drop the summary', async () => {
+    const f = await fixture('listed');
+    await recordsOn();
+    const cited = await summary(f);
+    await insertRecordOverride(db, {
+      targetType: 'person_quote',
+      targetKey: cited.quoteKey,
+      targetId: newId(),
+      personId: f.member.id,
+      measureId: null,
+      action: 'withdraw',
+      value: { target_type: 'person_quote', action: 'withdraw' },
+    });
+    expect((await partFor(f, [f.issueId])).topics[0]?.positionSummary).toBeNull();
+    await db.execute(sql`delete from record_overrides where target_key = ${cited.quoteKey}`);
+    await db.execute(
+      sql`update position_summaries
+          set sentences = jsonb_build_array(jsonb_build_object(
+            'text', 'Voted on a fixture measure.', 'cites', jsonb_build_array('fixture-no-such-key')))
+          where person_id = ${f.member.id}::uuid`,
+    );
+    expect((await partFor(f, [f.issueId])).topics[0]?.positionSummary).toBeNull();
+  });
+
+  it("a summary whose tier is no longer the person's is stale and sends null", async () => {
+    const f = await fixture('listed');
+    await recordsOn();
+    await summary(f);
+    await db.execute(
+      sql`update position_summaries set tier = 3 where person_id = ${f.member.id}::uuid`,
+    );
+    const topic = (await partFor(f, [f.issueId])).topics[0];
+    expect(topic?.listedCount).toBe(8);
+    expect(topic?.positionSummary).toBeNull();
+  });
+
+  it('records_on off sends no summary', async () => {
+    const f = await fixture('listed');
+    await summary(f);
+    const part = await partFor(f, [f.issueId]);
+    expect(part.status).toBe('not_shown');
+    expect(part.topics).toEqual([]);
+    expect(JSON.stringify(part)).not.toContain('Voted yes on the fixture measure.');
+  });
+
+  it('the public page sends the summary exactly when it sends the record part', async () => {
+    const f = await fixture('listed');
+    await summary(f);
+    await setOfficeIssues(db, f.officeId, [{ issueId: f.issueId, relevance: 3 }]);
+    const issues = winIssueIds({ impactMode: 'single_issue', impactIssueId: f.issueId }, []);
+    const hidden = await partFor(f, issues, true);
+    expect(hidden).toEqual(await partFor(f, issues, false));
+    expect(hidden.status).toBe('not_shown');
+    await recordsOn();
+    testApp.deps.clock.advance(30_000);
+    const shown = await partFor(f, issues, true);
+    expect(shown).toEqual(await partFor(f, issues, false));
+    expect(shown.topics[0]?.positionSummary?.modelTier).toBe('haiku');
   });
 });
 

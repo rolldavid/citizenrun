@@ -31,6 +31,7 @@ import type { RubricFile } from '../lib/data-files-records.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { FinalRows } from '../records/bundle-assemble.ts';
 import { encodePersonDocuments } from '../records/bundle-documents.ts';
+import { POSITION_SUMMARIES_FILE, encodePositionSummaries } from '../records/summary-bundle.ts';
 import { checkRecordsGates, personalDataCheck } from '../records/bundle-gates.ts';
 import { recordsPointerKey } from '../records/bundle-inputs.ts';
 import { readScopeOutput } from '../records/bundle-rows.ts';
@@ -81,9 +82,10 @@ const TMP_DIR = '.records-tmp';
 /** The per-body checks of a records manifest, `<prefix>:<body key>`. */
 const PER_BODY_PREFIXES = ['motion_rules', 'recall', 'people_missing'] as const;
 
-/** The files the pipeline's records writer composes: every revision 19 file but the executive actions. */
+/** The files the pipeline's records writer composes: every revision 19 file but the executive actions, and the position summaries. */
 const isRecordsFile = (name: string): name is RecordsBundleFileName =>
-  name !== 'executive_actions' && (RECORDS_FILES_R19 as readonly string[]).includes(name);
+  name === POSITION_SUMMARIES_FILE ||
+  (name !== 'executive_actions' && (RECORDS_FILES_R19 as readonly string[]).includes(name));
 
 /** The committee and attendance files: checked like every file, and kept by no sample. */
 const SERVICE_FILES: ReadonlySet<string> = new Set([
@@ -112,6 +114,8 @@ type RecordsSource = {
   manifest: KindManifest;
   rows: FinalRows;
   documents: BPersonDocument[] | null;
+  /** Whether the source's manifest lists a position_summaries file; the sample keeps none of its rows. */
+  summaries: boolean;
   attribution: Uint8Array;
 };
 
@@ -149,6 +153,7 @@ async function readRecordsSource(store: DataBucket): Promise<RecordsSource | nul
   }
   const rows = emptyRecordsRows();
   let documents: BPersonDocument[] | null = null;
+  let summaries = false;
   const seen = new Set<string>();
   for (const entry of manifest.files) {
     const label = entry.part === '' ? entry.name : `${entry.name} ${entry.part}`;
@@ -177,6 +182,9 @@ async function readRecordsSource(store: DataBucket): Promise<RecordsSource | nul
     let list: unknown[];
     if (SERVICE_FILES.has(entry.name)) {
       list = [];
+    } else if (entry.name === POSITION_SUMMARIES_FILE) {
+      summaries = true;
+      list = [];
     } else if (entry.name === 'person_documents') {
       documents = [];
       list = documents;
@@ -201,7 +209,7 @@ async function readRecordsSource(store: DataBucket): Promise<RecordsSource | nul
   if (attribution === null) {
     throw new SampleError('sample.source_invalid', `${ATTRIBUTION_FILE} does not exist`);
   }
-  return { manifest, rows, documents, attribution };
+  return { manifest, rows, documents, summaries, attribution };
 }
 
 /** The kept bodies the source has, in RECORDS_SAMPLE_BODIES order. */
@@ -447,6 +455,16 @@ async function writeRecords(
       part: '',
       path: filePath('person_documents', ''),
       ...encodePersonDocuments([]),
+    });
+  }
+  // As the records bundle writes it: the position_summaries file on every bundle, here with no row,
+  // so loading the sample removes every stored summary.
+  if (source.summaries) {
+    encoded.push({
+      name: POSITION_SUMMARIES_FILE,
+      part: '',
+      path: filePath(POSITION_SUMMARIES_FILE, ''),
+      ...encodePositionSummaries([]),
     });
   }
   const tmp = join(outDir, TMP_DIR);

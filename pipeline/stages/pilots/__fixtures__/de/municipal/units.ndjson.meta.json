@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "69ffac3b90e665537c4180e3ad8055c22d3f26de13794744fb4435863090d1fe",
+  "contentType": "application/x-ndjson",
+  "description": "Delaware's city and township units of stage 1 (stage-out/s01-base/DE/jurisdictions, 57 rows) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "ff48befab7e143727359f285471d5248b2a97656",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}

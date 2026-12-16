@@ -1,18 +1,30 @@
 import { looksPersonal } from '@citizenrun/shared';
-import { hostMatchesPattern } from '@citizenrun/shared/kinds';
+import { POSITION_SUMMARY_SENTENCE_MAX, hostMatchesPattern } from '@citizenrun/shared/kinds';
 import type { KindManifest, RecordsBundleFileName } from '@citizenrun/shared/kinds';
-import { countClaim } from '@citizenrun/shared/record';
+import {
+  EXPRESS_ADVOCACY,
+  RECORD_NEVER_USED,
+  SECOND_PERSON,
+  countClaim,
+} from '@citizenrun/shared/record';
 import type { ClaimKind, CountedVote, YesMeans } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { BundleChecksumError, BundlePathError } from './errors.ts';
-import { effectiveRows, evidenceCte, partsOf, stagedFile } from './load-records-effective.ts';
+import {
+  effectiveRows,
+  evidenceCte,
+  measurePartOf,
+  partsOf,
+  stagedFile,
+} from './load-records-effective.ts';
 import { executivePersonsCte, executiveScopesOf } from './load-records-executive.ts';
 import { firstRecordsFailures } from './load-records-resolve.ts';
 import { RECORDS_FAILURES_KEPT, recordsFailureDetail } from './load-records-stage.ts';
 import type { RecordsGateFailure } from './load-records-stage.ts';
 import type { KindBundleReader } from './reader.ts';
+import { personSummaryTiersCte } from '../sql/win-path.ts';
 
 export type { RecordsGateFailure } from './load-records-stage.ts';
 
@@ -55,6 +67,7 @@ export const RECORDS_GATE_ORDER: readonly string[] = [
   'records_gate_12',
   'records_gate_13',
   'records_gate_14',
+  'records_gate_15',
   'personal_data',
 ];
 
@@ -64,6 +77,8 @@ export const RECORDS_CLAIM_PAGE_ROWS = 1000;
 export const RECORDS_TEXT_PAGE_ROWS = 5000;
 /** Staged person documents records_gate_11 reads in Node are read in pages of this many. */
 export const RECORDS_DOCUMENT_PAGE_ROWS = 5000;
+/** Staged position summaries records_gate_15 reads in Node are read in pages of this many. */
+export const RECORDS_SUMMARY_PAGE_ROWS = 2000;
 /** A body's staged roll calls below this share of its live ones hold the load (records_gate_10). */
 const HOLD_PERCENT = 95;
 
@@ -668,6 +683,182 @@ export async function recordsGate14(c: RecordsGateContext): Promise<RecordsGateR
   );
 }
 
+/** A span inside straight or curly double quotation marks: a quote of the person's own words. */
+const QUOTED_SPAN = /["\u201c]([^"\u201c\u201d]*)["\u201d]/gu;
+const SURROGATE_PAIR = /[\uD800-\uDBFF][\uDC00-\uDFFF]/g;
+
+/** Characters as code points: a surrogate pair is one. */
+function codePoints(text: string): number {
+  return text.length - (text.match(SURROGATE_PAIR)?.length ?? 0);
+}
+
+/**
+ * Whether a summary sentence breaks L-never-used outside its quoted spans: a record rule that
+ * applies everywhere, the express-advocacy or the second-person pattern. A quoted span is the
+ * person's own words, verbatim, and is not scanned.
+ */
+export function summarySentenceBreaksNeverUsed(text: string): boolean {
+  const outside = text.replace(QUOTED_SPAN, ' ');
+  return (
+    RECORD_NEVER_USED.some((rule) => rule.applies === 'everywhere' && rule.pattern.test(outside)) ||
+    EXPRESS_ADVOCACY.en.test(outside) ||
+    SECOND_PERSON.en.test(outside)
+  );
+}
+
+/** Whether a stored summary sentence passes records_gate_15's text checks: its length and L-never-used. */
+export function summarySentencePasses(text: string): boolean {
+  return codePoints(text) <= POSITION_SUMMARY_SENTENCE_MAX && !summarySentenceBreaksNeverUsed(text);
+}
+
+/**
+ * records_gate_15 `position_summaries` (D-943), staged with live: every cite of every sentence
+ * resolves to a record row of the summary's own person and issue (a member vote on a roll call
+ * whose measure has a label of the issue that is not withdrawn; a sponsorship of such a measure; an
+ * executive action tied to the issue by its own label or its measure's; the person's quote on the
+ * issue); the row's tier is one of the person's office tiers (personSummaryTiersCte); and, in Node,
+ * each sentence is at most POSITION_SUMMARY_SENTENCE_MAX characters and passes L-never-used outside
+ * its quoted spans.
+ */
+export async function recordsGate15(c: RecordsGateContext): Promise<RecordsGateResult> {
+  if (!c.stagedParts.has('position_summaries/')) {
+    return result('records_gate_15', { failures: [], total: 0 });
+  }
+  const b = c.bundleId;
+  const quotesStaged = c.stagedParts.has('person_quotes/');
+  const actionScopes = executiveScopesOf(c.stagedParts);
+  const labelScopes = executiveScopesOf(c.stagedParts, 'executive_action_labels');
+  const notWithdrawn = (measure: SQL): SQL => sql`exists (
+      select 1 from eff_labels l
+      where l.measure_key = ${measure} and l.issue_id = ci.issue_id and l.status <> 'withdrawn')`;
+  // A member vote's and a sponsor's key is `<roll call or measure key>|<the summary's person key>`.
+  const ownKey = sql`right(ci.cite, length(ci.person_key) + 1) = '|' || ci.person_key`;
+  const ref = sql`left(ci.cite, length(ci.cite) - length(ci.person_key) - 1)`;
+  const found = await firstRecordsFailures(
+    c.db,
+    sql`with recursive ${executivePersonsCte(b)}, ${eff(c)},
+        eff_sponsors as not materialized (
+          select s.data ->> 'measure_key' as measure_key, pm.id as person_id
+          from ${rows(c, 'measure_sponsors')} s
+          join pm on pm.key = s.data ->> 'person_key'
+          union all
+          select m.source_key, ms.person_id
+          from measure_sponsors ms
+          join measures m on m.id = ms.measure_id
+          where not (${measurePartOf('m')} = any(${sql.param(partsOf(c.stagedParts, 'measure_sponsors'))}::text[]))
+        ),
+        eff_quotes as not materialized (
+          select s.source_key as key, pm.id as person_id, s.data ->> 'issue_id' as issue_id
+          from ${rows(c, 'person_quotes')} s
+          join pm on pm.key = s.data ->> 'person_key'
+          union all
+          select q.source_key, q.person_id, q.issue_id from person_quotes q
+          where not ${quotesStaged ? sql`true` : sql`false`}
+        ),
+        eff_actions as not materialized (
+          select s.source_key as key, xp.id as person_id, s.data ->> 'measure_key' as measure_key
+          from staging.money_records_rows s
+          left join xp on xp.key = s.data ->> 'person_key'
+          where s.bundle_id = ${b}::uuid and s.file = 'executive_actions'
+          union all
+          select e.source_key, e.person_id, e.measure_key from executive_actions e
+          where not (e.scope = any(${sql.param(actionScopes)}::text[]))
+        ),
+        eff_action_labels as not materialized (
+          select s.data ->> 'action_key' as action_key, s.data ->> 'issue_id' as issue_id
+          from staging.money_records_rows s
+          where s.bundle_id = ${b}::uuid and s.file = 'executive_action_labels'
+          union all
+          select e.source_key, l.issue_id
+          from executive_action_labels l
+          join executive_actions e on e.id = l.executive_action_id
+          where not (e.scope = any(${sql.param(labelScopes)}::text[]))
+        ),
+        summaries as (
+          select x.part, x.line, x.data, pm.id as person_id
+          from ${rows(c, 'position_summaries')} x
+          left join pm on pm.key = x.data ->> 'person_key'
+        ),
+        ci as (
+          select x.part, x.line, x.person_id, x.data ->> 'person_key' as person_key,
+                 x.data ->> 'issue_id' as issue_id, k.cite
+          from summaries x
+          cross join lateral jsonb_array_elements(x.data -> 'sentences') as sn(v)
+          cross join lateral jsonb_array_elements_text(sn.v -> 'cites') as k(cite)
+        ),
+        ${personSummaryTiersCte('person_tiers', sql`array(select x.person_id from summaries x where x.person_id is not null)`)}
+        select 'position_summaries' as file, ci.part, ci.line from ci
+        where ci.person_id is null
+           or not (
+             (${ownKey} and exists (
+                select 1 from eff_member_votes mv
+                join eff_roll_calls r on r.key = mv.roll_call_key
+                where mv.roll_call_key = ${ref} and mv.person_id = ci.person_id
+                  and ${notWithdrawn(sql`r.measure_key`)}))
+             or (${ownKey} and exists (
+                select 1 from eff_sponsors sp
+                where sp.measure_key = ${ref} and sp.person_id = ci.person_id
+                  and ${notWithdrawn(sql`sp.measure_key`)}))
+             or exists (
+                select 1 from eff_quotes q
+                where q.key = ci.cite and q.person_id = ci.person_id and q.issue_id = ci.issue_id)
+             or exists (
+                select 1 from eff_actions a
+                where a.key = ci.cite and a.person_id = ci.person_id
+                  and (exists (select 1 from eff_action_labels al
+                               where al.action_key = a.key and al.issue_id = ci.issue_id)
+                       or (a.measure_key is not null and ${notWithdrawn(sql`a.measure_key`)}))))
+        union all
+        select 'position_summaries', x.part, x.line from summaries x
+        where x.person_id is null
+           or not exists (select 1 from person_tiers t
+                          where t.person_id = x.person_id and t.tier = (x.data ->> 'tier')::int)`,
+  );
+  // The sentences' text, in Node: the length in code points and L-never-used.
+  const failing = new Map(found.failures.map((f) => [`${f.part}\u0000${String(f.line)}`, f]));
+  let extra = 0;
+  let after = { part: '', line: 0 };
+  for (;;) {
+    // index: money_records_rows pkey (bundle_id prefix)
+    const page = await c.db.execute<{ part: string; line: number; sentences: unknown }>(
+      sql`select s.part, s.line, s.data -> 'sentences' as sentences
+          from staging.money_records_rows s
+          where s.bundle_id = ${b}::uuid and s.file = 'position_summaries'
+            and (s.part, s.line) > (${after.part}, ${after.line})
+          order by s.part, s.line
+          limit ${RECORDS_SUMMARY_PAGE_ROWS}`,
+      'objects',
+    );
+    for (const row of page) {
+      const sentences = Array.isArray(row.sentences) ? (row.sentences as unknown[]) : [];
+      const ok = sentences.every((sentence) => {
+        const text =
+          typeof sentence === 'object' && sentence !== null && 'text' in sentence
+            ? sentence.text
+            : null;
+        return typeof text === 'string' && summarySentencePasses(text);
+      });
+      const key = `${row.part}\u0000${String(row.line)}`;
+      if (!ok && !failing.has(key)) {
+        extra += 1;
+        failing.set(key, { file: 'position_summaries', part: row.part, line: row.line });
+      }
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < RECORDS_SUMMARY_PAGE_ROWS) {
+      break;
+    }
+    after = { part: last.part, line: last.line };
+  }
+  const failures = [...failing.values()].sort((x, y) =>
+    x.part === y.part ? x.line - y.line : x.part < y.part ? -1 : 1,
+  );
+  return result('records_gate_15', {
+    failures: failures.slice(0, RECORDS_FAILURES_KEPT),
+    total: found.total + extra,
+  });
+}
+
 /** `personal_data`: no staged quote, body name or motion text matches the personal-data patterns. */
 export async function recordsPersonalDataGate(c: RecordsGateContext): Promise<RecordsGateResult> {
   const failures: RecordsGateFailure[] = [];
@@ -716,6 +907,7 @@ const GATES: Readonly<Record<string, (c: RecordsGateContext) => Promise<RecordsG
   records_gate_12: recordsGate12,
   records_gate_13: recordsGate13,
   records_gate_14: recordsGate14,
+  records_gate_15: recordsGate15,
   personal_data: recordsPersonalDataGate,
 };
 

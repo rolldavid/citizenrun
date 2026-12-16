@@ -1,0 +1,11 @@
+{
+  "url": "https://downloads.leginfo.legislature.ca.gov/pubinfo_daily_Mon.zip",
+  "fetchedAt": "2026-12-16T12:27:46.386Z",
+  "contentType": "application/zip",
+  "originalSha256": "4d6db4cd60678a7ed515e73825b3fc4a5cfdc2b1459d7818945cd924cca10659",
+  "transformations": [
+    "extracted BILL_MOTION_TBL.dat from the zip",
+    "kept the 7 rows of the motions the roll calls name, each byte for byte, of the 107,202 the table holds"
+  ],
+  "sha256": "added0ccc42a271f6dd03701a593dfa731d1b66802e051d316809e39afba50ae"
+}

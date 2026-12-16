@@ -308,6 +308,17 @@ describe('applyFeedPatch', () => {
     ).toBe(false);
   });
 
+  it('a snapshot cannot restore removed or replacement queries', () => {
+    const { client } = cachedClient();
+    const snapshot = snapshotFeedCaches(client);
+    client.clear();
+    const replacement = fixtureFeedData([]);
+    client.setQueryData(feedQueryKey(), replacement);
+    restoreFeedCaches(client, snapshot);
+    expect(client.getQueryData(feedQueryKey())).toBe(replacement);
+    expect(client.getQueriesData({ queryKey: suggestionsQueryKeyPrefix() })).toEqual([]);
+  });
+
   it('snapshot and restore round-trip', () => {
     const { client, feed, suggestions } = cachedClient();
     const snapshot = snapshotFeedCaches(client);

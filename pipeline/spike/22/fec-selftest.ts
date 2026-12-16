@@ -6,7 +6,7 @@
 // individual's name, address, memo text or transaction id leaves the reader (INV-75, INV-86).
 import type { Readable } from 'node:stream';
 import { z } from 'zod';
-import { bucketKeys, loggedKey } from '../../lib/bucket.ts';
+import { bucketKeys, loggedKey, storeHttpStatus } from '../../lib/bucket.ts';
 import { ForbiddenHostError } from '../../lib/fetch/errors.ts';
 import type { FetchRequest, FetchResult, Fetcher, StreamMeta } from '../../lib/fetch/types.ts';
 import { productToken } from '../../lib/fetch/user-agent.ts';
@@ -678,6 +678,30 @@ function addTo(map: Map<string, Set<number>>, filer: string, n: number | null): 
   map.set(filer, set);
 }
 
+/** Error codes of a connection to the store that broke while a body streamed. */
+const STORE_CONNECTION_CODES: ReadonlySet<string> = new Set([
+  'ECONNRESET',
+  'ECONNREFUSED',
+  'ETIMEDOUT',
+  'EPIPE',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'ERR_STREAM_PREMATURE_CLOSE',
+]);
+
+/**
+ * The reason a bulk file is recorded unread with when the store or the connection to it fails
+ * while the file streams: `store_timeout` for a timeout or an abort, `store_error` for a store
+ * answer or a broken connection. Null for any other error, which still ends the run.
+ */
+export function bulkStoreFailure(error: unknown): 'store_timeout' | 'store_error' | null {
+  if (!(error instanceof Error)) return null;
+  if (error.name === 'TimeoutError' || error.name === 'AbortError') return 'store_timeout';
+  if (error.name === 'RequestCanceled' || storeHttpStatus(error) !== null) return 'store_error';
+  const code = 'code' in error && typeof error.code === 'string' ? error.code : null;
+  return code !== null && STORE_CONNECTION_CODES.has(code) ? 'store_error' : null;
+}
+
 /** Step 3: the bulk passes, the pick and each committee's filing list. */
 async function buildLists(run: RunContext): Promise<SelftestLists> {
   const sixIds = new Set(SELFTEST_COMMITTEES.map((c) => c.committeeId));
@@ -691,14 +715,16 @@ async function buildLists(run: RunContext): Promise<SelftestLists> {
       bulkFiles.push({ file, cycle, read: true, reason: null });
       return true;
     } catch (error) {
-      if (!(
-        error instanceof DatasetUnavailableError ||
-        error instanceof BulkFileError ||
-        error instanceof SummaryHeaderError
-      )) {
+      const reason =
+        bulkStoreFailure(error) ??
+        (error instanceof SummaryHeaderError
+          ? 'summary_header'
+          : error instanceof DatasetUnavailableError || error instanceof BulkFileError
+            ? error.reason
+            : null);
+      if (reason === null) {
         throw error;
       }
-      const reason = error instanceof SummaryHeaderError ? 'summary_header' : error.reason;
       bulkFiles.push({ file, cycle, read: false, reason });
       run.log.warn('spike_fec_selftest.bulk_unavailable', { file, cycle, reason });
       return false;

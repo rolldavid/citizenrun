@@ -20,7 +20,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { usePostLikeToggle } from '../data/post-like';
 import { useCommentPages, usePostQuery, useReplyPages } from '../data/post-queries';
 import type { ReplyRequest } from '../data/post-queries';
-import { postUpload } from '../data/post-upload';
+import { postUploadState } from '../data/post-upload-state';
 import {
   sendComment,
   sendDeleteComment,
@@ -179,7 +179,7 @@ export function usePostViewModel(input: { id: string }): PostViewModel {
       }
       settle(null);
       if (target.kind === 'post') {
-        postUpload.forgetPost(id);
+        postUploadState.forgetPost(id);
         goBack('/');
         void client.invalidateQueries(POSTS);
         return;

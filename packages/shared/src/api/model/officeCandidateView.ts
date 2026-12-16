@@ -9,6 +9,7 @@ import type { OfficeCandidateViewRecordPointer } from './officeCandidateViewReco
 import type { OfficeCandidateViewStatusHistoryItem } from './officeCandidateViewStatusHistoryItem.ts';
 import type { OfficeRef } from './officeRef.ts';
 import type { PartyLabel } from './partyLabel.ts';
+import type { PersonPosition } from './personPosition.ts';
 import type { PersonSummary } from './personSummary.ts';
 
 export interface OfficeCandidateView {
@@ -38,4 +39,6 @@ export interface OfficeCandidateView {
   recordPointer: OfficeCandidateViewRecordPointer;
   /** @nullable */
   fundingPointer: OfficeCandidateViewFundingPointer;
+  /** @nullable */
+  positions: PersonPosition[] | null;
 }

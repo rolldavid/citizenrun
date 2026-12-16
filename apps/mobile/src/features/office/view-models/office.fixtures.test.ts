@@ -213,7 +213,7 @@ describe('the office fixtures', () => {
     const single = dataOf(officeFixtures.officeSingleIssue).office;
     expect(single.impactMode).toBe('single_issue');
     expect(single.impactInputs.issues).toEqual([
-      { issueId: 'property-taxes', starred: false, a: 0.9, relevance: 3 },
+      { issueId: 'property-taxes', starred: false, a: 0.9, relevance: 3, relevanceBasis: 'quoted' },
     ]);
     const approximate = dataOf(officeFixtures.officeApproximate).office;
     expect(approximate.district.geometryQuality).not.toBe('exact');

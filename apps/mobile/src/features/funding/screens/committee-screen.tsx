@@ -14,7 +14,6 @@ import { CommitteeTotals } from '@/ui/components/committee-totals';
 import { FactRow } from '@/ui/components/fact-row';
 import { LabelChangeRow } from '@/ui/components/label-change-row';
 import { Link } from '@/ui/components/link';
-import { Notice } from '@/ui/components/notice';
 import { ReceiptLinks } from '@/ui/components/receipt-links';
 import { Rule } from '@/ui/components/rule';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
@@ -316,7 +315,9 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
 
         {dropped === 0 ? null : (
           <View style={NOTE}>
-            <Notice kind="info" text={t('funding:ui.newerLines')} />
+            <Text role="caption" tone="secondary">
+              {t('funding:ui.newerLines')}
+            </Text>
           </View>
         )}
 

@@ -1,8 +1,18 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
+  M16_LOAD_NOW,
+  M16_MARKER,
   MONEY_MARKER_CENTS,
   MONEY_MARKER_NAME,
   RECORD_MARKER,
+  WA_DIRECT_KEY,
   insertConsents,
+  insertM16World,
+  insertRecordHold,
+  loadM16Bundles,
+  resetDb,
   insertMoneySurfaceFixture,
   insertNotification,
   insertRecordSurfaceFixture,
@@ -11,13 +21,18 @@ import {
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import type { MoneySurfaceFixture, RecordSurfaceFixture } from '@citizenrun/db/testing';
-import { OfficeDetailSchema } from '@citizenrun/shared';
+import type {
+  InsertedM16World,
+  MoneySurfaceFixture,
+  RecordSurfaceFixture,
+} from '@citizenrun/db/testing';
+import { OfficeDetailSchema, SearchResultSchema, civicId } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildOpenApiDocument } from '../openapi.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../services/civic/loaders.ts';
 import { resetRecordContextCache } from '../services/records/context.ts';
+import { turnRecordSwitches } from '../services/records/testing/record-fixture.ts';
 import { districtOf, winLinesOf, withoutWinLineItems } from './record-boundary.fixtures.ts';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
@@ -396,3 +411,222 @@ describe('the record surfaces', () => {
 });
 
 const DATA_BLOCK_JSON = /<script type="application\/json" id="os-page-data">([\s\S]*?)<\/script>/;
+
+// TEST-money-surfaces and TEST-records-surfaces for the state scopes, Form 3L rows, platform totals,
+// registrants, earlier offices and local lists (INV-80, CTL-110, as D-948 and D-949 read
+// them), loaded through the real loaders. Every money and record name of the fixture carries
+// M16_MARKER; no surface carries it, nor a template id of these rows, outside the win line. The
+// og input and the person and office pages' data blocks are built later; the record pages carry
+// the logged-out reads.
+
+/** The template ids these rows add. */
+const M16_TEMPLATES = [
+  'money.bundled',
+  'money.bundled_people',
+  'money.bundled_people_small',
+  'money.state_summary',
+  'money.state_row',
+  'money.state_ie_support',
+  'money.state_ie_oppose',
+  'money.link_form3l',
+  'money.link_state_report',
+  'money.platform_total',
+  'record.documents_only',
+  'record.no_recorded_votes',
+  'record.approved_unanimous',
+  'record.prior_office',
+];
+
+describe('the state, Form 3L, earlier-office and local rows on the surfaces', () => {
+  let world: InsertedM16World;
+  let dir: string;
+  let viewer: TestAuth;
+
+  beforeEach(async () => {
+    // A world of its own: the money and record surface fixtures above are taken out first.
+    await resetDb();
+    dir = await mkdtemp(join(tmpdir(), 'm16-surfaces-'));
+    world = await insertM16World(app.deps.db);
+    const loaded = await loadM16Bundles(app.deps.db, world, dir, M16_LOAD_NOW);
+    expect([loaded.money.status, loaded.records.status]).toEqual(['loaded', 'loaded']);
+    resetRecordContextCache();
+    await turnRecordSwitches(app.deps.db, app.fakes.clock, {
+      records: true,
+      funding: true,
+      directions: ['US', 'ZZ'],
+    });
+    const user = await insertUser(app.deps.db);
+    await insertConsents(app.deps.db, user.id);
+    await setUserIssues(app.deps.db, user.id);
+    const districts = [];
+    for (const officeId of [
+      world.officeId,
+      world.waOfficeId,
+      world.laOfficeId,
+      world.councilOfficeId,
+    ]) {
+      districts.push(await districtOf(app.deps.db, officeId));
+    }
+    await setUserDistricts(app.deps.db, user.id, districts);
+    await insertNotification(app.deps.db, {
+      userId: user.id,
+      type: 'deadline_reminder',
+      target: {
+        type: 'election',
+        id: world.electionId,
+        office_id: world.officeId,
+        declaration_id: world.officeId,
+        days: 14,
+        threshold: 14,
+        closes_on: '2027-04-01',
+        closes_time: null,
+      },
+    });
+    viewer = await signIn(app.deps.db, user, 'bearer');
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  function refresh(): void {
+    resetRecordContextCache();
+    app.deps.clock.advance(FLAG_CACHE_MS);
+  }
+
+  function expectNothingOfTheRows(text: string, label: string): void {
+    expect(text.toLowerCase(), label).not.toContain(M16_MARKER.toLowerCase());
+    for (const id of M16_TEMPLATES) {
+      expect(text, `${label}: ${id}`).not.toContain(`"${id}"`);
+    }
+  }
+
+  /** The data block of a page, parsed. */
+  async function pageData(path: string, ip: string): Promise<unknown> {
+    const response = await app.request.get(path, { client: null, ip });
+    const html = await response.text();
+    expect(response.status, path).toBe(200);
+    const match = DATA_BLOCK_JSON.exec(html);
+    expect(match, path).not.toBeNull();
+    return JSON.parse(match?.[1] ?? 'null');
+  }
+
+  it('no surface carries one of these values outside the paths D-948 opens', async () => {
+    const reads: [string, string, Record<string, string>][] = [
+      ['explore', '/v1/explore', {}],
+      ['the nation', '/v1/offices', { scope: 'nation' }],
+      ['search for the marker', '/v1/search', { q: M16_MARKER }],
+      ['search for the people', '/v1/search', { q: 'Fixture Sixteen' }],
+      ['feed', '/v1/feed', {}],
+      ['notifications', '/v1/notifications', {}],
+    ];
+    for (const [label, path, query] of reads) {
+      const response = await app.request.get(path, { auth: viewer, client: IOS, query });
+      const text = await response.text();
+      expect(response.status, `${label}: ${text.slice(0, 200)}`).toBe(200);
+      // D-948: a card carries its holder's money and record only in its win line.
+      expectNothingOfTheRows(JSON.stringify(withoutWinLineItems(JSON.parse(text))), label);
+    }
+    const shells = [
+      `/c/${world.slugs.waLegislator}`,
+      `/c/${world.slugs.councilMember}`,
+      `/c/${world.slugs.personA}`,
+      `/office/${world.officeSlugs.wa}`,
+      `/office/${world.officeSlugs.council}`,
+      `/office/${world.officeSlugs.usHouse}`,
+    ];
+    for (const path of shells) {
+      const response = await app.request.get(path, { client: null, ip: '203.0.113.80' });
+      expect(response.status, path).toBe(200);
+      expectNothingOfTheRows(await response.text(), path);
+    }
+  });
+
+  it('the public pages carry these keys as the logged-out reads do', async () => {
+    const pages: [string, string][] = [
+      [`/c/${world.slugs.waLegislator}/funding`, `/v1/people/${world.waLegislatorId}/money`],
+      [`/c/${world.slugs.personA}/funding`, `/v1/people/${world.personAId}/money`],
+      [`/c/${world.slugs.personA}/record`, `/v1/people/${world.personAId}/record`],
+      [`/c/${world.slugs.councilMember}/record`, `/v1/people/${world.councilMemberId}/record`],
+    ];
+    for (const [page, read] of pages) {
+      const data = await pageData(page, '203.0.113.81');
+      const logged = await app.request.get(read, { ip: '203.0.113.82' });
+      expect(logged.status, read).toBe(200);
+      expect(data, page).toMatchObject({ v: 1, mode: 'placeholder', data: await logged.json() });
+    }
+    // The WA page holds its state rows and no individual: the individuals appear as a share only.
+    const before = JSON.stringify(
+      await pageData(`/c/${world.slugs.waLegislator}/funding`, '203.0.113.83'),
+    );
+    expect(before).toContain('money.state_row');
+    expect(before).toContain('250000');
+    expect(before).not.toContain('300000');
+    expect(before).not.toMatch(/"individual[A-Za-z]*Cents"/);
+    // A hold placed between two requests takes the row's amount off the second.
+    await insertRecordHold(app.deps.db, {
+      targetType: 'money_row',
+      targetKey: WA_DIRECT_KEY,
+      targetId: civicId('money_receipts', WA_DIRECT_KEY),
+      personId: world.waLegislatorId,
+    });
+    refresh();
+    const after = JSON.stringify(
+      await pageData(`/c/${world.slugs.waLegislator}/funding`, '203.0.113.84'),
+    );
+    expect(after).not.toContain('250000');
+    expect(after).toContain('money.under_review');
+    // The WA office lists its holder with the funding pointer, the same for every person listed.
+    const office = OfficeDetailSchema.parse(
+      await (
+        await app.request.get(`/v1/offices/${world.officeSlugs.wa}`, { ip: '203.0.113.85' })
+      ).json(),
+    );
+    const pointers = [
+      ...office.officeholders.map((each) => each.fundingPointer),
+      ...office.candidates.map((each) => each.fundingPointer),
+    ];
+    expect(pointers.length).toBeGreaterThan(0);
+    expect(pointers[0]).not.toBeNull();
+    expect(pointers.every((each) => JSON.stringify(each) === JSON.stringify(pointers[0]))).toBe(
+      true,
+    );
+  });
+
+  it('the Run-against card drops the featured holder once the local body is live', async () => {
+    const featured = async () => {
+      const summaries = await loadOfficeSummaries(app.deps.db, {
+        ids: [world.councilOfficeId],
+        viewerId: null,
+        now: app.deps.clock.now(),
+        ctx: civicReadContextOf(app.deps),
+      });
+      return summaries.get(world.councilOfficeId)?.featuredOfficeholder ?? null;
+    };
+    // The local body is listed and records_on is on: no featured officeholder.
+    expect(await featured()).toBeNull();
+    await app.deps.db.execute(sql`update app_flags set enabled = false where key = 'records_on'`);
+    refresh();
+    expect((await featured())?.id).toBe(world.councilMemberId);
+  });
+
+  it("a state office's pointer stays off its summary", async () => {
+    const summaries = await loadOfficeSummaries(app.deps.db, {
+      ids: [world.waOfficeId],
+      viewerId: null,
+      now: app.deps.clock.now(),
+      ctx: civicReadContextOf(app.deps),
+    });
+    const summary = summaries.get(world.waOfficeId);
+    expect(summary).toBeDefined();
+    expect(JSON.stringify(summary)).not.toContain('fundingPointer');
+    const response = await app.request.get('/v1/search', {
+      auth: viewer,
+      client: IOS,
+      query: { q: 'Fixture Sixteen WA' },
+    });
+    expect(response.status).toBe(200);
+    const result = SearchResultSchema.parse(await response.json());
+    expect(JSON.stringify(result.items)).not.toContain('fundingPointer');
+  });
+});

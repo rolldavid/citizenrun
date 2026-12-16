@@ -15,20 +15,26 @@ export const LEDGER_WORKFLOWS = [
   'ai-calibrate',
   'spike-labels',
   'spike-donors',
+  'summary-measure',
 ] as const;
 export type LedgerWorkflow = (typeof LEDGER_WORKFLOWS)[number];
 
 /**
  * The lines of the pipeline's share: pages, the `labels` sub-cap inside it (L-15), the `donors`
- * sub-cap inside it (D-946) and the `minutes` sub-cap of the two minutes passes (D-942 O-Q).
+ * sub-cap inside it (D-946), the `minutes` sub-cap of the two minutes passes (D-942 O-Q) and the
+ * `summaries` sub-cap of the position summaries (D-943).
  */
-export const LEDGER_LINES = ['pages', 'labels', 'donors', 'minutes'] as const;
+export const LEDGER_LINES = ['pages', 'labels', 'donors', 'minutes', 'summaries'] as const;
 export type LedgerLine = (typeof LEDGER_LINES)[number];
 /** The lines with a sub-cap of their own inside the pipeline's share. */
 type SubCapLine = Exclude<LedgerLine, 'pages'>;
 /** Why a reservation was refused: the pipeline's share, or the sub-cap of its line. */
 export type ReserveRefusal =
-  'share_exhausted' | 'labels_exhausted' | 'donors_exhausted' | 'minutes_exhausted';
+  | 'share_exhausted'
+  | 'labels_exhausted'
+  | 'donors_exhausted'
+  | 'minutes_exhausted'
+  | 'summaries_exhausted';
 export type ReserveResult<R extends ReserveRefusal = ReserveRefusal> =
   | { readonly ok: true; readonly reservationId: string }
   | { readonly ok: false; readonly reason: R };
@@ -128,6 +134,7 @@ const EXHAUSTED: { readonly [L in SubCapLine]: ReserveRefusal } = {
   labels: 'labels_exhausted',
   donors: 'donors_exhausted',
   minutes: 'minutes_exhausted',
+  summaries: 'summaries_exhausted',
 };
 
 /**
@@ -168,6 +175,10 @@ export class LedgerSession {
     readonly minutesCapMicroUsd?: number | null;
     /** The month's `minutes` line state (monthState(objects, 'minutes')); absent reads as none. */
     readonly minutesState?: MonthState;
+    /** The `summaries` sub-cap (D-943); null or absent refuses every `summaries` reservation. */
+    readonly summariesCapMicroUsd?: number | null;
+    /** The month's `summaries` line state (monthState(objects, 'summaries')); absent reads as none. */
+    readonly summariesState?: MonthState;
     readonly newId: () => string;
   }) {
     this.#runId = opts.runId;
@@ -193,6 +204,11 @@ export class LedgerSession {
         settled: opts.minutesState?.settledMicroUsd ?? 0,
         reserved: opts.minutesState?.reservedMicroUsd ?? 0,
       },
+      summaries: {
+        cap: opts.summariesCapMicroUsd ?? null,
+        settled: opts.summariesState?.settledMicroUsd ?? 0,
+        reserved: opts.summariesState?.reservedMicroUsd ?? 0,
+      },
     };
   }
 
@@ -200,8 +216,9 @@ export class LedgerSession {
    * Refuses with share_exhausted when settled + reserved of every line + this would exceed the cap
    * (D-283, checked first); then a `labels` reservation with labels_exhausted when the line's
    * settled + reserved + this would exceed the labels cap (L-15), a `donors` reservation with
-   * donors_exhausted when the line's would exceed the donors cap (D-946), and a `minutes` one with
-   * minutes_exhausted against the minutes cap (D-942 O-Q).
+   * donors_exhausted when the line's would exceed the donors cap (D-946), a `minutes` one with
+   * minutes_exhausted against the minutes cap (D-942 O-Q), and a `summaries` one with
+   * summaries_exhausted against the summaries cap (D-943).
    */
   reserve(customId: string, microUsd: number, line?: 'pages'): ReserveResult<'share_exhausted'>;
   reserve(
@@ -219,6 +236,11 @@ export class LedgerSession {
     microUsd: number,
     line: 'minutes',
   ): ReserveResult<'share_exhausted' | 'minutes_exhausted'>;
+  reserve(
+    customId: string,
+    microUsd: number,
+    line: 'summaries',
+  ): ReserveResult<'share_exhausted' | 'summaries_exhausted'>;
   reserve(customId: string, microUsd: number, line: LedgerLine): ReserveResult;
   reserve(customId: string, microUsd: number, line: LedgerLine = 'pages'): ReserveResult {
     assertMicroUsd(microUsd);

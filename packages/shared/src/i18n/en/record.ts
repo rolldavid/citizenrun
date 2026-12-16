@@ -78,6 +78,13 @@ export const record = {
       'Voting record: {{count}} votes counted on {{issues}} of your issues. See record.',
     office_pointer_no_issues_one: 'Voting record: {{count}} vote counted. See record.',
     office_pointer_no_issues_other: 'Voting record: {{count}} votes counted. See record.',
+    documents_only: 'This body publishes votes only as documents.',
+    no_recorded_votes: 'This office does not cast recorded votes.',
+    approved_unanimous: 'Approved {{yes}}-{{no}}.',
+    prior_office_one:
+      'As a {{office}} ({{fromYear}} to {{toYear}}): voted for {{x}} of {{count}} contested measure that would {{phrase}}.',
+    prior_office_other:
+      'As a {{office}} ({{fromYear}} to {{toYear}}): voted for {{x}} of {{count}} contested measures that would {{phrase}}.',
     label_changed:
       'Label changed on {{date, date}}: {{oldPhrase}} to {{newPhrase}}, reason: {{reasonPhrase}}.',
     correction_in_force:

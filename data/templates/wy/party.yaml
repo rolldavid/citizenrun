@@ -1,0 +1,151 @@
+# Wyoming: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# W.S. 22-4-101(b): the county central committee of each major party is its precinct committeemen and
+# committeewomen, elected in the county at the biennial primary (22-2-104(b)), so the selection is the
+# primary ballot. Each party elects in each precinct one committeeman and one committeewoman for every
+# 250 votes, or major fraction, cast for its candidate for representative in Congress at the last general
+# election, and at least one of each: a precinct has one or more seats (D-318), a count no template value
+# can give, so each entry carries no count (validator rule 3's party-committee clause). The county
+# chairman, the state committeeman and committeewoman and the state central committee are chosen by the
+# county central committee at its odd-year meeting (22-4-105, 22-4-110), never on a ballot, so neither
+# has an entry of its own.
+schema_version: 1
+state: 'WY'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+    quote: 'The county central committee of each political party consists of precinct committeemen and committeewomen elected in the county at the regular biennial primary election.'
+    citation: 'W.S. 22-4-101(b)'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one or more seats per precinct: each major party elects in each precinct one committeeman and one committeewoman for every 250 votes, or major fraction, cast for its candidate for representative in Congress at the last general election, and at least one of each'
+    source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+    quote: "Except as provided in subsection (c) of this section, each political party in each precinct shall elect one (1) committeeman and one (1) committeewoman for each two hundred fifty (250) votes or major fraction thereof cast for the party's candidate for representative in congress in the last general election, but provided that no precinct shall be entitled to less than one (1) precinct committeeman and precinct committeewoman."
+    citation: 'W.S. 22-4-101(b)'
+  term_years:
+    value: 2
+    source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+    quote: 'The term of office for all precinct committeemen and committeewomen shall be two (2) years and shall begin on the first Monday in January of the year following their election.'
+    citation: 'W.S. 22-4-101(e)'
+  # The parties whose precinct seats the 2026 primary elected: the county clerks' 2026 notices list
+  # Democratic and Republican precinct committee seats (Laramie County's 2026 election information
+  # page: "Republican and Democratic Precinct Committee People"). The Secretary of State's political
+  # party page now also lists the Constitution Party as major (22-1-102(a)(xvii)), and chapter 4,
+  # article 1 applies to every major party (22-4-101(a)); its seats are first elected at the 2028
+  # primary. The party schedule supplies the eligible party list for each year.
+  # https://sos.wyo.gov/elections/politicalpartyinfo.aspx
+  parties:
+    - 'constitution'
+    - 'democratic'
+    - 'republican'
+  offices:
+    # A party's precinct committeemen in the county: one or more in each precinct (22-4-101(b)).
+    - key: 'precinct-committeeman'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeeman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+        quote: 'The term of office for all precinct committeemen and committeewomen shall be two (2) years and shall begin on the first Monday in January of the year following their election.'
+        citation: 'W.S. 22-4-101(e)'
+      term_limit_terms: null
+      term_start:
+        value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+        source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+        quote: 'The term of office for all precinct committeemen and committeewomen shall be two (2) years and shall begin on the first Monday in January of the year following their election.'
+        citation: 'W.S. 22-4-101(e)'
+      schedule: 'wy_party_primary'
+      track_set: 'wy_party_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+        quote: 'The candidates equal in number to the number of offices to be filled receiving the greatest number of votes on each party ballot for the offices of major party precinct committeeman and committeewoman shall be deemed elected.'
+        citation: 'W.S. 22-5-218'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'registered in the party'
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Precinct committeemen and committeewomen shall be electors registered in the party and resident in the precinct.'
+          citation: 'W.S. 22-4-101(b)'
+        - kind: 'registered_voter'
+          value: 'a registered elector'
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Precinct committeemen and committeewomen shall be electors registered in the party and resident in the precinct.'
+          citation: 'W.S. 22-4-101(b)'
+        - kind: 'residency'
+          value: 'resident in the precinct'
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Precinct committeemen and committeewomen shall be electors registered in the party and resident in the precinct.'
+          citation: 'W.S. 22-4-101(b)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # A party's precinct committeewomen in the county: one or more in each precinct (22-4-101(b)).
+    - key: 'precinct-committeewoman'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeewoman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+        quote: 'The term of office for all precinct committeemen and committeewomen shall be two (2) years and shall begin on the first Monday in January of the year following their election.'
+        citation: 'W.S. 22-4-101(e)'
+      term_limit_terms: null
+      term_start:
+        value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+        source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+        quote: 'The term of office for all precinct committeemen and committeewomen shall be two (2) years and shall begin on the first Monday in January of the year following their election.'
+        citation: 'W.S. 22-4-101(e)'
+      schedule: 'wy_party_primary'
+      track_set: 'wy_party_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+        quote: 'The candidates equal in number to the number of offices to be filled receiving the greatest number of votes on each party ballot for the offices of major party precinct committeeman and committeewoman shall be deemed elected.'
+        citation: 'W.S. 22-5-218'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'registered in the party'
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Precinct committeemen and committeewomen shall be electors registered in the party and resident in the precinct.'
+          citation: 'W.S. 22-4-101(b)'
+        - kind: 'registered_voter'
+          value: 'a registered elector'
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Precinct committeemen and committeewomen shall be electors registered in the party and resident in the precinct.'
+          citation: 'W.S. 22-4-101(b)'
+        - kind: 'residency'
+          value: 'resident in the precinct'
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: 'Precinct committeemen and committeewomen shall be electors registered in the party and resident in the precinct.'
+          citation: 'W.S. 22-4-101(b)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

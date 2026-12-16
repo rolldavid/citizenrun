@@ -21,6 +21,8 @@ export type TargetElection = {
   target: ScoringElection | null;
   /** True when no election of the office is fileable. */
   filingClosed: boolean;
+  /** True when the office's only coming elections are retention elections: it has no target (rule 1a). */
+  retentionOnly: boolean;
 };
 
 /** The order of kinds when deadlines and dates tie. */
@@ -70,7 +72,7 @@ function firstOf(
   return pool.find((e) => e.kind === kind && (party === undefined || e.party === party)) ?? null;
 }
 
-/** The next fileable election and the election the office is scored on, counted in `zone` (the fallback zone when null); both null when no election is fileable or coming. */
+/** The next fileable election and the election the office is scored on, counted in `zone` (the fallback zone when null); both null when no election is fileable or coming, with `retentionOnly` true when the only coming ones are retention elections. */
 export function targetElection(
   elections: readonly ScoringElection[],
   decidedIn: 'primary' | 'general',
@@ -99,12 +101,15 @@ export function targetElection(
     .slice()
     .sort(compareByDate);
   if (pool.length === 0) {
-    return { nextFileable, target: null, filingClosed };
+    // Rule 1a: only the incumbent stands in a retention election, so an office whose coming
+    // elections are all retention elections has nothing to file for.
+    const retentionOnly = elections.some((e) => e.kind === 'retention' && e.electionDate >= today);
+    return { nextFileable, target: null, filingClosed, retentionOnly };
   }
   let target: ScoringElection | null = null;
   if (decidedIn === 'primary') {
     target = firstOf(pool, 'primary', dominantParty) ?? firstOf(pool, 'primary', null);
   }
   target ??= firstOf(pool, 'general') ?? firstOf(pool, 'special') ?? pool[0] ?? null;
-  return { nextFileable, target, filingClosed };
+  return { nextFileable, target, filingClosed, retentionOnly: false };
 }

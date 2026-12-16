@@ -1,0 +1,762 @@
+{"key":"census:101686","kind":"city","name":"Shelton city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":42805}
+{"key":"census:101692","kind":"city","name":"Litchfield borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":1211}
+{"key":"census:101694","kind":"school_district","name":"Derby School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101696","kind":"city","name":"Waterbury city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":115908}
+{"key":"census:101698","kind":"school_district","name":"Milford School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101700","kind":"city","name":"Danielson borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":4264}
+{"key":"census:101701","kind":"school_district","name":"Bethel School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101702","kind":"school_district","name":"Darien School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101703","kind":"township","name":"Easton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":7815}
+{"key":"census:101705","kind":"school_district","name":"Greenwich School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101706","kind":"township","name":"New Canaan town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":21160}
+{"key":"census:101707","kind":"school_district","name":"New Fairfield School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101708","kind":"school_district","name":"Sherman School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101709","kind":"township","name":"Trumbull town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":38073}
+{"key":"census:101711","kind":"school_district","name":"Wilton School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101712","kind":"school_district","name":"Berlin School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101713","kind":"township","name":"East Windsor town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11301}
+{"key":"census:101715","kind":"school_district","name":"Granby School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101716","kind":"township","name":"Marlborough town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6192}
+{"key":"census:101718","kind":"township","name":"Suffield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":15964}
+{"key":"census:101720","kind":"township","name":"Bridgewater town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1671}
+{"key":"census:101721","kind":"school_district","name":"Colebrook School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101722","kind":"school_district","name":"Litchfield Public Schools","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101723","kind":"township","name":"Salisbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4279}
+{"key":"census:101724","kind":"school_district","name":"Watertown School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101725","kind":"township","name":"Durham town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":7230}
+{"key":"census:101726","kind":"township","name":"Middlefield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4274}
+{"key":"census:101727","kind":"township","name":"Bethany town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5324}
+{"key":"census:101730","kind":"township","name":"Oxford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":13264}
+{"key":"census:101732","kind":"township","name":"Wolcott town","UNIT_TYPE":null,"FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101733","kind":"school_district","name":"Wolcott School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101734","kind":"school_district","name":"Bozrah School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101735","kind":"school_district","name":"Colchester School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101738","kind":"school_district","name":"Groton School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101739","kind":"school_district","name":"Ledyard School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101740","kind":"school_district","name":"Preston School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101741","kind":"township","name":"Sprague town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2948}
+{"key":"census:101742","kind":"school_district","name":"Sprague School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101744","kind":"school_district","name":"Bolton School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101745","kind":"school_district","name":"Ellington School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101746","kind":"township","name":"Stafford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11692}
+{"key":"census:101748","kind":"school_district","name":"Willington School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101750","kind":"township","name":"Scotland town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1598}
+{"key":"census:101751","kind":"school_district","name":"Woodstock School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101752","kind":"special_district","name":"Norwalk Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:101753","kind":"special_district","name":"Rock Ridge Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"80 - SEWERAGE","POPULATION":null}
+{"key":"census:101754","kind":"special_district","name":"Harvest Commons Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101755","kind":"special_district","name":"Hillview Drive Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101756","kind":"special_district","name":"Lansing Meadows Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101757","kind":"special_district","name":"Allwood Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101759","kind":"special_district","name":"Joyce Hill Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:101760","kind":"special_district","name":"Bethel Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:101761","kind":"special_district","name":"Trumbull Center Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101762","kind":"special_district","name":"Hartford County Metropolitan District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101763","kind":"special_district","name":"Kensington Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"98 - SEWERAGE AND WATER SUPPLY","POPULATION":null}
+{"key":"census:101764","kind":"special_district","name":"New Britain Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:101765","kind":"special_district","name":"Salmon Brook District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"91 - WATER SUPPLY UTILITY","POPULATION":null}
+{"key":"census:101766","kind":"special_district","name":"Simsbury Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101767","kind":"special_district","name":"Thompsonville Fire District 2","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101768","kind":"special_district","name":"Worthington Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101769","kind":"special_district","name":"Pond Place Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101770","kind":"special_district","name":"Talcott Glen Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101771","kind":"special_district","name":"South Windsor Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:101772","kind":"special_district","name":"Mattabassett Sewer District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"80 - SEWERAGE","POPULATION":null}
+{"key":"census:101773","kind":"special_district","name":"Lake Winnemaug Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:101775","kind":"special_district","name":"Candlewood Springs Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101776","kind":"special_district","name":"Woodlake Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101777","kind":"special_district","name":"Woodridge Lake Sewer District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101778","kind":"special_district","name":"Litchfield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:101779","kind":"special_district","name":"Indian Town Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101780","kind":"special_district","name":"Saybrook Manor Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:101782","kind":"special_district","name":"Laurel Cove Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:101783","kind":"special_district","name":"Portland Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:101785","kind":"special_district","name":"Point Beach Improvement Association Inc/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101786","kind":"special_district","name":"West Shore Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101789","kind":"special_district","name":"Naugatuck Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:101790","kind":"special_district","name":"Valley Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:101791","kind":"special_district","name":"Giants Neck Heights Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:101792","kind":"special_district","name":"Neptune Park Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101793","kind":"special_district","name":"Wequetequock Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101794","kind":"special_district","name":"Montville Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:101795","kind":"special_district","name":"West Pleasant Valley Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101796","kind":"special_district","name":"Crystal Lake Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101799","kind":"special_district","name":"Putnam Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:101800","kind":"special_district","name":"Windham First Taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101801","kind":"special_district","name":"Wauregan Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101802","kind":"special_district","name":"South Killingly Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101803","kind":"special_district","name":"Quassett Lake District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:101804","kind":"special_district","name":"Sterling Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:101806","kind":"school_district","name":"Regional School District 6","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101807","kind":"school_district","name":"Regional School District 12","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101808","kind":"school_district","name":"Regional School District 17","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101809","kind":"school_district","name":"Regional School District 05","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:101810","kind":"school_district","name":"Regional School District 16","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116059","kind":"school_district","name":"Danbury School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116060","kind":"school_district","name":"Bristol School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116061","kind":"school_district","name":"New Britain School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116062","kind":"school_district","name":"Ansonia School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116063","kind":"school_district","name":"Waterbury School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116064","kind":"school_district","name":"West Haven School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116065","kind":"school_district","name":"Canton School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116066","kind":"school_district","name":"East Windsor School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116067","kind":"school_district","name":"Farmington School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116068","kind":"school_district","name":"Manchester School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116069","kind":"school_district","name":"Simsbury School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116070","kind":"school_district","name":"Wethersfield School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116071","kind":"school_district","name":"Canaan School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116072","kind":"school_district","name":"Kent School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116073","kind":"school_district","name":"New Hartford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116074","kind":"school_district","name":"North Canaan School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116075","kind":"school_district","name":"Winchester School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116076","kind":"school_district","name":"East Hampton School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116077","kind":"school_district","name":"East Haven School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116078","kind":"school_district","name":"North Branford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116079","kind":"school_district","name":"Andover School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116080","kind":"school_district","name":"Hebron School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116081","kind":"school_district","name":"Tolland School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116082","kind":"school_district","name":"Ashford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116083","kind":"school_district","name":"Chaplin School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116084","kind":"school_district","name":"Killingly School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116085","kind":"school_district","name":"Plainfield School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116086","kind":"school_district","name":"Scotland School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116087","kind":"school_district","name":"Thompson School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:116088","kind":"school_district","name":"Regional School District 18","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119518","kind":"school_district","name":"Shelton School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119538","kind":"school_district","name":"Easton School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119539","kind":"school_district","name":"Fairfield School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119540","kind":"school_district","name":"Redding School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119542","kind":"school_district","name":"Trumbull School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119544","kind":"school_district","name":"Westport School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119546","kind":"school_district","name":"Enfield School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119550","kind":"school_district","name":"South Windsor School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119551","kind":"school_district","name":"Windsor Locks School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119555","kind":"school_district","name":"Cromwell School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119558","kind":"school_district","name":"Westbrook School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119560","kind":"school_district","name":"Cheshire School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119562","kind":"school_district","name":"Hamden School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119563","kind":"school_district","name":"Seymour School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119565","kind":"school_district","name":"Wallingford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119567","kind":"school_district","name":"East Lyme School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119568","kind":"school_district","name":"Montville School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119571","kind":"school_district","name":"Somers School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119572","kind":"school_district","name":"Canterbury School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:119573","kind":"school_district","name":"Pomfret School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:124038","kind":"city","name":"Bridgeport city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":151599}
+{"key":"census:124039","kind":"city","name":"Norwalk city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":93661}
+{"key":"census:124040","kind":"city","name":"Bantam borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":769}
+{"key":"census:124041","kind":"city","name":"Fenwick borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":43}
+{"key":"census:124042","kind":"city","name":"Meriden city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":60849}
+{"key":"census:124043","kind":"city","name":"Jewett City borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":3464}
+{"key":"census:124045","kind":"township","name":"Bethel town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":21490}
+{"key":"census:124046","kind":"township","name":"Stratford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":53610}
+{"key":"census:124047","kind":"township","name":"Wilton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":19255}
+{"key":"census:124048","kind":"township","name":"Bloomfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":22198}
+{"key":"census:124049","kind":"township","name":"Enfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":41140}
+{"key":"census:124050","kind":"township","name":"Newington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":31692}
+{"key":"census:124051","kind":"township","name":"Cornwall town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1585}
+{"key":"census:124052","kind":"township","name":"New Milford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":28745}
+{"key":"census:124053","kind":"township","name":"Roxbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2310}
+{"key":"census:124054","kind":"township","name":"Deep River town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4483}
+{"key":"census:124055","kind":"township","name":"Essex town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6847}
+{"key":"census:124056","kind":"township","name":"Old Saybrook town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10689}
+{"key":"census:124057","kind":"township","name":"North Branford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":13551}
+{"key":"census:124058","kind":"township","name":"Prospect town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9573}
+{"key":"census:124059","kind":"township","name":"Wallingford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":44389}
+{"key":"census:124060","kind":"township","name":"Montville town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":17913}
+{"key":"census:124061","kind":"township","name":"Voluntown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2650}
+{"key":"census:124062","kind":"township","name":"Somers town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10905}
+{"key":"census:124063","kind":"township","name":"Tolland town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":14739}
+{"key":"census:124064","kind":"township","name":"Canterbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5222}
+{"key":"census:124065","kind":"township","name":"Hampton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1759}
+{"key":"census:124066","kind":"township","name":"Thompson town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9513}
+{"key":"census:124067","kind":"special_district","name":"Fairfield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124068","kind":"special_district","name":"Nichols Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:124069","kind":"special_district","name":"Norwalk 3RD Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"92 - ELECTRIC POWER UTILITY","POPULATION":null}
+{"key":"census:124070","kind":"special_district","name":"West Redding Fire District 2","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:124072","kind":"special_district","name":"Nash Pond Taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"63 - FLOOD CONTROL","POPULATION":null}
+{"key":"census:124073","kind":"special_district","name":"Canoe Brook Lake Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:124074","kind":"special_district","name":"Candlewood Knolls Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:124075","kind":"special_district","name":"King's Grant Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124076","kind":"special_district","name":"Prides Crossing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124078","kind":"special_district","name":"Greenwich Hills Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:124079","kind":"special_district","name":"Indian Harbor District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:124080","kind":"special_district","name":"Putnam Park Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124081","kind":"special_district","name":"Crooked Mile Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:124083","kind":"special_district","name":"Lansdowne Tax District","UNIT_TYPE":null,"FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:124084","kind":"special_district","name":"Lavelle Avenue Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:124085","kind":"special_district","name":"Darien Town Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124086","kind":"special_district","name":"Brookfield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124087","kind":"special_district","name":"Mead Point District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"80 - SEWERAGE","POPULATION":null}
+{"key":"census:124088","kind":"special_district","name":"Blue Hills Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:124089","kind":"special_district","name":"East Hartford Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124090","kind":"special_district","name":"Enfield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124091","kind":"special_district","name":"Rocky Hill Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124092","kind":"special_district","name":"Windsor Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124095","kind":"special_district","name":"Norfolk Sewer District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"80 - SEWERAGE","POPULATION":null}
+{"key":"census:124096","kind":"special_district","name":"Lakeridge Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:124097","kind":"special_district","name":"Candlewood Point Homeowners Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:124098","kind":"special_district","name":"Northwestern Connecticut Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:124099","kind":"special_district","name":"Barkhamsted Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:124100","kind":"special_district","name":"North Canaan Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124101","kind":"special_district","name":"Thomaston Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124103","kind":"special_district","name":"Grove Beach Improvement Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:124104","kind":"special_district","name":"Island View Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:124105","kind":"special_district","name":"Lochwood Lake Improvement District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:124106","kind":"special_district","name":"Lake Hayward/east Haddam Property Owners Association/tax Distric","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:124108","kind":"special_district","name":"Middlefield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124109","kind":"special_district","name":"Civic Association of Short Beach Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:124110","kind":"special_district","name":"Milford Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124111","kind":"special_district","name":"Sachems Head Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:124112","kind":"special_district","name":"Waterbury Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124113","kind":"special_district","name":"First Fire Taxation District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:124114","kind":"special_district","name":"Johnsons Point District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:124115","kind":"special_district","name":"Sylvan Point Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"80 - SEWERAGE","POPULATION":null}
+{"key":"census:124117","kind":"special_district","name":"Branford Town Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124118","kind":"special_district","name":"Hamden Town Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124119","kind":"special_district","name":"Meriden Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:124120","kind":"special_district","name":"Gales Ferry Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:124122","kind":"special_district","name":"New London City Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124123","kind":"special_district","name":"White Sand Beach Improvement Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:124124","kind":"special_district","name":"Quiambaug Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:124125","kind":"special_district","name":"Stonington Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124126","kind":"special_district","name":"Farmington Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124128","kind":"special_district","name":"Colchester Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124129","kind":"special_district","name":"Southeastern Connecticut Water Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"91 - WATER SUPPLY UTILITY","POPULATION":null}
+{"key":"census:124130","kind":"special_district","name":"Oak Grove Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:124133","kind":"special_district","name":"Somers Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124134","kind":"special_district","name":"Mansfield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124136","kind":"special_district","name":"Willimantic Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124137","kind":"special_district","name":"Lake Bunggee Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:124138","kind":"special_district","name":"Northeastern Connecticut Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:124139","kind":"special_district","name":"East Putnam Fire District 1","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:124140","kind":"special_district","name":"Plainfield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124141","kind":"special_district","name":"Brooklyn Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:124142","kind":"school_district","name":"Regional School District 13","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:137708","kind":"special_district","name":"Regent's Park Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:137709","kind":"special_district","name":"Cobblers Green Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:137710","kind":"special_district","name":"Hillcrest Park Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:137711","kind":"special_district","name":"Knollcrest Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:137714","kind":"special_district","name":"Lake Harwinton Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:137715","kind":"special_district","name":"Millstone Ridge Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:137716","kind":"special_district","name":"Ferris Estates Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:137717","kind":"special_district","name":"Turtle Bay District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:137718","kind":"special_district","name":"Eastern Indian Neck Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:137720","kind":"special_district","name":"Actors Colony Estate Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144096","kind":"special_district","name":"Belle Haven Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144097","kind":"special_district","name":"Bridgeport Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144098","kind":"special_district","name":"Greenwich Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144099","kind":"special_district","name":"Long Hill Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144100","kind":"special_district","name":"Milbrook Owners Association Incorporated/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144101","kind":"special_district","name":"New Canaan Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144102","kind":"special_district","name":"Norwalk Water Department First Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"91 - WATER SUPPLY UTILITY","POPULATION":null}
+{"key":"census:144103","kind":"special_district","name":"Norwalk 2ND Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144104","kind":"special_district","name":"Norwalk City 6TH Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144105","kind":"special_district","name":"Redding Fire District 1","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144106","kind":"special_district","name":"Shelton Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144107","kind":"special_district","name":"Charter Oak Communities","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144108","kind":"special_district","name":"Stratford Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144109","kind":"special_district","name":"Westport Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144111","kind":"special_district","name":"Saugatuck Island Special Taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144112","kind":"special_district","name":"Whitney Glen Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144113","kind":"special_district","name":"Oronoque Village Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144114","kind":"special_district","name":"Twixt Hills Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144115","kind":"special_district","name":"Laurel Hill Road Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144118","kind":"special_district","name":"Orchard Hills District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144119","kind":"special_district","name":"Park View Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144121","kind":"special_district","name":"Northbrook Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144122","kind":"special_district","name":"Common Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144123","kind":"special_district","name":"Gate Field-hedgerow Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144124","kind":"special_district","name":"Harbor Point Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144125","kind":"special_district","name":"Ledge Road Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144127","kind":"special_district","name":"Quail Road Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"80 - SEWERAGE","POPULATION":null}
+{"key":"census:144129","kind":"special_district","name":"Ridge Acres Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144130","kind":"special_district","name":"Candlewood Shores Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144131","kind":"special_district","name":"Danbury Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144132","kind":"special_district","name":"Georgetown Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144133","kind":"special_district","name":"Candlewood Hills Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144134","kind":"special_district","name":"Bogus Hill Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144135","kind":"special_district","name":"Candlewood Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144137","kind":"special_district","name":"Ridgefield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144138","kind":"special_district","name":"Hickory Hills Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144140","kind":"special_district","name":"Dublin Hill Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144141","kind":"special_district","name":"Field Point Park District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144142","kind":"special_district","name":"Khakum Wood Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"81 - SOLID WASTE MANAGEMENT","POPULATION":null}
+{"key":"census:144143","kind":"special_district","name":"Tokeneke Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144144","kind":"special_district","name":"Candlewood Isle Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144145","kind":"special_district","name":"Greater Bridgeport Transit Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:144146","kind":"special_district","name":"Housatonic Area Regional Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:144148","kind":"special_district","name":"Bloomfield Center Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144149","kind":"special_district","name":"Bristol Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144151","kind":"special_district","name":"Glastonbury Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144152","kind":"special_district","name":"Hazardville Fire District 13","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144153","kind":"special_district","name":"Lakeview Association Incorporated/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144154","kind":"special_district","name":"Manchester Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144155","kind":"special_district","name":"North Thompsonville Fire District 4","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144156","kind":"special_district","name":"Secret Lake Association Incorporated/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144157","kind":"special_district","name":"Shaker Pines Lake Association Inc/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144158","kind":"special_district","name":"Southington Town Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144160","kind":"special_district","name":"Warehouse Point Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144161","kind":"special_district","name":"Wethersfield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144162","kind":"special_district","name":"Windsor Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"81 - SOLID WASTE MANAGEMENT","POPULATION":null}
+{"key":"census:144163","kind":"special_district","name":"Farmington Woods District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144164","kind":"special_district","name":"Hunters Run Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144165","kind":"special_district","name":"800 Mountain Road Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144166","kind":"special_district","name":"Crescent Lake Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144167","kind":"special_district","name":"West Hartford Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144168","kind":"special_district","name":"Windsor Locks Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144169","kind":"special_district","name":"Newington Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144170","kind":"special_district","name":"Canton Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144171","kind":"special_district","name":"Shaker Pines Fire District 5","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144172","kind":"special_district","name":"Plainville Town Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144173","kind":"special_district","name":"Simsbury Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144174","kind":"special_district","name":"Greater Hartford Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:144176","kind":"special_district","name":"Fall Mountain Lake Property Owners Assoc/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144178","kind":"special_district","name":"Gaylordsville Fire Dept","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144180","kind":"special_district","name":"Watertown District Commission","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144184","kind":"special_district","name":"Sunny Valley Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"91 - WATER SUPPLY UTILITY","POPULATION":null}
+{"key":"census:144186","kind":"special_district","name":"Mountain View Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144187","kind":"special_district","name":"Regional Refuse Disposal District 1","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"81 - SOLID WASTE MANAGEMENT","POPULATION":null}
+{"key":"census:144188","kind":"special_district","name":"Lake Plymouth Community Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144190","kind":"special_district","name":"South End Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144191","kind":"special_district","name":"Plymouth Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144192","kind":"special_district","name":"Watertown Town Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144193","kind":"special_district","name":"Chalker Beach Improvement Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144194","kind":"special_district","name":"Cornfield Point Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144195","kind":"special_district","name":"Cromwell Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"96 - FIRE PROTECTION AND WATER SUPPLY","POPULATION":null}
+{"key":"census:144196","kind":"special_district","name":"Hidden Lake Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144197","kind":"special_district","name":"Lake Pocotopaug Terrace Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144198","kind":"special_district","name":"Middletown Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144200","kind":"special_district","name":"Stannard Beach Association Incorporated/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144201","kind":"special_district","name":"Bel-aire Manor Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144202","kind":"special_district","name":"Otter Cove District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144204","kind":"special_district","name":"Estuary Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:144205","kind":"special_district","name":"South Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144206","kind":"special_district","name":"Westfield Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144207","kind":"special_district","name":"Moodus Lake Shores Property Owners Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144208","kind":"special_district","name":"Princess Pocotopaug Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144209","kind":"special_district","name":"Pilots Point Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144210","kind":"special_district","name":"East Hampton Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144212","kind":"special_district","name":"Ansonia Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144214","kind":"special_district","name":"Derby Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144215","kind":"special_district","name":"Granite Bay Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144217","kind":"special_district","name":"Lee Manor Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144218","kind":"special_district","name":"New Haven Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144219","kind":"special_district","name":"Old Quarry Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144220","kind":"special_district","name":"Seymour Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144222","kind":"special_district","name":"Wallingford Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144223","kind":"special_district","name":"Greater Waterbury Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:144224","kind":"special_district","name":"Copper Hill Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144225","kind":"special_district","name":"Currier Woods Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144226","kind":"special_district","name":"Hotchkiss Grove Shore District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144227","kind":"special_district","name":"Castle Rock Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144228","kind":"special_district","name":"Plymouth Colony Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144229","kind":"special_district","name":"Pomperaug Valley Water Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"91 - WATER SUPPLY UTILITY","POPULATION":null}
+{"key":"census:144232","kind":"special_district","name":"North Haven Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144233","kind":"special_district","name":"South Central Connecticut Regional Water Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"91 - WATER SUPPLY UTILITY","POPULATION":null}
+{"key":"census:144234","kind":"special_district","name":"Guilford Lakes Improvement Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144235","kind":"special_district","name":"West Haven Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144236","kind":"special_district","name":"Indian Cove Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144237","kind":"special_district","name":"Linden Shore District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144238","kind":"special_district","name":"North Branford City Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144239","kind":"special_district","name":"Greater New Haven Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:144241","kind":"special_district","name":"Attawan Beach Association Inc/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144242","kind":"special_district","name":"Crescent Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144243","kind":"special_district","name":"Giants Neck Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:144244","kind":"special_district","name":"Lake Williams Beach Association Inc/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144245","kind":"special_district","name":"Mystic Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144246","kind":"special_district","name":"Noank Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144247","kind":"special_district","name":"Norwich Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144248","kind":"special_district","name":"Point of Woods Association Incorporated/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144249","kind":"special_district","name":"Stonington Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144250","kind":"special_district","name":"Amston Lake Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144251","kind":"special_district","name":"Southeastern Ct Regional Resource Recovery Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"81 - SOLID WASTE MANAGEMENT","POPULATION":null}
+{"key":"census:144252","kind":"special_district","name":"Old Mystic Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144253","kind":"special_district","name":"Mashantucket Pequot Indian Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144254","kind":"special_district","name":"Sprague Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144256","kind":"special_district","name":"Connecticut Municipal Electric Energy Cooperative","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"92 - ELECTRIC POWER UTILITY","POPULATION":null}
+{"key":"census:144258","kind":"special_district","name":"Latimer Point Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144259","kind":"special_district","name":"Masons Island Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144260","kind":"special_district","name":"Griswold City Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144261","kind":"special_district","name":"Groton Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144262","kind":"special_district","name":"Voluntown Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144263","kind":"special_district","name":"Southeast Area Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:144264","kind":"special_district","name":"Gerald Park Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144266","kind":"special_district","name":"Waterfront Park Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144270","kind":"special_district","name":"Pine Lake Community Club Incorporated/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144271","kind":"special_district","name":"Waterfront Heights Association Incorporated/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144272","kind":"special_district","name":"Waterfront Manor Association Incorporated/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144273","kind":"special_district","name":"Stafford Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144274","kind":"special_district","name":"Tolland Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144275","kind":"special_district","name":"Coventry Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144276","kind":"special_district","name":"Ellington Town Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144277","kind":"special_district","name":"Brooklyn Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144278","kind":"special_district","name":"Central Village Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144279","kind":"special_district","name":"Moosup Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144280","kind":"special_district","name":"Plainfield Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144281","kind":"special_district","name":"Paradise Lake District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:144282","kind":"special_district","name":"West Putnam District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144283","kind":"special_district","name":"Witches Woods Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144285","kind":"special_district","name":"East Putnam Fire District 2","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144286","kind":"special_district","name":"Putnam Special Service District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144287","kind":"special_district","name":"Lake Chaffee Improvement Association Inc/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:144288","kind":"special_district","name":"Attawaugan Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144289","kind":"special_district","name":"Dayville Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144290","kind":"special_district","name":"East Killingly Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144291","kind":"special_district","name":"Orient Heights Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144292","kind":"special_district","name":"Pomfret Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:144293","kind":"special_district","name":"Windham Region Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:144294","kind":"special_district","name":"Thompson Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144295","kind":"special_district","name":"Woodstock Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:144296","kind":"special_district","name":"Killingly Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:160236","kind":"school_district","name":"Bridgeport School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160237","kind":"school_district","name":"Stamford School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160238","kind":"school_district","name":"Middletown School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160239","kind":"school_district","name":"Naugatuck School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160240","kind":"school_district","name":"New London School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160241","kind":"school_district","name":"New Canaan School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160242","kind":"school_district","name":"Ridgefield School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160243","kind":"school_district","name":"Weston School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160244","kind":"school_district","name":"Avon School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160245","kind":"school_district","name":"East Hartford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160246","kind":"school_district","name":"Glastonbury School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160247","kind":"school_district","name":"Newington School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160248","kind":"school_district","name":"West Hartford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160249","kind":"school_district","name":"Windsor School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160250","kind":"school_district","name":"Cornwall School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160251","kind":"school_district","name":"New Milford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160252","kind":"school_district","name":"Salisbury School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160253","kind":"school_district","name":"Sharon School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160254","kind":"school_district","name":"Clinton School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160255","kind":"school_district","name":"Old Saybrook School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160256","kind":"school_district","name":"Branford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160257","kind":"school_district","name":"Madison School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160258","kind":"school_district","name":"North Haven School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160259","kind":"school_district","name":"Woodbridge School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160260","kind":"school_district","name":"Griswold School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160261","kind":"school_district","name":"Salem School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160262","kind":"school_district","name":"Voluntown School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160263","kind":"school_district","name":"Columbia School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160264","kind":"school_district","name":"Mansfield School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160265","kind":"school_district","name":"Vernon School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160266","kind":"school_district","name":"Hampton School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:160267","kind":"school_district","name":"Windham School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:161438","kind":"city","name":"Danbury city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":88692}
+{"key":"census:161439","kind":"city","name":"Newtown borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":1980}
+{"key":"census:161440","kind":"city","name":"Bristol city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":62195}
+{"key":"census:161441","kind":"city","name":"Hartford city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":122129}
+{"key":"census:161442","kind":"city","name":"New Britain city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":75871}
+{"key":"census:161443","kind":"city","name":"Torrington city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":35673}
+{"key":"census:161444","kind":"city","name":"Ansonia city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":19195}
+{"key":"census:161446","kind":"city","name":"Naugatuck borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":32116}
+{"key":"census:161447","kind":"city","name":"New Haven city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":137562}
+{"key":"census:161448","kind":"city","name":"West Haven city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":55379}
+{"key":"census:161449","kind":"city","name":"Woodmont borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":2392}
+{"key":"census:161451","kind":"city","name":"Groton city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":10160}
+{"key":"census:161452","kind":"city","name":"Stonington borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":1012}
+{"key":"census:161455","kind":"township","name":"Darien town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":22528}
+{"key":"census:161456","kind":"township","name":"Fairfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":65300}
+{"key":"census:161457","kind":"township","name":"Greenwich town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":64594}
+{"key":"census:161458","kind":"township","name":"Redding town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8830}
+{"key":"census:161459","kind":"township","name":"Ridgefield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":25300}
+{"key":"census:161460","kind":"township","name":"Sherman town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3601}
+{"key":"census:161461","kind":"township","name":"Weston town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10490}
+{"key":"census:161462","kind":"township","name":"Westport town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27996}
+{"key":"census:161463","kind":"township","name":"Avon town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":19106}
+{"key":"census:161464","kind":"township","name":"Canton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10273}
+{"key":"census:161465","kind":"township","name":"East Granby town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5278}
+{"key":"census:161466","kind":"township","name":"East Hartford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":51127}
+{"key":"census:161467","kind":"township","name":"Farmington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":28189}
+{"key":"census:161468","kind":"township","name":"Glastonbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":35553}
+{"key":"census:161469","kind":"township","name":"Hartland town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1921}
+{"key":"census:161470","kind":"township","name":"Manchester town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":59948}
+{"key":"census:161471","kind":"township","name":"Plainville town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":17757}
+{"key":"census:161472","kind":"township","name":"Southington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":44197}
+{"key":"census:161473","kind":"township","name":"West Hartford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":64184}
+{"key":"census:161474","kind":"township","name":"Windsor Locks town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":12643}
+{"key":"census:161475","kind":"township","name":"Bethlehem town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3449}
+{"key":"census:161476","kind":"township","name":"Canaan town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1088}
+{"key":"census:161477","kind":"township","name":"Colebrook town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1370}
+{"key":"census:161478","kind":"township","name":"Harwinton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5688}
+{"key":"census:161479","kind":"township","name":"Kent town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3084}
+{"key":"census:161480","kind":"township","name":"Morris town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2290}
+{"key":"census:161481","kind":"township","name":"New Hartford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6710}
+{"key":"census:161482","kind":"township","name":"North Canaan town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3220}
+{"key":"census:161483","kind":"township","name":"Warren town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1378}
+{"key":"census:161484","kind":"township","name":"Watertown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":22497}
+{"key":"census:161485","kind":"township","name":"Winchester town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":10309}
+{"key":"census:161486","kind":"township","name":"Clinton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":13467}
+{"key":"census:161487","kind":"township","name":"Cromwell town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":14388}
+{"key":"census:161488","kind":"township","name":"East Haddam town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9061}
+{"key":"census:161489","kind":"township","name":"East Hampton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":13109}
+{"key":"census:161490","kind":"township","name":"Killingworth town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6284}
+{"key":"census:161491","kind":"township","name":"Portland town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9478}
+{"key":"census:161492","kind":"township","name":"Westbrook town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6918}
+{"key":"census:161493","kind":"township","name":"Branford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":28448}
+{"key":"census:161494","kind":"township","name":"Cheshire town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":30610}
+{"key":"census:161495","kind":"township","name":"Guilford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":22264}
+{"key":"census:161496","kind":"township","name":"Hamden town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":61510}
+{"key":"census:161497","kind":"township","name":"North Haven town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":24844}
+{"key":"census:161498","kind":"township","name":"Southbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":20342}
+{"key":"census:161499","kind":"township","name":"Bozrah town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2426}
+{"key":"census:161500","kind":"township","name":"East Lyme town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":19004}
+{"key":"census:161501","kind":"township","name":"Franklin town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1900}
+{"key":"census:161502","kind":"township","name":"Groton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":38762}
+{"key":"census:161503","kind":"township","name":"Ledyard town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":15575}
+{"key":"census:161504","kind":"township","name":"North Stonington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5197}
+{"key":"census:161505","kind":"township","name":"Old Lyme town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":7721}
+{"key":"census:161506","kind":"township","name":"Preston town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4855}
+{"key":"census:161507","kind":"township","name":"Stonington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":18782}
+{"key":"census:161508","kind":"township","name":"Andover town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3177}
+{"key":"census:161509","kind":"township","name":"Coventry town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":12445}
+{"key":"census:161510","kind":"township","name":"Hebron town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9254}
+{"key":"census:161511","kind":"township","name":"Mansfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27996}
+{"key":"census:161512","kind":"township","name":"Union town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":805}
+{"key":"census:161513","kind":"township","name":"Vernon town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":30895}
+{"key":"census:161514","kind":"township","name":"Willington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5609}
+{"key":"census:161515","kind":"township","name":"Ashford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4263}
+{"key":"census:161516","kind":"township","name":"Chaplin town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2179}
+{"key":"census:161517","kind":"township","name":"Eastford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1706}
+{"key":"census:161518","kind":"township","name":"Plainfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":15315}
+{"key":"census:161519","kind":"township","name":"Windham town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":24105}
+{"key":"census:178584","kind":"school_district","name":"Regional School District 09","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:178587","kind":"school_district","name":"Regional School District 07","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:178588","kind":"school_district","name":"Regional School District 04","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:178590","kind":"school_district","name":"Regional School District 15","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:178592","kind":"school_district","name":"Regional School District 19","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:178593","kind":"school_district","name":"Regional School District 11","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:183887","kind":"city","name":"Milford city (balance)","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":51004}
+{"key":"census:183888","kind":"city","name":"New London city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":28081}
+{"key":"census:183889","kind":"city","name":"Norwich city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":39993}
+{"key":"census:183939","kind":"township","name":"Beacon Falls town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":6271}
+{"key":"census:183940","kind":"township","name":"Bolton town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4895}
+{"key":"census:183941","kind":"township","name":"Burlington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9804}
+{"key":"census:183942","kind":"township","name":"Columbia town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":5359}
+{"key":"census:183943","kind":"township","name":"Goshen town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3265}
+{"key":"census:183944","kind":"township","name":"Newtown town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":28029}
+{"key":"census:183945","kind":"township","name":"New Fairfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":13651}
+{"key":"census:183946","kind":"township","name":"Norfolk town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":1601}
+{"key":"census:183947","kind":"township","name":"Orange town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":14431}
+{"key":"census:183948","kind":"township","name":"Plymouth town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11879}
+{"key":"census:183949","kind":"township","name":"Salem town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4326}
+{"key":"census:183950","kind":"township","name":"Simsbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":25353}
+{"key":"census:183951","kind":"township","name":"Sterling town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3694}
+{"key":"census:183952","kind":"township","name":"Washington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3721}
+{"key":"census:183953","kind":"township","name":"Waterford town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":19910}
+{"key":"census:183954","kind":"township","name":"Wethersfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27372}
+{"key":"census:183955","kind":"township","name":"Windsor town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":29658}
+{"key":"census:183956","kind":"township","name":"Woodstock town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8434}
+{"key":"census:184662","kind":"city","name":"Derby city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":12915}
+{"key":"census:184664","kind":"school_district","name":"Norwich School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:184666","kind":"school_district","name":"Newtown School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:184669","kind":"school_district","name":"Rocky Hill School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:184670","kind":"school_district","name":"Norfolk School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:184676","kind":"township","name":"Griswold town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11683}
+{"key":"census:184677","kind":"township","name":"Lyme town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2421}
+{"key":"census:184678","kind":"school_district","name":"Stonington School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:184679","kind":"township","name":"Brooklyn town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8708}
+{"key":"census:184680","kind":"special_district","name":"Easton Fire District 1","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:184681","kind":"special_district","name":"Chimney Cove Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:184682","kind":"special_district","name":"Trumbull Town Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:184684","kind":"special_district","name":"Beach Park Road Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:184685","kind":"special_district","name":"Meriden Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:184686","kind":"special_district","name":"Stonegate Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:184687","kind":"special_district","name":"Twin Hills Water District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"91 - WATER SUPPLY UTILITY","POPULATION":null}
+{"key":"census:184688","kind":"school_district","name":"Regional School District 10","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:188180","kind":"school_district","name":"Norwalk School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:188181","kind":"school_district","name":"Bloomfield School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:188182","kind":"school_district","name":"Suffield School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:188183","kind":"school_district","name":"Plymouth School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:188184","kind":"school_district","name":"Brooklyn School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:188731","kind":"school_district","name":"Monroe School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:188738","kind":"school_district","name":"Portland School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:188741","kind":"school_district","name":"Lebanon School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:189779","kind":"township","name":"Monroe town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":19269}
+{"key":"census:189780","kind":"township","name":"Thomaston town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":7566}
+{"key":"census:189781","kind":"township","name":"Putnam town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9407}
+{"key":"census:189782","kind":"special_district","name":"Atchinson Cove Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:189784","kind":"special_district","name":"Delafield Island Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:189785","kind":"special_district","name":"East Windsor Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:189787","kind":"special_district","name":"Knollwood Beach Improvement Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:189788","kind":"special_district","name":"Laurel Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:189789","kind":"special_district","name":"Greens Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:189790","kind":"special_district","name":"Black Point Beach Club Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:189791","kind":"special_district","name":"Groton Sewer District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"80 - SEWERAGE","POPULATION":null}
+{"key":"census:189792","kind":"special_district","name":"Lakewood Heights Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:189793","kind":"special_district","name":"Dyer Manor Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:191992","kind":"special_district","name":"Palmer Point Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:192442","kind":"special_district","name":"Inglenook Development Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:192443","kind":"special_district","name":"Suffield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:192444","kind":"special_district","name":"Torrington City Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:192445","kind":"special_district","name":"Clinton Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"81 - SOLID WASTE MANAGEMENT","POPULATION":null}
+{"key":"census:192446","kind":"special_district","name":"Morningside Association of Milford/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:192447","kind":"special_district","name":"Rogers Lake West Shore Association Inc/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:192448","kind":"special_district","name":"Preston Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:192449","kind":"special_district","name":"Williamsville Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:193038","kind":"school_district","name":"Brookfield School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:193131","kind":"city","name":"Middletown city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":48616}
+{"key":"census:193132","kind":"city","name":"Groton Long Point borough","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":520}
+{"key":"census:193133","kind":"township","name":"Brookfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":18186}
+{"key":"census:193134","kind":"township","name":"Berlin town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":20646}
+{"key":"census:193135","kind":"township","name":"South Windsor town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27062}
+{"key":"census:193136","kind":"township","name":"Sharon town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":2755}
+{"key":"census:193137","kind":"township","name":"Haddam town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8806}
+{"key":"census:193138","kind":"township","name":"Woodbridge town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9130}
+{"key":"census:193139","kind":"township","name":"Ellington town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":16585}
+{"key":"census:196121","kind":"special_district","name":"Bloomfield Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:196123","kind":"special_district","name":"Vernon Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:201538","kind":"school_district","name":"Torrington School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:201539","kind":"township","name":"Woodbury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":9960}
+{"key":"census:201540","kind":"school_district","name":"Deep River School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:201541","kind":"school_district","name":"Essex School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:201542","kind":"township","name":"Middlebury town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8025}
+{"key":"census:201543","kind":"township","name":"Killingly town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":18093}
+{"key":"census:201544","kind":"school_district","name":"Sterling School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:201545","kind":"special_district","name":"Far Mill River Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:201546","kind":"special_district","name":"289 New Norwalk Road Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:201547","kind":"special_district","name":"Greater Stamford Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:201548","kind":"special_district","name":"Enfield Fire District 1","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:201549","kind":"special_district","name":"Overshore Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:201550","kind":"special_district","name":"Guilford Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:201551","kind":"special_district","name":"Wamphassuc Point Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:203032","kind":"school_district","name":"Plainville School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:203033","kind":"school_district","name":"Barkhamsted School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:203034","kind":"school_district","name":"Thomaston School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:203035","kind":"school_district","name":"East Haddam School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:203036","kind":"school_district","name":"Bethany School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:203037","kind":"school_district","name":"Guilford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:203038","kind":"school_district","name":"Orange School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:203039","kind":"school_district","name":"Coventry School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:203040","kind":"school_district","name":"Stafford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:204161","kind":"township","name":"Barkhamsted town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3717}
+{"key":"census:204162","kind":"township","name":"Litchfield town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":8333}
+{"key":"census:204163","kind":"township","name":"Chester town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":3748}
+{"key":"census:204164","kind":"township","name":"East Haven town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":27953}
+{"key":"census:204165","kind":"township","name":"Lebanon town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":7141}
+{"key":"census:204166","kind":"special_district","name":"Norwalk Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:204167","kind":"special_district","name":"Berlin Water and Sewer District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"98 - SEWERAGE AND WATER SUPPLY","POPULATION":null}
+{"key":"census:204169","kind":"special_district","name":"Seafields Association Incorporated/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:204170","kind":"special_district","name":"Milford Transit District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"94 - PUBLIC MASS TRANSIT UTILITY","POPULATION":null}
+{"key":"census:204171","kind":"special_district","name":"Old Lyme Shores Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:204172","kind":"special_district","name":"Old Colony Beach Club Association of Old Lyme/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:206204","kind":"special_district","name":"Silo Hill Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:206205","kind":"special_district","name":"Weaver Street Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:206207","kind":"special_district","name":"Housing Authority of the City of Hartford","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:206208","kind":"special_district","name":"Lake Garda Improvement Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:206209","kind":"special_district","name":"New Hartford Village Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:206210","kind":"special_district","name":"Winchester Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:206211","kind":"special_district","name":"Kasson Grove Property Owners Association Inc/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:206212","kind":"special_district","name":"Pine Orchard Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:206213","kind":"special_district","name":"Stony Creek Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:206214","kind":"special_district","name":"Heritage Crest Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:206215","kind":"special_district","name":"Sunrise District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:206216","kind":"special_district","name":"Lords Point Association Incorporated/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:206217","kind":"special_district","name":"Pawcatuck Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:206218","kind":"special_district","name":"Center Groton Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:207423","kind":"school_district","name":"New Haven School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207424","kind":"school_district","name":"East Granby School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207425","kind":"school_district","name":"Marlborough School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207426","kind":"school_district","name":"Southington School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207427","kind":"school_district","name":"Oxford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207428","kind":"school_district","name":"Franklin School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207429","kind":"school_district","name":"Lisbon School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207430","kind":"school_district","name":"North Stonington School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207431","kind":"school_district","name":"Union School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207432","kind":"school_district","name":"Eastford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207433","kind":"school_district","name":"Putnam School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:207639","kind":"township","name":"Rocky Hill town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":21373}
+{"key":"census:207640","kind":"township","name":"Madison town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":17688}
+{"key":"census:207641","kind":"township","name":"Seymour town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":17139}
+{"key":"census:207642","kind":"township","name":"Lisbon town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4249}
+{"key":"census:207643","kind":"township","name":"Town of Pomfret","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":4355}
+{"key":"census:210138","kind":"school_district","name":"Regional School District 01","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:210139","kind":"school_district","name":"Regional School District 14","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:210140","kind":"school_district","name":"Regional School District 08","UNIT_TYPE":"5 - SCHOOL DISTRICT OR EDUCATIONAL SERVICE AGENCY","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:211228","kind":"township","name":"Colchester town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":15752}
+{"key":"census:211229","kind":"township","name":"Granby town","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":11751}
+{"key":"census:211295","kind":"special_district","name":"Canaan Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:211296","kind":"special_district","name":"Poquonnock Bridge Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:211518","kind":"school_district","name":"Waterford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:212795","kind":"school_district","name":"Hartland School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:212951","kind":"school_district","name":"Chester School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:213155","kind":"special_district","name":"Housatonic Resources Recovery Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"81 - SOLID WASTE MANAGEMENT","POPULATION":null}
+{"key":"census:213306","kind":"school_district","name":"Meriden School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:213307","kind":"school_district","name":"Stratford School District","UNIT_TYPE":"3 - TOWNSHIP","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:213789","kind":"special_district","name":"Tweed New Haven Airport Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"01 - AIR TRANSPORTATION","POPULATION":null}
+{"key":"census:215504","kind":"special_district","name":"Grove Beach Terrace Beach Taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215506","kind":"special_district","name":"Middle Beach Taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:215510","kind":"special_district","name":"Center Taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:215511","kind":"special_district","name":"Fenwick Taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215525","kind":"special_district","name":"Bantam Borough Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215526","kind":"special_district","name":"Litchfield Borough Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215534","kind":"special_district","name":"Binney Lane Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215535","kind":"special_district","name":"Deer Park Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215537","kind":"special_district","name":"Jewett City Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215539","kind":"special_district","name":"Juniper Ridge Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215540","kind":"special_district","name":"Hemlock Point Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215543","kind":"special_district","name":"Harbour Village Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215544","kind":"special_district","name":"East Brooklyn Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:215545","kind":"special_district","name":"Beach Park Point Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215546","kind":"special_district","name":"Boulder Lake Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215553","kind":"special_district","name":"Manchester Special Taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:215554","kind":"special_district","name":"Canaan Fire District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:216840","kind":"school_district","name":"Hartford School District","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:216855","kind":"special_district","name":"Ashford Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216856","kind":"special_district","name":"Berlin Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216857","kind":"special_district","name":"Cheshire Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216858","kind":"special_district","name":"Clinton Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216859","kind":"special_district","name":"Deep River Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216860","kind":"special_district","name":"East Haven Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216861","kind":"special_district","name":"Essex Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216862","kind":"special_district","name":"Harwinton Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216863","kind":"special_district","name":"Hebron Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216864","kind":"special_district","name":"Ledyard Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216865","kind":"special_district","name":"Monroe Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216866","kind":"special_district","name":"Morris Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216867","kind":"special_district","name":"Oxford Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216868","kind":"special_district","name":"Sharon Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216870","kind":"special_district","name":"Westbrook Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216871","kind":"special_district","name":"Willington Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216883","kind":"special_district","name":"Mohegan Tribal Housing Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"50 - HOUSING AND COMMUNITY DEVELOPMENT","POPULATION":null}
+{"key":"census:216888","kind":"special_district","name":"Briar Cliff Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:216891","kind":"special_district","name":"Edgelea Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:216894","kind":"special_district","name":"Hales Point Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"61 - PARKS AND RECREATION","POPULATION":null}
+{"key":"census:216896","kind":"special_district","name":"Lyme Sandy Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:216897","kind":"special_district","name":"Mago Point Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:216908","kind":"special_district","name":"Barberry Farms Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:218007","kind":"special_district","name":"Steel Point Infrastructure Improvement District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:218750","kind":"special_district","name":"Grove Beach Point Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:218755","kind":"special_district","name":"Cedar Crest Improvement Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:218756","kind":"special_district","name":"Chapman Beach Improvement Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:219595","kind":"special_district","name":"Greater New Haven Regional Water Pollution Control Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"80 - SEWERAGE","POPULATION":null}
+{"key":"census:219596","kind":"special_district","name":"Bolton Lakes Regional Water Pollution Control Authority","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"80 - SEWERAGE","POPULATION":null}
+{"key":"census:221494","kind":"special_district","name":"Georgetown Special Taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:221495","kind":"special_district","name":"Harbor Point Infrastructure Improvement District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:221496","kind":"special_district","name":"Downtown Derby Revitalization Infrastructure Improvement Dist","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:221497","kind":"special_district","name":"Oak Grove Beach Community Association Inc/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:221498","kind":"special_district","name":"Miami Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"44 - HIGHWAYS","POPULATION":null}
+{"key":"census:221500","kind":"special_district","name":"Little Stannard Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:221501","kind":"special_district","name":"Old Kelsy Point Beach Association/tax District","UNIT_TYPE":null,"FUNCTION_NAME":null,"POPULATION":null}
+{"key":"census:221502","kind":"special_district","name":"Old Salt Works Beach Association/tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"24 - LOCAL FIRE PROTECTION","POPULATION":null}
+{"key":"census:221504","kind":"special_district","name":"Mimosa Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:221506","kind":"special_district","name":"Sunset Acres Lake District/taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:225767","kind":"city","name":"Stamford city","UNIT_TYPE":"2 - MUNICIPAL","FUNCTION_NAME":null,"POPULATION":139134}
+{"key":"census:247478","kind":"special_district","name":"Country Road & Country Lane Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247479","kind":"special_district","name":"Darbrook Rd & Lantern Hill Rd Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247480","kind":"special_district","name":"Elmwood Road Special Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247481","kind":"special_district","name":"Hickory Drive Special Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247482","kind":"special_district","name":"High Gate Rd Special Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247483","kind":"special_district","name":"Keyser/horse Shoe/pondside Special Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247484","kind":"special_district","name":"Little Fox Ln Special Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247485","kind":"special_district","name":"Minute Man Hill Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247486","kind":"special_district","name":"North Ridge Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247487","kind":"special_district","name":"Partrick Lane Special Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247488","kind":"special_district","name":"Pine Tree Dr/diamond Hill Lane Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247489","kind":"special_district","name":"Side Hill Rd Special Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:247490","kind":"special_district","name":"Twin Circle Drive Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:248266","kind":"special_district","name":"Cedar Hills Infrastructure Improvement District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:249202","kind":"special_district","name":"Great Pond Improvement District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:249991","kind":"special_district","name":"Old Farm Woods Tax District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:249992","kind":"special_district","name":"Silent Grove North Special Taxing District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"99 - OTHER MULTI-FUNCTION DISTRICTS","POPULATION":null}
+{"key":"census:249993","kind":"special_district","name":"Thimble Islands Ferry District","UNIT_TYPE":"4 - SPECIAL DISTRICT","FUNCTION_NAME":"89 - OTHER SINGLE FUNCTION DISTRICTS","POPULATION":null}
+{"key":"state:CT","kind":"state","name":"Connecticut","UNIT_TYPE":null,"FUNCTION_NAME":null,"POPULATION":null}

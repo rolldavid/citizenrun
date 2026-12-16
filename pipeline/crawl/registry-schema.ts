@@ -327,14 +327,21 @@ export const BODY_PLATFORMS = [
 export type BodyPlatform = (typeof BODY_PLATFORMS)[number];
 
 /** Platforms a body is recorded on but that are never crawled (D-331). */
-export const FORBIDDEN_BODY_PLATFORMS = ['boarddocs', 'civicweb', 'civicclerk'] as const;
+export const FORBIDDEN_BODY_PLATFORMS = [
+  'boarddocs',
+  'civicweb',
+  'civicclerk',
+  'municode',
+] as const;
 export type ForbiddenBodyPlatform = (typeof FORBIDDEN_BODY_PLATFORMS)[number];
 
-/** The registrable domain of each forbidden platform. */
+/** Only the meeting domains of each forbidden platform, including their subdomains. */
 const FORBIDDEN_PLATFORM_DOMAINS: readonly (readonly [string, ForbiddenBodyPlatform])[] = [
   ['boarddocs.com', 'boarddocs'],
   ['civicweb.net', 'civicweb'],
   ['civicclerk.com', 'civicclerk'],
+  ['municodemeetings.com', 'municode'],
+  ['meetings.municode.com', 'municode'],
 ];
 
 /** The forbidden platform a host belongs to, or null. */

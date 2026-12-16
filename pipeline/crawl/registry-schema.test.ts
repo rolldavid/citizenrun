@@ -269,6 +269,10 @@ describe('the governing_body category', () => {
     expect(forbiddenPlatformOf('go.boarddocs.com')).toBe('boarddocs');
     expect(forbiddenPlatformOf('fixture.civicweb.net')).toBe('civicweb');
     expect(forbiddenPlatformOf('fixture.portal.civicclerk.com')).toBe('civicclerk');
+    expect(forbiddenPlatformOf('fixture.municodemeetings.com')).toBe('municode');
+    expect(forbiddenPlatformOf('MEETINGS.municode.com.')).toBe('municode');
+    expect(forbiddenPlatformOf('library.municode.com')).toBeNull();
+    expect(forbiddenPlatformOf('mccmeetingspublic.blob.core.usgovcloudapi.net')).toBeNull();
     expect(forbiddenPlatformOf('notboarddocs.com')).toBeNull();
     expect(forbiddenPlatformOf('fixture.legistar.com')).toBeNull();
   });

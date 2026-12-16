@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "10af6adc0df1727a69011376340041e7e3f6957a6efff99ea1ce690a18aa3430",
+  "contentType": "application/json",
+  "description": "Vermont's special_district units of stage 1 (stage-out/s01-base/VT/jurisdictions) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "59af44a685602a65f2c7e9f1553f637e769df34d",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}

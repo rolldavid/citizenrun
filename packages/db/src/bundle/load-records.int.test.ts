@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { civicId, newId } from '@citizenrun/shared';
 import type { CivicTable } from '@citizenrun/shared';
 import { KindBundleStatsSchema, ROLL_CALL_SOURCE_REVISION } from '@citizenrun/shared/kinds';
-import { memberVoteKey } from '@citizenrun/shared/record';
+import { measureSponsorKey, memberVoteKey } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
@@ -14,6 +14,8 @@ import {
   getTestDb,
   insertCandidacyFiling,
   insertJurisdiction,
+  insertOffice,
+  insertOfficeholder,
   insertPerson,
 } from '../testing/index.ts';
 import {
@@ -41,6 +43,8 @@ import {
   replaceRecordsRow,
   rollCallKeyOf,
   rollCallRow,
+  summaryHashOf,
+  summaryRow,
   versionKeyOf,
   versionRow,
   withRecordsChange,
@@ -694,7 +698,7 @@ describe('loadRecordsBundle', () => {
       fixture: { version: 'sample-20261116T120000Z-records' },
     });
     expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
-    expect(result.stats.gates).toHaveLength(19);
+    expect(result.stats.gates).toHaveLength(20);
   });
 
   it('a local body keyed legistar:<client> loads beside the state chambers', async () => {
@@ -1133,6 +1137,139 @@ describe('roll calls read from minutes', () => {
       sql`select read_from from roll_calls where source_key = ${key}`,
     );
     expect(row.read_from).toBe('minutes');
+  });
+});
+
+describe('position summaries', () => {
+  type StoredSummary = { source_key: string; input_hash: string; tier: number; sentences: unknown };
+
+  async function summaries(): Promise<StoredSummary[]> {
+    return db.execute<StoredSummary>(
+      sql`select source_key, input_hash, tier, sentences from position_summaries order by source_key`,
+      'objects',
+    );
+  }
+
+  async function seatPersonA(): Promise<void> {
+    const office = await insertOffice(db, { officeTypeId: 'state-house' });
+    await insertOfficeholder(db, { personId: world.personAId, officeId: office.id });
+  }
+
+  const voteA = (n: number): string =>
+    memberVoteKey({ rollCallKey: rollCallKeyOf(n), personKey: world.personA });
+
+  function withSummary(text: string, cites: readonly string[], hash = 1): RecordsFixtureRows {
+    return withRecordsChange(world, (rows) => {
+      rows.position_summaries = [
+        {
+          part: '',
+          row: summaryRow(world.personA, world.issueId, [{ text, cites }], {
+            input_hash: summaryHashOf(hash),
+          }),
+        },
+      ];
+    });
+  }
+
+  it('summaries load and are replaced by the next bundle', async () => {
+    await seatPersonA();
+    const first = await loaded(withSummary('Voted yes on the fixture measure.', [voteA(1)]));
+    expect(first.stats.counts.position_summaries).toEqual({
+      rows: 1,
+      inserted: 1,
+      updated: 0,
+      retired: 0,
+    });
+    expect(await summaries()).toEqual([
+      {
+        source_key: `${world.personA}|${world.issueId}`,
+        input_hash: summaryHashOf(1),
+        tier: 2,
+        sentences: [{ text: 'Voted yes on the fixture measure.', cites: [voteA(1)] }],
+      },
+    ]);
+    const row = await db.execute<{ id: string; person_id: string }>(
+      sql`select id, person_id from position_summaries`,
+      'objects',
+    );
+    expect(row[0]).toEqual({
+      id: civicId('position_summaries', `${world.personA}|${world.issueId}`),
+      person_id: world.personAId,
+    });
+
+    // The same content again writes nothing; a new hash replaces the row in place.
+    const same = await loaded(withSummary('Voted yes on the fixture measure.', [voteA(1)]));
+    expect(same.stats.counts.position_summaries).toMatchObject({ inserted: 0, updated: 0 });
+    const sponsor = measureSponsorKey({ measureKey: measureKeyOf(1), personKey: world.personA });
+    const next = await loaded(
+      withSummary('Sponsored the fixture measure and voted yes on it.', [sponsor, voteA(1)], 2),
+    );
+    expect(next.stats.counts.position_summaries).toMatchObject({ inserted: 0, updated: 1 });
+    expect((await summaries()).map((stored) => [stored.input_hash, stored.sentences])).toEqual([
+      [
+        summaryHashOf(2),
+        [
+          {
+            text: 'Sponsored the fixture measure and voted yes on it.',
+            cites: [sponsor, voteA(1)],
+          },
+        ],
+      ],
+    ]);
+
+    // A bundle whose file has no row for the pair, and a bundle with no file, leave no summary.
+    const empty = await loaded(
+      withRecordsChange(world, (rows) => {
+        rows.position_summaries = [];
+      }),
+    );
+    expect(empty.stats.counts.position_summaries).toMatchObject({ rows: 0, retired: 1 });
+    expect(await summaries()).toEqual([]);
+    await loaded(withSummary('Voted yes on the fixture measure.', [voteA(1)]));
+    expect(await summaries()).toHaveLength(1);
+    const without = await loaded(baseRecordsRows(world));
+    expect(without.stats.counts.position_summaries).toMatchObject({ retired: 1 });
+    expect(await summaries()).toEqual([]);
+  });
+
+  it('a summary of a pending filing key is skipped and counted', async () => {
+    await seatPersonA();
+    const pendingKey = 'filing:ZZ|fixture|2026-11-03|fixture office|Fixture Pending';
+    const rows = withRecordsChange(world, (r) => {
+      r.position_summaries = [
+        {
+          part: '',
+          row: summaryRow(pendingKey, world.issueId, [
+            {
+              text: 'Voted yes on the fixture measure.',
+              cites: [`${rollCallKeyOf(1)}|${pendingKey}`],
+            },
+          ]),
+        },
+      ];
+    });
+    const result = await loaded(rows);
+    expect(result.stats.pending_filings).toBe(1);
+    expect(await summaries()).toEqual([]);
+  });
+
+  it('a person deleted removes the summary', async () => {
+    await seatPersonA();
+    await loaded(withSummary('Voted yes on the fixture measure.', [voteA(1)]));
+    expect(await summaries()).toHaveLength(1);
+    const id = world.personAId;
+    for (const table of [
+      'position_claims',
+      'member_votes',
+      'measure_sponsors',
+      'person_quotes',
+      'record_body_members',
+      'officeholders',
+    ]) {
+      await db.execute(sql`delete from ${sql.identifier(table)} where person_id = ${id}::uuid`);
+    }
+    await db.execute(sql`delete from people where id = ${id}::uuid`);
+    expect(await summaries()).toEqual([]);
   });
 });
 

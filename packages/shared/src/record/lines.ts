@@ -15,7 +15,7 @@ export type FamilyLinesInput = {
   /** Rubric data. */
   phrases: { effect: string; reverse: string; outcome: string };
   bodyName: string;
-  /** prior_office_votes only; those lines are not built yet. */
+  /** prior_office_votes only: the earlier office's title and the membership's years. */
   priorOffice: { officeTitle: string; fromYear: number; toYear: number } | null;
 };
 
@@ -30,6 +30,7 @@ function directionLines(i: FamilyLinesInput): RenderedLine[] {
   const { counts, phrases, bodyName } = i;
   const firstYear = counts.years?.from ?? null;
   const lastYear = counts.years?.to ?? null;
+  const prior = i.kind === 'prior_office_votes' ? i.priorOffice : null;
   const lines: RenderedLine[] = [];
   for (const direction of DIRECTIONS) {
     const n = counts[direction].of;
@@ -39,7 +40,19 @@ function directionLines(i: FamilyLinesInput): RenderedLine[] {
     const x = counts[direction].for;
     const phrase = phraseOf(direction, phrases);
     const shared = { count: n, phrase, firstYear, lastYear, body: bodyName };
-    if (n >= 2 && x === n) {
+    if (prior !== null) {
+      // An earlier office's family carries that office's title and the membership's years.
+      lines.push(
+        line('record.prior_office', {
+          office: prior.officeTitle,
+          fromYear: prior.fromYear,
+          toYear: prior.toYear,
+          x,
+          count: n,
+          phrase,
+        }),
+      );
+    } else if (n >= 2 && x === n) {
       lines.push(line('record.all_for', shared));
     } else if (n >= 2 && x === 0) {
       lines.push(line('record.all_against', shared));
@@ -58,8 +71,8 @@ function directionLines(i: FamilyLinesInput): RenderedLine[] {
 
 /** The family's lines, in display order. */
 export function familyLines(i: FamilyLinesInput): RenderedLine[] {
-  if (i.kind === 'prior_office_votes') {
-    throw new RangeError('prior office lines are not built');
+  if (i.kind === 'prior_office_votes' && i.priorOffice === null) {
+    throw new RangeError('a prior office family needs its office');
   }
   const { counts, phrases } = i;
   if (i.kind === 'sponsorship') {

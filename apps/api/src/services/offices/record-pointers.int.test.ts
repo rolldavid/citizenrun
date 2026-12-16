@@ -9,6 +9,7 @@ import {
   setUserIssues,
 } from '@citizenrun/db/testing';
 import { CandidacyViewPageSchema, OfficeDetailSchema } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -19,6 +20,7 @@ import {
   turnFundingOn,
 } from '../funding/testing/worked-examples.ts';
 import { insertRecordFixture } from '../records/testing/record-fixture.ts';
+import { insertM16FundingFixture } from '../funding/testing/m16-funding-fixture.ts';
 import type { RecordFixture } from '../records/testing/record-fixture.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 
@@ -168,6 +170,93 @@ describe('officeFundingPointer', () => {
 });
 
 // The record pointer of each person an office page lists (PC12C-12).
+describe('officeFundingPointer, state offices', () => {
+  const STATES: RecordContext = {
+    ...ON,
+    moneyScopes: new Map([
+      ['federal', { loadedCycles: [2024, 2026], topicLinesLive: false }],
+      ['WA', { loadedCycles: [2025, 2026], topicLinesLive: false }],
+      ['LA', { loadedCycles: [2024], topicLinesLive: false }],
+      ['ZZ', { loadedCycles: [2024], topicLinesLive: false }],
+    ]),
+  };
+
+  function pointer(ctx: RecordContext, id: string, level = 'state') {
+    return officeFundingPointer(testApp.deps.db, ctx, { id, level, today: today() });
+  }
+
+  it('a state office in a loaded state scope gives every person the same pointer', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    expect(await pointer(STATES, m.zzOfficeId)).toEqual({ cycle: 2024 });
+    expect(await pointer(STATES, m.laOfficeId)).toEqual({ cycle: 2024 });
+    // The WA office lists only its seated legislator (the person with both scopes holds no seat there).
+    expect(await pointer(STATES, m.waOfficeId)).toEqual({ cycle: 2026 });
+  });
+
+  it('a state office none of whose people has a person-cycle there gives none', async () => {
+    await insertM16FundingFixture(testApp.deps.db);
+    const [wa] = await testApp.deps.db.execute<{ id: string }>(
+      sql`select jurisdiction_id as id from offices where state = 'WA' limit 1`,
+      'objects',
+    );
+    const office = await insertOffice(testApp.deps.db, {
+      jurisdictionId: wa?.id ?? '',
+      officeTypeId: 'state-senate',
+    });
+    const person = await insertPerson(testApp.deps.db);
+    await insertOfficeholder(testApp.deps.db, { personId: person.id, officeId: office.id });
+    expect(await pointer(STATES, office.id)).toBeNull();
+  });
+
+  it('a state office whose scope is not loaded gives none', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    const federalOnly: RecordContext = { ...STATES, moneyScopes: ON.moneyScopes };
+    expect(await pointer(federalOnly, m.zzOfficeId)).toBeNull();
+    expect(await pointer({ ...STATES, switches: OFF.switches }, m.zzOfficeId)).toBeNull();
+  });
+
+  it('a local office gives none', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    const [zz] = await testApp.deps.db.execute<{ id: string }>(
+      sql`select jurisdiction_id as id from offices where id = ${m.zzOfficeId}::uuid`,
+      'objects',
+    );
+    const council = await insertOffice(testApp.deps.db, {
+      jurisdictionId: zz?.id ?? '',
+      officeTypeId: 'city-council',
+    });
+    // The ZZ candidate A also holds the local seat; their person-cycles are of the state office.
+    await insertOfficeholder(testApp.deps.db, {
+      personId: m.race.candidateA.id,
+      officeId: council.id,
+    });
+    expect(await pointer(STATES, council.id, 'local')).toBeNull();
+  });
+
+  it('a federal office is unchanged', async () => {
+    await insertM16FundingFixture(testApp.deps.db);
+    const { office } = await officeWithPeople();
+    expect(await pointer(STATES, office.id, 'federal')).toEqual({ cycle: 2026 });
+  });
+
+  it('a state office costs the same statements whatever the number of people', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    const two = await captureStatements(() => pointer(STATES, m.zzOfficeId));
+    expect(two.result).toEqual({ cycle: 2024 });
+    for (let index = 0; index < 3; index += 1) {
+      const person = await insertPerson(testApp.deps.db);
+      await insertCandidacy(testApp.deps.db, {
+        personId: person.id,
+        electionId: m.race.electionId,
+      });
+    }
+    const five = await captureStatements(() => pointer(STATES, m.zzOfficeId));
+    // The new candidates have no covered period, so no period is shared.
+    expect(five.result).toEqual({ cycle: null });
+    expect(five.statements.length).toBe(two.statements.length);
+  });
+});
+
 describe('officeRecordPointers', () => {
   const DIRECTED: RecordContext = {
     switches: { fundingOn: false, recordsOn: true, topicLinesOn: false },

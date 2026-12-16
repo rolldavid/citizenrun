@@ -48,6 +48,9 @@ export function groupOf(channel: MoneyChannel, recipientKind: RecipientKind): Mo
   if (SPENDING.has(channel)) {
     return 'others';
   }
+  if (channel === 'state_ie') {
+    return 'state';
+  }
   if (channel === 'direct' || channel === 'earmarked_through') {
     if (recipientKind === 'campaign') {
       return channel === 'direct' ? 'campaign' : 'earmarked';
@@ -65,7 +68,7 @@ export function groupOf(channel: MoneyChannel, recipientKind: RecipientKind): Mo
     if (channel === 'bundled_3l') {
       return 'bundled';
     }
-    if (channel === 'state_direct' || channel === 'state_ie') {
+    if (channel === 'state_direct') {
       return 'state';
     }
   }
@@ -102,7 +105,14 @@ export function rowRecipientKind(
   channel: MoneyChannel,
   stored: RecipientKind | null,
 ): RecipientKind {
-  return SPENDING.has(channel) ? 'campaign' : storedKind(channel, stored);
+  if (SPENDING.has(channel)) {
+    return 'campaign';
+  }
+  if (channel === 'state_ie') {
+    // A state spending row stores no recipient kind, like a federal spending row.
+    return stored ?? 'campaign';
+  }
+  return storedKind(channel, stored);
 }
 
 /** The kind E-FND-02 matches a row on: 'jfc' for via_jfc and jfc_transfer, 'campaign' for a spending row, else the stored kind. */
@@ -133,8 +143,9 @@ export function showAllQuery(group: MoneyGroupName): {
     case 'jfc':
       return { channels: ['earmarked_through', 'via_jfc', 'jfc_transfer'], recipientKind: 'jfc' };
     case 'bundled':
+      return { channels: ['bundled_3l'], recipientKind: 'campaign' };
     case 'state':
-      throw new RangeError(`the ${group} group has no show-all query yet`);
+      return { channels: ['state_direct', 'state_ie'], recipientKind: 'campaign' };
     default:
       return assertNever(group);
   }

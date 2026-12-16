@@ -9,6 +9,12 @@ export const FEC_HOSTS: readonly HostPattern[] = ['fec.gov', 'www.fec.gov', 'doc
 
 const CITED_URL_MAX = 200; // L-record-source-hosts
 
+/** True when the host matches a pattern by hostMatchesPattern, the one host matcher; compared in lower case. */
+export function hostMatches(host: string, patterns: readonly HostPattern[]): boolean {
+  const lower = host.toLowerCase();
+  return patterns.some((p) => hostMatchesPattern(p.toLowerCase(), lower));
+}
+
 /** True when the URL passes parseSafeUrl and its host matches a pattern. */
 export function hostAllowed(url: string, allowed: readonly HostPattern[]): boolean {
   const safe = parseSafeUrl(url, CITED_URL_MAX);
@@ -18,7 +24,7 @@ export function hostAllowed(url: string, allowed: readonly HostPattern[]): boole
   // parseSafeUrl gives `https://<lower-case host><:port?><rest>`; a pattern read, never URL (L-links).
   const authority = /^https:\/\/([^/?#]*)/.exec(safe.url)?.[1] ?? '';
   const host = authority.replace(/:\d+$/, '').toLowerCase();
-  return allowed.some((pattern) => hostMatchesPattern(pattern.toLowerCase(), host));
+  return hostMatches(host, allowed);
 }
 
 /** The allowed hosts of a target: lower-cased, each once, in first-seen order. */

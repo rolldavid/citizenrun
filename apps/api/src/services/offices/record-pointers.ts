@@ -44,24 +44,46 @@ function coveredDefault(cycles: readonly MoneyPersonCycleRow[]): number | null {
   return chosen?.coverage === 'covered' ? chosen.cycle : null;
 }
 
+/** The money scope of a non-federal office: its state, read by primary key; null when absent. */
+async function officeState(tx: Db | Tx, officeId: string): Promise<string | null> {
+  // index: offices_pkey
+  const [row] = await tx.execute<{ state: string }>(
+    sql`select state from offices where id = ${officeId}::uuid`,
+    'objects',
+  );
+  return row?.state ?? null;
+}
+
 /**
- * The pointer every person listed on a federal office's page carries: null unless Funding shows
- * and the office is federal; else `cycle`, the covered default period every listed person shares,
- * or null when any has none or two differ. `today` is the office's local date, as E-OFF-02 reads it.
+ * The pointer every person listed on an office's page carries, decided once for the office
+ * (CTL-112): null unless Funding shows for the office's money scope; for a federal office the
+ * federal scope; for any other office its state's scope, and only when a listed person has a
+ * person-cycle of that office there. `cycle` is the covered default period every listed person
+ * shares, or null when any has none or two differ. `today` is the office's local date, as E-OFF-02
+ * reads it. A fixed number of statements whatever the number of people.
  */
 export async function officeFundingPointer(
   tx: Db | Tx,
   ctx: RecordContext,
   office: { id: string; level: string; today: string },
 ): Promise<{ cycle: number | null } | null> {
-  if (!fundingShown(ctx, 'federal') || office.level !== 'federal') {
+  if (!fundingShown(ctx, 'federal')) {
+    return null;
+  }
+  const federal = office.level === 'federal';
+  const scope = federal ? 'federal' : await officeState(tx, office.id);
+  if (scope === null || !fundingShown(ctx, scope)) {
     return null;
   }
   const personIds = await listedPeople(tx, office.id, office.today);
   if (personIds.length === 0) {
-    return { cycle: null };
+    return federal ? { cycle: null } : null;
   }
-  const cycles = await applyRaceRule(tx, await peopleCycles(tx, personIds, 'federal'));
+  const cycles = await applyRaceRule(tx, await peopleCycles(tx, personIds, scope));
+  // A state scope covers the office when any listed person has a person-cycle of this office there.
+  if (!federal && !cycles.some((row) => row.officeId === office.id)) {
+    return null;
+  }
   const byPerson = new Map<string, MoneyPersonCycleRow[]>();
   for (const row of cycles) {
     byPerson.set(row.personId, [...(byPerson.get(row.personId) ?? []), row]);

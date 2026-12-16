@@ -102,6 +102,7 @@ const CAROL_WYNN: PersonDetail = {
   help: null,
   funding: null,
   record: null,
+  positions: null,
   viewer: {
     following: false,
     isOwner: false,
