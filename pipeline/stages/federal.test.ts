@@ -147,7 +147,7 @@ describe('the federal general elections', () => {
 describe('the Congress pay constants', () => {
   it('pay constants are cited', () => {
     const defined = Object.values(CONGRESS_PAY).filter((pay) => pay !== null);
-    expect(defined.length).toBeGreaterThan(0);
+    expect(defined).toHaveLength(2);
     for (const pay of defined) {
       expect(pay.value).toBe(17_400_000);
       expect(pay.source_url.startsWith('https://')).toBe(true);
@@ -159,9 +159,9 @@ describe('the Congress pay constants', () => {
 
   it('the House figure never comes from the Senate page', () => {
     const house = CONGRESS_PAY['us-house'];
-    if (house !== null) {
-      expect(house.source_url).not.toBe(CONGRESS_PAY['us-senate']?.source_url);
-    }
+    expect(house?.source_url).toBe('https://uscode.house.gov/us/usc/t5/s5332/');
+    expect(house?.quote).toContain('Delegates');
+    expect(house?.source_url).not.toBe(CONGRESS_PAY['us-senate']?.source_url);
   });
 });
 
