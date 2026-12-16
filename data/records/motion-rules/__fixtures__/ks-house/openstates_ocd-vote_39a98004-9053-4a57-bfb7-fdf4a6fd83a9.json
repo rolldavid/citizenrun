@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:41:05.584054+00",
+      "2026-10-30 22:41:05.584091+00",
+      "{}",
+      "ocd-vote/39a98004-9053-4a57-bfb7-fdf4a6fd83a9",
+      "",
+      "Motion to advance to Emergency Final Action failed",
+      "{passage}",
+      "2026-04-10",
+      "fail",
+      "ocd-bill/c8643b12-122b-431c-9af3-5de7eb8372bb",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day054_20260410/vote_records/0435_SCR1616.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1f564cf6-0e26-4b9e-8b05-fb7aa81c9d4f",
+        "yes",
+        "68",
+        "ocd-vote/39a98004-9053-4a57-bfb7-fdf4a6fd83a9"
+      ],
+      [
+        "c0c8a2ec-8512-4cbe-93c0-5ff1202e5df6",
+        "no",
+        "53",
+        "ocd-vote/39a98004-9053-4a57-bfb7-fdf4a6fd83a9"
+      ],
+      [
+        "4cd68728-2ae3-4365-a9c0-819830d5ebd6",
+        "absent",
+        "4",
+        "ocd-vote/39a98004-9053-4a57-bfb7-fdf4a6fd83a9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-08 08:15:54.6208+00",
+      "2026-06-03 22:42:40.052131+00",
+      "{}",
+      "ocd-bill/c8643b12-122b-431c-9af3-5de7eb8372bb",
+      "SCR 1616",
+      "Proposing to amend section 1 of article 11 of the constitution of the state of Kansas to limit property tax assessed value increases for real property in any subclass and personal property classified as mobile homes.",
+      "{\"concurrent resolution\"}",
+      "{\"Constitutional Amendments (Kansas)\",Resolutions,Taxation}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2026-01-12",
+      "2026-04-10",
+      "Motion to advance to Emergency Final Action failed; Yea 68, Nay 53, Absent 4",
+      "2026-03-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f078facb-957d-49b0-8fbc-a923734e1c54",
+        "As Amended by House Committee",
+        "",
+        "ocd-bill/c8643b12-122b-431c-9af3-5de7eb8372bb",
+        "{}",
+        ""
+      ],
+      [
+        "0956261c-e6b2-44d8-ad3c-33659a2b1b39",
+        "As Amended by Senate Committee",
+        "",
+        "ocd-bill/c8643b12-122b-431c-9af3-5de7eb8372bb",
+        "{}",
+        ""
+      ],
+      [
+        "03dd449a-05bd-4b69-a821-d0c6e2f27ff1",
+        "As Introduced",
+        "",
+        "ocd-bill/c8643b12-122b-431c-9af3-5de7eb8372bb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
