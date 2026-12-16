@@ -254,6 +254,50 @@ describe('CommitteeScreenView', () => {
     expect(screen.queryByTestId('committee.change-0')).toBeNull();
   });
 
+  it('reported totals stand in blocks on a wide window, each unknown value a whole tag', () => {
+    setViewport(...EXPANDED);
+    draw(fixtures.committeeReady);
+    // Five columns have no room for the unknown tag in each: the rows are blocks, as on a phone.
+    const reported = screen.getByTestId('committee.totals-reported');
+    expect(reported.getAttribute('role')).toBe('list');
+    expect(within(reported).queryAllByRole('columnheader')).toHaveLength(0);
+    const periods = readyOf(fixtures.committeeReady).data.committee.reported.length;
+    expect(within(reported).getAllByRole('listitem')).toHaveLength(periods);
+    expect(within(reported).getAllByText('not known yet').length).toBeGreaterThanOrEqual(2);
+    // The tables of four columns stay tables.
+    expect(screen.getByTestId('committee.totals-shown').getAttribute('role')).toBe('table');
+    expect(screen.getByTestId('committee.reach').getAttribute('role')).toBe('table');
+    setViewport(...COMPACT);
+  });
+
+  it('a line this build has no words for leaves one plain note', () => {
+    setViewport(...COMPACT);
+    const ready = readyOf(fixtures.committeeSuperPac);
+    const [first, ...rest] = ready.data.committee.facts;
+    if (first === undefined) {
+      throw new Error('the fixture has no fact');
+    }
+    const newer = { ...first, line: { ...first.line, template: 'money.not_in_this_build' } };
+    const note = 'Some lines need a newer version of the app.';
+    draw(
+      withData(ready, {
+        committee: {
+          ...ready.data.committee,
+          facts: [newer, ...rest],
+        } as typeof ready.data.committee,
+      }),
+    );
+    // The fact is left out, and the note is a caption line in the secondary color: no notice box.
+    expect(screen.getByTestId('committee.facts').textContent).not.toContain('not_in_this_build');
+    const lines = screen.getAllByText(note);
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.style.fontSize).toBe('13px');
+    expect(lines[0]?.closest('[role="status"], [role="alert"], [role="note"]')).toBeNull();
+    // A page with nothing left out carries no note.
+    draw(fixtures.committeeSuperPac);
+    expect(screen.queryByText(note)).toBeNull();
+  });
+
   it('not shown', () => {
     setViewport(...COMPACT);
     draw(fixtures.committeeNotShown);
