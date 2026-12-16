@@ -298,7 +298,7 @@ government_types:
           district_count: null
           label_pattern: null
         body_size:
-          value: 15
+          value: 4
           source_url: https://www.concordnh.gov/DocumentCenter/View/103
           quote: 'Except as otherwise provided in this Charter, all the powers of the City shall be vested in a City Council of fifteen (15) members consisting of a Mayor, four (4) Councilors-at-large elected by the qualified voters of the City at-large, and ten (10) Ward Councilors elected from each ward by the qualified voters thereof.'
           citation: 'Concord City Charter § 11'
