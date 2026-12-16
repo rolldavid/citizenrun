@@ -2,12 +2,18 @@ import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
+import {
+  BUNDLE_SCHEMA_REVISION,
+  BUNDLE_SCHEMA_VERSION,
+  LOADER_SCHEMA_REVISION,
+  POSITION_SUMMARIES_REVISION,
+} from '@citizenrun/shared';
 import {
   EXECUTIVE_LABELS_REVISION,
   RECORDS_FILES_R18,
   RECORDS_FILES_R19,
   RECORDS_FILES_R25,
+  RECORDS_FILES_R29,
   RECORDS_FILE_PART,
   RECORDS_SERVICE_REVISION,
 } from '@citizenrun/shared/kinds';
@@ -70,8 +76,9 @@ export type RecordsFixtureOptions = {
   documentTexts?: readonly string[];
 };
 
-/** The files a test adds: the person documents, the executive actions and their labels, and a scope's committees and seats. */
+/** The files a test adds: the person documents, the executive actions and their labels, a scope's committees and seats, and the position summaries. */
 type OptionalFile =
+  | 'position_summaries'
   | 'person_documents'
   | 'executive_actions'
   | 'executive_action_labels'
@@ -343,6 +350,35 @@ export function quoteRow(
     page_date: '2026-01-15',
     checked_at: FIXTURE_RECORDS_CHECKED_AT,
     replaced_by_key: null,
+    ...overrides,
+  };
+}
+
+/** The fixture input hash of a position summary: 64 hex of `n`. */
+export function summaryHashOf(n: number): string {
+  return createHash('sha256').update(`fixture-summary-${String(n)}`).digest('hex');
+}
+
+/**
+ * A position summary of `personKey` on `issueId` (B-position_summaries): one sentence per entry
+ * of `sentences`, each with its cites, tier 2 (the fixture chambers are a state legislature).
+ */
+export function summaryRow(
+  personKey: string,
+  issueId: string,
+  sentences: ReadonlyArray<{ text: string; cites: readonly string[] }>,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: `${personKey}|${issueId}`,
+    person_key: personKey,
+    issue_id: issueId,
+    input_hash: summaryHashOf(1),
+    tier: 2,
+    model: 'fixture-model',
+    prompt_version: 'fixture-summary-v1',
+    generated_at: FIXTURE_RECORDS_CHECKED_AT,
+    sentences: sentences.map((sentence) => ({ text: sentence.text, cites: [...sentence.cites] })),
     ...overrides,
   };
 }
@@ -748,11 +784,13 @@ export function buildRecordsFixture(
   const files = new Map<string, Uint8Array>();
   const entries: KindManifest['files'] = [];
   const revisionFiles =
-    revision >= EXECUTIVE_LABELS_REVISION
-      ? RECORDS_FILES_R25
-      : revision >= RECORDS_SERVICE_REVISION
-        ? RECORDS_FILES_R19
-        : RECORDS_FILES_R18;
+    revision >= POSITION_SUMMARIES_REVISION
+      ? RECORDS_FILES_R29
+      : revision >= EXECUTIVE_LABELS_REVISION
+        ? RECORDS_FILES_R25
+        : revision >= RECORDS_SERVICE_REVISION
+          ? RECORDS_FILES_R19
+          : RECORDS_FILES_R18;
   for (const name of revisionFiles) {
     const fileRows = rows[name];
     if (fileRows === undefined) {

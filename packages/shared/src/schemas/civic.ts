@@ -975,6 +975,29 @@ export const WinMoneyPartSchema = z
 
 export type WinMoneyPart = z.infer<typeof WinMoneyPartSchema>;
 
+/**
+ * A model-written summary of a person's record on one issue (D-943, D-948): every sentence cites
+ * the record items it rests on, each with its item link and label (the item's identifier, or the
+ * quote's source domain), and the own-words items a sentence quotes travel verbatim with their page.
+ */
+export const PositionSummarySchema = z
+  .object({
+    sentences: z.array(
+      z.object({
+        text: z.string(),
+        cites: z.array(z.object({ itemUrl: z.string(), label: z.string() })),
+      }),
+    ),
+    tier: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+    /** The provider tier, never a model version. */
+    modelTier: z.literal('haiku'),
+    generatedAt: InstantSchema,
+    quotes: z.array(z.object({ quote: z.string(), sourceUrl: z.string() })),
+  })
+  .meta({ id: 'PositionSummary' });
+
+export type PositionSummary = z.infer<typeof PositionSummarySchema>;
+
 /** The holder's record on one of the viewer's issues. */
 export const WinRecordTopicSchema = z
   .object({
@@ -1005,7 +1028,8 @@ export const WinRecordTopicSchema = z
       .nullable(),
     /** '/c/<slug>/record/<issueId>'. */
     votesHref: z.string(),
-    positionSummary: z.null(),
+    /** null: no stored summary, its inputs changed, or a cited item is not shown; the client shows L-win-path's record sentences. */
+    positionSummary: PositionSummarySchema.nullable(),
   })
   .meta({ id: 'WinRecordTopic' });
 

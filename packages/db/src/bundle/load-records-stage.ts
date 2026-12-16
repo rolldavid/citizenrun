@@ -1,4 +1,4 @@
-import { LOADER_SCHEMA_REVISION, civicId } from '@citizenrun/shared';
+import { LOADER_SCHEMA_REVISION, POSITION_SUMMARIES_REVISION, civicId } from '@citizenrun/shared';
 import type { CivicTable } from '@citizenrun/shared';
 import {
   EXECUTIVE_LABELS_REVISION,
@@ -7,6 +7,7 @@ import {
   RECORDS_FILES_R18,
   RECORDS_FILES_R19,
   RECORDS_FILES_R25,
+  RECORDS_FILES_R29,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
   RECORDS_SERVICE_REVISION,
@@ -82,13 +83,18 @@ const CIVIC_FILES: Readonly<Partial<Record<RecordsLoadFileName, CivicTable>>> = 
   executive_actions: 'executive_actions',
   record_committees: 'record_committees',
   executive_action_labels: 'executive_action_labels',
+  position_summaries: 'position_summaries',
 };
 
 /**
  * The files a records bundle of `revision` may carry: from RECORDS_SERVICE_REVISION, the committee
- * and attendance files too, and from EXECUTIVE_LABELS_REVISION the executive action labels.
+ * and attendance files too, from EXECUTIVE_LABELS_REVISION the executive action labels, and from
+ * POSITION_SUMMARIES_REVISION the position summaries.
  */
 export function recordsFilesOf(revision: number): readonly RecordsLoadFileName[] {
+  if (revision >= POSITION_SUMMARIES_REVISION) {
+    return RECORDS_FILES_R29;
+  }
   if (revision >= EXECUTIVE_LABELS_REVISION) {
     return RECORDS_FILES_R25;
   }
@@ -251,7 +257,7 @@ export type ChosenFile = {
 };
 
 export type RecordsPartChoice = {
-  /** The files to stage, in RECORDS_FILES_R25 order and then by part. */
+  /** The files to stage, in the load order of the manifest's revision and then by part. */
   readonly files: readonly ChosenFile[];
   /** `<file>/<part>` of every staged file. */
   readonly stagedParts: ReadonlySet<string>;
@@ -445,6 +451,7 @@ export function recordsRowKeyMatches(file: RecordsLoadFileName, row: Row): boole
       case 'override_resolutions':
       case 'record_report_resolutions':
       case 'person_documents':
+      case 'position_summaries':
         // Their row schemas already tie source_key to the row's own fields.
         return true;
       case 'executive_actions':
@@ -490,6 +497,7 @@ function partMatches(file: RecordsLoadFileName, part: string, row: Row): boolean
     case 'record_report_resolutions':
     case 'person_documents':
     case 'committee_seats':
+    case 'position_summaries':
       // No body key or scope of their own: a member vote's body is its roll call's, a seat's
       // scope its committee's (records_gate_13).
       return true;
@@ -626,7 +634,7 @@ async function duplicateKeys(db: Db, bundleId: string): Promise<RecordsGateFailu
   );
 }
 
-/** Stages every chosen file, in RECORDS_FILES_R25 order; a file the manifest does not list leaves its table untouched. */
+/** Stages every chosen file, in load order; a file the manifest does not list is not staged. */
 export async function stageRecordsFiles(
   db: Db,
   reader: KindBundleReader,

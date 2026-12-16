@@ -15,7 +15,7 @@ import {
   BUNDLE_SCHEMA_REVISION,
 } from '@citizenrun/shared';
 import type { BExecutiveActionLabel } from '@citizenrun/shared';
-import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R25 } from '@citizenrun/shared/kinds';
+import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R29 } from '@citizenrun/shared/kinds';
 import type {
   BIssueFamily,
   BMeasureLabel,
@@ -198,7 +198,7 @@ async function freeVersion(ctx: RunContext): Promise<string> {
 type ScopeOutput = NonNullable<Awaited<ReturnType<typeof readScopeOutput>>> & { scope: string };
 
 function loadOrder(name: RecordsLoadFileName): number {
-  return RECORDS_FILES_R25.indexOf(name);
+  return RECORDS_FILES_R29.indexOf(name);
 }
 
 /** The committee and attendance rows of every scope, and what the committees outputs add to the inputs. */

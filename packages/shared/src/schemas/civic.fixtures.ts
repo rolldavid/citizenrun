@@ -12,6 +12,7 @@ import type {
   OfficeWinLine,
   PersonDetail,
   PersonSummary,
+  PositionSummary,
   PublicDeclarationView,
   ResultView,
   RunPlan,
@@ -333,6 +334,48 @@ export const winPathFull: WinPath = {
     obligations: [],
     support: [],
     checkUrl: null,
+  },
+};
+
+/** A model summary of the holder's record on the first topic (D-943): two sentences with their cites. */
+export const positionSummaryFixture: PositionSummary = {
+  sentences: [
+    {
+      text: 'Voted yes on H.R. 1834 on January 8, 2026.',
+      cites: [
+        {
+          itemUrl: '/c/fixture-holder/record/rent-housing?vote=fixture-roll-call',
+          label: 'H.R. 1834',
+        },
+      ],
+    },
+    {
+      text: 'Said "Fixture words on housing costs." on the official site.',
+      cites: [
+        {
+          itemUrl: '/c/fixture-holder/record/rent-housing?quote=fixture-quote',
+          label: 'example.test',
+        },
+      ],
+    },
+  ],
+  tier: 1,
+  modelTier: 'haiku',
+  generatedAt: '2027-01-15T10:00:00.000Z',
+  quotes: [
+    { quote: 'Fixture words on housing costs.', sourceUrl: 'https://example.test/fixture-words' },
+  ],
+};
+
+/** winPathFull with a stored, servable position summary on its one record topic. */
+export const winPathWithSummary: WinPath = {
+  ...winPathFull,
+  record: {
+    ...winPathFull.record,
+    topics: winPathFull.record.topics.map((topic) => ({
+      ...topic,
+      positionSummary: positionSummaryFixture,
+    })),
   },
 };
 

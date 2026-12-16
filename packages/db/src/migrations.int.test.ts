@@ -42,6 +42,7 @@ import {
   insertOfficeScoreSnapshot,
   insertOfficeholder,
   insertPerson,
+  insertPositionSummary,
   insertPushTicket,
   insertPushToken,
   insertRecordBody,
@@ -4464,5 +4465,95 @@ describe('the win benchmarks migration', () => {
       } | null;
       expect(found?.constraint).toBe(constraint);
     }
+  });
+});
+
+describe('the position summaries migration', () => {
+  const MIGRATION = '_add_position_summaries';
+
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const table = `select count(*)::int as n from information_schema.tables
+                     where table_name = 'position_summaries'`;
+      expect((await client.query<{ n: number }>(table)).rows[0]?.n).toBe(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      expect((await client.query<{ n: number }>(table)).rows[0]?.n).toBe(1);
+      const found = await client.query<{ name: string; kind: string; rule: string }>(
+        `select conname as name, contype::text as kind, confdeltype::text as rule from pg_constraint
+         where conrelid = 'position_summaries'::regclass order by conname`,
+      );
+      expect(found.rows).toEqual([
+        { name: 'position_summaries_hash_check', kind: 'c', rule: ' ' },
+        { name: 'position_summaries_issue_id_fkey', kind: 'f', rule: 'a' },
+        { name: 'position_summaries_pair_key', kind: 'u', rule: ' ' },
+        { name: 'position_summaries_person_id_fkey', kind: 'f', rule: 'c' },
+        { name: 'position_summaries_pkey', kind: 'p', rule: ' ' },
+        { name: 'position_summaries_sentences_check', kind: 'c', rule: ' ' },
+        { name: 'position_summaries_source_key_key', kind: 'u', rule: ' ' },
+        { name: 'position_summaries_tier_check', kind: 'c', rule: ' ' },
+      ]);
+    } finally {
+      await client.end();
+    }
+  });
+
+  it('position_summaries stores a summary, refuses each bad row and follows its person', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const ref = { id: person.id, sourceKey: person.sourceKey };
+    const stored = await insertPositionSummary(db, { person: ref });
+    expect(stored.tier).toBe(1);
+    const other = await insertPerson(db);
+    const otherRef = { id: other.id, sourceKey: other.sourceKey };
+    const bad: [Parameters<typeof insertPositionSummary>[1], string][] = [
+      [{ person: otherRef, tier: 5 }, 'position_summaries_tier_check'],
+      [{ person: otherRef, tier: 0 }, 'position_summaries_tier_check'],
+      [{ person: otherRef, inputHash: 'A'.repeat(64) }, 'position_summaries_hash_check'],
+      [{ person: otherRef, inputHash: 'a'.repeat(63) }, 'position_summaries_hash_check'],
+      [{ person: otherRef, sentences: [] }, 'position_summaries_sentences_check'],
+      [
+        { person: otherRef, sentences: Array(5).fill({ text: 'Fixture.', cites: ['k'] }) },
+        'position_summaries_sentences_check',
+      ],
+      [{ person: ref, sourceKey: `${person.sourceKey}|again` }, 'position_summaries_pair_key'],
+      [{ person: otherRef, issueId: 'zz-no-such-issue' }, 'position_summaries_issue_id_fkey'],
+    ];
+    for (const [overrides, constraint] of bad) {
+      const found = (await violation(insertPositionSummary(db, overrides))) as {
+        constraint?: unknown;
+      } | null;
+      expect(found?.constraint).toBe(constraint);
+    }
+    await db.execute(sql`delete from people where id = ${person.id}::uuid`);
+    expect(await rows(sql`select 1 from position_summaries where id = ${stored.id}::uuid`)).toEqual(
+      [],
+    );
   });
 });

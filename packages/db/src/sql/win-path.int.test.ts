@@ -16,8 +16,11 @@ import {
   insertMoneyPersonCycle,
   insertMoneyReceipt,
   insertMoneyWinBenchmark,
+  insertOffice,
+  insertOfficeholder,
   insertPerson,
   insertPersonQuote,
+  insertPositionSummary,
   insertRecordBody,
   insertRecordHold,
   insertRollCall,
@@ -29,6 +32,7 @@ import {
   winBenchmarkRows,
   winPathMoneyRows,
   winPathRecordRows,
+  winPathSummaryRows,
 } from './win-path.ts';
 import type { WinPathRecordPerson } from './win-path.ts';
 
@@ -345,6 +349,111 @@ async function spend(
   });
   return sourceKey;
 }
+
+describe('winPathSummaryRows', () => {
+  it("a summary's cites resolve to the person's listed rows on its issue, and no other", async () => {
+    const s = await setup();
+    const voted = await vote(s, { family: familyOf(s, ISSUE_A), date: '2025-02-10', option: 'no' });
+    const onB = await vote(s, { family: familyOf(s, ISSUE_B), date: '2025-02-11' });
+    const titleOnly = await vote(s, {
+      family: familyOf(s, ISSUE_A),
+      date: '2025-02-12',
+      titleOnly: true,
+    });
+    const sponsored = await insertMeasure(s.db, { bodyId: s.body.id });
+    const version = await insertMeasureVersion(s.db, {
+      measure: { id: sponsored.id, sourceKey: sponsored.sourceKey },
+    });
+    await insertMeasureLabel(s.db, {
+      version: { id: version.id, sourceKey: version.sourceKey, measureId: sponsored.id },
+      family: familyOf(s, ISSUE_A),
+    });
+    await insertMeasureSponsor(s.db, {
+      measure: { id: sponsored.id, sourceKey: sponsored.sourceKey },
+      person: s.person,
+    });
+    const quote = await insertPersonQuote(s.db, { person: s.person, issueId: ISSUE_A });
+    const other = await insertPerson(s.db);
+    const voteKey = `${voted.rollCallKey}|${s.person.sourceKey}`;
+    const sponsorKey = `${sponsored.sourceKey}|${s.person.sourceKey}`;
+    const unresolved = [
+      `${voted.rollCallKey}|${other.sourceKey}`,
+      `${onB.rollCallKey}|${s.person.sourceKey}`,
+      `${titleOnly.rollCallKey}|${s.person.sourceKey}`,
+      'fixture-no-such-key',
+    ];
+    const office = await insertOffice(s.db, { officeTypeId: 'state-house' });
+    await insertOfficeholder(s.db, { personId: s.person.id, officeId: office.id });
+    const stored = await insertPositionSummary(s.db, {
+      person: s.person,
+      issueId: ISSUE_A,
+      tier: 2,
+      sentences: [
+        { text: 'Fixture sentence one.', cites: [voteKey, sponsorKey] },
+        { text: 'Fixture sentence two.', cites: [quote.sourceKey, ...unresolved] },
+      ],
+    });
+    await insertPositionSummary(s.db, { person: other, issueId: ISSUE_A });
+
+    const rows = await winPathSummaryRows(s.db, {
+      personId: s.person.id,
+      issueIds: [ISSUE_A, ISSUE_B],
+    });
+    expect(rows).toHaveLength(1);
+    const row = rows[0];
+    expect(row).toMatchObject({
+      personId: s.person.id,
+      issueId: ISSUE_A,
+      inputHash: stored.inputHash,
+      tier: 2,
+      currentTiers: [2],
+      model: 'fixture-model',
+      sentences: stored.sentences,
+    });
+    expect(row?.generatedAt.toISOString()).toBe(stored.generatedAt.toISOString());
+    const byKey = new Map(row?.cites.map((cite) => [cite.key, cite]));
+    expect([...byKey.keys()].sort()).toEqual([voteKey, sponsorKey, quote.sourceKey].sort());
+    expect(byKey.get(voteKey)).toMatchObject({
+      kind: 'vote',
+      bodyId: s.body.id,
+      measureKey: voted.measureKey,
+      quote: null,
+    });
+    expect(byKey.get(voteKey)?.sourceUrl).toMatch(/^https:\/\//);
+    expect(byKey.get(sponsorKey)).toMatchObject({
+      kind: 'sponsored',
+      bodyId: s.body.id,
+      measureKey: sponsored.sourceKey,
+      measureSlug: sponsored.slug,
+      identifier: sponsored.identifier,
+    });
+    expect(byKey.get(quote.sourceKey)).toMatchObject({
+      kind: 'own_words',
+      quote: quote.quote,
+      sourceUrl: quote.sourceUrl,
+    });
+  });
+
+  it('a person with no office and no race has no tier, and no issue reads nothing', async () => {
+    const s = await setup();
+    await insertPositionSummary(s.db, { person: s.person, issueId: ISSUE_A });
+    const rows = await winPathSummaryRows(s.db, { personId: s.person.id, issueIds: [ISSUE_A] });
+    expect(rows.map((row) => row.currentTiers)).toEqual([[]]);
+    const federal = await insertOffice(s.db, { officeTypeId: 'us-house' });
+    await insertOfficeholder(s.db, { personId: s.person.id, officeId: federal.id });
+    const seated = await winPathSummaryRows(s.db, { personId: s.person.id, issueIds: [ISSUE_A] });
+    expect(seated.map((row) => row.currentTiers)).toEqual([[1]]);
+    const none = await captureStatements(() =>
+      winPathSummaryRows(s.db, { personId: s.person.id, issueIds: [] }),
+    );
+    expect(none.statements).toEqual([]);
+    const one = await captureStatements(() =>
+      winPathSummaryRows(s.db, { personId: s.person.id, issueIds: [ISSUE_A, ISSUE_B, ISSUE_C] }),
+    );
+    expect(one.statements).toHaveLength(1);
+    expect(one.statements[0]?.trimStart().startsWith('/* win-path-record */')).toBe(true);
+  });
+});
 
 describe('winPathMoneyRows', () => {
   it('default period rows for two holders', async () => {

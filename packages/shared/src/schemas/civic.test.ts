@@ -30,6 +30,7 @@ import {
   PERSON_USER_CONTENT_KEYS,
   PersonDetailSchema,
   PersonSummarySchema,
+  PositionSummarySchema,
   PublicDeclarationViewPageSchema,
   PublicDeclarationViewSchema,
   ResultViewSchema,
@@ -73,8 +74,10 @@ import {
   runPlanFixture,
   userSummaryFixture,
   winLineNotKnown,
+  positionSummaryFixture,
   winPathFull,
   winPathNotKnown,
+  winPathWithSummary,
 } from './civic.fixtures.ts';
 
 /** The dot paths of every optional or defaulted key, walking into objects, arrays and nullables; a `fieldMeta` object's own keys and the keys inside a FieldMeta object are skipped (D-988). */
@@ -976,14 +979,33 @@ describe('what it takes to win', () => {
     ).toBe(false);
   });
 
-  it('the position summary is null until it is written', () => {
+  it('a win path with a position summary parses, and a summary in plain text is refused', () => {
+    expect(WinPathSchema.parse(winPathWithSummary)).toEqual(winPathWithSummary);
     const [topic] = winPathFull.record.topics;
     expect(topic).toBeDefined();
-    const withSummary = {
+    const withText = {
       ...winPathFull,
       record: { ...winPathFull.record, topics: [{ ...topic, positionSummary: 'A summary.' }] },
     };
-    expect(WinPathSchema.safeParse(withSummary).success).toBe(false);
+    expect(WinPathSchema.safeParse(withText).success).toBe(false);
+  });
+
+  it('a position summary names a tier from 1 to 4 and the provider tier, never a model version', () => {
+    expect(PositionSummarySchema.parse(positionSummaryFixture)).toEqual(positionSummaryFixture);
+    for (const tier of [0, 5, 1.5]) {
+      expect(PositionSummarySchema.safeParse({ ...positionSummaryFixture, tier }).success).toBe(
+        false,
+      );
+    }
+    expect(
+      PositionSummarySchema.safeParse({ ...positionSummaryFixture, modelTier: 'fixture-model-1' })
+        .success,
+    ).toBe(false);
+    expect(
+      PositionSummarySchema.safeParse({ ...positionSummaryFixture, generatedAt: '2027-01-15' })
+        .success,
+    ).toBe(false);
+    expect(optionalKeys(PositionSummarySchema)).toEqual([]);
   });
 
   it('every win shape sends every key', () => {

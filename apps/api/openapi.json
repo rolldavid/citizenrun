@@ -12647,6 +12647,110 @@
           "viewer"
         ]
       },
+      "PositionSummary": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "sentences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "cites": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "itemUrl": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "itemUrl",
+                      "label"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "text",
+                "cites"
+              ]
+            }
+          },
+          "tier": {
+            "anyOf": [
+              {
+                "type": "number",
+                "enum": [
+                  1
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  3
+                ]
+              },
+              {
+                "type": "number",
+                "enum": [
+                  4
+                ]
+              }
+            ]
+          },
+          "modelTier": {
+            "type": "string",
+            "enum": [
+              "haiku"
+            ]
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "quote": {
+                  "type": "string"
+                },
+                "sourceUrl": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "quote",
+                "sourceUrl"
+              ]
+            }
+          }
+        },
+        "required": [
+          "sentences",
+          "tier",
+          "modelTier",
+          "generatedAt",
+          "quotes"
+        ]
+      },
       "PostExploreItem": {
         "type": "object",
         "properties": {
@@ -17692,7 +17796,7 @@
             "type": "string"
           },
           "positionSummary": {
-            "type": "null"
+            "$ref": "#/components/schemas/PositionSummary"
           }
         },
         "required": [

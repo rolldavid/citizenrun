@@ -43,6 +43,7 @@ export type CivicTable =
   | 'position_claims'
   | 'person_quotes'
   | 'person_documents'
+  | 'position_summaries'
   | 'executive_actions'
   | 'executive_action_labels'
   | 'record_body_members'

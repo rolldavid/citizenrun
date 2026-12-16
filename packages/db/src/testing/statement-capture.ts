@@ -43,6 +43,7 @@ export const FEATURE_TABLES: readonly string[] = [
   'person_quotes',
   'person_replies',
   'record_scope_rules',
+  'position_summaries',
 ];
 
 /**
