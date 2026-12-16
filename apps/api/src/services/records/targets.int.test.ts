@@ -28,7 +28,7 @@ import {
 import { insertRecordFixture } from './testing/record-fixture.ts';
 import { insertM16FundingFixture } from '../funding/testing/m16-funding-fixture.ts';
 import { turnFundingOn } from '../funding/testing/worked-examples.ts';
-import { earlyInMinute } from '../funding/testing/routes.ts';
+import { earlyInMinute, expectEnvelope } from '../funding/testing/routes.ts';
 import { signIn } from '../../testing/auth.ts';
 import { insertUser } from '@citizenrun/db/testing';
 import { PersonMoneySchema } from '@citizenrun/shared';
@@ -979,7 +979,9 @@ describe('resolveMoneyTarget, state targets', () => {
         note: 'Fixture note.',
       },
     });
-    expect(refused.status).toBe(400);
+    expect(await expectEnvelope(refused, 'source_not_official')).toMatchObject({
+      error: { fields: { sourceUrl: 'not_allowed' } },
+    });
     const money = PersonMoneySchema.parse(
       await (await testApp.request.get(`/v1/people/${m.waLegislator.id}/money`)).json(),
     );

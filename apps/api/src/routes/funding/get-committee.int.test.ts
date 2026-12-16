@@ -540,7 +540,14 @@ describe('GET /v1/committees/:fecId registrant', () => {
     await turnFundingOn(testApp);
     for (const fecId of [m.registrantFecId, m.unreadRegistrantFecId]) {
       const body = await okBody(await get(fecId));
-      expect([...keysOf(body)].filter((key) => key.toLowerCase().includes('lobbyist'))).toEqual([]);
+      // `fecKind.isLobbyistRegistrant` is the committee's own FEC master flag (CommitteeDetail),
+      // not a lobbyist; every other key of the raw body is walked.
+      const walked = structuredClone(body) as { fecKind: Record<string, unknown> };
+      expect(Object.keys(walked.fecKind)).toContain('isLobbyistRegistrant');
+      delete walked.fecKind.isLobbyistRegistrant;
+      expect([...keysOf(walked)].filter((key) => key.toLowerCase().includes('lobbyist'))).toEqual(
+        [],
+      );
       expect(JSON.stringify(body)).not.toContain('400100');
     }
   });
