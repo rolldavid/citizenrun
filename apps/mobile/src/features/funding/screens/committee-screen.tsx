@@ -23,10 +23,11 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { Table } from '@/ui/components/table';
 import { Text } from '@/ui/components/text';
 import type { DisplayValue } from '@/ui/display-value';
-import { presentCommittee } from '@/ui/present/present-committee';
+import { presentCommittee, presentCommitteeTopics } from '@/ui/present/present-committee';
 import { reportControl } from '@/ui/present/present-report-sheet';
 import { space } from '@/ui/tokens';
 
+import { CommitteeTopics } from '../components/committee-topics';
 import { COMMITTEE_TEST_IDS, REPORT_SHEET_TEST_ID } from '../components/funding-ids';
 import { useFundingWords } from '../components/funding-words';
 import { LANDING, LANDING_STYLE, useLandOnce } from '../components/land-once';
@@ -34,6 +35,7 @@ import { usePublicPageReady } from '../components/public-page';
 import { ReportSheetHost } from '../components/report-sheet-host';
 import { PageFailed, PageNotFound, PageOffline } from '../components/screen-states';
 import type { CommitteeViewModel } from '../view-models/committee.types';
+import { COMMITTEE_TEST_IDS as TOPIC_TEST_IDS } from '../view-models/test-ids';
 import { useCommitteeViewModel } from '../view-models/use-committee-view-model';
 
 type ReadyCommittee = Extract<CommitteeViewModel, { status: 'ready' }>;
@@ -128,18 +130,25 @@ function CommitteeLoading(): JSX.Element {
 }
 
 /**
- * The page itself: what the committee registered as, what its own filings and words say, what it
- * reported and what the app shows of it, each as it was sent. It names no person: every row here is
+ * The page itself: what the committee registered as, the topic lists it is on with the basis of
+ * each, what its own filings and words say, what it reported and what the app shows of it, each as
+ * it was sent. It names no person: every row here is
  * about the committee, and the only pages it leads to are other committees' and the official ones.
  */
 function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
   const { t, funding, report: reportT, ctx } = useFundingWords();
-  const { committee, focus, report, publicPage, onOpenLink } = vm.data;
+  const { committee, focus, report, publicPage, onOpenLink, topicListHref } = vm.data;
   usePublicPageReady(publicPage);
   const page = presentCommittee(committee, funding, ctx, {
     onOpenLink,
     factReport: (fact) =>
       reportControl(report, fact.reportTarget, committee.name, reportT, vm.stale),
+  });
+  // The topic lists the committee is on. A report on one names the topic: the page names the committee.
+  const topics = presentCommitteeTopics(committee.topics, funding, {
+    topicListHref,
+    topicReport: (topic) =>
+      reportControl(report, topic.reportTarget, topic.topicName, reportT, vm.stale),
   });
   const ownReport = reportControl(
     report,
@@ -160,6 +169,12 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
   const landsOnReport = focus?.param === 'platform' && ownReport !== null;
   useLandOnce(factsFrame, landsOnFacts);
   useLandOnce(reportFrame, landsOnReport);
+  // A link that names a topic lands on that topic's entry; a topic the committee is not on, nowhere.
+  const topicPlace =
+    focus?.param === 'topic'
+      ? committee.topics.findIndex((topic) => topic.issueId === focus.value)
+      : -1;
+  const dropped = page.dropped + (topics?.dropped ?? 0);
 
   const { transfers, status, changes } = page;
   return (
@@ -182,6 +197,17 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
             </View>
           ))}
         </View>
+
+        {topics === null ? null : (
+          <View style={BLOCK}>
+            <CommitteeTopics
+              title={topics.title}
+              entries={topics.entries}
+              landing={topicPlace < 0 ? null : topicPlace}
+              testID={TOPIC_TEST_IDS.topics}
+            />
+          </View>
+        )}
 
         {page.facts === null ? null : (
           <View
@@ -288,7 +314,7 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
           )}
         </View>
 
-        {page.dropped === 0 ? null : (
+        {dropped === 0 ? null : (
           <View style={NOTE}>
             <Notice kind="info" text={t('funding:ui.newerLines')} />
           </View>

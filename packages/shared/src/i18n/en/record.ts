@@ -244,6 +244,10 @@ export const record = {
       date: 'Date',
       basis: 'Read from',
       text: 'Text',
+      kind: 'Kind',
+      examples: 'Examples',
+      yes: 'A yes vote',
+      treated: 'Treated as',
     },
     textBasis: {
       whole: 'The whole text',

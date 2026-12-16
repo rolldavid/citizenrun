@@ -16,6 +16,7 @@ import * as attachmentPreviewFixtures from '@/ui/components/attachment-preview.f
 import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bannerFixtures from '@/ui/components/banner.fixtures';
+import * as basisSheetFixtures from '@/ui/components/basis-sheet.fixtures';
 import * as bigNumberFixtures from '@/ui/components/big-number.fixtures';
 import * as buttonFixtures from '@/ui/components/button.fixtures';
 import * as calendarListFixtures from '@/ui/components/calendar-list.fixtures';
@@ -462,6 +463,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(committeeTotalsFixtures.STATES),
   },
   {
+    id: 'C-BasisSheet',
+    slug: 'basis-sheet',
+    states: Object.keys(basisSheetFixtures.STATES),
+  },
+  {
     id: 'C-RecordReportSheet',
     slug: 'record-report-sheet',
     states: Object.keys(recordReportSheetFixtures.STATES),
@@ -790,6 +796,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-CommitteeHeader',
       'C-CommitteeFacts',
       'C-CommitteeTotals',
+      'C-BasisSheet',
       'C-RecordReportSheet',
       'C-LabelChangeRow',
       'C-MethodSection',
