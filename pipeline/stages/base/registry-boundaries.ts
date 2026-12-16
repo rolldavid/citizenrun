@@ -23,6 +23,7 @@ import {
 import { geomHash, multiPolygonToWkb, toHex } from '../../lib/wkb.ts';
 import { listZip, openZipEntry } from '../../lib/zip.ts';
 import { datasetTempFile, ensureDatasetFile, openDatasetFile } from '../../sources/dataset.ts';
+import type { BlockSum } from './block-sums.ts';
 import { exactDistrictRow } from './districts.ts';
 import type { ApproxDistrict } from './districts.ts';
 import {
@@ -31,12 +32,14 @@ import {
   displayLayer,
   featuresFromGeoJson,
   labelPoint,
+  readGeoJsonLayer,
   shiftForAlaska,
 } from './geometry.ts';
 import type { GeometryRow, LayerFeature, MultiPolygonCoords } from './geometry.ts';
 import { outlineFor } from './outline.ts';
 import type { DistrictPopulation } from './population.ts';
 import { GEOJSON } from './wards.ts';
+import { multiPolygonFromWkbHex } from './zip-centroids.ts';
 
 export const REGISTRY_DATASET = 'registry-layers';
 export const REGISTRY_REPORTS_PREFIX = 'reports/registries/';
@@ -816,35 +819,16 @@ export async function registryDistricts(
   const clipped = await displayLayer(keyed.map(asLayer), geo.mask);
   const districts: RegistryDistrict[] = [];
   for (const item of keyed) {
-    let display = clipped.get(item.unit.districtKey) ?? null;
-    if (display === null) {
-      // Step 5: a shape the land mask does not reach is simplified alone, with no clip.
-      const own = await displayLayer([asLayer(item)], item.feature.coords);
-      display = own.get(item.unit.districtKey) ?? item.feature.coords;
-    }
-    const shifted = shiftForAlaska(display, geo.stateFips);
-    const outline = outlineFor(shifted);
-    const wkb = multiPolygonToWkb(item.feature.coords);
-    const lookupWkbHex = toHex(wkb);
-    districts.push({
+    const identity = {
       key: item.unit.districtKey,
       pid6: item.unit.pid6,
       jurisdictionKey: item.unit.jurisdictionKey,
       name: item.unit.name,
       layer: item.feature.layer,
       publisher: item.feature.publisher,
-      lookupWkbHex,
-      display,
-      geometry: BGeometrySchema.parse({
-        source_key: item.unit.districtKey,
-        lookup_wkb: lookupWkbHex,
-        display_wkb: toHex(multiPolygonToWkb(display)),
-        label_point: await labelPoint(shifted),
-        outline_svg: outline?.outline_svg ?? null,
-        outline_bbox: outline?.outline_bbox ?? null,
-        geom_hash: geomHash(wkb),
-      }),
-    });
+    };
+    const display = clipped.get(item.unit.districtKey) ?? (await unclippedDisplay(asLayer(item)));
+    districts.push(await districtOf(identity, item.feature.coords, display, geo.stateFips));
   }
   districts.sort((a, b) => byteOrder(a.key, b.key));
 
@@ -892,6 +876,157 @@ export async function registryDistricts(
   }
   ctx.log.info('registries.done', { state, layers: rows.length, ...counters });
   return { districts, failures, counters, report };
+}
+
+/** Step 5 for a shape the land mask does not reach: simplified alone, with no clip. */
+async function unclippedDisplay(feature: LayerFeature): Promise<MultiPolygonCoords> {
+  const own = await displayLayer([feature], feature.coords);
+  return own.get(feature.geoid) ?? feature.coords;
+}
+
+/** Steps 3 and 6 to 8 for a registry district, from its lookup shape and its step 5 display shape. */
+async function districtOf(
+  identity: Pick<
+    RegistryDistrict,
+    'key' | 'pid6' | 'jurisdictionKey' | 'name' | 'layer' | 'publisher'
+  >,
+  coords: MultiPolygonCoords,
+  display: MultiPolygonCoords,
+  stateFips: string,
+): Promise<RegistryDistrict> {
+  const shifted = shiftForAlaska(display, stateFips);
+  const outline = outlineFor(shifted);
+  const wkb = multiPolygonToWkb(coords);
+  const lookupWkbHex = toHex(wkb);
+  return {
+    ...identity,
+    lookupWkbHex,
+    display,
+    geometry: BGeometrySchema.parse({
+      source_key: identity.key,
+      lookup_wkb: lookupWkbHex,
+      display_wkb: toHex(multiPolygonToWkb(display)),
+      label_point: await labelPoint(shifted),
+      outline_svg: outline?.outline_svg ?? null,
+      outline_bbox: outline?.outline_bbox ?? null,
+      geom_hash: geomHash(wkb),
+    }),
+  };
+}
+
+/**
+ * A registry district cleaned again on its own by PIPE-geometry step 2 (`-clean`, with no other
+ * feature of its layer beside it), with its other products rebuilt; null when the clean leaves no
+ * polygon, or leaves the lookup shape as it was, so checking it again would find it invalid again.
+ */
+export async function cleanRegistryDistrictAlone(
+  district: RegistryDistrict,
+  geo: { readonly stateFips: string; readonly mask: MultiPolygonCoords },
+): Promise<RegistryDistrict | null> {
+  const read = await readGeoJsonLayer(
+    {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { [RID]: district.key, [NAME]: district.name },
+          geometry: {
+            type: 'MultiPolygon',
+            coordinates: multiPolygonFromWkbHex(district.lookupWkbHex),
+          },
+        },
+      ],
+    },
+    { layer: district.layer, fields: { id: RID, name: NAME } },
+  );
+  const [feature] = read.features;
+  if (feature === undefined) return null;
+  const lookupWkbHex = toHex(multiPolygonToWkb(feature.coords));
+  if (lookupWkbHex === district.lookupWkbHex) return null;
+  const layerFeature = { ...feature, geoid: district.key };
+  const clipped = await displayLayer([layerFeature], geo.mask);
+  const display = clipped.get(district.key) ?? (await unclippedDisplay(layerFeature));
+  const { key, pid6, jurisdictionKey, name, layer, publisher } = district;
+  return districtOf(
+    { key, pid6, jurisdictionKey, name, layer, publisher },
+    feature.coords,
+    display,
+    geo.stateFips,
+  );
+}
+
+/** The block sums and PostGIS validity of some lookup geometries (`runBlockSums`). */
+export type ShapeCheck = (
+  districts: readonly { key: string; lookupWkbHex: string }[],
+) => Promise<{ sums: ReadonlyMap<string, BlockSum>; invalid: readonly string[] }>;
+
+export type RegistryShapeCounters = {
+  /** Registry districts PostGIS found invalid that are valid after cleaning alone. */
+  readonly registry_recleaned: number;
+  /** Registry districts still invalid after cleaning alone, held (their units keep stand-ins). */
+  readonly registry_invalid_held: number;
+};
+
+/**
+ * The registry districts after the PostGIS validity check (PIPE-registry-boundaries): one the
+ * check finds invalid is cleaned again alone and checked again; one still invalid is held, so its
+ * unit keeps its stand-in district and one bad shape in a registry layer never fails the state's
+ * `geometry_valid`. `sums` gains the cleaned districts' sums and loses the held ones'; `invalid`
+ * keeps every invalid key that is not a registry district's, for `geometry_valid`.
+ */
+export async function settleRegistryShapes(
+  districts: readonly RegistryDistrict[],
+  found: { readonly sums: ReadonlyMap<string, BlockSum>; readonly invalid: readonly string[] },
+  geo: { readonly stateFips: string; readonly mask: MultiPolygonCoords },
+  check: ShapeCheck,
+): Promise<{
+  districts: RegistryDistrict[];
+  sums: ReadonlyMap<string, BlockSum>;
+  invalid: string[];
+  held: string[];
+  counters: RegistryShapeCounters;
+}> {
+  const byKey = new Map(districts.map((district) => [district.key, district]));
+  const invalid = found.invalid.filter((key) => !byKey.has(key));
+  const held: string[] = [];
+  const cleaned: RegistryDistrict[] = [];
+  for (const key of found.invalid) {
+    const district = byKey.get(key);
+    if (district === undefined) continue;
+    const again = await cleanRegistryDistrictAlone(district, geo);
+    if (again === null) held.push(key);
+    else cleaned.push(again);
+  }
+  const second =
+    cleaned.length === 0
+      ? { sums: new Map<string, BlockSum>(), invalid: [] }
+      : await check(
+          cleaned.map((district) => ({ key: district.key, lookupWkbHex: district.lookupWkbHex })),
+        );
+  const stillInvalid = new Set(second.invalid);
+  const sums = new Map(found.sums);
+  const replaced = new Map<string, RegistryDistrict>();
+  for (const district of cleaned) {
+    if (stillInvalid.has(district.key)) {
+      held.push(district.key);
+      continue;
+    }
+    replaced.set(district.key, district);
+    const sum = second.sums.get(district.key);
+    if (sum === undefined) sums.delete(district.key);
+    else sums.set(district.key, sum);
+  }
+  const heldKeys = new Set(held);
+  for (const key of heldKeys) sums.delete(key);
+  return {
+    districts: districts
+      .filter((district) => !heldKeys.has(district.key))
+      .map((district) => replaced.get(district.key) ?? district),
+    sums,
+    invalid,
+    held: held.sort(byteOrder),
+    counters: { registry_recleaned: replaced.size, registry_invalid_held: heldKeys.size },
+  };
 }
 
 /** A registry district's row: exact, its population from block sums (PIPE-base-load step 15). */

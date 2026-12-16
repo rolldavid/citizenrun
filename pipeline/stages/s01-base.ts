@@ -165,6 +165,7 @@ import {
   registryDistrictRow,
   registryDistricts,
   registryUnits,
+  settleRegistryShapes,
 } from './base/registry-boundaries.ts';
 import type { RegistryDistrict } from './base/registry-boundaries.ts';
 import { buildWardDistricts } from './base/wards.ts';
@@ -843,7 +844,24 @@ export async function runState(
   for (const district of registry.districts)
     sumInput.push({ key: district.key, lookupWkbHex: district.lookupWkbHex });
   sumInput.sort((a, b) => byteOrder(a.key, b.key));
-  const blockSums = await runBlockSums({ runId: ctx.runId, blocksKey, districts: sumInput }, ctx);
+  const found = await runBlockSums({ runId: ctx.runId, blocksKey, districts: sumInput }, ctx);
+  // A registry district PostGIS finds invalid is cleaned again alone, and held (counted, its unit
+  // on its stand-in) when it is still invalid, so it never fails the state's geometry_valid.
+  const shapes = await settleRegistryShapes(
+    registry.districts,
+    found,
+    { stateFips: fips, mask },
+    (districts) => runBlockSums({ runId: ctx.runId, blocksKey, districts }, ctx),
+  );
+  for (const [name, value] of Object.entries(shapes.counters)) coverage.set(name, value);
+  if (shapes.held.length > 0) {
+    ctx.log.warn('registries.held', {
+      state,
+      held: shapes.held.length,
+      keys: shapes.held.slice(0, INVALID_DETAIL_KEYS),
+    });
+  }
+  const blockSums = { sums: shapes.sums, invalid: shapes.invalid };
   const [wp7] = geometry.checks;
   const invalidKeys = [...blockSums.invalid].sort(byteOrder);
   const geometryPassed = (wp7?.passed ?? false) && invalidKeys.length === 0;
@@ -907,7 +925,7 @@ export async function runState(
     geometryRows.push(ward.geometry);
   }
   // A registry district has no ACS row: its population is its block sum, as a ward's.
-  const drawn = withRegistryDistricts(approx, registry.districts, (key) =>
+  const drawn = withRegistryDistricts(approx, shapes.districts, (key) =>
     populationOf(key, 'ward', ''),
   );
   for (const row of drawn.districts) districts.push(row);
