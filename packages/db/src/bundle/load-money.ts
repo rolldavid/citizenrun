@@ -1,7 +1,8 @@
 import { KindBundleStatsSchema, MONEY_KIND_FILES } from '@citizenrun/shared/kinds';
 import type { KindBundleStats, KindManifest, MoneyKindFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
-import type { Db } from '../client.ts';
+import type { Db, Tx } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
 import { BundleManifestTooLargeError } from './errors.ts';
 import type { LoadOptions } from './load.ts';
 import {
@@ -14,6 +15,7 @@ import {
 } from './load-money-after.ts';
 import {
   checkReferences,
+  personArrays,
   resolvePersonKeys,
   skipPendingRows,
   stagedPersonKeys,
@@ -103,6 +105,85 @@ async function finish(
   );
   await deleteBundleStaging(db, bundleId);
   return { status, stats: checked, ignored: NO_IGNORED };
+}
+
+/** At most this many people of one scope are written to stats.new_money_people (D-948). */
+const NEW_MONEY_PEOPLE_MAX = 2000;
+/** Load-triggered notices wait 30 minutes, so a revert can cancel them (R-058). */
+const NOTICE_DELAY_SECONDS = 1800;
+
+/**
+ * Step 7's new money, read before the upserts inside the load transaction (D-948): for each staged
+ * scope, the people whose staged money_person_cycles row of the scope's newest cycle is `covered`,
+ * carries a total, and is new or has a total_receipts_cents different from the live row's, in id
+ * order, at most 2,000. A scope with no live money_scopes row is loaded for the first time and has
+ * none: a backfill is not news. Every staged scope is present, with an empty list for none.
+ */
+async function newMoneyPeople(
+  tx: Tx,
+  input: { bundleId: string; persons: ReadonlyMap<string, string> },
+): Promise<Record<string, string[]>> {
+  const { keys, ids } = personArrays(input.persons);
+  // index: staging.money_records_rows primary key; money_scopes_scope_key; money_person_cycles_pkey
+  const rows = await tx.execute<{ scope: string; person_id: string | null }>(
+    sql`with pm as (select * from unnest(${keys}::text[], ${ids}::uuid[]) as pm(key, id)),
+        scopes as (
+          select s.data ->> 'scope' as scope,
+                 (select max(c::int) from jsonb_array_elements_text(s.data -> 'cycles') c) as newest,
+                 exists (select 1 from money_scopes l where l.scope = s.data ->> 'scope') as known
+          from staging.money_records_rows s
+          where s.bundle_id = ${input.bundleId}::uuid and s.file = 'money_scopes' and s.part = ''
+        ), changed as (
+          select distinct sc.scope, pm.id as person_id
+          from scopes sc
+          join staging.money_records_rows s
+            on s.bundle_id = ${input.bundleId}::uuid and s.file = 'money_person_cycles'
+               and s.part = '' and s.data ->> 'scope' = sc.scope
+               and (s.data ->> 'cycle')::int = sc.newest
+          join pm on pm.key = s.data ->> 'person_key'
+          left join money_person_cycles l on l.id = s.id
+          where sc.known
+            and s.data ->> 'coverage' = 'covered'
+            and s.data ->> 'total_receipts_cents' is not null
+            and (l.id is null
+                 or l.total_receipts_cents is distinct from (s.data ->> 'total_receipts_cents')::bigint)
+        ), ranked as (
+          select scope, person_id,
+                 row_number() over (partition by scope order by person_id) as n
+          from changed
+        )
+        select sc.scope, r.person_id::text as person_id
+        from scopes sc
+        left join ranked r on r.scope = sc.scope and r.n <= ${NEW_MONEY_PEOPLE_MAX}::int
+        order by sc.scope, r.n`,
+    'objects',
+  );
+  const found: Record<string, string[]> = {};
+  for (const row of rows) {
+    const list = (found[row.scope] ??= []);
+    if (row.person_id !== null) {
+      list.push(row.person_id);
+    }
+  }
+  return found;
+}
+
+/** Enqueues new_money for each scope with a changed total, in the load's transaction (00 section 7.3). */
+async function enqueueNewMoney(
+  tx: Tx,
+  enqueue: Enqueue,
+  bundleId: string,
+  found: Readonly<Record<string, readonly string[]>>,
+): Promise<void> {
+  for (const [scope, people] of Object.entries(found).sort(([a], [b]) => (a < b ? -1 : 1))) {
+    if (people.length > 0) {
+      await enqueue(
+        'notify.event',
+        { event: 'new_money', bundleId, scope },
+        { tx, startAfter: NOTICE_DELAY_SECONDS },
+      );
+    }
+  }
 }
 
 const passed = (name: string, detail: string | null = null): GateEntry => ({
@@ -215,6 +296,7 @@ export async function loadMoneyBundle(
   let outcome: { stats: KindBundleStats; ignored: MoneyLoadResult['ignored'] };
   try {
     outcome = await db.transaction(async (tx) => {
+      const fresh = await newMoneyPeople(tx, { bundleId, persons: persons.resolved });
       const counts = await applyMoneyUpsert(tx, {
         bundleId,
         now: opts.now,
@@ -242,7 +324,9 @@ export async function loadMoneyBundle(
         overrides_retired: resolutions.overridesRetired,
         report_resolutions: resolutions.reportResolutions,
         holds_orphaned: orphaned,
+        new_money_people: fresh,
       } satisfies KindBundleStats);
+      await enqueueNewMoney(tx, opts.enqueue, bundleId, fresh);
       await tx.execute(
         sql`update data_bundles
             set status = 'loaded', loaded_at = ${opts.now.toISOString()}::timestamptz,
