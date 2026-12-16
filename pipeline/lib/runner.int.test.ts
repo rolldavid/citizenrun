@@ -371,4 +371,43 @@ describe('runStage', () => {
       ),
     ).toBe(true);
   });
+
+  it('the minutes stage is a stage id of the runner: output and _meta.json, then its state', async () => {
+    const { ctx, bucket } = await context();
+    const order: string[] = [];
+    const module: StageModule = {
+      id: 's13-records-minutes',
+      milestone: 16,
+      blockingChecks: [],
+      states: () => Promise.resolve(['ZZ']),
+      async run(_ctx, _state, opts): Promise<StageResult> {
+        const file = await opts.out.writeRows('body_status', [{ key: 'body', value: 1 }]);
+        return { files: [file], checks: [], datasets: {} };
+      },
+      afterCommit(runCtx, state) {
+        order.push(`after:${state}`);
+        return runCtx.bucket.putJson(
+          'pipeline-state/records/minutes-index/marker.json',
+          { key: state, value: 1 },
+          RowSchema,
+        );
+      },
+    };
+    const recording: DataBucket = {
+      ...bucket,
+      putJson(key, value, schema) {
+        order.push(key);
+        return bucket.putJson(key, value, schema);
+      },
+    };
+    const result = await runStage(module, { ...ctx, bucket: recording }, ['ZZ'], { dryRun: false });
+    expect(result.exitCode).toBe(0);
+    const meta = order.indexOf(bucketKeys.stageMeta('s13-records-minutes', 'ZZ'));
+    expect(meta).toBeGreaterThan(-1);
+    expect(order.indexOf('after:ZZ')).toBeGreaterThan(meta);
+    expect((await readStageMeta(bucket, 's13-records-minutes', 'ZZ'))?.stage).toBe(
+      's13-records-minutes',
+    );
+    expect(await verifyStageOutput(bucket, 's13-records-minutes', 'ZZ')).toBe(true);
+  });
 });

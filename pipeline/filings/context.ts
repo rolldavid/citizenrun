@@ -3,6 +3,7 @@
 import { addDays } from '@citizenrun/rules';
 import { ElectionKindSchema, IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import { PreviousBundleUnreadable, previousPrecincts } from '../bundle/merge.ts';
 import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import { NdjsonLineError } from '../lib/ndjson.ts';
 import {
@@ -54,6 +55,11 @@ const TrackFields = z.object({
   election_key: z.string(),
   opens_on: IsoDateSchema.nullable(),
   closes_on: IsoDateSchema.nullable(),
+});
+// The form a stage 4 office takes in the precinct ramp (PIPE-bundle-writer step 4); absent on most.
+const OfficeRefFields = z.object({
+  slug: z.string(),
+  ramp: z.enum(['precinct', 'county']).optional(),
 });
 const OfficeholderFields = z.object({
   source_key: z.string(),
@@ -125,12 +131,63 @@ function firstByKey<T>(lists: readonly (readonly T[])[], key: (row: T) => string
 
 const UNIT_STAGES: readonly StageId[] = ['s01-base', 's02-coops', 's04-expand'];
 
-/** The ParseContext of one state from the newest complete stage outputs (PIPE-runner rule 1); empty lists for a state with none. `checkedAt` is `ctx.now`. */
+/** Per bucket, the states whose precinct seats the published full bundle carries (read once). */
+const publishedPrecinctStates = new WeakMap<object, Promise<ReadonlySet<string>>>();
+
+/**
+ * The states the precinct ramp has admitted: those whose precinct offices the published full
+ * bundle carries, which every later bundle keeps (PIPE-bundle-writer step 4). None when that bundle
+ * cannot be read, so the county form, which a bundle carries until the ramp admits the state, is
+ * the one placed against.
+ */
+function admittedPrecinctStates(ctx: RunContext): Promise<ReadonlySet<string>> {
+  let found = publishedPrecinctStates.get(ctx.bucket);
+  if (found === undefined) {
+    found = previousPrecincts(ctx).then(
+      (previous) => previous.states,
+      (error: unknown) => {
+        if (error instanceof PreviousBundleUnreadable) {
+          ctx.log.warn('filings.precinct_ramp_unread', { reason: error.message });
+          return new Set<string>();
+        }
+        throw error;
+      },
+    );
+    publishedPrecinctStates.set(ctx.bucket, found);
+  }
+  return found;
+}
+
+/**
+ * The slugs of the stage 4 offices of the state that no bundle carries now: the precinct form of
+ * its precinct seats until the ramp admits the state, the county stand-ins after. Stage 4 writes
+ * both (PIPE-precincts); a contest placed on the form the bundle leaves out would place nothing.
+ */
+async function rampHidden(ctx: RunContext, state: string): Promise<ReadonlySet<string>> {
+  const refs = (await readRows(ctx, 's04-expand', state, 'office_refs', OfficeRefFields)).filter(
+    (row) => row.ramp !== undefined,
+  );
+  if (refs.length === 0) {
+    return new Set();
+  }
+  const hidden = (await admittedPrecinctStates(ctx)).has(state) ? 'county' : 'precinct';
+  return new Set(refs.filter((row) => row.ramp === hidden).map((row) => row.slug));
+}
+
+/**
+ * The ParseContext of one state from the newest complete stage outputs (PIPE-runner rule 1); empty
+ * lists for a state with none. `checkedAt` is `ctx.now`. Offices and elections are stage 4's; with
+ * `knownOffices` stage 2's known offices (the legislature's and Congress's seats) and their
+ * elections are read as well, after stage 4's, as the results stage places on them.
+ */
 export async function loadParseContext(
   ctx: RunContext,
   state: string,
   today: string,
+  options: { readonly knownOffices?: boolean } = {},
 ): Promise<ParseContext> {
+  const officeStages: readonly StageId[] =
+    options.knownOffices === true ? ['s04-expand', 's02-known'] : ['s04-expand'];
   const jurisdictionLists: (readonly ContestJurisdiction[])[] = [];
   const districtLists: (readonly ContestDistrict[])[] = [];
   for (const stage of UNIT_STAGES) {
@@ -152,26 +209,37 @@ export async function loadParseContext(
       })),
     );
   }
-  const offices: ContestOffice[] = (
-    await readRows(ctx, 's04-expand', state, 'offices', OfficeFields)
-  ).map((row) => ({
-    slug: row.slug,
-    title: row.title,
-    jurisdictionKey: row.jurisdiction_key,
-    districtKey: row.district_key,
-    officeTypeId: row.office_type_id,
-    seats: row.seats,
-    placeholder: row.placeholder,
-  }));
-  const elections: ContestElection[] = (
-    await readRows(ctx, 's04-expand', state, 'elections', ElectionFields)
-  ).map((row) => ({
-    key: row.source_key,
-    officeSlug: row.office_key,
-    date: row.election_date,
-    kind: row.kind,
-    party: row.party,
-  }));
+  const hidden = await rampHidden(ctx, state);
+  const officeLists: (readonly ContestOffice[])[] = [];
+  const electionLists: (readonly ContestElection[])[] = [];
+  for (const stage of officeStages) {
+    officeLists.push(
+      (await readRows(ctx, stage, state, 'offices', OfficeFields))
+        .filter((row) => !hidden.has(row.slug))
+        .map((row) => ({
+          slug: row.slug,
+          title: row.title,
+          jurisdictionKey: row.jurisdiction_key,
+          districtKey: row.district_key,
+          officeTypeId: row.office_type_id,
+          seats: row.seats,
+          placeholder: row.placeholder,
+        })),
+    );
+    electionLists.push(
+      (await readRows(ctx, stage, state, 'elections', ElectionFields))
+        .filter((row) => !hidden.has(row.office_key))
+        .map((row) => ({
+          key: row.source_key,
+          officeSlug: row.office_key,
+          date: row.election_date,
+          kind: row.kind,
+          party: row.party,
+        })),
+    );
+  }
+  const offices: ContestOffice[] = firstByKey(officeLists, (row) => row.slug);
+  const elections: ContestElection[] = firstByKey(electionLists, (row) => row.key);
   const tracks: ContestTrack[] = (
     await readRows(ctx, 's05-deadlines', state, 'filing_tracks', TrackFields)
   ).map((row) => ({

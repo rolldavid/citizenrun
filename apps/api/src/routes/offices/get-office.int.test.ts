@@ -29,7 +29,7 @@ import {
 import type { ErrorCode, OfficeDetail, OfficeScoringInput } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
 import { asc, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { civicReadContextOf, loadOfficeSummaries } from '../../services/civic/loaders.ts';
 import {
   insertCoveredCycle,
@@ -40,6 +40,11 @@ import {
   countDeclaredRunners,
   listDeclaredRunners,
 } from '../../services/offices/declared-runners.ts';
+import { loadOfficeDetail } from '../../services/offices/get-office.ts';
+import { buildWinPathMoney } from '../../services/offices/win-path-money.ts';
+import type * as WinPathMoney from '../../services/offices/win-path-money.ts';
+import { buildWinPathRecord } from '../../services/offices/win-path-record.ts';
+import type * as WinPathRecord from '../../services/offices/win-path-record.ts';
 import { resetRecordContextCache } from '../../services/records/context.ts';
 import {
   insertRecordFixture,
@@ -49,6 +54,21 @@ import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// The win path's two builders, through the module seam: the real ones unless a test says otherwise.
+vi.mock('../../services/offices/win-path-money.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof WinPathMoney>();
+  return { ...actual, buildWinPathMoney: vi.fn(actual.buildWinPathMoney) };
+});
+vi.mock('../../services/offices/win-path-record.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof WinPathRecord>();
+  return { ...actual, buildWinPathRecord: vi.fn(actual.buildWinPathRecord) };
+});
+
+afterEach(() => {
+  vi.mocked(buildWinPathMoney).mockClear();
+  vi.mocked(buildWinPathRecord).mockClear();
+});
 
 // E-OFF-01: TEST-api-OFF for GET /v1/offices/:idOrSlug. Every civic row is a factory row of ZZ.
 const SECOND_MS = 1000;
@@ -1382,6 +1402,194 @@ describe('GET /v1/offices/:idOrSlug record pointer', () => {
     expect(detail.officeholders.map((h) => h.recordPointer)).toEqual([
       { countedVotes: 6, issuesCounted: null },
       { countedVotes: 6, issuesCounted: null },
+    ]);
+  });
+});
+
+describe('GET /v1/offices/:idOrSlug win path', () => {
+  const NOT_SHOWN = new Set(['not_known', 'not_shown']);
+
+  it('winPath is present for every office', async () => {
+    const placeholder = await cityOffice({ placeholder: true });
+    const bare = await cityOffice(
+      {},
+      { jurisdiction: { website: 'https://example.test/fixture-city' } },
+    );
+    for (const office of [placeholder, bare]) {
+      const detail = await detailOf(office.slug);
+      const { winPath } = detail;
+      for (const part of [
+        winPath.result,
+        winPath.votes,
+        winPath.money,
+        winPath.record,
+        winPath.ballot,
+      ]) {
+        expect(NOT_SHOWN.has(part.status)).toBe(true);
+      }
+      expect(detail.winLine.notKnown).toEqual(['result', 'votes', 'ballot']);
+    }
+    const bareDetail = await detailOf(bare.slug);
+    expect(bareDetail.winPath.result.checkUrl).toBe('https://example.test/fixture-city');
+    expect(bareDetail.winPath.ballot.checkUrl).toBe('https://example.test/fixture-city');
+  });
+
+  it('parts a, b and e come from the rows of the read', async () => {
+    const { db } = testApp.deps;
+    const office = await cityOffice({ votesToWin: 2200, votesEstimated: true });
+    const election = await electionWithTrack(office.id, {
+      electionDay: 120,
+      opensDay: -5,
+      closesDay: 20,
+      closesTime: '12:00',
+    });
+    await db.execute(
+      sql`update filing_tracks set fee_cents = 5000, signatures = 50 where election_id = ${election.id}::uuid`,
+    );
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      totalVotes: 52000,
+      marginVotes: 5400,
+      contested: true,
+      certified: true,
+    });
+    const { winPath } = await detailOf(office.slug);
+    expect(winPath.result).toMatchObject({
+      status: 'known',
+      general: { marginVotes: 5400, marginPoints: 10.4 },
+      retention: null,
+    });
+    expect(winPath.votes).toMatchObject({
+      status: 'known',
+      votesToWin: 2200,
+      estimated: true,
+      basis: 'estimate',
+      electionDate: day(120),
+    });
+    expect(winPath.ballot).toMatchObject({
+      status: 'known',
+      electionDate: day(120),
+      deadline: { date: day(20), time: '12:00', timezone: ZONE },
+      filingStatus: 'open',
+      feeCents: 5000,
+      signatures: 50,
+    });
+  });
+
+  it('the stubs leave money and record not_shown', async () => {
+    const { db } = testApp.deps;
+    const office = await cityOffice();
+    const holder = await insertPerson(db, { name: 'Fixture Holder' });
+    await insertOfficeholder(db, { officeId: office.id, personId: holder.id });
+    const { auth } = await signedIn();
+    for (const options of [{}, { auth }]) {
+      const { winPath, winLine } = await detailOf(office.slug, options);
+      expect(winPath.money).toEqual({
+        status: 'not_shown',
+        holders: [],
+        benchmark: null,
+        checkUrl: null,
+      });
+      expect(winPath.record).toEqual({
+        status: 'not_shown',
+        personId: null,
+        name: null,
+        topics: [],
+        recordHref: null,
+        checkUrl: null,
+      });
+      expect(winLine.money).toBeNull();
+      expect(winLine.record).toBeNull();
+    }
+    // The builders were given the holder up next.
+    const input = vi.mocked(buildWinPathMoney).mock.calls[0]?.[1];
+    expect(input?.holdersUpNext).toEqual([
+      {
+        personId: holder.id,
+        slug: holder.slug,
+        name: 'Fixture Holder',
+        cashOnHandCents: null,
+        cashAsOf: null,
+      },
+    ]);
+  });
+
+  it('no-store when a part is known', async () => {
+    const office = await cityOffice();
+    const logged = await get(office.slug);
+    expect(logged.headers.get('cache-control')).toBe('private, no-cache');
+    vi.mocked(buildWinPathMoney).mockResolvedValueOnce({
+      status: 'known',
+      holders: [],
+      benchmark: null,
+      checkUrl: null,
+    });
+    const money = await get(office.slug);
+    expect(money.status).toBe(200);
+    expect(money.headers.get('cache-control')).toBe('no-store');
+    expect(OfficeDetailSchema.parse(await money.json()).winPath.money.status).toBe('known');
+    vi.mocked(buildWinPathRecord).mockResolvedValueOnce({
+      status: 'known',
+      personId: null,
+      name: null,
+      topics: [],
+      recordHref: null,
+      checkUrl: null,
+    });
+    const record = await get(office.slug);
+    expect(record.headers.get('cache-control')).toBe('no-store');
+    // A not_known part keeps the logged-out header.
+    vi.mocked(buildWinPathMoney).mockResolvedValueOnce({
+      status: 'not_known',
+      holders: [],
+      benchmark: null,
+      checkUrl: 'https://www.fec.gov/data/candidates/',
+    });
+    expect((await get(office.slug)).headers.get('cache-control')).toBe('private, no-cache');
+  });
+
+  it("the public page's win path equals the logged-out read", async () => {
+    const { db } = testApp.deps;
+    const office = await cityOffice({ votesToWin: 900, votesEstimated: false });
+    const ids = await issueIds();
+    await setOfficeIssues(db, office.id, [{ issueId: at(ids, 3), relevance: 3 }]);
+    const holder = await insertPerson(db, { name: 'Fixture Holder' });
+    await insertOfficeholder(db, { officeId: office.id, personId: holder.id });
+    const now = testApp.deps.clock.now();
+    const read = (publicPage: boolean) =>
+      loadOfficeDetail(testApp.deps, {
+        idOrSlug: office.slug,
+        viewerId: null,
+        singleIssueId: null,
+        now,
+        publicPage,
+      });
+    const loggedOut = await read(false);
+    const publicPage = await read(true);
+    expect(publicPage?.winPath).toEqual(loggedOut?.winPath);
+    expect(publicPage?.winLine).toEqual(loggedOut?.winLine);
+    // Both read part (d) on the office's impactIssueId.
+    const calls = vi.mocked(buildWinPathRecord).mock.calls.map((call) => call[1]);
+    expect(calls.map((call) => [call.publicPage, call.viewerIssueIds])).toEqual([
+      [false, [at(ids, 3)]],
+      [true, [at(ids, 3)]],
+    ]);
+  });
+
+  it("a signed-in viewer's issues reach the record part, starred first", async () => {
+    const { db } = testApp.deps;
+    const office = await cityOffice();
+    const ids = await issueIds();
+    const { userId, auth } = await signedIn();
+    await setUserIssues(db, userId, [
+      { issueId: at(ids, 0), starred: false },
+      { issueId: at(ids, 2), starred: true },
+    ]);
+    await detailOf(office.slug, { auth });
+    expect(vi.mocked(buildWinPathRecord).mock.calls[0]?.[1].viewerIssueIds).toEqual([
+      at(ids, 2),
+      at(ids, 0),
     ]);
   });
 });

@@ -1,0 +1,69 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "STATEFP20": "99",
+        "COUNTYFP20": "001",
+        "VTDST20": "000001",
+        "GEOID20": "99001000001",
+        "VTDI20": "A",
+        "NAME20": "Fixture North",
+        "NAMELSAD20": "Fixture North Voting District",
+        "LSAD20": "00",
+        "MTFCC20": "G5240",
+        "FUNCSTAT20": "N"
+      },
+      "geometry": { "type": "Polygon", "coordinates": [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "STATEFP20": "99",
+        "COUNTYFP20": "001",
+        "VTDST20": "000002",
+        "GEOID20": "99001000002",
+        "VTDI20": "A",
+        "NAME20": "Fixture 1",
+        "NAMELSAD20": "Fixture 1 Voting District",
+        "LSAD20": "00",
+        "MTFCC20": "G5240",
+        "FUNCSTAT20": "N"
+      },
+      "geometry": { "type": "Polygon", "coordinates": [[[1, 0], [2, 0], [2, 1], [1, 1], [1, 0]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "STATEFP20": "99",
+        "COUNTYFP20": "003",
+        "VTDST20": "000001",
+        "GEOID20": "99003000001",
+        "VTDI20": "A",
+        "NAME20": "Fixture 1",
+        "NAMELSAD20": "Fixture 1 Voting District",
+        "LSAD20": "00",
+        "MTFCC20": "G5240",
+        "FUNCSTAT20": "N"
+      },
+      "geometry": { "type": "Polygon", "coordinates": [[[0, 1], [1, 1], [1, 2], [0, 2], [0, 1]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "STATEFP20": "99",
+        "COUNTYFP20": "003",
+        "VTDST20": "ZZZZZZ",
+        "GEOID20": "99003ZZZZZZ",
+        "VTDI20": "P",
+        "NAME20": "Voting Districts not defined",
+        "NAMELSAD20": "Voting Districts not defined",
+        "LSAD20": "00",
+        "MTFCC20": "G5240",
+        "FUNCSTAT20": "N"
+      },
+      "geometry": { "type": "Polygon", "coordinates": [[[1, 1], [2, 1], [2, 2], [1, 2], [1, 1]]] }
+    }
+  ]
+}

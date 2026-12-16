@@ -9,6 +9,7 @@ import type { CommitteeDetailReachItem } from './committeeDetailReachItem.ts';
 import type { CommitteeDetailRegistrant } from './committeeDetailRegistrant.ts';
 import type { CommitteeDetailReportedItem } from './committeeDetailReportedItem.ts';
 import type { CommitteeDetailShownTotalsItem } from './committeeDetailShownTotalsItem.ts';
+import type { CommitteeDetailSourcesItem } from './committeeDetailSourcesItem.ts';
 import type { CommitteeDetailStateLobbyingItem } from './committeeDetailStateLobbyingItem.ts';
 import type { CommitteeDetailTopicsItem } from './committeeDetailTopicsItem.ts';
 import type { CommitteeDetailTransfersItem } from './committeeDetailTransfersItem.ts';
@@ -34,6 +35,7 @@ export interface CommitteeDetail {
   filers: CommitteeDetailFilersItem[];
   /** @nullable */
   registrant: CommitteeDetailRegistrant;
+  sources: CommitteeDetailSourcesItem[];
   stateLobbying: CommitteeDetailStateLobbyingItem[];
   links: ReceiptLink[];
   changes: CorrectionItem[];

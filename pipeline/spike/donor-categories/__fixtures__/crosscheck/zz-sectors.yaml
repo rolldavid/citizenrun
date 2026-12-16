@@ -1,0 +1,46 @@
+# Synthetic sector map for the cross-check fixtures: the fixture codes table's sectors against the
+# scheme's codes. A NAICS code not listed falls to its nearest listed ancestor.
+map_version: fixture-1
+checked_against_codes_table: true
+credit: 'Fixture credit line: synthetic tables, no real data.'
+sectors:
+  - key: fixture-a
+    their_sectors: [Fixture Sector A]
+    ours: [naics-11]
+  - key: fixture-b
+    their_sectors: [Fixture Sector B]
+    ours:
+      - naics-21
+      - naics-22
+      - naics-23
+      - naics-31-33
+      - naics-42
+      - naics-44-45
+      - naics-48-49
+      - naics-51
+      - naics-52
+      - naics-53
+      - naics-54
+      - naics-55
+      - naics-56
+      - naics-61
+      - naics-62
+      - naics-71
+      - naics-72
+      - naics-81
+      - naics-92
+  - key: fixture-r
+    their_sectors: [Fixture Sector R]
+    ours: [st-retired]
+skipped_their_sectors: [Fixture Sector Skip]
+skipped_ours:
+  - ig-labor
+  - ig-business-assoc
+  - ig-professional-assoc
+  - ig-advocacy
+  - ig-political
+  - ig-party
+  - ig-candidate
+  - ig-leadership-pac
+  - ig-nonconnected
+  - st-not-employed

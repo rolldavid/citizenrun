@@ -36,6 +36,7 @@ import { dataDir, repoRoot } from './lib/paths.ts';
 import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
 import type { LocalRunOptions } from './records/local.ts';
+import type { MinutesDiscoveryOptions, MinutesRunOptions } from './records/minutes.ts';
 import type { LocalDiscoverOptions } from './records/local-discover.ts';
 import type { IntakeReport, LocalIntakeOptions } from './records/local-intake.ts';
 import { localFiles } from './records/__fixtures__/local/zz-local.ts';
@@ -272,6 +273,7 @@ describe('the command line', () => {
         'sample-bundle',
         'snapshots',
         'spike-labels',
+        'spike-donors',
         'spike-fec-selftest',
         'reachability',
         'browser-probe',
@@ -301,6 +303,7 @@ describe('the command line', () => {
         'money-window',
         'money-exports pull',
         'money-state',
+        'money-categories',
         'promote',
         'coverage',
         'coverage-diff',
@@ -328,6 +331,7 @@ describe('the command line', () => {
         'records-intake',
         'records-daily-plan',
         'records-local',
+        'records-minutes',
         'records-build',
         'records-bundle',
         'records-audit',
@@ -525,17 +529,49 @@ describe('the command line', () => {
       0,
     );
     expect(calls[2]).toEqual({ states: ['OH'], dryRun: false, kinds: ['city', 'county'] });
+    // --budget-minutes bounds the search, as the base job runs it.
+    expect(await main(['wards', 'discover', '--state', 'TX', '--budget-minutes', '45'], deps)).toBe(
+      0,
+    );
+    expect(calls[3]).toEqual({
+      states: ['TX'],
+      dryRun: false,
+      kinds: ['city', 'county', 'school_district'],
+      budgetMinutes: 45,
+    });
     for (const bad of [
       ['wards', 'discover'],
       ['wards', 'discover', '--state', 'US'],
       ['wards', 'discover', '--state', 'CO', '--kinds', 'township'],
       ['wards', 'discover', '--state', 'CO', '--kinds', 'city,city'],
       ['wards', 'discover', '--state', 'CO', '--out', 'x'],
+      ['wards', 'discover', '--state', 'CO', '--budget-minutes', '0'],
+      ['wards', 'discover', '--state', 'CO', '--budget-minutes', '361'],
+      ['wards', 'discover', '--state', 'CO', '--budget-minutes', '1.5'],
+      ['wards', 'discover', '--state', 'CO', '--budget-minutes', 'ten'],
       ['wards', '--state', 'CO'],
     ]) {
       expect(await main(bad, deps), bad.join(' ')).toBe(2);
     }
-    expect(calls).toHaveLength(3);
+    expect(calls).toHaveLength(4);
+  });
+
+  it('wards discover prints the candidates a budgeted run left for the next', async () => {
+    const { deps } = fixtureDeps({
+      validateDataFiles: () => Promise.resolve(),
+      wardsDiscover: () =>
+        Promise.resolve({
+          lines: [{ state: 'TX', candidates: 300, accepted: 2, rejected: 40, remaining: 280 }],
+          added: 2,
+        }),
+    });
+    bucketCalls.memory = true;
+    expect(await main(['wards', 'discover', '--state', 'TX', '--budget-minutes', '45'], deps)).toBe(
+      0,
+    );
+    expect(printed).toContain(
+      'wards discover TX: candidates=300 accepted=2 rejected=40 remaining=280',
+    );
   });
 
   it('data/boundary_sources.yaml is sorted by key, as wards discover writes it', async () => {
@@ -635,12 +671,55 @@ describe('the command line', () => {
     expect(known.runs()).toBe(0);
   });
 
+  it('base --part websites, as the monthly websites job runs it, hands the part to the stage', async () => {
+    bucketCalls.memory = true;
+    const seen: [string, StageOptions][] = [];
+    const module: StageModule = {
+      id: 's01-base',
+      milestone: 1,
+      blockingChecks: [],
+      states: () => Promise.resolve(['DE', 'OR']),
+      run(_ctx, state, opts) {
+        seen.push([state, opts]);
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+    };
+    const { deps } = fixtureDeps({ stages: { ...defaultCliDeps().stages, base: module } });
+    // pipeline-base.yml's websites job: `pnpm run pipeline base --state "<ST>" --part websites`.
+    expect(await main(['base', '--state', 'OR', '--part', 'websites'], deps)).toBe(0);
+    expect(await main(['base', '--state', 'DE', '--part', 'websites', '--dry-run'], deps)).toBe(0);
+    expect(await main(['base', '--state', 'DE', '--dry-run'], deps)).toBe(0);
+    expect(seen.map(([state, opts]) => [state, opts.dryRun, opts.part, opts.refresh])).toEqual([
+      ['OR', false, 'websites', undefined],
+      ['DE', true, 'websites', undefined],
+      ['DE', true, undefined, undefined],
+    ]);
+    expect(seen[2] !== undefined && 'part' in seen[2][1]).toBe(false);
+  });
+
+  it('base refuses a part other than websites or with --refresh, and another stage refuses --part', async () => {
+    const base = stubStage(['NC']);
+    const known = stubStage(['NC']);
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, base: base.module, known: known.module },
+    });
+    expect(await main(['base', '--state', 'NC', '--part', 'other'], deps)).toBe(2);
+    expect(await main(['base', '--state', 'NC', '--part', 'Websites'], deps)).toBe(2);
+    expect(await main(['base', '--state', 'NC', '--part', 'medsl'], deps)).toBe(2);
+    expect(
+      await main(['base', '--state', 'NC', '--part', 'websites', '--refresh', 'budgets'], deps),
+    ).toBe(2);
+    expect(await main(['known', '--state', 'NC', '--part', 'websites'], deps)).toBe(2);
+    expect(base.runs()).toBe(0);
+    expect(known.runs()).toBe(0);
+  });
+
   it('--help shows the refresh option on base alone', async () => {
     const { deps } = fixtureDeps();
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
     expect(help).toContain(
-      '  base [--state <ST,ST|all|US>] [--dry-run] [--plan-out <path>] [--refresh budgets]',
+      '  base [--state <ST,ST|all|US>] [--dry-run] [--plan-out <path>] [--refresh budgets] [--part websites]',
     );
     expect(help).toContain('  known [--state <ST,ST|all>] [--dry-run] [--plan-out <path>]\n');
   });
@@ -2336,7 +2415,10 @@ describe('the records ingest commands', () => {
     );
     expect(help).toContain('  records-daily-plan\n');
     expect(help).toContain(
-      '  records-local --state <ST,ST|all> [--dry-run], records-local --plan, records-local --daily [--dry-run], records-local --discover --out <dir> [--names-file <path>], or records-local --intake --client <slug> --out <dir> [--save-fixtures]\n',
+      '  records-minutes --state <ST,ST|all> [--dry-run], or records-minutes --discover --state <ST,ST|all> [--max-units <n>] [--dry-run]\n',
+    );
+    expect(help).toContain(
+      '  records-local --state <ST,ST|all> [--with-discovery] [--dry-run], records-local --plan, records-local --daily [--dry-run], records-local --socrata-catalog [--dry-run], records-local --discover --out <dir> [--names-file <path>], or records-local --intake --client <slug> --out <dir> [--save-fixtures]\n',
     );
   });
 
@@ -2767,7 +2849,28 @@ describe('the records commands', { timeout: 30_000 }, () => {
     });
     expect(await main(['records-documents', '--scope', 'all', '--if-changed'], deps)).toBe(0);
     expect(made).toEqual([{ ifChanged: true }]);
-    expect(scopes).toEqual(['US', 'WA', 'NY', 'WV']);
+    expect(scopes).toEqual([
+      'US',
+      'WA',
+      'NY',
+      'WV',
+      'SC',
+      'OK',
+      'KY',
+      'NV',
+      'NH',
+      'ND',
+      'AR',
+      'DC',
+      'VT',
+      'TX',
+      'CA',
+      'FL',
+      'GA',
+      'IL',
+      'MN',
+      'CT',
+    ]);
     expect(printed.at(-1)).toBe('changed=false');
   });
 
@@ -3027,6 +3130,100 @@ describe('records-local --state and --plan', () => {
       recordsLocalFiles: () => localFiles(),
     });
     expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(1);
+  });
+});
+
+describe('records-local --with-discovery and --socrata-catalog, and records-minutes', () => {
+  function minutesDeps(opts: { refuseEnv?: boolean } = {}) {
+    const local: LocalRunOptions[] = [];
+    const minutes: MinutesRunOptions[] = [];
+    const discovers: MinutesDiscoveryOptions[] = [];
+    const { deps, lines } = fixtureDeps({
+      // These cases read the command line only; the data files are checked by their own tests.
+      validateDataFiles: () => Promise.resolve(),
+      recordsLocalFiles: () => localFiles(),
+      runRecordsLocal: (_ctx: RunContext, run: LocalRunOptions) => {
+        local.push(run);
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+      runRecordsMinutes: (_ctx: RunContext, run: MinutesRunOptions) => {
+        minutes.push(run);
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+      runMinutesDiscovery: (_ctx: RunContext, run: MinutesDiscoveryOptions) => {
+        discovers.push(run);
+        return Promise.resolve([]);
+      },
+      searchVoteSets: () => Promise.resolve([]),
+      ...(opts.refuseEnv === true
+        ? {
+            loadEnv: () => {
+              throw new Error('a refused argument reads no environment');
+            },
+          }
+        : {}),
+    });
+    return { deps, lines, local, minutes, discovers };
+  }
+
+  it("records-local --state all --with-discovery continues the month's discovery", async () => {
+    bucketCalls.memory = true;
+    const { deps, local } = minutesDeps();
+    expect(await main(['records-local', '--state', 'all', '--with-discovery'], deps)).toBe(0);
+    expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(0);
+    expect(local.map((run) => [run.states, run.withDiscovery])).toEqual([
+      ['all', true],
+      [['ZZ'], undefined],
+    ]);
+  });
+
+  it("records-local --socrata-catalog writes the month's candidates and requests no set", async () => {
+    bucketCalls.memory = true;
+    const { deps, local } = minutesDeps();
+    expect(await main(['records-local', '--socrata-catalog'], deps)).toBe(0);
+    expect(local).toEqual([]);
+    const written = bucketCalls.made.at(-1);
+    const keys = written === undefined ? [] : written.keys();
+    expect(
+      keys.some((key) => /^reports\/records\/discovery\/\d{4}-\d{2}\/socrata\.json$/.test(key)),
+    ).toBe(true);
+  });
+
+  it('records-minutes --state and --discover parse', async () => {
+    bucketCalls.memory = true;
+    const { deps, minutes, discovers } = minutesDeps();
+    expect(await main(['records-minutes', '--state', 'all'], deps)).toBe(0);
+    expect(await main(['records-minutes', '--state=ZZ', '--dry-run'], deps)).toBe(0);
+    expect(
+      await main(['records-minutes', '--discover', '--state', 'all', '--max-units', '400'], deps),
+    ).toBe(0);
+    expect(await main(['records-minutes', '--discover', '--state', 'WA,ZZ'], deps)).toBe(0);
+    expect(minutes.map((run) => run.states)).toEqual(['all', ['ZZ']]);
+    expect(discovers.map((run) => [run.states, run.maxUnits])).toEqual([
+      ['all', 400],
+      [['WA', 'ZZ'], 400],
+    ]);
+  });
+
+  it('any other records-minutes or switch form exits 2 before the environment', async () => {
+    const { deps, local, minutes, discovers } = minutesDeps({ refuseEnv: true });
+    for (const argv of [
+      ['records-minutes'],
+      ['records-minutes', '--state', 'zz'],
+      ['records-minutes', '--state', 'ZZ', '--max-units', '5'],
+      ['records-minutes', '--discover', '--state', 'ZZ', '--max-units', '0'],
+      ['records-minutes', '--discover'],
+      ['records-minutes', '--minutes-states', 'ZZ'],
+      ['records-minutes', '--state', 'ZZ', '--scope', 'ZZ'],
+      ['records-local', '--with-discovery'],
+      ['records-local', '--plan', '--with-discovery'],
+      ['records-local', '--socrata-catalog', '--state', 'ZZ'],
+      ['records-local', '--local-with-discovery=on', '--state', 'ZZ'],
+      ['records-local', '--discover', '--out', 'x', '--with-discovery'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect([...local, ...minutes, ...discovers]).toEqual([]);
   });
 });
 
@@ -3420,5 +3617,68 @@ describe('money-lobbying', { timeout: 30_000 }, () => {
       await main(['money-lobbying', '--state', 'WA', '--draft', '--out', inside], refused.deps),
     ).toBe(2);
     expect(existsSync(join(inside, 'summary.json'))).toBe(false);
+  });
+});
+
+describe('money-categories', { timeout: 30_000 }, () => {
+  /** Deps whose environment must never be read: a refused argument stops before it. */
+  function noEnvDeps() {
+    return fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a refused argument reads no environment');
+      },
+    });
+  }
+
+  it('--help lists money-categories with its options', async () => {
+    const { deps } = noEnvDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  money-categories [--increments] [--bulk [--if-changed] [--cycle <yyyy>]] [--build] [--check] [--draft --out <dir>] [--dry-run]',
+    );
+  });
+
+  it('refuses a form it does not take before reading the environment', async () => {
+    const { deps } = noEnvDeps();
+    for (const argv of [
+      ['money-categories'],
+      ['money-categories', '--dry-run'],
+      ['money-categories', '--if-changed'],
+      ['money-categories', '--build', '--cycle', '2026'],
+      ['money-categories', '--bulk', '--cycle', '1999'],
+      ['money-categories', '--draft'],
+      ['money-categories', '--draft', '--out', dir, '--dry-run'],
+      ['money-categories', '--build', '--state', 'US'],
+      ['money-categories', '--build', '--build'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+  });
+
+  it('--build --dry-run with no money-build output skips, writes nothing and prints changed=false', async () => {
+    bucketCalls.memory = true;
+    const written: string[] = [];
+    vi.spyOn(process.stdout, 'write').mockImplementation((chunk: string | Uint8Array) => {
+      written.push(String(chunk));
+      return true;
+    });
+    const { deps, lines } = fixtureDeps();
+    expect(await main(['money-categories', '--build', '--dry-run'], deps)).toBe(0);
+    expect(written.filter((line) => line.startsWith('changed='))).toEqual(['changed=false\n']);
+    expect(bucketCalls.made[0]?.keys()).toEqual([]);
+    expect(events(lines, 'categories.build_skipped')).toMatchObject([
+      { reason: 'input:s07-funding' },
+    ]);
+    expect(events(lines, 'stage.skipped')).toMatchObject([{ stage: 's07-money-categories' }]);
+  });
+
+  it('--check reads the switch as its own and makes no request', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('--check makes no request')),
+    });
+    // Nothing is stored in the fixture bucket, so every quote fails to ground.
+    expect(await main(['money-categories', '--check'], deps)).toBe(1);
+    expect(events(lines, 'categories.check')).toMatchObject([{ grounded: 0 }]);
   });
 });

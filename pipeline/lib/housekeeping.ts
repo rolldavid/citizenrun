@@ -115,6 +115,16 @@ const TXN_CYCLE = /^funding-private\/txn\/(\d{4})\//;
 const FIXTURE_CAPTURE_DAYS = 14;
 /** The owner's equal-treatment figures are kept 400 days by LastModified (12a section 13). */
 const EQUAL_TREATMENT_DAYS = 400;
+/**
+ * The contributor classifier's private files (D-946): the partials are kept while their cycle is
+ * loaded, the review samples 400 days by LastModified (their keys carry a run id, not a date), and
+ * the queue, rewritten by every run, is never deleted here.
+ */
+const CATEGORY_PARTIALS_PREFIX = 'funding-private/categories/partials/';
+const CATEGORY_PARTIALS_CYCLE = /^funding-private\/categories\/partials\/(\d{4})\//;
+const CATEGORY_REVIEW_PREFIX = 'funding-private/categories/review/';
+const CATEGORY_REVIEW_KEY = /^funding-private\/categories\/review\/[A-Za-z0-9-]{1,64}\.ndjson\.gz$/;
+const CATEGORY_REVIEW_DAYS = 400;
 const VERSION_MAP_FILE = /^pipeline-state\/records\/version-map\/[a-z]{2}-[a-z]+\.ndjson\.gz$/;
 const FINDINGS_HASH = /^labels\/findings\/([0-9a-f]{64})\//;
 const PAGE_HASH = /^funding-private\/pages\/[^/]+\/([0-9a-f]{64})\.(html|json)$/;
@@ -144,6 +154,8 @@ export type HousekeepingReport = {
   readonly opsSnapshots: number;
   readonly fundingTxn: number;
   readonly fundingPages: number;
+  readonly categoryPartials: number;
+  readonly categoryReviews: number;
   readonly equalTreatment: number;
   readonly fixtureCaptures: number;
 };
@@ -636,7 +648,9 @@ function expiredPages(
  * folder included; `raw/fec-filings/` objects whose LastModified is more than 7 days before `now`,
  * but never one of a committee the raw backfill has yet to consume (`rawBackfillKeeps`);
  * `funding-private/txn/` objects of a cycle not in `money_scopes.cycles` of the last published
- * `money` bundle (none without one); `funding-private/pages/` copies no decision names, 400 days
+ * `money` bundle (none without one), and `funding-private/categories/partials/` objects of such a
+ * cycle the same way; `funding-private/categories/review/` samples more than 400 days old by
+ * LastModified (never the classifier's queue); `funding-private/pages/` copies no decision names, 400 days
  * after their last naming, which `pipeline-state/funding/pages-named.json` records;
  * `funding-private/equal-treatment/` files more than 400 days old by LastModified; never a
  * `cache/` object the records keep set holds (`recordsKeepSet`), whatever its age; the daily
@@ -771,16 +785,30 @@ export async function housekeeping(
     .map((info) => info.key);
 
   const txnObjects = await listAll(bucket, MONEY_PREFIXES.txn);
-  const cycles = txnObjects.length > 0 ? await publishedMoneyCycles(bucket, log) : null;
-  const fundingTxn =
+  const partialObjects = await listAll(bucket, CATEGORY_PARTIALS_PREFIX);
+  const cycles =
+    txnObjects.length > 0 || partialObjects.length > 0
+      ? await publishedMoneyCycles(bucket, log)
+      : null;
+  /** The keys whose cycle, read by `pattern`, is not a loaded cycle; none without a published bundle. */
+  const unloaded = (objects: readonly ObjectInfo[], pattern: RegExp): string[] =>
     cycles === null
       ? []
-      : txnObjects
+      : objects
           .filter((info) => {
-            const cycle = TXN_CYCLE.exec(info.key)?.[1];
+            const cycle = pattern.exec(info.key)?.[1];
             return cycle !== undefined && !cycles.has(Number(cycle));
           })
           .map((info) => info.key);
+  const fundingTxn = unloaded(txnObjects, TXN_CYCLE);
+  const categoryPartials = unloaded(partialObjects, CATEGORY_PARTIALS_CYCLE);
+  const categoryReviews = (await listAll(bucket, CATEGORY_REVIEW_PREFIX))
+    .filter(
+      (info) =>
+        CATEGORY_REVIEW_KEY.test(info.key) &&
+        now.getTime() - info.lastModified.getTime() > CATEGORY_REVIEW_DAYS * DAY_MS,
+    )
+    .map((info) => info.key);
 
   const equalTreatment = (await listAll(bucket, RECORDS_PREFIXES.equalTreatment))
     .filter((info) => now.getTime() - info.lastModified.getTime() > EQUAL_TREATMENT_DAYS * DAY_MS)
@@ -865,6 +893,8 @@ export async function housekeeping(
     ...aiBatches,
     ...aiLedger,
     ...fundingTxn,
+    ...categoryPartials,
+    ...categoryReviews,
     ...fundingPages,
     ...equalTreatment,
     ...fixtureCaptures,
@@ -901,6 +931,8 @@ export async function housekeeping(
   });
   for (const [prefix, deleted] of [
     [MONEY_PREFIXES.txn, fundingTxn.length],
+    [CATEGORY_PARTIALS_PREFIX, categoryPartials.length],
+    [CATEGORY_REVIEW_PREFIX, categoryReviews.length],
     [MONEY_PREFIXES.pages, fundingPages.length],
     [RECORDS_PREFIXES.equalTreatment, equalTreatment.length],
   ] as const) {
@@ -925,6 +957,8 @@ export async function housekeeping(
     opsSnapshots: opsSnapshots.length,
     fundingTxn: fundingTxn.length,
     fundingPages: fundingPages.length,
+    categoryPartials: categoryPartials.length,
+    categoryReviews: categoryReviews.length,
     equalTreatment: equalTreatment.length,
     fixtureCaptures: fixtureCaptures.length,
   };

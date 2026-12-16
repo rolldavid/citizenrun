@@ -1,8 +1,8 @@
 {
   "kind": "derived",
-  "sha256": "4d33f87d170889da116ea1463617b486c8b885772f297f41d787d01c80035d06",
+  "sha256": "d6ca446ac826ce22792be65248997a107214d2bcbe5da881442aaa8e838ddd9d",
   "contentType": "application/json",
-  "description": "Local contests the results sources' committed fixtures name (Enhanced Voting exports, the county results table adapter and Colorado's statewide Clarity export), with the stage 1 units data/local-contests.yaml places them on",
+  "description": "Local contests the results sources' committed fixtures and stored exports name (Enhanced Voting, the county results table adapter, Colorado's statewide Clarity export, Oakland County's Clarity site), with the stage 1 units data/local-contests.yaml places them on",
   "inputs": [
     {
       "fixture": "pipeline/sources/__fixtures__/enhanced-voting/sacramento-county-ca-2022-General-data-cut.json",
@@ -19,10 +19,30 @@
     {
       "fixture": "pipeline/__fixtures__/state-results/co/detailxml-2024-11-05-cut.zip",
       "sha256": "2f5a61e6c30b658554ae0ddbe4e4588708c2398229626985f25017b9d75d1226"
+    },
+    {
+      "fixture": "pipeline/__fixtures__/state-results/mi/oakland-2024-08-06-detailxml-cut.zip",
+      "sha256": "17ec28db94b7648cbcad394ddf4dcee5876aba50d166842e6b0e3dffad270cc4"
+    },
+    {
+      "fixture": "pipeline/__fixtures__/state-results/mi/oakland-2024-11-05-detailxml-cut.zip",
+      "sha256": "b2a26a756673c52829227e8f069ea35eba0a0bb9a89ce69d2145f25e54fecd4a"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "mi-20240806/2026-12-09"
+    },
+    {
+      "dataset": "clarity-enr",
+      "edition": "mi-20241105/2026-12-15"
+    },
+    {
+      "fixture": "pipeline/sources/__fixtures__/enhanced-voting/volusia-county-fl-2026GeneralElection-data-cut.json",
+      "sha256": "c53969784ce28563bb86baa1aa4a8ffca3a752a2903cc565f9c09c846116563d"
     }
   ],
   "tool": {
-    "commit": "f9c28b6e15b64ca30cd050cdc7f27330d88990c6",
+    "commit": "03a6b3415c872d89eea156bab0c8f0456fd00333",
     "paths": [
       "pipeline/sources/enhanced-voting.ts",
       "pipeline/sources/state-results/table-adapter.ts",
@@ -30,6 +50,7 @@
       "pipeline/sources/state-results/co.ts",
       "pipeline/stages/contests/resolve.ts",
       "pipeline/stages/contests/rules.ts",
+      "pipeline/sources/state-results/contest.ts",
       "data/local-contests.yaml"
     ]
   }

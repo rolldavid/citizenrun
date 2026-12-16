@@ -1,0 +1,290 @@
+# Draft donor category rules for the measurement spike only (D-946). The published scheme and
+# rules are data/funding/donor-categories.yaml and data/funding/donor-category-rules.yaml.
+#
+# Every text is matched after normalisation: upper case, every character that is not a letter or a
+# digit becomes a space, spaces collapse, and in an employer text the legal-form words below are
+# dropped. A phrase matches whole words of the normalised text.
+#
+# Order (D-946): a status of the occupation, then a status of the employer, then the employer rules in
+# file order, then the occupation rules in file order. The first match decides.
+#
+# The basis of an industry rule is an entry of the 2022 NAICS index file (census-naics-2022 and
+# census-naics-index-2022). www.census.gov answered the NAICS pages with a challenge page on
+# 2026-12-15, so no index entry has been read: `index_entry` and `read_on` stay null until the
+# files are read (OI-local-fetches), and each rule names only the NAICS code it is meant to rest on.
+#
+# The category labels are model input for the spike's cost probe and are never shown; the
+# published names are read from the Census files.
+draft_version: spike-1
+
+categories:
+  - { code: naics-11, kind: industry, label: 'Agriculture, Forestry, Fishing and Hunting' }
+  - { code: naics-21, kind: industry, label: 'Mining, Quarrying, and Oil and Gas Extraction' }
+  - { code: naics-211, kind: industry, label: 'Oil and Gas Extraction' }
+  - { code: naics-22, kind: industry, label: 'Utilities' }
+  - { code: naics-23, kind: industry, label: 'Construction' }
+  - { code: naics-31-33, kind: industry, label: 'Manufacturing' }
+  - { code: naics-3254, kind: industry, label: 'Pharmaceutical and Medicine Manufacturing' }
+  - { code: naics-42, kind: industry, label: 'Wholesale Trade' }
+  - { code: naics-44-45, kind: industry, label: 'Retail Trade' }
+  - { code: naics-48-49, kind: industry, label: 'Transportation and Warehousing' }
+  - { code: naics-51, kind: industry, label: 'Information' }
+  - { code: naics-52, kind: industry, label: 'Finance and Insurance' }
+  - {
+      code: naics-523,
+      kind: industry,
+      label: 'Securities, Commodity Contracts, and Other Financial Investments and Related Activities',
+    }
+  - { code: naics-524, kind: industry, label: 'Insurance Carriers and Related Activities' }
+  - { code: naics-53, kind: industry, label: 'Real Estate and Rental and Leasing' }
+  - { code: naics-54, kind: industry, label: 'Professional, Scientific, and Technical Services' }
+  - { code: naics-5411, kind: industry, label: 'Legal Services' }
+  - { code: naics-55, kind: industry, label: 'Management of Companies and Enterprises' }
+  - {
+      code: naics-56,
+      kind: industry,
+      label: 'Administrative and Support and Waste Management and Remediation Services',
+    }
+  - { code: naics-61, kind: industry, label: 'Educational Services' }
+  - { code: naics-6111, kind: industry, label: 'Elementary and Secondary Schools' }
+  - { code: naics-62, kind: industry, label: 'Health Care and Social Assistance' }
+  - { code: naics-622, kind: industry, label: 'Hospitals' }
+  - { code: naics-71, kind: industry, label: 'Arts, Entertainment, and Recreation' }
+  - { code: naics-72, kind: industry, label: 'Accommodation and Food Services' }
+  - { code: naics-81, kind: industry, label: 'Other Services (except Public Administration)' }
+  - { code: naics-92, kind: industry, label: 'Public Administration' }
+  - {
+      code: ig-labor,
+      kind: interest_group,
+      label: 'Labor unions and similar labor organizations (NAICS 813930; FEC organisation type L)',
+    }
+  - {
+      code: ig-business-assoc,
+      kind: interest_group,
+      label: 'Business associations (NAICS 813910; FEC organisation type T)',
+    }
+  - {
+      code: ig-professional-assoc,
+      kind: interest_group,
+      label: 'Professional organizations (NAICS 813920)',
+    }
+  - { code: ig-advocacy, kind: interest_group, label: 'Social advocacy organizations (NAICS 8133)' }
+  - { code: ig-political, kind: interest_group, label: 'Political organizations (NAICS 813940)' }
+  - {
+      code: ig-party,
+      kind: interest_group,
+      label: 'Party committees (FEC committee types X, Y, Z)',
+    }
+  - {
+      code: ig-candidate,
+      kind: interest_group,
+      label: 'Candidate committees (FEC committee types H, S, P; designations P, A)',
+    }
+  - { code: ig-leadership-pac, kind: interest_group, label: 'Leadership PACs (FEC designation D)' }
+  - {
+      code: ig-nonconnected,
+      kind: interest_group,
+      label: 'Nonconnected committees (FEC committee types N, Q, O, U, V, W with no connected organisation)',
+    }
+  - { code: st-retired, kind: status, label: 'Retired' }
+  - { code: st-not-employed, kind: status, label: 'Not employed' }
+
+uninformative:
+  - NONE
+  - N A
+  - NA
+  - INFORMATION REQUESTED
+  - INFORMATION REQUESTED PER BEST EFFORTS
+  - REQUESTED
+  - BEST EFFORTS
+  - SELF
+  - SELF EMPLOYED
+  - SELFEMPLOYED
+
+legal_forms: [INC, LLC, LLP, LP, CORP, CORPORATION, CO, COMPANY, LTD, PC, PLLC, PA, PLC]
+
+stop_words: [THE, AND, FOR, INC, LLC, LLP, CORP, COMPANY, LTD, PLLC, PLC, OF, AT, IN, ON, TO, A, AN]
+
+status_rules:
+  - code: st-retired
+    occupation_exact: [RETIRED]
+    employer_exact: [RETIRED]
+    basis: { source: fec-indiv, field: OCCUPATION, read_on: 2026-12-15 }
+  - code: st-not-employed
+    occupation_exact: [NOT EMPLOYED, UNEMPLOYED, HOMEMAKER, STUDENT]
+    employer_exact: [NOT EMPLOYED, UNEMPLOYED, HOMEMAKER, STUDENT]
+    basis: { source: fec-indiv, field: OCCUPATION, read_on: 2026-12-15 }
+
+employer_rules:
+  - id: e-law
+    phrases: [LAW FIRM, LAW OFFICE, LAW OFFICES, LAW GROUP, ATTORNEYS AT LAW, ATTORNEY AT LAW]
+    code: naics-5411
+    basis: { source: census-naics-index-2022, naics: '5411', index_entry: null, read_on: null }
+  - id: e-hospital
+    phrases: [HOSPITAL, HOSPITALS]
+    code: naics-622
+    basis: { source: census-naics-index-2022, naics: '622', index_entry: null, read_on: null }
+  - id: e-school
+    phrases: [SCHOOL DISTRICT, PUBLIC SCHOOLS, HIGH SCHOOL, ELEMENTARY SCHOOL, MIDDLE SCHOOL]
+    code: naics-6111
+    basis: { source: census-naics-index-2022, naics: '6111', index_entry: null, read_on: null }
+  - id: e-university
+    phrases: [UNIVERSITY, COLLEGE]
+    code: naics-61
+    basis: { source: census-naics-index-2022, naics: '61', index_entry: null, read_on: null }
+  - id: e-farm
+    phrases: [FARM, FARMS, RANCH, RANCHES]
+    code: naics-11
+    basis: { source: census-naics-index-2022, naics: '11', index_entry: null, read_on: null }
+  - id: e-realty
+    phrases: [REALTY, REAL ESTATE, REALTORS]
+    code: naics-53
+    basis: { source: census-naics-index-2022, naics: '53', index_entry: null, read_on: null }
+  - id: e-insurance
+    phrases: [INSURANCE]
+    code: naics-524
+    basis: { source: census-naics-index-2022, naics: '524', index_entry: null, read_on: null }
+  - id: e-bank
+    phrases: [BANK, BANKS, BANCORP]
+    code: naics-52
+    basis: { source: census-naics-index-2022, naics: '52', index_entry: null, read_on: null }
+  - id: e-oil-gas
+    phrases: [OIL AND GAS, OIL GAS, PETROLEUM]
+    code: naics-211
+    basis: { source: census-naics-index-2022, naics: '211', index_entry: null, read_on: null }
+  - id: e-software
+    phrases: [SOFTWARE]
+    code: naics-51
+    basis: { source: census-naics-index-2022, naics: '51', index_entry: null, read_on: null }
+
+occupation_rules:
+  - id: o-attorney
+    phrases: [ATTORNEY, LAWYER, PARALEGAL]
+    code: naics-5411
+    basis: { source: census-naics-index-2022, naics: '5411', index_entry: null, read_on: null }
+  - id: o-health
+    phrases:
+      - PHYSICIAN
+      - SURGEON
+      - NURSE
+      - REGISTERED NURSE
+      - NURSE PRACTITIONER
+      - RN
+      - DENTIST
+      - ANESTHESIOLOGIST
+      - PSYCHIATRIST
+      - RADIOLOGIST
+      - PEDIATRICIAN
+    code: naics-62
+    basis: { source: census-naics-index-2022, naics: '62', index_entry: null, read_on: null }
+  - id: o-teacher
+    phrases: [TEACHER, SCHOOL TEACHER, SUBSTITUTE TEACHER]
+    code: naics-6111
+    basis: { source: census-naics-index-2022, naics: '6111', index_entry: null, read_on: null }
+  - id: o-professor
+    phrases: [PROFESSOR]
+    code: naics-61
+    basis: { source: census-naics-index-2022, naics: '61', index_entry: null, read_on: null }
+  - id: o-farmer
+    phrases: [FARMER, RANCHER, FARMING]
+    code: naics-11
+    basis: { source: census-naics-index-2022, naics: '11', index_entry: null, read_on: null }
+  - id: o-software
+    phrases: [SOFTWARE ENGINEER, SOFTWARE DEVELOPER, PROGRAMMER]
+    code: naics-51
+    basis: { source: census-naics-index-2022, naics: '51', index_entry: null, read_on: null }
+  - id: o-engineer
+    phrases: [ENGINEER]
+    code: naics-54
+    basis: { source: census-naics-index-2022, naics: '54', index_entry: null, read_on: null }
+  - id: o-real-estate
+    phrases: [REALTOR, REAL ESTATE]
+    code: naics-53
+    basis: { source: census-naics-index-2022, naics: '53', index_entry: null, read_on: null }
+  - id: o-insurance
+    phrases: [INSURANCE AGENT, INSURANCE BROKER, INSURANCE]
+    code: naics-524
+    basis: { source: census-naics-index-2022, naics: '524', index_entry: null, read_on: null }
+  - id: o-banker
+    phrases: [BANKER]
+    code: naics-52
+    basis: { source: census-naics-index-2022, naics: '52', index_entry: null, read_on: null }
+
+# The FEC's transaction type table (fec-transaction-types), read on 2026-12-15. A row of the indiv
+# file counts as an individual's receipt at the recipient when its type is included and its
+# ENTITY_TP is IND. Intermediary rows (15I, 15T, 24I, 24T) belong to the conduit, whose recipient
+# reports the same money as 15E; refunds and Native American Tribe rows are not receipts from an
+# individual.
+indiv_transaction_types:
+  include:
+    - {
+        code: '10',
+        description: 'Contribution to Independent Expenditure-Only Committees (Super PACs), Political Committees with non-contribution accounts (Hybrid PACs) and nonfederal party "soft money" accounts (1991-2002) from a person (individual, partnership, limited liability company, corporation, labor organization, or any other organization or group of persons)',
+      }
+    - {
+        code: '15',
+        description: 'Contribution to political committees (other than Super PACs and Hybrid PACs) from an individual, partnership or limited liability company',
+      }
+    - {
+        code: '15E',
+        description: 'Earmarked contributions to political committees (other than Super PACs and Hybrid PACs) from an individual, partnership or limited liability company',
+      }
+    - { code: '19', description: 'Electioneering communication donation received' }
+    - {
+        code: '30',
+        description: 'Convention Account receipt from an individual, partnership or limited liability company',
+      }
+    - { code: '30E', description: 'Convention Account - Earmarked receipt' }
+    - {
+        code: '31',
+        description: 'Headquarters Account receipt from an individual, partnership or limited liability company',
+      }
+    - { code: '31E', description: 'Headquarters Account - Earmarked receipt' }
+    - {
+        code: '32',
+        description: 'Recount Account receipt from an individual, partnership or limited liability company',
+      }
+    - { code: '32E', description: 'Recount Account - Earmarked receipt' }
+  exclude:
+    - { code: '11', description: 'Native American Tribe contribution' }
+    - { code: '15C', description: 'Contribution from candidate' }
+    - {
+        code: '15I',
+        description: "Earmarked contribution from an individual, partnership or limited liability company received by intermediary committee and passed on in the form of contributor's check (intermediary in)",
+      }
+    - {
+        code: '15T',
+        description: "Earmarked contribution from an individual, partnership or limited liability company received by intermediary committee and entered into intermediary's treasury (intermediary treasury in)",
+      }
+    - { code: '20Y', description: 'Nonfederal refund' }
+    - { code: '21Y', description: 'Native American Tribe refund' }
+    - {
+        code: '22Y',
+        description: 'Contribution refund to an individual, partnership or limited liability company',
+      }
+    - {
+        code: '24I',
+        description: "Earmarked contributor's check passed on by intermediary committee to intended recipient (intermediary out)",
+      }
+    - {
+        code: '24T',
+        description: "Earmarked contribution passed to intended recipient from intermediary's treasury (treasury out)",
+      }
+    - { code: '30T', description: 'Convention Account receipt from Native American Tribe' }
+    - { code: '31T', description: 'Headquarters Account receipt from Native American Tribe' }
+    - { code: '32T', description: 'Recount Account receipt from Native American Tribe' }
+    - { code: '40T', description: 'Convention Account refund to Native American Tribe' }
+    - {
+        code: '40Y',
+        description: 'Convention Account refund to an individual, partnership or limited liability company',
+      }
+    - { code: '41T', description: 'Headquarters Account refund to Native American Tribe' }
+    - {
+        code: '41Y',
+        description: 'Headquarters Account refund to an individual, partnership or limited liability company',
+      }
+    - { code: '42T', description: 'Recount Account refund to Native American Tribe' }
+    - {
+        code: '42Y',
+        description: 'Recount Account refund to an individual, partnership or limited liability company',
+      }

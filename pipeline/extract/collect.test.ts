@@ -46,7 +46,11 @@ import type { UnitRow } from './stage6-files.ts';
 import { runStage } from '../lib/runner.ts';
 import type { StageModule } from '../lib/runner.ts';
 import {
+  FIXTURE_MINUTES,
+  FIXTURE_MINUTES_ANSWER,
+  FIXTURE_MINUTES_BODY,
   FixtureLabels,
+  FixtureMinutes,
   QUOTE_DIRECTION,
   QUOTE_RENT,
   fixtureMeasure,
@@ -55,8 +59,23 @@ import {
   submitDeps,
 } from '../records/label-queue.fixtures.ts';
 import { readTagFindings } from '../records/label-collect.ts';
-import { customIdForLabel, runLabelSubmit, writeLabelQueue } from '../records/label-queue.ts';
+import {
+  customIdForLabel,
+  readLabelQueue,
+  runLabelSubmit,
+  writeLabelQueue,
+} from '../records/label-queue.ts';
+import { readMinutesFindings } from './minutes-collect.ts';
+import { runMinutesSubmit } from './minutes-submit.ts';
 import { runSubmit } from './submit.ts';
+import { DONOR_PROMPT_VERSION, donorCustomId, donorUserText } from '@citizenrun/ai';
+import { loadCategoryFiles } from '../lib/data-files-categories.ts';
+import { categoryInputHash, readCategoryCache } from '../money/categories/cache.ts';
+import {
+  readCategoryQueue,
+  runDonorSubmit,
+  writeCategoryQueue,
+} from '../money/categories/queue.ts';
 
 const MONTH = '2026-11';
 const COLLECT_NOW = new Date('2026-11-20T18:00:00.000Z');
@@ -689,6 +708,164 @@ describe('collect', () => {
     expect(await listOpenMarkers(bucket)).toEqual([]);
   });
 
+  it('MA and MB findings are written per text', async () => {
+    const bucket = createMemoryBucket();
+    const minutes = new FixtureMinutes();
+    const sha = await minutes.add(bucket);
+    const other = await minutes.add(bucket, {
+      ...FIXTURE_MINUTES,
+      text: `${FIXTURE_MINUTES.text}\nThe meeting adjourned at 9:12 p.m.`,
+    });
+    await writeLabelQueue(bucket, [
+      labelEntry('minutes_a', sha),
+      labelEntry('minutes_b', sha),
+      labelEntry('minutes_a', other),
+      labelEntry('minutes_b', other),
+    ]);
+    const ai = fakeAi();
+    const empty = { ...FIXTURE_MINUTES_ANSWER, items: [] };
+    ai.scriptMinutes(sha, 'A', {
+      kind: 'minutes',
+      output: FIXTURE_MINUTES_ANSWER,
+      usage: { inputTokens: 900, outputTokens: 300 },
+    });
+    ai.scriptMinutes(sha, 'B', { kind: 'minutes', output: FIXTURE_MINUTES_ANSWER });
+    ai.scriptMinutes(other, 'A', { kind: 'minutes', output: empty });
+    ai.scriptMinutes(other, 'B', { kind: 'schema_error' });
+    const submitted = await runMinutesSubmit(labelContext(bucket), {
+      ai,
+      budgetUsd: 42,
+      minutesBudgetUsd: 10,
+      resolve: minutes.resolve,
+    });
+    expect(submitted.batches).toHaveLength(1);
+    ai.endAllBatches();
+    const { log, lines } = captureLogger();
+    const report = await runCollect(labelContext(bucket, { now: COLLECT_NOW, log }), {
+      ai,
+      budgetUsd: 42,
+      rebuildStates: () => Promise.resolve(),
+    });
+    expect(report).toMatchObject({ ended: 1, items: 4, exitCode: 0 });
+    const ma = await readMinutesFindings(bucket, sha, 'MA');
+    expect(ma).toMatchObject({
+      kind: 'minutes_a',
+      pass: 'MA',
+      text_sha256: sha,
+      body: FIXTURE_MINUTES_BODY,
+      prompt_version: 'minutes-a-v1',
+      attempt: 1,
+      status: 'ok',
+      output: FIXTURE_MINUTES_ANSWER,
+      usage: { input_tokens: 900, output_tokens: 300 },
+    });
+    expect(await readMinutesFindings(bucket, sha, 'MB')).toMatchObject({
+      kind: 'minutes_b',
+      pass: 'MB',
+      prompt_version: 'minutes-b-v1',
+      status: 'ok',
+    });
+    expect(await readMinutesFindings(bucket, other, 'MA')).toMatchObject({
+      status: 'ok',
+      output: empty,
+    });
+    expect(await readMinutesFindings(bucket, other, 'MB')).toMatchObject({
+      status: 'invalid',
+      output: null,
+    });
+    expect(bucket.keys().filter((key) => key.startsWith(`labels/findings/${sha}/`))).toEqual([
+      `labels/findings/${sha}/MA.json`,
+      `labels/findings/${sha}/MB.json`,
+    ]);
+    // Every settle is on the minutes line; the minutes total sits beside the labels total.
+    const settles = (await readLedgerObjects(bucket, MONTH))
+      .flatMap((object) => object.entries)
+      .filter((e) => e.kind === 'settle');
+    expect(settles).toHaveLength(4);
+    expect(settles.every((e) => e.line === 'minutes')).toBe(true);
+    expect(await bucket.head('ai-ledger/2026-11/minutes-total.json')).not.toBeNull();
+    expect(lines.find((line) => line.parsed.event === 'ai_collect.done')?.parsed).toMatchObject({
+      minutesItems: 4,
+      labelItems: 0,
+    });
+    expect(await listOpenMarkers(bucket)).toEqual([]);
+    expect(await readLabelQueue(bucket)).toEqual([]);
+  });
+
+  it('a refusal and a double max_tokens are recorded', async () => {
+    const bucket = createMemoryBucket();
+    const minutes = new FixtureMinutes();
+    const sha = await minutes.add(bucket);
+    await writeLabelQueue(bucket, [labelEntry('minutes_a', sha), labelEntry('minutes_b', sha)]);
+    const ai = fakeAi();
+    ai.scriptMinutes(sha, 'A', { kind: 'refusal' });
+    ai.scriptMinutes(sha, 'B', { kind: 'max_tokens' });
+    const deps = { ai, budgetUsd: 42, minutesBudgetUsd: 10, resolve: minutes.resolve };
+    await runMinutesSubmit(labelContext(bucket, { runId: 'submit-1' }), deps);
+    ai.endAllBatches();
+    const collectDepsOf = { ai, budgetUsd: 42, rebuildStates: () => Promise.resolve() };
+    await runCollect(labelContext(bucket, { now: COLLECT_NOW, runId: 'collect-1' }), collectDepsOf);
+    // The refusal is "no value"; the first max_tokens stop writes nothing and is queued again at
+    // 6,000 tokens.
+    expect(await readMinutesFindings(bucket, sha, 'MA')).toMatchObject({
+      status: 'no_value',
+      output: null,
+    });
+    expect(await readMinutesFindings(bucket, sha, 'MB')).toBeNull();
+    const queued = await readLabelQueue(bucket);
+    expect(queued.map((e) => [e.kind, e.attempt])).toEqual([['minutes_b', 2]]);
+
+    const retry = await runMinutesSubmit(labelContext(bucket, { runId: 'submit-2' }), deps);
+    expect(retry.batches).toHaveLength(1);
+    const retried = ai.requests.filter((r) => r.key === `M${sha.slice(0, 40)}B`);
+    expect(retried.map((r) => (r.params as { max_tokens: number }).max_tokens)).toEqual([
+      3_000, 6_000,
+    ]);
+    ai.endAllBatches();
+    await runCollect(labelContext(bucket, { now: COLLECT_NOW, runId: 'collect-2' }), collectDepsOf);
+    expect(await readMinutesFindings(bucket, sha, 'MB')).toMatchObject({
+      status: 'truncated',
+      attempt: 2,
+      output: null,
+    });
+    expect(await readLabelQueue(bucket)).toEqual([]);
+  });
+
+  it('an errored minutes pass settles at zero and goes back in the queue', async () => {
+    const bucket = createMemoryBucket();
+    const minutes = new FixtureMinutes();
+    const sha = await minutes.add(bucket);
+    await writeLabelQueue(bucket, [labelEntry('minutes_a', sha), labelEntry('minutes_b', sha)]);
+    const ai = fakeAi();
+    ai.scriptMinutes(sha, 'A', { kind: 'errored' });
+    ai.scriptMinutes(sha, 'B', { kind: 'expired' });
+    await runMinutesSubmit(labelContext(bucket), {
+      ai,
+      budgetUsd: 42,
+      minutesBudgetUsd: 10,
+      resolve: minutes.resolve,
+    });
+    ai.endAllBatches();
+    await runCollect(labelContext(bucket, { now: COLLECT_NOW, runId: 'collect-1' }), {
+      ai,
+      budgetUsd: 42,
+      rebuildStates: () => Promise.resolve(),
+    });
+    expect(await readMinutesFindings(bucket, sha, 'MA')).toBeNull();
+    expect(await readMinutesFindings(bucket, sha, 'MB')).toBeNull();
+    expect((await readLabelQueue(bucket)).map((e) => [e.kind, e.attempt])).toEqual([
+      ['minutes_a', 1],
+      ['minutes_b', 1],
+    ]);
+    const settles = (await readLedgerObjects(bucket, MONTH))
+      .flatMap((object) => object.entries)
+      .filter((e) => e.kind === 'settle');
+    expect(settles.map((e) => [e.line, e.micro_usd])).toEqual([
+      ['minutes', 0],
+      ['minutes', 0],
+    ]);
+  });
+
   it('a page batch is unchanged: its entries settle on pages and no labels total without the cap', async () => {
     const bucket = createMemoryBucket();
     const [entry] = await seed(bucket, [PAGE]);
@@ -826,3 +1003,86 @@ async function writeBatch(
   });
   return batchId;
 }
+
+describe('donor category batches', () => {
+  it('donor items settle on the donors line', async () => {
+    const files = await loadCategoryFiles();
+    const bucket = createMemoryBucket();
+    const text = 'FIXTURE HOSPITAL GROUP 1';
+    const hash = categoryInputHash(
+      files.scheme.scheme_version,
+      DONOR_PROMPT_VERSION,
+      'employer',
+      text,
+    );
+    await writeCategoryQueue(bucket, [
+      {
+        hash,
+        field: 'employer',
+        text,
+        cents: 5000,
+        scheme_version: files.scheme.scheme_version,
+        prompt_version: DONOR_PROMPT_VERSION,
+        attempt: 1,
+        batch_id: null,
+        enqueued_on: '2026-11-20',
+      },
+    ]);
+    // A page entry rides in the same run, in its own batch.
+    const [page] = await seed(bucket, [PAGE]);
+    if (page === undefined) throw new Error('expected a page entry');
+    const ai = fakeAi();
+    const customId = donorCustomId(donorUserText([{ n: 1, field: 'employer', text }]));
+    ai.script(customId, {
+      kind: 'json',
+      value: { items: [{ n: 1, code: 'naics-622', quote: 'Hospital' }] },
+    });
+    const withDonors = (ctx: RunContext): RunContext => ({
+      ...ctx,
+      env: { ...ctx.env, AI_DONORS_BUDGET_USD: 10 },
+    });
+    const submitted = await runDonorSubmit(
+      withDonors(fixtureContext(bucket, { runId: 'submit-donors' })),
+      { ai, budgetUsd: 42, donorsBudgetUsd: 10, files, cache: false, workflow: 'ai-submit' },
+    );
+    const [donorBatch] = submitted.batches;
+    if (donorBatch === undefined) throw new Error('expected a donor batch');
+    await submit(bucket, ai, [[page, { kind: 'findings', findings: [PAY] }]], {
+      runId: 'submit-pages',
+    });
+    ai.endAllBatches();
+    const { log, lines } = captureLogger();
+    const report = await runCollect(withDonors(fixtureContext(bucket, { now: COLLECT_NOW, log })), {
+      ai,
+      budgetUsd: 42,
+      rebuildStates: () => Promise.resolve(),
+      categoryFiles: () => Promise.resolve(files),
+    });
+    expect(report).toMatchObject({ ended: 2, items: 2, exitCode: 0 });
+    const objects = await readLedgerObjects(bucket, MONTH);
+    const settles = objects.flatMap((o) => o.entries).filter((e) => e.kind === 'settle');
+    const reserves = objects.flatMap((o) => o.entries).filter((e) => e.kind === 'reserve');
+    const lineOf = (id: string) => {
+      const reserve = reserves.find((e) => e.custom_id === id);
+      return settles.find((e) => e.reservation_id === reserve?.reservation_id)?.line;
+    };
+    expect(lineOf(customId)).toBe('donors');
+    expect(lineOf(customIdFor(page))).toBe('pages');
+    expect(settles.find((e) => e.line === 'donors')?.micro_usd).toBeGreaterThan(0);
+    // Grounded into the cache with the quote's offsets; the text leaves the queue.
+    expect((await readCategoryCache(bucket)).get(hash)).toMatchObject({
+      code: 'naics-622',
+      quote_start: 8,
+      quote_end: 16,
+    });
+    expect(await readCategoryQueue(bucket)).toEqual([]);
+    // The answers quote a private text, so a donor batch's results are not stored.
+    expect(await bucket.head(bucketKeys.aiBatchResults(donorBatch))).toBeNull();
+    expect(await listOpenMarkers(bucket)).toEqual([]);
+    expect(await bucket.head('ai-ledger/2026-11/donors-total.json')).not.toBeNull();
+    expect(lines.find((line) => line.parsed.event === 'ai_collect.done')?.parsed).toMatchObject({
+      donorItems: 1,
+    });
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain(text);
+  });
+});

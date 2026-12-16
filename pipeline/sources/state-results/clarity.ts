@@ -184,8 +184,11 @@ function textOf(value: unknown): string | null {
   return text === '' ? null : text;
 }
 
-/** A primary contest's party, as its text ends: `... - Democratic Party`. */
-const CONTEST_PARTY = /\s-\s([^-]*\S\s+Party)$/u;
+/**
+ * A primary contest's party, as its text ends: `... - Democratic Party`, or a county site's party
+ * code (`County Commissioner 5th District - DEM`, `Sheriff - Rep`).
+ */
+const CONTEST_PARTY = /\s-\s([^-]*\S\s+Party|DEM|Dem|REP|Rep)$/u;
 /** A named write-in choice: `Jane Doe (Write-In)`. */
 const NAMED_WRITE_IN = /^(.+?)\s*\(Write-In\)$/iu;
 
@@ -356,7 +359,8 @@ export function claritySource(
     certifiedLabel,
     // A county source stores one export per county site of a date.
     severalPerDate: scope === 'county',
-    parserVersion: 1,
+    // 2: a county site's party code ending a primary contest's name is the contest's party.
+    parserVersion: 2,
 
     async listDates(): Promise<readonly string[] | null> {
       // The listed elections, not the host's own indexes: no request.

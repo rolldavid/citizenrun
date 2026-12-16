@@ -64,6 +64,7 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true
       placeholder: true
     # The Republican Party's precinct committeemen: elected at the 2024 and 2028 primaries.
     - key: 'republican-precinct-committeeman'
@@ -103,4 +104,5 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true
       placeholder: true

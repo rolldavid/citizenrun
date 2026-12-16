@@ -9,8 +9,21 @@ export const DB_VOLUME_BYTES = 50_000_000_000; // D-137
 /** The size at which the hourly check alerts: 15 GB. */
 export const DB_SIZE_ALERT_BYTES = 15_000_000_000; // D-137
 
+/** The share of the volume at which feature logging is turned off. */
+export const FEED_FEATURES_OFF_AT = 0.7; // J-db.size-check, D-402
+/** The share of the volume at which event logging is turned off. */
+export const FEED_EVENTS_OFF_AT = 0.85; // J-db.size-check
+
 // One db_size_high email a day.
 const DB_SIZE_HIGH_THROTTLE_SECONDS = 86_400;
+// One db_logging_paused email a day per flag.
+const LOGGING_PAUSED_THROTTLE_SECONDS = 86_400;
+
+// The logging flags the job turns off, each at its share of the volume (D-402). Never back on.
+const LOGGING_SWITCHES = [
+  ['feed_features_on', FEED_FEATURES_OFF_AT],
+  ['feed_events_on', FEED_EVENTS_OFF_AT],
+] as const;
 
 /** Reads the two parts of the database's size, in bytes. */
 export type DbSizeReader = {
@@ -57,7 +70,10 @@ export function sizeAlertValues(size: number): { gb: number; pct: string } {
 
 /**
  * J-db.size-check over `reader` (default pgSizeReader): the size is every database plus the
- * write-ahead log; at DB_SIZE_ALERT_BYTES or more it raises `db_size_high`, at most once a day.
+ * write-ahead log; at DB_SIZE_ALERT_BYTES or more it raises `db_size_high`, at most once a day. At
+ * FEED_FEATURES_OFF_AT and FEED_EVENTS_OFF_AT of the volume it turns the matching logging flag off
+ * and raises `db_logging_paused` in the same transaction, once per change; it never turns a flag on
+ * (INV-34, CTL-56).
  */
 export function createDbSizeCheckJob(
   reader: DbSizeReader = pgSizeReader,
@@ -68,14 +84,50 @@ export function createDbSizeCheckJob(
     work: QUEUE_OPTIONS['db.size-check'].work,
     async handle(_payload, ctx) {
       const size = (await reader.databases(ctx.db)) + (await reader.wal(ctx.db));
+      const values = sizeAlertValues(size);
       if (size >= DB_SIZE_ALERT_BYTES) {
         await ctx.enqueue(
           'ops.alert',
-          { kind: 'db_size_high', values: sizeAlertValues(size) },
+          { kind: 'db_size_high', values },
           { throttle: { seconds: DB_SIZE_HIGH_THROTTLE_SECONDS, key: 'db_size_high' } },
         );
       }
-      ctx.log.info('db.size.checked', { bytes: size, pct: size / DB_VOLUME_BYTES });
+      // Compared unrounded: a rounded share would pause logging early.
+      const pct = size / DB_VOLUME_BYTES;
+      for (const [flag, threshold] of LOGGING_SWITCHES) {
+        if (pct < threshold) {
+          continue;
+        }
+        // The `and enabled` guard leaves a flag already off (by this job or an admin) untouched, so
+        // the alert goes out once per change; a failed send rolls the change back for the next run.
+        const paused = await ctx.db.transaction(async (tx) => {
+          const rows = await tx.execute<{ key: string }>(
+            sql`update app_flags set enabled = false, updated_by = null, updated_at = now()
+                where key = ${flag} and enabled
+                returning key`,
+            'objects',
+          );
+          if (rows.length === 0) {
+            return false;
+          }
+          await ctx.enqueue(
+            'ops.alert',
+            { kind: 'db_logging_paused', values: { flag, pct: values.pct } },
+            {
+              tx,
+              throttle: {
+                seconds: LOGGING_PAUSED_THROTTLE_SECONDS,
+                key: `db_logging_paused:${flag}`,
+              },
+            },
+          );
+          return true;
+        });
+        if (paused) {
+          ctx.log.info('db.logging_paused', { flag, pct });
+        }
+      }
+      ctx.log.info('db.size.checked', { bytes: size, pct });
     },
   };
 }

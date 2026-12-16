@@ -2,8 +2,19 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
+import { ksParseContext } from '../../filings/adapters/ks-sos/__fixtures__/zz-parse-context.fixtures.ts';
+import type { ParseContext } from '../../filings/types.ts';
 import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
-import { KS_RESULTS_URL, SOURCE, SOURCE_IDS, ksPrimaryDay, ksTotalsFiles } from './ks.ts';
+import { contestRow, resolveResultContest } from './contest.ts';
+import { ksListOfficeText, ksRace, resolveOffice } from './contest-maps/ks.ts';
+import {
+  KS_RESULTS_URL,
+  SOURCE,
+  SOURCE_IDS,
+  ksPrimaryDay,
+  ksTotalsFiles,
+  sameJudge,
+} from './ks.ts';
 import { decodeText } from './read.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally } from './types.ts';
@@ -12,6 +23,8 @@ const DIR = join(import.meta.dirname, '../__fixtures__/state-results-1/ks');
 const GENERAL =
   'https://sos.ks.gov/elections/24elec/2024-General-Election-Official-Vote-Totals.pdf';
 const PRIMARY = 'https://sos.ks.gov/elections/24elec/2024-Primary-Official-Vote-Totals.pdf';
+const GENERAL_2026 =
+  'https://sos.ks.gov/elections/26elec/2026-General-Election-Official-Vote-Totals.pdf';
 
 function bytes(file: string): Uint8Array {
   return new Uint8Array(readFileSync(join(DIR, file)));
@@ -135,6 +148,37 @@ describe('ks-sos-results parse', () => {
     ).rejects.toThrow(ResultsFormatError);
   });
 
+  it('a percent the PDF draws in two fonts is one cell (the 2026 general)', async () => {
+    // `47.61%` is three text items, `47.6`, `1` and `%`: the `1` is set in another font.
+    const list = await SOURCE.parse(
+      bytes('2026-General-Election-Official-Vote-Totals.pdf'),
+      '2026-11-03',
+    );
+    expect(list).toHaveLength(248);
+    expect(votes(contests(list, 'Secretary of State')[0])).toEqual([
+      ['Jennifer Day', 'D', 526_060],
+      ['Pat Proctor', 'R', 531_709],
+      ['Scott E. Morgan', 'UK', 47_043],
+    ]);
+  });
+
+  it('a retention race may name its judge with and without a middle name (the 2018 general)', async () => {
+    // `Carl William Ossmann - "YES"`, then `Carl Ossmann - "NO"`.
+    const list = await SOURCE.parse(
+      bytes('2018_General_Election_Official_Votes_Cast.pdf'),
+      '2018-11-06',
+    );
+    expect(list).toHaveLength(245);
+    expect(votes(contests(list, 'District Court Judge 003-09')[0])).toEqual([
+      ['NO', null, 17_344],
+      ['YES', null, 44_560],
+    ]);
+    expect(sameJudge('Carl William Ossmann', 'Carl Ossmann')).toBe(true);
+    expect(sameJudge('Henry W. Green Jr', 'Henry W. Green Jr')).toBe(true);
+    expect(sameJudge('Fixture One', 'Fixture Two')).toBe(false);
+    expect(sameJudge('Ann Fixture', 'Bea Fixture')).toBe(false);
+  });
+
   it('a line of another shape, or a retention race naming two judges, is refused', async () => {
     const title = '2024 General Election';
     const good = await layoutPdf(title, [['Fixture Race 1'], ['R-Fixture One', '10', '100.00%']]);
@@ -190,5 +234,122 @@ describe('ks-sos-results fetch', () => {
     expect(await SOURCE.listDates(ctx)).toContain('2022-08-02');
     expect(await SOURCE.fetchDate(ctx, '2025-11-04', null)).toBeNull();
     expect(fetcher.calls.map((c) => c.url)).toEqual([KS_RESULTS_URL, KS_RESULTS_URL]);
+  });
+});
+
+/** A one-candidate tally of a race, as the parser gives it. */
+function raceTally(contestName: string, partyText: string | null = null): ContestTally {
+  return {
+    contestName,
+    jurisdictionText: null,
+    districtText: null,
+    partyText,
+    electionLabel: '2026 General Election',
+    magnitude: null,
+    candidates: [{ name: 'Fixture Person', partyText, votes: 1, writeIn: false }],
+    writeInTotal: 0,
+  };
+}
+
+function placed(contestName: string, date = '2026-11-03', parse: ParseContext = ksParseContext) {
+  return resolveOffice(contestRow('KS', raceTally(contestName), date, GENERAL_2026), parse);
+}
+
+describe('the Kansas results contest map', () => {
+  it('reads a race’s office and numbers, padded or not', () => {
+    expect(ksRace('Kansas House of Representatives 73')).toEqual({
+      office: 'Kansas House of Representatives',
+      district: 73,
+      position: null,
+      division: null,
+    });
+    expect(ksRace('Member, State Board of Education 005')).toMatchObject({ district: 5 });
+    expect(ksRace('Court of Appeals Judge -05')).toMatchObject({ district: null, position: 5 });
+    expect(ksRace('Supreme Court Justice 4')).toMatchObject({ district: null, position: 4 });
+    expect(ksRace('District Court Judge 001-03')).toMatchObject({ district: 1, division: 3 });
+    expect(ksRace('District Magistrate Judge 012-04')).toMatchObject({ district: 12, position: 4 });
+    expect(ksRace('Governor / Lt. Governor')).toEqual({
+      office: 'Governor / Lt. Governor',
+      district: null,
+      position: null,
+      division: null,
+    });
+    expect(ksListOfficeText(ksRace('District Court Judge 18-8'))).toBe(
+      'District Court Judge, District 18, Division 8',
+    );
+    expect(ksListOfficeText(ksRace('District Magistrate Judge 25-1'))).toBe(
+      'District Magistrate Judge, District 25, Position 1',
+    );
+  });
+
+  it('places each office family as the candidate list’s map does', () => {
+    expect(placed('United States Senate')).toBe('ks-kansas-u-s-senator-class-2');
+    expect(placed('United States House of Representatives 3')).toBe(
+      'ks-kansas-u-s-representative-congressional-district-3',
+    );
+    expect(placed('Governor / Lt. Governor')).toBe('ks-governor-of-kansas');
+    expect(placed('Secretary of State')).toBe('ks-secretary-of-state-of-kansas');
+    expect(placed('Kansas Senate 25')).toBe('ks-kansas-state-senate-district-25');
+    expect(placed('Kansas House of Representatives 73')).toBe('ks-kansas-state-house-district-73');
+    expect(placed('Member, State Board of Education 005')).toBe(
+      'ks-kansas-state-board-of-education-district-5',
+    );
+    expect(placed('Supreme Court Justice 4')).toBe('ks-justice-kansas-supreme-court');
+    expect(placed('Court of Appeals Judge -13')).toBe('ks-judge-kansas-court-of-appeals');
+    expect(placed('District Court Judge 18-8', '2026-08-04')).toBe(
+      'ks-kansas-district-judge-18th-judicial-district',
+    );
+    expect(placed('District Magistrate Judge 025-01')).toBe(
+      'ks-greeley-county-unified-government-greeley-county-district-magistrate-judge',
+    );
+  });
+
+  it('places a district attorney by its judicial district’s title', () => {
+    const office = {
+      slug: 'ks-district-attorney-10th-judicial-district-fixture',
+      title: 'District Attorney, 10th Judicial District',
+      officeTypeId: 'district-attorney',
+      jurisdictionKey: 'state:KS',
+      districtKey: 'tiger:state:20',
+      placeholder: false,
+    };
+    const base = ksParseContext.offices[0];
+    if (base === undefined) throw new Error('the fixture context has no office');
+    const parse: ParseContext = {
+      ...ksParseContext,
+      offices: [...ksParseContext.offices, { ...base, ...office }],
+    };
+    expect(placed('District Attorney 10', '2026-11-03', parse)).toBe(office.slug);
+    expect(placed('District Attorney 010', '2026-11-03', parse)).toBe(office.slug);
+    expect(placed('District Attorney 18', '2026-11-03', parse)).toBeNull();
+  });
+
+  it('a measure or the presidential ticket places nothing', () => {
+    expect(placed('Constitutional Amendment')).toBeNull();
+    expect(placed('President / Vice President')).toBeNull();
+  });
+
+  it('the source’s tallies reach the map when the inventory places none', async () => {
+    const list = await SOURCE.parse(
+      bytes('2026-General-Election-Official-Vote-Totals.pdf'),
+      '2026-11-03',
+    );
+    const inventory = { rules: [], units: [], offices: [] };
+    const office = (name: string) => {
+      const tally = contests(list, name)[0];
+      if (tally === undefined) throw new Error(`no contest ${name}`);
+      return resolveResultContest(
+        'KS',
+        tally,
+        '2026-11-03',
+        GENERAL_2026,
+        ksParseContext,
+        SOURCE,
+        inventory,
+      )?.officeSlug;
+    };
+    expect(office('Secretary of State')).toBe('ks-secretary-of-state-of-kansas');
+    expect(office('Kansas House of Representatives 73')).toBe('ks-kansas-state-house-district-73');
+    expect(office('Kansas Senate 25')).toBe('ks-kansas-state-senate-district-25');
   });
 });

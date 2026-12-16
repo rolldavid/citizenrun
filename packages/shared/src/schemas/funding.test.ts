@@ -135,6 +135,7 @@ const PERSON_MONEY: PersonMoney = {
       typeBreakdownRows: [],
       registrantTotal: null,
       individualsTotal: null,
+      sources: null,
       groups: [
         group('campaign', [row('campaign', 'direct', 'campaign')]),
         group('earmarked', [row('earmarked', 'earmarked_through', 'campaign')]),
@@ -203,6 +204,7 @@ const COMMITTEE: CommitteeDetail = {
     },
   ],
   registrant: null,
+  sources: [],
   stateLobbying: [],
   links: [],
   changes: [],
@@ -330,8 +332,45 @@ describe('funding shapes', () => {
       notShown: [notShown],
       topics: null,
       loaded: null,
+      donorCategories: null,
     };
     expect(funding.MoneyMethodSchema.parse(method)).toEqual(method);
+    const withScheme = {
+      ...method,
+      donorCategories: {
+        schemeVersion: 'fixture-1',
+        categories: [
+          {
+            code: 'naics-11',
+            kind: 'industry',
+            name: 'Fixture category 1',
+            basisCode: '11',
+            basisUrl: 'https://www.census.gov/naics/',
+          },
+        ],
+        split: [
+          {
+            scope: 'federal',
+            cycle: 2026,
+            givers: 'individuals',
+            ruleBp: 6000,
+            modelBp: 1000,
+            reviewBp: 0,
+            filedCodeBp: 0,
+            notClassifiedBp: 3000,
+          },
+        ],
+      },
+    };
+    expect(funding.MoneyMethodSchema.parse(withScheme)).toEqual(withScheme);
+    const badKind = {
+      ...withScheme,
+      donorCategories: {
+        ...withScheme.donorCategories,
+        categories: [{ ...withScheme.donorCategories.categories[0], kind: 'sector' }],
+      },
+    };
+    expect(funding.MoneyMethodSchema.safeParse(badKind).success).toBe(false);
   });
 });
 

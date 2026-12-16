@@ -8,7 +8,12 @@ import { eq, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
-import { CLIENT_ERRORS_RETENTION_DAYS, mediaHashBlocklist, postMedia } from './index.ts';
+import {
+  CLIENT_ERRORS_RETENTION_DAYS,
+  feedEvents,
+  mediaHashBlocklist,
+  postMedia,
+} from './index.ts';
 import { revertBundle } from './bundle/load.ts';
 import { clearStaging } from './bundle/stage.ts';
 import { runMigrations } from './migrator.ts';
@@ -19,11 +24,18 @@ import {
   insertDataBundle,
   insertDeclaration,
   insertElection,
+  insertFeedEvent,
+  insertFeedFeature,
+  insertFeedHide,
+  insertFeedSeen,
+  insertFeedSnapshot,
   insertFieldReport,
   insertFilingTrack,
   insertForm,
   insertIssueFamily,
   insertJurisdiction,
+  insertMoneyPersonCycle,
+  insertMoneyWinBenchmark,
   insertNotification,
   insertOffice,
   insertOfficePower,
@@ -34,9 +46,14 @@ import {
   insertPushToken,
   insertRecordBody,
   insertResult,
+  insertModelVersion,
+  insertSuggestion,
   insertTileVersion,
   insertUser,
+  insertUserAffinity,
   loadFixture,
+  makeFeedEvent,
+  monthPartitionName,
   resetDb,
   resetStorage,
   zzBundle,
@@ -535,6 +552,14 @@ const EXPECTED_OBJECTS = {
     'copyright_strikes',
     'banned_identities',
     'ai_spend',
+    'feed_snapshots',
+    'feed_events',
+    'feed_features',
+    'feed_hides',
+    'feed_seen',
+    'user_affinities',
+    'suggestions',
+    'model_versions',
     ...FEATURE_TABLES,
   ],
   indexes: [
@@ -758,6 +783,22 @@ const EXPECTED_OBJECTS = {
     'media_hash_blocklist_dhash',
     'copyright_strikes_user',
     'ai_spend_month',
+    'feed_snapshots_pkey',
+    'feed_snapshots_user',
+    'feed_events_pkey',
+    'feed_events_user',
+    'feed_features_pkey',
+    'feed_features_user',
+    'feed_hides_pkey',
+    'feed_seen_pkey',
+    'feed_seen_shown',
+    'user_affinities_pkey',
+    'suggestions_pkey',
+    'suggestions_user_score',
+    'suggestions_target',
+    'model_versions_pkey',
+    'model_versions_name_version_key',
+    'model_versions_one_active',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -924,6 +965,16 @@ const EXPECTED_OBJECTS = {
     'ai_spend_kind_check',
     'ai_spend_target_type_check',
     'ai_spend_no_user_id_check',
+    'feed_snapshots_arm_check',
+    'feed_events_event_check',
+    'feed_events_arm_check',
+    'feed_events_platform_check',
+    'feed_features_arm_check',
+    'user_affinities_kind_check',
+    'user_affinities_weight_check',
+    'suggestions_target_type_check',
+    'suggestions_reason_check',
+    'model_versions_status_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -1051,6 +1102,15 @@ const EXPECTED_OBJECTS = {
     'copyright_strikes_pkey',
     'banned_identities_pkey',
     'ai_spend_pkey',
+    'feed_snapshots_pkey',
+    'feed_events_pkey',
+    'feed_features_pkey',
+    'feed_hides_pkey',
+    'feed_seen_pkey',
+    'user_affinities_pkey',
+    'suggestions_pkey',
+    'model_versions_pkey',
+    'model_versions_name_version_key',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -1180,6 +1240,12 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   media_hash_blocklist_added_by_fkey: 'n',
   copyright_strikes_user_id_fkey: 'c',
   copyright_strikes_decided_by_fkey: 'n',
+  feed_snapshots_user_id_fkey: 'c',
+  feed_hides_user_id_fkey: 'c',
+  feed_seen_user_id_fkey: 'c',
+  user_affinities_user_id_fkey: 'c',
+  suggestions_user_id_fkey: 'c',
+  model_versions_activated_by_fkey: 'n',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -2850,6 +2916,197 @@ describe('the social and moderation tables', () => {
   });
 });
 
+describe('the feed and learning tables', () => {
+  const PARENTS = ['feed_events', 'feed_features'] as const;
+
+  async function failureOf(attempt: Promise<unknown>): Promise<unknown> {
+    return attempt.then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+  }
+
+  async function expectViolation(
+    attempt: Promise<unknown>,
+    code: string,
+    constraint: string,
+  ): Promise<void> {
+    expect(databaseError(await failureOf(attempt))).toMatchObject({ code, constraint });
+  }
+
+  // The first instant of the UTC month `offset` months from the month of `at`.
+  function monthFrom(at: Date, offset: number): Date {
+    return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + offset, 1));
+  }
+
+  async function partitionsOf(parent: string): Promise<string[]> {
+    return namesOf(sql`select c.relname as name from pg_inherits i
+      join pg_class c on c.oid = i.inhrelid
+      where i.inhparent = ${`public.${parent}`}::regclass`);
+  }
+
+  it('feed partitions exist for this month and the next', async () => {
+    const now = new Date();
+    for (const parent of PARENTS) {
+      const partitions = await partitionsOf(parent);
+      expect(partitions).toContain(monthPartitionName(parent, now));
+      expect(partitions).toContain(monthPartitionName(parent, monthFrom(now, 1)));
+    }
+  });
+
+  it('the ensure function adds what is missing', async () => {
+    const now = new Date();
+    await rows(sql`select os_ensure_month_partitions('feed_events', 2) as made`);
+    const partitions = await partitionsOf('feed_events');
+    for (const offset of [0, 1, 2]) {
+      expect(partitions).toContain(monthPartitionName('feed_events', monthFrom(now, offset)));
+    }
+    const [again] = await rows<{ made: number }>(
+      sql`select os_ensure_month_partitions('feed_events', 2) as made`,
+    );
+    expect(again?.made).toBe(0);
+  });
+
+  it('no default partition', async () => {
+    const defaults = await rows<{ name: string }>(
+      sql`select c.relname as name from pg_inherits i
+          join pg_class c on c.oid = i.inhrelid
+          where i.inhparent in ('public.feed_events'::regclass, 'public.feed_features'::regclass)
+            and pg_get_expr(c.relpartbound, c.oid) = 'DEFAULT'`,
+    );
+    expect(defaults).toEqual([]);
+    const db = getTestDb();
+    const ahead = monthFrom(new Date(), 14);
+    // "no partition of relation ... found for row" is raised with the check-violation class.
+    expect(
+      databaseError(
+        await failureOf(db.insert(feedEvents).values(makeFeedEvent({ createdAt: ahead }))),
+      ),
+    ).toMatchObject({ code: CHECK_VIOLATION });
+    const [count] = await rows<{ n: number }>(sql`select count(*)::int as n from feed_events`);
+    expect(count?.n).toBe(0);
+  });
+
+  it('rows land in their month', async () => {
+    const db = getTestDb();
+    const now = new Date();
+    const event = await insertFeedEvent(db, { createdAt: now });
+    const [stored] = await rows<{ part: string }>(
+      sql`select tableoid::regclass::text as part from feed_events
+          where id = ${event.id} and created_at = ${now.toISOString()}::timestamptz`,
+    );
+    expect(stored?.part).toBe(monthPartitionName('feed_events', now));
+  });
+
+  it('the partitioned parents are by range on created_at', async () => {
+    const found = await rows<{ name: string; strategy: string; key: string }>(
+      sql`select c.relname as name, p.partstrat::text as strategy,
+                 pg_get_partkeydef(c.oid) as key
+          from pg_partitioned_table p
+          join pg_class c on c.oid = p.partrelid
+          where c.relname in ('feed_events', 'feed_features')
+          order by c.relname`,
+    );
+    expect(found).toEqual([
+      { name: 'feed_events', strategy: 'r', key: 'RANGE (created_at)' },
+      { name: 'feed_features', strategy: 'r', key: 'RANGE (created_at)' },
+    ]);
+  });
+
+  it('cascades and set null', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db, { role: 'admin' });
+    await insertFeedSnapshot(db, { userId: user.id });
+    await insertFeedHide(db, { userId: user.id });
+    await insertFeedSeen(db, { userId: user.id });
+    await insertUserAffinity(db, { userId: user.id });
+    await insertSuggestion(db, { userId: user.id });
+    const version = await insertModelVersion(db, {
+      status: 'active',
+      activatedAt: new Date(),
+      activatedBy: user.id,
+    });
+    await db.execute(sql`delete from users where id = ${user.id}::uuid`);
+    for (const table of [
+      'feed_snapshots',
+      'feed_hides',
+      'feed_seen',
+      'user_affinities',
+      'suggestions',
+    ]) {
+      const [count] = await rows<{ n: number }>(
+        sql`select count(*)::int as n from ${sql.identifier(table)} where user_id = ${user.id}::uuid`,
+      );
+      expect({ table, n: count?.n }).toEqual({ table, n: 0 });
+    }
+    const [kept] = await rows<{ by: string | null }>(
+      sql`select activated_by as by from model_versions where id = ${version.id}::uuid`,
+    );
+    expect(kept).toEqual({ by: null });
+  });
+
+  it('weights stay within half', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await expectViolation(
+      insertUserAffinity(db, { userId: user.id, weight: 0.51 }),
+      CHECK_VIOLATION,
+      'user_affinities_weight_check',
+    );
+    await expectViolation(
+      insertUserAffinity(db, { userId: user.id, weight: -0.51 }),
+      CHECK_VIOLATION,
+      'user_affinities_weight_check',
+    );
+    const edge = await insertUserAffinity(db, { userId: user.id, weight: 0.5 });
+    expect(edge.weight).toBe(0.5);
+  });
+
+  it('one active version per name', async () => {
+    const db = getTestDb();
+    await insertModelVersion(db, { name: 'feed_engage', status: 'active' });
+    await expectViolation(
+      insertModelVersion(db, { name: 'feed_engage', status: 'active' }),
+      UNIQUE_VIOLATION,
+      'model_versions_one_active',
+    );
+    const other = await insertModelVersion(db, { name: 'feed_deep', status: 'active' });
+    expect(other.status).toBe('active');
+    const retired = await insertModelVersion(db, { name: 'feed_engage', status: 'retired' });
+    expect(retired.status).toBe('retired');
+  });
+
+  it('arm and platform are checked', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await expectViolation(
+      insertFeedSnapshot(db, { userId: user.id, arm: 'bandit' }),
+      CHECK_VIOLATION,
+      'feed_snapshots_arm_check',
+    );
+    await expectViolation(
+      insertFeedEvent(db, { userId: user.id, arm: 'bandit' }),
+      CHECK_VIOLATION,
+      'feed_events_arm_check',
+    );
+    await expectViolation(
+      insertFeedEvent(db, { userId: user.id, platform: 'tv' }),
+      CHECK_VIOLATION,
+      'feed_events_platform_check',
+    );
+    await expectViolation(
+      insertFeedEvent(db, { userId: user.id, event: 'save' }),
+      CHECK_VIOLATION,
+      'feed_events_event_check',
+    );
+    await expectViolation(
+      insertFeedFeature(db, { userId: user.id, arm: 'bandit' }),
+      CHECK_VIOLATION,
+      'feed_features_arm_check',
+    );
+  });
+});
+
 describe('the person documents migration', () => {
   async function violation(attempt: Promise<unknown>): Promise<unknown> {
     const caught = await attempt.then(
@@ -4080,5 +4337,132 @@ describe('the office pay years migration', () => {
     });
     expect(result.status).toBe('rejected');
     expect(await rows(sql`select 1 from office_pay_years`)).toEqual([]);
+  });
+});
+
+describe('the win benchmarks migration', () => {
+  const MIGRATION = '_add_money_win_benchmarks';
+
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const table = `select count(*)::int as n from information_schema.tables
+                     where table_name = 'money_win_benchmarks'`;
+      expect((await client.query<{ n: number }>(table)).rows[0]?.n).toBe(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      expect((await client.query<{ n: number }>(table)).rows[0]?.n).toBe(1);
+      const found = await client.query<{ name: string }>(
+        `select conname as name from pg_constraint
+         where conrelid = 'money_win_benchmarks'::regclass order by conname`,
+      );
+      expect(found.rows.map((row) => row.name)).toEqual(
+        [
+          'money_win_benchmarks_pkey',
+          'money_win_benchmarks_source_key_key',
+          'money_win_benchmarks_group_key',
+          'money_win_benchmarks_scope_check',
+          'money_win_benchmarks_group_check',
+          'money_win_benchmarks_median_check',
+          'money_win_benchmarks_cycles_check',
+          'money_win_benchmarks_office_type_id_fkey',
+        ].sort(),
+      );
+      const columns = await client.query<{ name: string; nullable: string }>(
+        `select column_name as name, is_nullable as nullable from information_schema.columns
+         where table_name = 'money_person_cycles'
+           and column_name in ('candidate_contributions_cents', 'candidate_loans_cents')
+         order by column_name`,
+      );
+      expect(columns.rows).toEqual([
+        { name: 'candidate_contributions_cents', nullable: 'YES' },
+        { name: 'candidate_loans_cents', nullable: 'YES' },
+      ]);
+    } finally {
+      await client.end();
+    }
+  });
+
+  it("the previous code's person cycle insert, which names neither column, stores both as null", async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const id = newId();
+    await db.execute(
+      sql`insert into money_person_cycles (id, source_key, person_id, scope, cycle, role, window_first_cycle,
+                                           linked_committees, candidate_ids, candidate_ids_checked,
+                                           campaign_report_filed, coverage, checked_at)
+          values (${id}::uuid, ${`${person.sourceKey}|federal|2026`}, ${person.id}::uuid, 'federal', 2026,
+                  'officeholder', 2026, '[]'::jsonb, '{}'::text[], false, false, 'no_committee_link', now())`,
+    );
+    expect(
+      await rows<{ c: unknown; l: unknown }>(
+        sql`select candidate_contributions_cents as c, candidate_loans_cents as l
+            from money_person_cycles where id = ${id}::uuid`,
+      ),
+    ).toEqual([{ c: null, l: null }]);
+    expect(await violation(insertMoneyPersonCycle(db, { candidateLoansCents: -1 }))).toEqual({
+      code: '23514',
+      constraint: 'money_person_cycles_own_check',
+    });
+  });
+
+  it('money_win_benchmarks stores a state and a national row, and every check rejects a bad one', async () => {
+    const db = getTestDb();
+    await insertMoneyWinBenchmark(db);
+    await insertMoneyWinBenchmark(db, {
+      state: null,
+      sample: 4,
+      medianReceiptsCents: null,
+      cycles: [2026],
+    });
+    const bad: [Parameters<typeof insertMoneyWinBenchmark>[1], string][] = [
+      [{ state: 'YY', sample: 4 }, 'money_win_benchmarks_median_check'],
+      [{ state: 'YY', medianReceiptsCents: null }, 'money_win_benchmarks_median_check'],
+      [{ state: 'YY', medianReceiptsCents: -1 }, 'money_win_benchmarks_median_check'],
+      [{ state: 'YY', groupLevel: 'national' }, 'money_win_benchmarks_group_check'],
+      [{ state: 'YY', groupLevel: 'county' }, 'money_win_benchmarks_group_check'],
+      [{ state: 'YY', cycles: [] }, 'money_win_benchmarks_cycles_check'],
+      [{ state: 'YY', cycles: [2026, 2024, 2022] }, 'money_win_benchmarks_cycles_check'],
+      [{ state: 'YY', scope: 'zz' }, 'money_win_benchmarks_scope_check'],
+      [
+        { state: 'ZZ', sourceKey: 'federal|us-house|ZZ|2026|again' },
+        'money_win_benchmarks_group_key',
+      ],
+      [
+        { state: 'YY', officeTypeId: 'zz-no-such-type' },
+        'money_win_benchmarks_office_type_id_fkey',
+      ],
+    ];
+    for (const [overrides, constraint] of bad) {
+      const found = (await violation(insertMoneyWinBenchmark(db, overrides))) as {
+        constraint?: unknown;
+      } | null;
+      expect(found?.constraint).toBe(constraint);
+    }
   });
 });

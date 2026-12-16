@@ -1,5 +1,7 @@
 import type { Db, Tx } from '@citizenrun/db';
 import {
+  categorySplits,
+  donorCategoryScheme,
   federalScope,
   filerStatusCounts,
   newestMoneyBundle,
@@ -19,6 +21,7 @@ import {
 } from '@citizenrun/shared/funding';
 import { fundingShown, line } from '@citizenrun/shared/record';
 import type { FundingReadContext } from './rows.ts';
+import { donorCategoriesOf } from './sources.ts';
 import { methodTopics } from './topics.ts';
 
 // E-FND-04: the money part of /how-we-count: rule M, the thresholds, the platforms, the committees
@@ -81,12 +84,14 @@ export async function buildMoneyMethod(
   if (!fundingShown(ctx, FEDERAL)) {
     return 'not_found';
   }
-  const [scope, platformRows, counts, loaded, topics] = await Promise.all([
+  const [scope, platformRows, counts, loaded, topics, schemeRows, splits] = await Promise.all([
     federalScope(tx),
     platforms(tx),
     filerStatusCounts(tx),
     newestMoneyBundle(tx),
     methodTopics(tx, ctx),
+    donorCategoryScheme(tx),
+    categorySplits(tx),
   ]);
   const ruleM = scope === null ? null : ruleMOf(scope.ruleM, scope.cycles);
   if (ruleM === null) {
@@ -122,5 +127,10 @@ export async function buildMoneyMethod(
     }),
     topics,
     loaded,
+    // D-946: the scheme and the split of every scope whose Funding shows.
+    donorCategories: donorCategoriesOf(
+      schemeRows,
+      splits.filter((s) => fundingShown(ctx, s.scope)),
+    ),
   };
 }

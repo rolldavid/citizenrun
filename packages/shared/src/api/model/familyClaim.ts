@@ -7,6 +7,7 @@ import type { FamilyClaimAdvances } from './familyClaimAdvances.ts';
 import type { FamilyClaimBodyPassed } from './familyClaimBodyPassed.ts';
 import type { FamilyClaimFastTrack } from './familyClaimFastTrack.ts';
 import type { FamilyClaimReverses } from './familyClaimReverses.ts';
+import type { FamilyClaimSideRule } from './familyClaimSideRule.ts';
 import type { FamilyClaimYears } from './familyClaimYears.ts';
 import type { RenderedLine } from './renderedLine.ts';
 import type { ReportTarget } from './reportTarget.ts';
@@ -37,6 +38,6 @@ export interface FamilyClaim {
   heldCount: number;
   ruleVersion: string;
   rubricVersion: string;
-  lines: (RenderedLine | null)[];
-  sideRule: RenderedLine | null;
+  lines: RenderedLine[];
+  sideRule: FamilyClaimSideRule;
 }

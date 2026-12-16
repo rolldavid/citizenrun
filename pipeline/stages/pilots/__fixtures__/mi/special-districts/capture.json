@@ -1,0 +1,25 @@
+{
+  "state": "MI",
+  "counties": [
+    "26163",
+    "26079",
+    "26149"
+  ],
+  "captured_at": "2026-12-14T22:53:51.961Z",
+  "stage1_finished_at": "2026-12-14T05:02:14.300Z",
+  "stage2_finished_at": "2026-12-04T11:38:29.904Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 7,
+    "districts": 10,
+    "district_fallbacks": 6,
+    "geometry": 10,
+    "listing": 6,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and 6 special districts chosen by PID6 in the counties 26163, 26079, 26149.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

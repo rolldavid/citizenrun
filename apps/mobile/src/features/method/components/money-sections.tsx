@@ -14,7 +14,7 @@ import { presentLines } from '@/ui/present/present-line';
 import { space } from '@/ui/tokens';
 
 import { newestStatusCycle, statusCount } from '../view-models/how-we-count.build';
-import type { MethodAnchor } from '../view-models/how-we-count.build';
+import type { MethodAnchor, MethodSectionAnchor } from '../view-models/how-we-count.build';
 import type { HowWeCountViewModel } from '../view-models/how-we-count.types';
 
 import type { MethodT, MethodWords } from './method-words';
@@ -81,7 +81,7 @@ function known(text: string): DisplayValue {
 }
 
 /** The headings of the page's sections, by anchor: an anchor is a part of an address, not a key. */
-export function sectionTitles(t: MethodT): Readonly<Record<MethodAnchor, string>> {
+export function sectionTitles(t: MethodT): Readonly<Record<MethodSectionAnchor, string>> {
   return {
     money: t('method:section.money'),
     kinds: t('method:section.kinds'),
@@ -92,12 +92,18 @@ export function sectionTitles(t: MethodT): Readonly<Record<MethodAnchor, string>
     status: t('method:section.status'),
     'not-shown': t('method:section.notShown'),
     'cannot-show': t('method:section.cannotShow'),
+    topics: t('method:section.topics'),
+    record: t('method:section.record'),
+    counting: t('method:section.counting'),
+    rubric: t('method:section.rubric'),
+    motions: t('method:section.motions'),
+    coverage: t('method:section.coverage'),
     corrections: t('method:section.corrections'),
   };
 }
 
 /** The id of a section, and of a table in it. */
-export function sectionTestID(anchor: MethodAnchor): string {
+export function sectionTestID(anchor: MethodSectionAnchor): string {
   return `${SECTION_ID}-${anchor}`;
 }
 
@@ -114,11 +120,20 @@ export function Paragraphs({ texts }: { texts: readonly string[] }): JSX.Element
   );
 }
 
+/** Statements of the page as one numbered list, in the order given. */
+export function NumberedList({ items }: { items: readonly string[] }): JSX.Element {
+  return (
+    <View style={PARAGRAPHS}>
+      <Prose blocks={[{ kind: 'list', ordered: true, items }]} />
+    </View>
+  );
+}
+
 export type MoneySectionsProps = {
   money: Money;
   titles: Readonly<Record<MethodAnchor, string>>;
-  /** The section the page lands on, and where its heading is handed over; null for none. */
-  landing: MethodAnchor | null;
+  /** The anchor the page lands on, and where its heading is handed over; null for none. */
+  landing: string | null;
   landingRef: RefObject<ViewInstance | null>;
   words: MethodWords;
 };
@@ -171,8 +186,7 @@ export function MoneySections({
   };
 
   const notShown = presentLines(
-    // Every item is sent with its line; the client's own type also allows none.
-    money.notShown.flatMap((item) => (item.line === null ? [] : [item.line])),
+    money.notShown.map((item) => item.line),
     lines,
   );
 

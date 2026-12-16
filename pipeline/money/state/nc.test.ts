@@ -47,6 +47,12 @@ import type { StatePerson } from './inputs.ts';
 import { proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, spellingKey } from './rows.ts';
+import {
+  CategoryCentsTally,
+  IndividualSums,
+  unclassifiedStateClassifier,
+} from './rows-individuals.ts';
+import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
 
 const testScope: StateScopeEntry = {
@@ -1242,7 +1248,9 @@ describe('the nc-sbe-cf entry and fixtures', () => {
     expect(ncSbeCfProfile.datasets).toEqual(['nc-sbe-cf']);
     expect(ncSbeCfProfile.tiers).toEqual(['chamber_full_name']);
     expect(ncSbeCfProfile.duplicateRule).toBe('superseded_original');
-    expect(ncSbeCfEntry.create()).not.toBe(ncSbeCfEntry.create());
+    expect(ncSbeCfEntry.create(unclassifiedStateClassifier())).not.toBe(
+      ncSbeCfEntry.create(unclassifiedStateClassifier()),
+    );
     expect(ncLookupUrl('KIM FOR HOUSE')).toBe(
       'https://cf.ncsbe.gov/CFOrgLkup/CommitteeGeneralResult?name=KIM%20FOR%20HOUSE&useOrgName=True&useCandName=False&useInHouseName=False&useAcronym=False',
     );
@@ -1288,5 +1296,93 @@ describe('the nc-sbe-cf entry and fixtures', () => {
         expect(redacted).toEqual([]);
       }
     }
+  });
+});
+
+describe('the nc-sbe-cf contributor classifier', () => {
+  const EMPLOYER = "Employer's Name/Specific Field";
+  const PROFESSION = 'Profession/Job Title';
+
+  /** The house export's header with seven made-up individuals of its first committee. */
+  function madeUpExport(): { bytes: Uint8Array; header: string[]; committee: string } {
+    const rows = rawRows('zz-export-house.csv');
+    const template = rows.find((row) => row[TYPE] === 'Individual');
+    if (template === undefined) throw new Error('export-house.csv holds no Individual row');
+    const header = Object.keys(template);
+    const made = [1, 2, 3, 4, 5, 6, 7].map((n): Record<string, string> => ({
+      ...template,
+      [NAME]: `Fixture Person ${String(n)}`,
+      'Zip Code': '00000',
+      [EMPLOYER]: n <= 6 ? 'FIXTURE EMPLOYER MARKER 1' : 'FIXTURE EMPLOYER 2',
+      [PROFESSION]: 'FIXTURE OCCUPATION MARKER 1',
+      Amount: '$100.00',
+    }));
+    const quote = (value: string): string =>
+      /[",\n]/u.test(value) ? `"${value.replace(/"/gu, '""')}"` : value;
+    const lines = [header, ...made.map((row) => header.map((column) => row[column] ?? ''))].map(
+      (cells) => cells.map(quote).join(','),
+    );
+    return {
+      bytes: Buffer.from(`${lines.join('\n')}\n`, 'utf8'),
+      header,
+      committee: template[COMMITTEE] ?? '',
+    };
+  }
+
+  it('employer and occupation reach the classifier and not the row', () => {
+    const { bytes, header } = madeUpExport();
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER MARKER 1': 'naics-54' });
+    const parsed = parseNcExport(bytes, { classifier, recorded: header });
+    expect(classifier.texts).toContainEqual({
+      kind: 'individual',
+      employer: 'FIXTURE EMPLOYER MARKER 1',
+      occupation: 'FIXTURE OCCUPATION MARKER 1',
+    });
+    expect(parsed.rows).toHaveLength(7);
+    const text = JSON.stringify(parsed.rows);
+    for (const marker of ['MARKER', 'FIXTURE EMPLOYER', 'Fixture Person']) {
+      expect(text).not.toContain(marker);
+    }
+    expect(parsed.rows.every((row) => row.organisationName === null)).toBe(true);
+    expect(parsed.rows.filter((row) => row.category.code === 'naics-54')).toHaveLength(6);
+  });
+
+  it('contributorsCapped counts distinct contributors up to five', () => {
+    const { bytes, header } = madeUpExport();
+    const parsed = parseNcExport(bytes, {
+      classifier: recordingClassifier({ 'FIXTURE EMPLOYER MARKER 1': 'naics-54' }),
+      recorded: header,
+    });
+    const sums = new IndividualSums(new CategoryCentsTally());
+    for (const row of parsed.rows) {
+      sums.add({
+        filerId: row.filerId,
+        contributorClass: row.contributorClass,
+        reportId: row.reportName,
+        date: row.date,
+        amountCents: row.amountCents,
+        category: row.category,
+        classified: true,
+        contributor: row.contributor,
+        counted: row.counted,
+      });
+    }
+    expect(sums.rows().map((row) => [row.industryKey, row.contributorsCapped])).toEqual([
+      [null, 1],
+      ['naics-54', 5],
+    ]);
+  });
+
+  it('with no recorded header the profession and employer are not read', () => {
+    const { bytes } = madeUpExport();
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER MARKER 1': 'naics-54' });
+    const parsed = parseNcExport(bytes, { classifier, recorded: null });
+    expect(
+      classifier.texts.every(
+        (text) => text.kind === 'individual' && text.employer === null && text.occupation === null,
+      ),
+    ).toBe(true);
+    // The name and ZIP code still count contributors.
+    expect(new Set(parsed.rows.map((row) => row.contributor)).size).toBe(7);
   });
 });

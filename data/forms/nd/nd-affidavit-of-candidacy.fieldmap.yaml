@@ -1,0 +1,35 @@
+form_id: nd-affidavit-of-candidacy
+sha256: 8e1ca3e120a9f20430e05fe1a67ffb1567f2ebf998ea59c55191f89108ebe81f
+flatten: true
+rows_per_sheet: null
+# The candidate signs on paper before a notary; the signature date and the notarial act are never filled.
+never_fill:
+  - 'form1[0].page1[0].signatureDate[0]'
+  - 'form1[0].page1[0].notarialActState[0]'
+  - 'form1[0].page1[0].notarialActCounty[0]'
+  - 'form1[0].page1[0].notarialActDate[0]'
+fields:
+  - {
+      pdf_name: 'form1[0].page1[0].ballotNameRequested[0]',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: '"Candidate name as requested to appear on the ballot".',
+    }
+  - {
+      pdf_name: 'form1[0].page1[0].officeSeeking[0]',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: '"Office Candidate is Seeking".',
+    }
+  - {
+      pdf_name: 'form1[0].page1[0].districtName[0]',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: '"Jurisdiction/District Name (if applicable)".',
+    }

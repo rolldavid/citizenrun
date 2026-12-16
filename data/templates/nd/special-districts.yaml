@@ -1,0 +1,1038 @@
+schema_version: 1
+state: 'ND'
+special_districts:
+  - key: 'rural-fire-protection-district'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 18-10 (rural fire protection districts)'
+      source_url: 'https://ndlegis.gov/cencode/t18c10.pdf'
+      quote: 'Permanent organization must be effected by the election of a board of directors consisting of not less than five residents of the district'
+      citation: 'N.D.C.C. § 18-10-04(1)'
+    elected:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t18c10.pdf'
+      quote: 'A regular meeting of the electors who are owners of any interest in real or personal property assessed for taxation in the district and who are residing within the boundaries of a district must be held in the first quarter of each calendar year'
+      citation: 'N.D.C.C. § 18-10-05'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION', '63 - FLOOD CONTROL']
+      name_patterns: ['fire']
+    offices: []
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'N.D.C.C. chapters 61-05 to 61-11 (irrigation districts)'
+      source_url: 'https://ndlegis.gov/cencode/t61c06.pdf'
+      quote: 'Directors elected at subsequent elections serve for four years and until their successors are duly elected and qualified.'
+      citation: 'N.D.C.C. § 61-06-01'
+    elected:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t61c05.pdf'
+      quote: '"Elector" means any landowner owning not less than five acres [2.02 hectares] of land whose land will be or is subject to assessments for construction or other costs, within a proposed or existing irrigation district, and who is a resident of this state.'
+      citation: 'N.D.C.C. § 61-05-01(2)'
+    classifier:
+      function_names: ['64 - IRRIGATION', '51 - DRAINAGE']
+      name_patterns: ['irrigation district( \d+)?$']
+    offices: []
+  - key: 'water-district'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 61-35 (water districts)'
+      source_url: 'https://ndlegis.gov/cencode/t61c35.pdf'
+      quote: 'The number of directors on the board, not to exceed nine, must be determined by a majority vote of those members present.'
+      citation: 'N.D.C.C. § 61-35-08'
+    elected:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t61c35.pdf'
+      quote: 'That each participating member of the district is entitled to one vote at all annual and special meetings of the district for each benefit unit to which the member has subscribed.'
+      citation: 'N.D.C.C. § 61-35-09(2)'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY']
+      name_patterns: ['water district$']
+    offices: []
+  - key: 'southwest-water-authority'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 61-24.5 (Southwest Water Authority)'
+      source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+      quote: 'The southwest water authority shall consist of that part of the state which is included within the boundaries of Dunn, Stark, Golden Valley, Billings, Slope, Bowman, Adams, Grant, Hettinger, Morton, and Mercer Counties.'
+      citation: 'N.D.C.C. § 61-24.5-03'
+    elected:
+      value: true
+      source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+      quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+      citation: 'N.D.C.C. § 61-24.5-04'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY']
+      name_patterns: ['^southwest water authority$']
+    offices:
+      - key: 'southwest-water-authority-adams-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Adams County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2004 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-billings-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Billings County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2004 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-bowman-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Bowman County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2002 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-dunn-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Dunn County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2004 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-golden-valley-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Golden Valley County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2002 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-grant-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Grant County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2004 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-hettinger-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Hettinger County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2002 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-mercer-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Mercer County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2002 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-morton-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Morton County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2002 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+          - kind: 'residency'
+            value: 'not a resident of Mandan'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The director from Morton County may not be a resident of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-oliver-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Oliver County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2004 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-slope-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Slope County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2004 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-stark-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, Stark County'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2002 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from a county must be elected at the primary election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_primary'
+        track_set: 'nd_district_county_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Upon receipt of the petition, the county auditor shall without fee place the name of the aspirant on the no-party primary election ballot as a candidate for the office of director.'
+          citation: 'N.D.C.C. § 61-24.5-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the county'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the county, who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-06'
+          - kind: 'residency'
+            value: 'not a resident of the city of Dickinson'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'The director from Stark County may not be a resident of the city of Dickinson.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-dickinson-directors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, City of Dickinson'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2002 }
+          - { group: 'B', seats: 1, every: 4, first: 2004 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from the city of Dickinson or Mandan must be elected at the municipal election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_city'
+        track_set: 'nd_district_city_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. § 40-21-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the city'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the city of Dickinson or Mandan who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-07'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'southwest-water-authority-mandan-director'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Director, City of Mandan'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+            citation: 'N.D.C.C. § 61-24.5-04'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'One director must be elected from each county within the authority, two directors must be elected in the city of Dickinson, and one director must be elected in the city of Mandan.'
+          citation: 'N.D.C.C. § 61-24.5-04'
+        stagger:
+          - { group: 'A', seats: 1, every: 4, first: 2010 }
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors of the authority hold office for a term of four years, until a successor has been duly elected and qualified.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+          quote: 'Members of the board of directors elected from the city of Dickinson or Mandan must be elected at the municipal election and assume office on the first Monday in July following their election.'
+          citation: 'N.D.C.C. § 61-24.5-08'
+        schedule: 'nd_district_city'
+        track_set: 'nd_district_city_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t40c21.pdf'
+          quote: 'No reference may be made to a party ballot nor to the party affiliation of a candidate in a petition to be filed by or in behalf of a candidate for nomination to a public office in any incorporated city in this state.'
+          citation: 'N.D.C.C. § 40-21-06'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'resident and qualified elector of the city'
+            source_url: 'https://ndlegis.gov/cencode/t61c24-5.pdf'
+            quote: 'Any person who is a resident and qualified elector of the city of Dickinson or Mandan who aspires to the office of director of the southwest water authority'
+            citation: 'N.D.C.C. § 61-24.5-07'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'lake-agassiz-water-authority'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 61-39 (Lake Agassiz Water Authority)'
+      source_url: 'https://ndlegis.gov/cencode/t61c39.pdf'
+      quote: 'The authority must be governed by a board of directors selected as follows:'
+      citation: 'N.D.C.C. § 61-39-03(1)'
+    elected:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t61c39.pdf'
+      quote: 'Water district members must be selected for two-year terms by election by water districts during the annual meeting of the North Dakota rural water systems association in every even-numbered year beginning in 2004.'
+      citation: 'N.D.C.C. § 61-39-03(2)'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY']
+      name_patterns: ['^lake agassiz water authority$']
+    offices: []
+  - key: 'western-area-water-supply-authority'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 61-40 (Western Area Water Supply Authority)'
+      source_url: 'https://ndlegis.gov/cencode/t61c40.pdf'
+      quote: 'Directors have a term of one year and may be reappointed.'
+      citation: 'N.D.C.C. § 61-40-03(1)'
+    elected:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t61c40.pdf'
+      quote: 'The governing body of each member entity shall select two representatives to the authority board who are water users of the member entity.'
+      citation: 'N.D.C.C. § 61-40-03(1)'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY']
+      name_patterns: ['^western area water supply authority$']
+    offices: []
+  - key: 'hospital-district'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 23-30 (hospital districts)'
+      source_url: 'https://ndlegis.gov/cencode/t23c30.pdf'
+      quote: 'The board of directors shall consist of not less than five residents of the district.'
+      citation: 'N.D.C.C. § 23-30-04'
+    elected:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t23c30.pdf'
+      quote: 'A regular meeting of the electors who are owners of any interest in real property assessed for taxation in the district and who are residing within the boundaries of a district must be held each calendar year at a time determined by the board of directors'
+      citation: 'N.D.C.C. § 23-30-05'
+    classifier:
+      function_names: ['40 - HOSPITALS']
+      name_patterns: ['hospital district$']
+    offices: []
+  - key: 'soil-conservation-district'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 4.1-20 (soil conservation districts)'
+      source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
+      quote: 'The regular election of soil conservation districts must be held at the same time, and at the same place, as the general election is held.'
+      citation: 'N.D.C.C. § 4.1-20-17'
+    elected:
+      value: true
+      source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
+      quote: 'All qualified electors in the district may vote in any regular election of the district.'
+      citation: 'N.D.C.C. § 4.1-20-17'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION']
+      name_patterns: []
+    offices:
+      - key: 'soil-conservation-district-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
+            quote: 'at the next general election held in the district three supervisors must be elected, who must be land occupiers of the district and who constitute the governing body of the district.'
+            citation: 'N.D.C.C. § 4.1-20-15'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
+          quote: 'At each general election, one district supervisor must be elected for a term of six years, or until the successor is duly elected and qualified, to each expiring or vacant term.'
+          citation: 'N.D.C.C. § 4.1-20-18(1)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'nd_district_general'
+        track_set: 'nd_district_soil_petition'
+        partisan:
+          value: false
+          source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
+          quote: 'Candidates must be elected on a nonpartisan ballot.'
+          citation: 'N.D.C.C. § 4.1-20-18(2)'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'land occupier living in the district'
+            source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
+            quote: 'To be eligible for election to the office of district supervisor, candidates must be land occupiers and physically living in the district.'
+            citation: 'N.D.C.C. § 4.1-20-18(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://ndlegis.gov/cencode/t04-1c20.pdf'
+          quote: 'At each general election, one district supervisor must be elected for a term of six years, or until the successor is duly elected and qualified, to each expiring or vacant term.'
+          citation: 'N.D.C.C. § 4.1-20-18(1)'
+  - key: 'park-district'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 40-49 (parks and park districts)'
+      source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
+      quote: 'The powers of a park district in a city must be exercised by a board of park commissioners consisting of five or three members, as determined by the governing body of the city in creating the park district or pursuant to sections 40-49-07.1 and 40-49-07.2.'
+      citation: 'N.D.C.C. § 40-49-05(1)'
+    elected:
+      value: true
+      source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
+      quote: 'The members of the board of park commissioners shall possess the qualifications of electors of the city and must be elected by the qualified electors of the park district.'
+      citation: 'N.D.C.C. § 40-49-07(1)'
+    classifier:
+      function_names: ['61 - PARKS AND RECREATION', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['park district$']
+    offices:
+      - key: 'fargo-park-commissioners'
+        office_type: 'special-district-other'
+        applies_to:
+          { name_pattern: '^Fargo Park District$', population_min: null, population_max: null }
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.fargoparks.com/park-board'
+            quote: 'The five Commissioners are elected at large, meaning that every citizen has an opportunity to vote for each of them.'
+            citation: 'Fargo Park District, Park Board'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.fargoparks.com/park-board'
+          quote: 'The Fargo Park District is governed by a board of elected park commissioners. The five Commissioners are elected at large, meaning that every citizen has an opportunity to vote for each of them.'
+          citation: 'Fargo Park District, Park Board'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
+          quote: 'each commissioner shall hold office for a term of four years and until a successor is elected and qualified.'
+          citation: 'N.D.C.C. § 40-49-05(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
+          quote: 'The term of office of a commissioner begins on the first day of July.'
+          citation: 'N.D.C.C. § 40-49-05(1)'
+        schedule: 'nd_district_city'
+        track_set: 'nd_district_city_petition'
+        partisan: null
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'qualifications of an elector of the city'
+            source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
+            quote: 'The members of the board of park commissioners shall possess the qualifications of electors of the city and must be elected by the qualified electors of the park district.'
+            citation: 'N.D.C.C. § 40-49-07(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://ndlegis.gov/cencode/t40c49.pdf'
+          quote: 'Members of boards of park commissioners which existed before July 1, 1987, shall hold office on the staggered basis in effect on June 30, 1986.'
+          citation: 'N.D.C.C. § 40-49-05(3)'
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 23-11 (housing authorities)'
+      source_url: 'https://ndlegis.gov/cencode/t23c11.pdf'
+      quote: 'Upon receiving the notice, the mayor shall appoint no fewer than five commissioners of the authority.'
+      citation: 'N.D.C.C. § 23-11-05'
+    elected:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t23c11.pdf'
+      quote: 'When the governing body of a county adopts a resolution declaring there is need for a housing authority, the governing body shall appoint no fewer than five commissioners of the authority.'
+      citation: 'N.D.C.C. § 23-11-05'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: []
+    offices: []
+  - key: 'airport-authority'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 2-06 (airport authorities)'
+      source_url: 'https://ndlegis.gov/cencode/t02c06.pdf'
+      quote: 'Upon the adoption of a resolution creating a municipal airport authority, the governing body of the municipality shall appoint five commissioners of the authority.'
+      citation: 'N.D.C.C. § 2-06-02(2)'
+    elected:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t02c06.pdf'
+      quote: 'Under the joint resolution, the governing bodies of the municipalities participating in the creation of a regional airport authority shall appoint at least five commissioners of the regional airport authority.'
+      citation: 'N.D.C.C. § 2-06-03(1)'
+    classifier:
+      function_names: ['01 - AIR TRANSPORTATION']
+      name_patterns: []
+    offices: []
+  - key: 'vector-control-district'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 23-24 (vector control districts)'
+      source_url: 'https://ndlegis.gov/cencode/t23c24.pdf'
+      quote: 'Any resident freeholder in the district is eligible for appointment to the board of commissioners thereof.'
+      citation: 'N.D.C.C. § 23-24-05'
+    elected:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t23c24.pdf'
+      quote: 'a three-member board of commissioners of the vector control district must be appointed as provided by this section.'
+      citation: 'N.D.C.C. § 23-24-05'
+    classifier:
+      function_names: ['32 - HEALTH']
+      name_patterns: ['vector control']
+    offices: []
+  - key: 'municipal-power-agency'
+    enabling_statute:
+      value: 'N.D.C.C. chapter 40-33.2 (municipal power agencies)'
+      source_url: 'https://ndlegis.gov/cencode/t40c33-2.pdf'
+      quote: 'The agreement shall provide that each member city shall be represented on the board of directors.'
+      citation: 'N.D.C.C. § 40-33.2-03'
+    elected:
+      value: false
+      source_url: 'https://ndlegis.gov/cencode/t40c33-2.pdf'
+      quote: 'such representatives shall always be selected and vacancies in their offices declared and filled by resolutions of the governing bodies of the respective cities.'
+      citation: 'N.D.C.C. § 40-33.2-03'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: []
+    offices: []

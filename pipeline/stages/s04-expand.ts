@@ -17,6 +17,7 @@ import type { BDistrict, BGeometry, BOffice } from '@citizenrun/shared';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
+import { loadPrecinctRollout } from '../lib/data-files.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import { readStageMeta } from '../lib/runner.ts';
@@ -48,6 +49,7 @@ import {
   expandCheck,
   expandState,
   payCheck,
+  precinctInputOf,
 } from './expand/expand-state.ts';
 import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
@@ -67,6 +69,7 @@ import { loadRelevanceDefaults } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
 import { rulesFixtureInfo } from './shared/rules-fixtures.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { VTD_COUNTIES_FILE, VtdCountyRowSchema } from './s01-base.ts';
 import { S03_CONTESTS_FILES } from './s03-contests.ts';
 import { S07_RESULTS_FILES } from './s07-results.ts';
 
@@ -643,6 +646,14 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           ? null
           : await blockSumsFor(ctx, state, template.template, meta, districts);
       const pay = await readPayInputs(ctx, state);
+      // PIPE-precincts: a rollout state's voting districts and its counties all actual.
+      const rollout = (await loadPrecinctRollout()).some((row) => row.state === state);
+      const vtd = rollout
+        ? precinctInputOf(
+            districts,
+            await loadStageRows(ctx, 's01-base', state, VTD_COUNTIES_FILE, VtdCountyRowSchema),
+          )
+        : null;
 
       const rules = deps.rulesFor(state);
       const output = await expandState({
@@ -664,6 +675,8 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         blockSums,
         countyZone: (geoid) => zoneForCounty(zones, state, geoid),
         pay,
+        vtd,
+        rollout,
       }).catch((error: unknown) => {
         if (error instanceof EligibilityTooLongError) {
           return error;

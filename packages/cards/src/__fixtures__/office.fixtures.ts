@@ -149,6 +149,15 @@ export const FIXTURE_OFFICE: OfficeSummary = {
   openSeat: null,
   lastResult: null,
   electoral: null,
+  winLine: {
+    result: null,
+    turnout: null,
+    votes: null,
+    ballot: null,
+    money: null,
+    record: null,
+    notKnown: ['result', 'votes', 'ballot', 'money', 'record'],
+  },
   fieldMeta: {
     payAnnualCents: PAY_PROOF,
     hoursPerWeek: LOW_PROOF,
@@ -173,10 +182,31 @@ function dataFor(office: OfficeSummary): RunAgainstData {
   return { office, featuredPerson: office.featuredOfficeholder, lastResult: null };
 }
 
+/** The fixture office with no holder shown and no open-seat status: its canvas asks for the office itself. */
+const NO_HOLDER_OFFICE: OfficeSummary = {
+  ...FIXTURE_OFFICE,
+  featuredOfficeholder: null,
+  featuredHolderSince: null,
+  featuredHolderTermEnd: null,
+  featuredHolderParty: null,
+  openSeat: null,
+};
+
 /** The run-against canvas: one fixture per state of the card. */
 export const RUN_AGAINST_FIXTURES: Readonly<
   Record<
-    'known' | 'allUnknown' | 'datesNotKnown' | 'lowConfidence' | 'longTitle' | 'titleNotDrawable',
+    | 'known'
+    | 'allUnknown'
+    | 'datesNotKnown'
+    | 'lowConfidence'
+    | 'longTitle'
+    | 'titleNotDrawable'
+    | 'runForNoHolder'
+    | 'runForLongTitle'
+    | 'runForNoIssue'
+    | 'runForTitleNotDrawable'
+    | 'runForAmpersand'
+    | 'openSeatKeepsIssueKicker',
     RunAgainstData
   >
 > = {
@@ -231,11 +261,31 @@ export const RUN_AGAINST_FIXTURES: Readonly<
   }),
   // A title with a character no face of a canvas has: the office type's short name is drawn.
   titleNotDrawable: dataFor({ ...FIXTURE_OFFICE, title: 'Fixture Treasurer of Kaʻū' }),
+  // No holder and no open seat: the issue's tile, then the kicker that asks for the office.
+  runForNoHolder: dataFor(NO_HOLDER_OFFICE),
+  // The same with a 60-character title: the kicker is cut at the right margin.
+  runForLongTitle: dataFor({
+    ...NO_HOLDER_OFFICE,
+    title: 'Fixture Regional Water and Sanitation District Board Members',
+    officeTypeId: 'water-district-board',
+  }),
+  // No lead issue: no tile, the kicker at the margin, and the drawing in the neutral tone.
+  runForNoIssue: dataFor({ ...NO_HOLDER_OFFICE, headlineIssueId: null, issues: [] }),
+  // A title the faces cannot draw: the kicker and the title line each name the office type.
+  runForTitleNotDrawable: dataFor({ ...NO_HOLDER_OFFICE, title: 'Fixture Treasurer of Kaʻū' }),
+  // An ampersand in the title is drawn as it is written.
+  runForAmpersand: dataFor({
+    ...NO_HOLDER_OFFICE,
+    title: 'Fixture Soil & Water District Supervisor',
+    officeTypeId: 'soil-water-conservation-board',
+  }),
+  // No holder and an open seat: the issue's short name stays, with the open-seat lines.
+  openSeatKeepsIssueKicker: dataFor({ ...NO_HOLDER_OFFICE, openSeat: 'term_limited' }),
 };
 
-/** The office hero: its least height, and a text column long enough to grow it. */
+/** The office hero: its least height, a text column long enough to grow it, and an office with no holder shown. */
 export const OFFICE_HERO_FIXTURES: Readonly<
-  Record<'twoLineTitle' | 'growsWithHolder', RunAgainstData>
+  Record<'twoLineTitle' | 'growsWithHolder' | 'runFor', RunAgainstData>
 > = {
   twoLineTitle: dataFor(FIXTURE_OFFICE),
   growsWithHolder: dataFor({
@@ -252,4 +302,5 @@ export const OFFICE_HERO_FIXTURES: Readonly<
     featuredHolderTermEnd: null,
     featuredHolderParty: DANA_OKAFOR.partyLabel,
   }),
+  runFor: RUN_AGAINST_FIXTURES.runForNoHolder,
 };

@@ -1,8 +1,9 @@
+import { useMapStyle } from '../data/use-map-style';
 import { useCallback, useEffect, useMemo } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
-import { publicPageUrl, replaceWith } from '@/lib/navigation';
+import { openExploreOnOffice, publicPageUrl, replaceWith } from '@/lib/navigation';
 import { useShareMenu } from '@/lib/share-menu';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
@@ -21,10 +22,11 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const detail = person.data;
   const currentSeat = detail?.seats.find((seat) => seat.current) ?? null;
   const seatSlug = currentSeat?.office.slug ?? null;
-  // Read only for whether the office is partisan. It is no source of the page's state: while it
+  // The seat supplies the party and district independently of page readiness. While it
   // loads, and when it fails, the page is drawn without the party.
   const seatOffice = useSeatOffice(seatSlug);
   const online = useIsOnline();
+  const mapStyle = useMapStyle(online && seatOffice.data?.outline != null);
   const signedIn = useMe().me !== null;
   const posts = usePersonPostPages(detail?.id ?? null);
   const postItems = useMemo(() => postCells(posts.posts), [posts.posts]);
@@ -72,6 +74,15 @@ export function usePersonViewModel(slug: string): PersonViewModel {
         : {
             ...buildPerson({
               person: detail,
+              ...(seatSlug !== null && !seatOffice.isError
+                ? {
+                    seatMap: {
+                      office: seatOffice.data ?? null,
+                      meta: mapStyle.data,
+                      open: openExploreOnOffice,
+                    },
+                  }
+                : {}),
               seatPartisan: seatOffice.data?.partisan ?? null,
               openExternal: (url) => {
                 void links.openExternal(url);

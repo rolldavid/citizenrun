@@ -18,7 +18,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { buildOpenApiDocument } from '../openapi.ts';
 import { civicReadContextOf, loadOfficeSummaries } from '../services/civic/loaders.ts';
 import { resetRecordContextCache } from '../services/records/context.ts';
-import { districtOf } from './record-boundary.fixtures.ts';
+import { districtOf, winLinesOf, withoutWinLineItems } from './record-boundary.fixtures.ts';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
@@ -297,10 +297,24 @@ describe('the record surfaces', () => {
     return summary?.featuredOfficeholder ?? null;
   }
 
-  it('no surface body carries a record value', async () => {
+  it('no surface body carries a record value outside the win line, whose item has its receipt', async () => {
+    // D-948: a card, row, Explore item or search result carries its holder's record only in
+    // winLine.record (12c 13.1, 13.2 item 4), with the row's official link, as-of and page.
+    let items = 0;
     for (const [label, text] of await surfaceBodies()) {
-      expectNoRecordMarker(text, label);
+      const body: unknown = JSON.parse(text);
+      expectNoRecordMarker(JSON.stringify(withoutWinLineItems(body)), label);
+      for (const { winLine } of winLinesOf(body)) {
+        if (winLine.record !== null && winLine.record !== undefined) {
+          items += 1;
+          expect(winLine.record.proof?.sourceUrl, label).toMatch(/^https:\/\//);
+          expect(winLine.record.proof?.checkedAt, label).toEqual(expect.any(String));
+          expect(winLine.record.latest?.itemUrl, label).toEqual(expect.any(String));
+        }
+      }
     }
+    // The live body's office is listed with its holder's record item.
+    expect(items).toBeGreaterThan(0);
     for (const path of [`/office/${record.officeSlug}`, `/c/${record.holderSlug}`]) {
       const response = await app.request.get(path, { client: null, ip: '203.0.113.72' });
       expect(response.status, path).toBe(200);

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { rulesFor } from '@citizenrun/rules';
 import { BResultSchema, STATE_CODES } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { certificationMap } from '../../__fixtures__/state-results/zz-certification.fixtures.ts';
@@ -453,18 +454,18 @@ describe('runStateResults', () => {
   it('a state with no rules module lists the November general of an even year; one with a module lists only its own', async () => {
     const bucket = await data();
     const { ctx } = runOf(bucket, fakeFetcher(bucket), '2026-11-20T15:00:00.000Z');
-    // North Dakota has no rules module: its reader's recorded elections and the 2026 general.
-    const nd = STATE_RESULTS_SOURCES.ND?.[0];
-    expect(await nd?.listDates(ctx)).toEqual([
-      '2018-11-06',
-      '2020-11-03',
-      '2022-11-08',
-      '2024-11-05',
-      '2026-11-03',
-    ]);
+    // New Hampshire has no rules module and its reader lists no date: the 2026 general alone.
+    const nh = STATE_RESULTS_SOURCES.NH?.[0];
+    expect(rulesFor('NH')).toBeNull();
+    expect(await nh?.listDates(ctx)).toEqual(['2026-11-03']);
     // In an odd year there is no general to add.
     const odd = runOf(bucket, fakeFetcher(bucket), '2027-11-20T15:00:00.000Z');
-    expect(await nd?.listDates(odd.ctx)).toEqual(await ndResults.listDates(odd.ctx));
+    expect(await nh?.listDates(odd.ctx)).toBeNull();
+    // North Dakota has one: its reader's recorded elections only.
+    expect(rulesFor('ND')).not.toBeNull();
+    expect(await STATE_RESULTS_SOURCES.ND?.[0]?.listDates(ctx)).toEqual(
+      await ndResults.listDates(ctx),
+    );
     // Maryland has one: its general part lists only its own dates.
     const [mdGeneral] = MD_SOURCES;
     if (mdGeneral === undefined) throw new Error('no Maryland general part');

@@ -1,9 +1,10 @@
 // Oklahoma's results (`ok-sos-results`): the State Election Board's results site, which holds
 // each election from 2018 on by date, county and municipal contests included
 // (PIPE-results-state). Both of its hosts answered the fetcher's first request with a challenge
-// (403), and the Board's own pages only link the results site, so the source is `robots`: it
-// requests nothing, and the exports wait for a hand download (OI-local-fetches). No file has been
-// saved, so no layout is known and the parser refuses every export until one is.
+// (403), results.okelections.gov again on 2026-12-16, and the Board's own pages only link the
+// results site, so the source is `robots` (a refusing host, not robots.txt, D-982): it requests
+// nothing, and the exports wait for a hand download (owner item ok-sos-results-exports). No file
+// has been saved, so no layout is known and the parser refuses every export until one is.
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, ResultsSourceId, StateResultsSource, StoredExport } from './types.ts';
 

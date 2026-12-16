@@ -2,6 +2,7 @@ import type { ItemFocus } from '@/features/record';
 import { searchParamOf } from '@/lib/navigation';
 
 import { CYCLE_MAX, CYCLE_MIN } from './constants';
+import { committeeFocusFrom } from './committee.build';
 import { parseCommitteesParam } from './funding-section.build';
 
 type Param = string | readonly string[] | undefined;
@@ -46,9 +47,5 @@ export function personFundingFocus(params: {
   return null;
 }
 
-/** Where SCR-committees-id lands: a fact by its key, or the committee's platform status. */
-export function committeeFocus(params: { fact?: Param; platform?: Param }): ItemFocus {
-  const fact = searchParamOf(params.fact);
-  if (fact !== null) return { param: 'fact', value: fact };
-  return searchParamOf(params.platform) === '1' ? { param: 'platform', value: '1' } : null;
-}
+/** Where SCR-committees-id lands (committeeFocusFrom): a fact, the platform status or a topic. */
+export const committeeFocus = committeeFocusFrom;

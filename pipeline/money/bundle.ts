@@ -7,8 +7,10 @@
 // Every state scope whose newest `s07-money-state` output stands on its reviewed donor table
 // travels with the federal scope through the same overrides, gates, reports and manifest.
 // The topic tables of rule P travel in the bundle with their published aggregates; the
-// per-committee figures go only to `funding-private/` (INV-86). The pipeline never writes
-// a database and never places or releases a hold (INV-82).
+// per-committee figures go only to `funding-private/` (INV-86). The donor categories travel with
+// the newest `s07-money-categories` output and each carried state's breakdowns, behind the
+// pipeline-side money_gate_16 and the five rule checked from the partials (D-946). The pipeline
+// never writes a database and never places or releases a hold (INV-82).
 import { join } from 'node:path';
 import {
   BUNDLE_SCHEMA_REVISION,
@@ -31,6 +33,10 @@ import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
 import { runDisputeLoop } from '../disputes/resolutions.ts';
 import type { TopicDisputeInput } from '../disputes/topics-check.ts';
 import { bucketKeys, equalTreatmentKey } from '../lib/bucket.ts';
+import { loadSources } from '../lib/data-files.ts';
+import type { SourceEntry } from '../lib/data-files.ts';
+import { loadCategoryFiles } from '../lib/data-files-categories.ts';
+import type { CategoryFiles } from '../lib/data-files-categories.ts';
 import { loadFundingFiles } from '../lib/data-files-funding.ts';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { repoRoot } from '../lib/paths.ts';
@@ -43,6 +49,20 @@ import { newestFailure } from '../stages/shared/stage-io.ts';
 import { FEC_OUTAGE_CHECK } from './bulk.ts';
 import { DATASETS_BUILD_FILE, DatasetsBuildSchema } from './build.ts';
 import { stageJson } from './build-inputs.ts';
+import {
+  CategoriesOutputInvalid,
+  assembleCategoryRows,
+  categoryGate,
+  categoryInputHashes,
+  copyCategoryReports,
+  encodeDonorCategories,
+  fiveRuleCheck,
+  partialsCells,
+  personCycleKeys,
+  readCategoriesOutput,
+  withCategorySplit,
+} from './bundle-categories.ts';
+import type { CategoriesOutput, CategoryRows } from './bundle-categories.ts';
 import { changeCauses, labelChanges } from './bundle-labels.ts';
 import { applyMoneyOverrides, applyTopicOverrides, recountListed } from './bundle-overrides.ts';
 import { loadPartyOf } from './bundle-party.ts';
@@ -88,6 +108,7 @@ import {
 import {
   checkMoneyGates,
   gate15,
+  gate17,
   personalDataCheck,
   readerSelftestCheck,
   recomputeComparisons,
@@ -107,8 +128,11 @@ import { loadTopicFiles } from './topics-run.ts';
 import type { TopicStepInput } from './topics-run.ts';
 import { topicLabelChanges, topicLinesQueueOpen } from './topics.ts';
 import type { TopicQueueFile } from './topics.ts';
+import { CATEGORIES_STAGE, donorCategoryRows } from './categories/build.ts';
 import { StatusCacheSchema } from './types.ts';
-import type { FilingFact, RawCheckLine } from './types.ts';
+import type { BMoneyPersonCycle, FilingFact, RawCheckLine } from './types.ts';
+import { personCyclesByKey, refreshWinBenchmark } from './win-benchmarks.ts';
+import { BMoneyWinBenchmarkSchema } from '@citizenrun/shared/kinds';
 
 export { labelChanges } from './bundle-labels.ts';
 export type { ChangeCauses } from './bundle-labels.ts';
@@ -119,9 +143,14 @@ export type { MoneyRows, PreviousBundle } from './bundle-rows.ts';
 export const LastBundleSchema = z.strictObject({
   version: z.string().regex(/^\d{8}T\d{6}Z-money$/),
   // A stage file's name: an NDJSON file's `[a-z0-9_]` name, or a JSON file's (`topic-queues.json`);
-  // a state run's file is named `s07-money-state/<ST>/<file>`.
+  // a state run's file is named `s07-money-state/<ST>/<file>`, and a categories output's data file
+  // `s07-money-categories/US/<file>`.
   inputs: z.record(
-    z.string().regex(/^(?:s07-money-state\/[A-Z]{2}\/)?(?:[a-z0-9_]+|[a-z0-9][a-z0-9_-]*\.json)$/),
+    z
+      .string()
+      .regex(
+        /^(?:s07-money-state\/[A-Z]{2}\/|s07-money-categories\/US\/)?(?:[a-z0-9_]+|[a-z0-9][a-z0-9_-]*\.json)$/,
+      ),
     Hex64Schema,
   ),
   published_at: IsoInstantSchema,
@@ -141,6 +170,10 @@ export type MoneyBundleOptions = {
   readonly rubricVersion?: string | null;
   /** The root the state donor tables are read from; the repository root when absent. */
   readonly repoRoot?: string;
+  /** The donor category files (D-946); the repository's data folder when absent. */
+  readonly categoryFiles?: CategoryFiles;
+  /** The source register the scheme's basis URLs come from; `data/sources.yaml` when absent. */
+  readonly sources?: readonly SourceEntry[];
 };
 
 export type MoneyBundleOutcome = { result: StageResult; published: string | null };
@@ -189,18 +222,20 @@ async function freeVersion(ctx: RunContext): Promise<string> {
 }
 
 /**
- * The inputs a bundle is built from: the funding output's files, each carried state's files and
- * each state's lobbying rows file.
+ * The inputs a bundle is built from: the funding output's files, each carried state's files,
+ * each state's lobbying rows file and the categories output's data files.
  */
 function bundleInputs(
   funding: StageMeta,
   states: readonly StateInput[],
   lobbying: readonly { state: string; meta: StageMeta }[],
+  categories: StageMeta | null,
 ): Record<string, string> {
   return {
     ...Object.fromEntries(funding.files.map((file) => [file.name, file.sha256])),
     ...stateInputHashes(states),
     ...lobbyingInputs(lobbying),
+    ...categoryInputHashes(categories),
   };
 }
 
@@ -379,12 +414,67 @@ async function copyStateReports(
 type Encoded = { name: MoneyKindFileName; bytes: Uint8Array; sha256: string; rows: number };
 
 /**
- * Every file in B-kind-manifest's order; `state_lobbying_rows` only when `lobbying` is given, so a
- * bundle with no state lobbying output, and none before it, lists no such file.
+ * The build's win benchmarks recomputed over the person cycles the bundle carries after the
+ * overrides (D-943), in source key order; a row that does not parse is kept for money_gate_17 to
+ * name. Null when the build wrote none.
  */
-function encodeAll(rows: MoneyRows, lobbying: readonly unknown[] | null): Encoded[] {
+function benchmarksOf(
+  built: readonly Record<string, unknown>[] | null,
+  personCycles: readonly BMoneyPersonCycle[],
+): unknown[] | null {
+  if (built === null) {
+    return null;
+  }
+  const cycles = personCyclesByKey(personCycles);
+  return built
+    .map((row) => {
+      const parsed = BMoneyWinBenchmarkSchema.safeParse(row);
+      return parsed.success ? refreshWinBenchmark(parsed.data, cycles) : row;
+    })
+    .sort((a, b) => {
+      const x = String(a.source_key);
+      const y = String(b.source_key);
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
+}
+
+/**
+ * Every file in B-kind-manifest's order; `state_lobbying_rows` only when `lobbying` is given, the
+ * two category files only when `categories` is, and `money_win_benchmarks` only when `benchmarks`
+ * is, so a bundle with no such output, and none before it, lists no such file.
+ */
+function encodeAll(
+  rows: MoneyRows,
+  lobbying: readonly unknown[] | null,
+  categories: CategoryRows | null,
+  benchmarks: readonly unknown[] | null,
+): Encoded[] {
   const out: Encoded[] = [];
   for (const name of MONEY_KIND_FILES) {
+    if (name === 'money_win_benchmarks') {
+      if (benchmarks !== null) {
+        out.push({
+          name,
+          ...encodeFile(benchmarks as unknown[], MONEY_KIND_ROW_SCHEMAS[name], name),
+        });
+      }
+      continue;
+    }
+    if (name === 'donor_categories' || name === 'money_category_breakdowns') {
+      if (categories !== null) {
+        out.push({
+          name,
+          ...(name === 'donor_categories'
+            ? encodeDonorCategories(categories.donor_categories)
+            : encodeFile(
+                categories.money_category_breakdowns as unknown[],
+                MONEY_KIND_ROW_SCHEMAS[name],
+                name,
+              )),
+        });
+      }
+      continue;
+    }
     const list = name === LOBBYING_FILE ? lobbying : rows[name];
     if (list !== null) {
       out.push({ name, ...encodeFile(list as unknown[], MONEY_KIND_ROW_SCHEMAS[name], name) });
@@ -647,7 +737,9 @@ export async function runMoneyBundle(
   // The state scopes: each state's newest complete output built from its reviewed table.
   const states = await readStateInputs(ctx, stateRoot);
   const lobbyingMetas = await readLobbyingMetas(ctx);
-  const inputs = bundleInputs(fundingMeta, states, lobbyingMetas);
+  // The last good categories output: a build that failed kept it (08 PIPE-runner).
+  const categoriesMeta = await readStageMeta(ctx.bucket, CATEGORIES_STAGE, MONEY_SCOPE);
+  const inputs = bundleInputs(fundingMeta, states, lobbyingMetas, categoriesMeta);
   const skip = await nothingNew(ctx, fundingMeta, inputs);
   if (skip !== null) {
     ctx.log.info('money.bundle_skipped', { reason: skip });
@@ -663,12 +755,17 @@ export async function runMoneyBundle(
   let topics: TopicOutput;
   let previous: PreviousBundle | null;
   let lobbying: LobbyingStateOutput[];
+  let categories: CategoriesOutput | null;
   try {
     funding = await readFundingOutput(ctx, fundingMeta);
     topics = await readTopicOutput(ctx, fundingMeta);
     lobbying = await readLobbyingOutputs(ctx, lobbyingMetas);
+    categories = await readCategoriesOutput(ctx, categoriesMeta);
     previous = await readPreviousBundle(ctx);
   } catch (error) {
+    if (error instanceof CategoriesOutputInvalid) {
+      return refused(ctx, `input:${CATEGORIES_STAGE}`, error.message);
+    }
     if (error instanceof LobbyingOutputInvalid) {
       return refused(ctx, `input:${STATE_LOBBYING_STAGE}`, error.message);
     }
@@ -694,10 +791,12 @@ export async function runMoneyBundle(
     (previous?.manifest.files.some((file) => file.name === LOBBYING_FILE) ?? false);
 
   // 4 to 7: the dispute loop, the overrides, the label changes, the cited filings and the checks,
-  // over the federal rows with each carried state's rows after them.
+  // over the federal rows (the federal scope with its category split) with each carried state's
+  // rows after them.
+  const built = withStateRows(withCategorySplit(funding.rows, categories?.split ?? null), states);
   const prepared = await prepare(
     ctx,
-    { rows: withStateRows(funding.rows, states), facts: funding.facts },
+    { rows: built, facts: funding.facts },
     topics,
     previous,
     raw.lines,
@@ -708,6 +807,23 @@ export async function runMoneyBundle(
     stateDonorDecisions(states),
     lobbyingRows,
   );
+
+  // The donor categories (D-946): the scheme, the federal and state breakdowns, money_gate_16
+  // and the five rule from the partials.
+  const category = await categoryChecks(ctx, opts, {
+    output: categories,
+    states,
+    previous,
+    built,
+    rows: prepared.rows,
+  });
+  // The winners' benchmark (D-943), over the person cycles the overrides left, and money_gate_17.
+  const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
+  const checks = [
+    ...prepared.checks,
+    ...category.checks,
+    ...(benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)]),
+  ];
 
   // 8. The reports and the topic queues, before the gates decide, so a refused bundle still
   // leaves them (PIPE-money-topics step 7).
@@ -720,15 +836,19 @@ export async function runMoneyBundle(
     lobbying,
   );
   const stateReports = await copyStateReports(ctx, version, states);
-  ctx.log.info('money.reports_copied', { version, files: reports + stateReports });
+  const categoryReports = await copyCategoryReports(ctx, version, categories);
+  ctx.log.info('money.reports_copied', {
+    version,
+    files: reports + stateReports + categoryReports,
+  });
 
-  const failed = prepared.checks.filter(blocking);
+  const failed = checks.filter(blocking);
   if (failed.length > 0) {
     ctx.log.warn('money.bundle_refused', {
       reason: 'gates',
       gates: failed.map((check) => check.name),
     });
-    return outcome(prepared.checks, null);
+    return outcome(checks, null);
   }
 
   // 9 to 11: the files, ATTRIBUTION.md, the manifest last, then the pointer.
@@ -736,7 +856,12 @@ export async function runMoneyBundle(
   let manifest: KindManifest;
   let attribution: string;
   try {
-    encoded = encodeAll(prepared.rows, lobbyingListed ? lobbyingRows : null);
+    encoded = encodeAll(
+      prepared.rows,
+      lobbyingListed ? lobbyingRows : null,
+      category.rows,
+      benchmarks,
+    );
     const datasets = {
       ...(await moneyDatasets(ctx, fundingMeta, raw.meta, funding.facts, prepared.rows, lobbying)),
     };
@@ -766,7 +891,7 @@ export async function runMoneyBundle(
         rows: file.rows,
       })),
       datasets,
-      checks: prepared.checks,
+      checks,
       reports_path: `reports/funding/${version}/`,
       attribution_path: `bundles/${version}/${ATTRIBUTION_FILE}`,
     });
@@ -847,7 +972,7 @@ export async function runMoneyBundle(
       });
       // last-bundle.json is left as it was, so the next run publishes again with a new artifact.
       return outcome(
-        [...prepared.checks, { name: 'promotion_artifact', passed: false, detail: 'not written' }],
+        [...checks, { name: 'promotion_artifact', passed: false, detail: 'not written' }],
         version,
         result,
       );
@@ -864,5 +989,75 @@ export async function runMoneyBundle(
     },
     LastBundleSchema,
   );
-  return outcome(prepared.checks, version, result);
+  return outcome(checks, version, result);
+}
+
+/**
+ * The bundle's category rows and their two checks, money_gate_16 and the five rule (none when the
+ * bundle lists no category file). A person row whose person cycle an override withdrew is left out
+ * with it and counted in the gate's detail.
+ */
+async function categoryChecks(
+  ctx: RunContext,
+  opts: MoneyBundleOptions,
+  input: {
+    readonly output: CategoriesOutput | null;
+    readonly states: readonly StateInput[];
+    readonly previous: PreviousBundle | null;
+    readonly built: MoneyRows;
+    readonly rows: MoneyRows;
+  },
+): Promise<{ rows: CategoryRows | null; checks: GateResult[] }> {
+  const stateBreakdowns = input.states.flatMap((state) => state.breakdowns);
+  const previousListed =
+    input.previous?.manifest.files.some((file) => file.name === 'money_category_breakdowns') ??
+    false;
+  if (input.output === null && stateBreakdowns.length === 0 && !previousListed) {
+    return { rows: null, checks: [] };
+  }
+  const files = opts.categoryFiles ?? (await loadCategoryFiles());
+  // The repository's scheme, for a bundle whose categories output does not exist yet.
+  const scheme =
+    input.output === null
+      ? donorCategoryRows(files, opts.sources ?? (await loadSources())).rows
+      : [];
+  const assembled = assembleCategoryRows({
+    output: input.output,
+    stateBreakdowns,
+    previousListed,
+    schemeRows: () => scheme,
+    builtPersonCycles: personCycleKeys(input.built.money_person_cycles),
+    finalPersonCycles: personCycleKeys(input.rows.money_person_cycles),
+  });
+  const rows = assembled.rows;
+  if (rows === null) {
+    return { rows: null, checks: [] };
+  }
+  const gate = categoryGate({
+    categories: rows.donor_categories,
+    breakdowns: rows.money_category_breakdowns,
+    personCycles: personCycleKeys(input.rows.money_person_cycles),
+    entities: new Set(input.rows.donor_entities.map((entity) => entity.source_key)),
+  });
+  const fiveRule = await fiveRuleCheck({
+    breakdowns: rows.money_category_breakdowns,
+    personCycles: input.rows.money_person_cycles,
+    entities: input.rows.donor_entities,
+    cellsOf: partialsCells(ctx, files),
+  });
+  if (assembled.leftOut > 0) {
+    ctx.log.info('money.category_rows_left_out', { rows: assembled.leftOut });
+  }
+  return {
+    rows,
+    checks: [
+      assembled.leftOut === 0
+        ? gate
+        : {
+            ...gate,
+            detail: `${gate.detail}; ${String(assembled.leftOut)} person rows left out with a withdrawn person cycle`,
+          },
+      fiveRule,
+    ],
+  };
 }

@@ -1,0 +1,299 @@
+# Oklahoma: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ok/).
+# Each independent and elementary school district and each technology center school district is
+# governed by an elected board of education. The office of county superintendent of schools was
+# abolished in 1993 and each district's superintendent is appointed by its board, so no
+# superintendent below the state is elected. The State Superintendent of Public Instruction is
+# elected statewide; the State Board of Education, the State Regents and the university and
+# college boards of regents are appointed.
+schema_version: 1
+state: 'OK'
+government_types:
+  - key: 'independent-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'The general election of members of the board of education of every school district and technology center school district shall be conducted on the first Tuesday of April of each year.'
+      citation: '26 O.S. § 13A-103(A)(1)'
+    offices:
+      # The table of 70 O.S. § 5-107A gives an independent district five members with five-year
+      # terms or seven members with four-year terms, by board district unless the district is small
+      # enough to elect at large; no source read gives which of them each district has.
+      - key: 'independent-board-of-education'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ok_school_board'
+        track_set: 'ok_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+          quote: 'If more than two candidates qualify to have their names appear on the ballot, the names of all such candidates shall appear on the ballot at the board of education primary election.'
+          citation: '26 O.S. § 13A-103(A)(4)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resided in the district, or in the board district where members are elected by board district, for at least six months before the first day of the filing period'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+            quote: 'In school districts that are divided into election districts, a candidate must have resided in the district for at least six (6) months preceding the first day of the filing period'
+            citation: '26 O.S. § 13A-106(A)'
+          - kind: 'registered_voter'
+            value: 'registered to vote at an address in the district, or in the board district, for six months before the first day of the filing period'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+            quote: 'have been a registered voter registered with the county election board at an address located within the geographical boundaries of the district for six (6) months preceding the first day of the filing period'
+            citation: '26 O.S. § 13A-106(A)'
+          - kind: 'other'
+            value: 'a high school diploma or certificate of high school equivalency'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+            quote: 'no person shall be eligible to be a candidate for or elected to be a member of the board of education unless the person has been awarded a high school diploma or certificate of high school equivalency'
+            citation: '26 O.S. § 13A-106(A)'
+          - kind: 'other'
+            value: 'not related within the second degree by affinity or consanguinity to another board member or to an employee of the district, with the exceptions the section states'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'is related within the second degree by affinity or consanguinity to any other member of the board of education or to any'
+            citation: '70 O.S. § 5-113(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school district the board governs'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'no person shall be eligible to be a candidate for or serve on a board of education if the person is currently employed by the school district governed by that board of education'
+            citation: '70 O.S. § 5-113(A)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'elementary-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+    elected:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+      quote: 'The general election of members of the board of education of every school district and technology center school district shall be conducted on the first Tuesday of April of each year.'
+      citation: '26 O.S. § 13A-103(A)(1)'
+    offices:
+      - key: 'elementary-board-of-education'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'The number and term of each board of education shall be as follows: District Members Term (Years) Elementary 3 3'
+            citation: '70 O.S. § 5-107A(A); at large under (B)(1)(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+          quote: 'One member of a three-member board of education shall be elected each year'
+          citation: '70 O.S. § 5-107A(A), (E)'
+        # One member a year (70 O.S. § 5-107A(E)): three groups of one seat, each elected every third
+        # year, so exactly one seat is up in every year. No source names which numbered office is
+        # in which group.
+        stagger:
+          - { group: 'A', seats: 1, every: 3, first: 2024 }
+          - { group: 'B', seats: 1, every: 3, first: 2025 }
+          - { group: 'C', seats: 1, every: 3, first: 2026 }
+        term_years:
+          value: 3
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+          quote: 'The number and term of each board of education shall be as follows: District Members Term (Years) Elementary 3 3'
+          citation: '70 O.S. § 5-107A(A)'
+        term_limit_terms: null
+        schedule: 'ok_school_board'
+        track_set: 'ok_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+          quote: 'If more than two candidates qualify to have their names appear on the ballot, the names of all such candidates shall appear on the ballot at the board of education primary election.'
+          citation: '26 O.S. § 13A-103(A)(4)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resided in the district for at least six months before the first day of the filing period'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+            quote: 'To be eligible to be a candidate for member of the board of education of a school district or technology center school district, a person must have resided in the district'
+            citation: '26 O.S. § 13A-106(A)'
+          - kind: 'registered_voter'
+            value: 'registered to vote at an address in the district for six months before the first day of the filing period'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+            quote: 'have been a registered voter registered with the county election board at an address located within the geographical boundaries of the district for six (6) months preceding the first day of the filing period'
+            citation: '26 O.S. § 13A-106(A)'
+          - kind: 'other'
+            value: 'a high school diploma or certificate of high school equivalency'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+            quote: 'no person shall be eligible to be a candidate for or elected to be a member of the board of education unless the person has been awarded a high school diploma or certificate of high school equivalency'
+            citation: '26 O.S. § 13A-106(A)'
+          - kind: 'other'
+            value: 'not related within the second degree by affinity or consanguinity to another board member or to an employee of the district, with the exceptions the section states'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'is related within the second degree by affinity or consanguinity to any other member of the board of education or to any'
+            citation: '70 O.S. § 5-113(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be employed by the school district the board governs'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+            quote: 'no person shall be eligible to be a candidate for or serve on a board of education if the person is currently employed by the school district governed by that board of education'
+            citation: '70 O.S. § 5-113(A)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'technology-center-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+    elected:
+      value: true
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+      quote: 'all members of the board of education shall be elected in a manner prescribed by the State Board of Career and Technology Education'
+      citation: '70 O.S. § 14-108(C)'
+    offices:
+      # Five to seven members (70 O.S. § 14-108(C)), elected as the State Board of Career and
+      # Technology Education's rules prescribe; no source read gives a district's size, zones or terms.
+      - key: 'technology-center-board-of-education'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ok_school_board'
+        track_set: 'ok_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+          quote: 'If more than two candidates qualify to have their names appear on the ballot, the names of all such candidates shall appear on the ballot at the board of education primary election.'
+          citation: '26 O.S. § 13A-103(A)(4)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resided in the district for at least six months before the first day of the filing period'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+            quote: 'To be eligible to be a candidate for member of the board of education of a school district or technology center school district, a person must have resided in the district'
+            citation: '26 O.S. § 13A-106(A)'
+          - kind: 'registered_voter'
+            value: 'registered to vote at an address in the district for six months before the first day of the filing period'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+            quote: 'have been a registered voter registered with the county election board at an address located within the geographical boundaries of the district for six (6) months preceding the first day of the filing period'
+            citation: '26 O.S. § 13A-106(A)'
+          - kind: 'other'
+            value: 'a high school diploma or certificate of high school equivalency'
+            source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+            quote: 'no person shall be eligible to be a candidate for or elected to be a member of the board of education of a school district or technology center school district unless the person has been awarded a high school diploma or certificate of high school equivalency'
+            citation: '26 O.S. § 13A-106(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+statewide:
+  - key: 'state-superintendent-of-public-instruction'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Superintendent of Public Instruction'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+        quote: 'The State Superintendent of Public Instruction is the official provided for in Section 1 of Article VI of the Oklahoma Constitution'
+        citation: '70 O.S. § 1-105(C)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+      quote: 'The State Superintendent of Public Instruction is the official provided for in Section 1 of Article VI of the Oklahoma Constitution'
+      citation: '70 O.S. § 1-105(C)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    # Eight years in all (art. VI, § 4(C)) at four years a term.
+    term_limit_terms:
+      value: 2
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'Superintendent of Public Instruction for a period of time in excess of eight (8) years.'
+      citation: 'Okla. Const. art. VI, § 4(C)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'Commissioner of Labor and Superintendent of Public Instruction shall be four (4) years from the second Monday of January next after their election.'
+      citation: 'Okla. Const. art. VI, § 4(A)'
+    schedule: 'ok_school_superintendent'
+    track_set: 'ok_school_partisan'
+    partisan:
+      value: true
+      source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+      quote: 'Have you been a registered voter of the party for which you seek election for the six-month period immediately preceding the first day of the filing period as prescribed by law'
+      citation: '26 O.S. § 5-105(A); 2022 State of Oklahoma Filing Packet, Declaration of Candidacy, Section 6'
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os70.pdf'
+        quote: 'who shall be the executive officer of the State Board of Education and have control of and direct the State Department of Education'
+        citation: '70 O.S. § 1-105(C)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '31'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'except a citizen of the United States of the age of not less than thirty-one (31) years'
+        citation: 'Okla. Const. art. VI, § 3'
+      - kind: 'residency'
+        value: 'a qualified elector of the state for the ten years before the election'
+        source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/2022-candidate-filing-archives/2022-candidate-filing-packets/state-multi-2022.pdf'
+        quote: 'and who shall have been ten (10) years next preceding his or her election, or appointment, a qualified elector of this state.'
+        citation: 'Okla. Const. art. VI, § 3'
+      - kind: 'party_member'
+        value: 'registered with the party, or as an independent, for the six months before the first day of the filing period'
+        source_url: 'https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
+        quote: 'a person must have been a registered voter of that party for the six-month period immediately preceding the first day of the filing period prescribed by law'
+        citation: '26 O.S. § 5-105(A), (B)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7082394'
+    roster_url: 'https://oklahoma.gov/education/state-board-of-education/superintendent-.html'
+calendar_pages:
+  - url: 'https://oklahoma.gov/elections/elections-results/next-election/2026-statutory-election-dates-and-deadlines.html'
+    scope: 'school_district'
+    notes: 'State Election Board statutory dates for 2026: the board of education primary and general elections, the resolution deadline and the December filing period.'
+  - url: 'https://oklahoma.gov/elections/elections-results/next-election/2027-statutory-election-dates-and-deadlines.html'
+    scope: 'school_district'
+    notes: 'State Election Board statutory dates for 2027: the board of education primary and general elections and the December 2026 filing period.'

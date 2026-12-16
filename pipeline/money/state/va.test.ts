@@ -61,6 +61,8 @@ import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, inStateWindow, spellingKey } from './rows.ts';
+import { unclassifiedStateClassifier } from './rows-individuals.ts';
+import { recordingClassifier } from './__fixtures__/zz-recording-classifier.ts';
 import { windowDates } from './scope.ts';
 import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
 
@@ -1204,8 +1206,10 @@ describe('the va-elect registry entry', () => {
   it('the entry and its profile', () => {
     expect(vaElectEntry.id).toBe('va-elect');
     expect(vaElectEntry.profile).toBe(vaElectProfile);
-    expect(vaElectEntry.create()).not.toBe(vaElectEntry.create());
-    expect(vaElectEntry.create().state).toBe(vaElectEntry.state);
+    expect(vaElectEntry.create(unclassifiedStateClassifier())).not.toBe(
+      vaElectEntry.create(unclassifiedStateClassifier()),
+    );
+    expect(vaElectEntry.create(unclassifiedStateClassifier()).state).toBe(vaElectEntry.state);
     expect(vaElectProfile.classes).toEqual({ True: 'individual', False: 'organisation' });
     expect(vaElectProfile.tiers).toEqual(['chamber_district_family', 'chamber_full_name']);
     expect(vaElectProfile.termYears).toEqual({ house: 2, senate: 4 });
@@ -1221,5 +1225,93 @@ describe('the va-elect registry entry', () => {
       '2026_02',
     ]);
     expect(monthsBetween('2026-02-01', '2025-11-15')).toEqual([]);
+  });
+});
+
+describe('the va-elect contributor classifier', () => {
+  /** Seven made-up individuals after each month's first individual's row, in the same report. */
+  function withIndividuals(_month: string, file: MonthFile, text: string): string {
+    if (file !== 'ScheduleA.csv') return text;
+    const [head, ...rows] = csvArrays(text);
+    if (head === undefined) return text;
+    const at = (column: string): number => head.indexOf(column);
+    const template = rows.find((row) => row[at('IsIndividual')] === 'True');
+    if (template === undefined) return text;
+    const made = [1, 2, 3, 4, 5, 6, 7].map((n) => {
+      const row = [...template];
+      row[at('ScheduleAId')] = `FIXTURE-9${String(n)}`;
+      row[at('FirstName')] = 'Fixture';
+      row[at('LastOrCompanyName')] = `Person ${String(n)}`;
+      row[at('ZipCode')] = '00000';
+      row[at('NameOfEmployer')] = n <= 6 ? 'FIXTURE EMPLOYER MARKER 1' : 'FIXTURE EMPLOYER 2';
+      row[at('OccupationOrTypeOfBusiness')] = 'FIXTURE OCCUPATION MARKER 1';
+      row[at('Amount')] = '100.00';
+      return row;
+    });
+    return csvText([head, ...rows, ...made]);
+  }
+
+  async function recordedRun(fields: readonly string[] | null) {
+    const entry = (await loadSources()).find((source) => source.id === VA_DATASET_ID);
+    if (entry === undefined) throw new Error('data/sources.yaml has no va-elect-cf entry');
+    const classifier = recordingClassifier({ 'FIXTURE EMPLOYER MARKER 1': 'naics-54' });
+    const adapter = makeVaElectAdapter({
+      sources: () => Promise.resolve([fields === null ? entry : { ...entry, fields: [...fields] }]),
+      classifier,
+    });
+    const ctx = context(fakeFetcher({ transform: withIndividuals }));
+    const filers = houseFilers(await collect(adapter.filers(ctx)));
+    const rows = await collect(
+      adapter.contributions(ctx, houseWindow(filers.map((filer) => filer.filerId))),
+    );
+    return { classifier, rows, report: adapter.report() };
+  }
+
+  const SCHEDULE_A_HEADER =
+    csvArrays(monthText(only(MONTHS.present, 'present month'), 'ScheduleA.csv'))[0] ?? [];
+
+  it('employer and occupation reach the classifier and not the row', async () => {
+    const { classifier, rows, report } = await recordedRun(SCHEDULE_A_HEADER);
+    expect(classifier.texts).toContainEqual({
+      kind: 'individual',
+      employer: 'FIXTURE EMPLOYER MARKER 1',
+      occupation: 'FIXTURE OCCUPATION MARKER 1',
+    });
+    const text = JSON.stringify(rows);
+    for (const marker of ['MARKER', 'FIXTURE EMPLOYER', 'Person 1']) {
+      expect(text).not.toContain(marker);
+    }
+    const coded = rows.filter((row) => row.industryKey === 'naics-54');
+    expect(coded.length).toBeGreaterThan(0);
+    expect(coded.every((row) => row.contributorsCapped === 5)).toBe(true);
+    expect(report.categoryCents.rule).toBe(coded.reduce((sum, row) => sum + row.amountCents, 0));
+  });
+
+  it('contributorsCapped counts distinct contributors up to five', async () => {
+    const { rows } = await recordedRun(SCHEDULE_A_HEADER);
+    const individual = rows.filter((row) => row.contributorClass === 'True');
+    expect(individual.length).toBeGreaterThan(0);
+    expect(individual.every((row) => row.organisationName === null)).toBe(true);
+    for (const row of individual) {
+      expect(row.contributorsCapped).not.toBeNull();
+      expect(row.contributorsCapped ?? 0).toBeLessThanOrEqual(5);
+    }
+    // The fixture's own individuals are one name and one ZIP code: one contributor.
+    const { rows: plain } = await houseRows();
+    for (const row of plain.filter((r) => r.contributorClass === 'True')) {
+      expect(row.contributorsCapped).toBe(1);
+    }
+  });
+
+  it('with no recorded header the employer and occupation are not read', async () => {
+    const { classifier, rows } = await recordedRun(null);
+    const individual = classifier.texts.filter((text) => text.kind === 'individual');
+    expect(individual.length).toBeGreaterThan(0);
+    expect(individual.every((text) => text.employer === null && text.occupation === null)).toBe(
+      true,
+    );
+    expect(rows.some((row) => row.industryKey !== null && row.contributorClass === 'True')).toBe(
+      false,
+    );
   });
 });

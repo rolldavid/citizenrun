@@ -1,0 +1,82 @@
+# Michigan: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# The delegates to the county convention ("precinct delegates") of each party are elected at the August
+# primary of every even-numbered year by the party's voters in each precinct (MCL 168.623a(5)). The party's
+# county committee certifies each precinct's number of delegates by April 1, apportioned on the party's
+# last vote for President or Secretary of State, and every precinct has at least one (MCL 168.623a(1), (3)),
+# so a precinct has one or more seats (D-318) and the entry carries no count (a placeholder entry). A
+# candidate files an affidavit of identity with the county clerk by 4 p.m. on the thirteenth Tuesday before
+# the primary (MCL 168.624(2)). The county executive committee and the county committee are chosen by the
+# fall county convention and the executive committee (MCL 168.599), and the state central committee by the
+# spring state convention (MCL 168.597): none is on a public ballot, so none has an entry. No section read
+# states a precinct delegate's term in years: a vacancy is filled "for the balance of the unexpired term"
+# (MCL 168.624d).
+schema_version: 1
+state: 'MI'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-623a'
+    quote: 'As many delegates in each precinct as a political party is entitled to according to the certificate authorized by the chairperson of the county committee or the board of election commissioners shall be elected at the August primary in even numbered years by direct vote of the registered electors of each political party in the county.'
+    citation: 'MCL 168.623a(5)'
+  unit: 'precinct'
+  seats_rule:
+    value: "one or more seats per precinct: each party's county committee certifies the number of delegates each precinct elects, apportioned on the party's vote for President or Secretary of State, at least 1"
+    source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-623a'
+    quote: 'The allotment of delegates to all precincts in the state shall be made to insure, as near as is practicable, equal apportionment based upon the total vote cast for the candidate of each political party for either president of the United States or secretary of state at the last general November election when elections for those offices were held, whichever is later. However, each precinct shall have at least 1 delegate.'
+    citation: 'MCL 168.623a(3)'
+  term_years: null
+  # The parties that hold the August primary: the Bureau of Elections' calendars name the Democratic and
+  # Republican state chairpersons as the ones who send the precinct delegate allocation (MCL 168.623a(1));
+  # the other parties nominate by caucus or convention and have no primary ballot.
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    # A party's precinct delegates in the county: one or more in each precinct, elected at the August
+    # primary of every even-numbered year (MCL 168.623a(5)).
+    - key: 'precinct-delegate'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Delegate'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'mi_party_precinct_delegate'
+      track_set: 'mi_party_precinct_delegate'
+      partisan:
+        value: true
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-623a'
+        quote: 'As many delegates in each precinct as a political party is entitled to according to the certificate authorized by the chairperson of the county committee or the board of election commissioners shall be elected at the August primary in even numbered years by direct vote of the registered electors of each political party in the county.'
+        citation: 'MCL 168.623a(5)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'min_age'
+          value: '18'
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-612'
+          quote: 'Any person of the age of 18 years or older shall be eligible to be a candidate for election as a precinct delegate or be selected as a delegate to the state or national convention of any political party.'
+          citation: 'MCL 168.612'
+        - kind: 'residency'
+          value: 'actual bona fide residence within the precinct on the filing deadline'
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-624'
+          quote: 'A candidate for delegate to the county or district conventions of a political party shall be a qualified and registered elector residing within, as well as having his or her actual bona fide residence within, the election precinct for which he or she desires to become a candidate on the filing deadline.'
+          citation: 'MCL 168.624(2)'
+        - kind: 'registered_voter'
+          value: 'qualified and registered elector of the precinct'
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-624'
+          quote: 'A candidate for delegate to the county or district conventions of a political party shall be a qualified and registered elector residing within, as well as having his or her actual bona fide residence within, the election precinct for which he or she desires to become a candidate on the filing deadline.'
+          citation: 'MCL 168.624(2)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      per_precinct: true
+      placeholder: true

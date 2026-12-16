@@ -60,4 +60,5 @@ export interface Me {
   tagPolicy: TagPolicy;
   bioHeld: boolean;
   flags: KillSwitches;
+  personalize: boolean;
 }

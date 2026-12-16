@@ -1,0 +1,95 @@
+# Michigan's official candidate forms (PIPE-forms, D-334): the Bureau of Elections' affidavit of identity, its
+# write-in declaration of intent and its candidate committee statement of organization. The Department of State's host
+# challenges automated requests, so each URL is the Bureau's own address as the Ottawa County Clerk's Running for
+# Office page links it, and each form is link only until the owner seeds a copy saved in a browser. Nominating
+# petition sheets have no entry yet: no county or city clerk page read links the Bureau's petition files.
+- id: mi-ed-104-affidavit-of-identity
+  kind: declaration
+  title: ED-104 Affidavit of Identity and Receipt of Filing
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-education-board
+    - university-regent
+    - state-senate
+    - state-house
+    - district-attorney
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - county-executive
+    - county-commission
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+    - community-college-board
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.michigan.gov/sos/-/media/Project/Websites/sos/25delrio/ED104_Aff_ID_Fil_Rec_Vendor_83725_7.pdf
+  field_map: null
+- id: mi-write-in-declaration-of-intent
+  kind: other
+  title: Write-In Candidate Declaration of Intent
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-education-board
+    - university-regent
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - district-attorney
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - county-executive
+    - county-commission
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+    - community-college-board
+    - party-precinct-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.michigan.gov/sos/-/media/Project/Websites/sos/25delrio/Dec-Int-Write-In_94360_7.pdf
+  field_map: null
+- id: mi-candidate-committee-statement-of-organization
+  kind: finance_registration
+  title: Candidate Committee Statement of Organization
+  office_types:
+    - district-attorney
+    - sheriff
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - county-executive
+    - county-commission
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+    - community-college-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.michigan.gov/-/media/Project/Websites/sos/05delrio/CANSofOwithEF.pdf?rev=fed67ec4797743cdbdc5aea964300d9a
+  field_map: null

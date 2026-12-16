@@ -1,0 +1,937 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "25beb9ba-da96-470c-972b-6973abc97e3a",
+  "prevIds": [
+    "28596b83-9446-40df-a3ce-78ca62625aed",
+    "65eb0f67-2a3d-4207-8cb1-96d5869feb13",
+    "9f7a3511-aee4-4e6b-b31a-f112eb914095"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "donor_categories"
+      ],
+      "writes": [
+        "s|tbl|public.donor_categories",
+        "n|tbl|public.donor_categories",
+        "e|tbl|public.donor_categories",
+        "n|rel|public.donor_categories",
+        "n|type|public.donor_categories",
+        "n|rel|public.donor_categories_pkey",
+        "n|rel|public.donor_categories_sort_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_category_breakdowns"
+      ],
+      "writes": [
+        "s|tbl|public.money_category_breakdowns",
+        "n|tbl|public.money_category_breakdowns",
+        "e|tbl|public.money_category_breakdowns",
+        "n|rel|public.money_category_breakdowns",
+        "n|type|public.money_category_breakdowns",
+        "n|rel|public.money_category_breakdowns_pkey",
+        "n|rel|public.money_category_breakdowns_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "money_scopes",
+        "category_split"
+      ],
+      "writes": [
+        "s|col|public.money_scopes.category_split",
+        "n|col|public.money_scopes.category_split",
+        "e|col|public.money_scopes.category_split"
+      ],
+      "reads": [
+        "n|tbl|public.money_scopes",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_category_breakdowns",
+        "money_category_breakdowns_person"
+      ],
+      "writes": [
+        "s|idx|public.money_category_breakdowns_person",
+        "n|idx|public.money_category_breakdowns_person",
+        "e|idx|public.money_category_breakdowns_person",
+        "n|rel|public.money_category_breakdowns_person"
+      ],
+      "reads": [
+        "n|tbl|public.money_category_breakdowns",
+        "n|sch|public",
+        "n|col|public.money_category_breakdowns.person_id",
+        "n|col|public.money_category_breakdowns.scope",
+        "n|col|public.money_category_breakdowns.cycle"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "money_category_breakdowns",
+        "money_category_breakdowns_entity"
+      ],
+      "writes": [
+        "s|idx|public.money_category_breakdowns_entity",
+        "n|idx|public.money_category_breakdowns_entity",
+        "e|idx|public.money_category_breakdowns_entity",
+        "n|rel|public.money_category_breakdowns_entity"
+      ],
+      "reads": [
+        "n|tbl|public.money_category_breakdowns",
+        "n|sch|public",
+        "n|col|public.money_category_breakdowns.entity_id",
+        "n|col|public.money_category_breakdowns.cycle"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_category_breakdowns"
+      ],
+      "writes": [
+        "s|fk|public.money_category_breakdowns.money_category_breakdowns_person_id_fkey",
+        "n|fk|public.money_category_breakdowns.money_category_breakdowns_person_id_fkey",
+        "e|fk|public.money_category_breakdowns.money_category_breakdowns_person_id_fkey",
+        "n|con|public.money_category_breakdowns.money_category_breakdowns_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_category_breakdowns",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.money_category_breakdowns.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_category_breakdowns"
+      ],
+      "writes": [
+        "s|fk|public.money_category_breakdowns.money_category_breakdowns_entity_id_fkey",
+        "n|fk|public.money_category_breakdowns.money_category_breakdowns_entity_id_fkey",
+        "e|fk|public.money_category_breakdowns.money_category_breakdowns_entity_id_fkey",
+        "n|con|public.money_category_breakdowns.money_category_breakdowns_entity_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.money_category_breakdowns",
+        "n|sch|public",
+        "n|tbl|public.donor_entities",
+        "n|sch|public",
+        "n|col|public.money_category_breakdowns.entity_id",
+        "n|col|public.donor_entities.id",
+        "e|uniqueness|public.donor_entities.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "donor_categories",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "money_category_breakdowns",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "sort",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "basis_source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "basis_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "basis_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "scheme_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "cycle",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "subject_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "entity_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "givers",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "withheld",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "base_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "lines",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "smaller_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "smaller_includes_not_classified",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "not_classified_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "agreement",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "second_source_cents",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "scheme_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_scopes",
+        "name": "category_split",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "scope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "person_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_entity",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "entity_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "cycle",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "entity_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_entity_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "entity_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "donor_entities",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "donor_categories_pkey",
+        "columns": [
+          "code"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "donor_categories_sort_key",
+        "nameExplicit": true,
+        "columns": [
+          "sort"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "donor_categories_code_check",
+        "value": "code ~ '^(naics-[0-9]{2,6}(-[0-9]{2})?|ig-[a-z]+(-[a-z]+)*|st-[a-z]+(-[a-z]+)*)$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "donor_categories_kind_check",
+        "value": "kind in ('industry', 'interest_group', 'status')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "donor_categories",
+        "name": "donor_categories_basis_url_check",
+        "value": "basis_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_scope_check",
+        "value": "scope = 'federal' or scope ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_subject_check",
+        "value": "(subject_kind = 'person' and person_id is not null and entity_id is null)\n      or (subject_kind = 'committee' and entity_id is not null and person_id is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_givers_check",
+        "value": "givers in ('individuals', 'committees')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_withheld_check",
+        "value": "(withheld is null and base_cents is not null and base_cents >= 0)\n      or (withheld in ('few_contributors', 'no_count') and givers = 'individuals' and base_cents is null\n          and lines = '[]'::jsonb and smaller_cents is null and not_classified_cents is null\n          and not smaller_includes_not_classified)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_amounts_check",
+        "value": "coalesce(smaller_cents, 0) >= 0 and coalesce(not_classified_cents, 0) >= 0 and coalesce(second_source_cents, 0) >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_smaller_check",
+        "value": "not smaller_includes_not_classified or (smaller_cents is not null and not_classified_cents is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_agreement_check",
+        "value": "(agreement = 'no_second_source' and second_source_cents is null)\n      or (agreement in ('agrees', 'conflict') and second_source_cents is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_lines_check",
+        "value": "jsonb_typeof(lines) = 'array' and jsonb_array_length(lines) <= 64",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "money_category_breakdowns",
+        "name": "money_category_breakdowns_cycle_check",
+        "value": "cycle between 1976 and 2100",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -32,6 +32,8 @@ export type CivicTable =
   | 'entity_topic_links'
   | 'issue_money_lists'
   | 'state_lobbying_rows'
+  | 'money_category_breakdowns'
+  | 'money_win_benchmarks'
   | 'record_bodies'
   | 'issue_families'
   | 'measures'

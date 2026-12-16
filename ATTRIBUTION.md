@@ -10,6 +10,8 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
 - U.S. Census Bureau: https://www2.census.gov/
+- U.S. Census Bureau: https://www2.census.gov/
+- U.S. Census Bureau: https://www2.census.gov/
 - National Center for Education Statistics, Common Core of Data: https://nces.ed.gov/
 - National Center for Education Statistics, Common Core of Data: https://nces.ed.gov/
 - U.S. Census Bureau: https://www2.census.gov/
@@ -62,6 +64,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Virginia Department of Elections: https://apps.elections.virginia.gov/
 - North Carolina State Board of Elections: https://cf.ncsbe.gov/
 - Louisiana Board of Ethics: https://www.ethics.la.gov/
+- Federal Election Commission: https://www.fec.gov/
+- U.S. Census Bureau: https://www.census.gov/
+- U.S. Census Bureau: https://www.census.gov/
+- Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://www.fec.gov/
 - Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
 - Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/

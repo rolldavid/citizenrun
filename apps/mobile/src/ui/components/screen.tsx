@@ -9,11 +9,12 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from 'react';
-import type { JSX, ReactNode } from 'react';
+import type { JSX, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import type {
@@ -26,6 +27,7 @@ import type {
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { focusRingStyle } from '@/ui/focus';
 import {
   EntranceScope,
   ScreenFocusScope,
@@ -43,7 +45,7 @@ import { RightColumn } from '@/ui/shells/right-column';
 import { SideInsetsProvider, useBreakpoint } from '@/ui/shells/use-breakpoint';
 import type { Layout } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { gutter, size, space, z } from '@/ui/tokens';
+import { gutter, radius, rule, size, space, z } from '@/ui/tokens';
 
 import { BannerSlotContext } from './banner-slot';
 import { Notice } from './notice';
@@ -89,6 +91,57 @@ const BAR_GROUND: ViewStyle = { zIndex: z.sticky };
 const GROW: ViewStyle = { flexGrow: 1 };
 const ROW: ViewStyle = { flex: 1, flexDirection: 'row' };
 const OFFLINE: ViewStyle = { paddingVertical: space.x3 };
+// Under the shell's banner where a list's first item follows it: the band of ground between feed items.
+const UNDER_BANNER: ViewStyle = { height: space.feedGap };
+/**
+ * The scroll area fills the box that clips it, so its focus ring is drawn inside its edge, with the
+ * ring's gap between the two.
+ */
+const RING_INSET = -(rule.focus + rule.focusGap);
+
+/** What the web's scroll element has, and a phone's scroll view has not. */
+type FocusHost = {
+  addEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
+  removeEventListener: (type: 'focus' | 'blur', listener: () => void) => void;
+};
+
+function isFocusHost(host: unknown): host is FocusHost {
+  return (
+    typeof host === 'object' &&
+    host !== null &&
+    'addEventListener' in host &&
+    typeof host.addEventListener === 'function' &&
+    'removeEventListener' in host &&
+    typeof host.removeEventListener === 'function'
+  );
+}
+
+/**
+ * True while the screen's scroll area itself has the focus, which on the web a keyboard gives it as
+ * it gives any Tab stop (DS-focus). A phone's scroll view hears no such event and stays as it is.
+ */
+function useScrollAreaFocus(scrollRef: RefObject<ScrollViewInstance | null>, on: boolean): boolean {
+  const [focused, setFocused] = useState(false);
+  useLayoutEffect(() => {
+    if (!on) return undefined;
+    const host: unknown = scrollRef.current?.getScrollableNode();
+    if (!isFocusHost(host)) return undefined;
+    const focus = (): void => {
+      setFocused(true);
+    };
+    const blur = (): void => {
+      setFocused(false);
+    };
+    host.addEventListener('focus', focus);
+    host.addEventListener('blur', blur);
+    return () => {
+      host.removeEventListener('focus', focus);
+      host.removeEventListener('blur', blur);
+      setFocused(false);
+    };
+  }, [scrollRef, on]);
+  return focused;
+}
 
 // One key for each visit of a screen: a screen that is opened again is a new visit.
 let visits = 0;
@@ -375,6 +428,7 @@ export function Screen({
   const visit = useVisit();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const contentRef = useRef<HostInstance>(null);
+  const scrollFocused = useScrollAreaFocus(scrollRef, scroll);
   // MO-tab-restore: the tab this screen belongs to is the one that was active when it first drew.
   const [tab] = useState(shell.active);
   const [footerHeight, setFooterHeight] = useState(0);
@@ -500,6 +554,8 @@ export function Screen({
       <View style={outOf(frame.box)}>
         {bar}
         {shellBanner}
+        {/* The offline line keeps its own room; without it the first item would touch the banner. */}
+        {shellBanner === null || offlineLine !== null ? null : <View style={UNDER_BANNER} />}
         {offlineLine}
       </View>
     ) : null;
@@ -521,7 +577,15 @@ export function Screen({
                       {scroll ? (
                         <ScrollView
                           ref={scrollRef}
-                          style={frame.column}
+                          style={
+                            scrollFocused
+                              ? [
+                                  frame.column,
+                                  focusRingStyle(theme, radius.none),
+                                  { outlineOffset: RING_INSET },
+                                ]
+                              : frame.column
+                          }
                           contentContainerStyle={GROW}
                           keyboardShouldPersistTaps="handled"
                           // A keyboard can reach and scroll the area even when it holds only text (WCAG 2.1.1).

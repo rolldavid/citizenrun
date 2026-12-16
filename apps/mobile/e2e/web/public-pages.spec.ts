@@ -5,14 +5,14 @@ import type { Locator, Page } from '@playwright/test';
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
 
-// TEST-public-pages, `record and funding may appear in snippets` (D-949): the Funding block of a
-// person's page, its entry row and each funding pointer line of an office's page carry no
-// `data-nosnippet`, on the element or around it. The seeded stack holds no money data yet, so the
-// steps open the registered fixture routes, which draw the same screen views as the live pages
-// (ENABLE_DEV_ROUTES on the end-to-end stack). Only the web build writes the attribute, so the case
-// runs here, in all four projects. It takes no screenshot.
+// TEST-public-pages, `record and funding may appear in snippets` (D-949): the Record and Funding
+// blocks of a person's page, their entry rows and each funding and record pointer line of an
+// office's page carry no `data-nosnippet`, on the element or around it. The seeded stack holds no
+// money data yet, so the steps open the registered fixture routes, which draw the same screen views
+// as the live pages (ENABLE_DEV_ROUTES on the end-to-end stack). Only the web build writes the
+// attribute, so the case runs here, in all four projects. It takes no screenshot.
 
-const { funding, person, office } = SELECTORS;
+const { funding, person, office, record } = SELECTORS;
 
 /** The fixture routes of the person's page and the office's page. */
 const ROUTES = {
@@ -20,6 +20,10 @@ const ROUTES = {
   entry: '/dev/screens/c-slug/personFundingEntry',
   off: '/dev/screens/c-slug/personSectionsOff',
   pointers: '/dev/screens/office-slug/officeFundingPointers',
+  recordInline: '/dev/screens/c-slug/personSectionsInline',
+  recordEntry: '/dev/screens/c-slug/personSectionsEntry',
+  recordOnly: '/dev/screens/c-slug/personRecordOnly',
+  recordPointer: '/dev/screens/office-slug/officeRecordPointer',
 } as const;
 
 /** How many officeholders and filed candidates of the pointers fixture carry a funding pointer. */
@@ -68,6 +72,39 @@ test.describe('record and funding may appear in snippets', () => {
     await open(page, ROUTES.off, page.getByTestId(person.screen));
     await expect(page.getByTestId(funding.section)).toHaveCount(0);
     await expect(page.getByTestId(person.fundingEntry)).toHaveCount(0);
+    await expectNoA11yViolations(page);
+  });
+
+  test('the record blocks are quotable', async ({ page }) => {
+    // Block 5a inline, beside the Funding section.
+    const section = page.getByTestId(record.section);
+    await open(page, ROUTES.recordInline, section);
+    await expect(section).toHaveCount(1);
+    expect(await insideNoSnippet(section)).toBe(false);
+    await expectNoA11yViolations(page);
+
+    // Its entry row, where "I'll help" moves the section to its own screen.
+    const entry = page.getByTestId(person.recordEntry);
+    await open(page, ROUTES.recordEntry, entry);
+    await expect(entry).toHaveCount(1);
+    expect(await insideNoSnippet(entry)).toBe(false);
+    await expectNoA11yViolations(page);
+
+    // The Record alone, with Funding switched off.
+    const alone = page.getByTestId(record.section);
+    await open(page, ROUTES.recordOnly, alone);
+    await expect(alone).toHaveCount(1);
+    expect(await insideNoSnippet(alone)).toBe(false);
+    await expect(page.getByTestId(funding.section)).toHaveCount(0);
+    await expectNoA11yViolations(page);
+
+    // Each record pointer line of an office's page.
+    const pointers = page.getByTestId(office.recordPointer);
+    await open(page, ROUTES.recordPointer, pointers);
+    expect(await pointers.count()).toBeGreaterThan(0);
+    for (const pointer of await pointers.all()) {
+      expect(await insideNoSnippet(pointer)).toBe(false);
+    }
     await expectNoA11yViolations(page);
   });
 });

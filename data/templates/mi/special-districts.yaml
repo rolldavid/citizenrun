@@ -1,0 +1,150 @@
+# Michigan: special districts (PIPE-template-schema; a fragment of the folder data/templates/mi/).
+# Blocks in D-321's order: fire, water, hospital, soil and water conservation, then the other kinds,
+# largest unit count first. Michigan's fire, emergency services, water, sewer, solid waste and
+# transit authorities and its metropolitan districts leave the selection of the governing body to
+# each unit's articles of incorporation or charter (MCL 124.605, 124.283, 123.302, 124.353, 119.3),
+# and a district library's agreement chooses an elected or an appointed board (MCL 397.174), so
+# those kinds get no block and their units take the placeholder office. Conservation district
+# directors are elected by the district's residents; hospital authorities, cooperative libraries and
+# the port authority of the county of 1,500,000 or more are appointed.
+schema_version: 1
+state: 'MI'
+calendar_pages: []
+special_districts:
+  # Hospital authorities (1945 PA 47): a hospital board appointed by the participating cities,
+  # villages and townships, with members at large chosen by the appointed members.
+  - key: 'hospital-authority'
+    enabling_statute:
+      value: 'Hospital authorities formed by cities, villages and townships (1945 PA 47, MCL 331.1 to 331.11)'
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-331-1'
+      quote: '(1) Two or more cities, villages, or townships, or a combination of cities, villages, or townships, by resolution of their respective legislative bodies, approved by a majority vote of the qualified electors of each of those cities, villages, or townships, may join to form a hospital authority'
+      citation: 'MCL 331.1(1)'
+    elected:
+      value: false
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-331-5'
+      quote: 'The members shall be appointed by the legislative bodies of each participating city, village, or township, and, subject to subsection (2), 7 members at large selected by the appointed members.'
+      citation: 'MCL 331.5(1)'
+    classifier:
+      function_names:
+        - '40 - HOSPITALS'
+      name_patterns:
+        - '\bhospital authority$'
+    offices: []
+  # Conservation districts (Part 93 of the Natural Resources and Environmental Protection Act): five
+  # directors with four-year terms, elected at large on a nonpartisan basis by the district's
+  # residents at an annual meeting whose date the board sets. The part states no split of the
+  # board among the annual meetings, and with the date set by each board the rules part gives no
+  # contest (D-330), so the elections read "not known yet".
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'Conservation districts organized under Part 93 of the Natural Resources and Environmental Protection Act (MCL 324.9301 to 324.9313)'
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9301'
+      quote: '(h) "District" or "conservation district" means a governmental subdivision of this state, and a public body corporate and politic, organized in accordance with this part, for the purposes, with the powers, and subject to the restrictions set forth in this part.'
+      citation: 'MCL 324.9301(h)'
+    elected:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307'
+      quote: 'Except as otherwise provided in this section, all directors shall be elected at an annual meeting by residents of the district.'
+      citation: 'MCL 324.9307(2)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices:
+      - key: 'conservation-district-directors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Director'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307'
+            quote: '(1) A conservation district board shall consist of 5 directors elected or appointed as provided in this part.'
+            citation: 'MCL 324.9307(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307'
+          quote: '(1) A conservation district board shall consist of 5 directors elected or appointed as provided in this part.'
+          citation: 'MCL 324.9307(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307'
+          quote: '(2) Except as provided in subsection (6), the term of office of each director is 4 years.'
+          citation: 'MCL 324.9307(2)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'mi_district_conservation'
+        track_set: 'mi_district_conservation'
+        partisan:
+          value: false
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307'
+          quote: 'The election shall be nonpartisan and the directors shall be elected by the residents of the district at large.'
+          citation: 'MCL 324.9307(2)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the district'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307'
+            quote: 'A candidate must be a resident of the district.'
+            citation: 'MCL 324.9307(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # D-993 item 1: every director is elected at an annual meeting for a four-year term, so each
+        # annual meeting elects part of the board, and the part states no split.
+        elected_in_part:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307'
+          quote: 'Except as otherwise provided in this section, all directors shall be elected at an annual meeting by residents of the district.'
+          citation: 'MCL 324.9307(2)'
+  # Cooperative libraries (the state aid to public libraries act, 1977 PA 89): a board of nine
+  # representing the participating libraries, chosen as the cooperative's approved plan states.
+  - key: 'cooperative-library'
+    enabling_statute:
+      value: 'Cooperative libraries under the state aid to public libraries act (1977 PA 89, MCL 397.551 to 397.576)'
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-397-558'
+      quote: '(1) The cooperative board is a body corporate and may sue and be sued.'
+      citation: 'MCL 397.558(1)'
+    elected:
+      value: false
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-397-557'
+      quote: 'A cooperative library board shall be representative of the participating libraries except as specifically provided in section 6. It shall consist of 9 members with the method of selection to be stated in the approved plan as provided in section 4.'
+      citation: 'MCL 397.557'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns:
+        - '\blibrary cooperative$'
+        - '^the library network$'
+        - '^mid-michigan library league$'
+    offices: []
+  # Port authorities (the Hertel-Law-T. Stopczynski port authority act, 1978 PA 639): in a county of
+  # 1,500,000 or more, five members appointed by the governor, the county board and the mayor of
+  # the city of 750,000 or more.
+  - key: 'port-authority'
+    enabling_statute:
+      value: 'Port authorities incorporated under the Hertel-Law-T. Stopczynski port authority act (1978 PA 639, MCL 120.101 to 120.130)'
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-120-104'
+      quote: '(2) An authority created under this act shall be a body corporate and politic.'
+      citation: 'MCL 120.104(2)'
+    elected:
+      value: false
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-120-105'
+      quote: '(c) Two members shall be appointed by the mayor of a city having a population of 750,000 or more that is located in the county.'
+      citation: 'MCL 120.105(5)(c)'
+    classifier:
+      function_names:
+        - '87 - SEA AND INLAND PORT FACILITIES'
+      name_patterns:
+        - '\bport authority$'
+    offices: []

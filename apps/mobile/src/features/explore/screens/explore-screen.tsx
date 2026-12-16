@@ -1,6 +1,6 @@
 import type { CardContext } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
@@ -11,10 +11,11 @@ import { head } from '@/platform/head';
 import { Button } from '@/ui/components/button';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Rule } from '@/ui/components/rule';
+import { Text } from '@/ui/components/text';
 import { Screen } from '@/ui/components/screen';
 import { useFocusOnMount } from '@/ui/focus';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { radius, size, space } from '@/ui/tokens';
+import { radius, size, space, rule } from '@/ui/tokens';
 
 import { ExploreChipRow } from '../components/explore-chip-row';
 import { ExploreFilters } from '../components/explore-filters';
@@ -33,7 +34,7 @@ import type { OfficeMapHandle } from '../map/office-map.types';
 import type { ExploreViewModel } from '../view-models/explore.types';
 import { useExploreViewModel } from '../view-models/use-explore-view-model';
 
-export type ExploreScreenProps = { view: 'map' | null };
+export type ExploreScreenProps = { office?: string | null; view: 'map' | null };
 
 type ReadyExplore = Extract<ExploreViewModel, { status: 'ready' }>;
 type FieldFocus = ReturnType<typeof useSearchFieldFocus>;
@@ -264,6 +265,13 @@ function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyProps): JS
   const now = useNow();
   const ctx = useMemo<CardContext>(() => ({ locale, now }), [locale, now]);
   const { search } = vm.data;
+  const { t } = useExploreT();
+  const seq = vm.data.map.clearedSeq;
+  const previousClear = useRef(seq);
+  useEffect(() => {
+    if (seq > previousClear.current && screenFocused) mapRef.current?.focusCanvas?.();
+    previousClear.current = seq;
+  }, [mapRef, seq, screenFocused]);
 
   /** What is typed in the search field. It is held here and never leaves the screen. */
   const [text, setText] = useState('');
@@ -297,6 +305,24 @@ function ExploreReady({ vm, mapRef, screenFocused, fieldFocus }: ReadyProps): JS
   return (
     <>
       <Layout vm={vm} mapRef={mapRef} field={field} headingRef={headingRef} ctx={ctx} />
+      <View
+        role="status"
+        testID="explore.map-cleared"
+        aria-live="polite"
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          width: rule.hairline,
+          height: rule.hairline,
+          overflow: 'hidden',
+        }}
+      >
+        {seq > 0 ? (
+          <Text key={seq} role="caption">
+            {t('explore:map.selectionCleared')}
+          </Text>
+        ) : null}
+      </View>
       {headingTakesFocus ? <HeadingFocus target={headingRef} /> : null}
     </>
   );
@@ -370,10 +396,10 @@ export function ExploreScreenView({
 }
 
 /** SCR-explore: the route's screen. */
-export function ExploreScreen({ view }: ExploreScreenProps): JSX.Element {
+export function ExploreScreen({ view, office = null }: ExploreScreenProps): JSX.Element {
   const { t } = useExploreT();
   const mapRef = useRef<OfficeMapHandle | null>(null);
-  const vm = useExploreViewModel({ view, mapRef });
+  const vm = useExploreViewModel({ view, office, mapRef });
   return (
     <>
       <head.Title>{t('common:documentTitle', { title: t('explore:documentTitle') })}</head.Title>

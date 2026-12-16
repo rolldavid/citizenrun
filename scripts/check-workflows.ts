@@ -1,5 +1,6 @@
 // Checks every workflow under .github/workflows/ and every composite action under .github/actions/
-// against the rules for a public repository's CI (CTL-25; D-114, D-115):
+// against the rules for a public repository's CI (CTL-25; D-114, D-115), and that eas.yml and
+// apps/mobile/eas.json agree on the build profiles (rule eas-profiles):
 //   pnpm exec tsx scripts/check-workflows.ts
 // Prints one line per violation and exits 1, or prints the number of files checked and exits 0.
 import { readdirSync, readFileSync, realpathSync } from 'node:fs';
@@ -21,6 +22,27 @@ const SECRET_REFERENCE = /\bsecrets\s*(?:\.\s*([A-Za-z_][A-Za-z0-9_]*)|\[)/g;
 const EXPRESSION = /\$\{\{([\s\S]*?)\}\}/g;
 // The whole `secrets` context inside an expression, such as `toJSON(secrets)`.
 const WHOLE_SECRETS = /\bsecrets\b(?!\s*[.[])/;
+
+// The job's own GITHUB_TOKEN, read through the github context rather than secrets.
+const GITHUB_TOKEN_EXPRESSION = /\$\{\{[^}]*\bgithub\.token\b[^}]*\}\}/;
+
+/** The jobs every run of ci.yml reports, which the verdict job gathers (D-102, D-1038). */
+export const CI_REQUIRED_JOBS: readonly string[] = [
+  'static',
+  'unit',
+  'integration',
+  'web',
+  'images',
+  'e2e',
+  'audit',
+  'secrets',
+];
+
+/** The aggregating jobs of ci.yml and the shard and unsplit jobs each must need (D-1038). */
+const CI_AGGREGATES: Readonly<Record<string, readonly string[]>> = {
+  unit: ['plan', 'unit-shard', 'unit-full'],
+  integration: ['plan', 'integration-shard', 'integration-full'],
+};
 
 /** Job permission keys a job may raise, with the values each may take. */
 const JOB_PERMISSIONS: Readonly<Record<string, readonly string[]>> = {
@@ -298,6 +320,93 @@ function checkSchedule(file: string, workflow: YamlMap, on: YamlMap): Violation[
   return violations;
 }
 
+function needsOf(job: unknown): string[] {
+  const needs = isMap(job) ? job.needs : undefined;
+  if (typeof needs === 'string') {
+    return [needs];
+  }
+  return Array.isArray(needs)
+    ? needs.filter((name): name is string => typeof name === 'string')
+    : [];
+}
+
+/**
+ * ci.yml's token rule (D-1038): a job that reads the job token through `github.token` holds read
+ * permissions only, and the workflow env never holds it.
+ */
+function checkCiToken(file: string, workflow: YamlMap, jobs: YamlMap): Violation[] {
+  const violations: Violation[] = [];
+  const add = (message: string): void => {
+    violations.push({ file, rule: 'ci-token', message });
+  };
+  if (GITHUB_TOKEN_EXPRESSION.test(JSON.stringify(workflow.env ?? null))) {
+    add('the workflow env may not hold github.token');
+  }
+  for (const [id, job] of Object.entries(jobs)) {
+    if (!GITHUB_TOKEN_EXPRESSION.test(JSON.stringify(job))) {
+      continue;
+    }
+    const permissions = isMap(job) ? job.permissions : undefined;
+    const readOnly =
+      isMap(permissions) &&
+      Object.keys(permissions).length > 0 &&
+      Object.values(permissions).every((value) => value === 'read');
+    if (!readOnly) {
+      add(`job ${id}: reads github.token without read-only permissions`);
+    }
+  }
+  return violations;
+}
+
+/**
+ * ci.yml's job set (D-102, D-1038): every required job, the aggregating `unit` and `integration`
+ * jobs over their shard and unsplit jobs, and a `verdict` job over the plan and every required
+ * job, the aggregates and the verdict running whatever the jobs they need ended with.
+ */
+export function checkCiJobs(file: string, text: string): Violation[] {
+  const parsed = parseYaml(text);
+  const workflow = parsed.ok ? parsed.value : null;
+  const jobs = isMap(workflow) && isMap(workflow.jobs) ? workflow.jobs : null;
+  if (jobs === null) {
+    return [{ file, rule: 'ci-required', message: 'ci.yml has no jobs map' }];
+  }
+  const violations: Violation[] = [];
+  const add = (rule: string, message: string): void => {
+    violations.push({ file, rule, message });
+  };
+  for (const name of [...CI_REQUIRED_JOBS, 'plan', 'verdict']) {
+    if (!(name in jobs)) {
+      add('ci-required', `job ${name} is missing`);
+    }
+  }
+  for (const [name, wanted] of Object.entries(CI_AGGREGATES)) {
+    const job = jobs[name];
+    if (!(name in jobs)) {
+      continue;
+    }
+    const missing = wanted.filter((need) => !needsOf(job).includes(need));
+    if (missing.length > 0) {
+      add('ci-required', `job ${name} does not need ${missing.join(', ')}`);
+    }
+    if (!isMap(job) || job.if !== 'always()') {
+      add('ci-required', `job ${name} must run with if: always()`);
+    }
+  }
+  const verdict = jobs.verdict;
+  if (verdict !== undefined) {
+    const missing = [...CI_REQUIRED_JOBS, 'plan'].filter(
+      (need) => !needsOf(verdict).includes(need),
+    );
+    if (missing.length > 0) {
+      add('ci-required', `job verdict does not need ${missing.join(', ')}`);
+    }
+    if (!isMap(verdict) || verdict.if !== 'always()') {
+      add('ci-required', 'job verdict must run with if: always()');
+    }
+  }
+  return violations;
+}
+
 /** Every rule a workflow file breaks. */
 export function checkWorkflowText(file: string, text: string): Violation[] {
   const parsed = parseYaml(text);
@@ -353,6 +462,9 @@ export function checkWorkflowText(file: string, text: string): Violation[] {
     }
   }
   violations.push(...pinViolations(file, text, uses));
+  if (isCi) {
+    violations.push(...checkCiToken(file, workflow, workflow.jobs));
+  }
   return violations;
 }
 
@@ -367,6 +479,185 @@ export function checkActionText(file: string, text: string): Violation[] {
     return [{ file, rule: 'parse', message: 'lacks runs' }];
   }
   return pinViolations(file, text, stepUses(action.runs.steps));
+}
+
+export const EAS_WORKFLOW_FILE = '.github/workflows/eas.yml';
+export const EAS_JSON_FILE = 'apps/mobile/eas.json';
+
+/** The `profile` options of eas.yml's `workflow_dispatch`, in order (01 section 12.3). */
+export const EAS_DISPATCH_PROFILES = [
+  'development',
+  'preview',
+  'production',
+  'closed-test',
+] as const;
+
+/** The `closed-test` build profile of eas.json, exactly (01 section 10.2). */
+export const CLOSED_TEST_PROFILE = {
+  extends: 'base',
+  channel: 'closed-test',
+  environment: 'production',
+  autoIncrement: true,
+  env: { APP_VARIANT: 'production', API_VARIANT: 'staging' },
+  android: { buildType: 'app-bundle' },
+} as const;
+
+const CLOSED_TEST_GUARD = 'closed-test builds Android only';
+
+/**
+ * The first key path at which `actual` differs from `expected`: a missing or different key in
+ * `expected`'s order, then a key `expected` lacks. Null when they are deeply equal.
+ */
+function firstDifference(expected: unknown, actual: unknown, path: string): string | null {
+  if (!isMap(expected)) {
+    return Object.is(expected, actual) ? null : path;
+  }
+  if (!isMap(actual)) {
+    return path;
+  }
+  const at = (key: string): string => (path === '' ? key : `${path}.${key}`);
+  for (const [key, value] of Object.entries(expected)) {
+    if (!(key in actual)) {
+      return at(key);
+    }
+    const difference = firstDifference(value, actual[key], at(key));
+    if (difference !== null) {
+      return difference;
+    }
+  }
+  const extra = Object.keys(actual).find((key) => !(key in expected));
+  return extra === undefined ? null : at(extra);
+}
+
+/** The steps of every job of a parsed workflow. */
+function workflowSteps(workflow: YamlMap): YamlMap[] {
+  const jobs = isMap(workflow.jobs) ? Object.values(workflow.jobs) : [];
+  return jobs.flatMap((job) =>
+    isMap(job) && Array.isArray(job.steps) ? job.steps.filter((step) => isMap(step)) : [],
+  );
+}
+
+/**
+ * The rule `eas-profiles`: eas.yml dispatches exactly the build profiles it should, refuses a
+ * closed-test build for any platform but Android, and eas.json has a profile for every dispatch
+ * option with `closed-test` exactly as the contract writes it.
+ */
+export function checkEasProfiles(workflowText: string, easJsonText: string): Violation[] {
+  const violations: Violation[] = [];
+  const add = (file: string, message: string): void => {
+    violations.push({ file, rule: 'eas-profiles', message });
+  };
+
+  let options: string[] = [];
+  const parsedWorkflow = parseYaml(workflowText);
+  if (!parsedWorkflow.ok || !isMap(parsedWorkflow.value)) {
+    add(
+      EAS_WORKFLOW_FILE,
+      `does not parse: ${parsedWorkflow.ok ? 'is not a map' : parsedWorkflow.error}`,
+    );
+  } else {
+    const workflow = parsedWorkflow.value;
+    const on = isMap(workflow.on) ? workflow.on : {};
+    const dispatch = isMap(on.workflow_dispatch) ? on.workflow_dispatch : {};
+    const inputs = isMap(dispatch.inputs) ? dispatch.inputs : {};
+    const profile = isMap(inputs.profile) ? inputs.profile : {};
+    const raw = profile.options;
+    options = Array.isArray(raw)
+      ? raw.filter((entry): entry is string => typeof entry === 'string')
+      : [];
+    const exact =
+      Array.isArray(raw) &&
+      raw.length === EAS_DISPATCH_PROFILES.length &&
+      EAS_DISPATCH_PROFILES.every((name, index) => raw[index] === name);
+    if (!exact) {
+      add(
+        EAS_WORKFLOW_FILE,
+        `workflow_dispatch profile options must be exactly ${EAS_DISPATCH_PROFILES.join(', ')}`,
+      );
+    }
+    const guarded = workflowSteps(workflow).some(
+      (step) =>
+        typeof step.run === 'string' &&
+        step.run.includes(CLOSED_TEST_GUARD) &&
+        typeof step.if === 'string' &&
+        step.if.includes('closed-test'),
+    );
+    if (!guarded) {
+      add(EAS_WORKFLOW_FILE, `no step under an if naming closed-test runs "${CLOSED_TEST_GUARD}"`);
+    }
+  }
+
+  let easJson: unknown;
+  try {
+    easJson = JSON.parse(easJsonText) as unknown;
+  } catch (error) {
+    add(
+      EAS_JSON_FILE,
+      `does not parse: ${error instanceof Error ? error.message : 'invalid JSON'}`,
+    );
+    return violations;
+  }
+  const build = isMap(easJson) && isMap(easJson.build) ? easJson.build : null;
+  if (build === null) {
+    add(EAS_JSON_FILE, 'has no build map');
+    return violations;
+  }
+  for (const name of new Set<string>([...options, ...EAS_DISPATCH_PROFILES])) {
+    if (!(name in build)) {
+      add(EAS_JSON_FILE, `build has no profile ${name} for the dispatch option`);
+    }
+  }
+  if ('closed-test' in build) {
+    const difference = firstDifference(CLOSED_TEST_PROFILE, build['closed-test'], '');
+    if (difference !== null) {
+      add(
+        EAS_JSON_FILE,
+        `build closed-test differs from the contract at ${difference === '' ? 'the profile itself' : difference}`,
+      );
+    }
+  }
+  return violations;
+}
+
+export const PERF_WORKFLOW_FILE = '.github/workflows/perf.yml';
+
+/**
+ * The rule `perf-dispatch`: perf.yml's measurements are dispatched one at a time, each with its
+ * own inputs alone. No input is required, the `run` choice defaults to `none`, and the `media`
+ * job runs only while `run` is `none`, so a media dispatch never starts a second measurement.
+ */
+export function checkPerfDispatch(workflowText: string): Violation[] {
+  const violations: Violation[] = [];
+  const add = (message: string): void => {
+    violations.push({ file: PERF_WORKFLOW_FILE, rule: 'perf-dispatch', message });
+  };
+  const parsed = parseYaml(workflowText);
+  if (!parsed.ok || !isMap(parsed.value)) {
+    add(`does not parse: ${parsed.ok ? 'is not a map' : parsed.error}`);
+    return violations;
+  }
+  const workflow = parsed.value;
+  const on = isMap(workflow.on) ? workflow.on : {};
+  const dispatch = isMap(on.workflow_dispatch) ? on.workflow_dispatch : {};
+  const inputs = isMap(dispatch.inputs) ? dispatch.inputs : {};
+  for (const [name, input] of Object.entries(inputs)) {
+    if (isMap(input) && input.required === true) {
+      add(`workflow_dispatch input ${name} is required, so no job can be dispatched without it`);
+    }
+  }
+  const run = isMap(inputs.run) ? inputs.run : {};
+  if (!Array.isArray(run.options) || !run.options.includes('none') || run.default !== 'none') {
+    add('workflow_dispatch input run must offer none and default to it');
+  }
+  const jobs = isMap(workflow.jobs) ? workflow.jobs : {};
+  const media = isMap(jobs.media) ? jobs.media : null;
+  if (
+    media !== null &&
+    !(typeof media.if === 'string' && media.if.includes("inputs.run == 'none'"))
+  ) {
+    add("job media must run only while inputs.run == 'none'");
+  }
+  return violations;
 }
 
 /** Repository-relative paths of every workflow file and every action.yml under .github/actions. */
@@ -390,9 +681,21 @@ export function workflowFiles(root: string): { workflows: string[]; actions: str
 function main(): number {
   const root = repoRoot();
   const { workflows, actions } = workflowFiles(root);
+  const readOrEmpty = (file: string): string => {
+    try {
+      return readFileSync(join(root, file), 'utf8');
+    } catch {
+      return '';
+    }
+  };
   const violations = [
     ...workflows.flatMap((file) => checkWorkflowText(file, readFileSync(join(root, file), 'utf8'))),
     ...actions.flatMap((file) => checkActionText(file, readFileSync(join(root, file), 'utf8'))),
+    ...workflows
+      .filter((file) => basename(file) === 'ci.yml')
+      .flatMap((file) => checkCiJobs(file, readFileSync(join(root, file), 'utf8'))),
+    ...checkEasProfiles(readOrEmpty(EAS_WORKFLOW_FILE), readOrEmpty(EAS_JSON_FILE)),
+    ...checkPerfDispatch(readOrEmpty(PERF_WORKFLOW_FILE)),
   ];
   for (const { file, rule, message: detail } of violations) {
     console.log(`${file}: ${rule} ${detail}`);
@@ -400,7 +703,8 @@ function main(): number {
   if (violations.length > 0) {
     return 1;
   }
-  console.log(`check-workflows: ${String(workflows.length + actions.length)} files ok`);
+  // eas.json is the one file checked here that is not a workflow or an action.
+  console.log(`check-workflows: ${String(workflows.length + actions.length + 1)} files ok`);
   return 0;
 }
 

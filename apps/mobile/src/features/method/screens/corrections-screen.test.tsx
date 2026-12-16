@@ -123,6 +123,8 @@ describe('CorrectionsScreenView', () => {
       'correctionsMoreFailed',
       'correctionsNotFound',
       'correctionsOffline',
+      'correctionsRecord',
+      'correctionsRecordOnly',
       'correctionsStale',
     ]);
     for (const [viewport, theme] of [
@@ -250,7 +252,7 @@ describe('CorrectionsScreenView', () => {
         line: { ...third.item.line, template: 'record.not_in_this_build' },
       },
     } as unknown as Entry;
-    const unsent = { ...third, item: { ...third.item, line: null } };
+    const unsent = { ...third, item: { ...third.item, line: null } } as unknown as Entry;
     draw(withItems(fixtures.correctionsList, [first, unworded, unsent, third]));
     expect(
       rows().map(
@@ -258,6 +260,88 @@ describe('CorrectionsScreenView', () => {
           within(row).getByTestId(`corrections.item-${String(index)}-subject`).textContent,
       ),
     ).toEqual([first.item.subject.name, third.item.subject.name]);
+  });
+
+  it('record changes join the list', () => {
+    setViewport(...COMPACT);
+    const sent = fixtures.correctionsRecord.data.items.items;
+    draw(fixtures.correctionsRecord);
+    const drawn = rows();
+    // Measure label changes and record corrections among the committee entries, in the order sent.
+    expect(drawn).toHaveLength(6);
+    const subjects = drawn.map((row, index) =>
+      within(row).getByTestId(`corrections.item-${String(index)}-subject`),
+    );
+    expect(subjects.map((subject) => subject.textContent)).toEqual(
+      sent.map((entry) => entry.item.subject.name),
+    );
+    // Each subject leads to its own page: a measure's, or a committee's.
+    expect(subjects.map((subject) => subject.getAttribute('href'))).toEqual(
+      sent.map((entry) => entry.item.subject.href),
+    );
+    expect(subjects.map((subject) => subject.getAttribute('href'))).toEqual([
+      '/measures/us-2027-hr-9901-0a1b2c3d',
+      '/committees/C99999901',
+      '/measures/us-2027-hr-9901-0a1b2c3d',
+      '/committees/C99999902',
+      '/committees/C99999903',
+      '/committees/C99999904',
+    ]);
+    expect(drawn.map((row) => /[A-Z][a-z]+ \d{1,2}, 2027/u.exec(row.textContent)?.[0])).toEqual([
+      'March 14, 2027',
+      'March 12, 2027',
+      'March 10, 2027',
+      'March 8, 2027',
+      'March 5, 2027',
+      'March 2, 2027',
+    ]);
+    // A measure's label change reads what the label was and what it is, with the reason.
+    expect(drawn[0]?.textContent).toContain(
+      'Fixture Topic A to Fixture Topic A, counted as a measure that would expand fixture program A, reason: an edit to the published rubric.',
+    );
+    // A record correction reads the same sentence a money correction does.
+    expect(drawn[2]?.textContent).toContain(
+      'after a report. The next data update will carry the correction.',
+    );
+    // The change of a topic placement reads its two phrases.
+    expect(drawn[3]?.textContent).toContain(
+      'on the list for Fixture Topic A to not on the list for Fixture Topic A, reason: an upheld report.',
+    );
+    // A person's page is led to the same way: the row follows the address it was sent.
+    const [first] = sent;
+    if (first === undefined) {
+      throw new Error('the fixture has no entry');
+    }
+    const person: Entry = {
+      ...first,
+      href: '/c/fixture-person',
+      item: {
+        ...first.item,
+        subject: { ...first.item.subject, name: 'Fixture Person', href: '/c/fixture-person' },
+      },
+    };
+    draw(withItems(fixtures.correctionsRecord, [person]));
+    const led = screen.getByTestId('corrections.item-0-subject');
+    expect(led.textContent).toBe('Fixture Person');
+    expect(led.getAttribute('href')).toBe('/c/fixture-person');
+  });
+
+  it('funding off', () => {
+    setViewport(...COMPACT);
+    const sent = fixtures.correctionsRecordOnly.data.items.items;
+    const root = draw(fixtures.correctionsRecordOnly);
+    // The measure entries alone: the same list, with no committee in it.
+    const drawn = rows();
+    expect(drawn).toHaveLength(sent.length);
+    expect(sent).toHaveLength(3);
+    for (const [index, row] of drawn.entries()) {
+      const subject = within(row).getByTestId(`corrections.item-${String(index)}-subject`);
+      expect(subject.getAttribute('href')).toMatch(/^\/measures\//u);
+    }
+    expect(root.querySelector('a[href^="/committees/"]')).toBeNull();
+    expect(drawn[2]?.textContent).toContain(
+      "no label to Fixture Topic A, reason: a new version of the measure's text.",
+    );
   });
 
   it('nothing about the reporter', () => {

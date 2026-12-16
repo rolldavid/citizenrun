@@ -744,6 +744,70 @@ describe('housekeeping', () => {
     expect(lines.map((line) => line.raw).join('\n')).not.toContain('C99999101');
   });
 
+  it('partials of an unloaded cycle are deleted', async () => {
+    const { bucket } = await getTestBucket('data');
+    await publishMoney(bucket);
+    const gone = 'funding-private/categories/partials/2022/C99999201.ndjson.gz';
+    const kept = [
+      'funding-private/categories/partials/2024/C99999201.ndjson.gz',
+      'funding-private/categories/partials/2026/C99999101.ndjson.gz',
+      // The queue is rewritten by every run, never deleted here.
+      'funding-private/categories/queue.ndjson.gz',
+    ];
+    await put(bucket, [gone, ...kept]);
+    const { log, lines } = captureLogger();
+    const report = await housekeeping(bucket, NOW, log, { funding: namingFiles() });
+    expect(report).toMatchObject({ categoryPartials: 1, categoryReviews: 0, fundingTxn: 0 });
+    const left = await keysOf(bucket);
+    expect(left).not.toContain(gone);
+    for (const key of kept) {
+      expect(left).toContain(key);
+    }
+    const counted = lines.find(
+      (line) =>
+        line.parsed.event === 'housekeeping.deleted' &&
+        line.parsed.prefix === 'funding-private/categories/partials/',
+    );
+    expect(counted?.parsed).toMatchObject({ deleted: 1 });
+    // A private key is counted, never logged.
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('C99999201');
+  });
+
+  it('with no published money bundle no partial is deleted', async () => {
+    const { bucket } = await getTestBucket('data');
+    const keys = ['funding-private/categories/partials/2018/C99999201.ndjson.gz'];
+    await put(bucket, keys);
+    const report = await housekeeping(bucket, NOW, captureLogger().log, { funding: namingFiles() });
+    expect(report.categoryPartials).toBe(0);
+    expect(await keysOf(bucket)).toEqual(keys);
+  });
+
+  it('review samples older than 400 days are deleted', async () => {
+    const { bucket } = await getTestBucket('data');
+    const review = 'funding-private/categories/review/fixture-run-1.ndjson.gz';
+    const queue = 'funding-private/categories/queue.ndjson.gz';
+    await put(bucket, [review, queue]);
+    const { log, lines } = captureLogger();
+    const at399 = await housekeeping(bucket, await daysAfter(bucket, review, 399), log, {
+      funding: namingFiles(),
+    });
+    expect(at399.categoryReviews).toBe(0);
+    expect(await keysOf(bucket)).toEqual([queue, review].sort());
+    const at401 = await housekeeping(bucket, await daysAfter(bucket, review, 401), log, {
+      funding: namingFiles(),
+    });
+    expect(at401.categoryReviews).toBe(1);
+    // The queue is never deleted, however old.
+    expect(await keysOf(bucket)).toEqual([queue]);
+    const counted = lines.filter(
+      (line) =>
+        line.parsed.event === 'housekeeping.deleted' &&
+        line.parsed.prefix === 'funding-private/categories/review/',
+    );
+    expect(counted.map((line) => line.parsed.deleted)).toEqual([0, 1]);
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-run-1');
+  });
+
   it('with no published money bundle no txn object is deleted', async () => {
     const { bucket } = await getTestBucket('data');
     const keys = [

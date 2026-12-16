@@ -1,77 +1,111 @@
-import type { ErrorCode } from '@citizenrun/shared';
+import { isIssueId } from '@citizenrun/shared';
+import type { ErrorCode, IssueId, TopicMoneyList } from '@citizenrun/shared';
 import type { FilerStatus, MoneyMethod } from '@citizenrun/shared/api';
 
 import type { SectionState } from '@/features/record';
 import { failureCode, readApiFailure } from '@/lib/view-models/query';
 
-import { METHOD_ANCHORS } from './constants';
+import { METHOD_ANCHORS, TOPIC_ANCHOR_PREFIX } from './constants';
+import type { TopicListState } from './how-we-count.types';
 
-export type MethodAnchor = (typeof METHOD_ANCHORS)[number];
+/** Every anchor of the page. */
+export type MethodSectionAnchor = (typeof METHOD_ANCHORS)[number];
+
+/** The anchors of the sections the record part adds. */
+type RecordPartAnchor = 'topics' | 'record' | 'counting' | 'rubric' | 'motions' | 'coverage';
+
+/**
+ * The anchors of the sections the screen draws today: the money part and the corrections section.
+ * The screen's section table is keyed by it until the screen draws the record part.
+ */
+export type MethodAnchor = Exclude<MethodSectionAnchor, RecordPartAnchor>;
 
 /** Where one of the screen's reads stands. */
-export type MethodRead =
-  | { kind: 'pending'; paused: boolean }
+export type ReadOutcome<T> =
+  | { kind: 'pending' }
   | { kind: 'notFound' }
-  | { kind: 'failed'; code: ErrorCode }
-  | { kind: 'data' };
+  | { kind: 'error'; code: ErrorCode }
+  | { kind: 'data'; data: T };
 
-export type HowWeCountStatus =
-  | { status: 'loading' }
-  | { status: 'offline' }
-  | { status: 'notFound' }
-  | { status: 'error'; code: ErrorCode }
-  | { status: 'ready' };
+export type HowWeCountStatus = 'loading' | 'notFound' | 'error' | 'offline' | 'ready';
 
 /** The fields of a query result a read is taken from. */
-export type MethodQueryLike = {
-  data: unknown;
+export type MethodQueryLike<T> = {
+  data: T | undefined;
   status: 'pending' | 'error' | 'success';
-  fetchStatus: 'fetching' | 'paused' | 'idle';
   error: unknown;
 };
 
+function isMethodAnchor(value: string): value is MethodSectionAnchor {
+  return METHOD_ANCHORS.some((anchor) => anchor === value);
+}
+
 /** A query as a read. A 404 wins over cached data: a switch turned off hides the part at its next answer. */
-export function methodReadOf(query: MethodQueryLike): MethodRead {
+export function methodReadOf<T>(query: MethodQueryLike<T>): ReadOutcome<T> {
   const failure =
     query.error === null || query.error === undefined ? null : readApiFailure(query.error);
   if (failure !== null && failure.kind === 'api' && failure.status === 404) {
     return { kind: 'notFound' };
   }
   if (query.data !== undefined) {
-    return { kind: 'data' };
+    return { kind: 'data', data: query.data };
   }
   if (query.status === 'error' && failure !== null) {
-    return { kind: 'failed', code: failureCode(failure) };
+    return { kind: 'error', code: failureCode(failure) };
   }
-  return { kind: 'pending', paused: query.fetchStatus === 'paused' };
+  return { kind: 'pending' };
+}
+
+/** One of METHOD_ANCHORS, or 'topic-<id>' when <id> is in ISSUE_IDS of @citizenrun/shared; else null. */
+export function parseMethodAnchor(hash: string | null | undefined): string | null {
+  if (hash === null || hash === undefined) {
+    return null;
+  }
+  const value = hash.startsWith('#') ? hash.slice(1) : hash;
+  if (isMethodAnchor(value)) {
+    return value;
+  }
+  return topicOfAnchor(value) === null ? null : value;
+}
+
+/** The issue id of a 'topic-<id>' anchor; else null. */
+export function topicOfAnchor(anchor: string | null): IssueId | null {
+  if (anchor === null || !anchor.startsWith(TOPIC_ANCHOR_PREFIX)) {
+    return null;
+  }
+  const issueId = anchor.slice(TOPIC_ANCHOR_PREFIX.length);
+  return isIssueId(issueId) ? issueId : null;
 }
 
 /**
- * The screen's status from its reads (SCR-how-we-count): notFound when every read answered 404;
- * with no data, error when one failed otherwise, offline with no network, else loading; otherwise ready.
+ * The screen's status from the reads of E-FND-04, E-REC-04 and E-REC-07 (SCR-how-we-count): while
+ * none has answered, loading, or offline with no network; notFound when every read answered 404;
+ * error when none returned data and one failed otherwise; offline when none returned data and there
+ * is no network; otherwise ready.
  */
-export function howWeCountStatus(reads: readonly MethodRead[], online: boolean): HowWeCountStatus {
-  if (reads.length > 0 && reads.every((read) => read.kind === 'notFound')) {
-    return { status: 'notFound' };
+export function howWeCountStatus(
+  reads: readonly ReadOutcome<unknown>[],
+  online: boolean,
+): HowWeCountStatus {
+  if (reads.every((read) => read.kind === 'pending')) {
+    return online ? 'loading' : 'offline';
   }
-  if (reads.some((read) => read.kind === 'data')) {
-    return { status: 'ready' };
+  if (reads.every((read) => read.kind === 'notFound')) {
+    return 'notFound';
   }
-  const failed = reads.find((read) => read.kind === 'failed');
-  if (failed !== undefined) {
-    return { status: 'error', code: failed.code };
+  const anyData = reads.some((read) => read.kind === 'data');
+  if (!anyData && reads.some((read) => read.kind === 'error')) {
+    return 'error';
   }
-  const paused = reads.some((read) => read.kind === 'pending' && read.paused);
-  if (paused || !online) {
-    return { status: 'offline' };
+  if (!anyData && !online) {
+    return 'offline';
   }
-  return { status: 'loading' };
+  return 'ready';
 }
 
 /** One part of the ready screen: null for a 404, else its own loading, error or ready state. */
 export function methodPart<T>(
-  read: MethodRead,
-  data: T | undefined,
+  read: ReadOutcome<T>,
   facts: { fetching: boolean; online: boolean; onRetry: () => void },
 ): SectionState<T> | null {
   switch (read.kind) {
@@ -79,18 +113,46 @@ export function methodPart<T>(
       return null;
     case 'pending':
       return { status: 'loading' };
-    case 'failed':
+    case 'error':
       return { status: 'error', code: read.code, onRetry: facts.onRetry };
     case 'data':
-      return data === undefined
-        ? { status: 'loading' }
-        : { status: 'ready', data, refreshing: facts.fetching, stale: !facts.online };
+      return { status: 'ready', data: read.data, refreshing: facts.fetching, stale: !facts.online };
   }
 }
 
-/** The URL hash as one of the screen's anchors; anything else is null. */
-export function methodAnchor(hash: string | null): MethodAnchor | null {
-  return METHOD_ANCHORS.find((anchor) => anchor === hash) ?? null;
+/**
+ * One opened topic's list from its pages: the first page's header with every page's items in the
+ * order sent and the last page's cursor. Nothing is sorted or filtered.
+ */
+export function toTopicListState(q: {
+  pages: readonly TopicMoneyList[];
+  isPending: boolean;
+  isError: boolean;
+  isFetchingNextPage: boolean;
+  isFetchNextPageError: boolean;
+  hasNextPage: boolean;
+}): Omit<TopicListState, 'onMore'> {
+  const first = q.pages[0];
+  const last = q.pages[q.pages.length - 1];
+  const list =
+    first === undefined || last === undefined
+      ? null
+      : { ...first, items: q.pages.flatMap((page) => page.items), nextCursor: last.nextCursor };
+  let status: TopicListState['status'];
+  if (list === null && q.isPending) {
+    status = 'loading';
+  } else if (list === null && q.isError) {
+    status = 'moreFailed';
+  } else if (q.isFetchNextPageError) {
+    status = 'moreFailed';
+  } else if (q.isFetchingNextPage) {
+    status = 'loadingMore';
+  } else if (!q.hasNextPage) {
+    status = 'end';
+  } else {
+    status = 'ready';
+  }
+  return { list, status };
 }
 
 /** The period the status table counts: the greatest cycle with status rows, else of rule M's periods, else null. */

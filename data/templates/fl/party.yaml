@@ -1,0 +1,145 @@
+# Florida: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# A party other than a minor party may by rule have the members of its state and county executive
+# committees elected for four-year terms at the primary of each presidential election year, decided by
+# plurality; candidates qualify with the Department of State or the supervisor of elections from noon of
+# the 71st to noon of the 67th day before the primary (s. 103.091(4), F.S.). Unless party rule provides
+# otherwise, a county executive committee holds at least a committeeman and a committeewoman from each
+# precinct, and a county of 40 or more precincts may elect by districts (s. 103.091(1)), so a county
+# party has one or more seats per precinct (D-318) and the entry carries no count (a placeholder entry).
+# The Republican Party also elects each county's state committeeman and committeewoman countywide at
+# that primary, as the Miami-Dade Elections Department's qualifying information states; the number each
+# county elects is set by party rule, so that entry carries no count either. Political party offices are
+# exempt from the resign-to-run law (s. 99.012(7)(a)).
+schema_version: 1
+state: 'FL'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+    quote: 'Any political party other than a minor political party may by rule provide for the membership of its state or county executive committee to be elected for 4-year terms at the primary election in each year a presidential election is held.'
+    citation: 's. 103.091(4), F.S.'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one or more seats per precinct: a precinct committeeman and a precinct committeewoman at least, unless party rule provides otherwise; in a county of 40 or more precincts the state executive committee may adopt district units'
+    source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+    quote: 'Unless otherwise provided by party rule, the county executive committee of each political party shall consist of at least two members, a man and a woman, from each precinct, who shall be called the precinct committeeman and committeewoman. For counties divided into 40 or more precincts, the state executive committee may adopt a district unit of representation for such county executive committees.'
+    citation: 's. 103.091(1), F.S.'
+  term_years:
+    value: 4
+    source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+    quote: 'Any political party other than a minor political party may by rule provide for the membership of its state or county executive committee to be elected for 4-year terms at the primary election in each year a presidential election is held.'
+    citation: 's. 103.091(4), F.S.'
+  # The two major parties the Division of Elections lists ("Florida Democratic Party (DEM)",
+  # "Republican Party of Florida (REP)"); the Miami-Dade Elections Department's qualifying information
+  # for 2016, 2020 and 2024 shows both electing their executive committee members at the primary. A
+  # minor party may not use the primary for its committees (s. 103.091(4)).
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    # Each party's county executive committee members: one or more per precinct (or per district
+    # where the state executive committee adopts district units), elected at the primary of every
+    # presidential election year (s. 103.091(1), (4)).
+    - key: 'precinct-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeeman and Committeewoman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+        quote: 'Any political party other than a minor political party may by rule provide for the membership of its state or county executive committee to be elected for 4-year terms at the primary election in each year a presidential election is held.'
+        citation: 's. 103.091(4), F.S.'
+      term_limit_terms: null
+      term_start:
+        value:
+          month: 12
+          day: 1
+          nth_weekday: null
+          year_offset: 0
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+        quote: 'The terms commence on the first day of the month following each presidential general election; but the names of candidates for political party offices may not be placed on the ballot at any other election.'
+        citation: 's. 103.091(4), F.S.'
+      schedule: 'fl_party_executive_committee'
+      track_set: 'fl_party_executive_committee'
+      partisan:
+        value: true
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+        quote: 'Any political party other than a minor political party may by rule provide for the membership of its state or county executive committee to be elected for 4-year terms at the primary election in each year a presidential election is held.'
+        citation: 's. 103.091(4), F.S.'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'resident of the precinct from which elected'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+          quote: 'Each county committeeman or committeewoman shall be a resident of the precinct from which he or she is elected.'
+          citation: 's. 103.091(1), F.S.'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      per_precinct: true
+      placeholder: true
+    # The Republican Party's state committeeman and state committeewoman of each county, elected
+    # countywide at the same primary; the Democratic Party's are chosen by its own rules and are not
+    # on the ballot (Miami-Dade's Democratic qualifying information names no state committee seat).
+    - key: 'state-committee-member'
+      office_type: 'party-committee'
+      applies_to:
+        name_pattern: '^.* Republican Party$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} State Committeeman and Committeewoman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+        quote: 'Any political party other than a minor political party may by rule provide for the membership of its state or county executive committee to be elected for 4-year terms at the primary election in each year a presidential election is held.'
+        citation: 's. 103.091(4), F.S.'
+      term_limit_terms: null
+      term_start:
+        value:
+          month: 12
+          day: 1
+          nth_weekday: null
+          year_offset: 0
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+        quote: 'The terms commence on the first day of the month following each presidential general election; but the names of candidates for political party offices may not be placed on the ballot at any other election.'
+        citation: 's. 103.091(4), F.S.'
+      schedule: 'fl_party_executive_committee'
+      track_set: 'fl_party_executive_committee'
+      partisan:
+        value: true
+        source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+        quote: 'Any political party other than a minor political party may by rule provide for the membership of its state or county executive committee to be elected for 4-year terms at the primary election in each year a presidential election is held.'
+        citation: 's. 103.091(4), F.S.'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'member in good standing of the county executive committee of the county where registered to vote'
+          source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/103.091'
+          quote: 'Each state committeeman or committeewoman must be a member in good standing of the county executive committee for the county in which the state committeeman or committeewoman is a registered voter.'
+          citation: 's. 103.091(1), F.S.'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
