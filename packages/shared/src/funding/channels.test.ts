@@ -129,8 +129,14 @@ describe('L-money-channels', () => {
       channels: ['earmarked_through', 'via_jfc', 'jfc_transfer'],
       recipientKind: 'jfc',
     });
-    expect(() => showAllQuery('bundled')).toThrow(RangeError);
-    expect(() => showAllQuery('state')).toThrow(RangeError);
+    expect(showAllQuery('bundled')).toEqual({
+      channels: ['bundled_3l'],
+      recipientKind: 'campaign',
+    });
+    expect(showAllQuery('state')).toEqual({
+      channels: ['state_direct', 'state_ie'],
+      recipientKind: 'campaign',
+    });
   });
 
   it('every row of the jfc show-all query is matched under jfc', () => {
@@ -145,5 +151,58 @@ describe('L-money-channels', () => {
       expect(listRecipientKind(c, k)).toBe(q.recipientKind);
       expect(groupOf(c, k)).toBe('jfc');
     }
+  });
+
+  it('a Form 3L row is in the bundled group', () => {
+    expect(groupOf('bundled_3l', 'campaign')).toBe('bundled');
+    expect(groupOf('bundled_3l', rowRecipientKind('bundled_3l', 'campaign'))).toBe('bundled');
+    expect(() => groupOf('bundled_3l', 'jfc')).toThrow(RangeError);
+  });
+
+  it('state rows are in the state group, spending included', () => {
+    expect(groupOf('state_direct', 'campaign')).toBe('state');
+    for (const kind of ['campaign', 'leadership_pac', 'jfc'] as const) {
+      expect(groupOf('state_ie', kind)).toBe('state');
+    }
+    expect(() => groupOf('state_direct', 'leadership_pac')).toThrow(RangeError);
+  });
+
+  it('a state spending row reads as a campaign row', () => {
+    expect(rowRecipientKind('state_ie', null)).toBe('campaign');
+    expect(listRecipientKind('state_ie', null)).toBe('campaign');
+    expect(groupOf('state_ie', rowRecipientKind('state_ie', null))).toBe('state');
+    expect(rowRecipientKind('state_direct', 'campaign')).toBe('campaign');
+    expect(listRecipientKind('state_direct', 'campaign')).toBe('campaign');
+    // A state contribution row stores its kind.
+    expect(() => rowRecipientKind('state_direct', null)).toThrow(RangeError);
+  });
+
+  it('the bundled and state groups have their show-all queries', () => {
+    const rows: Array<[MoneyChannel, RecipientKind | null, MoneyGroupName]> = [
+      ['bundled_3l', 'campaign', 'bundled'],
+      ['state_direct', 'campaign', 'state'],
+      ['state_ie', null, 'state'],
+    ];
+    for (const [c, stored, group] of rows) {
+      const q = showAllQuery(group);
+      expect(q.channels).toContain(c);
+      expect(listRecipientKind(c, stored)).toBe(q.recipientKind);
+      expect(groupOf(c, rowRecipientKind(c, stored))).toBe(group);
+    }
+  });
+
+  it('two state channels still refuse to sum', () => {
+    expect(() =>
+      sumLikeRows([
+        { channel: 'state_direct', amountNetCents: 250_000 },
+        { channel: 'state_ie', amountNetCents: 500_000 },
+      ]),
+    ).toThrow(RangeError);
+    expect(() =>
+      sumLikeRows([
+        { channel: 'bundled_3l', amountNetCents: 3_000_000 },
+        { channel: 'direct', amountNetCents: 500_000 },
+      ]),
+    ).toThrow(RangeError);
   });
 });

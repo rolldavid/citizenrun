@@ -384,3 +384,110 @@ describe('topicMoneyLine rules', () => {
     expect(line.committees).toEqual([{ key: AIPAC_PAC.entityKey, name: 'AIPAC PAC' }]);
   });
 });
+
+describe('topicMoneyLine over a state scope', () => {
+  /** A listed state donor: no FEC id, complete in the window period through its summary date. */
+  function stateDonor(slug: string, name: string): TopicLineInput['listed'][number] {
+    return {
+      entityKey: `state:ZZ:${slug}`,
+      fecId: null,
+      name,
+      placementHeld: false,
+      statusByCycle: new Map([[2026, 'complete']]),
+      coverageEndByCycle: new Map([[2026, '2026-06-30']]),
+      terminated: false,
+    };
+  }
+  const BUILDERS = stateDonor('fixture-builders-association', 'Fixture Builders Association');
+  const GUILD = stateDonor('acme-fixture-guild', 'acme fixture guild');
+  const COUNCIL = stateDonor('fixture-voters-council', 'Fixture Voters Council');
+  const stateRow = (entityKey: string, over: Partial<Row> = {}): Row =>
+    row(entityKey, { channel: 'state_direct', amountNetCents: 250_000, ...over });
+
+  it("a state donor's contribution names it on a state scope's line", () => {
+    const line = topicMoneyLine(
+      topicLineInput({ listed: [BUILDERS], rows: [stateRow(BUILDERS.entityKey)] }),
+    );
+    expect(line.status).toBe('names');
+    expect(line.committees).toEqual([
+      { key: 'state:ZZ:fixture-builders-association', name: 'Fixture Builders Association' },
+    ]);
+    // Under the floor, it does not qualify.
+    const under = topicMoneyLine(
+      topicLineInput({
+        listed: [BUILDERS],
+        rows: [stateRow(BUILDERS.entityKey, { amountNetCents: 99_999 })],
+      }),
+    );
+    expect(under.status).toBe('none');
+  });
+
+  it('a state spending row never names a donor', () => {
+    const line = topicMoneyLine(
+      topicLineInput({
+        listed: [COUNCIL],
+        rows: [stateRow(COUNCIL.entityKey, { channel: 'state_ie', amountNetCents: 5_000_000 })],
+      }),
+    );
+    expect(line.status).toBe('none');
+    expect(line.committees).toEqual([]);
+  });
+
+  it('state donors are named in key order', () => {
+    const line = topicMoneyLine(
+      topicLineInput({
+        listed: [BUILDERS, COUNCIL, GUILD],
+        rows: [
+          stateRow(COUNCIL.entityKey),
+          stateRow(BUILDERS.entityKey),
+          stateRow(GUILD.entityKey),
+        ],
+      }),
+    );
+    expect(line.committees.map((c) => c.key)).toEqual([
+      'state:ZZ:acme-fixture-guild',
+      'state:ZZ:fixture-builders-association',
+      'state:ZZ:fixture-voters-council',
+    ]);
+  });
+
+  it('a state line with no qualifying row is none', () => {
+    const line = topicMoneyLine(topicLineInput({ listed: [COUNCIL, BUILDERS], rows: [] }));
+    expect(line).toEqual({
+      status: 'none',
+      committees: [],
+      window: { fromCycle: 2026, toCycle: 2026 },
+      through: '2026-06-30',
+      checked: 2,
+      unchecked: 0,
+      uncheckedCommittees: [],
+    });
+    // A donor not complete in the window is unchecked, named in key order.
+    const lagging = { ...COUNCIL, statusByCycle: new Map([[2026, 'lagging' as const]]) };
+    const unchecked = topicMoneyLine(
+      topicLineInput({ listed: [lagging, { ...GUILD, statusByCycle: new Map() }], rows: [] }),
+    );
+    expect(unchecked.uncheckedCommittees.map((c) => c.key)).toEqual([
+      'state:ZZ:acme-fixture-guild',
+      'state:ZZ:fixture-voters-council',
+    ]);
+  });
+
+  it('the federal cases are unchanged', () => {
+    // FEC id order still decides a federal list, whatever the entity keys say.
+    const a = listedCommittee('C99999902', 'Fixture B', 'reconciled', '2026-09-30', {
+      entityKey: 'fec:zzz',
+    });
+    const b = listedCommittee('C99999901', 'Fixture A', 'reconciled', '2026-09-30', {
+      entityKey: 'fec:aaa',
+    });
+    const line = topicMoneyLine(
+      topicLineInput({ listed: [a, b], rows: [row(a.entityKey), row(b.entityKey)] }),
+    );
+    expect(line.committees.map((c) => c.name)).toEqual(['Fixture A', 'Fixture B']);
+    expect(topicMoneyLine(NAMES_EXAMPLE).committees.map((c) => c.name)).toEqual([
+      'NORPAC',
+      'AIPAC PAC',
+    ]);
+  });
+});

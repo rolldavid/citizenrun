@@ -21,10 +21,21 @@ import {
   groupHeading,
   hasRowLine,
   periodLines,
+  rowLineMissing,
   rowLines,
 } from './lines.ts';
 import { isListed } from './row-order.ts';
 import { isSmallGroup } from './small-group.ts';
+import {
+  BUNDLED_ROW,
+  FIXTURE_FORM3L_FACTS,
+  FIXTURE_STATE_WINDOW,
+  M16_ROW_CONTEXT,
+  PLATFORM_TOTALS_FIXTURE,
+  STATE_BUILDERS_ROW,
+  STATE_IE_ROW,
+  STATE_UNDER_FLOOR_ROW,
+} from './__fixtures__/m16-rows.ts';
 import type { MoneyRowInput, PeriodInput, RowContext } from './types.ts';
 
 // Every expected line is built through line(), which refuses a missing or extra value key.
@@ -431,14 +442,6 @@ describe('rowLines, one case per row of the table', () => {
     });
   });
 
-  it('the channels of later milestones have no line yet', () => {
-    for (const channel of ['bundled_3l', 'state_direct', 'state_ie'] as const) {
-      const r = row(channel, 'campaign', 5_000_000);
-      expect(hasRowLine(r)).toBe(false);
-      expect(() => rowLines(r, CTX)).toThrow(RangeError);
-    }
-  });
-
   it('a row with no line throws', () => {
     expect(() => rowLines(row('direct', 'campaign', 0), CTX)).toThrow(RangeError);
     expect(() => rowLines(row('ie_support', null, 99_999), CTX)).toThrow(RangeError);
@@ -666,6 +669,7 @@ describe('periodLines', () => {
         cycle: 2026,
       }),
       ieNone: line('money.ie_none', { name: NAME, through: '2026-10-14' }),
+      platformTotals: [],
     });
   });
 
@@ -959,5 +963,227 @@ describe('the worked examples', () => {
     expect(isListed(r)).toBe(false);
     expect(hasRowLine(r)).toBe(false);
     expect(() => rowLines(r, c)).toThrow(RangeError);
+  });
+});
+
+describe('rowLines for Form 3L and state rows', () => {
+  const none = { sideLine: null, notes: [], filerAsOf: null };
+
+  it('a Form 3L row reads money.bundled with its period and threshold', () => {
+    expect(hasRowLine(BUNDLED_ROW)).toBe(true);
+    expect(rowLines(BUNDLED_ROW, M16_ROW_CONTEXT)).toEqual({
+      line: line('money.bundled', {
+        recipientCommittee: 'Fixture Recipient Campaign',
+        committee: 'FIXTURE BUNDLER PAC',
+        amountCents: 3_000_000,
+        periodFrom: '2025-01-01',
+        periodTo: '2026-06-30',
+        thresholdCents: 2_330_000,
+      }),
+      ...none,
+    });
+  });
+
+  it('a state row reads money.state_row with its count', () => {
+    expect(rowLines(STATE_BUILDERS_ROW, M16_ROW_CONTEXT)).toEqual({
+      line: line('money.state_row', {
+        entity: 'Fixture Builders Association',
+        amountCents: 250_000,
+        count: 3,
+      }),
+      ...none,
+    });
+  });
+
+  it('a state spending row reads supporting or opposing with the window dates', () => {
+    const values = {
+      entity: 'Fixture Voters Council',
+      amountCents: 500_000,
+      name: NAME,
+      from: FIXTURE_STATE_WINDOW.from,
+      to: FIXTURE_STATE_WINDOW.to,
+    };
+    expect(rowLines(STATE_IE_ROW, M16_ROW_CONTEXT)).toEqual({
+      line: line('money.state_ie_oppose', values),
+      ...none,
+    });
+    expect(rowLines({ ...STATE_IE_ROW, position: 'support' }, M16_ROW_CONTEXT)).toEqual({
+      line: line('money.state_ie_support', values),
+      ...none,
+    });
+  });
+
+  it('a held state row reads under review', () => {
+    const held = { ...M16_ROW_CONTEXT, held: true };
+    for (const r of [STATE_BUILDERS_ROW, STATE_IE_ROW, BUNDLED_ROW]) {
+      expect(rowLines(r, held)).toEqual({ line: line('money.under_review', {}), ...none });
+    }
+  });
+
+  it('a state row of $999.99 has no line and one of $1,000.00 has one', () => {
+    expect(STATE_UNDER_FLOOR_ROW.amountNetCents).toBe(99_999);
+    expect(hasRowLine(STATE_UNDER_FLOOR_ROW)).toBe(false);
+    expect(() => rowLines(STATE_UNDER_FLOOR_ROW, M16_ROW_CONTEXT)).toThrow(RangeError);
+    const atFloor = { ...STATE_UNDER_FLOOR_ROW, amountNetCents: 100_000 };
+    expect(hasRowLine(atFloor)).toBe(true);
+    expect(rowLines(atFloor, M16_ROW_CONTEXT).line).toEqual(
+      line('money.state_row', {
+        entity: 'Fixture Small Donor Group',
+        amountCents: 100_000,
+        count: 2,
+      }),
+    );
+  });
+
+  it('a state spending row under the floor has no line', () => {
+    const under = { ...STATE_IE_ROW, amountNetCents: 99_999 };
+    expect(hasRowLine(under)).toBe(false);
+    expect(() => rowLines(under, M16_ROW_CONTEXT)).toThrow(RangeError);
+    expect(hasRowLine({ ...STATE_IE_ROW, amountNetCents: 100_000 })).toBe(true);
+  });
+
+  it('a Form 3L row of one cent has a line', () => {
+    const oneCent = { ...BUNDLED_ROW, amountNetCents: 1 };
+    expect(hasRowLine(oneCent)).toBe(true);
+    expect(rowLines(oneCent, M16_ROW_CONTEXT).line.values.amountCents).toBe(1);
+    expect(hasRowLine({ ...BUNDLED_ROW, amountNetCents: 0 })).toBe(false);
+    expect(hasRowLine({ ...BUNDLED_ROW, amountNetCents: null })).toBe(false);
+  });
+
+  it('neither a Form 3L row nor a state row is a small group', () => {
+    // A flag set by mistake changes nothing: the floor and the channel decide.
+    expect(hasRowLine({ ...STATE_UNDER_FLOOR_ROW, smallGroup: true })).toBe(false);
+    expect(hasRowLine({ ...BUNDLED_ROW, amountNetCents: 0, smallGroup: true })).toBe(false);
+  });
+
+  it('rowLineMissing names each missing fact and rowLines throws for each', () => {
+    const cases = [
+      { r: BUNDLED_ROW, c: { ...M16_ROW_CONTEXT, form3l: null }, fact: 'form3l_facts' },
+      { r: { ...STATE_BUILDERS_ROW, count: null }, c: M16_ROW_CONTEXT, fact: 'state_count' },
+      { r: { ...STATE_IE_ROW, position: null }, c: M16_ROW_CONTEXT, fact: 'state_position' },
+      { r: STATE_IE_ROW, c: { ...M16_ROW_CONTEXT, stateWindow: null }, fact: 'state_window' },
+    ] as const;
+    for (const { r, c, fact } of cases) {
+      expect(rowLineMissing(r, c)).toBe(fact);
+      expect(() => rowLines(r, c)).toThrow(RangeError);
+    }
+    // An absent fact reads as null.
+    const bare: RowContext = { ...CTX };
+    expect(rowLineMissing(BUNDLED_ROW, bare)).toBe('form3l_facts');
+    expect(rowLineMissing(STATE_IE_ROW, bare)).toBe('state_window');
+    const noPosition: MoneyRowInput = { ...STATE_IE_ROW };
+    delete noPosition.position;
+    expect(rowLineMissing(noPosition, M16_ROW_CONTEXT)).toBe('state_position');
+    // A row that lacks nothing, and a federal row.
+    for (const r of [BUNDLED_ROW, STATE_BUILDERS_ROW, STATE_IE_ROW]) {
+      expect(rowLineMissing(r, M16_ROW_CONTEXT)).toBeNull();
+    }
+    expect(rowLineMissing(row('direct', 'campaign', 2_000_000), CTX)).toBeNull();
+    expect(FIXTURE_FORM3L_FACTS.thresholdCents).toBe(2_330_000);
+  });
+
+  it('the bundled and state groups have no heading', () => {
+    expect(groupHeading('bundled', NAME)).toBeNull();
+    expect(groupHeading('state', NAME)).toBeNull();
+  });
+
+  it('a federal row is unchanged', () => {
+    // A federal row given the state facts reads exactly as without them.
+    const r = row('direct', 'campaign', 2_000_000);
+    expect(rowLines(r, M16_ROW_CONTEXT)).toEqual(
+      rowLines(r, { ...M16_ROW_CONTEXT, form3l: null, stateWindow: null }),
+    );
+    expect(rowLines(r, CTX).line).toEqual(
+      line('money.direct', { ...BASE, amountCents: 2_000_000 }),
+    );
+  });
+});
+
+describe('periodLines platform totals', () => {
+  const covered: PeriodInput = { ...PERIOD, platformTotals: PLATFORM_TOTALS_FIXTURE };
+  const second = PLATFORM_TOTALS_FIXTURE[1];
+  const one = (over: { amountCents?: number; contributionCount?: number }) =>
+    second === undefined
+      ? []
+      : periodLines({ ...PERIOD, platformTotals: [{ ...second, ...over }] }, NAME).platformTotals;
+
+  it('platform totals give one line per entry in stored order', () => {
+    const result = periodLines(covered, NAME);
+    expect(result.platformTotals).toEqual([
+      line('money.platform_total', {
+        platform: 'Fixture Platform One',
+        amountCents: 1_250_000,
+        cycle: 2026,
+      }),
+      line('money.platform_total', {
+        platform: 'FIXTURE PLATFORM TWO',
+        amountCents: 300_000,
+        cycle: 2026,
+      }),
+    ]);
+    // Never summed: nothing carries the two entries' total.
+    expect(JSON.stringify(result)).not.toContain('1550000');
+    // The stored order is kept, never re-sorted.
+    const reversed = [...PLATFORM_TOTALS_FIXTURE].reverse();
+    expect(
+      periodLines({ ...PERIOD, platformTotals: reversed }, NAME).platformTotals.map(
+        (l) => l.values.platform,
+      ),
+    ).toEqual(['FIXTURE PLATFORM TWO', 'Fixture Platform One']);
+  });
+
+  it('a platform with an approved display name reads it', () => {
+    expect(periodLines(covered, NAME).platformTotals[0]?.values.platform).toBe(
+      'Fixture Platform One',
+    );
+  });
+
+  it('a platform without a display name reads its name as filed', () => {
+    expect(periodLines(covered, NAME).platformTotals[1]?.values.platform).toBe(
+      'FIXTURE PLATFORM TWO',
+    );
+  });
+
+  it('a platform total resting on four contributions gives no line and one on five gives one', () => {
+    expect(one({ contributionCount: 4 })).toEqual([]);
+    expect(one({ contributionCount: 5 })).toHaveLength(1);
+  });
+
+  it('a platform total of zero gives no line', () => {
+    expect(one({ amountCents: 0 })).toEqual([]);
+    expect(one({ amountCents: -100 })).toEqual([]);
+  });
+
+  it('a state period has no platform totals', () => {
+    expect(periodLines({ ...covered, scope: 'ZZ' }, NAME).platformTotals).toEqual([]);
+    expect(periodLines({ ...covered, scope: 'federal' }, NAME).platformTotals).toHaveLength(2);
+  });
+
+  it('a period not covered has no platform totals', () => {
+    expect(periodLines({ ...covered, coverage: 'race_pending' }, NAME).platformTotals).toEqual([]);
+  });
+
+  it('no entries give none', () => {
+    expect(periodLines(PERIOD, NAME).platformTotals).toEqual([]);
+    expect(periodLines({ ...covered, platformTotals: null }, NAME).platformTotals).toEqual([]);
+    expect(periodLines({ ...covered, platformTotals: [] }, NAME).platformTotals).toEqual([]);
+  });
+
+  it('the other period lines are unchanged by platform totals', () => {
+    const overs: Array<Partial<PeriodInput>> = [
+      {},
+      { coverage: 'window_gap' },
+      { soFar: true },
+      { committeeMoneyCents: 0 },
+    ];
+    for (const over of overs) {
+      const without = periodLines({ ...PERIOD, ...over }, NAME);
+      const withTotals = periodLines(
+        { ...PERIOD, ...over, platformTotals: PLATFORM_TOTALS_FIXTURE },
+        NAME,
+      );
+      expect({ ...withTotals, platformTotals: [] }).toEqual(without);
+      expect(without.platformTotals).toEqual([]);
+    }
   });
 });
