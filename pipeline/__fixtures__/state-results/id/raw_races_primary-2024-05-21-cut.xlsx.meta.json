@@ -1,0 +1,11 @@
+{
+  "url": "https://archive.sos.idaho.gov/elections/data/results/2024/raw_races_primary.xlsx",
+  "fetchedAt": "2026-12-15T01:53:00.000Z",
+  "sha256": "a796e36e3d1291d1af44d2bea1774b79a2ceca978d9c3a994eb4c75e236df0c8",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "581b6a7039cb256ce6a2d214699af1d0953d21cacc516fa527f0736d616c9974",
+  "transformations": [
+    "first sheet cut to 2008 of its 15542 rows: the rows of four races; the header row and every kept row's cells unchanged",
+    "written again as a one-sheet workbook"
+  ]
+}

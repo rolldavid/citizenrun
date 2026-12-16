@@ -1,0 +1,687 @@
+# Florida: municipalities (the municipal fragment, D-950). Florida has no township government: its
+# general-purpose local governments are counties and municipalities, and every municipal unit of the
+# Census listing is UNIT_TYPE 2. The constitution makes each municipality's legislative body elective
+# and leaves its form and size to the charter, and each governing body may set by ordinance the dates
+# of qualifying and of its elections (s. 100.3605(2), F.S.). So the type has entries only for the
+# municipalities whose own publications were read, and every other
+# municipality gets the placeholder office of PIPE-expand step 3, decided per unit.
+schema_version: 1
+state: 'FL'
+calendar_pages:
+  - url: 'https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information'
+    scope: 'city'
+    notes: 'City of Orlando, Election Information: the next municipal election, its qualifying and pre-qualifying periods and the districts on the ballot'
+  - url: 'https://www.miami.gov/My-Government/Elections/Elections-Frequently-Asked-Questions-FAQs'
+    scope: 'city'
+    notes: 'City of Miami, Elections Frequently Asked Questions: the qualifying period set by the City Charter, the qualifying fee and the petition in lieu of the fee'
+government_types:
+  - key: 'municipality'
+    kind: 'city'
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: 'Each municipal legislative body shall be elective.'
+      citation: 'Art. VIII, § 2(b), Fla. Const.'
+    offices:
+      # Jacksonville: the consolidated government of the city and Duval County, which the listing types as a city.
+      - key: 'jacksonville-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Jacksonville city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101'
+            quote: 'The Mayor is elected to a four-year term and may serve two consecutive full terms.'
+            citation: 'City of Jacksonville, Civics 101'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101'
+          quote: 'The Mayor is elected to a four-year term and may serve two consecutive full terms.'
+          citation: 'City of Jacksonville, Civics 101'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.jacksonville.gov/departments/duval-legislative-delegation/civics-101'
+          quote: 'The Mayor is elected to a four-year term and may serve two consecutive full terms.'
+          citation: 'City of Jacksonville, Civics 101'
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jacksonville-council-district'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Jacksonville city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 14
+            source_url: 'https://www.jacksonville.gov/city-council'
+            quote: 'For fair representation throughout the community, the city is divided into 14 districts of nearly equal population and each of these districts elects a single council member.'
+            citation: 'City of Jacksonville, City Council'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksonville.gov/city-council'
+          quote: 'These 19 Council Members, who are elected to four-year terms and serve as part-time legislators'
+          citation: 'City of Jacksonville, City Council'
+        term_limit_terms: null
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jacksonville-council-at-large'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Jacksonville city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, At-Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.jacksonville.gov/city-council'
+            quote: "The other five council members represent the entire community 'at large.'"
+            citation: 'City of Jacksonville, City Council'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksonville.gov/city-council'
+          quote: 'These 19 Council Members, who are elected to four-year terms and serve as part-time legislators'
+          citation: 'City of Jacksonville, City Council'
+        term_limit_terms: null
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Miami: the mayor-city commissioner plan adopted in 1997.
+      - key: 'miami-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Miami city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://archive.miami.gov/finance/PAFRS/2005%20PAFR.pdf'
+            quote: 'During fiscal year 1997, the residents of the City voted on a referendum that created single-member districts and an Executive Mayor form of government.'
+            citation: 'City of Miami, Annual Report to Citizens (fiscal year 2005)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city for at least one year before qualifying'
+            source_url: 'https://www.miami.gov/My-Government/Elections/Elections-Frequently-Asked-Questions-FAQs'
+            quote: 'Candidates for mayor shall be residents of the city for at least one (1) year prior to qualifying and shall be electors therein.'
+            citation: 'City of Miami, Elections Frequently Asked Questions'
+          - kind: 'registered_voter'
+            value: 'elector of the city'
+            source_url: 'https://www.miami.gov/My-Government/Elections/Elections-Frequently-Asked-Questions-FAQs'
+            quote: 'Candidates for mayor shall be residents of the city for at least one (1) year prior to qualifying and shall be electors therein.'
+            citation: 'City of Miami, Elections Frequently Asked Questions'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'miami-commission'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Miami city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Commission, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://archive.miami.gov/finance/PAFRS/2005%20PAFR.pdf'
+            quote: 'It has five members elected on a district basis for a four-year term.'
+            citation: 'City of Miami, Annual Report to Citizens (fiscal year 2005)'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://archive.miami.gov/finance/PAFRS/2005%20PAFR.pdf'
+          quote: 'It has five members elected on a district basis for a four-year term.'
+          citation: 'City of Miami, Annual Report to Citizens (fiscal year 2005)'
+        term_limit_terms: null
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district for at least one year before qualifying'
+            source_url: 'https://www.miami.gov/My-Government/Elections/Elections-Frequently-Asked-Questions-FAQs'
+            quote: 'Further, candidates for the city commission shall have resided within the district at least one (1) year before qualifying and be electors in that district, and shall maintain residence in that district for the duration of their term of office.'
+            citation: 'City of Miami, Elections Frequently Asked Questions'
+          - kind: 'registered_voter'
+            value: 'elector in the district'
+            source_url: 'https://www.miami.gov/My-Government/Elections/Elections-Frequently-Asked-Questions-FAQs'
+            quote: 'Further, candidates for the city commission shall have resided within the district at least one (1) year before qualifying and be electors in that district, and shall maintain residence in that district for the duration of their term of office.'
+            citation: 'City of Miami, Elections Frequently Asked Questions'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Tampa: the mayor-council form; Council Districts 1 to 3 are elected citywide and 4 to 7 by district.
+      - key: 'tampa-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Tampa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf'
+            quote: 'The Mayor and three City Council members are elected at large, and four City Council members are elected from single-member districts within the City.'
+            citation: 'City of Tampa, Annual Comprehensive Financial Report (2026)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf'
+          quote: 'The Mayor and all seven (7) City Council members are elected every four years with a term limit of two (2) consecutive terms.'
+          citation: 'City of Tampa, Annual Comprehensive Financial Report (2026)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf'
+          quote: 'The Mayor and all seven (7) City Council members are elected every four years with a term limit of two (2) consecutive terms.'
+          citation: 'City of Tampa, Annual Comprehensive Financial Report (2026)'
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'tampa-council-at-large'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Tampa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, At-Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.tampa.gov/city-council/about-us'
+            quote: 'Council members for Districts #1, #2, and #3 are elected at-large (meaning city-wide) and those from Districts #4 through #7 are elected in individual districts.'
+            citation: 'City of Tampa, City Council, About Us'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.tampa.gov/city-council/about-us'
+          quote: 'Seven Council members are elected by the voters within the City Limits of Tampa to serve for a term of four years.'
+          citation: 'City of Tampa, City Council, About Us'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf'
+          quote: 'The Mayor and all seven (7) City Council members are elected every four years with a term limit of two (2) consecutive terms.'
+          citation: 'City of Tampa, Annual Comprehensive Financial Report (2026)'
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'tampa-council-district-4'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Tampa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.tampa.gov/city-council/about-us'
+            quote: 'Council members for Districts #1, #2, and #3 are elected at-large (meaning city-wide) and those from Districts #4 through #7 are elected in individual districts.'
+            citation: 'City of Tampa, City Council, About Us'
+          label_pattern: 'District 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.tampa.gov/city-council/about-us'
+          quote: 'Seven Council members are elected by the voters within the City Limits of Tampa to serve for a term of four years.'
+          citation: 'City of Tampa, City Council, About Us'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf'
+          quote: 'The Mayor and all seven (7) City Council members are elected every four years with a term limit of two (2) consecutive terms.'
+          citation: 'City of Tampa, Annual Comprehensive Financial Report (2026)'
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'tampa-council-district-5'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Tampa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.tampa.gov/city-council/about-us'
+            quote: 'Council members for Districts #1, #2, and #3 are elected at-large (meaning city-wide) and those from Districts #4 through #7 are elected in individual districts.'
+            citation: 'City of Tampa, City Council, About Us'
+          label_pattern: 'District 5'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.tampa.gov/city-council/about-us'
+          quote: 'Seven Council members are elected by the voters within the City Limits of Tampa to serve for a term of four years.'
+          citation: 'City of Tampa, City Council, About Us'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf'
+          quote: 'The Mayor and all seven (7) City Council members are elected every four years with a term limit of two (2) consecutive terms.'
+          citation: 'City of Tampa, Annual Comprehensive Financial Report (2026)'
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'tampa-council-district-6'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Tampa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.tampa.gov/city-council/about-us'
+            quote: 'Council members for Districts #1, #2, and #3 are elected at-large (meaning city-wide) and those from Districts #4 through #7 are elected in individual districts.'
+            citation: 'City of Tampa, City Council, About Us'
+          label_pattern: 'District 6'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.tampa.gov/city-council/about-us'
+          quote: 'Seven Council members are elected by the voters within the City Limits of Tampa to serve for a term of four years.'
+          citation: 'City of Tampa, City Council, About Us'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf'
+          quote: 'The Mayor and all seven (7) City Council members are elected every four years with a term limit of two (2) consecutive terms.'
+          citation: 'City of Tampa, Annual Comprehensive Financial Report (2026)'
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'tampa-council-district-7'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Tampa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.tampa.gov/city-council/about-us'
+            quote: 'Council members for Districts #1, #2, and #3 are elected at-large (meaning city-wide) and those from Districts #4 through #7 are elected in individual districts.'
+            citation: 'City of Tampa, City Council, About Us'
+          label_pattern: 'District 7'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.tampa.gov/city-council/about-us'
+          quote: 'Seven Council members are elected by the voters within the City Limits of Tampa to serve for a term of four years.'
+          citation: 'City of Tampa, City Council, About Us'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.tampa.gov/sites/default/files/document/2026/submit-remediated-tampa-acfr-2026.pdf'
+          quote: 'The Mayor and all seven (7) City Council members are elected every four years with a term limit of two (2) consecutive terms.'
+          citation: 'City of Tampa, Annual Comprehensive Financial Report (2026)'
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Orlando: the mayor and six district commissioners form the City Council.
+      - key: 'orlando-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Orlando city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.orlando.gov/Our-Government/Mayor-City-Council'
+            quote: 'Members of the Orlando City Council are the Mayor, elected at-large, and six City Commissioners who are elected from respective districts.'
+            citation: 'City of Orlando, Mayor & City Council'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.orlando.gov/Our-Government/Mayor-City-Council'
+          quote: 'All are elected for four-year terms.'
+          citation: 'City of Orlando, Mayor & City Council'
+        term_limit_terms: null
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'orlando-commission'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Orlando city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://www.orlando.gov/Our-Government/Mayor-City-Council'
+            quote: 'Members of the Orlando City Council are the Mayor, elected at-large, and six City Commissioners who are elected from respective districts.'
+            citation: 'City of Orlando, Mayor & City Council'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.orlando.gov/Our-Government/Mayor-City-Council'
+          quote: 'All are elected for four-year terms.'
+          citation: 'City of Orlando, Mayor & City Council'
+        term_limit_terms: null
+        schedule: 'fl_muni_charter'
+        track_set: 'fl_muni_local_filing'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'resigns before qualifying for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+          - kind: 'resign_to_run'
+            value: 'resigns on qualifying for a federal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2026/99.012'
+            quote: 'Any officer who qualifies for federal public office must resign from the office he or she presently holds if the terms, or any part thereof, run concurrently with each other.'
+            citation: 's. 99.012(4)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null

@@ -1,10 +1,11 @@
-import type { CommitteeDetail } from '@citizenrun/shared';
-import { entityLinkKey } from '@citizenrun/shared/funding';
+import type { CommitteeDetail, IssueId } from '@citizenrun/shared';
+import { entityLinkKey, topicLinkKey } from '@citizenrun/shared/funding';
 import { itemUrl, line } from '@citizenrun/shared/record';
 
 import { publicPageVisitor, reportFlowStates } from '@/features/record';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
+import { topicListHref } from './committee.build';
 import type { CommitteeReadyData, CommitteeViewModel } from './committee.types';
 import {
   COMMITTEE_A,
@@ -225,12 +226,77 @@ const SUPER_PAC: CommitteeDetail = committeeDetail({
 const READY_DATA: CommitteeReadyData = {
   committee: RULE_M_PAC,
   focus: null,
+  topicListHref,
   report: reportFlowStates.reportIdleSignedIn,
   share: noop,
   shareMenu: SHARE_MENU_CLOSED,
   publicPage: null,
   onOpenLink: noop,
   onRefresh: noop,
+};
+
+// The topic lists the committee is on, one per basis kind.
+
+type CommitteeTopic = CommitteeDetail['topics'][number];
+
+function committeeTopic(
+  issueId: IssueId,
+  topicName: string,
+  basis: CommitteeTopic['basis'],
+  basisLine: CommitteeTopic['line'],
+  underReview = false,
+): CommitteeTopic {
+  const targetKey = topicLinkKey({ entityKey: RULE_M_PAC.key, issueId });
+  return {
+    issueId,
+    topicName,
+    basis,
+    line: basisLine,
+    underReview,
+    itemUrl: itemUrl({
+      targetType: 'entity_topic_link',
+      targetKey,
+      personSlug: null,
+      committeeFecId: RULE_M_PAC.fecId,
+      issueId,
+    }),
+    reportTarget: { targetType: 'entity_topic_link', targetKey },
+  };
+}
+
+const TOPIC_BY_NAME = committeeTopic(
+  'climate',
+  'Fixture Topic A',
+  'name',
+  line('money.basis_name', { term: 'fixture term one' }),
+);
+
+const TOPIC_BY_OWN_STATEMENT = committeeTopic(
+  'healthcare',
+  'Fixture Topic B',
+  'own_statement',
+  line('money.basis_own_statement', {
+    quote: 'a committee that supports fixture program B in every fixture election',
+    site: 'fixture-committee-a.example',
+    readOn: '2027-03-01',
+  }),
+);
+
+const TOPIC_BY_CONNECTED_ORG = committeeTopic(
+  'schools',
+  'Fixture Topic C',
+  'connected_org_statement',
+  line('money.basis_connected_org', {
+    organization: 'Fixture Industries Group',
+    quote: 'we work for fixture program C',
+    site: 'fixture-industries-group.example',
+    readOn: '2027-03-02',
+  }),
+);
+
+const LISTED: CommitteeDetail = {
+  ...RULE_M_PAC,
+  topics: [TOPIC_BY_NAME, TOPIC_BY_OWN_STATEMENT, TOPIC_BY_CONNECTED_ORG],
 };
 
 function ready(data: CommitteeReadyData, stale = false): CommitteeViewModel {
@@ -330,3 +396,26 @@ export const committeeError: CommitteeViewModel = {
 export const committeeOffline: CommitteeViewModel = { status: 'offline', onRetry: noop };
 
 export const committeeStale: CommitteeViewModel = ready(READY_DATA, true);
+
+export const committeeListed: CommitteeViewModel = ready({ ...READY_DATA, committee: LISTED });
+
+export const committeeTopicUnderReview: CommitteeViewModel = ready({
+  ...READY_DATA,
+  committee: {
+    ...RULE_M_PAC,
+    topics: [{ ...TOPIC_BY_NAME, underReview: true }],
+  },
+});
+
+export const committeeTopicFocus: CommitteeViewModel = ready({
+  ...READY_DATA,
+  committee: LISTED,
+  focus: { param: 'topic', value: TOPIC_BY_OWN_STATEMENT.issueId },
+});
+
+export const committeeListedLoggedOut: CommitteeViewModel = ready({
+  ...READY_DATA,
+  committee: LISTED,
+  report: reportFlowStates.reportLoggedOut,
+  publicPage: publicPageVisitor,
+});

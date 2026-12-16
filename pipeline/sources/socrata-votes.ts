@@ -43,6 +43,22 @@ export const SOCRATA_SETS: Readonly<Record<string, SocrataVoteSet>> = Object.fre
   'socrata-dallas': DALLAS_VOTES,
 });
 
+/**
+ * The first month each set publishes rows for (D-1024 ruling 4). Dallas's record starts in
+ * 2016-09, so it reads from the 2018 floor; Austin's starts in 2023 and cannot reach 2018, so its
+ * backfill stops at 2023-01 instead of asking for months the set does not hold.
+ */
+export const SOCRATA_FIRST_MONTHS: Readonly<Record<SocrataVoteSet['source'], string>> =
+  Object.freeze({
+    'austin-council-votes': '2023-01',
+    'dallas-council-votes': '2016-09',
+  });
+
+/** The first day of the set's first published month. */
+export function socrataFirstDay(set: SocrataVoteSet): string {
+  return `${SOCRATA_FIRST_MONTHS[set.source]}-01`;
+}
+
 /** Rows a SoQL page holds. */
 export const SOCRATA_PAGE = 1000;
 

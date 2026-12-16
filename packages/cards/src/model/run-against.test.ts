@@ -7,6 +7,7 @@ import {
 import { setStrictGlyphs } from '../layout-text.ts';
 import { dataOf, deadlineOn, modelOf, officeWith, t } from '../regions/testing/support.ts';
 import { officeSourceLines } from '../text/source-line.ts';
+import { runForKicker } from './office-text.ts';
 import { altText, altTextSentences, buildRunAgainstModel } from './run-against.ts';
 
 beforeAll(() => {
@@ -63,7 +64,8 @@ describe('buildRunAgainstModel', () => {
 
   it('the other fixtures', () => {
     const unknown = modelOf(RUN_AGAINST_FIXTURES.allUnknown);
-    expect(unknown.top.kicker).toEqual({ issueId: null, label: 'County office' });
+    // No holder and no open seat: the kicker asks for the office, with no tile for want of an issue.
+    expect(unknown.top.kicker).toEqual({ issueId: null, label: 'Run for County Treasurer' });
     expect(unknown.top.holder).toBeNull();
     expect(unknown.top.electionLine).toBe('Election Apr 6, 2027');
     expect(unknown.big).toEqual({ kind: 'unknown', phrase: 'not known yet', caption: 'pay' });
@@ -87,6 +89,48 @@ describe('buildRunAgainstModel', () => {
 
     expect(modelOf(RUN_AGAINST_FIXTURES.longTitle).top.illustrationId).toBe('water-district-board');
     expect(modelOf(RUN_AGAINST_FIXTURES.titleNotDrawable).top.title).toBe('County Treasurer');
+  });
+
+  it('the builder takes the run for kicker', () => {
+    const data = RUN_AGAINST_FIXTURES.runForNoHolder;
+    const model = modelOf(data);
+    expect(model.top.kicker).toEqual(runForKicker(data, t));
+    expect(model.top.kicker).toEqual({
+      issueId: 'property-taxes',
+      label: 'Run for County Treasurer',
+    });
+    expect(model.top.holder).toBeNull();
+    expect(model.top.photoHref).toBeNull();
+    // Nothing else on the canvas moves: the same office with its holder has the same figures.
+    const held = modelOf(RUN_AGAINST_FIXTURES.known);
+    expect(model.top).toEqual({ ...held.top, kicker: model.top.kicker, holder: null });
+    expect(model.big).toEqual(held.big);
+    expect(model.facts).toEqual(held.facts);
+    expect(model.sources).toEqual(held.sources);
+
+    // A title too long for the row is whole in the model; the region cuts it when it is drawn.
+    expect(modelOf(RUN_AGAINST_FIXTURES.runForLongTitle).top.kicker.label).toBe(
+      'Run for Fixture Regional Water and Sanitation District Board Members',
+    );
+    // A title the faces cannot draw: the kicker and the title line each name the office type.
+    const notDrawable = modelOf(RUN_AGAINST_FIXTURES.runForTitleNotDrawable).top;
+    expect(notDrawable.kicker.label).toBe('Run for County Treasurer');
+    expect(notDrawable.title).toBe('County Treasurer');
+  });
+
+  it('a holder or an open seat keeps the issue kicker', () => {
+    expect(modelOf(RUN_AGAINST_FIXTURES.known).top.kicker).toEqual({
+      issueId: 'property-taxes',
+      label: 'Property taxes',
+    });
+    const open = modelOf(RUN_AGAINST_FIXTURES.openSeatKeepsIssueKicker).top;
+    expect(open.kicker).toEqual({ issueId: 'property-taxes', label: 'Property taxes' });
+    expect(open.holder).toEqual({ line1: 'Open seat', line2: 'holder is term-limited' });
+    // An open seat with no lead issue keeps the level label.
+    expect(
+      modelOf(dataOf(officeWith({ openSeat: 'vacant', headlineIssueId: null, issues: [] }))).top
+        .kicker,
+    ).toEqual({ issueId: null, label: 'County office' });
   });
 
   it('sources choose two', () => {
@@ -157,6 +201,16 @@ describe('altText', () => {
         FIXTURE_CTX,
       ).at(-1),
     ).toBe('Filing closes today.');
+  });
+
+  it('alt text unchanged', () => {
+    const sentences = altTextSentences(RUN_AGAINST_FIXTURES.runForNoHolder, t, FIXTURE_CTX);
+    // The kicker is not in the alt text: the list is the held office's without its holder sentence.
+    const held = altTextSentences(RUN_AGAINST_FIXTURES.known, t, FIXTURE_CTX);
+    expect(held[1]).toBe('Held by Carol Wynn since 2019.');
+    expect(sentences).toEqual([held[0], ...held.slice(2)]);
+    expect(sentences).toHaveLength(4);
+    expect(altText(RUN_AGAINST_FIXTURES.runForNoHolder, t, FIXTURE_CTX)).not.toContain('Run for');
   });
 
   it('the other sentences', () => {

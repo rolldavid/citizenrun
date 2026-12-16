@@ -11,12 +11,14 @@ import { digitsId, localOption } from './legistar-model.ts';
 import type { LocalVoteRow } from './legistar-model.ts';
 import { LocalSourceError } from './legistar.ts';
 import {
+  SOCRATA_FIRST_MONTHS,
   SOCRATA_PAGE,
   SOCRATA_SETS,
   SocrataRequestError,
   groupSocrataRows,
   passKey,
   socrataPassed,
+  socrataFirstDay,
   socrataPageUrl,
   socrataVoteRows,
 } from './socrata-votes.ts';
@@ -218,6 +220,39 @@ describe('Socrata vote sets', () => {
         value: 'Yes',
       },
     ]);
+  });
+
+  it("every set has its first month; Dallas's reaches 2018 and Austin's starts in 2023", () => {
+    for (const set of Object.values(SOCRATA_SETS)) {
+      expect(SOCRATA_FIRST_MONTHS[set.source]).toMatch(/^\d{4}-(0[1-9]|1[0-2])$/);
+    }
+    expect(socrataFirstDay(DALLAS_VOTES)).toBe('2016-09-01');
+    expect(socrataFirstDay(DALLAS_VOTES) <= '2018-01-01').toBe(true);
+    expect(socrataFirstDay(AUSTIN_VOTES)).toBe('2023-01-01');
+  });
+
+  it('a Dallas month of 2018 is asked for by its own dates', async () => {
+    const where = new URL(
+      socrataPageUrl(DALLAS_VOTES, { from: '2018-01-01', before: '2018-02-01' }, 0),
+    ).searchParams.get('$where');
+    expect(where).toBe("date >= '2018-01-01T00:00:00' AND date < '2018-02-01T00:00:00'");
+    const row = (day: string) => ({
+      date: `${day}T00:00:00.000`,
+      agenda_id: `${day}_AG_1`,
+      voter_name: 'Fixture Member 1',
+      vote: 'YES',
+      final_action_taken: 'APPROVED',
+      agenda_item_description: 'Fixture matter',
+    });
+    const { ctx } = harness(() => ({
+      body: JSON.stringify([row('2017-12-31'), row('2018-01-17'), row('2018-02-01')]),
+      contentType: JSON_TYPE,
+    }));
+    const { items } = await socrataVoteRows(ctx, DALLAS_VOTES, {
+      from: '2018-01-01',
+      before: '2018-02-01',
+    });
+    expect(items.map((item) => item.eventDate)).toEqual(['2018-01-17']);
   });
 
   it('paging steps $offset by 1,000', async () => {

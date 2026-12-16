@@ -1,9 +1,10 @@
-import { createContext, useContext, useMemo } from 'react';
-import type { JSX, ReactElement, ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useMemo, useRef } from 'react';
+import type { JSX, ReactElement, ReactNode, RefObject } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { HostInstance, ViewStyle } from 'react-native';
 
 import type { RootViewModel } from '@/features/system/view-models/root.types';
+import { pageOf, restFocus } from '@/ui/components/focus-rest';
 import { AppShell } from '@/ui/shells/app-shell';
 import type { NavItemId } from '@/ui/shells/app-shell';
 import { useTheme } from '@/ui/theme';
@@ -61,11 +62,63 @@ const COVER: ViewStyle = {
   zIndex: z.overlay,
 };
 
+/** What the web's element of a view has, and a phone's view has not. */
+type AttributeHost = {
+  setAttribute: (name: string, value: string) => void;
+  removeAttribute: (name: string) => void;
+};
+
+function isAttributeHost(host: unknown): host is AttributeHost {
+  return (
+    typeof host === 'object' &&
+    host !== null &&
+    'setAttribute' in host &&
+    typeof host.setAttribute === 'function' &&
+    'removeAttribute' in host &&
+    typeof host.removeAttribute === 'function'
+  );
+}
+
+/**
+ * A covered stack is out of the keyboard's reach as well. On the web its element is inert while a
+ * system screen covers it, so Tab goes to the system screen and never into what that screen hides. A
+ * phone's view has no attributes, and its covered stack is out of reach already.
+ */
+function useInertWhile(ref: RefObject<HostInstance | null>, covered: boolean): void {
+  useLayoutEffect(() => {
+    const host: unknown = ref.current;
+    if (!covered || !isAttributeHost(host)) return undefined;
+    host.setAttribute('inert', '');
+    return () => {
+      host.removeAttribute('inert');
+    };
+  }, [ref, covered]);
+}
+
+/**
+ * When a system screen leaves, the control that was pressed on it leaves with it and the focus
+ * rests on nothing. The screen that was under it comes into view as after a route change: the
+ * focus goes to its level 1 heading, or to the page's main content where it draws none (DS-focus).
+ * It runs once the stack is in the keyboard's reach again. A phone's view stands in no page.
+ */
+function useFocusWhenUncovered(ref: RefObject<HostInstance | null>, covered: boolean): void {
+  const was = useRef(covered);
+  useLayoutEffect(() => {
+    const uncovered = was.current && !covered;
+    was.current = covered;
+    const page = uncovered ? pageOf(ref.current) : null;
+    if (page !== null) {
+      restFocus(page);
+    }
+  }, [ref, covered]);
+}
+
 /**
  * SCR-root-layout: the shell around the root stack. The stack mounts once the app has started and
  * stays mounted from then on. A system screen that takes its place covers it, and the covered
- * stack is out of reach of touch and of a screen reader; one that is a sheet lies over a stack
- * that stays in view, and is modal by itself.
+ * stack is out of reach of touch, of the keyboard and of a screen reader; when it leaves, the focus
+ * goes to the heading of the screen the stack shows. One that is a sheet lies over a stack that
+ * stays in view, and is modal by itself.
  */
 export function RootLayoutScreenView({
   vm,
@@ -76,6 +129,9 @@ export function RootLayoutScreenView({
 }: RootLayoutScreenViewProps): JSX.Element {
   const theme = useTheme();
   const covered = systemScreen !== null;
+  const stackRef = useRef<HostInstance>(null);
+  useInertWhile(stackRef, covered);
+  useFocusWhenUncovered(stackRef, covered);
   const { active, unread } = vm.shell;
   const { onNavigate, onReselect } = vm;
   const nav = useMemo<RootNav>(
@@ -96,6 +152,7 @@ export function RootLayoutScreenView({
     >
       <RootNavContext.Provider value={nav}>
         <View
+          ref={stackRef}
           style={STACK}
           aria-hidden={covered}
           importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}

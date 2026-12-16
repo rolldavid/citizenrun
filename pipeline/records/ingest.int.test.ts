@@ -25,7 +25,7 @@ import { rangeHandler } from '../sources/openstates-dump/testing-dump.ts';
 import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
-import { congressBucket, savedText } from './congress.fixtures.ts';
+import { congressBucket, savedText, storeEmptyPastCongresses } from './congress.fixtures.ts';
 import { recordsIngestStages } from './ingest.ts';
 import { readPreviousReport, readRecordsRows } from './io.ts';
 import type { RecordsIngestStage } from './io.ts';
@@ -246,6 +246,7 @@ beforeAll(async () => {
   home = recording((await getTestBucket('data')).bucket);
   // The Congress datasets, laid out as the stage's earlier runs left them in the home.
   const memory = await congressBucket();
+  await storeEmptyPastCongresses(memory);
   for (const key of memory.keys()) await home.bucket.copyFrom(memory, key);
 
   const { log } = captureLogger();
@@ -273,7 +274,9 @@ afterAll(async () => {
   await removeStateDirs();
 });
 
-describe('the records ingest over the fixture sets', { timeout: CASE_MS }, () => {
+// The cases share one home bucket: the second run must follow the first, and the restore run
+// moves the dump cursor, so the cases keep their order under TEST_SHUFFLE.
+describe('the records ingest over the fixture sets', { timeout: CASE_MS, shuffle: false }, () => {
   it('Congress end to end', async () => {
     expect(congressExit).toBe(0);
     const ctx = congressCtx;

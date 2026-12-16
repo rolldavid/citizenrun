@@ -278,6 +278,30 @@ export const BOfficePowerSchema = z
   .refine((p) => p.confidence === 'low' || (p.quote !== null && p.source_url !== null));
 export type BOfficePower = z.infer<typeof BOfficePowerSchema>;
 
+/** The periods a pay amount is stated for, as the office's pay columns name them (D-1024). */
+export const OFFICE_PAY_YEAR_PERIODS = ['year', 'month', 'meeting', 'day'] as const;
+/** What states the amount: a law, ordinance or salary schedule (`statute`), or a compensation register or payroll (`register`). */
+export const OFFICE_PAY_YEAR_BASES = ['statute', 'register'] as const;
+
+/** One office's pay for one year and period, as its source states it (B-office_pay_years, D-1024): a full bundle only. */
+export const BOfficePayYearSchema = z
+  .strictObject({
+    source_key: SourceKeySchema, // '<office key>|<year>|<period>'
+    office_key: SlugSchema,
+    year: z.int().min(2000).max(2100),
+    period: z.enum(OFFICE_PAY_YEAR_PERIODS),
+    amount_cents: z.int().min(0),
+    basis: z.enum(OFFICE_PAY_YEAR_BASES),
+    source_url: SafeUrlSchema,
+    quote: text(2000),
+    checked_at: IsoInstantSchema,
+  })
+  .refine(
+    (p) => p.source_key === `${p.office_key}|${String(p.year)}|${p.period}`,
+    'source_key is <office key>|<year>|<period>',
+  );
+export type BOfficePayYear = z.infer<typeof BOfficePayYearSchema>;
+
 export const DeadlineConflictSchema = z.strictObject({
   track: TrackSchema,
   field: z.enum(['opens_on', 'closes_on', 'closes_time', 'petition_opens', 'petition_due']),

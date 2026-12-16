@@ -18,6 +18,13 @@ import type {
   UnitIndexEntry,
 } from '../../stages/contests/resolve.ts';
 import type { LocalContestRule } from '../../stages/contests/rules.ts';
+import { resolveOffice as resolveAk } from './contest-maps/ak.ts';
+import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
+import { resolveOffice as resolveCo } from './contest-maps/co.ts';
+import { resolveOffice as resolveId } from './contest-maps/id.ts';
+import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
+import { resolveOffice as resolveMd } from './contest-maps/md.ts';
+import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
 import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
 
 export type ResolvedResultContest = {
@@ -35,15 +42,22 @@ export type InventoryResolveContext = {
 };
 
 /** The source fields the dispatch reads; a source without `resolver` uses its state's filing map. */
-export type ResultContestSource = Pick<StateResultsSource, 'id' | 'resolver'>;
+export type ResultContestSource = Pick<StateResultsSource, 'id' | 'resolver' | 'severalPerDate'>;
 
 const CONTEST_MAPS: Readonly<
   Partial<Record<ResultsState, (row: AllowedFilingRow, parse: ParseContext) => string | null>>
 > = {
-  NC: resolveNc,
-  WA: resolveWa,
+  AK: resolveAk,
+  AR: resolveAr,
+  CO: resolveCo,
+  ID: resolveId,
+  KS: resolveKs,
   LA: resolveLa,
+  MD: resolveMd,
+  NC: resolveNc,
+  ND: resolveNd,
   VA: resolveVa,
+  WA: resolveWa,
 };
 
 /** The AllowedFilingRow a state's contest map reads, built from a tally: office_text = contestName, district_text = districtText, jurisdiction_text = jurisdictionText, party = filingParty(partyText), name = the tally's first non-write-in candidate, status = 'filed' (any valid value; the maps never read it), election_date = the date, source_url = the export's URL, filed_on and name parts null. Only the office, district and jurisdiction fields are read by the maps. */
@@ -108,7 +122,9 @@ export function kindFromSource(
     if (NC_RUNOFF.test(tally.contestName)) return 'primary_runoff';
     return tally.partyText === null ? 'general' : 'primary';
   }
-  if (state === 'WA') {
+  // Washington's and Alaska's exports name no election: the August date is the state's top-two or
+  // top-four primary, the November date its general, and any other date a special election.
+  if (state === 'WA' || state === 'AK') {
     const month = electionDate.slice(5, 7);
     if (month === '08') return 'primary';
     if (month === '11') return 'general';
@@ -162,7 +178,14 @@ function officeOf(
         ...inventory,
         state,
       });
-      return 'officeSlug' in found ? found.officeSlug : null;
+      if ('officeSlug' in found) return found.officeSlug;
+      // A contest the inventory does not place (a statewide or legislative office) goes to the
+      // state's results contest map, when the state has one. A county site's export holds only its
+      // county's votes of such a contest, so a several-per-date source's is left unplaced.
+      const map = source.severalPerDate === true ? undefined : CONTEST_MAPS[state];
+      return map === undefined
+        ? null
+        : map(contestRow(state, tally, electionDate, sourceUrl), parse);
     }
     default:
       return assertNever(resolver);

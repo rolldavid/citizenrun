@@ -1,0 +1,175 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { resolveOffice } from '../../filings/adapters/sc-ec/contest-map.ts';
+import { scParseContext } from '../../filings/adapters/sc-ec/__fixtures__/zz-parse-context.fixtures.ts';
+import { filingParty } from '../../filings/status-map.ts';
+import { PartiesFileSchema, loadSources } from '../../lib/data-files.ts';
+import { dataDir } from '../../lib/paths.ts';
+import { parseYamlWith } from '../../lib/yaml.ts';
+import { contestRow } from './contest.ts';
+import { carriesCertifiedLabel } from './history.ts';
+import {
+  SC_CERTIFIED_LABEL,
+  SC_ELECTIONS,
+  parseScDetailXml,
+  scChoiceName,
+  scResults,
+  scSettingsUrl,
+  scSiteUrl,
+} from './sc.ts';
+import { ResultsFormatError } from './types.ts';
+import type { ContestTally } from './types.ts';
+
+const DIR = join(import.meta.dirname, '../../__fixtures__/state-results/sc');
+const ZIP = 'detailxml-2022-11-08-cut.zip';
+const EXPORT_URL = 'https://www.enr-scvotes.org/SC/115412/313728/reports/detailxml.zip';
+
+function bytes(file: string): Uint8Array {
+  return new Uint8Array(readFileSync(join(DIR, file)));
+}
+
+function contest(list: readonly ContestTally[], name: string): ContestTally {
+  const found = list.find((t) => t.contestName === name);
+  if (found === undefined) throw new Error(`no contest ${name}`);
+  return found;
+}
+
+describe('sc-results parse', () => {
+  it('parses the certified file', async () => {
+    const list = await scResults.parse(bytes(ZIP), '2022-11-08');
+    expect(list).toHaveLength(15);
+    // Hand-checked against the fixture: each choice's totalVotes.
+    const governor = contest(list, 'Governor and Lieutenant Governor');
+    expect(governor).toMatchObject({
+      jurisdictionText: null,
+      magnitude: 1,
+      writeInTotal: 1174,
+      electionLabel: '2022 Statewide General Elections',
+    });
+    expect(governor.candidates.map((c) => [c.name, c.partyText, c.votes])).toEqual([
+      ['Bruce Reeves/Jessica Ethridge', 'LIB', 20826],
+      ['Henry McMaster/Pamela Evette', 'REP', 988501],
+      ['Joe Cunningham/Tally Parham Casey', 'DEM', 692691],
+    ]);
+    const council = contest(list, 'Town Council Ware Shoals');
+    expect(council.magnitude).toBe(3);
+    expect(council.writeInTotal).toBe(13);
+    expect(council.candidates.map((c) => [c.name, c.votes])).toEqual([
+      ['Ali Babb', 72],
+      ['Brandon White', 224],
+      ['Brian Padgett', 106],
+      ['George H Leagans', 213],
+      ['Jimmy Palmer', 119],
+      ['John Paul Alewine', 68],
+      ['Keith Wright', 146],
+      ['Kim Jensen', 162],
+      ['Micheal Powell', 216],
+    ]);
+  });
+
+  it('a name loses only its own party code', () => {
+    expect(scChoiceName('REP Henry McMaster', 'REP')).toBe('Henry McMaster');
+    expect(scChoiceName('Kim Jensen', 'NON')).toBe('Kim Jensen');
+    expect(scChoiceName('DEM Jane Doe', 'REP')).toBe('DEM Jane Doe');
+  });
+
+  it('an unknown header fails', () => {
+    const xml = new TextEncoder().encode('<?xml version="1.0"?><Results><Contest/></Results>');
+    expect(() => parseScDetailXml(xml)).toThrow(ResultsFormatError);
+    // A county site's file (no statewide turnout) is not this source's.
+    const county = new TextEncoder().encode(
+      '<?xml version="1.0"?><ElectionResult><Region>Greenville</Region></ElectionResult>',
+    );
+    expect(() => parseScDetailXml(county)).toThrow(ResultsFormatError);
+  });
+
+  it('party labels are known to the party register, but for the ones reported', async () => {
+    const list = await scResults.parse(bytes(ZIP), '2022-11-08');
+    const register = parseYamlWith(
+      readFileSync(join(dataDir(), 'parties.yaml'), 'utf8'),
+      'parties.yaml',
+      PartiesFileSchema,
+    );
+    const known = new Set(Object.keys(register.aliases));
+    const labels = new Set(list.flatMap((t) => t.candidates.map((c) => c.partyText)));
+    const unknown = [...labels].filter((label) => {
+      const key = filingParty(label);
+      return key !== null && !known.has(key);
+    });
+    // The site's straight-party contest names them `Alliance` and `United Citizens`; the register
+    // has neither code: reported, so noticed.
+    expect(unknown.sort()).toEqual(['ALN', 'UNC']);
+  });
+});
+
+describe('sc-results fetch', () => {
+  it('names each recorded election’s site and settings', async () => {
+    expect(scSiteUrl('2022-11-08')).toBe('https://www.enr-scvotes.org/SC/115412/');
+    expect(scSiteUrl('2022-06-14')).toBeNull();
+    expect(scSettingsUrl(EXPORT_URL)).toBe(
+      'https://www.enr-scvotes.org/SC/115412/313728/json/en/electionsettings.json',
+    );
+    expect(await scResults.listDates({} as never)).toEqual(Object.keys(SC_ELECTIONS).sort());
+  });
+});
+
+describe('sc-results certified label', () => {
+  it('the certified label sets certified for a past election', async () => {
+    const entry = (await loadSources()).find((source) => source.id === 'sc-results');
+    expect(entry?.certified_label).toBe(SC_CERTIFIED_LABEL);
+    expect(scResults.certifiedLabel).toBe(entry?.certified_label);
+    const stored = {
+      date: '2022-11-08',
+      objectKey: 'datasets/sc-results-20221108/2026-12-15/115412-detailxml.zip',
+      url: EXPORT_URL,
+      sha256: 'a'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-15T00:00:00.000Z',
+    };
+    expect(scResults.certifiedLabelUrl?.(stored)).toBe(scSettingsUrl(EXPORT_URL));
+    // The settings' page header, as the site writes it inside a span.
+    expect(
+      carriesCertifiedLabel(bytes('electionsettings-2022-11-08.json'), SC_CERTIFIED_LABEL),
+    ).toBe(true);
+    expect(
+      carriesCertifiedLabel(
+        new TextEncoder().encode('"header": "Unofficial Results"'),
+        SC_CERTIFIED_LABEL,
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('sc-results contest map', () => {
+  it('contest names map to offices', () => {
+    // The file's contest names, placed by the candidate list's contest map on its saved context.
+    const cases: readonly [string, string | null][] = [
+      ['U.S. Senate', 'sc-south-carolina-u-s-senator-class-2'],
+      [
+        'U.S.  House of Representatives, District  6',
+        'sc-south-carolina-u-s-representative-congressional-district-6',
+      ],
+      ['Governor and Lieutenant Governor', 'sc-governor-of-south-carolina'],
+      ['State  House of Representatives, District  2', 'sc-south-carolina-state-house-district-2'],
+      ['Solicitor Circuit 13', 'sc-south-carolina-solicitor-13th-judicial-circuit'],
+      ['Mayor Ware Shoals', null],
+      ['STRAIGHT PARTY 1', null],
+    ];
+    for (const [name, slug] of cases) {
+      const tally: ContestTally = {
+        contestName: name,
+        jurisdictionText: null,
+        districtText: null,
+        partyText: null,
+        electionLabel: '2022 Statewide General Elections',
+        magnitude: 1,
+        candidates: [{ name: 'Fixture Person', partyText: null, votes: 1, writeIn: false }],
+        writeInTotal: 0,
+      };
+      const row = contestRow('SC', tally, '2026-11-03', EXPORT_URL);
+      expect({ name, slug: resolveOffice(row, scParseContext) }).toEqual({ name, slug });
+    }
+  });
+});

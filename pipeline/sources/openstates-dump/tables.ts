@@ -394,6 +394,7 @@ export const DUMP_TABLES: readonly DumpTableSpec[] = [
       'subject',
       'legislative_session_id',
       'from_organization_id',
+      'first_action_date',
     ],
     readsRows: true,
   },

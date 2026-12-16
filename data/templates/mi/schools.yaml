@@ -1,0 +1,508 @@
+# Michigan: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/mi/).
+# Every local school district and every community college district is governed by an elected board,
+# elected at the general November election of each even year on a nonpartisan ballot. The board of
+# the Detroit Public Schools Community District is fixed by statute; every other local board keeps
+# the size it had before July 1, 1996 and the terms of 4 or 6 years its bylaws give, so no count
+# holds for them. The State Board of Education and the boards of the University of Michigan,
+# Michigan State University and Wayne State University are elected statewide, two seats at each
+# general, their candidates nominated by the parties' fall state conventions. Intermediate school
+# boards are chosen by delegates of the constituent boards unless the district adopts popular
+# election, and no intermediate district is a unit of the listing. Superintendents are appointed.
+schema_version: 1
+state: 'MI'
+government_types:
+  - key: 'local-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+      - '01 - ELEMENTARY ONLY'
+    elected:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-11a'
+      quote: 'The board of a school district shall be elected as provided under this act and the Michigan election law.'
+      citation: 'MCL 380.11a(7)'
+    offices:
+      - key: 'detroit-community-district-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Detroit Public Schools Community District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-384'
+            quote: 'The school board for a community district shall consist of 7 school electors of the community district elected on a districtwide basis.'
+            citation: 'MCL 380.384(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-384'
+          quote: 'The school board for a community district shall consist of 7 school electors of the community district elected on a districtwide basis.'
+          citation: 'MCL 380.384(3)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-384'
+          quote: "After the initial terms under subsection (5), each member of the school board of a community district shall be elected at the November regular election date for a term of 4 years beginning on January 1 following the member's election."
+          citation: 'MCL 380.384(6)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-384'
+          quote: "After the initial terms under subsection (5), each member of the school board of a community district shall be elected at the November regular election date for a term of 4 years beginning on January 1 following the member's election."
+          citation: 'MCL 380.384(6)'
+        schedule: 'mi_school_board'
+        track_set: 'mi_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-303'
+          quote: 'The nominating petition must be substantially in the form prescribed in section 544c, except that the petition must be nonpartisan'
+          citation: 'MCL 168.303(2)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a citizen of the United States and a qualified and registered elector of the school district by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
+            quote: 'An individual is eligible for election as a school board member if the individual is a citizen of the United States and is a qualified and registered elector of the school district the individual seeks to represent by the filing deadline.'
+            citation: 'MCL 168.302'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Initial terms of 6, 4 and 2 years (MCL 380.384(5)), then 4 years at each November regular
+        # election: part of the board at every general, the split not stated per year.
+        elected_in_part:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
+          quote: "At least 1 school board member for a school district must be elected at each of the school district's regular elections held as provided in section 642c."
+          citation: 'MCL 168.302'
+      # Every other local board keeps the number of members it had before July 1, 1996 unless its
+      # electors change it, with terms of 4 or 6 years as its bylaws provide (MCL 380.11a(7), (8)); no
+      # count or term holds for the type, so each such district gets this entry's placeholder office.
+      - key: 'local-school-board-member'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
+          quote: "A school board member's term begins on January 1 immediately following the election."
+          citation: 'MCL 168.302'
+        schedule: 'mi_school_board'
+        track_set: 'mi_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-303'
+          quote: 'The nominating petition must be substantially in the form prescribed in section 544c, except that the petition must be nonpartisan'
+          citation: 'MCL 168.303(2)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a citizen of the United States and a qualified and registered elector of the school district by the filing deadline'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
+            quote: 'An individual is eligible for election as a school board member if the individual is a citizen of the United States and is a qualified and registered elector of the school district the individual seeks to represent by the filing deadline.'
+            citation: 'MCL 168.302'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-152'
+      quote: 'A candidate for the office of member of a community college board shall be nominated, and members shall be elected, as provided in chapter XIV of the Michigan election law, MCL 168.301 to 168.315.'
+      citation: 'MCL 389.152'
+    offices:
+      # Seven trustees elected at large for 6-year terms (MCL 389.34, 389.34a and 389.54 alike). A
+      # district that annexed a county elects 2 more for one term (MCL 389.54(4)), and a K-12 district
+      # annexed before July 1, 2004 elects 1 more (MCL 389.41(7)): local exceptions no source read
+      # names a district for, left to the crawl.
+      - key: 'community-college-trustees'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^(?!Wayne County Community College District$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-54'
+            quote: 'A community college district is directed and governed by a board of trustees, that consists of 7 members except as provided in subsection (4), elected at large in the territory of the district or proposed district on a nonpartisan basis.'
+            citation: 'MCL 389.54(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-54'
+          quote: 'A community college district is directed and governed by a board of trustees, that consists of 7 members except as provided in subsection (4), elected at large in the territory of the district or proposed district on a nonpartisan basis.'
+          citation: 'MCL 389.54(1)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-54'
+          quote: 'After the initial terms, the electors shall elect members for 6-year terms.'
+          citation: 'MCL 389.54(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
+          quote: "A school board member's term begins on January 1 immediately following the election."
+          citation: 'MCL 168.302'
+        schedule: 'mi_school_board'
+        track_set: 'mi_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-54'
+          quote: 'A community college district is directed and governed by a board of trustees, that consists of 7 members except as provided in subsection (4), elected at large in the territory of the district or proposed district on a nonpartisan basis.'
+          citation: 'MCL 389.54(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector residing in the community college district'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-151'
+            quote: 'Any qualified elector residing within the community college district or proposed community college district is eligible to be chosen as a board member.'
+            citation: 'MCL 389.151'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Initial terms of 6, 4 and 2 years (MCL 389.54(1)), then 6 years: part of the board at every
+        # general, the split not stated per district.
+        elected_in_part:
+          value: true
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
+          quote: "At least 1 school board member for a school district must be elected at each of the school district's regular elections held as provided in section 642c."
+          citation: 'MCL 168.302'
+      # The community college district of an intermediate district of more than 1,500,000 people
+      # (MCL 389.81): nine trustees, one from each trustee district, nominated at the August
+      # nonpartisan primary. No source read gives the years each trustee district elects, so its
+      # elections come only from a result-derived cycle (D-923).
+      - key: 'wayne-county-community-college-trustees'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^Wayne County Community College District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-82'
+            quote: 'A community college district established under this chapter shall have a board of trustees composed of 9 members determined and elected or appointed to fill a vacancy as provided in section 83.'
+            citation: 'MCL 389.82(1)'
+          label_pattern: 'Trustee District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-82'
+          quote: 'A community college district established under this chapter shall have a board of trustees composed of 9 members determined and elected or appointed to fill a vacancy as provided in section 83.'
+          citation: 'MCL 389.82(1)'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-83'
+          quote: 'A member of the board of trustees of a community college established under this chapter shall be elected for a term of 6 years unless he or she is elected to fill a vacancy for the unexpired term under subsection (5).'
+          citation: 'MCL 389.83(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-83'
+          quote: 'Each of the 9 trustees shall commence his or her term of office on January 1 following his or her election.'
+          citation: 'MCL 389.83(3)'
+        schedule: 'mi_school_wcccd'
+        track_set: 'mi_school_wcccd'
+        partisan:
+          value: false
+          source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-83'
+          quote: 'A candidate for trustee shall be nominated at a nonpartisan primary election conducted under the Michigan election law.'
+          citation: 'MCL 389.83(2)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-83'
+            quote: 'A candidate for the office of board member representing a trustee district or a person elected or appointed to fill a vacancy under subsection (5) must be 18 years of age or older at the time of his or her election or appointment and must be an elector residing in the trustee district in which the person becomes a candidate or that the person is appointed to represent.'
+            citation: 'MCL 389.83(4)'
+          - kind: 'residency'
+            value: 'an elector residing in the trustee district'
+            source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-389-83'
+            quote: 'A candidate for the office of board member representing a trustee district or a person elected or appointed to fill a vacancy under subsection (5) must be 18 years of age or older at the time of his or her election or appointment and must be an elector residing in the trustee district in which the person becomes a candidate or that the person is appointed to represent.'
+            citation: 'MCL 389.83(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # The school district that the Detroit Public Schools Community District took over: its board was
+  # dissolved when the community district's first board took office, so it elects no one.
+  - key: 'qualifying-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '06 - NON-OPERATING'
+    elected:
+      value: false
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-12b'
+      quote: 'Upon the election and assumption of duties by the members of the initial elected school board of the community district, the school board of the qualifying school district is dissolved and the functions and responsibilities of the qualifying school district shall be exercised by the community district on behalf of the qualifying school district until the qualifying school district is fully dissolved under subsection (14).'
+      citation: 'MCL 380.12b(11)'
+    offices: []
+statewide:
+  # Two members at each general since 1966 (MCL 168.286a), each for 8 years: four groups of two,
+  # one elected at each general, so every even year elects one group.
+  - key: 'state-board-of-education'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Member of the State Board of Education'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 8
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-3'
+        quote: 'The state board of education shall consist of eight members who shall be nominated by party conventions and elected at large for terms of eight years as prescribed by law.'
+        citation: 'Mich. Const. 1963, art. VIII, § 3'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 8
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-3'
+      quote: 'The state board of education shall consist of eight members who shall be nominated by party conventions and elected at large for terms of eight years as prescribed by law.'
+      citation: 'Mich. Const. 1963, art. VIII, § 3'
+    stagger:
+      - { group: 'A', seats: 2, every: 8, first: 2020 }
+      - { group: 'B', seats: 2, every: 8, first: 2022 }
+      - { group: 'C', seats: 2, every: 8, first: 2024 }
+      - { group: 'D', seats: 2, every: 8, first: 2026 }
+    term_years:
+      value: 8
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-286a'
+      quote: 'Two members of the state board of education shall be elected for 8-year terms at the general election in 1966 and in every general election thereafter.'
+      citation: 'MCL 168.286a'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-289'
+      quote: 'the term of office of members of the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, and the board of governors of Wayne State University shall be 8 years and shall begin at 12 noon on January 1 next following their election.'
+      citation: 'MCL 168.289'
+    schedule: 'mi_school_statewide_boards'
+    track_set: 'mi_school_convention'
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-282a'
+      quote: 'At its fall state convention of 1966, and every 2 years thereafter, each political party may nominate 2 candidates for membership on the state board of education.'
+      citation: 'MCL 168.282a'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a registered and qualified elector of Michigan on the date of nomination'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-281'
+        quote: 'A person is not eligible to membership on the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, or the board of governors of Wayne State University if the person is not a registered and qualified elector of this state on the date the person is nominated for the office.'
+        citation: 'MCL 168.281'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.michigan.gov/mde/about-us/state-board'
+  # Two regents at each general since 1966 (MCL 168.286), each for 8 years.
+  - key: 'university-of-michigan-regents'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Regent of the University of Michigan'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 8
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-5'
+        quote: 'The board of each institution shall consist of eight members who shall hold office for terms of eight years and who shall be elected as provided by law.'
+        citation: 'Mich. Const. 1963, art. VIII, § 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 8
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-5'
+      quote: 'The board of each institution shall consist of eight members who shall hold office for terms of eight years and who shall be elected as provided by law.'
+      citation: 'Mich. Const. 1963, art. VIII, § 5'
+    stagger:
+      - { group: 'A', seats: 2, every: 8, first: 2020 }
+      - { group: 'B', seats: 2, every: 8, first: 2022 }
+      - { group: 'C', seats: 2, every: 8, first: 2024 }
+      - { group: 'D', seats: 2, every: 8, first: 2026 }
+    term_years:
+      value: 8
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-289'
+      quote: 'the term of office of members of the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, and the board of governors of Wayne State University shall be 8 years and shall begin at 12 noon on January 1 next following their election.'
+      citation: 'MCL 168.289'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-289'
+      quote: 'the term of office of members of the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, and the board of governors of Wayne State University shall be 8 years and shall begin at 12 noon on January 1 next following their election.'
+      citation: 'MCL 168.289'
+    schedule: 'mi_school_statewide_boards'
+    track_set: 'mi_school_convention'
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-282'
+      quote: 'At its fall state convention each political party may nominate 2 candidates for membership on the board of regents of the University of Michigan, 2 candidates for membership on the board of trustees of Michigan State University and 2 candidates for membership on the board of governors of Wayne State University.'
+      citation: 'MCL 168.282'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a registered and qualified elector of Michigan on the date of nomination'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-281'
+        quote: 'A person is not eligible to membership on the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, or the board of governors of Wayne State University if the person is not a registered and qualified elector of this state on the date the person is nominated for the office.'
+        citation: 'MCL 168.281'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://regents.umich.edu/regents/'
+  # Two trustees at each general since 1964 (MCL 168.286), each for 8 years.
+  - key: 'michigan-state-university-trustees'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Trustee of Michigan State University'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 8
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-5'
+        quote: 'The board of each institution shall consist of eight members who shall hold office for terms of eight years and who shall be elected as provided by law.'
+        citation: 'Mich. Const. 1963, art. VIII, § 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 8
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-5'
+      quote: 'The board of each institution shall consist of eight members who shall hold office for terms of eight years and who shall be elected as provided by law.'
+      citation: 'Mich. Const. 1963, art. VIII, § 5'
+    stagger:
+      - { group: 'A', seats: 2, every: 8, first: 2020 }
+      - { group: 'B', seats: 2, every: 8, first: 2022 }
+      - { group: 'C', seats: 2, every: 8, first: 2024 }
+      - { group: 'D', seats: 2, every: 8, first: 2026 }
+    term_years:
+      value: 8
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-289'
+      quote: 'the term of office of members of the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, and the board of governors of Wayne State University shall be 8 years and shall begin at 12 noon on January 1 next following their election.'
+      citation: 'MCL 168.289'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-289'
+      quote: 'the term of office of members of the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, and the board of governors of Wayne State University shall be 8 years and shall begin at 12 noon on January 1 next following their election.'
+      citation: 'MCL 168.289'
+    schedule: 'mi_school_statewide_boards'
+    track_set: 'mi_school_convention'
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-282'
+      quote: 'At its fall state convention each political party may nominate 2 candidates for membership on the board of regents of the University of Michigan, 2 candidates for membership on the board of trustees of Michigan State University and 2 candidates for membership on the board of governors of Wayne State University.'
+      citation: 'MCL 168.282'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a registered and qualified elector of Michigan on the date of nomination'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-281'
+        quote: 'A person is not eligible to membership on the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, or the board of governors of Wayne State University if the person is not a registered and qualified elector of this state on the date the person is nominated for the office.'
+        citation: 'MCL 168.281'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://trustees.msu.edu/about/meet-the-trustees'
+  # Two governors at each general since 1964 (MCL 168.286), each for 8 years.
+  - key: 'wayne-state-university-governors'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Governor of Wayne State University'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 8
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-5'
+        quote: 'The board of each institution shall consist of eight members who shall hold office for terms of eight years and who shall be elected as provided by law.'
+        citation: 'Mich. Const. 1963, art. VIII, § 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 8
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-Article-VIII-5'
+      quote: 'The board of each institution shall consist of eight members who shall hold office for terms of eight years and who shall be elected as provided by law.'
+      citation: 'Mich. Const. 1963, art. VIII, § 5'
+    stagger:
+      - { group: 'A', seats: 2, every: 8, first: 2020 }
+      - { group: 'B', seats: 2, every: 8, first: 2022 }
+      - { group: 'C', seats: 2, every: 8, first: 2024 }
+      - { group: 'D', seats: 2, every: 8, first: 2026 }
+    term_years:
+      value: 8
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-289'
+      quote: 'the term of office of members of the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, and the board of governors of Wayne State University shall be 8 years and shall begin at 12 noon on January 1 next following their election.'
+      citation: 'MCL 168.289'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-289'
+      quote: 'the term of office of members of the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, and the board of governors of Wayne State University shall be 8 years and shall begin at 12 noon on January 1 next following their election.'
+      citation: 'MCL 168.289'
+    schedule: 'mi_school_statewide_boards'
+    track_set: 'mi_school_convention'
+    partisan:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-282'
+      quote: 'At its fall state convention each political party may nominate 2 candidates for membership on the board of regents of the University of Michigan, 2 candidates for membership on the board of trustees of Michigan State University and 2 candidates for membership on the board of governors of Wayne State University.'
+      citation: 'MCL 168.282'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a registered and qualified elector of Michigan on the date of nomination'
+        source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-281'
+        quote: 'A person is not eligible to membership on the state board of education, the board of regents of the University of Michigan, the board of trustees of Michigan State University, or the board of governors of Wayne State University if the person is not a registered and qualified elector of this state on the date the person is nominated for the office.'
+        citation: 'MCL 168.281'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://bog.wayne.edu/members'
+calendar_pages: []

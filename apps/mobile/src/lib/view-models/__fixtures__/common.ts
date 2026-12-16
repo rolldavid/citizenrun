@@ -76,6 +76,7 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
       webVideoOpen: { enabled: true, message: null },
       dmsOpen: { enabled: true, message: null },
     },
+    personalize: true,
     ...overrides,
   };
 }

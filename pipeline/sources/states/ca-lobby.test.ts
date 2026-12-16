@@ -9,7 +9,7 @@ import type { DataBucket } from '../../lib/bucket.ts';
 import type { FetchRequest, FetchResult, Fetcher, StreamResult } from '../../lib/fetch/types.ts';
 import { storedZip } from '../../lib/zip.fixtures.ts';
 import { writeStateEditions } from '../../money/lobbying-state/editions.ts';
-import { buildStateLobbyingRows } from '../../money/lobbying-state/run.ts';
+import { buildStateLobbyingRows, lobbyingYears } from '../../money/lobbying-state/run.ts';
 import { StateLobbyingRowSchema, personalFields } from '../../money/lobbying-state/rows.ts';
 import { fixtureReview, term } from '../../money/lobbying-state/testing.ts';
 import { LobbyDatasetError } from '../../money/lobbying-state/types.ts';
@@ -476,5 +476,47 @@ describe('California lobbying reader', () => {
       expect(StateLobbyingRowSchema.safeParse(row).success).toBe(true);
       expect(personalFields(row)).toEqual([]);
     }
+  });
+});
+
+describe('California lobbying from 2018', () => {
+  /** The export with its cover table passed through `edit`. */
+  async function editedSetup(edit: (covers: string) => string) {
+    const entries = [{ name: 'CalAccess/', data: Buffer.alloc(0) }];
+    for (const name of MEMBERS) {
+      const data = MADE_UP.has(name)
+        ? await readFile(join(DIR, `zz-${name}`))
+        : Buffer.from('FIXTURE_ID\tFIXTURE_TEXT\r\n1\tFixture text\r\n');
+      entries.push({
+        name: `CalAccess/DATA/${name}`,
+        data:
+          name === 'CVR_LOBBY_DISCLOSURE_CD.TSV' ? Buffer.from(edit(data.toString('utf8'))) : data,
+      });
+    }
+    const bucket = createMemoryBucket({ now: () => NOW });
+    const fetcher = zipFetcher(bucket, storedZip(entries));
+    return { fetcher, ctx: fixtureContext({ bucket, fetcher, now: NOW }) };
+  }
+
+  it('the older years come from the same export: a 2021 report is read with the years from 2018, a 2017 one is not', async () => {
+    const years = lobbyingYears('2026-12-14');
+    const kept = await editedSetup((covers) => covers);
+    const rows = await all(createCaLobbyAdapter({ sources }).employerYears(kept.ctx, years));
+    // Fixture Employer 15's 2021 quarter, outside the old three-year window.
+    expect(rows.map((row) => [row.employerId, row.year])).toEqual([
+      ['1900005', 2021],
+      ['1900004', 2024],
+      ['1900001', 2025],
+      ['C900002', 2026],
+    ]);
+    expect(kept.fetcher.requests).toHaveLength(1);
+
+    const moved = await editedSetup((covers) =>
+      covers
+        .replaceAll('1/1/2021 12:00:00 AM', '1/1/2017 12:00:00 AM')
+        .replaceAll('3/31/2021 12:00:00 AM', '3/31/2017 12:00:00 AM'),
+    );
+    const without = await all(createCaLobbyAdapter({ sources }).employerYears(moved.ctx, years));
+    expect(without.map((row) => row.employerId)).toEqual(['1900004', '1900001', 'C900002']);
   });
 });

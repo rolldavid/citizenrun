@@ -39,7 +39,7 @@
   level: state
   illustration: governor
   electorate: public
-  aliases: ['governor']
+  aliases: ['governor', 'governor and lieutenant governor', 'governor / lt. governor']
 - id: statewide-executive-other
   name: 'Other statewide executive (lieutenant governor, auditor, agriculture commissioner)'
   level: state
@@ -58,6 +58,8 @@
       'lt. governor',
       'auditor general',
       "governor's council",
+      'state auditor and inspector',
+      'tax commissioner',
     ]
 - id: attorney-general
   name: 'State attorney general'
@@ -77,13 +79,20 @@
   illustration: state-treasurer
   electorate: public
   aliases:
-    ['state treasurer', 'comptroller', 'controller', 'state controller', 'treasurer of state']
+    [
+      'state treasurer',
+      'comptroller',
+      'controller',
+      'state controller',
+      'treasurer of state',
+      'chief financial officer',
+    ]
 - id: state-senate
   name: 'State senator'
   level: state
   illustration: legislature
   electorate: public
-  aliases: ['state senator', 'state senate']
+  aliases: ['state senator', 'state senate', 'kansas senate', 'senate district']
 - id: state-house
   name: 'State representative'
   level: state
@@ -98,6 +107,8 @@
       'state assembly member',
       'state house',
       'state house of representatives',
+      'kansas house of representatives',
+      'house district',
     ]
 - id: utility-commission
   name: 'Public utility or public service commissioner'
@@ -158,6 +169,7 @@
       'state school superintendent',
       'state superintendent of education',
       'member state board of education',
+      'member of the state board of education',
     ]
 - id: university-regent
   name: 'Elected university regent, trustee or governor'
@@ -195,6 +207,10 @@
       'state supreme court justice',
       'court of appeals associate judge',
       'state supreme court chief justice',
+      'court of civil appeals',
+      'district court of appeal',
+      'retention supreme court',
+      'retention court of appeals',
     ]
 - id: county-commission
   name: 'County commissioner, supervisor or council member'
@@ -210,6 +226,8 @@
       'county council',
       'board of county commissioners',
       'president of the county council',
+      'county commissioner by district',
+      'county commissioner at large by district',
     ]
 - id: county-executive
   name: 'County executive, county judge or county mayor'
@@ -237,13 +255,15 @@
       'solicitor',
       'criminal district attorney',
       'commonwealths attorney',
+      "county state's attorney",
+      'state attorney',
     ]
 - id: county-clerk
   name: 'County clerk, auditor or elections official'
   level: county
   illustration: county-clerk
   electorate: public
-  aliases: ['county clerk', 'county auditor', 'clerk and recorder']
+  aliases: ['county clerk', 'county auditor', 'clerk and recorder', 'supervisor of elections']
 - id: county-treasurer
   name: 'County treasurer or tax collector'
   level: county
@@ -308,6 +328,12 @@
       'judge county civil court at law',
       'judge county probate court at law',
       'judge probate court',
+      'associate district judge',
+      'district magistrate judge',
+      'state superior court',
+      'state district court',
+      'retention superior court',
+      'retention district court',
     ]
 - id: justice-of-the-peace
   name: 'Justice of the peace (justice court, elected by precinct)'
@@ -335,6 +361,9 @@
       'jailer',
       'circuit court clerk',
       'county surveyor',
+      'county court clerk',
+      'county recorder',
+      'public defender',
     ]
 - id: school-superintendent
   name: 'Elected school superintendent (county or district)'
@@ -362,6 +391,8 @@
       'advisory neighborhood commission',
       'city councillor',
       'city legislative body',
+      'city council member',
+      'councilmember',
     ]
 - id: township-board
   name: 'Township supervisor or trustee'
@@ -427,7 +458,13 @@
   level: special
   illustration: soil-water-conservation-board
   electorate: public
-  aliases: ['soil and water conservation district supervisor', 'soil and water']
+  aliases:
+    [
+      'soil and water conservation district supervisor',
+      'soil and water',
+      'supervisor, soil conservation district',
+      'soil conservation district supervisor',
+    ]
 - id: hospital-district-board
   name: 'Hospital or health district board member'
   level: special

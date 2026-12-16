@@ -1,0 +1,412 @@
+import { activeOffices, offices, opportunitySql, personalImpactSql } from '@citizenrun/db';
+import type { Tx } from '@citizenrun/db';
+import { FEED_CONSTANTS, officeItemKey } from '@citizenrun/shared';
+import type { FeedCandidate, Logger, ReasonRefs } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { featuredPersonIds } from '../featured-person.ts';
+import { daysBetween, emptyCandidate } from './candidate-base.ts';
+import { loadOfficeFacts, officeCandidateFields } from './office-rows.ts';
+import type { OfficeFacts } from './office-rows.ts';
+import { newestStageResults } from './stage-result.ts';
+import type { StageResult } from './stage-result.ts';
+import type { ViewerContext } from './viewer-context.ts';
+
+// S4 of L-feed-sources: the office cards. (a) every office of the viewer's districts, (b) the best
+// of the viewer's state by Opportunity, (c) the best of the nation, each outside the ones before
+// and outside the offices already served (L-feed-continuation). (b) and (c) use the bound scan of
+// L-office-list over offices_state_rank. Nothing here is logged but feed.scan_cap, with its scope.
+
+export const FEED_RANKED_SCAN = {
+  stateBatch: 2000,
+  nationBatchPerState: 200,
+  stateCap: 64_000,
+  nationCapPerState: 12_800,
+} as const; // L-office-list (PB-11)
+/** L-opportunity: an office's Opportunity is never more than this factor times its rank_base. */
+export const RANK_BASE_BOUND_FACTOR = 100;
+
+const R = FEED_CONSTANTS.relationship;
+const CAPS = FEED_CONSTANTS.sources;
+
+const so = alias(offices, 'o');
+
+// The first round's keyset keeps every row with a rank_base.
+const FIRST_BOUND = 'Infinity';
+const FIRST_ID = '00000000-0000-0000-0000-000000000000';
+
+type ScanRow = { id: string; key: number | null };
+
+/** key desc (null last), then id ascending. */
+function compareRanked(a: ScanRow, b: ScanRow): number {
+  if (a.key !== b.key) {
+    if (a.key === null) {
+      return 1;
+    }
+    if (b.key === null) {
+      return -1;
+    }
+    return b.key - a.key;
+  }
+  if (a.id === b.id) {
+    return 0;
+  }
+  return a.id < b.id ? -1 : 1;
+}
+
+type StateScan = {
+  state: string;
+  read: number;
+  /** The last row's rank_base as numeric text, for the keyset. */
+  afterBound: string | null;
+  afterId: string | null;
+  /** The largest key an unread row of this state can have. */
+  unreadBound: number | null;
+  exhausted: boolean;
+  capped: boolean;
+};
+
+type RoundRow = {
+  state: string;
+  id: string;
+  rank_base: string;
+  rank_base_value: number;
+  bound_value: number;
+  opportunity: number | null;
+};
+
+/** The best `limit` offices of the given states by Opportunity, read per state by the bound scan. */
+export async function topOfficesByOpportunity(
+  tx: Tx,
+  ctx: ViewerContext,
+  input: {
+    states: readonly string[];
+    excludeIds: ReadonlySet<string>;
+    limit: number;
+    batchPerState: number;
+    capPerState: number;
+    /** Where feed.scan_cap goes; the scope is the only field it carries. */
+    log?: Logger;
+    scope?: 'state' | 'nation';
+  },
+): Promise<string[]> {
+  if (input.states.length === 0 || input.limit <= 0) {
+    return [];
+  }
+  // With no issue every Impact is 0, so the order is rank_base itself (PB-12's rule), and the
+  // bound of an unread row is its state's last rank_base.
+  const byRankBase = ctx.issues.length === 0;
+  const exclude = sql.param([...input.excludeIds]);
+  const scans: StateScan[] = [...new Set(input.states)].map((state) => ({
+    state,
+    read: 0,
+    afterBound: null,
+    afterId: null,
+    unreadBound: null,
+    exhausted: false,
+    capped: false,
+  }));
+  const found: ScanRow[] = [];
+  let batch = input.batchPerState;
+  let certain = false;
+
+  for (;;) {
+    const active = scans.filter((scan) => !scan.exhausted && !scan.capped);
+    if (active.length === 0) {
+      break;
+    }
+    const takes = active.map((scan) => Math.min(batch, input.capPerState - scan.read));
+    // index: offices_state_rank; office_issues_pkey and user_issues_pkey (inside L-impact-sql)
+    const rows = await tx.execute<RoundRow>(
+      sql`with st(state, after_bound, after_id, take) as (
+            select * from unnest(${sql.param(active.map((scan) => scan.state))}::char(2)[],
+                                 ${sql.param(active.map((scan) => scan.afterBound ?? FIRST_BOUND))}::numeric[],
+                                 ${sql.param(active.map((scan) => scan.afterId ?? FIRST_ID))}::uuid[],
+                                 ${sql.param(takes)}::int[])
+          )
+          select st.state::text as state, r.id, r.rank_base::text as rank_base,
+                 r.rank_base::float8 as rank_base_value,
+                 (${sql.param(RANK_BASE_BOUND_FACTOR)}::numeric * r.rank_base)::float8 as bound_value,
+                 r.opportunity
+          from st
+          cross join lateral (
+            select ${so.id} as id, ${so.rankBase} as rank_base,
+                   (${opportunitySql(personalImpactSql(ctx.userId, 'o'), 'o')})::float8 as opportunity
+            from ${offices} ${so}
+            where ${so.state} = st.state and ${activeOffices(so)} and not ${so.placeholder}
+              and ${so.rankBase} is not null
+              and ${so.rankBase} <= st.after_bound
+              and (${so.rankBase} < st.after_bound or ${so.id} > st.after_id)
+              and ${so.id} <> all(${exclude}::uuid[])
+            order by ${so.rankBase} desc nulls last, ${so.id}
+            limit st.take
+          ) r
+          order by st.state, r.rank_base desc, r.id`,
+      'objects',
+    );
+    const last = new Map<string, RoundRow>();
+    const counts = new Map<string, number>();
+    for (const row of rows) {
+      found.push({ id: row.id, key: byRankBase ? row.rank_base_value : row.opportunity });
+      last.set(row.state, row);
+      counts.set(row.state, (counts.get(row.state) ?? 0) + 1);
+    }
+    active.forEach((scan, index) => {
+      const take = takes[index] ?? 0;
+      const read = counts.get(scan.state) ?? 0;
+      scan.read += read;
+      const lastRow = last.get(scan.state);
+      if (lastRow !== undefined) {
+        scan.afterBound = lastRow.rank_base;
+        scan.afterId = lastRow.id;
+        scan.unreadBound = byRankBase ? lastRow.rank_base_value : lastRow.bound_value;
+      }
+      if (read < take) {
+        scan.exhausted = true;
+      } else if (scan.read >= input.capPerState) {
+        scan.capped = true;
+      }
+    });
+    if (boundHolds(found, input.limit, scans)) {
+      certain = true;
+      break;
+    }
+    batch *= 2;
+  }
+
+  const exhausted = scans.every((scan) => scan.exhausted);
+  if (!certain && !exhausted) {
+    // A cap ended the scan before the bound held: the result is built from the rows found.
+    input.log?.warn('feed.scan_cap', {
+      scope: input.scope ?? (scans.length === 1 ? 'state' : 'nation'),
+    });
+  }
+  const ranked = found.sort(compareRanked);
+  const withKey = ranked.filter((row) => row.key !== null).length;
+  if (exhausted && withKey < input.limit) {
+    // Offices with no rank_base have no Opportunity: they follow every scored office, by id.
+    const take = input.limit - withKey;
+    // index: offices_state_rank (the rows whose rank_base is null)
+    const nullRows = await tx.execute<{ id: string }>(
+      sql`select x.id
+          from unnest(${sql.param(scans.map((scan) => scan.state))}::char(2)[]) as st(state)
+          cross join lateral (
+            select ${so.id} as id
+            from ${offices} ${so}
+            where ${so.state} = st.state and ${activeOffices(so)} and not ${so.placeholder}
+              and ${so.rankBase} is null
+              and ${so.id} <> all(${exclude}::uuid[])
+            order by ${so.rankBase} desc nulls last, ${so.id}
+            limit ${take}
+          ) x
+          order by x.id
+          limit ${take}`,
+      'objects',
+    );
+    ranked.push(...nullRows.map((row) => ({ id: row.id, key: null })));
+    ranked.sort(compareRanked);
+  }
+  return ranked.slice(0, input.limit).map((row) => row.id);
+}
+
+/**
+ * The stop test: at least `limit` rows known and the `limit`-th best key strictly above the bound
+ * of every state still holding unread rows (an unread row equal to the bound could sort before it,
+ * since ties break by id). A null `limit`-th key is certain only once every state is exhausted.
+ */
+function boundHolds(
+  found: readonly ScanRow[],
+  limit: number,
+  scans: readonly StateScan[],
+): boolean {
+  if (found.length < limit) {
+    return false;
+  }
+  const kth = [...found].sort(compareRanked)[limit - 1];
+  if (kth === undefined) {
+    return false;
+  }
+  const open = scans.filter((scan) => !scan.exhausted);
+  if (kth.key === null) {
+    return open.length === 0;
+  }
+  const key = kth.key;
+  return open.every((scan) => scan.unreadBound !== null && key > scan.unreadBound);
+}
+
+type Tier = 'a' | 'b' | 'c';
+
+function isRelated(ctx: ViewerContext, officeId: string): boolean {
+  return (
+    ctx.followedOfficeIds.has(officeId) ||
+    ctx.bookmarkedOfficeIds.has(officeId) ||
+    ctx.declaredOfficeIds.has(officeId)
+  );
+}
+
+function relationshipOf(ctx: ViewerContext, f: OfficeFacts, tier: Tier): number {
+  if (isRelated(ctx, f.id)) {
+    return R.followedOffice;
+  }
+  if (tier === 'a') {
+    return f.districtGeometryQuality === 'county_approx' ? R.state : R.district;
+  }
+  return tier === 'b' ? R.state : R.nation;
+}
+
+/** contested = false, or a margin under the ratio of the total (compared in floating point). */
+function sleeperKind(result: StageResult | undefined): 'uncontested' | 'close' | null {
+  if (result === undefined) {
+    return null;
+  }
+  if (result.contested === false) {
+    return 'uncontested';
+  }
+  const { marginVotes, totalVotes } = result;
+  if (
+    totalVotes !== null &&
+    totalVotes > 0 &&
+    marginVotes !== null &&
+    marginVotes / totalVotes < CAPS.sleeperMarginRatio
+  ) {
+    return 'close';
+  }
+  return null;
+}
+
+/** Opportunity desc (null last), then key. */
+function compareByOpportunity(a: FeedCandidate, b: FeedCandidate): number {
+  if (a.opportunity !== b.opportunity) {
+    if (a.opportunity === null) {
+      return 1;
+    }
+    if (b.opportunity === null) {
+      return -1;
+    }
+    return b.opportunity - a.opportunity;
+  }
+  return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+}
+
+/** S4: office cards, run_against or sleeper_win, for (a), (b) and (c) in that order. */
+export async function officeCards(
+  tx: Tx,
+  ctx: ViewerContext,
+  now: Date,
+  servedOfficeIds: ReadonlySet<string>,
+  log?: Logger,
+): Promise<FeedCandidate[]> {
+  const tiers = new Map<string, Tier>();
+
+  if (ctx.districts.length > 0) {
+    // index: offices_district
+    const districtRows = await tx.execute<{ id: string }>(
+      sql`select ${so.id} as id from ${offices} ${so}
+          where ${so.districtId} = any(${sql.param(ctx.districts.map((d) => d.id))}::uuid[])
+            and ${activeOffices(so)} and not ${so.placeholder}
+          order by ${so.id}`,
+      'objects',
+    );
+    for (const row of districtRows) {
+      tiers.set(row.id, 'a');
+    }
+  }
+
+  if (ctx.state !== null) {
+    const stateIds = await topOfficesByOpportunity(tx, ctx, {
+      states: [ctx.state],
+      excludeIds: new Set([...tiers.keys(), ...servedOfficeIds]),
+      limit: CAPS.stateOfficesCap,
+      batchPerState: FEED_RANKED_SCAN.stateBatch,
+      capPerState: FEED_RANKED_SCAN.stateCap,
+      scope: 'state',
+      ...(log === undefined ? {} : { log }),
+    });
+    for (const id of stateIds) {
+      tiers.set(id, 'b');
+    }
+  }
+
+  // index: state_rules_pkey
+  const stateRows = await tx.execute<{ state: string }>(
+    sql`select s.state::text as state from state_rules s order by s.state`,
+    'objects',
+  );
+  const nationIds = await topOfficesByOpportunity(tx, ctx, {
+    states: stateRows.map((row) => row.state),
+    excludeIds: new Set([...tiers.keys(), ...servedOfficeIds]),
+    limit: CAPS.nationOfficesCap,
+    batchPerState: FEED_RANKED_SCAN.nationBatchPerState,
+    capPerState: FEED_RANKED_SCAN.nationCapPerState,
+    scope: 'nation',
+    ...(log === undefined ? {} : { log }),
+  });
+  for (const id of nationIds) {
+    tiers.set(id, 'c');
+  }
+
+  const ids = [...tiers.keys()];
+  const facts = await loadOfficeFacts(tx, ctx, ids);
+  const stages = await newestStageResults(tx, ids);
+
+  const candidates: FeedCandidate[] = [];
+  const sleepers: {
+    candidate: FeedCandidate;
+    result: StageResult;
+    kind: 'uncontested' | 'close';
+  }[] = [];
+  for (const [id, tier] of tiers) {
+    const f = facts.get(id);
+    if (f === undefined) {
+      continue;
+    }
+    const r = relationshipOf(ctx, f, tier);
+    const reasonRefs: ReasonRefs = {
+      follow: r === R.followedOffice ? { type: 'office', id } : null,
+      district: tier === 'a' ? f.districtId : null,
+      state: r === R.state ? ctx.state : null,
+    };
+    const candidate: FeedCandidate = {
+      ...emptyCandidate(officeItemKey(id), 'run_against', 'office_cards', r),
+      ...officeCandidateFields(f, ctx, now),
+      officeId: id,
+      officeIds: [id],
+      daysSinceChange: daysBetween(f.changedAt, now),
+      reasonRefs,
+    };
+    candidates.push(candidate);
+    const result = stages.get(id);
+    const kind = sleeperKind(result);
+    if (kind !== null && result !== undefined && candidate.issueIds.length > 0) {
+      sleepers.push({ candidate, result, kind });
+    }
+  }
+
+  sleepers.sort((a, b) => compareByOpportunity(a.candidate, b.candidate));
+  const asSleeper = new Map<string, { result: StageResult; kind: 'uncontested' | 'close' }>();
+  for (const sleeper of sleepers.slice(0, CAPS.sleeperCap)) {
+    asSleeper.set(sleeper.candidate.key, sleeper);
+  }
+
+  const runAgainstIds = candidates
+    .filter((candidate) => !asSleeper.has(candidate.key))
+    .map((candidate) => candidate.officeId)
+    .filter((id): id is string => id !== null);
+  const people = await featuredPersonIds(tx, runAgainstIds);
+
+  return candidates.map((candidate) => {
+    const sleeper = asSleeper.get(candidate.key);
+    if (sleeper !== undefined) {
+      return {
+        ...candidate,
+        cardType: 'sleeper_win',
+        resultId: sleeper.result.resultId,
+        sleeper: sleeper.kind,
+      };
+    }
+    return {
+      ...candidate,
+      personId: candidate.officeId === null ? null : (people.get(candidate.officeId) ?? null),
+    };
+  });
+}

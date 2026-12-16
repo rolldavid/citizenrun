@@ -1,0 +1,494 @@
+schema_version: 1
+state: 'AK'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.muni.org/departments/municipal_clerk/elections/candidates.php'
+    scope: 'county'
+    notes: 'Municipality of Anchorage, Municipal Clerk: candidate filing periods and packets for the April regular election'
+  - url: 'https://matsu.gov/elections'
+    scope: 'county'
+    notes: 'Matanuska-Susitna Borough Clerk: the November regular election, its candidate filing period and results'
+  - url: 'https://www.fnsb.gov/269/Election-Information'
+    scope: 'county'
+    notes: 'Fairbanks North Star Borough Clerk: the October regular election dates and deadlines'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+      quote: 'The executive power in a municipality is vested in a mayor. The mayor of a home rule or unified municipality is elected by the voters. The mayors of other municipalities are elected in accordance with AS 29.20.230.'
+      citation: 'AS 29.20.220(a)'
+    offices:
+      - key: 'matanuska-susitna-borough-assembly'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Matanuska-Susitna Borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assembly Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://matsu.gov/assembly'
+            quote: 'The Matanuska-Susitna Borough Assembly is comprised of seven members elected from districts for staggered four-year terms for no more than two consecutive full terms.'
+            citation: 'Matanuska-Susitna Borough, Assembly'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://matsu.gov/assembly'
+          quote: 'The Matanuska-Susitna Borough Assembly is comprised of seven members elected from districts for staggered four-year terms for no more than two consecutive full terms.'
+          citation: 'Matanuska-Susitna Borough, Assembly'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://matsu.gov/assembly'
+          quote: 'The Matanuska-Susitna Borough Assembly is comprised of seven members elected from districts for staggered four-year terms for no more than two consecutive full terms.'
+          citation: 'Matanuska-Susitna Borough, Assembly'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://matsu.gov/assembly'
+          quote: 'The Matanuska-Susitna Borough Assembly is comprised of seven members elected from districts for staggered four-year terms for no more than two consecutive full terms.'
+          citation: 'Matanuska-Susitna Borough, Assembly'
+        term_start: null
+        schedule: 'ak_county_matsu'
+        track_set: 'ak_county_matsu'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough and of the assembly district for one year before the election'
+            source_url: 'https://matsu.gov/elections'
+            quote: 'Candidates for Assembly seats shall reside in the Borough and in the Assembly District for which they file for one year immediately prior to the election'
+            citation: 'MSB 2.12.030, 25.15.010 (Borough Clerk, Elections)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'matanuska-susitna-borough-mayor'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Matanuska-Susitna Borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'The mayor of a borough or first class city is elected at large.'
+            citation: 'AS 29.20.230(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'The mayor of a borough or first class city is elected at large.'
+          citation: 'AS 29.20.230(a)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'The mayor of a borough or first class city serves a term of three years, unless by ordinance a different term not to exceed four years is provided.'
+          citation: 'AS 29.20.230(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_county_matsu'
+        track_set: 'ak_county_matsu'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a voter of the borough'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A voter of the municipality is eligible to hold the office of mayor in a borough or first class city.'
+            citation: 'AS 29.20.240(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fairbanks-north-star-borough-assembly'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Fairbanks North Star Borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assembly'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://www.fnsb.gov/171/Borough-Assembly'
+            quote: 'The Assembly is composed of nine elected officials. Each member is elected at-large to serve three-year staggered terms.'
+            citation: 'Fairbanks North Star Borough, Borough Assembly'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.fnsb.gov/171/Borough-Assembly'
+          quote: 'The Assembly is composed of nine elected officials.'
+          citation: 'Fairbanks North Star Borough, Borough Assembly'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.fnsb.gov/171/Borough-Assembly'
+          quote: 'Each member is elected at-large to serve three-year staggered terms.'
+          citation: 'Fairbanks North Star Borough, Borough Assembly'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_county_regular'
+        track_set: 'ak_county_regular'
+        partisan:
+          value: false
+          source_url: 'https://www.fnsb.gov/269/Election-Information'
+          quote: 'Municipal Elections, by state statute, are non-partisan elections, free from party affiliation.'
+          citation: 'Fairbanks North Star Borough Clerk, Election Information'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a voter of the borough'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.fnsb.gov/171/Borough-Assembly'
+          quote: 'Each member is elected at-large to serve three-year staggered terms.'
+          citation: 'Fairbanks North Star Borough, Borough Assembly'
+      - key: 'borough-mayor'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^(?!Matanuska-Susitna Borough$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'The mayor of a borough or first class city is elected at large.'
+            citation: 'AS 29.20.230(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'The mayor of a borough or first class city is elected at large.'
+          citation: 'AS 29.20.230(a)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'The mayor of a borough or first class city serves a term of three years, unless by ordinance a different term not to exceed four years is provided.'
+          citation: 'AS 29.20.230(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_county_regular'
+        track_set: 'ak_county_regular'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a voter of the borough'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A voter of the municipality is eligible to hold the office of mayor in a borough or first class city.'
+            citation: 'AS 29.20.240(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'borough-assembly'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Assembly'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+          quote: 'A member of the governing body is elected for a three-year term and until a successor qualifies, unless a different term not exceeding four years is prescribed by home rule charter or ordinance.'
+          citation: 'AS 29.20.150(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_county_regular'
+        track_set: 'ak_county_regular'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a voter of the borough'
+            source_url: 'https://www.akleg.gov/basis/statutes.asp?media=print&secStart=29.20.010&secEnd=29.20.640'
+            quote: 'A borough voter is eligible to be a member of the assembly and a city voter is eligible to be a member of the council.'
+            citation: 'AS 29.20.140(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'city'
+    offices:
+      - key: 'anchorage-assembly'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Anchorage municipality$'
+          population_min: null
+          population_max: null
+        title: 'Anchorage Assembly Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-%20Assembly%20District%206%20Seat%20K%202027.pdf'
+            quote: 'The legislative power of Anchorage is vested in an assembly of 12 members. There shall be six election districts; each shall have two assembly members'
+            citation: 'Anchorage Municipal Charter, § 4.01'
+          label_pattern: 'District {n}'
+          per_district: 2
+        body_size:
+          value: 12
+          source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-%20Assembly%20District%206%20Seat%20K%202027.pdf'
+          quote: 'The legislative power of Anchorage is vested in an assembly of 12 members.'
+          citation: 'Anchorage Municipal Charter, § 4.01'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-%20Assembly%20District%206%20Seat%20K%202027.pdf'
+          quote: 'The term of an assembly member is three years.'
+          citation: 'Anchorage Municipal Charter, § 4.02(a)'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-%20Assembly%20District%206%20Seat%20K%202027.pdf'
+          quote: 'A person who has served on the assembly for three consecutive terms may not be reelected to the assembly until one full term has intervened.'
+          citation: 'Anchorage Municipal Charter, § 4.02(e)'
+        term_start: null
+        schedule: 'ak_county_anchorage'
+        track_set: 'ak_county_anchorage'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of Anchorage'
+            source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-%20Assembly%20District%206%20Seat%20K%202027.pdf'
+            quote: 'Shall be a qualified voter of Anchorage'
+            citation: 'Anchorage Municipal Charter, § 4.02(b)(1)'
+          - kind: 'residency'
+            value: 'resident of the district for at least one year before the election'
+            source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-%20Assembly%20District%206%20Seat%20K%202027.pdf'
+            quote: 'Shall be a resident of the district from which the candidate seeks election for at least one year immediately preceding the election.'
+            citation: 'Anchorage Municipal Charter, § 4.02(b)(2)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other compensated municipal office or employment, or elected state or federal position'
+            source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-%20Assembly%20District%206%20Seat%20K%202027.pdf'
+            quote: 'A person serving as a member of the assembly shall not hold any other compensated municipal office or municipal employment, or elected position in the state or federal government, while in office, except:'
+            citation: 'AMC 28.30.050C'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'anchorage-mayor'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Anchorage municipality$'
+          population_min: null
+          population_max: null
+        title: 'Mayor of Anchorage'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf'
+            quote: 'The executive and administrative power of Anchorage is vested in the mayor. The mayor is elected at-large for a three-year term.'
+            citation: 'Anchorage Municipal Charter, § 5.01(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf'
+          quote: 'The executive and administrative power of Anchorage is vested in the mayor. The mayor is elected at-large for a three-year term.'
+          citation: 'Anchorage Municipal Charter, § 5.01(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 3
+            first: 2024
+        term_years:
+          value: 3
+          source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf'
+          quote: 'The mayor is elected at-large for a three-year term.'
+          citation: 'Anchorage Municipal Charter, § 5.01(a)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf'
+          quote: 'A person who has served as mayor for two consecutive terms may not be re-elected to that office until one full term has intervened.'
+          citation: 'Anchorage Municipal Charter, § 5.01(d)'
+        term_start: null
+        schedule: 'ak_county_anchorage'
+        track_set: 'ak_county_anchorage'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of Anchorage'
+            source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf'
+            quote: 'Shall be a qualified voter of Anchorage'
+            citation: 'Anchorage Municipal Charter, § 5.01(b)(1)'
+          - kind: 'residency'
+            value: 'resident of Anchorage for at least two years before the election'
+            source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf'
+            quote: "Shall be a resident of Anchorage for at least two years immediately preceding the candidate's election."
+            citation: 'Anchorage Municipal Charter, § 5.01(b)(2)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other compensated municipal office or employment, or elected state or federal position'
+            source_url: 'https://www.muni.org/Documents/Departments/Muncipal%20Clerk/Elections/Candidates/2027%20Candidate%20Filing/Declaration%20of%20Candidacy%20Packet-Mayor%202027.pdf'
+            quote: 'A person serving as mayor or as a member of the school board shall not hold any other compensated municipal office or municipal employment, or elected position in the state or federal government, while in office.'
+            citation: 'AMC 28.30.050B'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'juneau-assembly'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Juneau city and borough$'
+          population_min: null
+          population_max: null
+        title: 'Juneau Assembly'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 8
+            source_url: 'https://juneau.org/wp-content/uploads/2026/05/2026-HtRfLO-Toolkit.pdf'
+            quote: 'Three Assemblymembers must reside in Assembly District 1, three in Assembly District 2 and two other Assemblymembers may live anywhere in the borough, known as the “areawide seats.”'
+            citation: 'City and Borough of Juneau, How to Run for Local Office (2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://juneau.org/wp-content/uploads/2026/05/2026-HtRfLO-Toolkit.pdf'
+          quote: 'CBJ voters elect nine members to the Assembly. The Mayor is one of the nine Assemblymembers and serves as the presiding officer.'
+          citation: 'City and Borough of Juneau, How to Run for Local Office (2026)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2026/05/2026-HtRfLO-Toolkit.pdf'
+          quote: 'Assemblymembers are elected to rotating three-year terms at the regular municipal election held the first Tuesday of each October.'
+          citation: 'City and Borough of Juneau, How to Run for Local Office (2026)'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://juneau.org/wp-content/uploads/2026/05/2026-HtRfLO-Toolkit.pdf'
+          quote: 'Assemblymembers may only serve three consecutive terms without taking a minimum of a one-year break before running again.'
+          citation: 'City and Borough of Juneau, How to Run for Local Office (2026)'
+        term_start: null
+        schedule: 'ak_county_regular'
+        track_set: 'ak_county_regular'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district of the seat, where the seat has one'
+            source_url: 'https://juneau.org/wp-content/uploads/2026/05/2026-HtRfLO-Toolkit.pdf'
+            quote: 'The CBJ Charter says that the Mayor and Assemblymembers are elected at-large but must live in the district for the seat they are running for at the time of the election.'
+            citation: 'City and Borough of Juneau, How to Run for Local Office (2026)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://juneau.org/wp-content/uploads/2026/05/2026-HtRfLO-Toolkit.pdf'
+          quote: 'Assemblymembers are elected to rotating three-year terms at the regular municipal election held the first Tuesday of each October.'
+          citation: 'City and Borough of Juneau, How to Run for Local Office (2026)'
+      - key: 'juneau-mayor'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Juneau city and borough$'
+          population_min: null
+          population_max: null
+        title: 'Mayor of Juneau'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://juneau.org/wp-content/uploads/2026/05/2026-HtRfLO-Toolkit.pdf'
+            quote: 'The Mayor is elected by the people.'
+            citation: 'City and Borough of Juneau, How to Run for Local Office (2026)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://juneau.org/wp-content/uploads/2026/05/2026-HtRfLO-Toolkit.pdf'
+          quote: 'The Mayor is elected by the people.'
+          citation: 'City and Borough of Juneau, How to Run for Local Office (2026)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 3
+            first: 2024
+        term_years:
+          value: 3
+          source_url: 'https://juneau.org/department/clerk/2024-candidate-filing-period-opens-july-12/07/09/2024'
+          quote: 'The Mayor’s seat will be open for a full three-year term.'
+          citation: 'City and Borough of Juneau, 2024 Municipal Election Candidate Filing Period Opens July 12'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ak_county_regular'
+        track_set: 'ak_county_regular'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets: []

@@ -52,6 +52,7 @@ import { termLimited } from './derive/term-limited.ts';
 import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
+import { stateElections } from './shared/elections-io.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
 
@@ -210,10 +211,10 @@ export function makeS10Derive(deps: S10Deps): StageModule {
           people.set(person.source_key, person);
         }
       }
-      const elections: BElection[] = [
-        ...(await rows('s02-known', 'elections', BElectionSchema)),
-        ...(await rows('s04-expand', 'elections', BElectionSchema)),
-      ];
+      const elections: BElection[] = stateElections(
+        await rows('s02-known', 'elections', BElectionSchema),
+        await rows('s04-expand', 'elections', BElectionSchema),
+      ).elections;
       const tracks: readonly BFilingTrack[] = await rows(
         's05-deadlines',
         'filing_tracks',

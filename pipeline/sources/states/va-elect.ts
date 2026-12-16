@@ -23,6 +23,7 @@ import {
   textColumnReadable,
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
+import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import type {
   AdapterReport,
   Chamber,
@@ -58,8 +59,6 @@ export function vaReportUrl(reportId: string): string | null {
     : null;
 }
 
-/** A Senate term of four years plus the reports filed after it. */
-export const VA_FILER_LOOKBACK_YEARS = 6;
 /** Months after a window's end whose folders can still hold its reports. */
 export const VA_SCHEDULE_A_TAIL_MONTHS = 3;
 /** The regular election years of each chamber: the anchor plus a multiple of the interval. */
@@ -450,7 +449,7 @@ export function keepLatestAmendments(reports: readonly VaReport[]): {
 
 /**
  * A filer's election year: the greatest regular election year of the chamber, at most this year and
- * no earlier than VA_FILER_LOOKBACK_YEARS before it, whose window holds one of the end dates; null
+ * no earlier than STATE_MONEY_FIRST_YEAR (D-1024), whose window holds one of the end dates; null
  * when none does.
  */
 export function vaElectionYear(
@@ -461,7 +460,7 @@ export function vaElectionYear(
   const election = VA_ELECTIONS[chamber];
   const term = TERM_YEARS[chamber];
   const year = Number(today.slice(0, 4));
-  const floor = year - VA_FILER_LOOKBACK_YEARS;
+  const floor = STATE_MONEY_FIRST_YEAR;
   const offset = (((year - election.anchor) % election.every) + election.every) % election.every;
   for (let y = year - offset; y >= floor; y -= election.every) {
     const from = `${String(y - term + 1)}-01-01`;
@@ -752,12 +751,8 @@ export function makeVaElectAdapter(
   };
 
   const readFilers = async (ctx: RunContext): Promise<StateFiler[]> => {
-    const year = Number(ctx.today.slice(0, 4));
     const all: VaReport[] = [];
-    for (const month of monthsBetween(
-      `${String(year - VA_FILER_LOOKBACK_YEARS)}-01-01`,
-      ctx.today,
-    )) {
+    for (const month of monthsBetween(`${String(STATE_MONEY_FIRST_YEAR)}-01-01`, ctx.today)) {
       await streamMonth(ctx, month, 'Report.csv', VA_REPORT_COLUMNS, (row) => {
         const parsed = parseVaReportRow(row, month);
         if ('drop' in parsed) {

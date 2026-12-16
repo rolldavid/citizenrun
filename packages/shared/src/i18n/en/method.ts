@@ -10,6 +10,12 @@ export const method = {
     status: "How complete each committee's rows are",
     notShown: 'Committees whose rows are not shown',
     cannotShow: 'What public records do not show',
+    topics: 'Topic lists',
+    record: 'What the Record shows',
+    counting: 'What counts as one vote',
+    rubric: 'The rubric',
+    motions: 'Motion rules',
+    coverage: 'Coverage by body',
     corrections: 'Corrections',
   },
   statements: {
@@ -18,6 +24,18 @@ export const method = {
     cannotShow:
       "Public records do not show giving on a group's recommendation without an earmark, donor networks, donors to organizations that do not report to the FEC, issue ads outside the FEC's reporting windows, lobbying spending as money a member received, refunds a campaign later made to individuals who gave through a conduit, or a super PAC's spending passed on through another committee. None of it is estimated here.",
     partyCoordinated: 'Party coordinated spending is party money and is not shown.',
+    noTopic:
+      "Committees about guns, abortion and crypto match none of the app's 19 issues. They appear in Funding like every other committee and are on no topic's list.",
+    noDescription: 'Committees that publish no description are on no list.',
+    issueListOwn:
+      "The issue list is the app's own. A committee is placed on a topic's list only by its own name, its own published words, or the published words of the organization its own FEC registration names. The money on this list is not a full picture of money in politics.",
+    congressParty:
+      "In Congress, a category will be rare and will mostly repeat the member's party. The rows, the lopsided dissents and the votes on fast-track motions are where a record adds something.",
+    wilson:
+      'The rule treats votes as independent, which they are not, so it is a published consistency bar and not a probability claim about the person.',
+    model:
+      "An AI model reads each measure's own text and tags its issue, its family, which way a yes vote points and whether it carries unrelated provisions, each with a quote. It never sees a person, a vote or a party. Counts and categories come from code. Where a position summary is shown, it was written by an AI model from the votes, bills and statements it cites, is marked as written by AI, and each of its sentences was checked by code against those items.",
+    directions: 'Directions are measured against effects the app chose for its 19 issues.',
   },
   money: {
     intro:
@@ -147,6 +165,76 @@ export const method = {
     title: 'Corrections',
     lead: 'Changes to labels and corrections in force, newest first.',
     none: 'No changes recorded yet.',
+  },
+  ruleP: {
+    intro:
+      "A committee is on a topic's list when its own name, its own published description, or the published description of the connected organization named on its own FEC registration concerns that topic's subject. A name that states only a people, a religion, an ethnicity or a national origin places a committee nowhere. Donors, recipients, addresses and lines of business are never a basis. Every placement is reviewed by a person before it is listed.",
+  },
+  topics: {
+    subject: 'Subject',
+    terms: 'Scan terms',
+    exclusions: 'Exclusions',
+    queued: 'In the queue',
+    listed: 'Listed',
+    rejected: 'Not listed',
+    committees: 'Committees listed',
+    people: 'People named, by party',
+    party: '{{party}}: {{count, number}}',
+    showList_one: 'Show the 1 listed committee',
+    showList_other: 'Show the {{count, number}} listed committees',
+  },
+  record: {
+    intro:
+      "The Record lists a person's recorded floor votes under topics, each with a link to the official record. After a body's labels are checked, it also counts votes on clean, single-subject measures under one published rule.",
+  },
+  counting: {
+    rule1: "It is the member's deciding vote on the measure in their own chamber.",
+    rule2: 'The roll call was contested: at least 10% of yes and no votes were on the losing side.',
+    rule3:
+      'The measure is clean for this family: no other division or title, no offset, no rescission, no rider.',
+    rule4: "The label was made from the text the vote was on and has passed the body's audit.",
+    rule5: 'One vote per member per measure. Absences are outside the count.',
+    never:
+      'Listed and never counted: amendments, cloture, ordinary motions to proceed, recommit, previous question, special rules, tabling motions, points of order, consent items, committee votes, nominations, non-binding resolutions with no direction, larger or mixed bills, and lopsided votes.',
+    directionMin: 'Direction lines from {{count, number}} counted votes',
+    categoryMin: 'A category from {{count, number}} counted votes',
+    contested: 'Contested from {{shareBp, percent}} on the losing side',
+    complete: 'Complete vote data from {{shareBp, percent}} of roll calls linked',
+    passingCounted: 'Counted votes',
+    passingSmallest: 'Smallest count that passes',
+    ruleVersion: 'Rule version {{version}}',
+  },
+  rubric: {
+    outcome: 'Outcome',
+    advancing: 'Counted as advancing: measures that would',
+    reversing: 'Counted as reversing: measures that would',
+    exclusions: 'Not included',
+    country: 'Country',
+    version: 'Version {{version}}',
+    none: 'The rubric is not published yet.',
+  },
+  motions: {
+    none: "No body's motion rules are published yet.",
+  },
+  coverage: {
+    body: 'Body',
+    coverage: 'Coverage',
+    shows: 'Shows',
+    asOf: 'As of',
+    minutes: 'Minutes page',
+    procedural_one: '1 measure decided only on procedural votes is listed, not counted.',
+    procedural_other:
+      '{{count, number}} measures decided only on procedural votes are listed, not counted.',
+    majority: 'Majority that backed the measure',
+    labels: 'Labels checked',
+    errors: 'Errors found',
+    upheld: 'Upheld reports',
+    republican: 'Most Republicans',
+    democratic: 'Most Democrats',
+    both: 'Majorities of both',
+    neither: "Neither party's majority",
+    scopeFederal: 'Congress',
+    none: 'No body is loaded yet.',
   },
   publicPage: {
     howWeCountTitle: 'How we count | {{appName}}',

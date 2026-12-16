@@ -9,7 +9,8 @@
 // are not read, because the report does not divide its totals between them. Addresses, venues and
 // the signer are never read past the parser. A person's filed name stays in memory for the
 // reviewed match (R3); no name is logged. The file carries no second total of the same figures, so
-// every row is single-source.
+// every row is single-source. Every year the run asks for, from 2018 (D-1024), is read from the
+// same zip.
 import { createHash } from 'node:crypto';
 import { PassThrough } from 'node:stream';
 import type { Readable } from 'node:stream';

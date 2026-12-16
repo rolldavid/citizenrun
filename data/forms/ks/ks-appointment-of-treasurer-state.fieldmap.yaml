@@ -1,0 +1,34 @@
+form_id: ks-appointment-of-treasurer-state
+sha256: 51aec985b065734270561fe5a5bc5c7fe4aeca0303a482cc5a6cc3c902e491f1
+flatten: true
+rows_per_sheet: null
+# "Date" is the date beside "(Signature of Candidate)": never filled. The treasurer's and the
+# candidate committee's blocks name other people, and the candidate's own mailing address,
+# telephone and email are left for the candidate.
+never_fill:
+  - 'Date'
+fields:
+  - {
+      pdf_name: 'Name1',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The "Name" of the CANDIDATE block.',
+    }
+  - {
+      pdf_name: 'Office Sought',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: '"Office Sought".',
+    }
+  - {
+      pdf_name: 'District No',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: '"District No.".',
+    }

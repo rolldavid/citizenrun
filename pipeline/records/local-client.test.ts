@@ -17,15 +17,18 @@ import {
 import {
   BudgetExhausted,
   EMPTY_SNAPSHOT,
+  LOCAL_RECORDS_FROM,
   chooseMainBody,
   fetchSelectedTexts,
+  headFrom,
+  localWindowFrom,
   monthBefore,
   normalInstant,
   runClientBackfill,
   runClientHead,
   withRequestBudget,
 } from './local-client.ts';
-import type { ClientRun, ClientState } from './local-client.ts';
+import type { ClientInput, ClientRun, ClientState } from './local-client.ts';
 
 function state(over: Partial<ClientState> = {}): ClientState {
   return {
@@ -451,7 +454,10 @@ describe('the backfill', () => {
       ...prior,
       headCompleted: false,
     });
-    const done = { ...prior, state: { ...prior.state, backfill_done: true } };
+    const done = {
+      ...prior,
+      state: { ...prior.state, backfill_before: '2025-09-01', backfill_done: true },
+    };
     expect(await runClientBackfill(ctx, input, done)).toBe(done);
     expect(fetcher.requests).toHaveLength(0);
   });
@@ -518,5 +524,127 @@ describe('instants', () => {
     expect(normalInstant('2025-12-10T22:05:41-05:00')).toBe('2025-12-11T03:05:41.000Z');
     expect(normalInstant('not an instant')).toBeNull();
     expect(normalInstant(null)).toBeNull();
+  });
+});
+
+describe('local votes from 2018', () => {
+  /** Every Events request answers with no meeting; the filters asked are kept in order. */
+  function emptyMonths(): { script: (url: URL) => Answer | undefined; asked: string[] } {
+    const asked: string[] = [];
+    return {
+      asked,
+      script: (url) => {
+        if (url.pathname.endsWith('/Events')) {
+          asked.push(url.searchParams.get('$filter') ?? '');
+          return json([]);
+        }
+        return undefined;
+      },
+    };
+  }
+
+  function priorRun(over: Partial<ClientState>): ClientRun {
+    return {
+      snapshot: EMPTY_SNAPSHOT,
+      state: state({ main_body_id: '1', had_events: true, processed_on: '2026-12-01', ...over }),
+      status: 'ok',
+      reason: null,
+      headCompleted: true,
+      officeRecords: [],
+      counts: {},
+      itemTexts: [],
+    };
+  }
+
+  function atWindow(input: ClientInput, windowFrom: string): ClientInput {
+    return { ...input, body: { ...input.body, window_from: windowFrom } };
+  }
+
+  it('a client registered without a from reads from 2018-01-01', async () => {
+    const input = clientInput('fixture-city', { body: { window_from: null } });
+    const bare: ClientInput = { ...input, client: { ...input.client, from: undefined } };
+    expect(LOCAL_RECORDS_FROM).toBe('2018-01-01');
+    expect(localWindowFrom(bare.body, bare.client)).toBe('2018-01-01');
+    expect(headFrom(bare, '2018-01-20')).toBe('2018-01-01');
+    // a registered from or a body's window still wins
+    expect(localWindowFrom(input.body, input.client)).toBe(input.client.from);
+    expect(localWindowFrom({ window_from: '2019-03-01' }, bare.client)).toBe('2019-03-01');
+
+    const { script, asked } = emptyMonths();
+    const { ctx } = harness(script);
+    const run = await runClientBackfill(ctx, bare, priorRun({ backfill_before: '2018-02-10' }));
+    expect(run.state).toMatchObject({ backfill_before: '2018-01-01', backfill_done: true });
+    expect(asked).toEqual([
+      "EventDate ge datetime'2018-01-10' and EventDate lt datetime'2018-02-10' and EventBodyId eq 1",
+      "EventDate ge datetime'2018-01-01' and EventDate lt datetime'2018-01-10' and EventBodyId eq 1",
+    ]);
+  });
+
+  it('a body whose finished backfill began in 2023-01 resumes at 2022-12 when its window moves to 2018-01-01', async () => {
+    const done = priorRun({ backfill_before: '2023-01-01', backfill_done: true });
+    const moved = clientInput('fixture-city', { body: { window_from: '2018-01-01' } });
+    const { script, asked } = emptyMonths();
+    const { ctx } = harness(script);
+    const { ctx: budgeted } = withRequestBudget(ctx, 1);
+    const run = await runClientBackfill(budgeted, moved, done);
+    expect(run.state).toMatchObject({ backfill_before: '2022-12-01', backfill_done: false });
+    expect(run.counts).toMatchObject({
+      backfill_reopened: 1,
+      backfill_months: 1,
+      budget_exhausted: 1,
+      backfill_stopped: 1,
+    });
+    expect(asked).toEqual([
+      "EventDate ge datetime'2022-12-01' and EventDate lt datetime'2023-01-01' and EventBodyId eq 1",
+    ]);
+
+    // the next run goes on from 2022-12-01, newest month first, down to the new floor
+    const next = emptyMonths();
+    const rest = await runClientBackfill(harness(next.script).ctx, moved, { ...run, counts: {} });
+    expect(rest.state).toMatchObject({ backfill_before: '2018-01-01', backfill_done: true });
+    expect(rest.counts['backfill_months']).toBe(59);
+    expect(rest.counts['backfill_reopened']).toBeUndefined();
+    expect(next.asked[0]).toBe(
+      "EventDate ge datetime'2022-11-01' and EventDate lt datetime'2022-12-01' and EventBodyId eq 1",
+    );
+  });
+
+  it('a finished backfill whose window did not move earlier is not opened again', async () => {
+    const done = priorRun({ backfill_before: '2023-01-01', backfill_done: true });
+    const { ctx, fetcher } = harness(emptyMonths().script);
+    const fixture = clientInput('fixture-city');
+    expect(await runClientBackfill(ctx, atWindow(fixture, '2023-01-01'), done)).toBe(done);
+    expect(await runClientBackfill(ctx, atWindow(fixture, '2024-01-01'), done)).toBe(done);
+    expect(fetcher.requests).toHaveLength(0);
+  });
+
+  it("a Socrata set's backfill stops at the set's first month, so Austin's stays done at 2023", async () => {
+    const austin = atWindow(otherSourceInput('socrata-austin', 'socrata'), '2018-01-01');
+    const finished = priorRun({ backfill_before: '2023-01-01', backfill_done: true });
+    const quiet = harness(() => json([]));
+    expect(await runClientBackfill(quiet.ctx, austin, finished)).toBe(finished);
+    expect(quiet.fetcher.requests).toHaveLength(0);
+
+    const fresh = harness(() => json([]));
+    const run = await runClientBackfill(
+      fresh.ctx,
+      austin,
+      priorRun({ backfill_before: '2023-03-01' }),
+    );
+    expect(run.state).toMatchObject({ backfill_before: '2023-01-01', backfill_done: true });
+    expect(fresh.fetcher.requests).toHaveLength(2);
+
+    // Dallas's set starts in 2016-09, so its backfill reaches the 2018 floor
+    const dallas = atWindow(otherSourceInput('socrata-dallas', 'socrata'), '2018-01-01');
+    const reopened = harness(() => json([]));
+    const back = await runClientBackfill(reopened.ctx, dallas, finished);
+    expect(back.state).toMatchObject({ backfill_before: '2018-01-01', backfill_done: true });
+    expect(back.counts['backfill_reopened']).toBe(1);
+    expect(back.counts['backfill_months']).toBe(60);
+    const first = new URL(reopened.fetcher.requests[0]?.req.url ?? 'https://invalid.example/');
+    expect(first.host).toBe('www.dallasopendata.com');
+    expect(first.searchParams.get('$where')).toBe(
+      "date >= '2022-12-01T00:00:00' AND date < '2023-01-01T00:00:00'",
+    );
   });
 });

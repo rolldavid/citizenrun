@@ -13,6 +13,7 @@ export * from './sql/money-categories.ts';
 export * from './sql/records.ts';
 export * from './sql/record-surface.ts';
 export * from './sql/records-executive.ts';
+export * from './sql/records-issues.ts';
 export * from './sql/records-service.ts';
 export * from './sql/win-path.ts';
 // The record reads take these three names over the schema's table objects of the same names.

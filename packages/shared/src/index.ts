@@ -29,3 +29,7 @@ export * from './notifications/index.ts';
 export * from './freshness/index.ts';
 export * from './party/index.ts';
 export * from './data-ops/index.ts';
+export * from './feed/index.ts';
+export * from './gbdt.ts';
+export * from './linear-model.ts';
+export * from './model-file.ts';

@@ -7,7 +7,7 @@ import type { SourceEntry } from '../../lib/data-files.ts';
 import type { FetchRequest, Fetcher, StreamResult } from '../../lib/fetch/types.ts';
 import { storedZip } from '../../lib/zip.fixtures.ts';
 import { writeStateEditions } from '../../money/lobbying-state/editions.ts';
-import { buildStateLobbyingRows } from '../../money/lobbying-state/run.ts';
+import { buildStateLobbyingRows, lobbyingYears } from '../../money/lobbying-state/run.ts';
 import { StateLobbyingRowSchema, personalFields } from '../../money/lobbying-state/rows.ts';
 import { fixtureReview, term } from '../../money/lobbying-state/testing.ts';
 import { LobbyDatasetError } from '../../money/lobbying-state/types.ts';
@@ -355,5 +355,36 @@ describe('Texas lobbying reader', () => {
       expect(personalFields(row)).toEqual([]);
       expect(row.cross_check).toBe('single_source');
     }
+  });
+});
+
+describe('Texas lobbying from 2018', () => {
+  it('the older years come from the same zip: a 2019 report is read with the years from 2018, a 2017 one is not', async () => {
+    const years = lobbyingYears('2026-12-14');
+    // The made-up covers, one of Fixture Employer 11's reports moved to 2017.
+    const covers = (await readFile(join(DIR, 'zz-LaCvr.csv'), 'utf8')).replace(
+      'LOBBYACTMAR,900002,2025,',
+      'LOBBYACTMAR,900002,2017,',
+    );
+    const entries = [];
+    for (const name of ENTRIES) {
+      entries.push({
+        name,
+        data: name === 'LaCvr.csv' ? Buffer.from(covers) : await readFile(join(DIR, `zz-${name}`)),
+      });
+    }
+    const fetcher = zipFetcher(storedZip(entries));
+    const adapter = createTxLobbyAdapter({ sources });
+    const rows = await all(adapter.employerYears(contextOf(fetcher), years));
+    expect(rows.map((row) => [row.employerId, row.year, row.expensesCents])).toEqual([
+      // Fixture Employer 14's 2019 report, outside the old three-year window.
+      ['00900004', 2019, 900],
+      // Fixture Employer 11's 2025 total (17,050 with both reports) without the report moved
+      // to 2017, and no 2017 employer year.
+      ['00900001', 2025, 12_050],
+      ['00900002', 2026, null],
+    ]);
+    // One download of the zip serves every year.
+    expect(fetcher.requests).toHaveLength(1);
   });
 });

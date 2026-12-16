@@ -8,7 +8,13 @@ import { eq, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { ISSUE_IDS, STATE_CODES, newId } from '@citizenrun/shared';
 import { afterAll, describe, expect, inject, it } from 'vitest';
-import { CLIENT_ERRORS_RETENTION_DAYS, mediaHashBlocklist, postMedia } from './index.ts';
+import {
+  CLIENT_ERRORS_RETENTION_DAYS,
+  feedEvents,
+  mediaHashBlocklist,
+  postMedia,
+} from './index.ts';
+import { revertBundle } from './bundle/load.ts';
 import { clearStaging } from './bundle/stage.ts';
 import { runMigrations } from './migrator.ts';
 import {
@@ -18,9 +24,15 @@ import {
   insertDataBundle,
   insertDeclaration,
   insertElection,
+  insertFeedEvent,
+  insertFeedFeature,
+  insertFeedHide,
+  insertFeedSeen,
+  insertFeedSnapshot,
   insertFieldReport,
   insertFilingTrack,
   insertForm,
+  insertIssueFamily,
   insertJurisdiction,
   insertMoneyPersonCycle,
   insertMoneyWinBenchmark,
@@ -34,9 +46,14 @@ import {
   insertPushToken,
   insertRecordBody,
   insertResult,
+  insertModelVersion,
+  insertSuggestion,
   insertTileVersion,
   insertUser,
+  insertUserAffinity,
   loadFixture,
+  makeFeedEvent,
+  monthPartitionName,
   resetDb,
   resetStorage,
   zzBundle,
@@ -535,6 +552,14 @@ const EXPECTED_OBJECTS = {
     'copyright_strikes',
     'banned_identities',
     'ai_spend',
+    'feed_snapshots',
+    'feed_events',
+    'feed_features',
+    'feed_hides',
+    'feed_seen',
+    'user_affinities',
+    'suggestions',
+    'model_versions',
     ...FEATURE_TABLES,
   ],
   indexes: [
@@ -758,6 +783,22 @@ const EXPECTED_OBJECTS = {
     'media_hash_blocklist_dhash',
     'copyright_strikes_user',
     'ai_spend_month',
+    'feed_snapshots_pkey',
+    'feed_snapshots_user',
+    'feed_events_pkey',
+    'feed_events_user',
+    'feed_features_pkey',
+    'feed_features_user',
+    'feed_hides_pkey',
+    'feed_seen_pkey',
+    'feed_seen_shown',
+    'user_affinities_pkey',
+    'suggestions_pkey',
+    'suggestions_user_score',
+    'suggestions_target',
+    'model_versions_pkey',
+    'model_versions_name_version_key',
+    'model_versions_one_active',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -924,6 +965,16 @@ const EXPECTED_OBJECTS = {
     'ai_spend_kind_check',
     'ai_spend_target_type_check',
     'ai_spend_no_user_id_check',
+    'feed_snapshots_arm_check',
+    'feed_events_event_check',
+    'feed_events_arm_check',
+    'feed_events_platform_check',
+    'feed_features_arm_check',
+    'user_affinities_kind_check',
+    'user_affinities_weight_check',
+    'suggestions_target_type_check',
+    'suggestions_reason_check',
+    'model_versions_status_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -1051,6 +1102,15 @@ const EXPECTED_OBJECTS = {
     'copyright_strikes_pkey',
     'banned_identities_pkey',
     'ai_spend_pkey',
+    'feed_snapshots_pkey',
+    'feed_events_pkey',
+    'feed_features_pkey',
+    'feed_hides_pkey',
+    'feed_seen_pkey',
+    'user_affinities_pkey',
+    'suggestions_pkey',
+    'model_versions_pkey',
+    'model_versions_name_version_key',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -1180,6 +1240,12 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   media_hash_blocklist_added_by_fkey: 'n',
   copyright_strikes_user_id_fkey: 'c',
   copyright_strikes_decided_by_fkey: 'n',
+  feed_snapshots_user_id_fkey: 'c',
+  feed_hides_user_id_fkey: 'c',
+  feed_seen_user_id_fkey: 'c',
+  user_affinities_user_id_fkey: 'c',
+  suggestions_user_id_fkey: 'c',
+  model_versions_activated_by_fkey: 'n',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -2850,6 +2916,197 @@ describe('the social and moderation tables', () => {
   });
 });
 
+describe('the feed and learning tables', () => {
+  const PARENTS = ['feed_events', 'feed_features'] as const;
+
+  async function failureOf(attempt: Promise<unknown>): Promise<unknown> {
+    return attempt.then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+  }
+
+  async function expectViolation(
+    attempt: Promise<unknown>,
+    code: string,
+    constraint: string,
+  ): Promise<void> {
+    expect(databaseError(await failureOf(attempt))).toMatchObject({ code, constraint });
+  }
+
+  // The first instant of the UTC month `offset` months from the month of `at`.
+  function monthFrom(at: Date, offset: number): Date {
+    return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + offset, 1));
+  }
+
+  async function partitionsOf(parent: string): Promise<string[]> {
+    return namesOf(sql`select c.relname as name from pg_inherits i
+      join pg_class c on c.oid = i.inhrelid
+      where i.inhparent = ${`public.${parent}`}::regclass`);
+  }
+
+  it('feed partitions exist for this month and the next', async () => {
+    const now = new Date();
+    for (const parent of PARENTS) {
+      const partitions = await partitionsOf(parent);
+      expect(partitions).toContain(monthPartitionName(parent, now));
+      expect(partitions).toContain(monthPartitionName(parent, monthFrom(now, 1)));
+    }
+  });
+
+  it('the ensure function adds what is missing', async () => {
+    const now = new Date();
+    await rows(sql`select os_ensure_month_partitions('feed_events', 2) as made`);
+    const partitions = await partitionsOf('feed_events');
+    for (const offset of [0, 1, 2]) {
+      expect(partitions).toContain(monthPartitionName('feed_events', monthFrom(now, offset)));
+    }
+    const [again] = await rows<{ made: number }>(
+      sql`select os_ensure_month_partitions('feed_events', 2) as made`,
+    );
+    expect(again?.made).toBe(0);
+  });
+
+  it('no default partition', async () => {
+    const defaults = await rows<{ name: string }>(
+      sql`select c.relname as name from pg_inherits i
+          join pg_class c on c.oid = i.inhrelid
+          where i.inhparent in ('public.feed_events'::regclass, 'public.feed_features'::regclass)
+            and pg_get_expr(c.relpartbound, c.oid) = 'DEFAULT'`,
+    );
+    expect(defaults).toEqual([]);
+    const db = getTestDb();
+    const ahead = monthFrom(new Date(), 14);
+    // "no partition of relation ... found for row" is raised with the check-violation class.
+    expect(
+      databaseError(
+        await failureOf(db.insert(feedEvents).values(makeFeedEvent({ createdAt: ahead }))),
+      ),
+    ).toMatchObject({ code: CHECK_VIOLATION });
+    const [count] = await rows<{ n: number }>(sql`select count(*)::int as n from feed_events`);
+    expect(count?.n).toBe(0);
+  });
+
+  it('rows land in their month', async () => {
+    const db = getTestDb();
+    const now = new Date();
+    const event = await insertFeedEvent(db, { createdAt: now });
+    const [stored] = await rows<{ part: string }>(
+      sql`select tableoid::regclass::text as part from feed_events
+          where id = ${event.id} and created_at = ${now.toISOString()}::timestamptz`,
+    );
+    expect(stored?.part).toBe(monthPartitionName('feed_events', now));
+  });
+
+  it('the partitioned parents are by range on created_at', async () => {
+    const found = await rows<{ name: string; strategy: string; key: string }>(
+      sql`select c.relname as name, p.partstrat::text as strategy,
+                 pg_get_partkeydef(c.oid) as key
+          from pg_partitioned_table p
+          join pg_class c on c.oid = p.partrelid
+          where c.relname in ('feed_events', 'feed_features')
+          order by c.relname`,
+    );
+    expect(found).toEqual([
+      { name: 'feed_events', strategy: 'r', key: 'RANGE (created_at)' },
+      { name: 'feed_features', strategy: 'r', key: 'RANGE (created_at)' },
+    ]);
+  });
+
+  it('cascades and set null', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db, { role: 'admin' });
+    await insertFeedSnapshot(db, { userId: user.id });
+    await insertFeedHide(db, { userId: user.id });
+    await insertFeedSeen(db, { userId: user.id });
+    await insertUserAffinity(db, { userId: user.id });
+    await insertSuggestion(db, { userId: user.id });
+    const version = await insertModelVersion(db, {
+      status: 'active',
+      activatedAt: new Date(),
+      activatedBy: user.id,
+    });
+    await db.execute(sql`delete from users where id = ${user.id}::uuid`);
+    for (const table of [
+      'feed_snapshots',
+      'feed_hides',
+      'feed_seen',
+      'user_affinities',
+      'suggestions',
+    ]) {
+      const [count] = await rows<{ n: number }>(
+        sql`select count(*)::int as n from ${sql.identifier(table)} where user_id = ${user.id}::uuid`,
+      );
+      expect({ table, n: count?.n }).toEqual({ table, n: 0 });
+    }
+    const [kept] = await rows<{ by: string | null }>(
+      sql`select activated_by as by from model_versions where id = ${version.id}::uuid`,
+    );
+    expect(kept).toEqual({ by: null });
+  });
+
+  it('weights stay within half', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await expectViolation(
+      insertUserAffinity(db, { userId: user.id, weight: 0.51 }),
+      CHECK_VIOLATION,
+      'user_affinities_weight_check',
+    );
+    await expectViolation(
+      insertUserAffinity(db, { userId: user.id, weight: -0.51 }),
+      CHECK_VIOLATION,
+      'user_affinities_weight_check',
+    );
+    const edge = await insertUserAffinity(db, { userId: user.id, weight: 0.5 });
+    expect(edge.weight).toBe(0.5);
+  });
+
+  it('one active version per name', async () => {
+    const db = getTestDb();
+    await insertModelVersion(db, { name: 'feed_engage', status: 'active' });
+    await expectViolation(
+      insertModelVersion(db, { name: 'feed_engage', status: 'active' }),
+      UNIQUE_VIOLATION,
+      'model_versions_one_active',
+    );
+    const other = await insertModelVersion(db, { name: 'feed_deep', status: 'active' });
+    expect(other.status).toBe('active');
+    const retired = await insertModelVersion(db, { name: 'feed_engage', status: 'retired' });
+    expect(retired.status).toBe('retired');
+  });
+
+  it('arm and platform are checked', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await expectViolation(
+      insertFeedSnapshot(db, { userId: user.id, arm: 'bandit' }),
+      CHECK_VIOLATION,
+      'feed_snapshots_arm_check',
+    );
+    await expectViolation(
+      insertFeedEvent(db, { userId: user.id, arm: 'bandit' }),
+      CHECK_VIOLATION,
+      'feed_events_arm_check',
+    );
+    await expectViolation(
+      insertFeedEvent(db, { userId: user.id, platform: 'tv' }),
+      CHECK_VIOLATION,
+      'feed_events_platform_check',
+    );
+    await expectViolation(
+      insertFeedEvent(db, { userId: user.id, event: 'save' }),
+      CHECK_VIOLATION,
+      'feed_events_event_check',
+    );
+    await expectViolation(
+      insertFeedFeature(db, { userId: user.id, arm: 'bandit' }),
+      CHECK_VIOLATION,
+      'feed_features_arm_check',
+    );
+  });
+});
+
 describe('the person documents migration', () => {
   async function violation(attempt: Promise<unknown>): Promise<unknown> {
     const caught = await attempt.then(
@@ -3131,6 +3388,159 @@ describe('the executive actions migration', () => {
       code: '23503',
       constraint: 'executive_actions_person_id_fkey',
     });
+  });
+});
+
+// T-executive_action_labels: the table the executive action labels migration adds, its names,
+// its checks and the cascade from its action.
+describe('the executive action labels migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('creates the table with its indexes, keys and checks', async () => {
+    expect(
+      await namesOf(sql`select indexname as name from pg_indexes
+        where schemaname = 'public' and tablename = 'executive_action_labels'`),
+    ).toEqual([
+      'executive_action_labels_action',
+      'executive_action_labels_issue',
+      'executive_action_labels_pkey',
+      'executive_action_labels_source_key_key',
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.executive_action_labels'::regclass and contype in ('c', 'f')`),
+    ).toEqual([
+      'executive_action_labels_executive_action_id_fkey',
+      'executive_action_labels_family_id_fkey',
+      'executive_action_labels_issue_id_fkey',
+      'executive_action_labels_method_check',
+      'executive_action_labels_quote_source_check',
+      'executive_action_labels_rubric_version_check',
+      'executive_action_labels_shape_check',
+    ]);
+    expect(
+      await namesOf(sql`select column_name as name from information_schema.columns
+        where table_schema = 'public' and table_name = 'executive_action_labels'
+          and column_name in ('yes_means', 'direction')`),
+    ).toEqual([]);
+  });
+
+  it('each check rejects a bad row, and deleting the action deletes its labels', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const family = await insertIssueFamily(db);
+    const actionId = newId();
+    await db.execute(
+      sql`insert into executive_actions (id, source_key, kind, scope, office_id, holder_conflict, title,
+                                         action_date, action_text, source_url, checked_at)
+          values (${actionId}::uuid, 'exec:US:executive_order:9100', 'executive_order', 'US',
+                  ${office.id}::uuid, false, 'Fixture order', '2025-03-14', 'Fixture words',
+                  'https://fixture.example.test/orders/', now())`,
+    );
+    type LabelValues = {
+      source_key: string;
+      executive_action_id: string;
+      issue_id: string;
+      family_id: string | null;
+      quote: string | null;
+      quote_source: string | null;
+      method: string;
+      rule_basis: string | null;
+      rubric_version: string | null;
+      model: string | null;
+    };
+    let n = 0;
+    const insert = (values: Partial<LabelValues>): Promise<unknown> => {
+      n += 1;
+      const row: LabelValues = {
+        source_key: `exec:US:executive_order:9100|${family.issueId}|${String(n)}`,
+        executive_action_id: actionId,
+        issue_id: family.issueId,
+        family_id: family.id,
+        quote: 'Fixture quote.',
+        quote_source: 'text',
+        method: 'two_pass',
+        rule_basis: null,
+        rubric_version: '2026.1',
+        model: 'fixture-model',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into executive_action_labels (id, source_key, executive_action_id, issue_id, family_id,
+                                                 quote, quote_source, method, rule_basis, rubric_version,
+                                                 model, checked_at)
+            values (${newId()}::uuid, ${row.source_key}, ${row.executive_action_id}::uuid, ${row.issue_id},
+                    ${row.family_id}::uuid, ${row.quote}, ${row.quote_source}, ${row.method},
+                    ${row.rule_basis}, ${row.rubric_version}, ${row.model}, now())`,
+      );
+    };
+    const TAG_ONLY: Partial<LabelValues> = {
+      method: 'tag_only',
+      family_id: null,
+      rubric_version: null,
+    };
+    const RULE: Partial<LabelValues> = {
+      method: 'rule',
+      family_id: null,
+      quote: null,
+      quote_source: null,
+      model: null,
+      rubric_version: null,
+      rule_basis: 'fixture-rule',
+    };
+    await insert({ source_key: 'fixture-label-1' });
+    await insert(TAG_ONLY);
+    await insert(RULE);
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_action_labels`),
+    ).toEqual([{ n: 3 }]);
+    const cases: [Partial<LabelValues>, string][] = [
+      [{ source_key: 'fixture-label-1' }, 'executive_action_labels_source_key_key'],
+      [{ method: 'title_only' }, 'executive_action_labels_method_check'],
+      [{ quote_source: 'summary' }, 'executive_action_labels_quote_source_check'],
+      [{ family_id: null }, 'executive_action_labels_shape_check'],
+      [{ quote: null }, 'executive_action_labels_shape_check'],
+      [{ quote_source: 'title' }, 'executive_action_labels_shape_check'],
+      [{ rubric_version: null }, 'executive_action_labels_shape_check'],
+      [{ model: null }, 'executive_action_labels_shape_check'],
+      [{ rule_basis: 'fixture-rule' }, 'executive_action_labels_shape_check'],
+      [{ ...TAG_ONLY, family_id: family.id }, 'executive_action_labels_shape_check'],
+      [{ ...TAG_ONLY, model: null }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, quote: 'Fixture quote.' }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, model: 'fixture-model' }, 'executive_action_labels_shape_check'],
+      [{ ...RULE, rule_basis: null }, 'executive_action_labels_shape_check'],
+      [{ rubric_version: '2026' }, 'executive_action_labels_rubric_version_check'],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    expect(await violation(insert({ executive_action_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_executive_action_id_fkey',
+    });
+    expect(await violation(insert({ issue_id: 'not-an-issue' }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_issue_id_fkey',
+    });
+    expect(await violation(insert({ family_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_action_labels_family_id_fkey',
+    });
+    await db.execute(sql`delete from executive_actions where id = ${actionId}::uuid`);
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_action_labels`),
+    ).toEqual([{ n: 0 }]);
   });
 });
 
@@ -3654,6 +4064,279 @@ describe('the jurisdiction employment migration', () => {
             from jurisdictions where id = ${jurisdiction.id}::uuid`,
       ),
     ).toEqual([{ fte: null, year: null }]);
+  });
+});
+
+// T-office_pay_years and B-office_pay_years (D-1024): the table the pay years migration adds, its
+// checks, and the loader's upsert and delete of the rows a full bundle carries.
+describe('the office pay years migration', () => {
+  const MIGRATION = '_add_office_pay_years';
+  const CONSTRAINTS = [
+    'office_pay_years_pkey',
+    'office_pay_years_office_id_fkey',
+    'office_pay_years_year_check',
+    'office_pay_years_period_check',
+    'office_pay_years_amount_check',
+    'office_pay_years_basis_check',
+    'office_pay_years_source_url_check',
+  ];
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const table = `select table_name from information_schema.tables
+                     where table_schema = 'public' and table_name = 'office_pay_years'`;
+      expect((await client.query(table)).rowCount).toBe(0);
+      // The previous code's office pay columns are there and stay as they are.
+      const payColumns = `select column_name from information_schema.columns
+                          where table_schema = 'public' and table_name = 'offices'
+                            and column_name like 'pay%' order by 1`;
+      const before = (await client.query<{ column_name: string }>(payColumns)).rows;
+      expect(before.length).toBeGreaterThan(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      expect((await client.query(table)).rowCount).toBe(1);
+      expect((await client.query<{ column_name: string }>(payColumns)).rows).toEqual(before);
+      const found = await client.query<{ name: string }>(
+        `select conname as name from pg_constraint
+         where conrelid = 'office_pay_years'::regclass order by conname`,
+      );
+      expect(found.rows.map((row) => row.name)).toEqual([...CONSTRAINTS].sort());
+      const key = await client.query<{ column_name: string }>(
+        `select a.attname as column_name
+         from pg_constraint c
+         cross join lateral unnest(c.conkey) with ordinality as k(attnum, n)
+         join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.attnum
+         where c.conname = 'office_pay_years_pkey' order by k.n`,
+      );
+      expect(key.rows.map((row) => row.column_name)).toEqual(['office_id', 'year', 'period']);
+      const cascade = await client.query<{ confdeltype: string }>(
+        `select confdeltype from pg_constraint where conname = 'office_pay_years_office_id_fkey'`,
+      );
+      expect(cascade.rows[0]?.confdeltype).toBe('c');
+    } finally {
+      await client.end();
+    }
+  });
+
+  it('every check refuses a bad row', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    type PayYearValues = {
+      year: number;
+      period: string;
+      amount_cents: number;
+      basis: string;
+      source_url: string;
+    };
+    const insert = (values: Partial<PayYearValues>): Promise<unknown> => {
+      const row: PayYearValues = {
+        year: 2018,
+        period: 'year',
+        amount_cents: 1_250_000,
+        basis: 'register',
+        source_url: 'https://example.test/fixture-pay-register',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into office_pay_years
+              (office_id, year, period, amount_cents, basis, source_url, quote, checked_at)
+            values (${office.id}::uuid, ${row.year}, ${row.period}, ${row.amount_cents},
+                    ${row.basis}, ${row.source_url}, 'Fixture Office 12,500.00', now())`,
+      );
+    };
+    const violation = async (attempt: Promise<unknown>): Promise<unknown> => {
+      const caught = await attempt.then(
+        () => null,
+        (error: unknown) => error,
+      );
+      const found = databaseError(caught);
+      return found === null ? null : { code: found.code, constraint: found.constraint };
+    };
+    await insert({});
+    await insert({ year: 2019, amount_cents: 0, basis: 'statute' });
+    await insert({ year: 2019, period: 'meeting', amount_cents: 10_000 });
+    const refused: readonly [Partial<PayYearValues>, string][] = [
+      [{ year: 2020, amount_cents: -1 }, 'office_pay_years_amount_check'],
+      [{ year: 1999 }, 'office_pay_years_year_check'],
+      [{ year: 2101 }, 'office_pay_years_year_check'],
+      [{ year: 2020, period: 'week' }, 'office_pay_years_period_check'],
+      [{ year: 2020, basis: 'estimate' }, 'office_pay_years_basis_check'],
+      [
+        { year: 2020, source_url: 'http://example.test/fixture-pay-register' },
+        'office_pay_years_source_url_check',
+      ],
+    ];
+    for (const [values, constraint] of refused) {
+      expect(await violation(insert(values)), constraint).toEqual({
+        code: CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    expect(await violation(insert({}))).toEqual({
+      code: UNIQUE_VIOLATION,
+      constraint: 'office_pay_years_pkey',
+    });
+    expect(
+      await rows<{ year: number; period: string; amount_cents: number }>(
+        sql`select year, period, amount_cents::int as amount_cents from office_pay_years
+            where office_id = ${office.id}::uuid order by year, period`,
+      ),
+    ).toEqual([
+      { year: 2018, period: 'year', amount_cents: 1_250_000 },
+      { year: 2019, period: 'meeting', amount_cents: 10_000 },
+      { year: 2019, period: 'year', amount_cents: 0 },
+    ]);
+  });
+
+  it('a bundle with 2018 and 2019 loads both, and the next bundle without 2018 deletes it', async () => {
+    const db = getTestDb();
+    await resetDb();
+    await resetStorage();
+    await clearStaging(db);
+    const files = zzBundle({ today: '2027-02-01' });
+    const officeKey = String(files.offices?.[0]?.source_key);
+    const otherKey = String(files.offices?.[1]?.source_key);
+    const payYear = (key: string, year: number, amount: number): Record<string, unknown> => ({
+      source_key: `${key}|${String(year)}|year`,
+      office_key: key,
+      year,
+      period: 'year',
+      amount_cents: amount,
+      basis: 'register',
+      source_url: 'https://example.test/fixture-pay-register',
+      quote: `Fixture Office ${String(year)} ${String(amount / 100)}`,
+      checked_at: '2027-02-01T05:00:00.000Z',
+    });
+    type Stored = { key: string; year: number; amount_cents: number; quote: string };
+    const stored = (): Promise<Stored[]> =>
+      rows<Stored>(
+        sql`select o.source_key as key, p.year, p.amount_cents::int as amount_cents, p.quote
+            from office_pay_years p join offices o on o.id = p.office_id
+            order by o.source_key, p.year`,
+      );
+    type Change = { op: string; year: string | null; before: number | null };
+    const changes = (bundleId: string): Promise<Change[]> =>
+      rows<Change>(
+        sql`select op, row_key ->> 'year' as year, (before ->> 'amount_cents')::int as before
+            from bundle_changes
+            where bundle_id = ${bundleId}::uuid and table_name = 'office_pay_years'
+            order by row_key ->> 'year', op`,
+      );
+    const payColumns = (): Promise<Record<string, unknown>[]> =>
+      rows(
+        sql`select pay_annual_cents, pay_amount_cents, pay_period from offices
+            where source_key = ${officeKey}`,
+      );
+
+    files.office_pay_years = [
+      payYear(officeKey, 2018, 1_200_000),
+      payYear(officeKey, 2019, 1_250_000),
+      payYear(otherKey, 2018, 900_000),
+    ];
+    const first = await loadFixture(db, {
+      version: fixtureVersion('2027-02-01T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(first.result.status).toBe('loaded');
+    const loaded = [
+      { key: officeKey, year: 2018, amount_cents: 1_200_000, quote: 'Fixture Office 2018 12000' },
+      { key: officeKey, year: 2019, amount_cents: 1_250_000, quote: 'Fixture Office 2019 12500' },
+      { key: otherKey, year: 2018, amount_cents: 900_000, quote: 'Fixture Office 2018 9000' },
+    ];
+    expect(await stored()).toEqual(loaded);
+    expect(await changes(first.bundleId)).toEqual([
+      { op: 'insert', year: '2018', before: null },
+      { op: 'insert', year: '2018', before: null },
+      { op: 'insert', year: '2019', before: null },
+    ]);
+    const currentPay = await payColumns();
+
+    // The next bundle drops the first office's 2018 and corrects its 2019; the other office keeps its year.
+    files.office_pay_years = [
+      payYear(officeKey, 2019, 1_300_000),
+      payYear(otherKey, 2018, 900_000),
+    ];
+    const second = await loadFixture(db, {
+      version: fixtureVersion('2027-02-02T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(second.result.status).toBe('loaded');
+    expect(await stored()).toEqual([
+      { key: officeKey, year: 2019, amount_cents: 1_300_000, quote: 'Fixture Office 2019 13000' },
+      { key: otherKey, year: 2018, amount_cents: 900_000, quote: 'Fixture Office 2018 9000' },
+    ]);
+    expect(await changes(second.bundleId)).toEqual([
+      { op: 'delete', year: '2018', before: 1_200_000 },
+      { op: 'update', year: '2019', before: 1_250_000 },
+    ]);
+    // The office's current pay columns are the offices file's alone.
+    expect(await payColumns()).toEqual(currentPay);
+
+    // A bundle without the file leaves the years as they are.
+    delete files.office_pay_years;
+    const third = await loadFixture(db, {
+      version: fixtureVersion('2027-02-03T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(third.result.status).toBe('loaded');
+    expect(await changes(third.bundleId)).toEqual([]);
+    expect((await stored()).map((row) => [row.key, row.year])).toEqual([
+      [officeKey, 2019],
+      [otherKey, 2018],
+    ]);
+
+    // A revert of the third, then the second load puts the deleted year and the earlier amount back.
+    await revertBundle(db, third.bundleId, new Date('2027-02-04T06:00:00Z'));
+    await revertBundle(db, second.bundleId, new Date('2027-02-04T07:00:00Z'));
+    expect(await stored()).toEqual(loaded);
+  });
+
+  it('a pay year whose office the bundle lacks is refused by the references gate', async () => {
+    const db = getTestDb();
+    await resetDb();
+    await resetStorage();
+    await clearStaging(db);
+    const files = zzBundle({ today: '2027-02-01' });
+    files.office_pay_years = [
+      {
+        source_key: 'zz-fixture-no-such-office|2018|year',
+        office_key: 'zz-fixture-no-such-office',
+        year: 2018,
+        period: 'year',
+        amount_cents: 1_200_000,
+        basis: 'statute',
+        source_url: 'https://example.test/fixture-pay-statute',
+        quote: 'Fixture salary 12,000',
+        checked_at: '2027-02-01T05:00:00.000Z',
+      },
+    ];
+    const { result } = await loadFixture(db, {
+      version: fixtureVersion('2027-02-05T06:00:00Z', 'full'),
+      files,
+      geometry: zzGeometry(),
+    });
+    expect(result.status).toBe('rejected');
+    expect(await rows(sql`select 1 from office_pay_years`)).toEqual([]);
   });
 });
 

@@ -1,0 +1,27 @@
+form_id: nd-certificate-of-write-in-candidacy
+sha256: 6cd5a713bee6cebff4b2d19276e6632f75c33fd86460fc8fc242c2b15a6b54ae
+flatten: true
+rows_per_sheet: null
+# The candidate signs on paper before a notary; the notarial act is never filled.
+never_fill:
+  - 'form1[0].page1[0].notarialActState[0]'
+  - 'form1[0].page1[0].notarialActCounty[0]'
+  - 'form1[0].page1[0].notarialActDate[0]'
+  - 'form1[0].page1[0].notaryExpDate[0]'
+fields:
+  - {
+      pdf_name: 'form1[0].page1[0].officeSeeking[0]',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: '"Office candidate is seeking".',
+    }
+  - {
+      pdf_name: 'form1[0].page1[0].electionDate[0]',
+      type: text,
+      source: election_date,
+      option_value: null,
+      max_length: null,
+      note: '"Date of Election".',
+    }

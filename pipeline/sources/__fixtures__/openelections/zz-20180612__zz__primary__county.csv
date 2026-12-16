@@ -1,0 +1,8 @@
+county,office,district,party,candidate,votes
+Fixture North,U.S. House,2,REP,Fixture Delta,500
+Fixture South,U.S. House,2,REP,Fixture Echo,450
+Fixture North,Governor,,DEM,Fixture Foxtrot,800
+Fixture South,Governor,,DEM,Fixture Golf,700
+Fixture North,State Senate,7,REP,Fixture Hotel,300
+Fixture North,County Commissioner,3,DEM,Fixture India,90
+Fixture South,County Commissioner,3,DEM,Fixture Juliett,n/a

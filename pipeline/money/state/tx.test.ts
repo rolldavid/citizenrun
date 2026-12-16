@@ -64,6 +64,8 @@ const FIXTURE_DIR = join(import.meta.dirname, '__fixtures__', 'tx');
 const NOW = new Date('2026-12-14T12:00:00.000Z');
 const TODAY = '2026-12-14';
 const NO_PAIRS: ReadonlySet<string> = new Set();
+/** A seat held reads every two-year period since 2018 (D-1024). */
+const CYCLES_SINCE_2018 = [2018, 2020, 2022, 2024, 2026];
 const LAST_MODIFIED = 'Wed, 10 Dec 2026 08:00:00 GMT';
 
 /** `<dir>/<name>`; throws naming the file when it does not exist. */
@@ -1004,14 +1006,17 @@ describe('the tx-tec join and links', () => {
       today: TODAY,
     });
     expect(noFiler).toEqual([]);
-    expect(proposals).toEqual([
-      expect.objectContaining({
-        personKey: someone.personKey,
-        filerId: filer.filerId,
-        tier: 'chamber_district_family',
-        outcome: 'given_name_disagrees',
-      }),
-    ]);
+    expect(proposals).toEqual(
+      CYCLES_SINCE_2018.map((cycle) =>
+        expect.objectContaining({
+          personKey: someone.personKey,
+          filerId: filer.filerId,
+          cycle,
+          tier: 'chamber_district_family',
+          outcome: 'given_name_disagrees',
+        }),
+      ),
+    );
     const used = usedLinks({
       state: txTecEntry.state,
       rule: 'two_year_dated',
@@ -1021,9 +1026,15 @@ describe('the tx-tec join and links', () => {
       filers: new Map(filers.map((f) => [f.filerId, f])),
     });
     expect(used.links).toEqual([]);
-    expect(used.queue).toEqual([
-      expect.objectContaining({ kind: 'state_given_name_disagrees', personKey: someone.personKey }),
-    ]);
+    expect(used.queue).toEqual(
+      CYCLES_SINCE_2018.map((cycle) =>
+        expect.objectContaining({
+          kind: 'state_given_name_disagrees',
+          personKey: someone.personKey,
+          cycle,
+        }),
+      ),
+    );
   });
 
   it('a member is matched to the officeholder account by chamber, district and family name', async () => {
@@ -1046,13 +1057,16 @@ describe('the tx-tec join and links', () => {
       pairs: NO_PAIRS,
       today: TODAY,
     });
-    expect(proposals).toEqual([
-      expect.objectContaining({
-        filerId: filer.filerId,
-        tier: 'chamber_district_family',
-        outcome: 'proposed',
-      }),
-    ]);
+    expect(proposals).toEqual(
+      CYCLES_SINCE_2018.map((cycle) =>
+        expect.objectContaining({
+          filerId: filer.filerId,
+          cycle,
+          tier: 'chamber_district_family',
+          outcome: 'proposed',
+        }),
+      ),
+    );
   });
 
   it("a specific-purpose committee whose name holds the member's full name is found by the full_name tier", async () => {

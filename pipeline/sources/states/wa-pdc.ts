@@ -20,6 +20,7 @@ import {
   unclassifiedStateClassifier,
 } from '../../money/state/rows-individuals.ts';
 import type { IndividualPart } from '../../money/state/rows-individuals.ts';
+import { STATE_MONEY_FIRST_YEAR } from '../../money/state/scope.ts';
 import type {
   AdapterReport,
   Chamber,
@@ -58,8 +59,6 @@ export function waPdcC6DocumentUrl(reportId: string): string {
   return `https://my.pdc.wa.gov/public/document?repno=${encodeURIComponent(reportId)}`;
 }
 
-/** A seat's latest campaign: House terms of two years, Senate of four, plus special elections. */
-export const WA_FILER_LOOKBACK_YEARS = 6;
 /** SoQL `$limit` per request. */
 export const SOCRATA_PAGE_ROWS = 50_000;
 /** Committee ids per `$where ... in(...)`. */
@@ -941,16 +940,19 @@ export function createWaPdcAdapter(options: WaPdcAdapterOptions = {}): WaPdcAdap
     }
   }
 
+  /**
+   * Every legislative campaign since the state money floor (D-1024), each its own committee and
+   * window. data.wa.gov keeps a rolling ten years, so the oldest years leave it as it rolls.
+   */
   const readFilers = async (ctx: RunContext): Promise<StateFiler[]> => {
     await ensureFields(ctx);
-    const fromYear = Number.parseInt(ctx.today.slice(0, 4), 10) - WA_FILER_LOOKBACK_YEARS;
     const rows: unknown[] = [];
     for await (const page of pages(
       ctx,
       WA_PDC_CONTRIBUTIONS,
       {
         $select: FILER_SELECT.join(','),
-        $where: `type='Candidate' AND office in('STATE REPRESENTATIVE','STATE SENATOR') AND election_year >= ${yearLiteral(fromYear)}`,
+        $where: `type='Candidate' AND office in('STATE REPRESENTATIVE','STATE SENATOR') AND election_year >= ${yearLiteral(STATE_MONEY_FIRST_YEAR)}`,
         $group: FILER_GROUP,
         $order: 'committee_id,filer_name',
       },

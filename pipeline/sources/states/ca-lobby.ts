@@ -9,7 +9,7 @@
 // (D-944) is Part III of the same reports, where payments to firms and activity expenses are
 // itemized. The person an activity expense benefited stays in memory for the reviewed match;
 // payees, addresses, phones and the signer are never read past the header check, and no name is
-// logged.
+// logged. Every year the run asks for, from 2018 (D-1024), is read from the same export.
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
 import { loadSources } from '../../lib/data-files.ts';

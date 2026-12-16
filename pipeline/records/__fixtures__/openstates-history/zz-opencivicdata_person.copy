@@ -1,0 +1,11 @@
+--
+-- Fixture: synthetic rows in the restored-table form. Not real data.
+--
+
+COPY public.opencivicdata_person (id) FROM stdin;
+ocd-person/00000000-0000-4000-8000-0000000000a1
+ocd-person/00000000-0000-4000-8000-0000000000a2
+ocd-person/00000000-0000-4000-8000-0000000000a3
+ocd-person/00000000-0000-4000-8000-0000000000a4
+ocd-person/00000000-0000-4000-8000-0000000000a9
+\.

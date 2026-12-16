@@ -13,6 +13,7 @@ import {
   BGeometrySchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
+  BOfficePayYearSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -596,9 +597,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 25 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(25);
-    expect(LOADER_SCHEMA_REVISION).toBe(25);
+  it('the schema revision is 27 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(27);
+    expect(LOADER_SCHEMA_REVISION).toBe(27);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {
@@ -854,6 +855,88 @@ describe('bundle row schemas', () => {
     expect(
       passes('district_registrations', rowWith('district_registrations', ['checked_at'], null)),
     ).toBe(false);
+  });
+
+  describe('B-office_pay_years', () => {
+    const payYear = {
+      source_key: 'fixture-office|2018|year',
+      office_key: 'fixture-office',
+      year: 2018,
+      period: 'year',
+      amount_cents: 1_250_000,
+      basis: 'register',
+      source_url: 'https://example.test/fixture-pay-register',
+      quote: 'Fixture Office 2018 12,500.00',
+      checked_at: '2026-11-16T03:00:00.000Z',
+    };
+    const parses = (change: Record<string, unknown>): boolean =>
+      BOfficePayYearSchema.safeParse({ ...payYear, ...change }).success;
+
+    it('a year of pay parses with its source and quote', () => {
+      expect(BOfficePayYearSchema.parse(payYear)).toEqual(payYear);
+      for (const period of ['year', 'month', 'meeting', 'day']) {
+        expect(parses({ period, source_key: `fixture-office|2018|${period}` }), period).toBe(true);
+      }
+      expect(parses({ basis: 'statute' })).toBe(true);
+      // A real zero: the source states the office is unpaid that year.
+      expect(parses({ amount_cents: 0 })).toBe(true);
+    });
+
+    it('refuses a negative or fractional amount', () => {
+      expect(parses({ amount_cents: -1 })).toBe(false);
+      expect(parses({ amount_cents: -1_250_000 })).toBe(false);
+      expect(parses({ amount_cents: 10.5 })).toBe(false);
+      expect(parses({ amount_cents: null })).toBe(false);
+    });
+
+    it('refuses a year outside 2000 to 2100', () => {
+      for (const year of [2000, 2100]) {
+        expect(
+          parses({ year, source_key: `fixture-office|${String(year)}|year` }),
+          String(year),
+        ).toBe(true);
+      }
+      for (const year of [1999, 2101, 18, 2018.5]) {
+        expect(
+          parses({ year, source_key: `fixture-office|${String(year)}|year` }),
+          String(year),
+        ).toBe(false);
+      }
+      expect(parses({ year: '2018' })).toBe(false);
+    });
+
+    it('keys the row by office, year and period', () => {
+      expect(parses({ source_key: 'fixture-office|2019|year' })).toBe(false);
+      expect(parses({ source_key: 'fixture-office|2018|month' })).toBe(false);
+      expect(parses({ source_key: 'other-office|2018|year' })).toBe(false);
+      expect(parses({ office_key: 'Fixture Office' })).toBe(false);
+    });
+
+    it('needs an https source, a quote and a check time, and names only the stated periods and bases', () => {
+      expect(parses({ source_url: 'http://example.test/fixture-pay-register' })).toBe(false);
+      expect(parses({ source_url: null })).toBe(false);
+      expect(parses({ quote: null })).toBe(false);
+      expect(parses({ quote: '' })).toBe(false);
+      expect(parses({ quote: 'x'.repeat(2001) })).toBe(false);
+      expect(parses({ checked_at: null })).toBe(false);
+      expect(parses({ period: 'week', source_key: 'fixture-office|2018|week' })).toBe(false);
+      expect(parses({ basis: 'estimate' })).toBe(false);
+      expect(parses({ pay_kind: 'salary' })).toBe(false);
+    });
+
+    it('the pay years file first appears in revision 24', () => {
+      expect(FILE_FIRST_REVISION.office_pay_years).toBe(24);
+      expect(filesOfRevision(24)).toContain('office_pay_years');
+      expect(filesOfRevision(23)).not.toContain('office_pay_years');
+    });
+
+    it('carries no personal contact data in the fixture', () => {
+      const strings: { key: string; value: string }[] = [];
+      stringsOf(payYear, '', strings);
+      for (const { key, value } of strings) {
+        expect(looksPersonal(value), `${key}: ${value}`).toBe(false);
+      }
+    });
   });
 
   it('the registrations file first appears in revision 11', () => {
@@ -1121,7 +1204,7 @@ describe('the donor category rows (D-946)', () => {
     );
   });
 
-  it('a scope may carry its category split from revision 24', () => {
+  it('a scope may carry its category split from revision 26', () => {
     const split = {
       cycle: 2026,
       givers: 'individuals',
@@ -1176,7 +1259,7 @@ describe('the donor category rows (D-946)', () => {
     ).toBe(false);
   });
 
-  it('the two files are money files from revision 24', () => {
+  it('the two files are money files from revision 26', () => {
     expect(MONEY_FILE_FIRST_REVISION.donor_categories).toBe(DONOR_CATEGORIES_REVISION);
     expect(MONEY_FILE_FIRST_REVISION.money_category_breakdowns).toBe(DONOR_CATEGORIES_REVISION);
     expect(DONOR_CATEGORIES_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);

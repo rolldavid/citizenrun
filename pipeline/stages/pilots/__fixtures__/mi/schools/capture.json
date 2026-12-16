@@ -1,0 +1,23 @@
+{
+  "state": "MI",
+  "counties": [
+    "26163"
+  ],
+  "captured_at": "2026-12-14T22:54:31.757Z",
+  "stage1_finished_at": "2026-12-14T05:02:14.300Z",
+  "stage2_finished_at": "2026-12-04T11:38:29.904Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 7,
+    "district_fallbacks": 3,
+    "geometry": 7,
+    "listing": 5,
+    "known_refs": 163
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 5 school district units chosen by PID6 in the counties 26163.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

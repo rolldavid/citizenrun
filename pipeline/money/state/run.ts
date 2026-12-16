@@ -9,7 +9,9 @@ import { looksPersonal } from '@citizenrun/shared';
 import {
   BDonorEntityNameSchema,
   BDonorEntitySchema,
+  BEntityTopicLinkSchema,
   BFinanceFilerLinkSchema,
+  BLabelChangeSchema,
   BMoneyCategoryBreakdownSchema,
   BMoneyPersonCycleSchema,
   BMoneyReceiptSchema,
@@ -18,11 +20,18 @@ import {
 import type { BMoneyCategoryBreakdown } from '@citizenrun/shared/kinds';
 import { hostAllowed } from '@citizenrun/shared/record';
 import { z } from 'zod';
+import { bucketKeys } from '../../lib/bucket.ts';
 import { loadFundingFiles } from '../../lib/data-files.ts';
 import { loadCategoryFiles } from '../../lib/data-files-categories.ts';
 import type { CategoryFiles } from '../../lib/data-files-categories.ts';
 import { repoRoot as defaultRepoRoot } from '../../lib/paths.ts';
-import { runStage } from '../../lib/runner.ts';
+import {
+  StageOutputMismatchError,
+  StageOutputMissingError,
+  readStageMeta,
+  readStageRows,
+  runStage,
+} from '../../lib/runner.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../../lib/runner.ts';
 import { openClassifier } from '../categories/classify.ts';
 import {
@@ -34,6 +43,7 @@ import {
 } from '../categories/state.ts';
 import type { CycleMethodCents } from '../categories/state.ts';
 import { writeStageRows } from '../inputs.ts';
+import type { BEntityTopicLink } from '../topics.ts';
 import { STATE_ADAPTERS, stateAdapterFor } from './adapters.ts';
 import { loadNicknamePairs, loadStateDonorTable, loadStatePersons } from './inputs.ts';
 import type { StateDonorTable, StatePerson } from './inputs.ts';
@@ -60,6 +70,14 @@ import {
   stateScopeRow,
   windowsFor,
 } from './scope.ts';
+import { StateTopicMatchReportSchema, matchReport } from './topics-match.ts';
+import {
+  StateTopicQueuesSchema,
+  loadStateTopicFiles,
+  stateTopicStep,
+  topicPages,
+} from './topics.ts';
+import type { StateTopicFiles, StateTopicQueueFile } from './topics.ts';
 import type {
   CategoryCents,
   LinksFileEntry,
@@ -79,6 +97,8 @@ export type MoneyStateDeps = {
    * fixture repositories carry none.
    */
   readonly categoryFiles?: () => Promise<CategoryFiles>;
+  /** Rule P's topic files (PIPE-money-topics step 2b); the repository's by default. */
+  readonly topicFiles?: (repoRoot: string) => StateTopicFiles;
 };
 
 export type MoneyStateResult = {
@@ -113,16 +133,23 @@ const FILES = {
   personCycles: 'money_person_cycles',
   scopes: 'money_scopes',
   breakdowns: 'money_category_breakdowns',
+  topicLinks: 'entity_topic_links',
+  labelChanges: 'label_changes',
 } as const;
 
 const QUEUE_FILE = 'queue-state-links.json';
 const REPORT_FILE = 'report-state.json';
+/** Every issue's topic queue for the state (PIPE-money-topics step 2b). */
+export const STATE_TOPIC_QUEUE_FILE = 'queue-state-topics.json';
+/** The state's topic match report (PIPE-money-topics step 8b). */
+export const STATE_TOPIC_MATCH_FILE = 'report-topic-match.json';
 
 function resolveDeps(deps: Partial<MoneyStateDeps> | undefined): MoneyStateDeps {
   return {
     repoRoot: deps?.repoRoot ?? defaultRepoRoot(),
     adapters: deps?.adapters ?? STATE_ADAPTERS,
     categoryFiles: deps?.categoryFiles ?? (() => loadCategoryFiles()),
+    topicFiles: deps?.topicFiles ?? loadStateTopicFiles,
   };
 }
 
@@ -134,6 +161,7 @@ type Ready = {
   readonly scopeEntry: StateScopeEntry;
   readonly table: StateDonorTable & { readonly reviewedOn: string };
   readonly links: readonly LinksFileEntry[];
+  readonly topicFiles: () => StateTopicFiles;
 };
 type Refusal = { readonly reason: NonNullable<MoneyStateResult['reason']> };
 
@@ -162,6 +190,7 @@ function precondition(state: string, deps: MoneyStateDeps): Ready | Refusal {
     scopeEntry,
     table: { ...table, reviewedOn: table.reviewedOn },
     links: funding.links.filter((link) => link.scope === state),
+    topicFiles: () => (deps.topicFiles ?? loadStateTopicFiles)(deps.repoRoot),
   };
 }
 
@@ -331,6 +360,44 @@ async function collect<T>(iterable: AsyncIterable<T>): Promise<T[]> {
     out.push(item);
   }
   return out;
+}
+
+/** The state's last complete topic rows and queues, read before this run writes; none when absent. */
+async function previousTopicOutput(
+  ctx: RunContext,
+  state: string,
+): Promise<{ links: BEntityTopicLink[]; queues: StateTopicQueueFile[] }> {
+  const listed = new Set(
+    (await readStageMeta(ctx.bucket, STAGE_ID, state))?.files.map((file) => file.name) ?? [],
+  );
+  const links: BEntityTopicLink[] = [];
+  let queues: StateTopicQueueFile[] = [];
+  try {
+    if (listed.has(FILES.topicLinks)) {
+      for await (const row of readStageRows(
+        ctx.bucket,
+        STAGE_ID,
+        state,
+        FILES.topicLinks,
+        BEntityTopicLinkSchema,
+      )) {
+        links.push(row);
+      }
+    }
+    if (listed.has(STATE_TOPIC_QUEUE_FILE)) {
+      queues =
+        (await ctx.bucket.getJson(
+          bucketKeys.stageOut(STAGE_ID, state, STATE_TOPIC_QUEUE_FILE),
+          StateTopicQueuesSchema,
+        )) ?? [];
+    }
+  } catch (error) {
+    if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
+      return { links: [], queues: [] };
+    }
+    throw error;
+  }
+  return { links, queues };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -553,6 +620,20 @@ async function buildState(
   });
   const financeLinks = stateFinanceLinks(state, links, now);
   const { entities, names } = stateDonorEntities(table, state);
+  // PIPE-money-topics steps 2b and 8b: rule P over the reviewed donors, and the match report.
+  const topicFiles = ready.topicFiles();
+  const previousTopics = await previousTopicOutput(ctx, state);
+  const rubric = { blocks: topicFiles.blocks, issueIds: topicFiles.issueIds };
+  const topics = await stateTopicStep(
+    state,
+    table.donors,
+    rubric,
+    topicFiles.decisions,
+    topicFiles.identityTerms,
+    topicPages(ctx),
+    { now, previousLinks: previousTopics.links, previousQueues: previousTopics.queues },
+  );
+  const topicMatch = matchReport(state, topics.donors, rubric, topics.queues, topics.links, now);
   const periods = new Map<
     number,
     { summaryThrough: string | null; spendingThrough: string | null }
@@ -672,6 +753,8 @@ async function buildState(
     { file: FILES.personCycles, rows: personCycles, schema: BMoneyPersonCycleSchema },
     { file: FILES.scopes, rows: scopes, schema: BMoneyScopeSchema },
     { file: FILES.breakdowns, rows: breakdowns, schema: BMoneyCategoryBreakdownSchema },
+    { file: FILES.topicLinks, rows: topics.links, schema: BEntityTopicLinkSchema },
+    { file: FILES.labelChanges, rows: topics.changes, schema: BLabelChangeSchema },
   ] as const;
   const schemaFailures = rowSchemaFailures(rowFiles);
   checks.push(
@@ -752,6 +835,8 @@ async function buildState(
     await writeStageRows(opts.out, FILES.personCycles, BMoneyPersonCycleSchema, personCycles),
     await writeStageRows(opts.out, FILES.scopes, BMoneyScopeSchema, scopes),
     await writeStageRows(opts.out, FILES.breakdowns, BMoneyCategoryBreakdownSchema, breakdowns),
+    await writeStageRows(opts.out, FILES.topicLinks, BEntityTopicLinkSchema, topics.links),
+    await writeStageRows(opts.out, FILES.labelChanges, BLabelChangeSchema, topics.changes),
   ];
   const { out } = opts;
   if (out.writeJson === undefined) {
@@ -760,7 +845,21 @@ async function buildState(
   files.push(
     await out.writeJson(QUEUE_FILE, queue, StateLinkQueueFileSchema),
     await out.writeJson(REPORT_FILE, report, StateRunReportSchema),
+    await out.writeJson(STATE_TOPIC_QUEUE_FILE, topics.queues, StateTopicQueuesSchema),
+    await out.writeJson(STATE_TOPIC_MATCH_FILE, topicMatch, StateTopicMatchReportSchema),
   );
+  ctx.log.info('money_state.topics', {
+    state,
+    hits: topics.report.hits,
+    droppedByExclusion: topics.report.droppedByExclusion,
+    skippedPersonal: topics.report.skippedPersonal,
+    withdrawnWithoutBasis: topics.report.withdrawnWithoutBasis,
+    grounded: topics.report.groundings.grounded,
+    ungrounded: topics.report.groundings.ungrounded,
+    copyMissing: topics.report.groundings.copy_missing + topics.report.groundings.copy_hash_differs,
+    links: topics.links.length,
+    matched: topicMatch.matched,
+  });
   return { files, checks, datasets: { ...adapterReport.datasets } };
 }
 

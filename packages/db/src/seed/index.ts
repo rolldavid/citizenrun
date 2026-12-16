@@ -19,6 +19,7 @@ import { step as sampleBundle } from './steps/020-sample-bundle.ts';
 import { step as locations } from './steps/030-locations.ts';
 import { step as declarations } from './steps/040-declarations.ts';
 import { step as posts } from './steps/050-posts.ts';
+import { step as feed } from './steps/060-feed.ts';
 import { step as moneyRecords } from './steps/090-money-records.ts';
 
 export { SeedError } from './step.ts';
@@ -77,6 +78,7 @@ export const SEED_STEPS: readonly SeedStep[] = [
   locations,
   declarations,
   posts,
+  feed,
   moneyRecords,
 ].sort(byName);
 

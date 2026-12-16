@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
+import { BUNDLE_SCHEMA_REVISION } from './common.ts';
 import {
+  BExecutiveActionLabelSchema,
   BExecutiveActionSchema,
   EXECUTIVE_ACTION_KINDS,
   EXECUTIVE_MEASURE_KINDS,
 } from './records-executive-schemas.ts';
 import {
+  EXECUTIVE_LABELS_REVISION,
   RECORDS_FILES_R16,
   RECORDS_FILES_R18,
+  RECORDS_FILES_R19,
+  RECORDS_FILES_R25,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
 } from './records-schemas.ts';
@@ -183,5 +188,165 @@ describe('the revision 18 records files', () => {
     expect([...RECORDS_FILES_R18]).toEqual([...RECORDS_FILES_R16, 'executive_actions']);
     expect(RECORDS_FILE_PART.executive_actions).toBe('scope');
     expect(RECORDS_ROW_SCHEMAS.executive_actions).toBe(BExecutiveActionSchema);
+  });
+});
+
+// Fixture labels: an order of the fixture state's executive, a 287(g) agreement and a shape-only
+// family; the quote is fixture text.
+const ORDER_KEY = 'exec:ZZ:executive_order:7';
+const FAMILY = 'policing-justice.fixture-family-a';
+
+const TWO_PASS = {
+  source_key: `${ORDER_KEY}|policing-justice|${FAMILY}`,
+  action_key: ORDER_KEY,
+  issue_id: 'policing-justice',
+  family_id: FAMILY,
+  quote: 'Fixture order text quoted as the label.',
+  quote_source: 'text',
+  method: 'two_pass',
+  rule_basis: null,
+  rubric_version: '2026.1',
+  model: 'fixture-model',
+  checked_at: '2025-03-15T06:00:00.000Z',
+};
+
+const TAG_ONLY = {
+  ...TWO_PASS,
+  source_key: `${ORDER_KEY}|policing-justice|`,
+  family_id: null,
+  method: 'tag_only',
+  rubric_version: null,
+};
+
+const RULE = {
+  source_key: `${AGREEMENT.key}|policing-justice|`,
+  action_key: AGREEMENT.key,
+  issue_id: 'policing-justice',
+  family_id: null,
+  quote: null,
+  quote_source: null,
+  method: 'rule',
+  rule_basis: '287g-policing',
+  rubric_version: null,
+  model: null,
+  checked_at: '2025-03-15T06:00:00.000Z',
+};
+
+describe('BExecutiveActionLabelSchema', () => {
+  const SHAPE = 'executive_action_labels_shape_check';
+
+  it('a two-pass label, a one-pass label and a rule label parse', () => {
+    expect(messages(BExecutiveActionLabelSchema, TWO_PASS)).toEqual([]);
+    expect(messages(BExecutiveActionLabelSchema, TAG_ONLY)).toEqual([]);
+    expect(messages(BExecutiveActionLabelSchema, RULE)).toEqual([]);
+  });
+
+  it('a rule label with a quote fails', () => {
+    expect(
+      messages(BExecutiveActionLabelSchema, {
+        ...RULE,
+        quote: 'Fixture quote.',
+        quote_source: 'text',
+      }),
+    ).toContain(SHAPE);
+    expect(messages(BExecutiveActionLabelSchema, { ...RULE, quote: 'Fixture quote.' })).toContain(
+      SHAPE,
+    );
+    expect(messages(BExecutiveActionLabelSchema, { ...RULE, model: 'fixture-model' })).toContain(
+      SHAPE,
+    );
+    expect(messages(BExecutiveActionLabelSchema, { ...RULE, rule_basis: null })).toContain(SHAPE);
+  });
+
+  it('a two_pass label without a family fails', () => {
+    expect(
+      messages(BExecutiveActionLabelSchema, {
+        ...TWO_PASS,
+        source_key: `${ORDER_KEY}|policing-justice|`,
+        family_id: null,
+      }),
+    ).toContain(SHAPE);
+  });
+
+  it('a pass label needs its text quote, model and no rule; two_pass needs its rubric version', () => {
+    expect(messages(BExecutiveActionLabelSchema, { ...TWO_PASS, quote_source: 'title' })).toContain(
+      SHAPE,
+    );
+    expect(messages(BExecutiveActionLabelSchema, { ...TWO_PASS, quote: null })).toContain(SHAPE);
+    expect(messages(BExecutiveActionLabelSchema, { ...TWO_PASS, rubric_version: null })).toContain(
+      SHAPE,
+    );
+    expect(messages(BExecutiveActionLabelSchema, { ...TAG_ONLY, model: null })).toContain(SHAPE);
+    expect(
+      messages(BExecutiveActionLabelSchema, { ...TAG_ONLY, rule_basis: '287g-policing' }),
+    ).toContain(SHAPE);
+    expect(
+      messages(BExecutiveActionLabelSchema, {
+        ...TAG_ONLY,
+        source_key: TWO_PASS.source_key,
+        family_id: FAMILY,
+      }),
+    ).toContain(SHAPE);
+  });
+
+  it('a key that is not the label key, or a family of another issue, fails', () => {
+    expect(
+      messages(BExecutiveActionLabelSchema, {
+        ...TWO_PASS,
+        source_key: `${ORDER_KEY}|schools|${FAMILY}`,
+      }),
+    ).toContain('source_key must be the label key');
+    expect(
+      messages(BExecutiveActionLabelSchema, {
+        ...TWO_PASS,
+        issue_id: 'schools',
+        source_key: `${ORDER_KEY}|schools|${FAMILY}`,
+      }),
+    ).toContain('family_id must be a family of issue_id');
+    expect(
+      messages(BExecutiveActionLabelSchema, {
+        ...RULE,
+        action_key: 'congress:119:hr:2102',
+        source_key: 'congress:119:hr:2102|policing-justice|',
+      }),
+    ).toContain('executive_actions_source_key_check');
+  });
+
+  it('a rule label is on a 287(g) agreement and a pass label on an executive order', () => {
+    const KIND = 'a rule label is on a rule kind, a pass label on an executive order';
+    expect(
+      messages(BExecutiveActionLabelSchema, {
+        ...RULE,
+        action_key: ORDER_KEY,
+        source_key: `${ORDER_KEY}|policing-justice|`,
+      }),
+    ).toContain(KIND);
+    expect(
+      messages(BExecutiveActionLabelSchema, {
+        ...TAG_ONLY,
+        action_key: SIGNED.key,
+        source_key: `${SIGNED.key}|policing-justice|`,
+      }),
+    ).toContain(KIND);
+  });
+
+  it('no field holds a direction, and an unknown method fails', () => {
+    expect(
+      messages(BExecutiveActionLabelSchema, { ...TWO_PASS, yes_means: 'advances' }),
+    ).not.toEqual([]);
+    expect(
+      messages(BExecutiveActionLabelSchema, { ...TWO_PASS, method: 'title_only' }),
+    ).not.toEqual([]);
+    expect(Object.keys(BExecutiveActionLabelSchema.shape)).not.toContain('yes_means');
+  });
+});
+
+describe('the revision 25 records files', () => {
+  it('are revision 19 then executive_action_labels, cut by scope', () => {
+    expect([...RECORDS_FILES_R25]).toEqual([...RECORDS_FILES_R19, 'executive_action_labels']);
+    expect(RECORDS_FILE_PART.executive_action_labels).toBe('scope');
+    expect(RECORDS_ROW_SCHEMAS.executive_action_labels).toBe(BExecutiveActionLabelSchema);
+    expect(EXECUTIVE_LABELS_REVISION).toBe(25);
+    expect(EXECUTIVE_LABELS_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
   });
 });

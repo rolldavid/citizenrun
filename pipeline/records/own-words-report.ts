@@ -12,9 +12,24 @@ type QuoteRow = z.infer<typeof BPersonQuoteSchema>;
 
 const Count = z.int().min(0);
 
+/** The office tiers of PIPE-ai-label 5.2's TIER_RANK, top down. */
+export const OWN_WORDS_TIERS = ['congress', 'statewide', 'state', 'county', 'local'] as const;
+export type OwnWordsTier = (typeof OWN_WORDS_TIERS)[number];
+
+const TierCount = z.strictObject({ people: Count, without_words: Count });
+
 export const OwnWordsReportSchema = z.strictObject({
   scope: z.string().min(1),
   people: Count,
+  // `none`: a person of the scope with no current seat (a reviewed entry known by a filing).
+  tiers: z.strictObject({
+    congress: TierCount,
+    statewide: TierCount,
+    state: TierCount,
+    county: TierCount,
+    local: TierCount,
+    none: TierCount,
+  }),
   sources: z.strictObject({
     official_site: Count,
     official_statement: Count,
@@ -52,7 +67,8 @@ export const OwnWordsReportSchema = z.strictObject({
 
 export type OwnWordsReport = {
   scope: string;
-  people: number; // ownWordsPeople(scope).length
+  people: number; // the scope's people
+  tiers: Record<OwnWordsTier | 'none', { people: number; without_words: number }>;
   // URLs by kind known after the run; reviewed = campaign_site + filed_questionnaire; out_of_scope = reviewed entries skipped
   sources: {
     official_site: number;
@@ -96,9 +112,11 @@ export function ownWordsReport(i: {
   facts: PeopleFacts;
   bodies: readonly BodyEntry[];
   quotes: readonly QuoteRow[];
-  counts: Omit<OwnWordsReport, 'scope' | 'people' | 'sources' | 'without_words'>;
+  counts: Omit<OwnWordsReport, 'scope' | 'people' | 'tiers' | 'sources' | 'without_words'>;
   statementPages: number;
   outOfScope: number;
+  /** The person's office tier; null for a person with no current seat. */
+  tierOf: (personKey: string) => OwnWordsTier | null;
 }): OwnWordsReport {
   const count = (kind: string) =>
     i.people.reduce(
@@ -123,9 +141,18 @@ export function ownWordsReport(i: {
       official_site: person.sources.some((source) => source.sourceKind === 'official_site'),
       reviewed: person.sources.some((source) => source.reviewed),
     }));
+  const tiers = Object.fromEntries(
+    [...OWN_WORDS_TIERS, 'none' as const].map((tier) => [tier, { people: 0, without_words: 0 }]),
+  ) as OwnWordsReport['tiers'];
+  for (const person of i.people) {
+    const counts = tiers[i.tierOf(person.personKey) ?? 'none'];
+    counts.people += 1;
+    if (!withWords.has(person.personKey)) counts.without_words += 1;
+  }
   return {
     scope: i.scope,
     people: i.people.length,
+    tiers,
     sources: {
       official_site: count('official_site'),
       official_statement: i.statementPages,

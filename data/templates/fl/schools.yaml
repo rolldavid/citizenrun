@@ -1,0 +1,959 @@
+# Florida: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/fl/).
+schema_version: 1
+state: 'FL'
+calendar_pages:
+  - url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/summary-qualifying-dates.pdf'
+    scope: 'school_district'
+    notes: "The Miami-Dade Supervisor of Elections' summary of the year's candidate qualifying dates, the school board members' period among them."
+  - url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+    scope: 'school_district'
+    notes: "The Miami-Dade Supervisor of Elections' school board member qualifying information: the districts up, the qualifying dates, the fee and the petition deadline."
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+      citation: 'Art. IX, s. 4(a), Fla. Const.'
+    offices:
+      # Miami-Dade elects its board from nine single-member residence areas (s. 1001.362), the odd
+      # areas in 2020 and 2024 and the even ones in 2022 and 2026 as the Supervisor of Elections'
+      # qualifying documents name them; the rules part gives each key its years (D-894, D-923).
+      - key: 'miami-dade-school-board-district-1'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dade County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+            quote: 'ELECTION AREA: District [F.S. 1001.361]'
+            citation: 'Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources'
+          label_pattern: 'District 1'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+        pay:
+          kind: 'salary'
+          amount_cents: 5501400
+          period: 'year'
+          source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+          quote: 'As of July 1, 2025, the salary is ($55,014.00)'
+          citation: 's. 1001.395, F.S. (Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'miami-dade-school-board-district-2'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dade County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+            quote: 'ELECTION AREA: District [F.S. 1001.361]'
+            citation: 'Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources'
+          label_pattern: 'District 2'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+        pay:
+          kind: 'salary'
+          amount_cents: 5501400
+          period: 'year'
+          source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+          quote: 'As of July 1, 2025, the salary is ($55,014.00)'
+          citation: 's. 1001.395, F.S. (Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'miami-dade-school-board-district-3'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dade County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+            quote: 'ELECTION AREA: District [F.S. 1001.361]'
+            citation: 'Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources'
+          label_pattern: 'District 3'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+        pay:
+          kind: 'salary'
+          amount_cents: 5501400
+          period: 'year'
+          source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+          quote: 'As of July 1, 2025, the salary is ($55,014.00)'
+          citation: 's. 1001.395, F.S. (Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'miami-dade-school-board-district-4'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dade County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+            quote: 'ELECTION AREA: District [F.S. 1001.361]'
+            citation: 'Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources'
+          label_pattern: 'District 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+        pay:
+          kind: 'salary'
+          amount_cents: 5501400
+          period: 'year'
+          source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+          quote: 'As of July 1, 2025, the salary is ($55,014.00)'
+          citation: 's. 1001.395, F.S. (Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'miami-dade-school-board-district-5'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dade County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+            quote: 'ELECTION AREA: District [F.S. 1001.361]'
+            citation: 'Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources'
+          label_pattern: 'District 5'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+        pay:
+          kind: 'salary'
+          amount_cents: 5501400
+          period: 'year'
+          source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+          quote: 'As of July 1, 2025, the salary is ($55,014.00)'
+          citation: 's. 1001.395, F.S. (Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'miami-dade-school-board-district-6'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dade County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+            quote: 'ELECTION AREA: District [F.S. 1001.361]'
+            citation: 'Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources'
+          label_pattern: 'District 6'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+        pay:
+          kind: 'salary'
+          amount_cents: 5501400
+          period: 'year'
+          source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+          quote: 'As of July 1, 2025, the salary is ($55,014.00)'
+          citation: 's. 1001.395, F.S. (Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'miami-dade-school-board-district-7'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dade County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+            quote: 'ELECTION AREA: District [F.S. 1001.361]'
+            citation: 'Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources'
+          label_pattern: 'District 7'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+        pay:
+          kind: 'salary'
+          amount_cents: 5501400
+          period: 'year'
+          source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+          quote: 'As of July 1, 2025, the salary is ($55,014.00)'
+          citation: 's. 1001.395, F.S. (Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'miami-dade-school-board-district-8'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dade County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+            quote: 'ELECTION AREA: District [F.S. 1001.361]'
+            citation: 'Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources'
+          label_pattern: 'District 8'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+        pay:
+          kind: 'salary'
+          amount_cents: 5501400
+          period: 'year'
+          source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+          quote: 'As of July 1, 2025, the salary is ($55,014.00)'
+          citation: 's. 1001.395, F.S. (Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'miami-dade-school-board-district-9'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Dade County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+            quote: 'ELECTION AREA: District [F.S. 1001.361]'
+            citation: 'Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources'
+          label_pattern: 'District 9'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+        pay:
+          kind: 'salary'
+          amount_cents: 5501400
+          period: 'year'
+          source_url: 'https://www.miamidade.gov/elections/library/qualifying-handbook/school-board-members.pdf'
+          quote: 'As of July 1, 2025, the salary is ($55,014.00)'
+          citation: 's. 1001.395, F.S. (Miami-Dade Supervisor of Elections, 2026 School Board Member Candidate Forms and Additional Resources)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Orange County's own page sizes its board (Art. IX, s. 4(a): five or more, no default).
+      - key: 'orange-school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Orange County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 8
+            source_url: 'https://www.ocps.net/school-board'
+            quote: 'There are eight members that make up the Orange County School Board.'
+            citation: 'Orange County Public Schools, School Board'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 8
+          source_url: 'https://www.ocps.net/school-board'
+          quote: 'There are eight members that make up the Orange County School Board.'
+          citation: 'Orange County Public Schools, School Board'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'The school board shall operate, control and supervise all free public schools within the school district and determine the rate of school district taxes within the limits prescribed herein.'
+            citation: 'Art. IX, s. 4(b), Fla. Const.'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # The board is elected in parts for staggered terms with no split the law states for an
+        # eight-member board (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+      # Every other board (D-772): five or more members and no default, so the board takes the
+      # placeholder entry's office (PIPE-expand step 2).
+      - key: 'school-board'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.35.html'
+          quote: 'District school board members shall be elected at the general election in November for terms of 4 years'
+          citation: 's. 1001.35, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_board'
+        track_set: 'fl_school_board'
+        partisan:
+          value: false
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a school board composed of five or more members chosen by vote of the electors in a nonpartisan election for appropriately staggered terms of four years, as provided by law.'
+          citation: 'Art. IX, s. 4(a), Fla. Const.'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the school district'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.34.html'
+            quote: 'Each member of the district school board shall be a qualified elector of the district in which she or he serves'
+            citation: 's. 1001.34(1), F.S.'
+          - kind: 'residency'
+            value: 'a resident of the residence area by the day the member takes office'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.361.html'
+            quote: 'Each elected candidate for district school board member must, by the date she or he assumes office, be a resident of the district school board member residence area from which she or he was elected.'
+            citation: 's. 1001.361, F.S.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # The elected superintendents: the districts the Legislature's Office of Economic and
+      # Demographic Research marks "e" in Table 3 of its Fiscal Year 2026-27 salaries report
+      # (https://edr.state.fl.us/Content/local-government/reports/finsal26.pdf); every other
+      # district employs its superintendent (Art. IX, s. 5; s. 1001.461), so it has no such office.
+      - key: 'superintendent-of-schools-a'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^(Baker|Bay|Bradford|Calhoun|Citrus|Clay|Columbia|DeSoto|Dixie|Franklin|Gadsden|Gilchrist|Glades|Gulf|Hamilton|Hardee|Hendry|Highlands|Holmes) County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Superintendent of Schools'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'In each school district there shall be a superintendent of schools who shall be elected at the general election in each year the number of which is a multiple of four for a term of four years'
+            citation: 'Art. IX, s. 5, Fla. Const.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a superintendent of schools who shall be elected at the general election in each year the number of which is a multiple of four for a term of four years'
+          citation: 'Art. IX, s. 5, Fla. Const.'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.46.html'
+          quote: 'The district school superintendent shall be elected for a term of 4 years'
+          citation: 's. 1001.46, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_superintendent'
+        track_set: 'fl_school_superintendent'
+        partisan:
+          value: true
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.061.html'
+          quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
+          citation: 's. 99.061(2), F.S.'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.021.html'
+            quote: 'that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected'
+            citation: 's. 99.021(1)(a)1., F.S.'
+          - kind: 'party_member'
+            value: 'a member of the party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking nomination as a candidate of a political party to be a member of that political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+          - kind: 'other'
+            value: 'a candidate with no party affiliation: a member of no party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking to qualify for office as a candidate with no party affiliation to not be a member of any political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superintendent-of-schools-b'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^(Jackson|Jefferson|Lafayette|Lee|Leon|Levy|Liberty|Madison|Nassau|Okaloosa|Pasco|Putnam|Santa Rosa|Sumter|Suwannee|Taylor|Union|Wakulla|Walton|Washington) County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Superintendent of Schools'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.flsenate.gov/Laws/Constitution'
+            quote: 'In each school district there shall be a superintendent of schools who shall be elected at the general election in each year the number of which is a multiple of four for a term of four years'
+            citation: 'Art. IX, s. 5, Fla. Const.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.flsenate.gov/Laws/Constitution'
+          quote: 'In each school district there shall be a superintendent of schools who shall be elected at the general election in each year the number of which is a multiple of four for a term of four years'
+          citation: 'Art. IX, s. 5, Fla. Const.'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=1000-1099/1001/Sections/1001.46.html'
+          quote: 'The district school superintendent shall be elected for a term of 4 years'
+          citation: 's. 1001.46, F.S.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_school_superintendent'
+        track_set: 'fl_school_superintendent'
+        partisan:
+          value: true
+          source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.061.html'
+          quote: 'Within 30 days after the closing of qualifying time, the supervisor of elections shall remit to the secretary of the state executive committee of the political party to which the candidate belongs the amount of the filing fee, two-thirds of which shall be used to promote the candidacy of candidates for county offices and the candidacy of members of the Legislature.'
+          citation: 's. 99.061(2), F.S.'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.021.html'
+            quote: 'that he or she is a qualified elector of County, Florida; that he or she is qualified under the Constitution and the laws of Florida to hold the office to which he or she desires to be nominated or elected'
+            citation: 's. 99.021(1)(a)1., F.S.'
+          - kind: 'party_member'
+            value: 'a member of the party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking nomination as a candidate of a political party to be a member of that political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+          - kind: 'other'
+            value: 'a candidate with no party affiliation: a member of no party for the 365 consecutive days before the qualifying period'
+            source_url: 'https://dos.fl.gov/elections/candidates-committees/qualifying/'
+            quote: 'A person seeking to qualify for office as a candidate with no party affiliation to not be a member of any political party for at least 365 consecutive days preceding the beginning of the applicable qualifying period.'
+            citation: 's. 99.021(1), F.S. (Division of Elections, Qualifying)'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0099/Sections/0099.012.html'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # The colleges of the Florida College System: each board of trustees is appointed.
+  - key: 'florida-college'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://www.flsenate.gov/Laws/Constitution'
+      quote: 'Each member shall be appointed by the governor to staggered 4-year terms, subject to confirmation by the senate.'
+      citation: 'Art. IX, s. 8(c), Fla. Const.'
+    offices: []

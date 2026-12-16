@@ -132,10 +132,13 @@ describe('Banner', () => {
         const icons = banner.querySelectorAll('svg');
         expect(icons, name).toHaveLength(1);
         expect(icons[0]?.getAttribute('width'), name).toBe(String(size.icon.medium));
-        // The action, where there is one: at the right, or under the sentence on a narrow phone.
+        // The action, where there is one: at the right, or under the sentence on a narrow phone
+        // and on any phone with larger text, where the sentence beside it would be a column too
+        // narrow to read.
         const buttons = within(banner).queryAllByRole('button');
         expect(buttons, name).toHaveLength(actionOf(fixture) === null ? 0 : 1);
-        const stacked = viewport === NARROW && actionOf(fixture) !== null;
+        const under = viewport === NARROW || (viewport === COMPACT && scale > 1);
+        const stacked = under && actionOf(fixture) !== null;
         // A column is what a box is with no direction written on it.
         expect(stacked ? ['', 'column'] : ['row'], name).toContain(banner.style.flexDirection);
       }

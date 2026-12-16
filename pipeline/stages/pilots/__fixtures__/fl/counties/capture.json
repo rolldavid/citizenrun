@@ -1,0 +1,27 @@
+{
+  "state": "FL",
+  "counties": [
+    "12086",
+    "12011",
+    "12021",
+    "12077"
+  ],
+  "captured_at": "2026-12-15T02:10:42.545Z",
+  "stage1_finished_at": "2026-12-14T05:00:10.620Z",
+  "stage2_finished_at": "2026-12-04T11:38:00.085Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 190
+  },
+  "transformations": [
+    "Kept the rows of the counties 12086, 12011, 12021, 12077 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut to the state and the four county units with their tiger:county districts, geometry and listing rows: the counties family writes only county offices."
+  ]
+}

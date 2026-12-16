@@ -1,7 +1,10 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { akParseContext } from '../../filings/adapters/ak-elections/__fixtures__/zz-parse-context.fixtures.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
+import { contestRow, kindFromSource, resolveResultContest } from './contest.ts';
+import { akListHeading, resolveOffice, senateClassOfYear } from './contest-maps/ak.ts';
 import {
   AK_RESULTS_URL,
   SOURCE,
@@ -159,5 +162,153 @@ describe('ak-doe-results pages and downloads', () => {
     expect(requests.at(-1)).toEqual(['download', primary.url]);
     // The results page and each listed election's page, once each.
     expect(requests.filter(([mode]) => mode === 'fetch')).toHaveLength(18);
+  });
+});
+
+/** A one-candidate tally of a contest, as the reader gives it: no party and no election label. */
+function contestTally(contestName: string): ContestTally {
+  return {
+    contestName,
+    jurisdictionText: null,
+    districtText: null,
+    partyText: null,
+    electionLabel: null,
+    magnitude: null,
+    candidates: [{ name: 'Fixture Person', partyText: 'NON', votes: 1, writeIn: false }],
+    writeInTotal: 0,
+  };
+}
+
+const EXPORT_URL =
+  'https://www.elections.alaska.gov/enr/26GENR/results/GA_ENR_Precinct_State_of_Alaska.csv';
+
+function placed(contestName: string, date = '2026-11-03'): string | null {
+  return resolveOffice(
+    contestRow('AK', contestTally(contestName), date, EXPORT_URL),
+    akParseContext,
+  );
+}
+
+describe('the Alaska results contest map', () => {
+  it('writes each contest back as the candidate list’s heading', () => {
+    expect(akListHeading('U.S. Senator')).toBe('UNITED STATES SENATOR');
+    expect(akListHeading('U.S. Representative')).toBe('UNITED STATES REPRESENTATIVE');
+    expect(akListHeading('Governor / Lieutenant Governor')).toBe('GOVERNOR');
+    expect(akListHeading('House District 1')).toBe('HOUSE DISTRICT 1');
+    expect(akListHeading('Senate District B')).toBe('SENATE DISTRICT B');
+    for (const other of [
+      'U.S. President / Vice President',
+      'BM#1 23RCF2',
+      'Supreme Court - Pate',
+      'District Court JD1 - Pickrell',
+    ]) {
+      expect(akListHeading(other)).toBeNull();
+    }
+  });
+
+  it('places each office family as the candidate list’s map does', () => {
+    expect(placed('U.S. Senator')).toBe('ak-alaska-u-s-senator-class-2');
+    expect(placed('U.S. Representative')).toBe(
+      'ak-alaska-u-s-representative-congressional-district-at-large',
+    );
+    expect(placed('Governor / Lieutenant Governor')).toBe('ak-governor-of-alaska');
+    expect(placed('House District 1')).toBe('ak-alaska-state-house-district-1');
+    expect(placed('Senate District A')).toBe('ak-alaska-state-senate-district-a');
+    // The fixture context holds no House District 6.
+    expect(placed('House District 6')).toBeNull();
+    expect(placed('U.S. President / Vice President')).toBeNull();
+  });
+
+  it('a U.S. Senator contest on a date with no Senate election is the seat of the class up that year', () => {
+    expect(senateClassOfYear(2024)).toBe(1);
+    expect(senateClassOfYear(2026)).toBe(2);
+    expect(senateClassOfYear(2028)).toBe(3);
+    expect(senateClassOfYear(2020)).toBe(2);
+    expect(senateClassOfYear(2027)).toBeNull();
+    // The primaries: the stage outputs hold the Senate's general elections only.
+    expect(placed('U.S. Senator', '2026-08-18')).toBe('ak-alaska-u-s-senator-class-2');
+    expect(placed('U.S. Senator', '2028-08-15')).toBe('ak-alaska-u-s-senator-class-3');
+    expect(placed('U.S. Senator', '2027-08-17')).toBeNull();
+  });
+
+  it('a date with no election in the stage outputs takes its kind from its month', () => {
+    const tally = contestTally('House District 1');
+    expect(kindFromSource('AK', tally, '2024-08-20', akParseContext)).toBe('primary');
+    expect(kindFromSource('AK', tally, '2024-11-05', akParseContext)).toBe('general');
+    expect(kindFromSource('AK', tally, '2022-06-11', akParseContext)).toBe('special');
+  });
+
+  it('the source’s tallies reach the map when the inventory places none', async () => {
+    const inventory = { rules: [], units: [], offices: [] };
+    const { bytes, url } = await sample('26PRIM-GA_ENR_Precinct_State_of_Alaska.csv');
+    const primary = await akResults.parse(bytes, '2026-08-18');
+    // The ballot measure is no contest.
+    expect(primary.map((t) => [t.contestName, t.candidates.length])).toEqual([
+      ['Governor / Lieutenant Governor', 17],
+      ['House District 1', 2],
+      ['Senate District A', 1],
+      ['U.S. Representative', 15],
+      ['U.S. Senator', 16],
+    ]);
+    // Hand-checked: the two precincts' rows summed.
+    expect(votes(find(primary, 'House District 1'))).toEqual([
+      ['Bynum, Jeremy T.', 'REP', 348],
+      ['EchoHawk, Grant', 'NON', 392],
+    ]);
+    const resolved = primary.map((tally) =>
+      resolveResultContest('AK', tally, '2026-08-18', url, akParseContext, akResults, inventory),
+    );
+    expect(resolved).toEqual([
+      {
+        officeSlug: 'ak-governor-of-alaska',
+        kind: 'primary',
+        party: null,
+        electionKey: 'ak-governor-of-alaska|2026-08-18|primary|',
+      },
+      {
+        officeSlug: 'ak-alaska-state-house-district-1',
+        kind: 'primary',
+        party: null,
+        electionKey: 'ak-alaska-state-house-district-1|2026-08-18|primary|',
+      },
+      {
+        officeSlug: 'ak-alaska-state-senate-district-a',
+        kind: 'primary',
+        party: null,
+        electionKey: 'ak-alaska-state-senate-district-a|2026-08-18|primary|',
+      },
+      // No federal primary is in the stage outputs: the kind is the date's.
+      {
+        officeSlug: 'ak-alaska-u-s-representative-congressional-district-at-large',
+        kind: 'primary',
+        party: null,
+        electionKey: null,
+      },
+      {
+        officeSlug: 'ak-alaska-u-s-senator-class-2',
+        kind: 'primary',
+        party: null,
+        electionKey: null,
+      },
+    ]);
+    // A 2024 general, before the stage outputs' window.
+    const general = await sample('24GENR-ENRbyPrecinct.csv');
+    const house = find(await akResults.parse(general.bytes, '2024-11-05'), 'House District 1');
+    expect(
+      resolveResultContest(
+        'AK',
+        house,
+        '2024-11-05',
+        general.url,
+        akParseContext,
+        akResults,
+        inventory,
+      ),
+    ).toEqual({
+      officeSlug: 'ak-alaska-state-house-district-1',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
   });
 });

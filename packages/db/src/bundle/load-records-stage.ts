@@ -1,10 +1,12 @@
 import { LOADER_SCHEMA_REVISION, civicId } from '@citizenrun/shared';
 import type { CivicTable } from '@citizenrun/shared';
 import {
+  EXECUTIVE_LABELS_REVISION,
   KindBundleStatsSchema,
   MeasurePartSchema,
   RECORDS_FILES_R18,
   RECORDS_FILES_R19,
+  RECORDS_FILES_R25,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
   RECORDS_SERVICE_REVISION,
@@ -17,6 +19,7 @@ import {
   bodyMemberKey,
   claimKey,
   committeeSeatKey,
+  executiveActionLabelKey,
   measureLabelKey,
   measureSlug,
   measureSponsorKey,
@@ -24,6 +27,7 @@ import {
   memberVoteKey,
   parseBodyKey,
   parseCommitteeKey,
+  parseExecutiveActionKey,
   parseFamilyKey,
   parseMeasureKey,
   parseMeasureLabelKey,
@@ -77,10 +81,17 @@ const CIVIC_FILES: Readonly<Partial<Record<RecordsLoadFileName, CivicTable>>> = 
   person_documents: 'person_documents',
   executive_actions: 'executive_actions',
   record_committees: 'record_committees',
+  executive_action_labels: 'executive_action_labels',
 };
 
-/** The files a records bundle of `revision` may carry: from RECORDS_SERVICE_REVISION, the committee and attendance files too. */
+/**
+ * The files a records bundle of `revision` may carry: from RECORDS_SERVICE_REVISION, the committee
+ * and attendance files too, and from EXECUTIVE_LABELS_REVISION the executive action labels.
+ */
 export function recordsFilesOf(revision: number): readonly RecordsLoadFileName[] {
+  if (revision >= EXECUTIVE_LABELS_REVISION) {
+    return RECORDS_FILES_R25;
+  }
   return revision >= RECORDS_SERVICE_REVISION ? RECORDS_FILES_R19 : RECORDS_FILES_R18;
 }
 
@@ -88,7 +99,7 @@ const filesOfPart = (
   files: readonly RecordsLoadFileName[],
   part: 'body' | 'measure' | 'scope',
 ): RecordsLoadFileName[] => files.filter((file) => RECORDS_FILE_PART[file] === part);
-const MEASURE_FILES = filesOfPart(RECORDS_FILES_R19, 'measure');
+const MEASURE_FILES = filesOfPart(RECORDS_FILES_R25, 'measure');
 /** The scope files that come together in a part: a scope's committees and their seats. The executive actions' scope parts stand alone. */
 const COMMITTEE_SCOPE_FILES: readonly RecordsLoadFileName[] = [
   'record_committees',
@@ -205,6 +216,16 @@ export function checkRecordsManifest(manifest: KindManifest): ManifestRejection 
       return { gate: 'schema_valid', detail: fileKey(missing, part) };
     }
   }
+  // A scope's executive action labels come with its actions (T-executive_action_labels).
+  const labels = manifest.files
+    .filter((file) => file.name === 'executive_action_labels')
+    .map((file) => file.part)
+    .sort();
+  for (const part of labels) {
+    if (!seen.has(fileKey('executive_actions', part))) {
+      return { gate: 'schema_valid', detail: fileKey('executive_actions', part) };
+    }
+  }
   // A scope's committees and seats come together: a scope with no part keeps its rows.
   const scopeFiles = COMMITTEE_SCOPE_FILES.filter((name) => files.includes(name));
   for (const part of [...scopeParts].sort()) {
@@ -230,7 +251,7 @@ export type ChosenFile = {
 };
 
 export type RecordsPartChoice = {
-  /** The files to stage, in RECORDS_FILES_R19 order and then by part. */
+  /** The files to stage, in RECORDS_FILES_R25 order and then by part. */
   readonly files: readonly ChosenFile[];
   /** `<file>/<part>` of every staged file. */
   readonly stagedParts: ReadonlySet<string>;
@@ -268,7 +289,15 @@ export async function chooseRecordsParts(
       .sort((a, b) => (a.part < b.part ? -1 : a.part > b.part ? 1 : 0));
     for (const entry of entries) {
       const kind = RECORDS_FILE_PART[name];
-      if (kind !== 'none' && previous?.[fileKey(name, entry.part)] === entry.sha256) {
+      // A scope's labels are replaced after its actions, so a staged actions part stages them too.
+      const withActions =
+        name === 'executive_action_labels' &&
+        stagedParts.has(fileKey('executive_actions', entry.part));
+      if (
+        kind !== 'none' &&
+        !withActions &&
+        previous?.[fileKey(name, entry.part)] === entry.sha256
+      ) {
         continue;
       }
       files.push({
@@ -420,6 +449,11 @@ export function recordsRowKeyMatches(file: RecordsLoadFileName, row: Row): boole
         return true;
       case 'executive_actions':
         return executiveActionKeyMatches(row);
+      case 'executive_action_labels':
+        return (
+          key ===
+          executiveActionLabelKey(str(row.action_key), str(row.issue_id), strOrNull(row.family_id))
+        );
     }
   } catch {
     return false;
@@ -442,6 +476,8 @@ function partMatches(file: RecordsLoadFileName, part: string, row: Row): boolean
         : row.scope === part;
     case 'executive_actions':
       return row.scope === part;
+    case 'executive_action_labels':
+      return parseExecutiveActionKey(str(row.action_key))?.scope === part;
     case 'record_bodies':
     case 'issue_families':
     case 'measure_versions':
@@ -590,7 +626,7 @@ async function duplicateKeys(db: Db, bundleId: string): Promise<RecordsGateFailu
   );
 }
 
-/** Stages every chosen file, in RECORDS_FILES_R19 order; a file the manifest does not list leaves its table untouched. */
+/** Stages every chosen file, in RECORDS_FILES_R25 order; a file the manifest does not list leaves its table untouched. */
 export async function stageRecordsFiles(
   db: Db,
   reader: KindBundleReader,

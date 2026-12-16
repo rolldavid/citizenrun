@@ -1,0 +1,5 @@
+{
+  "url": "https://example.test/zz/medsl-local-precinct",
+  "fixture": true,
+  "synthetic": "Hand-written rows in the column layout of MEDSL's national 2018 local precinct file, for two states; every name is a fixture name."
+}

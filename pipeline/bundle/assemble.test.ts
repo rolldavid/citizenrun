@@ -389,11 +389,58 @@ describe('assemble', () => {
     );
     const state = out.states[0];
     expect(state?.rows.elections).toEqual([known, expanded]);
+    expect(state?.counts['known_elections_superseded']).toBe(0);
     expect(state?.origins.get(`elections|${known.source_key}`)).toEqual({
       origin: 's02-known',
       finishedAt: '2026-11-19T00:00:00.000Z',
     });
     expect(state?.origins.get(`elections|${expanded.source_key}`)?.origin).toBe('s04-expand');
+  });
+
+  it("stage 2's federal generals of an office stage 4 dates give way to stage 4's rows", () => {
+    // Stage 2 ran before the state had a rules module, so it wrote the federal generals (D-940);
+    // stage 4 ran after, with the module, and dated the same offices.
+    const house = 'zz-fixture-state-u-s-representative-district-1';
+    const senate = 'zz-fixture-state-u-s-senator-class-1';
+    const other = 'zz-fixture-state-u-s-senator-class-2';
+    const knownMeta = stageMeta('s02-known', 'ZZ', { finished_at: '2026-11-19T00:00:00.000Z' });
+    const stale = [
+      election(house, '2026-11-03'),
+      election(house, '2028-11-07'),
+      election(senate, '2030-11-05'),
+      election(other, '2026-11-03'),
+    ];
+    const dated = [
+      election(house, '2028-08-04', {
+        source_key: `${house}|2028-08-04|primary|republican`,
+        kind: 'primary',
+        party: 'republican',
+      }),
+      election(house, '2028-11-07'),
+      election(senate, '2030-11-05'),
+    ];
+    const out = assemble(
+      inputs(
+        stateInputs({
+          known: {
+            meta: knownMeta,
+            offices: [office(house), office(senate), office(other)],
+            elections: stale,
+          },
+          expand: {
+            meta: stageMeta('s04-expand', 'ZZ', { finished_at: '2026-11-20T00:00:00.000Z' }),
+            elections: dated,
+          },
+        }),
+      ),
+    );
+    const state = out.states[0];
+    expect(state?.rows.elections).toEqual([stale[3], ...dated]);
+    expect(state?.counts['known_elections_superseded']).toBe(3);
+    expect(state?.origins.get(`elections|${house}|2028-11-07|general|`)?.origin).toBe('s04-expand');
+    expect(state?.origins.get(`elections|${house}|2026-11-03|general|`)).toBeUndefined();
+    const check = integrityCheck(combineRows(out.states), new Map());
+    expect(check.detail).not.toContain('duplicate.elections');
   });
 
   it('a floterial district reaches the bundle', () => {
