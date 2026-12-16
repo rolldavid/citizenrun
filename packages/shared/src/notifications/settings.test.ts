@@ -19,6 +19,9 @@ const TABLE_ORDER = [
   'new_filing',
   'public_declaration',
   'claim_prompt',
+  'new_registration',
+  'new_vote',
+  'new_money',
   'deadline_reminder',
   'deadline_changed',
   'claim_decision',
@@ -135,6 +138,36 @@ describe('resolveNotificationSetting', () => {
     expect(resolveNotificationSetting(stored, 'account_notice', 'push')).toBe(false);
     expect(resolveNotificationSetting(stored, 'account_notice', 'email')).toBe(false);
     expect(resolveNotificationSetting('garbage', 'account_notice', 'email')).toBe(true);
+  });
+
+  it('registrations, votes and new money push by default and have no email', () => {
+    for (const type of ['new_registration', 'new_vote', 'new_money'] as const) {
+      expect(NOTIFICATION_SETTING_DEFAULTS[type], type).toEqual({ push: true, email: null });
+      expect(resolveNotificationSetting({}, type, 'push'), type).toBe(true);
+      expect(resolveNotificationSetting({}, type, 'email'), type).toBe(false);
+      // An email stored for one of them is ignored.
+      expect(
+        resolveNotificationSetting({ [type]: { push: true, email: true } }, type, 'email'),
+        type,
+      ).toBe(false);
+      expect(resolveNotificationSetting({ [type]: { push: false } }, type, 'push'), type).toBe(
+        false,
+      );
+    }
+    const others = { new_vote: { push: false } };
+    expect(resolveNotificationSetting(others, 'new_money', 'push')).toBe(true);
+    expect(resolveNotificationSetting(others, 'new_registration', 'push')).toBe(true);
+  });
+
+  it('turning one of them off stores push only, and back on removes it', () => {
+    const off = applyNotificationSettingsUpdate(
+      {},
+      { items: [{ type: 'new_vote', push: false, email: true }] },
+    );
+    expect(off).toEqual({ new_vote: { push: false } });
+    expect(
+      applyNotificationSettingsUpdate(off, { items: [{ type: 'new_vote', push: true }] }),
+    ).toEqual({});
   });
 
   it('agrees with the full resolution for every type and channel', () => {
