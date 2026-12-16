@@ -178,7 +178,7 @@ export function RecordSection({
               {body.summary === null ? null : (
                 <View style={BODY_PART}>
                   {preview ? (
-                    <Text role="bodyStrong" selectable={true}>
+                    <Text role="body" selectable={true}>
                       {body.summary.lead}
                     </Text>
                   ) : (
