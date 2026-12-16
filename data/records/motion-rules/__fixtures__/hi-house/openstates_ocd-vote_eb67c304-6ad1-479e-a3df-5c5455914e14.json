@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-31 07:32:09.772366+00",
+      "2026-10-31 07:32:09.772392+00",
+      "{}",
+      "ocd-vote/eb67c304-6ad1-479e-a3df-5c5455914e14",
+      "",
+      "Passed Third Reading.",
+      "{passage}",
+      "2026-02-23",
+      "pass",
+      "ocd-bill/fd044451-8e0e-4079-900f-bb9d5703e18f",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "13#HB2240#2026-02-23#Passed Third Reading with Representative(s) Iwamoto voting aye with reservations; Representative(s) Souza voting no (1) and Representative(s) Cochran excused (1).  Transmitted to Senate."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "769b88d2-779f-4323-8b00-a6ff09cc6e2f",
+        "yes",
+        "48",
+        "ocd-vote/eb67c304-6ad1-479e-a3df-5c5455914e14"
+      ],
+      [
+        "09953cc0-8c29-454f-8c50-256112ed00c0",
+        "no",
+        "1",
+        "ocd-vote/eb67c304-6ad1-479e-a3df-5c5455914e14"
+      ],
+      [
+        "7c3fc57a-0d68-4b99-9010-cd3b50e927bf",
+        "not voting",
+        "1",
+        "ocd-vote/eb67c304-6ad1-479e-a3df-5c5455914e14"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-27 06:19:50.512772+00",
+      "2026-11-26 06:15:55.982606+00",
+      "{\"current_referral\": \"WAM\"}",
+      "ocd-bill/fd044451-8e0e-4079-900f-bb9d5703e18f",
+      "HB 2240",
+      "MAKING APPROPRIATIONS TO PROVIDE FOR THE EXPENSES OF THE LEGISLATURE, THE AUDITOR, THE LEGISLATIVE REFERENCE BUREAU, THE OMBUDSMAN, AND THE ETHICS COMMISSION.",
+      "{bill}",
+      "{\"Appropriations ($)\",\"Legislative Agencies\"}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-26",
+      "2026-03-23",
+      "Act 001, 03/20/2026 (Gov. Msg. No. 1101).",
+      "2026-03-06",
+      "[{\"url\": \"https://capitol.hawaii.gov/sessions/session2026/bills/GM1101_.PDF\", \"expires\": null, \"citation\": \"1\", \"effective\": null, \"publication\": \"Hawaii 2026 Acts\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5a5946f6-f9c6-4737-adc2-35ad692b7dc1",
+        "HB2240_HD1",
+        "",
+        "ocd-bill/fd044451-8e0e-4079-900f-bb9d5703e18f",
+        "{}",
+        ""
+      ],
+      [
+        "f6c92514-fb9f-401c-8d6e-9a2f5d096d77",
+        "HB2240",
+        "",
+        "ocd-bill/fd044451-8e0e-4079-900f-bb9d5703e18f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
