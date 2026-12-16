@@ -1,23 +1,34 @@
-import { BOfficeSchema } from '@citizenrun/shared';
-import type { BOffice, BResult, MeetingTime } from '@citizenrun/shared';
+import { createHash } from 'node:crypto';
+import { BOfficeSchema, BundleManifestSchema, BundlePointerSchema } from '@citizenrun/shared';
+import type { BGeometry, BOffice, BResult, BundleManifest, MeetingTime } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { NoticeRow } from '../extract/stage6-files.ts';
 import type { Evidence } from '../lib/confidence.ts';
 import { UnknownFactFieldError } from '../lib/facts.ts';
 import type { Fact } from '../lib/facts.ts';
-import { emptyRows } from './assemble.ts';
-import type { AssembledRows, OriginIndex } from './assemble.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { FULL_FILES, emptyRows } from './assemble.ts';
+import type { Assembled, AssembledRows, OriginIndex } from './assemble.ts';
 import {
+  PRECINCT_RAMP_PER_BUNDLE,
+  PreviousBundleUnreadable,
   applyDeadlineNotices,
   applyFreshness,
   applyPlausibility,
+  applyPrecinctRamp,
   deriveFitsDayJob,
   freshenRows,
   mergeFacts,
+  previousPrecincts,
 } from './merge.ts';
 import {
   FIXTURE_URL,
+  district,
   election,
+  geometry,
   jurisdiction,
   office,
   officeRef,
@@ -726,5 +737,318 @@ describe('applyPlausibility: past elections from the results history', () => {
     expect(out.rows.elections.map((e) => e.source_key)).toEqual([key]);
     expect(out.rows.filing_tracks).toEqual([]);
     expect(out.dropped).toEqual({ 'plausibility_dropped:date_in_range': 1 });
+  });
+});
+
+describe('the precinct ramp', () => {
+  type Built = {
+    rows: AssembledRows;
+    refs: (readonly [string, OfficeRefRow])[];
+    geometry: BGeometry[];
+  };
+  /** The two large cases build 70,000 and 100,000 offices. */
+  const LARGE = 30_000;
+
+  /**
+   * A rollout state with `precincts` precinct offices on one invented voting district of its county
+   * 001 (one with an election and a track), and that county's stand-in office marked `county` with
+   * its election and track, its county committee office unmarked.
+   */
+  function rolloutState(state: string, fips: string, precincts: number): Built {
+    const party = `party:${state}:${fips}001:democratic`;
+    const vtd = `tiger:vtd:${fips}001000001`;
+    const approx = `county_approx:${party}`;
+    const base = office('x', {
+      jurisdiction_key: party,
+      district_key: vtd,
+      office_type_id: 'party-precinct-committee',
+      party_selection: 'primary_ballot',
+    });
+    const rows = emptyRows();
+    const refs: (readonly [string, OfficeRefRow])[] = [];
+    // Only the marker of a ref is read: the precinct offices share one.
+    const precinctRef = officeRef(`${state.toLowerCase()}-precinct`, { ramp: 'precinct' });
+    for (let i = 0; i < precincts; i++) {
+      const slug = `${state.toLowerCase()}-precinct-${String(i)}`;
+      rows.offices.push({ ...base, source_key: slug, slug });
+      refs.push([slug, precinctRef]);
+    }
+    const first = `${state.toLowerCase()}-precinct-0`;
+    const standIn = `${state.toLowerCase()}-county-precinct`;
+    const committee = `${state.toLowerCase()}-county-committee`;
+    rows.offices.push(
+      office(standIn, {
+        jurisdiction_key: party,
+        district_key: approx,
+        office_type_id: 'party-precinct-committee',
+        party_selection: 'primary_ballot',
+      }),
+      office(committee, {
+        jurisdiction_key: party,
+        district_key: approx,
+        office_type_id: 'party-committee',
+        party_selection: 'primary_ballot',
+      }),
+    );
+    refs.push([standIn, officeRef(standIn, { ramp: 'county' })], [committee, officeRef(committee)]);
+    for (const slug of [first, standIn]) {
+      const e = election(slug, '2028-05-02', { kind: 'primary', party: 'democratic' });
+      rows.elections.push(e);
+      rows.filing_tracks.push(track(e.source_key));
+    }
+    rows.jurisdictions.push(jurisdiction(party, { kind: 'party' }));
+    rows.districts.push(
+      district(vtd, { jurisdiction_key: `state:${state}`, level: 'special' }),
+      district(approx, { jurisdiction_key: party, geometry_quality: 'county_approx' }),
+    );
+    return { rows, refs, geometry: [geometry(vtd), geometry(approx, { lookup_wkb: null })] };
+  }
+
+  function assembled(states: Record<string, Built>): Assembled {
+    const entries = Object.entries(states);
+    return {
+      states: entries.map(([state, built]) => ({
+        state,
+        rows: built.rows,
+        facts: built.rows.offices.slice(0, 1).map((row): Fact => ({
+          table: 'offices',
+          key: row.source_key,
+          field: 'filing_fee_cents',
+          value: 100,
+          origin: 's05-deadlines',
+          evidence: {
+            kind: 'computed',
+            value: 100,
+            source_url: FIXTURE_URL,
+            quote: 'Fixture fee.',
+            rule_citation: 'Fixture Code 1-2',
+            checked_at: '2026-11-01T00:00:00.000Z',
+          },
+        })),
+        origins: new Map(),
+        counts: {},
+      })),
+      givenNameAliases: [],
+      powerPhrases: [],
+      searchSynonyms: [],
+      geometry: new Map(entries.map(([state, built]) => [state, built.geometry])),
+      zipCentroids: [],
+      officeRefs: new Map(entries.flatMap(([, built]) => built.refs)),
+      assets: [],
+      electorContests: [],
+    };
+  }
+
+  function stateRows(out: Assembled, state: string): AssembledRows {
+    const found = out.states.find((s) => s.state === state);
+    if (found === undefined) throw new Error(`no state ${state}`);
+    return found.rows;
+  }
+
+  /** Each party jurisdiction's stand-in and precinct offices never sit in one bundle together. */
+  function oneFormPerCounty(out: Assembled): void {
+    for (const state of out.states) {
+      const forms = new Map<string, Set<string>>();
+      for (const row of state.rows.offices) {
+        const form = out.officeRefs.get(row.slug)?.ramp;
+        if (form === undefined) continue;
+        const seen = forms.get(row.jurisdiction_key) ?? new Set();
+        seen.add(form);
+        forms.set(row.jurisdiction_key, seen);
+      }
+      for (const seen of forms.values()) expect(seen.size).toBe(1);
+    }
+  }
+
+  it(
+    'the ramp admits states in order',
+    () => {
+      expect(PRECINCT_RAMP_PER_BUNDLE).toBe(60_000);
+      const input = assembled({
+        SD: rolloutState('SD', '46', 40_000),
+        MT: rolloutState('MT', '30', 30_000),
+        ID: rolloutState('ID', '16', 10),
+      });
+      const { assembled: out, ramp } = applyPrecinctRamp(input, ['SD', 'MT', 'ID'], {
+        offices: 0,
+        states: new Set(),
+      });
+      expect(ramp).toEqual({ previous: 0, bundle: 40_000, admitted: ['SD'], held: ['MT', 'ID'] });
+
+      // SD: its precinct form, without the county stand-in, its election or its track.
+      const sd = stateRows(out, 'SD');
+      expect(sd.offices).toHaveLength(40_001);
+      expect(sd.offices.some((o) => o.slug === 'sd-county-precinct')).toBe(false);
+      expect(sd.offices.some((o) => o.slug === 'sd-county-committee')).toBe(true);
+      expect(sd.elections.map((e) => e.office_key)).toEqual(['sd-precinct-0']);
+      expect(sd.filing_tracks).toHaveLength(1);
+      expect(sd.districts.map((d) => d.source_key)).toContain('tiger:vtd:46001000001');
+      expect(out.geometry.get('SD')?.map((g) => g.source_key)).toContain('tiger:vtd:46001000001');
+
+      // MT, held: its county form is kept and its precinct form, districts and geometry left out.
+      const mt = stateRows(out, 'MT');
+      expect(mt.offices.map((o) => o.slug)).toEqual(['mt-county-precinct', 'mt-county-committee']);
+      expect(mt.elections.map((e) => e.office_key)).toEqual(['mt-county-precinct']);
+      expect(mt.filing_tracks.map((t) => t.election_key)).toEqual([
+        'mt-county-precinct|2028-05-02|general|',
+      ]);
+      expect(mt.districts.map((d) => d.source_key)).toEqual([
+        'county_approx:party:MT:30001:democratic',
+      ]);
+      expect(out.geometry.get('MT')?.map((g) => g.source_key)).toEqual([
+        'county_approx:party:MT:30001:democratic',
+      ]);
+      // A fact of a left-out office goes with it.
+      expect(out.states.find((s) => s.state === 'MT')?.facts).toEqual([]);
+
+      // ID would fit, but a state after the first one held waits for it.
+      expect(stateRows(out, 'ID').offices.map((o) => o.slug)).toEqual([
+        'id-county-precinct',
+        'id-county-committee',
+      ]);
+      oneFormPerCounty(out);
+
+      // The next bundle, with SD carried, admits MT within P + 60,000.
+      const next = applyPrecinctRamp(input, ['SD', 'MT', 'ID'], {
+        offices: 40_000,
+        states: new Set(['SD']),
+      });
+      expect(next.ramp).toEqual({
+        previous: 40_000,
+        bundle: 70_010,
+        admitted: ['SD', 'MT', 'ID'],
+        held: [],
+      });
+      oneFormPerCounty(next.assembled);
+    },
+    LARGE,
+  );
+
+  it(
+    'a state once carried stays',
+    () => {
+      const input = assembled({
+        SD: rolloutState('SD', '46', 40_000),
+        MT: rolloutState('MT', '30', 60_001),
+      });
+      const { assembled: out, ramp } = applyPrecinctRamp(input, ['MT', 'SD'], {
+        offices: 40_000,
+        states: new Set(['SD']),
+      });
+      // MT comes first in the rollout but would pass P + 60,000; SD, carried, stays.
+      expect(ramp).toEqual({ previous: 40_000, bundle: 40_000, admitted: ['SD'], held: ['MT'] });
+      expect(stateRows(out, 'SD').offices).toHaveLength(40_001);
+      expect(stateRows(out, 'MT').offices).toHaveLength(2);
+
+      // A carried state stays even when its own offices pass the cap.
+      const grown = assembled({ SD: rolloutState('SD', '46', 50) });
+      const kept = applyPrecinctRamp(grown, ['SD'], { offices: 40, states: new Set(['SD']) }, 0);
+      expect(kept.ramp).toEqual({ previous: 40, bundle: 50, admitted: ['SD'], held: [] });
+      expect(stateRows(kept.assembled, 'SD').offices).toHaveLength(51);
+      oneFormPerCounty(out);
+      oneFormPerCounty(kept.assembled);
+    },
+    LARGE,
+  );
+
+  it('no ramp marker in a row', () => {
+    const input = assembled({
+      SD: rolloutState('SD', '46', 3),
+      MT: rolloutState('MT', '30', 2),
+    });
+    const { assembled: out } = applyPrecinctRamp(
+      input,
+      ['SD', 'MT'],
+      { offices: 0, states: new Set() },
+      3,
+    );
+    for (const state of out.states) {
+      for (const file of FULL_FILES) {
+        for (const row of state.rows[file]) {
+          expect(JSON.stringify(row)).not.toContain('"ramp"');
+        }
+      }
+      for (const row of state.rows.offices) {
+        expect(BOfficeSchema.parse(row)).toEqual(row);
+      }
+    }
+    // The marker stays in the stage-internal refs, which are never a bundle file.
+    expect(out.officeRefs.get('sd-precinct-0')?.ramp).toBe('precinct');
+  });
+
+  it('previousPrecincts reads P and its states from the published offices file', async () => {
+    const bucket = createMemoryBucket();
+    expect(await previousPrecincts({ bucket })).toEqual({ offices: 0, states: new Set() });
+
+    const version = '20261201T020000Z-full';
+    const rows: BOffice[] = [
+      office('sd-a', {
+        jurisdiction_key: 'party:SD:46001:democratic',
+        district_key: 'tiger:vtd:46001000001',
+        office_type_id: 'party-precinct-committee',
+      }),
+      office('sd-b', {
+        jurisdiction_key: 'party:SD:46001:republican',
+        district_key: 'tiger:vtd:46001000001',
+        office_type_id: 'party-precinct-committee',
+      }),
+      office('mt-stand-in', {
+        jurisdiction_key: 'party:MT:30001:democratic',
+        district_key: 'county_approx:party:MT:30001:democratic',
+        office_type_id: 'party-precinct-committee',
+      }),
+      office('zz-commission'),
+    ];
+    const bytes = encodeNdjsonGz(rows);
+    await bucket.putBytes(`bundles/${version}/offices.ndjson.gz`, bytes, 'application/gzip');
+    const manifest: BundleManifest = {
+      format: 'citizenrun-bundle',
+      kind: 'full',
+      version,
+      schema_version: 1,
+      schema_revision: 24,
+      created_at: '2026-12-01T02:00:00.000Z',
+      git_sha: 'f'.repeat(40),
+      geometry_version: null,
+      tiger_vintage: null,
+      states: ['MT', 'SD'],
+      files: [
+        {
+          name: 'offices',
+          state: null,
+          path: 'offices.ndjson.gz',
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+          bytes: bytes.byteLength,
+          rows: rows.length,
+        },
+      ],
+      assets: [],
+      datasets: {},
+      checks: [],
+      filing_sources: [],
+      two_source_fields: 0,
+      coverage_path: null,
+      attribution_path: null,
+    };
+    await bucket.putJson(`bundles/${version}/manifest.json`, manifest, BundleManifestSchema);
+    await bucket.putJson(
+      bucketKeys.pointer('full'),
+      {
+        kind: 'full',
+        version,
+        manifest: `bundles/${version}/manifest.json`,
+        published_at: '2026-12-01T02:10:00.000Z',
+      },
+      BundlePointerSchema,
+    );
+    expect(await previousPrecincts({ bucket })).toEqual({ offices: 2, states: new Set(['SD']) });
+
+    // A changed offices file is refused, never read as no precinct offices.
+    await bucket.putBytes(
+      `bundles/${version}/offices.ndjson.gz`,
+      encodeNdjsonGz(rows.slice(2)),
+      'application/gzip',
+    );
+    await expect(previousPrecincts({ bucket })).rejects.toBeInstanceOf(PreviousBundleUnreadable);
   });
 });

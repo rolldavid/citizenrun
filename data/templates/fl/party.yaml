@@ -87,6 +87,7 @@ party_committee:
       district: null
       wikidata_position: null
       roster_url: null
+      per_precinct: true
       placeholder: true
     # The Republican Party's state committeeman and state committeewoman of each county, elected
     # countywide at the same primary; the Democratic Party's are chosen by its own rules and are not

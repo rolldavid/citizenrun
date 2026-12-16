@@ -792,6 +792,9 @@ export function withCommonMethods(
   return bucket;
 }
 
+/** The prefix of fetched pages a dry run keeps in memory so that it can read them back. */
+const DRY_RUN_PAGE_PREFIX = 'cache/';
+
 /** A dry-run counter: every write adds its key's top-level prefix, one object and its bytes. */
 export function dryRunCounter(): {
   counts: DryRunCounts;
@@ -928,8 +931,10 @@ function toReadable(body: unknown): Readable {
 
 /**
  * The bucket over S3 (`createS3Client`, as the worker calls it). With `dryRun`, every write method
- * writes nothing and adds the key's top-level prefix, object count and bytes to `dryRunCounts()`.
- * Nothing here logs a key under `raw/` or any object's content.
+ * writes nothing and adds the key's top-level prefix, object count and bytes to `dryRunCounts()`;
+ * a fetched page the run writes whole under `cache/` is kept in memory for the rest of the run, so
+ * the dry run can read the page it fetched. Nothing here logs a key under `raw/` or any object's
+ * content.
  */
 export function createDataBucket(
   config: BucketConfig,
@@ -944,12 +949,21 @@ export function createDataBucket(
   });
   const bucket = config.bucket;
   const counter = dryRunCounter();
+  const dryPages = new Map<string, { body: Uint8Array; contentType: string; at: Date }>();
 
   return withCommonMethods(
     {
       name: bucket,
       dryRun: opts.dryRun,
       async getStream(key) {
+        const page = dryPages.get(key);
+        if (page !== undefined) {
+          return {
+            body: Readable.from([Buffer.from(page.body)]),
+            contentType: page.contentType,
+            size: page.body.byteLength,
+          };
+        }
         try {
           const result = await withStoreRetry(() =>
             client.send(new GetObjectCommand({ Bucket: bucket, Key: key })),
@@ -970,6 +984,9 @@ export function createDataBucket(
         const sha256 = sha256Hex(body);
         if (opts.dryRun) {
           counter.add(key, body.byteLength);
+          if (key.startsWith(DRY_RUN_PAGE_PREFIX)) {
+            dryPages.set(key, { body: Uint8Array.from(body), contentType, at: new Date() });
+          }
           return { sha256, bytes: body.byteLength };
         }
         await withStoreRetry(() =>
@@ -994,6 +1011,15 @@ export function createDataBucket(
         return multipartOrSingle(client, bucket, key, body, contentType);
       },
       async head(key) {
+        const page = dryPages.get(key);
+        if (page !== undefined) {
+          return {
+            key,
+            size: page.body.byteLength,
+            lastModified: page.at,
+            contentType: page.contentType,
+          };
+        }
         try {
           const result = await withStoreRetry(() =>
             client.send(new HeadObjectCommand({ Bucket: bucket, Key: key })),
@@ -1038,6 +1064,7 @@ export function createDataBucket(
       },
       async delete(keys) {
         if (opts.dryRun) {
+          for (const key of keys) dryPages.delete(key);
           return;
         }
         for (let start = 0; start < keys.length; start += DELETE_BATCH) {
