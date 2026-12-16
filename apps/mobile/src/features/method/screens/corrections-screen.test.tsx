@@ -221,6 +221,15 @@ describe('CorrectionsScreenView', () => {
       'November 4, 2026',
       'October 28, 2026',
     ]);
+    // Each row starts with its day, worded, before what changed.
+    expect(drawn.map((row) => row.querySelector<HTMLElement>('[dir="auto"]')?.textContent)).toEqual(
+      [
+        'Wednesday, November 18, 2026',
+        'Thursday, November 12, 2026',
+        'Wednesday, November 4, 2026',
+        'Wednesday, October 28, 2026',
+      ],
+    );
     // The two kinds read their own sentences.
     expect(drawn[0]?.textContent).toContain('Label changed on');
     expect(drawn[1]?.textContent).toContain(

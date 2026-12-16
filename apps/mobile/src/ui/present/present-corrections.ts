@@ -21,7 +21,8 @@ export function presentCorrection(
     return null;
   }
   return {
-    date: t('date', { date: item.date }),
+    // Named with its catalog: a caller's own catalog comes first in its translate function.
+    date: t('date', { date: item.date, ns: 'common' }),
     subject: { label: item.subject.name, href: item.subject.href },
     line,
   };
