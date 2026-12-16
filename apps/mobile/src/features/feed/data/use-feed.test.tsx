@@ -462,4 +462,29 @@ describe('useFeed', () => {
     expect(cachedPages(hook)).toEqual([FRESH]);
     expect(hook.result.current.pages).toEqual([FRESH]);
   });
+
+  it('discards an old cursor started directly on the query during a pull', async () => {
+    serveFeed();
+    const hook = await mountWithFirstPage();
+    const releasePull = holdWhere((url) => url.searchParams.has('refresh'));
+    act(hook.result.current.pullRefresh);
+    await waitFor(() => {
+      expect(feedRequests()).toHaveLength(2);
+    });
+    const releaseCursor = holdWhere(byCursor);
+    const cursor = hook.result.current.query.fetchNextPage();
+    await waitFor(() => {
+      expect(hook.result.current.query.isFetchingNextPage).toBe(true);
+    });
+    releasePull();
+    await waitFor(() => {
+      expect(hook.result.current.refreshing).toBe(false);
+    });
+    await act(async () => {
+      releaseCursor();
+      await cursor;
+    });
+    expect(cachedPages(hook)).toEqual([FRESH]);
+    expect(feedRequests()).toHaveLength(3);
+  });
 });

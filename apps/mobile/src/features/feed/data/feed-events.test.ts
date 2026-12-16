@@ -295,6 +295,24 @@ describe('createFeedEventTracker', () => {
     );
   });
 
+  it('does not retry an accepted batch when the response stream breaks', async () => {
+    configureTestApiClient();
+    const response = new Response(null, { status: 200 });
+    vi.spyOn(response, 'json').mockRejectedValue(new TypeError('Stream closed'));
+    const fetch = vi.fn().mockResolvedValue(response);
+    vi.stubGlobal('fetch', fetch);
+    const delivery = createFeedEventTracker({
+      send: sendBatch,
+      now: Date.now,
+      newSessionId: () => SNAPSHOT,
+      subscribeAppState: () => () => undefined,
+    });
+    delivery.record({ ...originOf(1), event: 'follow', value: null });
+    await delivery.flush('interval');
+    await delivery.flush('background');
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('retry outcomes go back to the head of the queue', async () => {
     script.push(() => Promise.resolve('retry'));
     follow(0);

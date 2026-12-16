@@ -11,12 +11,68 @@ import type {
   UserSummary,
 } from '@citizenrun/shared';
 
+import { replayOptimisticChanges, writeCachePatch } from './optimistic';
 import type { CachePlace } from './optimistic';
 
 // The feed's cache shapes and the patches the optimistic toggles apply to them. The feed and the
 // suggestions are patched in place and never invalidated (D-179).
 
 export type FeedInfiniteData = InfiniteData<FeedPage, string | undefined>;
+
+type FeedEdit = (data: FeedInfiniteData) => FeedInfiniteData;
+// A cursor belongs to the current snapshot. Keep one confirmed edit per field until
+// a first page requested after that edit replaces the snapshot.
+const confirmed = new WeakMap<Query, Map<string, FeedEdit>>();
+
+function remember(query: Query, field: string, edit: FeedEdit): void {
+  const edits = confirmed.get(query) ?? new Map<string, FeedEdit>();
+  edits.set(field, edit);
+  confirmed.set(query, edits);
+}
+
+/** Keep a successful local edit even when the affected item is on a page still loading. */
+export function commitFeedEdit(query: Query, field: string, edit: FeedEdit): void {
+  remember(query, field, edit);
+  if (query.state.data === undefined) return;
+  void query.cancel({ revert: true });
+  writeCachePatch(query, edit(query.state.data as FeedInfiniteData));
+}
+
+/** Capture which confirmations the new request can already know about. */
+export function startFeedReplacement(query: Query): (data: FeedInfiniteData) => FeedInfiniteData {
+  const previous = new Map(confirmed.get(query));
+  return (data) => {
+    const edits = confirmed.get(query);
+    for (const [field, edit] of previous) {
+      if (edits?.get(field) === edit) edits.delete(field);
+    }
+    return reconcileFeedRead(query, data);
+  };
+}
+
+/** Apply edits only to the received pages. For a cursor, extend each pending
+ * toggle's before/after snapshots with the corresponding version of the new page. */
+export function reconcileFeedRead(
+  query: Query,
+  data: FeedInfiniteData,
+  append = false,
+): FeedInfiniteData {
+  const current = query.state.data as FeedInfiniteData | undefined;
+  const offset = append && current ? current.pages.length : 0;
+  if (offset && offset >= data.pages.length) return current ?? data;
+  let received =
+    offset > 0
+      ? { pages: data.pages.slice(offset), pageParams: data.pageParams.slice(offset) }
+      : data;
+  for (const edit of confirmed.get(query)?.values() ?? []) received = edit(received);
+  const merge = (previous: unknown, incoming: unknown): FeedInfiniteData => {
+    const next = incoming as FeedInfiniteData;
+    if (!offset || !previous) return next;
+    const prior = previous as FeedInfiniteData;
+    return { pages: [...prior.pages, ...next.pages], pageParams: data.pageParams };
+  };
+  return merge(current, replayOptimisticChanges(query, received, merge));
+}
 
 export type FeedEntityPatch =
   | { entity: 'office'; id: string; following?: boolean; bookmarked?: boolean; running?: boolean }
@@ -238,31 +294,33 @@ export function feedCachePlaces(patch: FeedEntityPatch): readonly CachePlace[] {
   const field = [
     patch.entity,
     patch.id,
-    patch.entity === 'office' && patch.bookmarked !== undefined ? 'bookmark' : 'toggle',
+    patch.entity === 'office' && patch.bookmarked !== undefined
+      ? 'bookmark'
+      : patch.entity === 'office' && patch.running !== undefined
+        ? 'running'
+        : 'toggle',
   ].join(':');
+  const apply = (data: FeedInfiniteData, value = patch) =>
+    updateFeedItems(data, (item) => patchFeedItem(item, value));
   return [
     {
       field,
       filters: { queryKey: feedQueryKey() },
-      confirm: (data, response) => {
-        if (
-          patch.entity !== 'post' ||
-          !data ||
-          typeof response !== 'object' ||
-          !response ||
-          !('likeCount' in response) ||
-          typeof response.likeCount !== 'number'
-        ) {
-          return data;
-        }
-        const confirmed = { ...patch, likeCount: response.likeCount };
-        return updateFeedItems(data as FeedInfiniteData, (item) => patchFeedItem(item, confirmed));
+      replayOnRead: true,
+      confirm: (query, data, response) => {
+        const value =
+          patch.entity === 'post' &&
+          typeof response === 'object' &&
+          response !== null &&
+          'likeCount' in response &&
+          typeof response.likeCount === 'number'
+            ? { ...patch, likeCount: response.likeCount }
+            : patch;
+        const edit: FeedEdit = (feed) => apply(feed, value);
+        remember(query, field, edit);
+        return data === undefined ? data : edit(data as FeedInfiniteData);
       },
-      patch: (data) =>
-        data === undefined
-          ? data
-          : // the only value cached under the feed's key
-            updateFeedItems(data as FeedInfiniteData, (item) => patchFeedItem(item, patch)),
+      patch: (data) => (data === undefined ? data : apply(data as FeedInfiniteData)),
     },
     {
       filters: { queryKey: suggestionsQueryKeyPrefix() },
@@ -280,13 +338,14 @@ export function applyFeedPatch(client: QueryClient, patch: FeedEntityPatch): voi
   for (const place of feedCachePlaces(patch)) {
     for (const query of client.getQueryCache().findAll(place.filters)) {
       if (query.state.data !== undefined) void query.cancel({ revert: true });
+      const data = query.state.data;
+      writeCachePatch(query, place.confirm?.(query, data, undefined) ?? place.patch(data));
     }
-    client.setQueriesData(place.filters, place.patch);
   }
 }
 
 export type FeedCacheSnapshot = readonly (readonly [QueryKey, unknown])[];
-const owners = new WeakMap<FeedCacheSnapshot, Query[]>();
+const owners = new WeakMap<FeedCacheSnapshot, { query: Query; edits: Map<string, FeedEdit> }[]>();
 
 /** The current value of every cached feed and suggestions query, for a rollback. */
 export function snapshotFeedCaches(client: QueryClient): FeedCacheSnapshot {
@@ -296,16 +355,20 @@ export function snapshotFeedCaches(client: QueryClient): FeedCacheSnapshot {
     ...cache.findAll({ queryKey: suggestionsQueryKeyPrefix() }),
   ];
   const snapshot: FeedCacheSnapshot = queries.map((query) => [query.queryKey, query.state.data]);
-  owners.set(snapshot, queries);
+  owners.set(
+    snapshot,
+    queries.map((query) => ({ query, edits: new Map(confirmed.get(query)) })),
+  );
   return snapshot;
 }
 
 export function restoreFeedCaches(client: QueryClient, snapshot: FeedCacheSnapshot): void {
   const queries = owners.get(snapshot);
-  for (const [index, [key, data]] of snapshot.entries()) {
-    const query = queries?.[index];
-    if (query && client.getQueryCache().get(query.queryHash) === query) {
-      client.setQueryData(key, data);
+  for (const [index, [, data]] of snapshot.entries()) {
+    const owner = queries?.[index];
+    if (owner && client.getQueryCache().get(owner.query.queryHash) === owner.query) {
+      confirmed.set(owner.query, new Map(owner.edits));
+      writeCachePatch(owner.query, data);
     }
   }
 }

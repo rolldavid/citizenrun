@@ -13,6 +13,7 @@ import {
   fixtureFeedPage,
   fixtureFeedPost,
   fixtureFeedUser,
+  fixtureFeedUuid,
   issueSpotlightItem,
   officeSuggestion,
   postItem,
@@ -29,6 +30,7 @@ import { renderHookWithClient } from '@/test/render-hook';
 import { useAsideSuggestions } from './use-aside';
 import { useFeed } from './use-feed';
 import { useFeedToggles } from './use-feed-toggles';
+import { useHideFeedItem } from './use-hide-feed-item';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
@@ -59,13 +61,26 @@ const LIKE_PATH = `/v1/posts/${POST.id}/like`;
 const USER_FOLLOW_PATH = `/v1/users/${AUTHOR.id}/follow`;
 const SUGGESTIONS_KEY = getListSuggestionsQueryKey({ limit: 3 });
 
+const OFFICE_ITEM = runAgainstItem(0, OFFICE);
 const FEED_PAGE = fixtureFeedPage([
-  runAgainstItem(0, OFFICE),
+  OFFICE_ITEM,
   postItem(1, POST),
   issueSpotlightItem(2, [OTHER, OFFICE, fixtureFeedOffice(54)]),
   deadlineItem(3, OTHER),
 ]);
 const SUGGESTIONS: Page<SuggestionView> = { items: [officeSuggestion(OFFICE)], nextCursor: null };
+const SECOND_POST = fixtureFeedPost(55, { author: AUTHOR });
+const NEXT_PAGE = fixtureFeedPage([postItem(4, SECOND_POST)]);
+const HIDE_TARGET = {
+  snapshotId: FEED_PAGE.snapshotId,
+  position: 0,
+  itemKey: OFFICE_ITEM.key,
+};
+const HIDE: StubRoute = {
+  method: 'POST',
+  path: '/v1/feed/hide',
+  reply: { kind: 'empty', status: 204 },
+};
 
 let stub: ApiStub;
 const failures: OptimisticFailure[] = [];
@@ -89,7 +104,11 @@ afterEach(() => {
 
 /** The feed as Home reads it, its toggles, and the right column's suggestions in the cache. */
 async function mount() {
-  const hook = renderHookWithClient(() => ({ feed: useFeed(), toggles: useFeedToggles() }));
+  const hook = renderHookWithClient(() => ({
+    feed: useFeed(),
+    toggles: useFeedToggles(),
+    ...useHideFeedItem(),
+  }));
   await waitFor(() => {
     expect(hook.result.current.feed.pages).toHaveLength(1);
   });
@@ -97,7 +116,7 @@ async function mount() {
   return hook;
 }
 
-type Hook = Awaited<ReturnType<typeof mount>>;
+type Hook = Pick<Awaited<ReturnType<typeof mount>>, 'client'>;
 
 function items(hook: Hook): FeedItem[] {
   const data = hook.client.getQueryData<FeedInfiniteData>(feedQueryKey());
@@ -122,6 +141,12 @@ function cachedPost(hook: Hook): PostView | undefined {
   return item?.type === 'post' ? item.post : undefined;
 }
 
+function authorFollows(hook: Hook): boolean[] {
+  return items(hook).flatMap((item) =>
+    item.type === 'post' ? [item.post.author.viewer.following] : [],
+  );
+}
+
 function feedRequests(): number {
   return stub.requests.filter((request) => request.path === FEED_PATH).length;
 }
@@ -142,6 +167,245 @@ function holdRequests(path?: string): () => void {
 }
 
 describe('useFeedToggles', () => {
+  it.each(['pullRefresh', 'reload'] as const)(
+    'keeps confirmed edits and accepts new content from a delayed %s',
+    async (method) => {
+      const replacement = fixtureFeedPage(
+        [...FEED_PAGE.items, ...NEXT_PAGE.items],
+        null,
+        fixtureFeedUuid(56),
+      );
+      serve([
+        {
+          method: 'GET',
+          path: FEED_PATH,
+          reply: (_, index) => json(200, index ? replacement : FEED_PAGE),
+        },
+        { method: 'POST', path: USER_FOLLOW_PATH, reply: json(200, { following: true }) },
+        { method: 'POST', path: LIKE_PATH, reply: json(200, { liked: true, likeCount: 27 }) },
+        HIDE,
+      ]);
+      const hook = await mount();
+      const release = holdRequests(method === 'reload' ? FEED_PATH : '?refresh=1');
+      act(() => {
+        hook.result.current.feed[method]();
+      });
+      await waitFor(() => {
+        expect(feedRequests()).toBe(2);
+      });
+      await act(async () => {
+        hook.result.current.toggles.toggleUserFollow(AUTHOR);
+        hook.result.current.toggles.toggleLike(POST);
+        hook.result.current.toggles.markRunning(OFFICE.id);
+        await expect(hook.result.current.hide(HIDE_TARGET)).resolves.toEqual({ ok: true });
+      });
+      await waitFor(() => {
+        expect(hook.client.isMutating()).toBe(0);
+      });
+      release();
+      await waitFor(() => {
+        expect(hook.result.current.feed.pages[0]?.snapshotId).toBe(replacement.snapshotId);
+      });
+      expect(items(hook).map((item) => item.key)).not.toContain(HIDE_TARGET.itemKey);
+      expect(authorFollows(hook)).toEqual([true, true]);
+      expect(cachedPost(hook)).toMatchObject({ viewer: { liked: true }, counts: { likes: 27 } });
+      expect(officeViewers(hook, OFFICE.id).map((v) => v.running)).toEqual([true]);
+      expect(feedRequests()).toBe(2);
+    },
+  );
+
+  it('rolls a pending like back to the replacement page count without undoing a hide', async () => {
+    const updated = { ...POST, counts: { ...POST.counts, likes: 39 } };
+    serve([
+      {
+        method: 'GET',
+        path: FEED_PATH,
+        reply: (_, index) =>
+          json(
+            200,
+            index
+              ? fixtureFeedPage([OFFICE_ITEM, postItem(1, updated)], null, fixtureFeedUuid(57))
+              : FEED_PAGE,
+          ),
+      },
+      { method: 'POST', path: LIKE_PATH, reply: apiError(500, 'internal') },
+      HIDE,
+    ]);
+    const hook = await mount();
+    const release = holdRequests(LIKE_PATH);
+    act(() => {
+      hook.result.current.toggles.toggleLike(POST);
+    });
+    await waitFor(() => {
+      expect(cachedPost(hook)?.viewer.liked).toBe(true);
+    });
+    act(() => {
+      hook.result.current.feed.reload();
+    });
+    await waitFor(() => {
+      expect(cachedPost(hook)?.counts.likes).toBe(40);
+    });
+    await act(async () => {
+      await hook.result.current.hide(HIDE_TARGET);
+    });
+    release();
+    await waitFor(() => {
+      expect(failures).toHaveLength(1);
+    });
+    expect(items(hook)).toEqual([postItem(1, updated)]);
+  });
+
+  it.each(['pending', 'confirmed', 'failed'] as const)(
+    'reconciles the same author on another post when the follow is %s',
+    async (order) => {
+      serve([
+        {
+          method: 'GET',
+          path: FEED_PATH,
+          reply: (_, index) => json(200, index ? NEXT_PAGE : { ...FEED_PAGE, nextCursor: 'next' }),
+        },
+        {
+          method: 'POST',
+          path: USER_FOLLOW_PATH,
+          reply: order === 'failed' ? apiError(500, 'internal') : json(200, { following: true }),
+        },
+      ]);
+      const hook = await mount();
+      const release = holdRequests(order === 'confirmed' ? '?cursor=next' : USER_FOLLOW_PATH);
+      act(() => {
+        if (order === 'confirmed') hook.result.current.feed.fetchNext();
+        hook.result.current.toggles.toggleUserFollow(AUTHOR);
+      });
+      await waitFor(() => {
+        expect(authorFollows(hook)).toEqual([true]);
+      });
+      if (order === 'confirmed') {
+        await waitFor(() => {
+          expect(hook.client.isMutating()).toBe(0);
+        });
+        release();
+      } else {
+        act(() => {
+          hook.result.current.feed.fetchNext();
+        });
+      }
+      await waitFor(() => {
+        expect(hook.result.current.feed.pages).toHaveLength(2);
+      });
+      expect(authorFollows(hook)).toEqual([true, true]);
+      release();
+      await waitFor(() => {
+        expect(hook.client.isMutating()).toBe(0);
+      });
+      expect(authorFollows(hook)).toEqual(order === 'failed' ? [false, false] : [true, true]);
+    },
+  );
+
+  it('preserves the failed cursor through local changes until a successful retry', async () => {
+    serve([
+      {
+        method: 'GET',
+        path: FEED_PATH,
+        reply: (_, index) =>
+          index === 1
+            ? apiError(429, 'rate_limited')
+            : json(200, index ? NEXT_PAGE : { ...FEED_PAGE, nextCursor: 'next' }),
+      },
+      { method: 'POST', path: FOLLOW_PATH, reply: json(200, { following: true }) },
+      { method: 'POST', path: LIKE_PATH, reply: apiError(500, 'internal') },
+      HIDE,
+    ]);
+    const hook = await mount();
+    act(() => {
+      hook.result.current.feed.fetchNext();
+    });
+    await waitFor(() => {
+      expect(hook.result.current.feed.query.isFetchNextPageError).toBe(true);
+    });
+    const error = hook.result.current.feed.query.error;
+    const checkError = () => {
+      expect(hook.client.getQueryState(feedQueryKey())?.error).toBe(error);
+      expect(hook.result.current.feed.query.isFetchNextPageError).toBe(true);
+      expect(feedRequests()).toBe(2);
+    };
+    act(() => {
+      hook.result.current.toggles.toggleOfficeFollow(OFFICE);
+    });
+    await waitFor(() => {
+      expect(officeViewers(hook, OFFICE.id)[0]?.following).toBe(true);
+    });
+    checkError();
+    act(() => {
+      hook.result.current.toggles.toggleLike(POST);
+    });
+    await waitFor(() => {
+      expect(failures).toHaveLength(1);
+    });
+    checkError();
+    act(() => {
+      hook.result.current.toggles.markRunning(OFFICE.id);
+    });
+    checkError();
+    await act(async () => {
+      await expect(hook.result.current.hide(HIDE_TARGET)).resolves.toEqual({ ok: true });
+    });
+    checkError();
+    act(() => {
+      hook.result.current.feed.retryNext();
+    });
+    await waitFor(() => {
+      expect(hook.result.current.feed.pages).toHaveLength(2);
+    });
+    expect(hook.result.current.feed.query.isFetchNextPageError).toBe(false);
+    expect(hook.result.current.feed.query.error).toBeNull();
+    expect(stub.requests.at(-1)?.query).toEqual({ cursor: 'next' });
+  });
+
+  it('keeps the newer unfollow across a late follow and cursor, then accepts a fresh read', async () => {
+    const followed = { ...AUTHOR, viewer: { ...AUTHOR.viewer, following: true } };
+    const page = fixtureFeedPage([postItem(4, { ...SECOND_POST, author: followed })]);
+    serve([
+      {
+        method: 'GET',
+        path: FEED_PATH,
+        reply: (_, index) => json(200, index ? page : { ...FEED_PAGE, nextCursor: 'next' }),
+      },
+      { method: 'POST', path: USER_FOLLOW_PATH, reply: json(200, { following: true }) },
+      { method: 'DELETE', path: USER_FOLLOW_PATH, reply: json(200, { following: false }) },
+    ]);
+    const hook = await mount();
+    const send = globalThis.fetch;
+    const releaseFollow = holdRequests(USER_FOLLOW_PATH);
+    act(() => {
+      hook.result.current.toggles.toggleUserFollow(AUTHOR);
+    });
+    await waitFor(() => {
+      expect(stub.requests.at(-1)?.method).toBe('POST');
+    });
+    vi.stubGlobal('fetch', send);
+    const releasePage = holdRequests('?cursor=next');
+    act(() => {
+      hook.result.current.feed.fetchNext();
+      hook.result.current.toggles.toggleUserFollow(followed);
+    });
+    await waitFor(() => {
+      expect(hook.client.isMutating()).toBe(1);
+      expect(authorFollows(hook)).toEqual([false]);
+    });
+    releaseFollow();
+    await waitFor(() => {
+      expect(hook.client.isMutating()).toBe(0);
+    });
+    releasePage();
+    await waitFor(() => {
+      expect(authorFollows(hook)).toEqual([false, false]);
+    });
+    act(hook.result.current.feed.reload);
+    await waitFor(() => {
+      expect(authorFollows(hook)).toEqual([true]);
+    });
+  });
+
   it('a follow patches the feed at once and sends E-OFF-04', async () => {
     serve([{ method: 'POST', path: FOLLOW_PATH, reply: json(200, { following: true }) }]);
     const hook = await mount();

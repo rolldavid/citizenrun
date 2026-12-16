@@ -4,8 +4,7 @@ import { useDeletePost, useRemoveMyTag } from '@citizenrun/shared/api';
 import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { feedQueryKey, updateFeedItems } from '@/lib/optimistic-feed';
-import type { FeedInfiniteData } from '@/lib/optimistic-feed';
+import { commitFeedEdit, feedQueryKey, updateFeedItems } from '@/lib/optimistic-feed';
 
 import { removeFeedItemsByKey } from './feed-pages';
 
@@ -59,16 +58,15 @@ export function useDeleteFeedPost(): {
   const send = useCallback(
     async (postId: string, itemKey: string | null): Promise<PostActionResult> => {
       if (!onlineManager.isOnline()) return { ok: false, code: 'internal' };
+      const cache = client.getQueryCache();
+      const query = cache.find({ queryKey: feedQueryKey() });
       try {
         await mutateAsync({ id: postId });
       } catch (caught) {
         return refusal(caught);
       }
-      if (itemKey !== null) {
-        client.setQueryData<FeedInfiniteData>(
-          feedQueryKey(),
-          (d) => d && removeFeedItemsByKey(d, itemKey),
-        );
+      if (itemKey !== null && query && cache.get(query.queryHash) === query) {
+        commitFeedEdit(query, `delete:${itemKey}`, (data) => removeFeedItemsByKey(data, itemKey));
       }
       return { ok: true };
     },
@@ -86,16 +84,19 @@ export function useRemoveFeedTag(): {
   const send = useCallback(
     async (postId: string, viewerId: string): Promise<PostActionResult> => {
       if (!onlineManager.isOnline()) return { ok: false, code: 'internal' };
+      const cache = client.getQueryCache();
+      const queries = cache.findAll({ queryKey: feedQueryKey() });
       try {
         await mutateAsync({ id: postId });
       } catch (caught) {
         return refusal(caught);
       }
       const dropTag = (item: FeedItem): FeedItem => dropViewerTag(item, postId, viewerId);
-      client.setQueriesData<FeedInfiniteData>(
-        { queryKey: feedQueryKey() },
-        (d) => d && updateFeedItems(d, dropTag),
-      );
+      for (const query of queries) {
+        if (cache.get(query.queryHash) === query) {
+          commitFeedEdit(query, `tag:${postId}`, (data) => updateFeedItems(data, dropTag));
+        }
+      }
       return { ok: true };
     },
     [client, mutateAsync],

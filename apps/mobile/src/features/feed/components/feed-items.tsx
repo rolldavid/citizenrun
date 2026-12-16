@@ -289,7 +289,15 @@ export function FeedItemView({
     };
     if (row.item.type === 'deadline') return <DeadlineCard {...props} />;
     if (row.item.type === 'new_filing')
-      return <FilingCard {...props} officeHref={row.office.href} />;
+      return (
+        <FilingCard
+          {...props}
+          officeHref={row.office.href}
+          onOpenOffice={() => {
+            data.onOpenItem(key, null, row.office.href);
+          }}
+        />
+      );
     const post = row.item.type === 'office_share' ? row.item.post : null;
     return (
       <OfficeCard

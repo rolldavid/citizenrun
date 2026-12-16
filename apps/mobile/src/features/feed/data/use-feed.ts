@@ -2,10 +2,10 @@ import { ApiError, FEED_CONSTANTS } from '@citizenrun/shared';
 import type { ErrorCode, FeedPage } from '@citizenrun/shared';
 import { getFeed, useGetFeedInfinite } from '@citizenrun/shared/api';
 import type { GetFeedParams } from '@citizenrun/shared/api';
-import { hashKey, useQueryClient } from '@tanstack/react-query';
+import { hashKey, replaceEqualDeep, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { feedQueryKey } from '@/lib/optimistic-feed';
+import { feedQueryKey, reconcileFeedRead, startFeedReplacement } from '@/lib/optimistic-feed';
 import type { FeedInfiniteData } from '@/lib/optimistic-feed';
 
 import { firstPageOnly } from './feed-pages';
@@ -20,10 +20,23 @@ async function firstPage(signal: AbortSignal, params?: GetFeedParams): Promise<F
 
 /** E-FEED-01 as an infinite query that refetches only when asked (D-179). */
 function useFeedInfiniteQuery() {
+  const client = useQueryClient();
   return useGetFeedInfinite<FeedInfiniteData>(undefined, {
     query: {
       queryKey: feedQueryKey(),
       initialPageParam: undefined,
+      // Merge at cache commit, before observers can see an unpatched initial or cursor page.
+      structuralSharing: (previous, incoming) => {
+        const query = client.getQueryCache().find({ queryKey: feedQueryKey() });
+        if (!query || query.state.fetchStatus === 'idle') {
+          return replaceEqualDeep(previous, incoming);
+        }
+        const append = query.state.fetchMeta?.fetchMore?.direction === 'forward';
+        return replaceEqualDeep(
+          previous,
+          reconcileFeedRead(query, incoming as FeedInfiniteData, append),
+        );
+      },
       // undefined, never null, at the end: TanStack reads only undefined as "no next page".
       getNextPageParam: (last) => last.nextCursor ?? undefined,
       staleTime: FEED_CONSTANTS.snapshotReuseHours * HOUR_MS,
@@ -75,6 +88,7 @@ export function useFeed(): FeedQuery {
       const key = feedQueryKey();
       const original = cache.find({ queryKey: key });
       if (!original) return;
+      const replace = startFeedReplacement(original);
       const controller = new AbortController();
       const current = () =>
         !controller.signal.aborted && cache.get(original.queryHash) === original;
@@ -85,7 +99,9 @@ export function useFeed(): FeedQuery {
         if (!current()) return;
         const page = await request(controller.signal);
         if (!current()) return;
-        client.setQueryData<FeedInfiniteData>(key, firstPageOnly(page));
+        // Another observer may have started a cursor while this request was in flight.
+        if (original.state.fetchStatus !== 'idle') void original.cancel({ revert: true });
+        client.setQueryData<FeedInfiniteData>(key, replace(firstPageOnly(page)));
         setRefreshErrorCode(null);
       } catch (caught) {
         if (current()) setRefreshErrorCode(caught instanceof ApiError ? caught.code : 'internal');
