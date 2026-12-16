@@ -41,3 +41,22 @@ export type { OfficeTopModel } from './model/region-models.ts';
 export { issueMatchLine } from './model/header.ts';
 export { DistrictShapeSvg, validOutline } from './art/district-shape.tsx';
 export type { DistrictShapeSvgProps } from './art/district-shape.tsx';
+export {
+  buildSleeperModel,
+  altText as sleeperWinAltText,
+  altTextSentences as sleeperWinAltTextSentences,
+} from './model/sleeper-win.ts';
+export {
+  buildResultsModel,
+  altText as resultsAltText,
+  altTextSentences as resultsAltTextSentences,
+} from './model/results.ts';
+export {
+  buildDeadlineModel,
+  altText as deadlineAltText,
+  altTextSentences as deadlineAltTextSentences,
+} from './model/deadline.ts';
+export type { DeadlineModel } from './model/deadline.ts';
+export type { PosterModel } from './model/poster-parts.ts';
+export type { DeadlineData, ResultsData, SleeperWinData } from './model/card-data.ts';
+export { isEligiblePhoto } from './model/photo.ts';
