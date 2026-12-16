@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:44:59.944392+00",
+      "2026-11-28 22:44:01.383715+00",
+      "{}",
+      "ocd-vote/813b864c-ce96-43f2-9f95-9040dffc73e6",
+      "",
+      "Concur",
+      "{passage}",
+      "2025-03-06",
+      "pass",
+      "ocd-bill/0e32c55a-20c7-4e74-b07a-995a8ece37bf",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year1/senate/legislative_days/day035_20250306/vote_records/vote_115_SB4.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "73688b1c-4c38-47cf-9165-78e8e4997f73",
+        "yes",
+        "30",
+        "ocd-vote/813b864c-ce96-43f2-9f95-9040dffc73e6"
+      ],
+      [
+        "222f41da-020a-4ba2-8ce3-e8ded5d75b9c",
+        "no",
+        "10",
+        "ocd-vote/813b864c-ce96-43f2-9f95-9040dffc73e6"
+      ],
+      [
+        "8ac913fd-9a34-4d0c-b688-ffc3003ab24c",
+        "absent",
+        "0",
+        "ocd-vote/813b864c-ce96-43f2-9f95-9040dffc73e6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-14 22:03:02.655069+00",
+      "2026-11-03 22:38:29.237487+00",
+      "{}",
+      "ocd-bill/0e32c55a-20c7-4e74-b07a-995a8ece37bf",
+      "SB 4",
+      "Requiring the return of advance voting ballots by 7:00 p.m. on the day of the election.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-01-14",
+      "2025-03-25",
+      "Motion to override veto prevailed; Yea 30, Nay 10",
+      "2025-02-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "182f3ce0-e04b-493e-a637-62cca3bed69d",
+        "Enrolled",
+        "",
+        "ocd-bill/0e32c55a-20c7-4e74-b07a-995a8ece37bf",
+        "{}",
+        ""
+      ],
+      [
+        "1475ce30-b49f-4966-aebe-4f6fc08b1f12",
+        "As Amended by House Committee on Elections",
+        "",
+        "ocd-bill/0e32c55a-20c7-4e74-b07a-995a8ece37bf",
+        "{}",
+        ""
+      ],
+      [
+        "4b854d68-44bc-4ca5-adf5-0e08cbac9e87",
+        "As Introduced",
+        "",
+        "ocd-bill/0e32c55a-20c7-4e74-b07a-995a8ece37bf",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

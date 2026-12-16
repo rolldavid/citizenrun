@@ -1,0 +1,180 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-24 03:08:52.693085+00",
+      "2026-10-27 02:10:34.434882+00",
+      "{}",
+      "ocd-vote/b31671ab-ffcd-4d92-8317-c30ca94e2c92",
+      "",
+      "failed to pass",
+      "{passage}",
+      "2026-02-23",
+      "fail",
+      "ocd-bill/8b12f4f6-0e4e-460e-bfd9-bb465cd2d701",
+      null,
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=83657&billStatusActionId=241445&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f340236c-d04d-468c-8044-b4666ea23657",
+        "yes",
+        "15",
+        "ocd-vote/b31671ab-ffcd-4d92-8317-c30ca94e2c92"
+      ],
+      [
+        "6d22fabd-b2bf-4c9a-b27f-594563a6e8ac",
+        "no",
+        "12",
+        "ocd-vote/b31671ab-ffcd-4d92-8317-c30ca94e2c92"
+      ],
+      [
+        "b70b02bd-b4f2-4673-a68b-9b0d2fc6b309",
+        "other",
+        "0",
+        "ocd-vote/b31671ab-ffcd-4d92-8317-c30ca94e2c92"
+      ],
+      [
+        "ee257f76-0740-4203-8e96-b167c51e2e08",
+        "absent",
+        "0",
+        "ocd-vote/b31671ab-ffcd-4d92-8317-c30ca94e2c92"
+      ],
+      [
+        "30e45375-13b3-447f-a9ab-5c9918045e79",
+        "excused",
+        "0",
+        "ocd-vote/b31671ab-ffcd-4d92-8317-c30ca94e2c92"
+      ],
+      [
+        "a89f9c8c-9eb3-4206-a4fe-f74b01b16c06",
+        "not voting",
+        "3",
+        "ocd-vote/b31671ab-ffcd-4d92-8317-c30ca94e2c92"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-19 00:33:49.350197+00",
+      "2026-10-30 22:03:54.544147+00",
+      "{}",
+      "ocd-bill/8b12f4f6-0e4e-460e-bfd9-bb465cd2d701",
+      "SB 1035",
+      "state department of corrections; appropriation",
+      "{bill}",
+      "{}",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "e2af1cdd-dd54-430f-999b-5334c52683bd",
+      "2025-12-18",
+      "2026-02-23",
+      "FAILED",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b92c995e-5214-484f-8d1a-20ccb8eda923",
+        "Introduced Version",
+        "",
+        "ocd-bill/8b12f4f6-0e4e-460e-bfd9-bb465cd2d701",
+        "{}",
+        ""
+      ],
+      [
+        "e45ea637-af35-4336-89c2-6c4a93b8f238",
+        "Senate Engrossed Version (02/23/2026)",
+        "",
+        "ocd-bill/8b12f4f6-0e4e-460e-bfd9-bb465cd2d701",
+        "{}",
+        ""
+      ],
+      [
+        "1f79b4ac-afa4-4c52-ba3c-286a40f8d5c8",
+        "SENATE - Appropriations, Transportation and Technology",
+        "",
+        "ocd-bill/8b12f4f6-0e4e-460e-bfd9-bb465cd2d701",
+        "{}",
+        "amendment"
+      ],
+      [
+        "276609a6-0115-4221-a0f2-0afc5995247d",
+        "SENATE - Public Safety",
+        "",
+        "ocd-bill/8b12f4f6-0e4e-460e-bfd9-bb465cd2d701",
+        "{}",
+        "amendment"
+      ],
+      [
+        "a9ce0317-83fa-427e-8d45-a60d10daa143",
+        "SENATE - Appropriations, Transportation and Technology (535769)",
+        "",
+        "ocd-bill/8b12f4f6-0e4e-460e-bfd9-bb465cd2d701",
+        "{}",
+        "amendment"
+      ],
+      [
+        "c999de65-580e-4c1d-bc34-442094650e19",
+        "SENATE - Public Safety (534355)",
+        "",
+        "ocd-bill/8b12f4f6-0e4e-460e-bfd9-bb465cd2d701",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

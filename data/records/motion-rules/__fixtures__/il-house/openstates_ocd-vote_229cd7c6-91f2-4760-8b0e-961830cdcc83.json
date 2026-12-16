@@ -1,0 +1,164 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-14 15:45:56.985769+00",
+      "2024-12-14 15:45:56.985793+00",
+      "{}",
+      "ocd-vote/229cd7c6-91f2-4760-8b0e-961830cdcc83",
+      "",
+      "Energy & Environment",
+      "{}",
+      "2023-02-14",
+      "pass",
+      "ocd-bill/a708b851-a6ca-49e3-b9bb-0143f68c057c",
+      null,
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://beta.ilga.gov/Documents/legislation/votehistory/103/house/committeevotes/10300HB1440_34736.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7485f825-0414-43a3-8245-39814885d383",
+        "yes",
+        "17",
+        "ocd-vote/229cd7c6-91f2-4760-8b0e-961830cdcc83"
+      ],
+      [
+        "5b585039-8af2-435d-b736-ae74aa139bc8",
+        "no",
+        "8",
+        "ocd-vote/229cd7c6-91f2-4760-8b0e-961830cdcc83"
+      ],
+      [
+        "4ba9b065-25eb-46b4-8fea-e82af2da2284",
+        "other",
+        "0",
+        "ocd-vote/229cd7c6-91f2-4760-8b0e-961830cdcc83"
+      ],
+      [
+        "c742b3aa-b5c6-4bc5-8003-f01a4ebaf6ab",
+        "excused",
+        "0",
+        "ocd-vote/229cd7c6-91f2-4760-8b0e-961830cdcc83"
+      ],
+      [
+        "0552a6a9-3cf1-4247-a6d6-56c688cc4975",
+        "absent",
+        "0",
+        "ocd-vote/229cd7c6-91f2-4760-8b0e-961830cdcc83"
+      ],
+      [
+        "b93106b9-93e9-4709-8889-12a835bc9a6a",
+        "not voting",
+        "4",
+        "ocd-vote/229cd7c6-91f2-4760-8b0e-961830cdcc83"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-26 13:31:30.807095+00",
+      "2024-12-14 15:45:49.530266+00",
+      "{}",
+      "ocd-bill/a708b851-a6ca-49e3-b9bb-0143f68c057c",
+      "HB 1440",
+      "PRETREATED SEED BAN-ETHANOL",
+      "{bill}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "6f217854-f6b6-4df5-8c6a-a03d26f66b0e",
+      "2023-01-25",
+      "2023-12-08",
+      "Rule 19(a) / Re-referred to Rules Committee",
+      "2023-11-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "91265a37-79f5-4238-b3f3-8a257b6a7b61",
+        "Introduced",
+        "",
+        "ocd-bill/a708b851-a6ca-49e3-b9bb-0143f68c057c",
+        "{}",
+        ""
+      ],
+      [
+        "0fa914f4-53cc-4dc9-9669-a0518d0a09fd",
+        "Engrossed",
+        "",
+        "ocd-bill/a708b851-a6ca-49e3-b9bb-0143f68c057c",
+        "{}",
+        ""
+      ],
+      [
+        "76377c0a-4f57-4b71-ad96-1cf33b62d16d",
+        "Senate Amendment 001",
+        "",
+        "ocd-bill/a708b851-a6ca-49e3-b9bb-0143f68c057c",
+        "{}",
+        ""
+      ],
+      [
+        "3b2ac636-d613-47ac-b4bd-86204c5253f7",
+        "Senate Amendment 002",
+        "",
+        "ocd-bill/a708b851-a6ca-49e3-b9bb-0143f68c057c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

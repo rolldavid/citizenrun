@@ -1,4 +1,4 @@
-import { publicPageVisitor, reportFlowStates } from '@/features/record';
+import { publicPageVisitor, reportFlowStates } from '@/features/record/fixtures';
 import type { SectionState } from '@/features/record';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 

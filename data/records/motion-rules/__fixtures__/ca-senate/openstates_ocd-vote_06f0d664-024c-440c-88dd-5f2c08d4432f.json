@@ -1,0 +1,194 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-08-29 10:27:54.565435+00",
+      "2026-08-29 10:27:54.56549+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/06f0d664-024c-440c-88dd-5f2c08d4432f",
+      "",
+      "Special Consent SB1167 Blakespear et al.",
+      "{}",
+      "2026-08-28T07:00:00+00:00",
+      "pass",
+      "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260SB1167#8"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a708c061-1555-4eee-90c2-7e3b5b8b0c50",
+        "yes",
+        "40",
+        "ocd-vote/06f0d664-024c-440c-88dd-5f2c08d4432f"
+      ],
+      [
+        "36bf8542-dc74-4483-8254-4e3d0315dc1f",
+        "no",
+        "0",
+        "ocd-vote/06f0d664-024c-440c-88dd-5f2c08d4432f"
+      ],
+      [
+        "732d0036-957d-4cc0-8e43-35a8910407f3",
+        "other",
+        "0",
+        "ocd-vote/06f0d664-024c-440c-88dd-5f2c08d4432f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-19 08:32:39.655652+00",
+      "2026-11-25 08:54:19.701141+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\"], \"impact_clause\": \"An act to amend Section 51860 of the Education Code, to amend Sections 26300, 26302, 26303, and 26304 of the Health and Safety Code, to amend Section 4442 of the Public Resources Code, and to amend Sections 312.5, 405, 406, 407.5, 426, 472, 672, 4020, 5030, 5031, 5032, 5033, 5034, 5035, 5036, 5037, 5038, 5039, 12500, 12509, 12509.5, 12804.9, 12814.6, 21113, 21201.3, 21203, 21207.5, 21209, 21712, 21960, 22651.08, 23135, 23330, 24015, 24951, 25650, 27800, 27802, 27803, 38012, 38366, 38505, and 38601 of, to amend the heading of Article 8.1 (commencing with Section 5030) of Chapter 1 of Division 3 of, to add Section 21065 to, and to add\\n\\t\\t  Article 19.1 (commencing with Section 28180) and Article 19.5 (commencing with Section 28190) to Chapter 5 of Division 12 of, the Vehicle Code, relating to vehicles.\"}",
+      "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+      "SB 1167",
+      "Vehicles: electric bicycles.",
+      "{bill}",
+      "{Vehicles,electricbicycles}",
+      "ocd-organization/98623fa0-f9c3-47ae-80bb-51465349ed71",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2026-02-18",
+      "2026-09-30",
+      "Chaptered by Secretary of State. Chapter 846, Statutes of 2026.",
+      "2026-08-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "83230b47-1d3e-4dc7-b66d-a082c887be97",
+        "SB1167",
+        "",
+        "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+        "{}",
+        ""
+      ],
+      [
+        "6a33c4e8-5b7f-4d88-a283-5a0941038261",
+        "02/18/26 - Introduced",
+        "2026-02-18",
+        "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+        "{}",
+        ""
+      ],
+      [
+        "90d9ff4d-7ee3-4698-bae2-0599857c8aaf",
+        "03/26/26 - Amended Senate",
+        "2026-03-26",
+        "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+        "{}",
+        ""
+      ],
+      [
+        "25960eff-a0b4-444e-bed0-145a2a53275d",
+        "04/09/26 - Amended Senate",
+        "2026-04-09",
+        "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+        "{}",
+        ""
+      ],
+      [
+        "6d82222d-c23e-4b39-bd54-0949efa3be5e",
+        "05/14/26 - Amended Senate",
+        "2026-05-14",
+        "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+        "{}",
+        ""
+      ],
+      [
+        "d7d91969-86ba-48d3-8e32-82512db81b59",
+        "06/22/26 - Amended Assembly",
+        "2026-06-22",
+        "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+        "{}",
+        ""
+      ],
+      [
+        "27764658-506d-4930-b3d9-96cc2505cf40",
+        "07/01/26 - Amended Assembly",
+        "2026-07-01",
+        "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+        "{}",
+        ""
+      ],
+      [
+        "e1f88439-6ce2-486c-991a-f1beeaea94af",
+        "08/20/26 - Amended Assembly",
+        "2026-08-20",
+        "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+        "{}",
+        ""
+      ],
+      [
+        "a02ea92a-4699-4d06-85ca-9ecbfc8e7e03",
+        "08/31/26 - Enrolled",
+        "2026-08-31",
+        "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+        "{}",
+        ""
+      ],
+      [
+        "1252180d-e280-4756-a229-ca4ff6b909a2",
+        "09/30/26 - Chaptered",
+        "2026-09-30",
+        "ocd-bill/ad1d238f-1804-4f90-8fff-8115882ba10f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

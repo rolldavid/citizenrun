@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:42:05.949986+00",
+      "2026-10-30 22:42:05.950008+00",
+      "{}",
+      "ocd-vote/cec0c038-a092-4228-abf9-d400e9cf7b19",
+      "",
+      "Motion to withdraw from  not adopted",
+      "{passage}",
+      "2026-03-17",
+      "fail",
+      "ocd-bill/f60be834-f143-4f54-a4d9-507a94664eda",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day044_20260317/vote_records/0254_HB2188.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e53fc652-b812-4a54-a20f-ba03788c103a",
+        "yes",
+        "36",
+        "ocd-vote/cec0c038-a092-4228-abf9-d400e9cf7b19"
+      ],
+      [
+        "fa38e207-7883-4833-9e70-d1c49bf30828",
+        "no",
+        "86",
+        "ocd-vote/cec0c038-a092-4228-abf9-d400e9cf7b19"
+      ],
+      [
+        "29fe6aa1-ec1b-41c7-8428-321a7698aa86",
+        "absent",
+        "3",
+        "ocd-vote/cec0c038-a092-4228-abf9-d400e9cf7b19"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-31 18:32:51.389287+00",
+      "2026-07-08 22:37:50.622879+00",
+      "{}",
+      "ocd-bill/f60be834-f143-4f54-a4d9-507a94664eda",
+      "HB 2188",
+      "Enacting the defend the guard act to prescribe when the Kansas national guard may be released from the state for active duty combat.",
+      "{bill}",
+      "{Military,\"Named Acts\"}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2025-01-31",
+      "2026-04-10",
+      "Died in Committee",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "52a25e26-9987-473c-b05f-733ba06ae7d7",
+        "As Introduced",
+        "",
+        "ocd-bill/f60be834-f143-4f54-a4d9-507a94664eda",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

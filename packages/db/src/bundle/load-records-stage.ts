@@ -41,6 +41,7 @@ import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { BundleChecksumError } from './errors.ts';
 import { executiveActionKeyMatches } from './load-records-executive.ts';
+import { localRecordsKeyMatches } from './load-records-local.ts';
 import type { KindBundleReader } from './reader.ts';
 
 // Steps 1 to 3 of PIPE-records-loader: the manifest checks, the choice of parts against the last
@@ -363,24 +364,25 @@ function evidenceKeysParse(entry: unknown): boolean {
   }
 }
 
-/**
- * A local body's key, `legistar:<client>` (L-record-keys' body row), which parseBodyKey does not
- * read: it parses the congress and state chambers only.
- */
-const LOCAL_BODY_KEY = /^legistar:[a-z0-9]+(-[a-z0-9]+)*$/;
-
 /** The key of a row: `source_key`, or `key` for an executive action (B-executive_actions). */
 function rowKeyOf(file: RecordsLoadFileName, row: Row): unknown {
   return file === 'executive_actions' ? row.key : row.source_key;
 }
 
-/** True when the row's source_key is the key L-record-keys builds from its fields; a builder that throws is a mismatch. */
+/**
+ * True when the row's source_key is the key L-record-keys builds from its fields; a builder that
+ * throws is a mismatch. A key with a local body, matter or event item in it is read by its local
+ * form, which the L-record-keys parsers do not read.
+ */
 export function recordsRowKeyMatches(file: RecordsLoadFileName, row: Row): boolean {
+  if (localRecordsKeyMatches(file, row)) {
+    return true;
+  }
   const key = str(rowKeyOf(file, row));
   try {
     switch (file) {
       case 'record_bodies':
-        return parseBodyKey(key) !== null || LOCAL_BODY_KEY.test(key);
+        return parseBodyKey(key) !== null;
       case 'issue_families':
         return parseFamilyKey(key) !== null;
       case 'measures':

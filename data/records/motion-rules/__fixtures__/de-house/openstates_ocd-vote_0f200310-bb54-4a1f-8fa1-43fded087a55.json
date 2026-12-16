@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 07:49:46.708802+00",
+      "2026-10-27 07:49:46.708824+00",
+      "{\"vote_requirement\": \"SM\"}",
+      "ocd-vote/0f200310-bb54-4a1f-8fa1-43fded087a55",
+      "",
+      "Consent Calendar Number 1",
+      "{passage}",
+      "2025-03-11",
+      "pass",
+      "ocd-bill/9428ec6e-f664-48f3-942f-d163b7d147cd",
+      null,
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "HCR 15 in 153#56563#SM#lower#2025-03-11"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7c46e610-6ed9-4481-baa0-0e2a0abeb69c",
+        "yes",
+        "0",
+        "ocd-vote/0f200310-bb54-4a1f-8fa1-43fded087a55"
+      ],
+      [
+        "33f6fe5a-7d1b-4b0c-b9bc-e04ffea8eccb",
+        "no",
+        "0",
+        "ocd-vote/0f200310-bb54-4a1f-8fa1-43fded087a55"
+      ],
+      [
+        "bcd4a7db-9881-46e2-8cae-919052cfe695",
+        "other",
+        "0",
+        "ocd-vote/0f200310-bb54-4a1f-8fa1-43fded087a55"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-11 18:04:53.49081+00",
+      "2026-11-19 19:45:20.634923+00",
+      "{}",
+      "ocd-bill/9428ec6e-f664-48f3-942f-d163b7d147cd",
+      "HCR 15",
+      "DESIGNATING MARCH 8TH, 2025 AS INTERNATIONAL WOMEN’S DAY IN DELAWARE.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "f1209ef2-9ed1-42c1-a8be-c156614143bb",
+      "2025-03-11",
+      "2025-03-13",
+      "Passed By Senate. Votes: 21 YES",
+      "2025-03-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "556b941b-35d4-4636-b8d3-0f0287430d5d",
+        "Bill Text",
+        "",
+        "ocd-bill/9428ec6e-f664-48f3-942f-d163b7d147cd",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

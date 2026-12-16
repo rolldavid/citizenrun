@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-16 00:48:13.792421+00",
+      "2026-10-20 20:14:23.219964+00",
+      "{}",
+      "ocd-vote/6af8712e-c57a-4f41-b6a3-7e544662f23e",
+      "",
+      "Senate Roll Call Vote 107",
+      "{passage}",
+      "2026-04-15",
+      "pass",
+      "ocd-bill/962bff2b-9aac-431f-862a-cf0baf667323",
+      null,
+      "8d1e1202-1ca5-4985-a782-57c87641d33a",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "0",
+      "https://www.cga.ct.gov/2026/vote/s/pdf/2026SV-00107-R00SB00222-SV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a0c8b67c-37d0-4fb0-97bc-33ecbb89ef16",
+        "yes",
+        "32",
+        "ocd-vote/6af8712e-c57a-4f41-b6a3-7e544662f23e"
+      ],
+      [
+        "0843b9c0-78e8-46f6-8f42-d6cce8d18c94",
+        "no",
+        "4",
+        "ocd-vote/6af8712e-c57a-4f41-b6a3-7e544662f23e"
+      ],
+      [
+        "5294846e-2898-4e76-a994-9842278eba25",
+        "absent",
+        "0",
+        "ocd-vote/6af8712e-c57a-4f41-b6a3-7e544662f23e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-18 00:40:32.777353+00",
+      "2026-07-06 17:26:30.91848+00",
+      "{}",
+      "ocd-bill/962bff2b-9aac-431f-862a-cf0baf667323",
+      "SB 222",
+      "AN ACT PERMITTING SCHOOL DISTRICTS TO OFFER AN EXEMPTION FROM THE PHYSICAL EDUCATION CREDIT REQUIREMENT TO HIGH SCHOOL STUDENTS WHO PARTICIPATE IN INTERSCHOLASTIC ATHLETICS.",
+      "{bill}",
+      "{\"Boards of education\",\"High school graduation\",\"Physical education\",Students}",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "8d1e1202-1ca5-4985-a782-57c87641d33a",
+      "2026-02-18",
+      "2026-04-16",
+      "HOUSE CALENDAR NUMBER 461",
+      "2026-04-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0b157d93-4db3-4be0-aaa0-b8e4186d6ed2",
+        "File No. 559",
+        "",
+        "ocd-bill/962bff2b-9aac-431f-862a-cf0baf667323",
+        "{}",
+        ""
+      ],
+      [
+        "38ce5157-5630-49cb-ba33-a334c922e5e0",
+        "ED Joint Favorable Substitute",
+        "",
+        "ocd-bill/962bff2b-9aac-431f-862a-cf0baf667323",
+        "{}",
+        ""
+      ],
+      [
+        "bcd11dff-55dd-4e4d-bbde-069439c072ea",
+        "Raised Bill",
+        "",
+        "ocd-bill/962bff2b-9aac-431f-862a-cf0baf667323",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

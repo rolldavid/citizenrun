@@ -112,6 +112,10 @@ const TEST_RNG_SEED = 20261116;
 // The committed documents, and the origin of the test environment (TEST-harness-app).
 const DOCUMENTS_DIR = fileURLToPath(new URL('../../assets/documents/', import.meta.url));
 const TEST_DOCUMENTS_PUBLIC_URL = 'https://app.example.test';
+// The committed card fonts every test render uses.
+const FONT_DIR = fileURLToPath(
+  new URL('../../../../packages/cards/assets/fonts/', import.meta.url),
+);
 let defaultDocuments: LegalDocumentPages | null = null;
 
 /** The legal pages a test app serves by default: the `development` variant's name, rendered once per test file. */
@@ -183,6 +187,7 @@ export async function createTestApp(overrides: TestAppOverrides = {}): Promise<T
     documents: overrides.documents ?? testDocuments(),
     modelCache: createModelCache({ db, log: logger, clock }),
     rng: overrides.rng ?? seededRandom(TEST_RNG_SEED),
+    fontDir: FONT_DIR,
   };
   const app = createApp(deps, { devMailbox: devMailboxEnabled(env) });
   const resetStatementCount = (): void => {

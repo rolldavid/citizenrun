@@ -20,10 +20,6 @@ export type {
 } from './view-models/person-funding.types';
 export type { CommitteeReadyData, CommitteeViewModel } from './view-models/committee.types';
 export type { ShareMenuItemId, ShareMenuViewModel } from './view-models/share-menu.types';
-export * as fundingSectionFixtures from './view-models/funding-section.fixtures';
-export * as personFundingFixtures from './view-models/person-funding.fixtures';
-export * as committeeFixtures from './view-models/committee.fixtures';
-export * as personSectionFixtures from './view-models/person-sections.fixtures';
 export {
   committeeFocus,
   committeesParam,

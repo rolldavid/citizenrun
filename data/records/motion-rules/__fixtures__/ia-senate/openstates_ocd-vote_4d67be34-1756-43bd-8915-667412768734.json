@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-27 23:01:15.343905+00",
+      "2026-11-29 07:52:08.347643+00",
+      "{}",
+      "ocd-vote/4d67be34-1756-43bd-8915-667412768734",
+      "",
+      "Shall amendment S-3011 be adopted",
+      "{amendment}",
+      "2025-02-27T05:00:00+00:00",
+      "fail",
+      "ocd-bill/83275287-dc12-46ab-a691-ec673b735329",
+      null,
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d8e74735-a8c5-4e71-aa86-3fd99fad7c18",
+        "yes",
+        "15",
+        "ocd-vote/4d67be34-1756-43bd-8915-667412768734"
+      ],
+      [
+        "0a2a18dd-3a83-4429-af23-98ec63556a1c",
+        "no",
+        "33",
+        "ocd-vote/4d67be34-1756-43bd-8915-667412768734"
+      ],
+      [
+        "abdfbea5-66e4-4302-ac78-8c66c1ee119c",
+        "absent",
+        "2",
+        "ocd-vote/4d67be34-1756-43bd-8915-667412768734"
+      ],
+      [
+        "694b9c54-23af-4da8-b5e7-0c107d75eb26",
+        "abstain",
+        "0",
+        "ocd-vote/4d67be34-1756-43bd-8915-667412768734"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-25 01:23:38.639958+00",
+      "2026-10-31 17:09:35.891923+00",
+      "{}",
+      "ocd-bill/83275287-dc12-46ab-a691-ec673b735329",
+      "SF 418",
+      "A bill for an act relating to sex and gender, including those and related terms for purposes of statutory construction, indications of a person’s sex on certain vital records, gender identity under the Iowa civil rights Act, and school curricula related to gender theory. Effective date: 07/01/2025.",
+      "{bill}",
+      "{\"birth certificates\",\"civil rights\",curricula,\"departments of state government\",disabilities,gender,\"public records\",rights,\"school districts\",schools,sex,\"sexual orientation\",statutes,\"vital records\"}",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "2025-02-24",
+      "2025-03-26",
+      "Explanation of vote.",
+      "2025-02-27",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/91.1/CH0001.pdf\", \"expires\": null, \"citation\": \"Chapter 1\", \"effective\": null, \"publication\": \"IA Acts, 2025-2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4fa5687e-7d94-452c-b1d5-51c716e552ee",
+        "Enrolled with Governor's Action",
+        "",
+        "ocd-bill/83275287-dc12-46ab-a691-ec673b735329",
+        "{}",
+        ""
+      ],
+      [
+        "d0e2d8df-1356-4cd5-9be2-15316a3f3825",
+        "Introduced",
+        "",
+        "ocd-bill/83275287-dc12-46ab-a691-ec673b735329",
+        "{}",
+        ""
+      ],
+      [
+        "807d8bc5-def0-496d-9655-8f02c8962cd8",
+        "Amendment S-3011",
+        "",
+        "ocd-bill/83275287-dc12-46ab-a691-ec673b735329",
+        "{}",
+        "amendment"
+      ],
+      [
+        "835cb905-ecbd-4136-a041-de3674f40c59",
+        "Amendment S-3012",
+        "",
+        "ocd-bill/83275287-dc12-46ab-a691-ec673b735329",
+        "{}",
+        "amendment"
+      ],
+      [
+        "04f56296-721f-4978-837b-4a8957595e10",
+        "Amendment S-3013",
+        "",
+        "ocd-bill/83275287-dc12-46ab-a691-ec673b735329",
+        "{}",
+        "amendment"
+      ],
+      [
+        "ee4f7e62-955a-491b-abef-184ce48cc2c0",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/83275287-dc12-46ab-a691-ec673b735329",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

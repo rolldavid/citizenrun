@@ -3,7 +3,7 @@ import { createElement, useImperativeHandle } from 'react';
 import type { ReactElement, ReactNode, Ref } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { personSectionFixtures as sections } from '@/features/funding';
+import { personSectionFixtures as sections } from '@/features/funding/fixtures';
 import { loadPersonFunding } from '@/features/profile/components/funding-parts';
 import { loadPersonRecord } from '@/features/profile/components/record-parts';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';

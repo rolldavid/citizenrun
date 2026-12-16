@@ -4,35 +4,39 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SCREEN_FIXTURES, defineScreen, defineStaticScreen } from '@/features/dev/screen-fixtures';
 import type { ScreenRegistryEntry } from '@/features/dev/screen-fixtures';
-import { activityFixtures } from '@/features/activity';
-import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth';
-import { exploreFixtures } from '@/features/explore';
-import { homeFixtures } from '@/features/feed';
+import { activityFixtures } from '@/features/activity/fixtures';
+import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import { exploreFixtures } from '@/features/explore/fixtures';
+import { homeFixtures } from '@/features/feed/fixtures';
 import {
   committeeFixtures,
   fundingSectionFixtures,
   personFundingFixtures,
   personSectionFixtures,
-} from '@/features/funding';
-import { correctionsFixtures, howWeCountFixtures } from '@/features/method';
-import { officeFixtures } from '@/features/office';
-import { createFixtures, postFixtures } from '@/features/post';
-import { ownProfileFixtures, personFixtures, userProfileFixtures } from '@/features/profile';
+} from '@/features/funding/fixtures';
+import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
+import { officeFixtures } from '@/features/office/fixtures';
+import { createFixtures, postFixtures } from '@/features/post/fixtures';
+import {
+  ownProfileFixtures,
+  personFixtures,
+  userProfileFixtures,
+} from '@/features/profile/fixtures';
 import {
   measureFixtures,
   personRecordFixtures,
   recordIssueFixtures,
   recordSectionFixtures,
-} from '@/features/record';
-import { runPlanFixtures } from '@/features/run';
-import { safetyFixtures } from '@/features/safety';
+} from '@/features/record/fixtures';
+import { runPlanFixtures } from '@/features/run/fixtures';
+import { safetyFixtures } from '@/features/safety/fixtures';
 import {
   handleFixtures,
   issuesFixtures,
   locationFixtures,
   photoFixtures,
   revealFixtures,
-} from '@/features/onboarding';
+} from '@/features/onboarding/fixtures';
 import {
   settingsAboutFixtures,
   settingsAccountFixtures,
@@ -47,7 +51,7 @@ import {
   settingsNotificationsFixtures,
   settingsPrivacyFixtures,
   settingsProfileFixtures,
-} from '@/features/settings';
+} from '@/features/settings/fixtures';
 import {
   adultsOnlyFixtures,
   agreementsFixtures,
@@ -57,7 +61,7 @@ import {
   suspendedFixtures,
   systemErrorFixtures,
   systemUpdateFixtures,
-} from '@/features/system';
+} from '@/features/system/fixtures';
 import { useNow } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { Text } from '@/ui/components/text';

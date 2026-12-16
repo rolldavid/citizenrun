@@ -1,0 +1,20 @@
+# DATA-records-daily (California). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 and 2026, read 2026-12-15; the dump holds no row for
+# the session that convened in December 2026, and its special session of 2025 is dated as ending in
+# 2024, so it is read from the dump alone. Own source: the Assembly Chief Clerk's daily
+# journals, opened 2026-12-15.
+state: CA
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ca/government'
+  sessions:
+    - id: '20252026'
+      name: '2025-2026 Regular Session'
+      start: 2024-12-02
+      end: 2026-11-30
+own_source:
+  host: clerk.assembly.ca.gov
+  listing_url: 'https://clerk.assembly.ca.gov/legislative-publications/daily-journals'
+  format: pdf
+  parser: null
+  reason: "pdf journals: the Assembly Daily Journal, one PDF per day, carries the Assembly's roll calls; the per-bill vote pages and the Senate journal on leginfo.legislature.ca.gov refused automated reads"
+chambers: [ca-house, ca-senate]

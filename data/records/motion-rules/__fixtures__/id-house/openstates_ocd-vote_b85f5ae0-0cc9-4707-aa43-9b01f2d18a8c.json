@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-22 22:32:52.031848+00",
+      "2024-10-16 07:42:18.088794+00",
+      "{}",
+      "ocd-vote/b85f5ae0-0cc9-4707-aa43-9b01f2d18a8c",
+      "",
+      "Reconsidered – Previously Read in Full –",
+      "{passage}",
+      "2024-03-22",
+      "pass",
+      "ocd-bill/076bb7be-02c7-4772-98b0-0e054e45bf5e",
+      null,
+      "d89cc39f-92ba-4cbc-86ae-7dcf73c2a8c8",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4eaccd8b-2ceb-4dbd-b0e6-b415c81c812c",
+        "yes",
+        "38",
+        "ocd-vote/b85f5ae0-0cc9-4707-aa43-9b01f2d18a8c"
+      ],
+      [
+        "964029a9-df65-4255-a6f0-d25c6d9675b3",
+        "no",
+        "31",
+        "ocd-vote/b85f5ae0-0cc9-4707-aa43-9b01f2d18a8c"
+      ],
+      [
+        "8e63b66b-f32e-4710-b41d-b288dbaa1087",
+        "absent",
+        "1",
+        "ocd-vote/b85f5ae0-0cc9-4707-aa43-9b01f2d18a8c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-21 18:29:38.65328+00",
+      "2024-04-13 07:35:36.878359+00",
+      "{}",
+      "ocd-bill/076bb7be-02c7-4772-98b0-0e054e45bf5e",
+      "H 726",
+      "APPROPRIATIONS – DEPARTMENT OF ADMINISTRATION – Relates to the appropriation to the Department of Administration for fiscal year 2025.",
+      "{bill}",
+      "{\"ADMINISTRATION DEPARTMENT\",APPROPRIATIONS,INSURANCE}",
+      "ocd-organization/7a59916c-201a-49b2-9288-776ffea9f6cb",
+      "d89cc39f-92ba-4cbc-86ae-7dcf73c2a8c8",
+      "2024-03-21",
+      "2024-04-03",
+      "Law without signature – April 10, 2024    \nSession Law Chapter 330    Effective: 07/01/2024",
+      "2024-04-03",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Chapter 330\", \"effective\": \"2024-07-01\", \"publication\": \"Idaho Session Laws 2024\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c633020f-33b6-4688-bcae-683be0f03e8e",
+        "Bill Text",
+        "",
+        "ocd-bill/076bb7be-02c7-4772-98b0-0e054e45bf5e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

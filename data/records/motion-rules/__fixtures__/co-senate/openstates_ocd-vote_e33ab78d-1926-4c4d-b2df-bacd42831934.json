@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-14 09:55:45.637747+00",
+      "2026-10-14 09:55:45.637772+00",
+      "{}",
+      "ocd-vote/e33ab78d-1926-4c4d-b2df-bacd42831934",
+      "",
+      "BILL",
+      "{passage}",
+      "2026-02-03",
+      "pass",
+      "ocd-bill/5afa3f6a-e563-439b-af57-4108a79185c9",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "57eb2b77-b3ae-4fd1-8d52-da8f493ad242",
+        "yes",
+        "33",
+        "ocd-vote/e33ab78d-1926-4c4d-b2df-bacd42831934"
+      ],
+      [
+        "c860260d-7f12-4716-b2e7-ba98ddc4c746",
+        "no",
+        "0",
+        "ocd-vote/e33ab78d-1926-4c4d-b2df-bacd42831934"
+      ],
+      [
+        "7175be0d-ffbc-4c92-946d-3391d50bd205",
+        "other",
+        "2",
+        "ocd-vote/e33ab78d-1926-4c4d-b2df-bacd42831934"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 00:49:02.060366+00",
+      "2026-08-05 02:15:58.922574+00",
+      "{}",
+      "ocd-bill/5afa3f6a-e563-439b-af57-4108a79185c9",
+      "SB 10",
+      "Agricultural Property Tax Definitions",
+      "{bill}",
+      "{Agriculture,\"Fiscal Policy & Taxes\"}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-14",
+      "2026-03-09",
+      "Governor Signed",
+      "2026-03-02",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/SB26-010/2/download\", \"expires\": null, \"citation\": \"Chapter: 2 Agricultural Property Tax Definitions\", \"effective\": \"2027-01-01\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "499ba876-8fb9-4d40-9bd2-72f552bb52aa",
+        "Signed Act",
+        "2026-03-09",
+        "ocd-bill/5afa3f6a-e563-439b-af57-4108a79185c9",
+        "{}",
+        ""
+      ],
+      [
+        "e69cef91-62c7-490c-b422-e806693ad55b",
+        "Final Act",
+        "2026-02-26",
+        "ocd-bill/5afa3f6a-e563-439b-af57-4108a79185c9",
+        "{}",
+        ""
+      ],
+      [
+        "1c2e3ac4-3781-426a-b13e-07818f0d7c9e",
+        "Rerevised",
+        "2026-02-23",
+        "ocd-bill/5afa3f6a-e563-439b-af57-4108a79185c9",
+        "{}",
+        ""
+      ],
+      [
+        "3c47beb1-0981-4a2a-bc65-2c38b22f4051",
+        "Revised",
+        "2026-02-20",
+        "ocd-bill/5afa3f6a-e563-439b-af57-4108a79185c9",
+        "{}",
+        ""
+      ],
+      [
+        "5fc1d6c5-d4ce-46ba-8187-e2d906f97f0a",
+        "Reengrossed",
+        "2026-02-03",
+        "ocd-bill/5afa3f6a-e563-439b-af57-4108a79185c9",
+        "{}",
+        ""
+      ],
+      [
+        "8cb51d20-2b89-4423-a6e6-d791768c1f14",
+        "Engrossed",
+        "2026-02-02",
+        "ocd-bill/5afa3f6a-e563-439b-af57-4108a79185c9",
+        "{}",
+        ""
+      ],
+      [
+        "11e6a9da-8df1-4a3e-8a80-6846a9f3bc71",
+        "Introduced",
+        "2026-01-14",
+        "ocd-bill/5afa3f6a-e563-439b-af57-4108a79185c9",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

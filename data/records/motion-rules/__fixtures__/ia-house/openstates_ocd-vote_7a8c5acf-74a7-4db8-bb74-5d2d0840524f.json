@@ -1,0 +1,192 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 09:08:33.392758+00",
+      "2025-01-14 18:18:31.481441+00",
+      "{}",
+      "ocd-vote/7a8c5acf-74a7-4db8-bb74-5d2d0840524f",
+      "",
+      "Shall amendment H-1076, to amendment H-1073, be adopted?",
+      "{passage}",
+      "2023-03-09T05:00:00+00:00",
+      "fail",
+      "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6fe7b505-33b9-42ec-ae0a-7d41f6819671",
+        "yes",
+        "34",
+        "ocd-vote/7a8c5acf-74a7-4db8-bb74-5d2d0840524f"
+      ],
+      [
+        "a97dd37c-f377-49b6-b8e7-15f320428025",
+        "no",
+        "62",
+        "ocd-vote/7a8c5acf-74a7-4db8-bb74-5d2d0840524f"
+      ],
+      [
+        "c586fb4a-096e-4e75-bdd2-f1a911eaa2e8",
+        "absent",
+        "4",
+        "ocd-vote/7a8c5acf-74a7-4db8-bb74-5d2d0840524f"
+      ],
+      [
+        "b4982477-edfb-4d77-b7d0-337c360a216d",
+        "abstain",
+        "0",
+        "ocd-vote/7a8c5acf-74a7-4db8-bb74-5d2d0840524f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-16 00:39:42.105208+00",
+      "2023-09-11 05:56:34.783864+00",
+      "{}",
+      "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+      "HF 327",
+      "A bill for an act relating to education, including modifying provisions related to comprehensive school improvement plans, teacher librarians and guidance counselors, required days or hours of instruction in elementary and secondary schools, agreements between school districts and community colleges to teach certain courses, required courses in school districts and accredited nonpublic schools, and shared operational functions, and authorizing school districts to offer sequential units in one classroom.",
+      "{bill}",
+      "{\"community colleges\",curricula,education,\"guidance programs\",improvements,libraries,\"private education\",\"regents board\",\"school boards\",\"school districts\",schools,students,teachers}",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2023-02-15",
+      "2023-03-09",
+      "Withdrawn.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "968f5fd4-553c-4750-8ccf-8276f43e22e4",
+        "Introduced",
+        "",
+        "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+        "{}",
+        ""
+      ],
+      [
+        "1c901378-6724-41bf-93c1-cdb0c6a1b3b4",
+        "Amendment H-1054",
+        "",
+        "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+        "{}",
+        ""
+      ],
+      [
+        "f0a4f131-d6f4-43f4-b905-66ab82f766b1",
+        "Amendment H-1062",
+        "",
+        "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+        "{}",
+        ""
+      ],
+      [
+        "6ad9388a-110e-4033-a69f-b6931fe4ce2b",
+        "Amendment H-1073",
+        "",
+        "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+        "{}",
+        ""
+      ],
+      [
+        "8afcaede-cc5d-4c50-8f4f-01435f41a0a0",
+        "Amendment H-1077",
+        "",
+        "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+        "{}",
+        ""
+      ],
+      [
+        "9860e727-6205-4a03-9e62-1d63390c7dc0",
+        "Amendment H-1079",
+        "",
+        "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+        "{}",
+        ""
+      ],
+      [
+        "b10f0435-4e1e-4435-8f44-2116e64a6ea7",
+        "Amendment H-1075",
+        "",
+        "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+        "{}",
+        ""
+      ],
+      [
+        "fcd24bab-8348-4d8d-be19-2255cdf3f15f",
+        "Amendment H-1076",
+        "",
+        "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+        "{}",
+        ""
+      ],
+      [
+        "cfa70a7b-a452-4f97-a273-dc4b71d33f65",
+        "Amendment H-1078",
+        "",
+        "ocd-bill/8e4b8f15-a342-4fd1-b8f6-a5eb6bd08276",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

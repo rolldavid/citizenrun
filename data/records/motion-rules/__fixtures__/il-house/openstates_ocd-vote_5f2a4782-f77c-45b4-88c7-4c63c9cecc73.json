@@ -1,0 +1,140 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-07 03:10:52.411121+00",
+      "2026-10-27 04:24:43.940188+00",
+      "{}",
+      "ocd-vote/5f2a4782-f77c-45b4-88c7-4c63c9cecc73",
+      "",
+      "Agreed Bill List",
+      "{}",
+      "2026-05-06",
+      "pass",
+      "ocd-bill/0d9d9ea0-22e6-4185-ad50-46fe7221d467",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/house/10400HR0857_05062026_002000G.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7fc93810-286e-49c4-babc-5b45ee201566",
+        "yes",
+        "75",
+        "ocd-vote/5f2a4782-f77c-45b4-88c7-4c63c9cecc73"
+      ],
+      [
+        "2c96fa88-3e91-488d-9dbf-06daeed011be",
+        "no",
+        "22",
+        "ocd-vote/5f2a4782-f77c-45b4-88c7-4c63c9cecc73"
+      ],
+      [
+        "3c02e3df-f725-4496-b214-43f0bbeb021b",
+        "other",
+        "0",
+        "ocd-vote/5f2a4782-f77c-45b4-88c7-4c63c9cecc73"
+      ],
+      [
+        "660b91fe-ddc2-490e-9779-6909b78cefdc",
+        "excused",
+        "5",
+        "ocd-vote/5f2a4782-f77c-45b4-88c7-4c63c9cecc73"
+      ],
+      [
+        "6e25b61c-7167-4aa1-a938-276c35ccfa37",
+        "absent",
+        "0",
+        "ocd-vote/5f2a4782-f77c-45b4-88c7-4c63c9cecc73"
+      ],
+      [
+        "f2d545e8-15a1-4f31-9705-b603870ad35d",
+        "not voting",
+        "16",
+        "ocd-vote/5f2a4782-f77c-45b4-88c7-4c63c9cecc73"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-05-05 18:28:16.41112+00",
+      "2026-07-10 21:16:04.411275+00",
+      "{}",
+      "ocd-bill/0d9d9ea0-22e6-4185-ad50-46fe7221d467",
+      "HR 857",
+      "COMMENDS-JESUS G. GARCIA",
+      "{resolution}",
+      "{}",
+      "ocd-organization/76120f9a-2982-4cc5-a6e2-de7401fa0d38",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2026-05-04",
+      "2026-05-06",
+      "Resolution Adopted 075-022-000",
+      "2026-05-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9aa1fcd3-a2f5-4512-b1b0-3efe10467388",
+        "Introduced",
+        "",
+        "ocd-bill/0d9d9ea0-22e6-4185-ad50-46fe7221d467",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

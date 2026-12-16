@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 22:45:01.382841+00",
+      "2026-10-30 22:45:01.382869+00",
+      "{}",
+      "ocd-vote/e0ac76db-d47e-4d26-a48f-56eab9839e3f",
+      "",
+      "Committee of the Whole - Be passed as amended",
+      "{passage}",
+      "2026-02-25",
+      "pass",
+      "ocd-bill/9a4c34cd-cd0a-409f-900f-4fd87c9e0f0d",
+      null,
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "https://www.kslegislature.gov/b2025_26/vote/?apn=b2025_26/year2/house/legislative_days/day030_20260225/vote_records/0201_HB2745.odt"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "aca5ebd0-8920-40c9-891f-fccef69fa9b0",
+        "yes",
+        "87",
+        "ocd-vote/e0ac76db-d47e-4d26-a48f-56eab9839e3f"
+      ],
+      [
+        "5fb0e399-3cd8-4999-9e7e-833a215c24fc",
+        "no",
+        "22",
+        "ocd-vote/e0ac76db-d47e-4d26-a48f-56eab9839e3f"
+      ],
+      [
+        "5549d239-fbf6-440c-b1fd-99e5b99afd18",
+        "absent",
+        "16",
+        "ocd-vote/e0ac76db-d47e-4d26-a48f-56eab9839e3f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-07 00:49:33.021755+00",
+      "2026-11-03 22:41:48.382143+00",
+      "{}",
+      "ocd-bill/9a4c34cd-cd0a-409f-900f-4fd87c9e0f0d",
+      "HB 2745",
+      "Senate Substitute for HB 2745 by Committee on Assessment and Taxation - Providing a protest petition to contest certain increases in property tax revenues and continuing reimbursements from the taxpayer notification costs fund for an additional five years.",
+      "{bill}",
+      "{Cities,Counties,Elections,Funds,Taxation}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "bba5f11a-eb6b-48a3-b2c0-e331864a4755",
+      "2026-02-06",
+      "2026-04-10",
+      "No motion to reconsider vetoed bill; Veto sustained",
+      "2026-03-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "29ea8ef4-67e3-4852-b0ed-3613b7438f96",
+        "Enrolled",
+        "",
+        "ocd-bill/9a4c34cd-cd0a-409f-900f-4fd87c9e0f0d",
+        "{}",
+        ""
+      ],
+      [
+        "e95798ec-8a15-4404-bc1e-adadc7d93e33",
+        "As amended by Senate on Final Action",
+        "",
+        "ocd-bill/9a4c34cd-cd0a-409f-900f-4fd87c9e0f0d",
+        "{}",
+        ""
+      ],
+      [
+        "06fa14e4-e713-41e5-b9d8-56ca754830a8",
+        "S Sub for",
+        "",
+        "ocd-bill/9a4c34cd-cd0a-409f-900f-4fd87c9e0f0d",
+        "{}",
+        ""
+      ],
+      [
+        "0089f832-261d-4936-9495-185c3f9ea4fd",
+        "{As Amended by House Committee of the Whole}",
+        "",
+        "ocd-bill/9a4c34cd-cd0a-409f-900f-4fd87c9e0f0d",
+        "{}",
+        ""
+      ],
+      [
+        "717d0361-e53b-4f61-9151-118a0420fc32",
+        "As Amended by House Committee",
+        "",
+        "ocd-bill/9a4c34cd-cd0a-409f-900f-4fd87c9e0f0d",
+        "{}",
+        ""
+      ],
+      [
+        "33485e10-3a25-44fc-9624-e8993e6e68f6",
+        "As Introduced",
+        "",
+        "ocd-bill/9a4c34cd-cd0a-409f-900f-4fd87c9e0f0d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

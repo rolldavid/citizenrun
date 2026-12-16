@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-31 07:43:49.551666+00",
+      "2026-10-31 07:43:49.55169+00",
+      "{}",
+      "ocd-vote/116032c8-ebf1-4101-aa8b-501fd885e39d",
+      "",
+      "Passed Second Reading as amended in HD 1 and referred to the committee(s) on WAL.",
+      "{passage}",
+      "2026-02-03",
+      "pass",
+      "ocd-bill/e5c54f6d-20c9-48f9-b387-d4dce93c9052",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "0#HB1636#2026-02-03#Passed Second Reading as amended in HD 1 and referred to the committee(s) on WAL with Representative(s) Kong, Shimizu voting aye with reservations; Representative(s) Alcos, Garcia, Gedeon, Matsumoto, Muraoka, Pierick, Reyes Oda voting no (7) and Representative(s) Kitagawa excused (1)."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fed35b6b-623c-4437-b6af-65cebe92f0e0",
+        "yes",
+        "43",
+        "ocd-vote/116032c8-ebf1-4101-aa8b-501fd885e39d"
+      ],
+      [
+        "5b3d5112-f525-4346-b273-51e11e1e7fc4",
+        "no",
+        "7",
+        "ocd-vote/116032c8-ebf1-4101-aa8b-501fd885e39d"
+      ],
+      [
+        "d44a093b-8919-47f0-9172-8e5c418279dd",
+        "not voting",
+        "1",
+        "ocd-vote/116032c8-ebf1-4101-aa8b-501fd885e39d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 08:54:28.996345+00",
+      "2026-11-26 06:23:47.042253+00",
+      "{\"current_referral\": \"ECD, WAL, JHA\"}",
+      "ocd-bill/e5c54f6d-20c9-48f9-b387-d4dce93c9052",
+      "HB 1636",
+      "RELATING TO SHOPPING CARTS.",
+      "{bill}",
+      "{\"Buyback Program\",Counties,Disposal,Fees,Fines,Impoundment,Labeling,\"Shopping Carts\"}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-20",
+      "2026-02-03",
+      "Reported from ECD (Stand. Com. Rep. No. 3-26) as amended in HD 1, recommending passage on Second Reading and referral to WAL.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7e80b633-e42b-4d72-a8ef-457e79ed486d",
+        "HB1636_HD1",
+        "",
+        "ocd-bill/e5c54f6d-20c9-48f9-b387-d4dce93c9052",
+        "{}",
+        ""
+      ],
+      [
+        "78b39807-653b-4109-b52b-7456c3e460e1",
+        "HB1636",
+        "",
+        "ocd-bill/e5c54f6d-20c9-48f9-b387-d4dce93c9052",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

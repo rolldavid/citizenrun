@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-18 00:42:03.875345+00",
+      "2024-10-16 01:06:10.596423+00",
+      "{}",
+      "ocd-vote/07f6d7dc-dd02-45a4-957d-3c82ab534036",
+      "",
+      "House Roll Call Vote",
+      "{passage}",
+      "2024-04-17",
+      "pass",
+      "ocd-bill/53a476fd-10bd-4a06-834d-9fcf7f441757",
+      null,
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "ocd-organization/8e8c6d29-dcc1-4d2f-9ca5-82a4a3d3b962",
+      "0",
+      "https://www.cga.ct.gov/2024/vote/h/pdf/2024HV-00014-R00HB05419-HV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d8091b96-ff50-49dc-bf20-fd2b62e2fd74",
+        "yes",
+        "117",
+        "ocd-vote/07f6d7dc-dd02-45a4-957d-3c82ab534036"
+      ],
+      [
+        "7680dca4-495e-4180-a232-1aab4f7c7ff6",
+        "no",
+        "28",
+        "ocd-vote/07f6d7dc-dd02-45a4-957d-3c82ab534036"
+      ],
+      [
+        "d6ebaae0-3951-4277-ab54-2915fc770b68",
+        "absent",
+        "6",
+        "ocd-vote/07f6d7dc-dd02-45a4-957d-3c82ab534036"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-06 01:17:59.324545+00",
+      "2024-06-25 17:27:36.865525+00",
+      "{}",
+      "ocd-bill/53a476fd-10bd-4a06-834d-9fcf7f441757",
+      "HB 5419",
+      "AN ACT CONCERNING THE AUTHORITY OF THE ATTORNEY GENERAL TO INITIATE LEGAL ACTIONS IN RESPONSE TO ALLEGED DISCRIMINATORY HOUSING PRACTICES.",
+      "{bill}",
+      "{\"Attorney General\",Complaint,\"Electronic government information\",\"Fines (Penalties)\",\"Housing discrimination\",\"Human Rights and Opportunities, Commission on\"}",
+      "ocd-organization/8e8c6d29-dcc1-4d2f-9ca5-82a4a3d3b962",
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "2024-03-06",
+      "2024-04-19",
+      "SENATE CALENDAR NUMBER 334",
+      "2024-04-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f5d7cc9c-0976-4c57-bf00-cb218cbbe39a",
+        "File No. 455",
+        "",
+        "ocd-bill/53a476fd-10bd-4a06-834d-9fcf7f441757",
+        "{}",
+        ""
+      ],
+      [
+        "5d2ef748-af52-4b18-9ee3-8f87977c3327",
+        "JUD Joint Favorable Substitute",
+        "",
+        "ocd-bill/53a476fd-10bd-4a06-834d-9fcf7f441757",
+        "{}",
+        ""
+      ],
+      [
+        "a865088f-0f12-4a61-9dd6-28e1e4a2dd0c",
+        "Raised Bill",
+        "",
+        "ocd-bill/53a476fd-10bd-4a06-834d-9fcf7f441757",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

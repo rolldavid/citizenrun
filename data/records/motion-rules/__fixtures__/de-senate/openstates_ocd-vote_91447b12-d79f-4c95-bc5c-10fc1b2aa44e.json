@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-26 01:28:03.475116+00",
+      "2024-08-29 18:33:17.869948+00",
+      "{}",
+      "ocd-vote/91447b12-d79f-4c95-bc5c-10fc1b2aa44e",
+      "",
+      "SM",
+      "{}",
+      "2023-06-27",
+      "pass",
+      "ocd-bill/57eb9a16-11fe-4c09-b53e-98bb6545839a",
+      null,
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "0",
+      "SB 51 in 152#54877#SM#upper#2023-06-27"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "60045035-0160-4be6-b735-abb25238bb43",
+        "yes",
+        "15",
+        "ocd-vote/91447b12-d79f-4c95-bc5c-10fc1b2aa44e"
+      ],
+      [
+        "8c115d51-8f4a-45a3-a243-b5718b8056f7",
+        "no",
+        "5",
+        "ocd-vote/91447b12-d79f-4c95-bc5c-10fc1b2aa44e"
+      ],
+      [
+        "60b3fe00-4a13-4637-b030-562f16c8bd35",
+        "other",
+        "1",
+        "ocd-vote/91447b12-d79f-4c95-bc5c-10fc1b2aa44e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-17 20:09:22.62261+00",
+      "2024-11-07 16:31:29.824464+00",
+      "{\"amendment\": \"HA 1, HA 2, HA 4\"}",
+      "ocd-bill/57eb9a16-11fe-4c09-b53e-98bb6545839a",
+      "SB 51",
+      "AN ACT TO AMEND TITLE 16 OF THE DELAWARE CODE RELATING TO THE USE OF SINGLE-SERVICE PLASTIC IMPLEMENTS AND POLYSTYRENE CONTAINERS IN FOOD ESTABLISHMENTS.",
+      "{bill}",
+      "{}",
+      "ocd-organization/099db7ce-13e0-4865-98ef-9787f65705c4",
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "2023-02-17",
+      "2023-08-22",
+      "Signed by Governor",
+      "2023-06-27",
+      "[{\"url\": \"https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=629116\", \"expires\": null, \"citation\": \"Volume 84 Chapter 177\", \"effective\": null, \"publication\": \"The Laws of Delaware\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "91dc9a74-27f6-4e28-b3d9-fc2efb6db6f9",
+        "Bill Text",
+        "",
+        "ocd-bill/57eb9a16-11fe-4c09-b53e-98bb6545839a",
+        "{}",
+        ""
+      ],
+      [
+        "8b65d9bd-0876-4081-95c1-5751a884690e",
+        "HA 1 to SB 51",
+        "",
+        "ocd-bill/57eb9a16-11fe-4c09-b53e-98bb6545839a",
+        "{}",
+        ""
+      ],
+      [
+        "b0c8d7f5-2383-4029-9437-f931df5b4742",
+        "HA 2 to SB 51",
+        "",
+        "ocd-bill/57eb9a16-11fe-4c09-b53e-98bb6545839a",
+        "{}",
+        ""
+      ],
+      [
+        "1982e99f-5c30-4070-805f-2204fc113432",
+        "HA 4 to SB 51",
+        "",
+        "ocd-bill/57eb9a16-11fe-4c09-b53e-98bb6545839a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

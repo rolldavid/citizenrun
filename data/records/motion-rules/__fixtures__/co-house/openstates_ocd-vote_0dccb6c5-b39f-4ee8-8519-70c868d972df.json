@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-06 20:55:25.998328+00",
+      "2026-10-21 10:08:48.416855+00",
+      "{}",
+      "ocd-vote/0dccb6c5-b39f-4ee8-8519-70c868d972df",
+      "",
+      "Adopt amendment L.003",
+      "{passage}",
+      "2026-01-29",
+      "pass",
+      "ocd-bill/5d96676c-a611-433d-b383-791f84611e66",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2859e504-2c25-4e1e-921a-9635acb91075",
+        "yes",
+        "9",
+        "ocd-vote/0dccb6c5-b39f-4ee8-8519-70c868d972df"
+      ],
+      [
+        "5d1fa90b-e769-47d4-a80d-dcea3f227d02",
+        "no",
+        "4",
+        "ocd-vote/0dccb6c5-b39f-4ee8-8519-70c868d972df"
+      ],
+      [
+        "07765dac-6b30-4a87-ba12-5e8ba1b90b49",
+        "other",
+        "0",
+        "ocd-vote/0dccb6c5-b39f-4ee8-8519-70c868d972df"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-15 00:49:06.034618+00",
+      "2026-08-05 18:12:17.960492+00",
+      "{}",
+      "ocd-bill/5d96676c-a611-433d-b383-791f84611e66",
+      "HB 1050",
+      "Optional Individualized Readiness Plan for School",
+      "{bill}",
+      "{\"Education & School Finance (Pre & K-12)\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-01-14",
+      "2026-05-04",
+      "Governor Signed",
+      "2026-04-22",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/HB26-1050/88/download\", \"expires\": null, \"citation\": \"Chapter: 88 Optional Individualized Readiness Plan for School\", \"effective\": \"2026-08-12\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2e490619-a45f-4f33-8246-57bcd3fa602a",
+        "Signed Act",
+        "2026-05-05",
+        "ocd-bill/5d96676c-a611-433d-b383-791f84611e66",
+        "{}",
+        ""
+      ],
+      [
+        "990a7fc2-d34f-4448-9f2a-14085fe3d452",
+        "Final Act",
+        "2026-04-20",
+        "ocd-bill/5d96676c-a611-433d-b383-791f84611e66",
+        "{}",
+        ""
+      ],
+      [
+        "ad5d5191-92d0-474d-a283-3ec5a8d909fe",
+        "Rerevised",
+        "2026-03-31",
+        "ocd-bill/5d96676c-a611-433d-b383-791f84611e66",
+        "{}",
+        ""
+      ],
+      [
+        "5fe24988-7991-473c-b526-d7107745cd2b",
+        "Revised",
+        "2026-03-30",
+        "ocd-bill/5d96676c-a611-433d-b383-791f84611e66",
+        "{}",
+        ""
+      ],
+      [
+        "67e45a34-e344-45ee-b841-894b12b325ee",
+        "Reengrossed",
+        "2026-03-09",
+        "ocd-bill/5d96676c-a611-433d-b383-791f84611e66",
+        "{}",
+        ""
+      ],
+      [
+        "96a81f67-357f-477e-8854-96c318cce856",
+        "Engrossed",
+        "2026-03-06",
+        "ocd-bill/5d96676c-a611-433d-b383-791f84611e66",
+        "{}",
+        ""
+      ],
+      [
+        "4a236880-087b-4d2f-be54-ab3147902cd7",
+        "Introduced",
+        "2026-01-14",
+        "ocd-bill/5d96676c-a611-433d-b383-791f84611e66",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

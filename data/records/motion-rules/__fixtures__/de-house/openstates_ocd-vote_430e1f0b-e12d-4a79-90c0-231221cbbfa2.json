@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-26 01:41:12.144403+00",
+      "2024-08-29 18:33:01.502075+00",
+      "{}",
+      "ocd-vote/430e1f0b-e12d-4a79-90c0-231221cbbfa2",
+      "",
+      "SM",
+      "{}",
+      "2023-01-12",
+      "pass",
+      "ocd-bill/ff0ddf74-8bdb-4a0f-8b54-77f6bc381b52",
+      null,
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "HB 25 in 152#53984#SM#lower#2023-01-12"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "12a8c8a6-1f47-418d-9704-d6f0d6f79dc0",
+        "yes",
+        "37",
+        "ocd-vote/430e1f0b-e12d-4a79-90c0-231221cbbfa2"
+      ],
+      [
+        "3ff9709a-4293-4abd-bb61-f64a490f552f",
+        "no",
+        "0",
+        "ocd-vote/430e1f0b-e12d-4a79-90c0-231221cbbfa2"
+      ],
+      [
+        "090ee505-42f5-43ae-9ed0-956bb0f9ec6c",
+        "other",
+        "4",
+        "ocd-vote/430e1f0b-e12d-4a79-90c0-231221cbbfa2"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-15 22:10:41.027244+00",
+      "2024-11-07 16:31:08.051081+00",
+      "{}",
+      "ocd-bill/ff0ddf74-8bdb-4a0f-8b54-77f6bc381b52",
+      "HB 25",
+      "AN ACT TO DECLARE THE 2022 DELAWARE RELIEF REBATES AS QUALIFIED DISASTER PAYMENTS.",
+      "{bill}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "2022-12-15",
+      "2023-01-19",
+      "Signed by Governor",
+      "2023-01-18",
+      "[{\"url\": \"https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=585062\", \"expires\": null, \"citation\": \"Volume 84 Chapter 1\", \"effective\": null, \"publication\": \"The Laws of Delaware\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "000efa0e-60ce-4f3c-a321-c27cbcec0e8d",
+        "Bill Text",
+        "",
+        "ocd-bill/ff0ddf74-8bdb-4a0f-8b54-77f6bc381b52",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

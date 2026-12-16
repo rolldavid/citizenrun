@@ -1,0 +1,20 @@
+# DATA-records-daily (Kansas). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 2025-2026 Regular Session, read 2026-12-16; the dump
+# holds no row for the 2027-2028 Legislature. Own source: the Legislature's roll-call listing,
+# which lists every recorded vote of the biennium in both chambers with its action and tally and
+# links each roll call's page with the member votes, read 2026-12-16.
+state: KS
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ks/government'
+  sessions:
+    - id: '2025-2026'
+      name: '2025-2026 Regular Session'
+      start: 2025-01-13
+      end: 2026-04-10
+own_source:
+  host: www.kslegislature.gov
+  listing_url: 'https://www.kslegislature.gov/b2025_26/votes/'
+  format: html
+  parser: null
+  reason: "no parser yet: the listing loads its rows from an HTML fragment, 20 rows a page, each with the date, chamber, measure, action and tally and a link to the roll call's page of member votes"
+chambers: [ks-house, ks-senate]

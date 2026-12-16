@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-07 07:11:06.040281+00",
+      "2026-05-07 07:11:06.040311+00",
+      "{}",
+      "ocd-vote/70f5ce64-bc00-4ff4-a30f-7d5b50ec276c",
+      "",
+      "The votes in JHA were as follows: 7 Ayes: Representative(s) Tarnas, Poepoe, Hashem, Kahaloa, Sayama, Takayama, Shimizu;  Ayes with reservations: none; 1 Noes: Representative(s) Garcia; and 2 Excused: Representative(s) Belatti, Cochran.",
+      "{passage}",
+      "2026-03-04",
+      "fail",
+      "ocd-bill/c4a41311-216d-45fe-a755-68c279df752e",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "30#HB1516#2026-03-04#The votes in JHA were as follows: 7 Ayes: Representative(s) Tarnas, Poepoe, Hashem, Kahaloa, Sayama, Takayama, Shimizu;  Ayes with reservations: none; 1 Noes: Representative(s) Garcia; and 2 Excused: Representative(s) Belatti, Cochran."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1e6c28d0-aaee-4816-a324-57597945b321",
+        "yes",
+        "7",
+        "ocd-vote/70f5ce64-bc00-4ff4-a30f-7d5b50ec276c"
+      ],
+      [
+        "c0a23eb6-314d-46ed-9031-09599125c5bc",
+        "no",
+        "1",
+        "ocd-vote/70f5ce64-bc00-4ff4-a30f-7d5b50ec276c"
+      ],
+      [
+        "4237fcc9-1320-4790-9471-bf0fd244af56",
+        "not voting",
+        "2",
+        "ocd-vote/70f5ce64-bc00-4ff4-a30f-7d5b50ec276c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-21 09:09:17.558309+00",
+      "2026-11-26 06:37:37.502027+00",
+      "{\"current_referral\": \"JDC\"}",
+      "ocd-bill/c4a41311-216d-45fe-a755-68c279df752e",
+      "HB 1516",
+      "RELATING TO PRETRIAL RELEASE.",
+      "{bill}",
+      "{Bail,\"Pretrial Release\"}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-14",
+      "2026-05-06",
+      "Recommitted to Conference committee as amended in CD 1 with none voting no and Representative(s) La Chica excused.",
+      "2026-04-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ae3cd7e3-f17c-494b-a801-70a8c4d2a3c7",
+        "HB1516_SD1",
+        "",
+        "ocd-bill/c4a41311-216d-45fe-a755-68c279df752e",
+        "{}",
+        ""
+      ],
+      [
+        "52011c4c-1128-4e25-89dd-d5c6d2d7893e",
+        "HB1516_CD1",
+        "",
+        "ocd-bill/c4a41311-216d-45fe-a755-68c279df752e",
+        "{}",
+        ""
+      ],
+      [
+        "be69f9ff-4f35-455d-9359-b3c29b289b4a",
+        "HB1516_HD1",
+        "",
+        "ocd-bill/c4a41311-216d-45fe-a755-68c279df752e",
+        "{}",
+        ""
+      ],
+      [
+        "0111bdf8-ec96-42c1-b61c-eea2c564294b",
+        "HB1516",
+        "",
+        "ocd-bill/c4a41311-216d-45fe-a755-68c279df752e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

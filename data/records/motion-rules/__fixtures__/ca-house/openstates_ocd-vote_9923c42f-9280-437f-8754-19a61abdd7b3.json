@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-10-15 12:36:48.147067+00",
+      "2024-10-15 12:36:48.147085+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/9923c42f-9280-437f-8754-19a61abdd7b3",
+      "",
+      "AB 1 HART Concurrence in Senate Amendments Motion to Adjourn By GALLAGHER",
+      "{}",
+      "2024-10-14T19:04:02+00:00",
+      "fail",
+      "ocd-bill/85d210b4-3115-4eae-849e-2ea0b0f5fad4",
+      null,
+      "12a60f51-251a-4b13-9b9f-220666656bf0",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202320242AB1#6"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c2066c37-855e-46c7-8e7c-3a2da4e3a589",
+        "yes",
+        "12",
+        "ocd-vote/9923c42f-9280-437f-8754-19a61abdd7b3"
+      ],
+      [
+        "c240463c-efe7-4b3f-897a-96ada4e23526",
+        "no",
+        "50",
+        "ocd-vote/9923c42f-9280-437f-8754-19a61abdd7b3"
+      ],
+      [
+        "4f8350fe-b2b7-4896-9556-afa935359c6a",
+        "other",
+        "17",
+        "ocd-vote/9923c42f-9280-437f-8754-19a61abdd7b3"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-09-10 15:03:40.725803+00",
+      "2024-10-15 12:27:43.722527+00",
+      "{\"tags\": [\"fiscal committee\"], \"impact_clause\": \"An act to amend Sections 25354.2, 25364, 25367, 25371, 25372.2, and 25373 of, to add and repeal Section 25354.4 of, and to add, repeal, and add Section 25354.6 of, the Public Resources Code, relating to energy.\"}",
+      "ocd-bill/85d210b4-3115-4eae-849e-2ea0b0f5fad4",
+      "AB 1",
+      "Energy: transportation fuels: inventories: turnaround and maintenance.",
+      "{bill}",
+      "{Energy,inventories,\"transportation fuels\",\"turnaround and maintenance\"}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "12a60f51-251a-4b13-9b9f-220666656bf0",
+      "2024-09-03",
+      "2024-10-14",
+      "Chaptered by Secretary of State - Chapter 1, Statutes of 2024.",
+      "2024-10-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bf28ab37-9c86-4510-98d3-f6225bad426a",
+        "AB1",
+        "",
+        "ocd-bill/85d210b4-3115-4eae-849e-2ea0b0f5fad4",
+        "{}",
+        ""
+      ],
+      [
+        "7d0dd244-18eb-43c6-b82d-1ff553a6faf1",
+        "09/03/24 - Introduced",
+        "2024-09-03",
+        "ocd-bill/85d210b4-3115-4eae-849e-2ea0b0f5fad4",
+        "{}",
+        ""
+      ],
+      [
+        "7b2800ed-9311-425b-8465-d1564b2be80f",
+        "09/26/24 - Amended Assembly",
+        "2024-09-26",
+        "ocd-bill/85d210b4-3115-4eae-849e-2ea0b0f5fad4",
+        "{}",
+        ""
+      ],
+      [
+        "049d67a6-c3a6-487e-a655-a7bc4d56d83f",
+        "10/01/24 - Amended Assembly",
+        "2024-10-01",
+        "ocd-bill/85d210b4-3115-4eae-849e-2ea0b0f5fad4",
+        "{}",
+        ""
+      ],
+      [
+        "e3116360-892f-443e-88a1-aa595ad83357",
+        "10/08/24 - Amended Senate",
+        "2024-10-08",
+        "ocd-bill/85d210b4-3115-4eae-849e-2ea0b0f5fad4",
+        "{}",
+        ""
+      ],
+      [
+        "2d668fad-ba09-43d3-93fc-6d7ced94f013",
+        "10/14/24 - Enrolled",
+        "2024-10-14",
+        "ocd-bill/85d210b4-3115-4eae-849e-2ea0b0f5fad4",
+        "{}",
+        ""
+      ],
+      [
+        "f7224c83-8134-4879-83db-d82ca32620fb",
+        "10/14/24 - Chaptered",
+        "2024-10-14",
+        "ocd-bill/85d210b4-3115-4eae-849e-2ea0b0f5fad4",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

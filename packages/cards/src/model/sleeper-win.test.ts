@@ -1,0 +1,238 @@
+import type { FieldMeta, OfficeSummary, ResultView } from '@citizenrun/shared';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { FIXTURE_CTX, FIXTURE_OFFICE } from '../__fixtures__/office.fixtures.ts';
+import { setStrictGlyphs } from '../layout-text.ts';
+import { t } from '../regions/testing/support.ts';
+import type { SleeperWinData } from './card-data.ts';
+import { altText, altTextSentences, buildSleeperModel } from './sleeper-win.ts';
+
+beforeAll(() => {
+  setStrictGlyphs(true);
+});
+
+/** The 2023 election of the fixture office, which nobody contested. */
+const RESULT: ResultView = {
+  id: 'fixture-result-1',
+  electionDate: '2023-11-07',
+  kind: 'general',
+  party: null,
+  turnoutClass: 'midterm_general',
+  totalVotes: 3900,
+  turnoutPct: null,
+  winnerVotes: 3900,
+  marginVotes: null,
+  contested: false,
+  candidates: null,
+  certified: true,
+  sourceUrl: 'https://www.sos.example/results-2023',
+  checkedAt: '2026-11-09T15:00:00Z',
+  retention: null,
+};
+
+const LOW_PAY_PROOF: FieldMeta = {
+  sourceUrl: null,
+  quote: null,
+  confidence: 'low',
+  checkedAt: '2026-11-09T15:00:00Z',
+  ruleCitation: null,
+  asOf: '2026-11-09',
+  stale: false,
+  secondSourceUrl: null,
+  conflict: null,
+};
+
+function data(
+  overrides: {
+    sleeper?: SleeperWinData['sleeper'];
+    office?: Partial<OfficeSummary>;
+    result?: Partial<ResultView>;
+  } = {},
+): SleeperWinData {
+  return {
+    office: { ...FIXTURE_OFFICE, ...overrides.office },
+    sleeper: overrides.sleeper ?? 'uncontested',
+    result: { ...RESULT, ...overrides.result },
+  };
+}
+
+const UNPAID_UNKNOWN: Partial<OfficeSummary> = {
+  payKind: null,
+  payAnnualCents: null,
+  payAmountCents: null,
+  payPeriod: null,
+};
+
+function payFactOf(office: Partial<OfficeSummary>): unknown {
+  return buildSleeperModel(data({ office }), t, FIXTURE_CTX).facts[0];
+}
+
+describe('buildSleeperModel', () => {
+  it('nobody ran', () => {
+    expect(buildSleeperModel(data(), t, FIXTURE_CTX)).toEqual({
+      kicker: { issueId: 'property-taxes', label: 'Property taxes' },
+      statement: 'Nobody ran last time.',
+      second: 'The 2023 winner had no opponent.',
+      office: 'County Treasurer',
+      placeLine: 'Election Apr 6, 2027',
+      districtName: 'Fixture Wren County',
+      outline: null,
+      illustrationId: 'county-treasurer',
+      facts: [
+        {
+          kind: 'figure',
+          value: '$52.9K',
+          aboutWord: null,
+          label: 'Pays a year',
+          flag: false,
+          dateLine: null,
+        },
+        {
+          kind: 'figure',
+          value: '12',
+          aboutWord: null,
+          label: 'Days to file',
+          flag: false,
+          dateLine: 'closes Fri, Nov 27',
+        },
+      ],
+      sources: ['Last election: sos.example, 2023.', 'Pay: wrencounty.example, Nov 9.'],
+    });
+  });
+
+  it('won by a close margin', () => {
+    const close = data({
+      sleeper: 'close',
+      result: { contested: true, marginVotes: 61, electionDate: '2024-11-05' },
+    });
+    const model = buildSleeperModel(close, t, FIXTURE_CTX);
+    expect(model.statement).toBe('Won by 61 votes.');
+    expect(model.second).toBe('That was the margin in 2024.');
+    const one = data({ sleeper: 'close', result: { contested: true, marginVotes: 1 } });
+    expect(buildSleeperModel(one, t, FIXTURE_CTX).statement).toBe('Won by 1 vote.');
+    expect(
+      buildSleeperModel(data({ sleeper: 'close', result: { marginVotes: 1204 } }), t, FIXTURE_CTX)
+        .statement,
+    ).toBe('Won by 1,204 votes.');
+  });
+
+  it('a close item with no margin says only what is known', () => {
+    const contested = data({ sleeper: 'close', result: { contested: true, marginVotes: null } });
+    expect(buildSleeperModel(contested, t, FIXTURE_CTX).statement).toBe('The results are in.');
+    const uncontested = data({ sleeper: 'close', result: { contested: false, marginVotes: null } });
+    expect(buildSleeperModel(uncontested, t, FIXTURE_CTX).statement).toBe('Nobody ran last time.');
+  });
+
+  it('the pay fact per pay kind', () => {
+    expect(
+      payFactOf({ payKind: 'none', payAnnualCents: null, payAmountCents: null, payPeriod: null }),
+    ).toEqual({
+      kind: 'figure',
+      value: '$0',
+      aboutWord: null,
+      label: 'Pay',
+      flag: false,
+      dateLine: null,
+    });
+    expect(payFactOf({})).toMatchObject({ value: '$52.9K', label: 'Pays a year' });
+    expect(
+      payFactOf({ payAnnualCents: null, payAmountCents: 150_000, payPeriod: 'month' }),
+    ).toMatchObject({ kind: 'figure', value: '$1,500', aboutWord: null, label: 'Pays a month' });
+    expect(
+      payFactOf({ payAnnualCents: null, payAmountCents: 7500, payPeriod: 'meeting' }),
+    ).toMatchObject({ kind: 'figure', value: '$75', label: 'Pays per meeting' });
+    expect(
+      payFactOf({ payAnnualCents: null, payAmountCents: 900_000, payPeriod: 'year' }),
+    ).toMatchObject({ kind: 'figure', value: '$9,000', label: 'Pays a year' });
+    expect(payFactOf(UNPAID_UNKNOWN)).toEqual({
+      kind: 'phrase',
+      phrase: 'not known yet',
+      label: 'Pay',
+      dateLine: null,
+    });
+    expect(
+      payFactOf({ fieldMeta: { ...FIXTURE_OFFICE.fieldMeta, payAnnualCents: LOW_PAY_PROOF } }),
+    ).toMatchObject({ value: '$52.9K', aboutWord: 'about', label: 'Pays a year' });
+    expect(payFactOf({ payAnnualCents: 125_000_000 })).toMatchObject({
+      value: '$1.3M',
+      label: 'Pays a year',
+    });
+  });
+
+  it('days to file flags at seven days or fewer', () => {
+    const soon = data({
+      office: {
+        filingDeadline: { date: '2026-11-20', time: null, timezone: 'America/Los_Angeles' },
+      },
+    });
+    expect(buildSleeperModel(soon, t, FIXTURE_CTX).facts[1]).toEqual({
+      kind: 'figure',
+      value: '5',
+      aboutWord: null,
+      label: 'Days to file',
+      flag: true,
+      dateLine: 'closes Fri, Nov 20',
+    });
+  });
+
+  it('the source lines', () => {
+    expect(
+      buildSleeperModel(data({ result: { sourceUrl: null } }), t, FIXTURE_CTX).sources,
+    ).toEqual(['Last election: 2023.', 'Pay: wrencounty.example, Nov 9.']);
+    // With pay unknown, line 2 is the filing line.
+    expect(buildSleeperModel(data({ office: UNPAID_UNKNOWN }), t, FIXTURE_CTX).sources).toEqual([
+      'Last election: sos.example, 2023.',
+      'Filing: wrencounty.example, Nov 9.',
+    ]);
+    // With neither, there is no line 2.
+    expect(
+      buildSleeperModel(
+        data({ office: { ...UNPAID_UNKNOWN, filingDeadline: null, fieldMeta: {} } }),
+        t,
+        FIXTURE_CTX,
+      ).sources,
+    ).toEqual(['Last election: sos.example, 2023.']);
+  });
+
+  it('the publisher is shortened so the year is never cut', () => {
+    const long = data({
+      result: { sourceUrl: 'https://elections.fixture-county-board-of-canvassers.test/x' },
+    });
+    const [line] = buildSleeperModel(long, t, FIXTURE_CTX).sources;
+    expect(line).toBe('Last election: fixture-county-b…, 2023.');
+    expect(Array.from(line ?? '')).toHaveLength(39);
+  });
+
+  it('an outline that fails the outline rule is not drawn', () => {
+    const bad = {
+      svg: 'M0 0C1 1 2 2 3 3Z',
+      bbox: [0, 0, 10, 10] as [number, number, number, number],
+    };
+    expect(
+      buildSleeperModel(data({ office: { outline: bad } }), t, FIXTURE_CTX).outline,
+    ).toBeNull();
+    const good = {
+      svg: 'M0 0L10 0L10 10Z',
+      bbox: [0, 0, 10, 10] as [number, number, number, number],
+    };
+    expect(buildSleeperModel(data({ office: { outline: good } }), t, FIXTURE_CTX).outline).toEqual(
+      good,
+    );
+  });
+});
+
+describe('sleeper win alt text', () => {
+  it('the five sentences', () => {
+    expect(altTextSentences(data(), t, FIXTURE_CTX)).toEqual([
+      'County Treasurer, Fixture Wren County, ZZ.',
+      'Nobody ran last time.',
+      'The 2023 winner had no opponent.',
+      'Pays $52,900 a year.',
+      'Filing closes in 12 days, on Friday, November 27, 2026.',
+    ]);
+    const close = data({ sleeper: 'close', result: { contested: true, marginVotes: 61 } });
+    expect(altText(close, t, FIXTURE_CTX)).toBe(
+      'County Treasurer, Fixture Wren County, ZZ. Won by 61 votes. That was the margin in 2023. ' +
+        'Pays $52,900 a year. Filing closes in 12 days, on Friday, November 27, 2026.',
+    );
+  });
+});
