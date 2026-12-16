@@ -1,0 +1,10 @@
+{
+  "url": "https://lis.blob.core.windows.net/lisfiles/20261/HISTORY.CSV",
+  "fetchedAt": "2026-12-16T12:20:00.897Z",
+  "contentType": "text/csv",
+  "originalSha256": "46a19424314bd70a17657f7031b32483428670b237d739ee6bf8762de6cd95c2",
+  "transformations": [
+    "kept the header line and the history rows of HB1 and HB2, each byte for byte, of the 65,415 lines the file holds"
+  ],
+  "sha256": "53b5347eb635382a29b68e091f46c92b6c28ab5c127067261818644ce351e298"
+}
