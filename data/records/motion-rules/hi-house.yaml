@@ -11,21 +11,30 @@ body: hi-house
 version: '2026.1'
 rules:
   - id: hi-house-committee-recommendation
-    match: { question_pattern: '^(Reconsider: )?The (committee|Conference Committee|House Conference Managers)\b.*\brecommends?\b.*$' }
+    match:
+      {
+        question_pattern: '^(Reconsider: )?The (committee|Conference Committee|House Conference Managers)\b.*\brecommends?\b.*$',
+      }
     kind: committee
   - id: hi-house-committee-vote-list
     match: { question_pattern: '^The votes in .+ were as follows: .*$' }
     kind: committee
   - id: hi-house-report-adopted-referred
-    match: { question_pattern: '^(Reconsider: )?Report adopted; referred to the committee\(s\) on .+$' }
+    match:
+      { question_pattern: '^(Reconsider: )?Report adopted; referred to the committee\(s\) on .+$' }
     kind: procedure
   - id: hi-house-second-reading
     match: { question_pattern: '^(Reconsider: )?Passed Second Reading\b.*$' }
     kind: procedure
   - id: hi-house-third-or-final-reading
-    match: { question_pattern: '^(Reconsider: )?(Passed|Failed to pass) (Third|Final) Reading\b.*$' }
+    match:
+      { question_pattern: '^(Reconsider: )?(Passed|Failed to pass) (Third|Final) Reading\b.*$' }
     kind: passage
   - id: hi-house-resolution-adopted
-    match: { question_pattern: '^(Reconsider: )?Adopted( as amended in [HS]D [0-9]+)?\.$', measure_types: [resolution, concurrent_resolution] }
+    match:
+      {
+        question_pattern: '^(Reconsider: )?Adopted( as amended in [HS]D [0-9]+)?\.$',
+        measure_types: [resolution, concurrent_resolution],
+      }
     kind: passage
 default: unknown

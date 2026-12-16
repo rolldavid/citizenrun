@@ -7,7 +7,8 @@ body: de-senate
 version: '2026.1'
 rules:
   - id: de-senate-motion-to-suspend-rules
-    match: { question_pattern: '^Motion to Suspend Rules (on|to Consider) [HS](B|R|CR|JR) [0-9]+\.?$' }
+    match:
+      { question_pattern: '^Motion to Suspend Rules (on|to Consider) [HS](B|R|CR|JR) [0-9]+\.?$' }
     kind: procedure
   - id: de-senate-veto-override
     match: { question: 'Veto Override' }

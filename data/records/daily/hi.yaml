@@ -15,5 +15,5 @@ own_source:
   listing_url: 'https://data.capitol.hawaii.gov/sessions/session2026/rss/'
   format: xml
   parser: null
-  reason: "no parser yet: one RSS status feed per measure, listed with its update time, carries each floor and committee vote the day it is taken, naming members voting no, aye with reservations or excused; the bill status pages refuse automated reads"
+  reason: 'no parser yet: one RSS status feed per measure, listed with its update time, carries each floor and committee vote the day it is taken, naming members voting no, aye with reservations or excused; the bill status pages refuse automated reads'
 chambers: [hi-house, hi-senate]

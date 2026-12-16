@@ -13,10 +13,18 @@ rules:
     match: { question_pattern: '^Do Pass(, Amendment [0-9]+)?$' }
     kind: committee
   - id: il-senate-motion
-    match: { question: 'Motion', measure_types: [bill, resolution, joint_resolution, concurrent_resolution] }
+    match:
+      {
+        question: 'Motion',
+        measure_types: [bill, resolution, joint_resolution, concurrent_resolution],
+      }
     kind: procedure
   - id: il-senate-third-reading
-    match: { question: 'Third Reading', measure_types: [bill, resolution, joint_resolution, concurrent_resolution] }
+    match:
+      {
+        question: 'Third Reading',
+        measure_types: [bill, resolution, joint_resolution, concurrent_resolution],
+      }
     kind: passage
   - id: il-senate-concurrence
     match: { question_pattern: '^Concurrence(, Amendment [0-9]+)?$' }

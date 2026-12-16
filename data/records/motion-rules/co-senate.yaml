@@ -19,10 +19,16 @@ rules:
     match: { question_pattern: '^Postpone\b.*$' }
     kind: committee
   - id: co-senate-committee-lay-over
-    match: { question_pattern: '^(Lay over the bill\b|Lay [A-Z]+ ?[0-9]+-[0-9]+ on the table\b|Move to Lay Over\b).*$' }
+    match:
+      {
+        question_pattern: '^(Lay over the bill\b|Lay [A-Z]+ ?[0-9]+-[0-9]+ on the table\b|Move to Lay Over\b).*$',
+      }
     kind: committee
   - id: co-senate-committee-amendment
-    match: { question_pattern: '^(Adopt (a )?(conceptual )?amendment\b|Amendment [A-Z]\.[0-9]+\b|This is a conceptual amendmen).*$' }
+    match:
+      {
+        question_pattern: '^(Adopt (a )?(conceptual )?amendment\b|Amendment [A-Z]\.[0-9]+\b|This is a conceptual amendmen).*$',
+      }
     kind: committee
   - id: co-senate-committee-amendment-number
     match: { question_pattern: '^[LJ]\.[0-9]+$' }
@@ -46,7 +52,10 @@ rules:
     match: { question_pattern: '^(NOT CNCR|NOT CONCUR|NOT CONCUR APPT CC|ADHERE|RECEDE)$' }
     kind: procedure
   - id: co-senate-conference-procedure
-    match: { question_pattern: '^(REJECT|BYD SCP|BEYOND SCOPE|2nd COMM|2nd COMMITTEE|REQUEST FOR CONFERENCE C[IO]MMITTEE|DISSOLVE CONF COM)$' }
+    match:
+      {
+        question_pattern: '^(REJECT|BYD SCP|BEYOND SCOPE|2nd COMM|2nd COMMITTEE|REQUEST FOR CONFERENCE C[IO]MMITTEE|DISSOLVE CONF COM)$',
+      }
     kind: procedure
   - id: co-senate-committee-report
     match: { question_pattern: '^(ADOPT REPORT|COMM REPORT( \(.*\))?)$' }

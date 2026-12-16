@@ -12,10 +12,16 @@ body: hi-senate
 version: '2026.1'
 rules:
   - id: hi-senate-committee-recommendation
-    match: { question_pattern: '^(Reconsider: )?The (recommendation of the )?(committee|Conference committee|Senate Conference Managers)\b.*$' }
+    match:
+      {
+        question_pattern: '^(Reconsider: )?The (recommendation of the )?(committee|Conference committee|Senate Conference Managers)\b.*$',
+      }
     kind: committee
   - id: hi-senate-third-or-final-reading
-    match: { question_pattern: '^(Reconsider: )?(Report [Aa]dopted; )?(Passed|Failed to pass) (Third|Final) Reading\b.*$' }
+    match:
+      {
+        question_pattern: '^(Reconsider: )?(Report [Aa]dopted; )?(Passed|Failed to pass) (Third|Final) Reading\b.*$',
+      }
     kind: passage
   - id: hi-senate-resolution-adopted
     match: { question: 'Resolution adopted in final form.' }

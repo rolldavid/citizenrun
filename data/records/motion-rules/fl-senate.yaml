@@ -9,10 +9,16 @@ body: fl-senate
 version: '2026.1'
 rules:
   - id: fl-senate-amendment
-    match: { question_pattern: '^[A-Z]{1,3} - [0-9]+, (Amendment, (Second|Third) Reading|Returning Messages)$' }
+    match:
+      {
+        question_pattern: '^[A-Z]{1,3} - [0-9]+, (Amendment, (Second|Third) Reading|Returning Messages)$',
+      }
     kind: amendment
   - id: fl-senate-motion-to-co-introduce
-    match: { question_pattern: '^([A-Z]{1,3} - [0-9]+, )?Motion to [Cc]o-[Ii]ntroduce(, (Second|Third) Reading)?$' }
+    match:
+      {
+        question_pattern: '^([A-Z]{1,3} - [0-9]+, )?Motion to [Cc]o-[Ii]ntroduce(, (Second|Third) Reading)?$',
+      }
     kind: procedure
   - id: fl-senate-motion-to-read-third-time
     match: { question_pattern: '^Motion to [Rr]ead Third Time, Second Reading$' }

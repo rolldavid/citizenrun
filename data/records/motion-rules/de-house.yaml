@@ -10,7 +10,8 @@ rules:
     match: { question_pattern: '^Motion to Table [HS](B|R|CR|JR) [0-9]+$' }
     kind: killing
   - id: de-house-motion-to-suspend-rules
-    match: { question_pattern: '^Motion to Suspend Rules (on|to Consider) [HS](B|R|CR|JR) [0-9]+\.?$' }
+    match:
+      { question_pattern: '^Motion to Suspend Rules (on|to Consider) [HS](B|R|CR|JR) [0-9]+\.?$' }
     kind: procedure
   - id: de-house-motion-to-recess
     match: { question_pattern: '^[Mm]otion to recess\b.*$' }

@@ -24,10 +24,16 @@ rules:
     match: { question_pattern: '^Bill measure be retained in committee\b.*$' }
     kind: committee
   - id: ca-house-appeal-ruling
-    match: { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?Appeal the Decision of the (Chair|Speaker)( By .+)?$' }
+    match:
+      {
+        question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?Appeal the Decision of the (Chair|Speaker)( By .+)?$',
+      }
     kind: procedure
   - id: ca-house-amendment
-    match: { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?(Amendment Set #\d+|Amend By .+ Set #\d+)( .+)?$' }
+    match:
+      {
+        question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?(Amendment Set #\d+|Amend By .+ Set #\d+)( .+)?$',
+      }
     kind: amendment
   - id: ca-house-lay-on-the-table
     match: { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?(Motion to )?Lay on the Table By .+$' }
@@ -48,16 +54,21 @@ rules:
     match: { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?Motion$' }
     kind: procedure
   - id: ca-house-second-reading
-    match: { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?(Assembly|Senate) Second Reading( By .+)?$' }
+    match:
+      { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?(Assembly|Senate) Second Reading( By .+)?$' }
     kind: procedure
   - id: ca-house-third-reading
-    match: { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?(Assembly|Senate) Third Reading( By .+)?$' }
+    match:
+      { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?(Assembly|Senate) Third Reading( By .+)?$' }
     kind: passage
   - id: ca-house-third-reading-urgency
     match: { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?Third Reading Urgency( By .+)?$' }
     kind: passage
   - id: ca-house-concurrence
-    match: { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?Concurrence (in Senate Amendments|- Urgency Added)( By .+)?$' }
+    match:
+      {
+        question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?Concurrence (in Senate Amendments|- Urgency Added)( By .+)?$',
+      }
     kind: passage
   - id: ca-house-consent-calendar
     match: { question_pattern: '^[A-Z][A-Z0-9]* ?\d+ (.+ )?Consent Calendar Second Day( By .+)?$' }

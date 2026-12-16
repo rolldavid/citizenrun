@@ -10,7 +10,10 @@ body: ia-senate
 version: '2026.1'
 rules:
   - id: ia-senate-amendment-to-amendment
-    match: { question_pattern: '^Shall amendment [HS]-[0-9]+[A-Z]?,? to (the )?((committee|Senate|House) )?amendment [HS]-[0-9]+[A-Z]?,? be adopted\??$' }
+    match:
+      {
+        question_pattern: '^Shall amendment [HS]-[0-9]+[A-Z]?,? to (the )?((committee|Senate|House) )?amendment [HS]-[0-9]+[A-Z]?,? be adopted\??$',
+      }
     kind: amendment
   - id: ia-senate-amendment
     match: { question_pattern: '^Shall amendment [HS]-[0-9]+[A-Z]?(, as amended,)? be adopted\??$' }

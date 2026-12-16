@@ -13,25 +13,36 @@ body: ks-senate
 version: '2026.1'
 rules:
   - id: ks-senate-cow-amendment
-    match: { question_pattern: '^Committee of the Whole - Amendment by .*was (adopted|rejected);?$' }
+    match:
+      { question_pattern: '^Committee of the Whole - Amendment by .*was (adopted|rejected);?$' }
     kind: amendment
   - id: ks-senate-motion-to-amend
     match: { question: 'Motion to Amend' }
     kind: amendment
   - id: ks-senate-divide-the-question
-    match: { question_pattern: '^Motion to divide the question - Part [A-Za-z]+ (retained|stricken)\.?$' }
+    match:
+      {
+        question_pattern: '^Motion to divide the question - Part [A-Za-z]+ (retained|stricken)\.?$',
+      }
     kind: amendment
   - id: ks-senate-strike-enacting-clause
     match: { question_pattern: '^Strike enacting clause on [SH]B [0-9]+$' }
     kind: killing
   - id: ks-senate-substitute-motion-not-adopt-ccr
-    match: { question_pattern: '^Motion to adopt the CCR\. Substitute motion to not adopt, send back to conference committee and appoint a new conference\..*$' }
+    match:
+      {
+        question_pattern: '^Motion to adopt the CCR\. Substitute motion to not adopt, send back to conference committee and appoint a new conference\..*$',
+      }
     kind: procedure
   - id: ks-senate-substitute-motion-nonconcur
-    match: { question_pattern: '^Motion to concur offered\. Substitute motion to nonconcur and appoint a conference (failed|prevailed|carried)\.?$' }
+    match:
+      {
+        question_pattern: '^Motion to concur offered\. Substitute motion to nonconcur and appoint a conference (failed|prevailed|carried)\.?$',
+      }
     kind: procedure
   - id: ks-senate-reconsider
-    match: { question_pattern: '^Motion to reconsider previous action (failed|prevailed|carried)\.?$' }
+    match:
+      { question_pattern: '^Motion to reconsider previous action (failed|prevailed|carried)\.?$' }
     kind: procedure
   - id: ks-senate-withdraw-from-committee
     match: { question_pattern: '^(Withdraw|Motion to withdraw from .*(not )?adopted;?)$' }
@@ -43,22 +54,35 @@ rules:
     match: { question: 'Challenge ruling of the chair' }
     kind: procedure
   - id: ks-senate-line-item-veto-override
-    match: { question_pattern: '^(Override Line Item|Line Item Veto Override .+|Motion to override line item veto (prevailed|failed); +Line item veto .*(overridden|sustained);?)$' }
+    match:
+      {
+        question_pattern: '^(Override Line Item|Line Item Veto Override .+|Motion to override line item veto (prevailed|failed); +Line item veto .*(overridden|sustained);?)$',
+      }
     kind: procedure
   - id: ks-senate-veto-override
-    match: { question_pattern: '^(Override|Motion to override veto (prevailed|failed)(; Veto sustained)?;?)$' }
+    match:
+      {
+        question_pattern: '^(Override|Motion to override veto (prevailed|failed)(; Veto sustained)?;?)$',
+      }
     kind: passage
   - id: ks-senate-final-action-journal-form
-    match: { question_pattern: '^(Emergency )?Final Action - (Substitute )?(Passed|passed|Not +passed|Adopted|adopted|Not adopted)( as amended)?( by [Rr]equired [0-9]+/[0-9]+ [Mm]ajority)?;?$' }
+    match:
+      {
+        question_pattern: '^(Emergency )?Final Action - (Substitute )?(Passed|passed|Not +passed|Adopted|adopted|Not adopted)( as amended)?( by [Rr]equired [0-9]+/[0-9]+ [Mm]ajority)?;?$',
+      }
     kind: passage
   - id: ks-senate-final-action-vote-record-form
-    match: { question_pattern: '^((Emergency )?Final Action( Substitute| Resolution)?( As Amended| Amended)?|Final Action on [SH]B [0-9]+)$' }
+    match:
+      {
+        question_pattern: '^((Emergency )?Final Action( Substitute| Resolution)?( As Amended| Amended)?|Final Action on [SH]B [0-9]+)$',
+      }
     kind: passage
   - id: ks-senate-consent-calendar
     match: { question: 'Consent Calendar Passed' }
     kind: passage
   - id: ks-senate-conference-committee-report
-    match: { question_pattern: '^(Adopt CCR|Conference Committee Report (was adopted|not adopted);?)$' }
+    match:
+      { question_pattern: '^(Adopt CCR|Conference Committee Report (was adopted|not adopted);?)$' }
     kind: passage
   - id: ks-senate-concurrence
     match: { question_pattern: '^(Concur|Concurred with amendments( in conference)?;?)$' }

@@ -18,7 +18,10 @@ rules:
     match: { question_pattern: '^Reconsidered – Previously Read in Full –$' }
     kind: passage
   - id: id-house-third-reading
-    match: { question_pattern: '^((Rules Suspended: Ayes [0-9]+ Nays [0-9]+ Abs/Excd [0-9]+, read in full as required|Read third time in full( as amended( in (House|Senate))?)?) – ?)+$' }
+    match:
+      {
+        question_pattern: '^((Rules Suspended: Ayes [0-9]+ Nays [0-9]+ Abs/Excd [0-9]+, read in full as required|Read third time in full( as amended( in (House|Senate))?)?) – ?)+$',
+      }
     kind: passage
   - id: id-house-tally-line
     match: { question: 'passage' }

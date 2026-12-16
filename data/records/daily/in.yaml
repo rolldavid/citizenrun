@@ -19,5 +19,5 @@ own_source:
   listing_url: 'https://iga.in.gov/'
   format: pdf
   parser: null
-  reason: 'needs a key: the site is a script application with no roll-call listing in its pages; each roll call is a PDF under the bill, served through the General Assembly''s keyed API'
+  reason: "needs a key: the site is a script application with no roll-call listing in its pages; each roll call is a PDF under the bill, served through the General Assembly's keyed API"
 chambers: [in-house, in-senate]

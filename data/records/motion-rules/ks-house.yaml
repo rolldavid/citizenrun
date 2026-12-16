@@ -13,45 +13,71 @@ body: ks-house
 version: '2026.1'
 rules:
   - id: ks-house-cow-amendment
-    match: { question_pattern: '^Committee of the Whole - Amendment by .*was (adopted|rejected);?$' }
+    match:
+      { question_pattern: '^Committee of the Whole - Amendment by .*was (adopted|rejected);?$' }
     kind: amendment
   - id: ks-house-not-adopt-ccr-bill-killed
-    match: { question_pattern: '^Motion to not adopt Conference Committee Report passed; +\(Bill is killed\)$' }
+    match:
+      {
+        question_pattern: '^Motion to not adopt Conference Committee Report passed; +\(Bill is killed\)$',
+      }
     kind: killing
   - id: ks-house-ccr-not-adopted-new-conferees
-    match: { question_pattern: '^Conference Committee Report not adopted; .*appointed as .*conferees;?$' }
+    match:
+      {
+        question_pattern: '^Conference Committee Report not adopted; .*appointed as .*conferees;?$',
+      }
     kind: procedure
   - id: ks-house-cow-recommendation
     match: { question_pattern: '^Committee of the Whole - Be (passed|adopted)( as amended)?;?$' }
     kind: procedure
   - id: ks-house-cow-ruling-of-chair
-    match: { question_pattern: '^Committee of the Whole - Ruling of the chair was (sustained|overruled|not sustained);?$' }
+    match:
+      {
+        question_pattern: '^Committee of the Whole - Ruling of the chair was (sustained|overruled|not sustained);?$',
+      }
     kind: procedure
   - id: ks-house-cow-rerefer
-    match: { question_pattern: '^Committee of the Whole - Motion to rerefer to committee (failed|prevailed);?$' }
+    match:
+      {
+        question_pattern: '^Committee of the Whole - Motion to rerefer to committee (failed|prevailed);?$',
+      }
     kind: procedure
   - id: ks-house-withdraw-from-committee
     match: { question_pattern: '^Motion to withdraw from .*(not )?adopted;?$' }
     kind: procedure
   - id: ks-house-advance-to-emergency-final-action
-    match: { question_pattern: '^Motion to advance to Emergency Final Action (failed|prevailed);?$' }
+    match:
+      { question_pattern: '^Motion to advance to Emergency Final Action (failed|prevailed);?$' }
     kind: procedure
   - id: ks-house-previous-question-sb254
-    match: { question: 'Prohibiting aliens who are unlawfully present in the United States from receiving any state or local public benefit in accordance with applicable federal law.' }
+    match:
+      {
+        question: 'Prohibiting aliens who are unlawfully present in the United States from receiving any state or local public benefit in accordance with applicable federal law.',
+      }
     kind: procedure
   - id: ks-house-line-item-veto-override
-    match: { question_pattern: '^Motion to override line item veto (prevailed|failed); +Line item veto .*(overridden|sustained);?$' }
+    match:
+      {
+        question_pattern: '^Motion to override line item veto (prevailed|failed); +Line item veto .*(overridden|sustained);?$',
+      }
     kind: procedure
   - id: ks-house-veto-override
     match: { question_pattern: '^Motion to override veto (prevailed|failed)(; Veto sustained)?;?$' }
     kind: passage
   - id: ks-house-final-action
-    match: { question_pattern: '^(Emergency )?Final Action - (Substitute )?(Passed|passed|Not +passed|Adopted|adopted|Not adopted)( as amended)?( by [Rr]equired [0-9]+/[0-9]+ [Mm]ajority)?;?$' }
+    match:
+      {
+        question_pattern: '^(Emergency )?Final Action - (Substitute )?(Passed|passed|Not +passed|Adopted|adopted|Not adopted)( as amended)?( by [Rr]equired [0-9]+/[0-9]+ [Mm]ajority)?;?$',
+      }
     kind: passage
   - id: ks-house-conference-committee-report
     match: { question_pattern: '^Conference Committee Report (was adopted|not adopted);?$' }
     kind: passage
   - id: ks-house-concurrence
-    match: { question_pattern: '^(Concurred with amendments( in conference)?|Motion to concur with amendments failed);?$' }
+    match:
+      {
+        question_pattern: '^(Concurred with amendments( in conference)?|Motion to concur with amendments failed);?$',
+      }
     kind: passage
 default: unknown

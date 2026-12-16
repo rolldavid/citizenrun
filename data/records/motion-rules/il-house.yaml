@@ -18,19 +18,34 @@ rules:
     match: { question_pattern: '^Do Pass(, Amendment [0-9]+)?$' }
     kind: committee
   - id: il-house-committee-name-a-c
-    match: { question_pattern: '^(Adoption & Child Welfare|Agriculture|Agriculture & Conservation|Approp-Elementary & Secondary Educ|Approp-Health & Human Services|Appropriations|Appropriations-General Service|Appropriations-Higher Education|Appropriations-Public Safety|Behavioral and Mental Health|Cannabis|Child Care Access & Early Childhood|Cities & Villages|Consumer Protection|Counties & Townships|Cybersecurity, Data Analytics, & IT)(, Amendment [0-9]+)?$' }
+    match:
+      {
+        question_pattern: '^(Adoption & Child Welfare|Agriculture|Agriculture & Conservation|Approp-Elementary & Secondary Educ|Approp-Health & Human Services|Appropriations|Appropriations-General Service|Appropriations-Higher Education|Appropriations-Public Safety|Behavioral and Mental Health|Cannabis|Child Care Access & Early Childhood|Cities & Villages|Consumer Protection|Counties & Townships|Cybersecurity, Data Analytics, & IT)(, Amendment [0-9]+)?$',
+      }
     kind: committee
   - id: il-house-committee-name-d-g
-    match: { question_pattern: '^(Early Childhood Education|Economic Opportunity & Equity|Education|Elem Sec Ed: Adm\., Lic\. & Charter|Elem Sec Ed: School Curric Policies|End Of Life Issues|Energy & Environment|Energy and Public Utilities|Environment and Conservation|Ethics & Elections|Executive|Executive Appointments|Financial Institutions|Financial Institutions & Licensing|Foster Care Placement Subcommittee|Gaming|Government Operations)(, Amendment [0-9]+)?$' }
+    match:
+      {
+        question_pattern: '^(Early Childhood Education|Economic Opportunity & Equity|Education|Elem Sec Ed: Adm\., Lic\. & Charter|Elem Sec Ed: School Curric Policies|End Of Life Issues|Energy & Environment|Energy and Public Utilities|Environment and Conservation|Ethics & Elections|Executive|Executive Appointments|Financial Institutions|Financial Institutions & Licensing|Foster Care Placement Subcommittee|Gaming|Government Operations)(, Amendment [0-9]+)?$',
+      }
     kind: committee
   - id: il-house-committee-name-h-l
-    match: { question_pattern: '^(Health Care Availability & Access|Health Care Licenses|Health and Human Services|Higher Ed-Special Topics|Higher Education|Housing|Human Rights|Human Services|Immigration & Human Rights|Insurance|Insurance Main Subcommittee|Investigations and Reporting Subcom|Judiciary|Labor|Labor & Commerce|Licensed Activities|Local Government)(, Amendment [0-9]+)?$' }
+    match:
+      {
+        question_pattern: '^(Health Care Availability & Access|Health Care Licenses|Health and Human Services|Higher Ed-Special Topics|Higher Education|Housing|Human Rights|Human Services|Immigration & Human Rights|Insurance|Insurance Main Subcommittee|Investigations and Reporting Subcom|Judiciary|Labor|Labor & Commerce|Licensed Activities|Local Government)(, Amendment [0-9]+)?$',
+      }
     kind: committee
   - id: il-house-committee-name-m-r
-    match: { question_pattern: '^(Mental Health & Addiction|Personnel & Pensions|Police & Fire Committee|Prescription Drug Affordability|Property|Property Tax Subcommittee|Public Health|Public Utilities|Restorative Justice|Revenue|Revenue & Finance)(, Amendment [0-9]+)?$' }
+    match:
+      {
+        question_pattern: '^(Mental Health & Addiction|Personnel & Pensions|Police & Fire Committee|Prescription Drug Affordability|Property|Property Tax Subcommittee|Public Health|Public Utilities|Restorative Justice|Revenue|Revenue & Finance)(, Amendment [0-9]+)?$',
+      }
     kind: committee
   - id: il-house-committee-name-s-v
-    match: { question_pattern: '^(Small Business, Tech Innovation|Sp\. Comm on Crim Law and Pub Safety|Special Committee on Pensions|State Government|State Government Administration|State Government Special Issues|Sub on CLEAR Compliance|Trans: Regulations, Roads & Bridges|Transportation|Transportation: Vehicles & Safety|Veterans''? Affairs)(, Amendment [0-9]+)?$' }
+    match:
+      {
+        question_pattern: '^(Small Business, Tech Innovation|Sp\. Comm on Crim Law and Pub Safety|Special Committee on Pensions|State Government|State Government Administration|State Government Special Issues|Sub on CLEAR Compliance|Trans: Regulations, Roads & Bridges|Transportation|Transportation: Vehicles & Safety|Veterans''? Affairs)(, Amendment [0-9]+)?$',
+      }
     kind: committee
   - id: il-house-committee-third-reading-amendment
     match: { question_pattern: '^Third Reading, Amendment [0-9]+$' }
@@ -39,10 +54,18 @@ rules:
     match: { question_pattern: '^Motion, Amendment [0-9]+$' }
     kind: amendment
   - id: il-house-motion
-    match: { question: 'Motion', measure_types: [bill, resolution, joint_resolution, concurrent_resolution] }
+    match:
+      {
+        question: 'Motion',
+        measure_types: [bill, resolution, joint_resolution, concurrent_resolution],
+      }
     kind: procedure
   - id: il-house-third-reading
-    match: { question: 'Third Reading', measure_types: [bill, resolution, joint_resolution, concurrent_resolution] }
+    match:
+      {
+        question: 'Third Reading',
+        measure_types: [bill, resolution, joint_resolution, concurrent_resolution],
+      }
     kind: passage
   - id: il-house-concurrence
     match: { question_pattern: '^Concurrence(, Amendment [0-9]+)?$' }

@@ -11,19 +11,26 @@ body: ia-house
 version: '2026.1'
 rules:
   - id: ia-house-amendment-to-amendment
-    match: { question_pattern: '^Shall amendment [HS]-[0-9]+[A-Z]?,? to (the )?((committee|Senate|House) )?amendment [HS]-[0-9]+[A-Z]?,? be adopted\??$' }
+    match:
+      {
+        question_pattern: '^Shall amendment [HS]-[0-9]+[A-Z]?,? to (the )?((committee|Senate|House) )?amendment [HS]-[0-9]+[A-Z]?,? be adopted\??$',
+      }
     kind: amendment
   - id: ia-house-amendment
     match: { question_pattern: '^Shall amendment [HS]-[0-9]+[A-Z]?(, as amended,)? be adopted\??$' }
     kind: amendment
   - id: ia-house-suspend-rules-to-consider-amendment
-    match: { question_pattern: '^Shall the rules be suspended to consider amendment [HS]-[0-9]+[A-Z]?(,? to (the )?((committee|Senate|House) )?amendment [HS]-[0-9]+[A-Z]?|, as amended)?\?$' }
+    match:
+      {
+        question_pattern: '^Shall the rules be suspended to consider amendment [HS]-[0-9]+[A-Z]?(,? to (the )?((committee|Senate|House) )?amendment [HS]-[0-9]+[A-Z]?|, as amended)?\?$',
+      }
     kind: procedure
   - id: ia-house-time-certain
     match: { question_pattern: '^Shall time certain be set at .+\?$' }
     kind: procedure
   - id: ia-house-concur-in-senate-amendment
-    match: { question_pattern: '^Shall the House concur in the Senate amendment [HS]-[0-9]+[A-Z]?\?$' }
+    match:
+      { question_pattern: '^Shall the House concur in the Senate amendment [HS]-[0-9]+[A-Z]?\?$' }
     kind: passage
   - id: ia-house-bill-pass
     match: { question_pattern: '^Shall the bill pass\?( #[0-9]+)?$' }

@@ -21,7 +21,10 @@ rules:
     match: { question_pattern: '^Senate vote to override veto$' }
     kind: passage
   - id: id-senate-third-reading
-    match: { question_pattern: '^((Rules Suspended \(2/3 Vote -? ?Read in full as required\)|Rules Suspended: Ayes [0-9]+ Nays [0-9]+ Abs/Excd [0-9]+, read in full as required|Read third time( in full)?( as amended( in the (Senate|House))?)?|Read in full) – ?)+$' }
+    match:
+      {
+        question_pattern: '^((Rules Suspended \(2/3 Vote -? ?Read in full as required\)|Rules Suspended: Ayes [0-9]+ Nays [0-9]+ Abs/Excd [0-9]+, read in full as required|Read third time( in full)?( as amended( in the (Senate|House))?)?|Read in full) – ?)+$',
+      }
     kind: passage
   - id: id-senate-tally-line
     match: { question: 'passage' }

@@ -12,6 +12,7 @@ rules:
     match: { question_pattern: '^Senate Roll Call Vote( [0-9]+)?$', measure_types: [resolution] }
     kind: passage
   - id: ct-senate-roll-call-on-a-joint-resolution
-    match: { question_pattern: '^Senate Roll Call Vote( [0-9]+)?$', measure_types: [joint_resolution] }
+    match:
+      { question_pattern: '^Senate Roll Call Vote( [0-9]+)?$', measure_types: [joint_resolution] }
     kind: nomination
 default: unknown

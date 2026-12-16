@@ -8,7 +8,10 @@ body: fl-house
 version: '2026.1'
 rules:
   - id: fl-house-committee-action
-    match: { question_pattern: '^(Favorable|Unfavorable|Temporarily Postponed)( With (Committee Substitute|Amendment\(s\)))? \([^()]*(Committee|Subcommittee)[^()]*\)$' }
+    match:
+      {
+        question_pattern: '^(Favorable|Unfavorable|Temporarily Postponed)( With (Committee Substitute|Amendment\(s\)))? \([^()]*(Committee|Subcommittee)[^()]*\)$',
+      }
     kind: committee
   - id: fl-house-amendment-adoption
     match: { question_pattern: '^[A-Z]{1,3} - [0-9]+, Adoption(, (Second|Third) Reading)?$' }
@@ -32,7 +35,11 @@ rules:
     match: { question: 'Passage' }
     kind: passage
   - id: fl-house-resolution-adoption
-    match: { question_pattern: '^Adoption, (Second|Third) Reading$', measure_types: [resolution, concurrent_resolution, other] }
+    match:
+      {
+        question_pattern: '^Adoption, (Second|Third) Reading$',
+        measure_types: [resolution, concurrent_resolution, other],
+      }
     kind: passage
   - id: fl-house-bill-number-only
     match: { question_pattern: '^(CS/)*(HB|SB|HJR|SJR) [0-9]+$' }
