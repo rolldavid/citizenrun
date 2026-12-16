@@ -110,6 +110,15 @@ export * from './prompt-card';
 export { PostCard } from './post-card';
 export type { PostCardProps } from './post-card';
 export * from './repost-header';
+// The feed's chrome and the right column's modules: each file also exports the cap it draws to
+// for its own test; `@/ui` takes the components alone.
+export { SuggestedFollows } from './suggested-follows';
+export type { SuggestedFollowsProps } from './suggested-follows';
+export * from './new-posts-pill';
+export * from './feed-end';
+export * from './get-app-card';
+export { DeadlineLedger } from './deadline-ledger';
+export type { DeadlineLedgerProps } from './deadline-ledger';
 export * from './media-carousel';
 export * from './video-player';
 // C-MediaGrid's file also exports its layout rule for its own test; `@/ui` takes the grid alone.

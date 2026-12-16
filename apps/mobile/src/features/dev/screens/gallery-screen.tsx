@@ -35,6 +35,7 @@ import { CommitteeTotals } from '@/ui/components/committee-totals';
 import { CountBadge } from '@/ui/components/count-badge';
 import { DeadlineBlock } from '@/ui/components/deadline-block';
 import { DeadlineCard } from '@/ui/components/deadline-card';
+import { DeadlineLedger } from '@/ui/components/deadline-ledger';
 import { DeadlineLine } from '@/ui/components/deadline-line';
 import { DeadlineRing } from '@/ui/components/deadline-ring';
 import { DealLine } from '@/ui/components/deal-line';
@@ -47,11 +48,14 @@ import { FactRow } from '@/ui/components/fact-row';
 import { FactTile, FactTiles } from '@/ui/components/fact-tile';
 import { FamilyLines } from '@/ui/components/family-lines';
 import { FeaturedCard } from '@/ui/components/featured-card';
+import { FeedEnd } from '@/ui/components/feed-end';
 import { FeedRule } from '@/ui/components/feed-rule';
 import { FilingCard } from '@/ui/components/filing-card';
 import { FilterSheet } from '@/ui/components/filter-sheet';
 import { Flag } from '@/ui/components/flag';
 import { FollowButton } from '@/ui/components/follow-button';
+import { GetAppCard } from '@/ui/components/get-app-card';
+import { NewPostsPill } from '@/ui/components/new-posts-pill';
 import { useGestureParts } from '@/ui/components/gesture-parts-loader';
 import { FormField } from '@/ui/components/form-field';
 import { FundingFooter } from '@/ui/components/funding-footer';
@@ -128,6 +132,7 @@ import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
 import { SearchField } from '@/ui/components/search-field';
 import { SectionHeader } from '@/ui/components/section-header';
+import { SuggestedFollows } from '@/ui/components/suggested-follows';
 import { SegmentedControl } from '@/ui/components/segmented-control';
 import { Select } from '@/ui/components/select';
 import { SharedItemCard } from '@/ui/components/shared-item-card';
@@ -215,6 +220,7 @@ import type {
   SpotlightCarouselProps,
   TableProps,
   StickyFooterProps,
+  SuggestedFollowsProps,
   SwitchProps,
   TabsProps,
   TagPickerProps,
@@ -249,6 +255,7 @@ import * as committeeTotalsFixtures from '@/ui/components/committee-totals.fixtu
 import * as countBadgeFixtures from '@/ui/components/count-badge.fixtures';
 import * as deadlineBlockFixtures from '@/ui/components/deadline-block.fixtures';
 import * as deadlineCardFixtures from '@/ui/components/deadline-card.fixtures';
+import * as deadlineLedgerFixtures from '@/ui/components/deadline-ledger.fixtures';
 import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
 import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
@@ -261,11 +268,14 @@ import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as familyLinesFixtures from '@/ui/components/family-lines.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
+import * as feedEndFixtures from '@/ui/components/feed-end.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
 import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
 import * as flagFixtures from '@/ui/components/flag.fixtures';
 import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
+import * as getAppCardFixtures from '@/ui/components/get-app-card.fixtures';
+import * as newPostsPillFixtures from '@/ui/components/new-posts-pill.fixtures';
 import * as formFieldFixtures from '@/ui/components/form-field.fixtures';
 import * as fundingFooterFixtures from '@/ui/components/funding-footer.fixtures';
 import * as fundingPeriodFixtures from '@/ui/components/funding-period.fixtures';
@@ -337,6 +347,7 @@ import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtur
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
 import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
+import * as suggestedFollowsFixtures from '@/ui/components/suggested-follows.fixtures';
 import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
@@ -1391,6 +1402,42 @@ function FollowButtonSpecimen({ fixture }: { fixture: FollowButtonProps }): JSX.
   );
 }
 
+// In the right column the module is as wide as the column, and never wider than its cell.
+const ASIDE_MODULE: ViewStyle = { width: size.rightColumn, maxWidth: '100%' };
+
+/**
+ * C-SuggestedFollows with its follows held by its own presses: in the feed at the width a card
+ * has there, in the right column at that column's width.
+ */
+function SuggestedFollowsSpecimen({ fixture }: { fixture: SuggestedFollowsProps }): JSX.Element {
+  const [followed, setFollowed] = useState<Readonly<Record<string, boolean>>>({});
+  const module = (
+    <SuggestedFollows
+      {...fixture}
+      items={fixture.items.map((item) => ({
+        ...item,
+        following: followed[`${item.kind}:${item.id}`] ?? item.following,
+      }))}
+      onToggleFollow={(kind, id) => {
+        const key = `${kind}:${id}`;
+        const now =
+          followed[key] ??
+          fixture.items.find((item) => item.kind === kind && item.id === id)?.following ??
+          false;
+        setFollowed({ ...followed, [key]: !now });
+      }}
+    />
+  );
+  return fixture.placement === 'feed' ? (
+    <CardSpecimen>{module}</CardSpecimen>
+  ) : (
+    <View style={ASIDE_MODULE}>{module}</View>
+  );
+}
+
+/** The height of the frame the "New posts" pill is drawn in, so its place at the top shows. */
+const PILL_FRAME = size.listRowMin * 2;
+
 /** The 19 issues with the short names the grid's fixtures print. */
 const ISSUES: IssueGridProps['issues'] = issueGridFixtures.STATES.none.issues;
 
@@ -2422,6 +2469,24 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     <PostCardSpecimen fixture={fixture} />
   )),
   section('C-RepostHeader', 'repost-header', 'wide', RepostHeader, repostHeaderFixtures),
+  // In the feed the module is as wide as a card, which a cell of a column's width cannot hold.
+  fixtureSection<SuggestedFollowsProps>(
+    'C-SuggestedFollows',
+    'suggested-follows',
+    'full',
+    suggestedFollowsFixtures,
+    (fixture) => <SuggestedFollowsSpecimen fixture={fixture} />,
+  ),
+  // The pill stands at the top of what holds it: each state is drawn in a frame of its own.
+  section(
+    'C-NewPostsPill',
+    'new-posts-pill',
+    'wide',
+    NewPostsPill,
+    newPostsPillFixtures,
+    () => PILL_FRAME,
+  ),
+  section('C-FeedEnd', 'feed-end', 'wide', FeedEnd, feedEndFixtures),
   // The pictures and the clip are in the web app's public folder: a phone shows the flat colors.
   fixtureSection<MediaCarouselProps>(
     'C-MediaCarousel',
@@ -2499,6 +2564,8 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     petitionTrackerFixtures,
   ),
   section('C-CalendarList', 'calendar-list', 'wide', CalendarList, calendarListFixtures),
+  section('C-GetAppCard', 'get-app-card', 'wide', GetAppCard, getAppCardFixtures),
+  section('C-DeadlineLedger', 'deadline-ledger', 'wide', DeadlineLedger, deadlineLedgerFixtures),
   // A banner runs from edge to edge of what holds it.
   section('C-Banner', 'banner', 'full', Banner, bannerFixtures),
   section<HeldMediaProps>('C-HeldMedia', 'held-media', 'wide', HeldMedia, heldMediaFixtures),

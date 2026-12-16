@@ -438,6 +438,10 @@ export const common = {
       signatures_other: 'signatures',
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
+    ledger: {
+      row_one: '{{office}}, {{line}}. {{count}} day left to file.',
+      row_other: '{{office}}, {{line}}. {{count}} days left to file.',
+    },
     carousel: {
       previous: 'Previous',
       next: 'Next',

@@ -78,6 +78,11 @@ import * as largerBillsFixtures from '@/ui/components/larger-bills.fixtures';
 import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
 import * as repostHeaderFixtures from '@/ui/components/repost-header.fixtures';
+import * as suggestedFollowsFixtures from '@/ui/components/suggested-follows.fixtures';
+import * as newPostsPillFixtures from '@/ui/components/new-posts-pill.fixtures';
+import * as feedEndFixtures from '@/ui/components/feed-end.fixtures';
+import * as getAppCardFixtures from '@/ui/components/get-app-card.fixtures';
+import * as deadlineLedgerFixtures from '@/ui/components/deadline-ledger.fixtures';
 import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
 import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
 import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
@@ -364,6 +369,17 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(repostHeaderFixtures.STATES),
   },
   {
+    id: 'C-SuggestedFollows',
+    slug: 'suggested-follows',
+    states: Object.keys(suggestedFollowsFixtures.STATES),
+  },
+  {
+    id: 'C-NewPostsPill',
+    slug: 'new-posts-pill',
+    states: Object.keys(newPostsPillFixtures.STATES),
+  },
+  { id: 'C-FeedEnd', slug: 'feed-end', states: Object.keys(feedEndFixtures.STATES) },
+  {
     id: 'C-MediaCarousel',
     slug: 'media-carousel',
     states: Object.keys(mediaCarouselFixtures.STATES),
@@ -422,6 +438,12 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(petitionTrackerFixtures.STATES),
   },
   { id: 'C-CalendarList', slug: 'calendar-list', states: Object.keys(calendarListFixtures.STATES) },
+  { id: 'C-GetAppCard', slug: 'get-app-card', states: Object.keys(getAppCardFixtures.STATES) },
+  {
+    id: 'C-DeadlineLedger',
+    slug: 'deadline-ledger',
+    states: Object.keys(deadlineLedgerFixtures.STATES),
+  },
   { id: 'C-Banner', slug: 'banner', states: Object.keys(bannerFixtures.STATES) },
   { id: 'C-HeldMedia', slug: 'held-media', states: Object.keys(heldMediaFixtures.STATES) },
   { id: 'C-SwipeRow', slug: 'swipe-row', states: Object.keys(swipeRowFixtures.STATES) },
@@ -774,6 +796,9 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-PromptCard',
       'C-PostCard',
       'C-RepostHeader',
+      'C-SuggestedFollows',
+      'C-NewPostsPill',
+      'C-FeedEnd',
       'C-MediaCarousel',
       'C-VideoPlayer',
       'C-MediaGrid',
@@ -797,6 +822,8 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-EligibilityRow',
       'C-PetitionTracker',
       'C-CalendarList',
+      'C-GetAppCard',
+      'C-DeadlineLedger',
       'C-Banner',
       'C-HeldMedia',
       'C-SwipeRow',
