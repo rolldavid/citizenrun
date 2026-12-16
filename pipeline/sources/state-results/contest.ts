@@ -21,6 +21,7 @@ import type { LocalContestRule } from '../../stages/contests/rules.ts';
 import { resolveOffice as resolveAr } from './contest-maps/ar.ts';
 import { resolveOffice as resolveCo } from './contest-maps/co.ts';
 import { resolveOffice as resolveId } from './contest-maps/id.ts';
+import { resolveOffice as resolveKs } from './contest-maps/ks.ts';
 import { resolveOffice as resolveMd } from './contest-maps/md.ts';
 import { resolveOffice as resolveNd } from './contest-maps/nd.ts';
 import type { ContestTally, ResultsState, StateResultsSource } from './types.ts';
@@ -48,6 +49,7 @@ const CONTEST_MAPS: Readonly<
   AR: resolveAr,
   CO: resolveCo,
   ID: resolveId,
+  KS: resolveKs,
   LA: resolveLa,
   MD: resolveMd,
   NC: resolveNc,
