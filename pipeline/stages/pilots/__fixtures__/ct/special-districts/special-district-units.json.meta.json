@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "183fe81b24c97e33da113d76d183faf2560d848f13744d9fea2bc53cae878a8c",
+  "contentType": "application/json",
+  "description": "Connecticut's special_district units of stage 1 (stage-out/s01-base/CT/jurisdictions, finished 2026-12-14T04:59:50.715Z) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "d52fc07355b2cee3b74e167d1fc77ef304a95ffd",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}
