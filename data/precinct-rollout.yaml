@@ -1,9 +1,12 @@
 # The states admitted to precinct party seats, in rollout order: each elects party committee seats by
 # precinct on the primary ballot. Ordered by projected offices, smallest first: the actual 2020 voting
 # districts in counties with no pseudo voting district, times the template's parties (ties by state).
+# Idaho and Texas are left out for now: their filing adapters place a precinct seat's candidates on
+# the county stand-in office and cannot yet tell one precinct's office from another, so once the ramp
+# admitted them their candidates would be on no office the bundle carries. Each joins the list (ID
+# after MT, TX after OH) when its adapter places a filing on the precinct office.
 - state: SD
 - state: MT
-- state: ID
 - state: MI
 - state: NJ
 - state: AZ
@@ -12,6 +15,5 @@
 - state: IL
 - state: IN
 - state: OH
-- state: TX
 - state: PA
 - state: NY
