@@ -570,7 +570,6 @@ const MEETING_PLATFORM_DOMAINS: readonly (readonly [string, BodyPlatform])[] = [
   ['legistar.com', 'legistar'],
   ['primegov.com', 'primegov'],
   ['escribemeetings.com', 'escribe'],
-  ['municodemeetings.com', 'municode'],
   ['granicus.com', 'granicus'],
 ];
 
