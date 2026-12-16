@@ -27,6 +27,7 @@ import {
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
 import type { WorkedExamples } from '../../services/funding/testing/worked-examples.ts';
+import { insertM16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -362,5 +363,72 @@ describe('GET /v1/people/:id/money/rows', () => {
       'base64url',
     );
     await expectEnvelope(await get(id, `${DIRECT}&cursor=${badFec}`), 'invalid_cursor');
+  });
+});
+
+describe('GET /v1/people/:id/money/rows, state scopes and Form 3L rows', () => {
+  const STATE = '&channel=state_direct,state_ie&recipientKind=campaign';
+
+  it('a state scope pages its rows in reviewed-name order with the cursor', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    await turnFundingOn(testApp);
+    const base = `?scope=WA&cycle=2026${STATE}`;
+    const all = await pageOf(m.waLegislator.id, `${base}&limit=50`);
+    expect(all.items.map((r) => r.key)).toEqual([
+      m.keys.waGuild,
+      m.keys.waBuilders,
+      m.keys.waCouncil,
+    ]);
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    let pages = 0;
+    do {
+      const query: string = `${base}&limit=1${cursor === null ? '' : `&cursor=${cursor}`}`;
+      const page = await pageOf(m.waLegislator.id, query);
+      seen.push(...page.items.map((r) => r.key));
+      cursor = page.nextCursor;
+      pages += 1;
+    } while (cursor !== null);
+    expect(pages).toBe(3);
+    expect(seen).toEqual(all.items.map((r) => r.key));
+  });
+
+  it('a cursor issued before the name key still pages federal rows', async () => {
+    await turnFundingOn(testApp);
+    const { person } = await directPerson([500_000, 1_200_000, 300_000]);
+    const all = await pageOf(person.person.id, `${DIRECT}&limit=50`);
+    const first = all.items[0];
+    if (first === undefined) {
+      throw new Error('no row');
+    }
+    // A cursor of the earlier form: no `n`.
+    const old = Buffer.from(
+      JSON.stringify({ c: 0, f: first.committee.fecId, e: -1, k: first.key }),
+      'utf8',
+    ).toString('base64url');
+    const page = await pageOf(person.person.id, `${DIRECT}&limit=50&cursor=${old}`);
+    expect(page.items.map((r) => r.key)).toEqual(all.items.slice(1).map((r) => r.key));
+  });
+
+  it('the bundled channel lists Form 3L rows', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    await turnFundingOn(testApp);
+    const page = await pageOf(
+      m.memberF.id,
+      '?cycle=2026&channel=bundled_3l&recipientKind=campaign',
+    );
+    expect(page.items.map((r) => [r.key, r.line.template])).toEqual([
+      [m.keys.bundled, 'money.bundled'],
+    ]);
+  });
+
+  it('a state cycle in an odd year is accepted', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    await turnFundingOn(testApp);
+    const page = await pageOf(m.waLegislator.id, `?scope=WA&cycle=2025${STATE}`);
+    expect(page).toEqual({ items: [], nextCursor: null });
+    expect(await invalidFields(await get(m.waLegislator.id, `?cycle=2025${STATE}`))).toEqual([
+      'cycle',
+    ]);
   });
 });

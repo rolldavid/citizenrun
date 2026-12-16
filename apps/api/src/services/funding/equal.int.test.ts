@@ -19,10 +19,13 @@ import type { PersonMoney, RecordTopic } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
-import { resetRecordContextCache } from '../records/context.ts';
+import { resetRecordContextCache, resolveRecordContext } from '../records/context.ts';
 import { turnRecordSwitches } from '../records/testing/record-fixture.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { earlyInMinute, keysOf, okBody } from './testing/routes.ts';
+import { insertM16FundingFixture } from './testing/m16-funding-fixture.ts';
+import type { FixturePerson, M16FundingFixture } from './testing/m16-funding-fixture.ts';
+import { buildPersonMoney } from './person-money.ts';
 import {
   insertCandidateLink,
   insertDirect,
@@ -331,5 +334,83 @@ describe('TEST-money-equal, topic lines', () => {
       expect(text).not.toContain('republican');
       expect(keysOf(topics).has('party')).toBe(false);
     }
+  });
+});
+
+describe('TEST-money-equal, a state race', () => {
+  let m: M16FundingFixture;
+
+  beforeEach(async () => {
+    m = await insertM16FundingFixture(testApp.deps.db);
+    resetRecordContextCache();
+  });
+
+  /** The ZZ candidate's Funding, built with the fixture agency so the summary and links print. */
+  async function stateMoneyOf(person: FixturePerson): Promise<PersonMoney> {
+    resetRecordContextCache();
+    const record = await resolveRecordContext(testApp.deps, testApp.deps.clock.now());
+    const built = await buildPersonMoney(
+      testApp.deps.db,
+      { ...record, log: testApp.deps.logger },
+      person.id,
+      {},
+      { credits: m.credits },
+    );
+    if (built === 'not_found') {
+      throw new Error('not found');
+    }
+    return PersonMoneySchema.parse(built);
+  }
+
+  function stateSide(person: FixturePerson, letter: 'A' | 'B', reports: [number, number]): Side {
+    return {
+      personId: person.id,
+      cycleId: '',
+      giver: m.zzGuild,
+      tokens: [
+        [`Fixture Candidate ${letter}`, '<name>'],
+        [`Fixture ZZ Campaign ${letter}`, '<campaign>'],
+        [`FIXTURE-ZZ-${letter}`, '<filer>'],
+        [person.id, '<person id>'],
+        [person.key, '<person key>'],
+        [person.slug, '<slug>'],
+        [`fixture-report/${String(reports[0])}`, '<report one>'],
+        [`fixture-report/${String(reports[1])}`, '<report two>'],
+      ],
+    };
+  }
+
+  it('both filed candidates of a covered state race get the same Funding section kind', async () => {
+    const a = await stateMoneyOf(m.race.candidateA);
+    const b = await stateMoneyOf(m.race.candidateB);
+    expect(a.scope).toBe('ZZ');
+    expect(a.coverage).toBe('covered');
+    expect(a.stateSummary?.template).toBe('money.state_summary');
+    const rows = a.periods[0]?.groups.flatMap((g) => g.rows) ?? [];
+    expect(rows.map((r) => r.line.template)).toEqual(['money.state_row', 'money.state_row']);
+    expect(placeholders(a, stateSide(m.race.candidateA, 'A', [1, 2]))).toEqual(
+      placeholders(b, stateSide(m.race.candidateB, 'B', [3, 4])),
+    );
+  });
+
+  it('a state race pending for one is pending for both', async () => {
+    await testApp.deps.db.execute(
+      sql`update money_person_cycles set coverage = 'race_pending'
+          where person_id = ${m.race.candidateB.id}::uuid and scope = 'ZZ'`,
+    );
+    for (const person of [m.race.candidateA, m.race.candidateB]) {
+      const money = await stateMoneyOf(person);
+      expect(money.coverage).toBe('race_pending');
+      expect(money.coverageLine).toEqual({ template: 'money.race_pending', values: {} });
+      expect(money.stateSummary).toBeNull();
+    }
+  });
+
+  it('both state candidates get the same office pointer', async () => {
+    const detail = OfficeDetailSchema.parse(
+      await (await testApp.request.get(`/v1/offices/${m.zzOfficeId}`)).json(),
+    );
+    const pointers = detail.candidates.map((c) => c.fundingPointer);
+    expect(pointers).toEqual([{ cycle: 2024 }, { cycle: 2024 }]);
   });
 });

@@ -6,6 +6,7 @@ import { defaultPeriod } from '@citizenrun/shared/funding';
 import { bodyStageShown, DIRECTION_LINE_MIN, fundingShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { applyRaceRule } from '../funding/race.ts';
+import { answeredScope, personMoneyScopes } from '../funding/scopes.ts';
 import { loadShownClaims } from '../records/claims.ts';
 import type { ShownClaim } from '../records/claims.ts';
 import type { RecordSection } from '../records/section-gate.ts';
@@ -15,7 +16,10 @@ import { recordSectionsOf } from '../records/section-gate.ts';
 // PersonDetail.funding, D-575). With the office pointers, the only files of the person and office
 // services that read the feature's tables and logic (CTL-109).
 
-/** `PersonDetail.funding`: null while Funding does not show; else the default period when it is covered. */
+/**
+ * `PersonDetail.funding`: null while Funding does not show; else the default period of the
+ * person's default money scope (federal first, else the person's state scope) when it is covered.
+ */
 export async function personFunding(
   tx: Db | Tx,
   ctx: RecordContext,
@@ -24,7 +28,8 @@ export async function personFunding(
   if (!fundingShown(ctx, 'federal')) {
     return null;
   }
-  const cycles = await applyRaceRule(tx, await personCycles(tx, personId, 'federal'));
+  const scope = answeredScope(await personMoneyScopes(tx, ctx, personId), null);
+  const cycles = await applyRaceRule(tx, await personCycles(tx, personId, scope));
   const { defaultCycle } = defaultPeriod(
     cycles.map((c) => ({ cycle: c.cycle, campaignReported: c.campaignReportFiled })),
   );

@@ -2,8 +2,10 @@ import type { Db } from '@citizenrun/db';
 import type { DonorEntityRow } from '@citizenrun/db/records';
 import {
   insertCandidacy,
+  insertDonorEntity,
   insertElection,
   insertEntityTopicLink,
+  insertMoneyReceipt,
   insertIssueFamily,
   insertJurisdiction,
   insertMoneyFiler,
@@ -36,6 +38,8 @@ import type {
   FixtureCommittee,
 } from '../../services/funding/testing/worked-examples.ts';
 import { resetRecordContextCache } from '../../services/records/context.ts';
+import { insertM16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
+import type { M16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
 import { turnRecordSwitches } from '../../services/records/testing/record-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -480,6 +484,146 @@ describe('topic lines (TEST-topic-lines)', () => {
     await insertOfficeholder(db, { personId: official.id, officeId: office.id });
     const officialRef: PersonRef = { id: official.id, sourceKey: official.sourceKey };
     await insertPersonQuote(db, { person: officialRef, issueId: issue(ISSUE_A) });
+    await on();
+    const body = await record(official.id);
+    expect(body.topics.map((topic) => topic.issueId)).toEqual([issue(ISSUE_A)]);
+    expect(statuses(body)).toEqual(['not_live']);
+  });
+});
+
+describe('topic lines of a state official (TEST-topic-lines, INV-78)', () => {
+  let m: M16FundingFixture;
+
+  beforeEach(async () => {
+    m = await insertM16FundingFixture(db);
+  });
+
+  async function liveState(scope: string, live = true): Promise<void> {
+    await db.execute(
+      sql`update money_scopes set topic_lines_live = ${live},
+            topics_matched_on = ${live ? '2026-11-01' : null}
+          where scope = ${scope}`,
+    );
+    resetRecordContextCache();
+  }
+
+  async function listState(entity: DonorEntityRow, issueId: string): Promise<void> {
+    await insertEntityTopicLink(db, {
+      entity: { id: entity.id, sourceKey: entity.sourceKey },
+      issueId,
+      status: 'listed',
+    });
+  }
+
+  function refOf(p: { id: string; key: string }): PersonRef {
+    return { id: p.id, sourceKey: p.key };
+  }
+
+  it("a state official's lines are not live while the state scope is not", async () => {
+    await insertPersonQuote(db, { person: refOf(m.waLegislator), issueId: issue(ISSUE_A) });
+    await on();
+    const body = await record(m.waLegislator.id);
+    expect(body.topics.length).toBeGreaterThan(0);
+    expect(new Set(statuses(body))).toEqual(new Set(['not_live']));
+  });
+
+  it('a live fixture state scope gives every topic with a listed state donor a line', async () => {
+    await listState(m.zzGuild, issue(ISSUE_C));
+    await listState(m.zzGuild, issue(ISSUE_D));
+    await db.execute(sql`delete from money_receipts where source_key = ${m.keys.zzGuildB}`);
+    await liveState('ZZ');
+    await on();
+    const a = await record(m.race.candidateA.id);
+    const b = await record(m.race.candidateB.id);
+    for (const issueId of [issue(ISSUE_C), issue(ISSUE_D)]) {
+      expect(lineOf(a, issueId)).toMatchObject({
+        status: 'names',
+        committees: [{ key: 'state:ZZ:fixture-zz-guild', name: 'Fixture ZZ Guild' }],
+        window: { fromCycle: 2024, toCycle: 2024 },
+      });
+      expect(lineOf(b, issueId)).toMatchObject({
+        status: 'none',
+        committees: [],
+        checked: 1,
+        unchecked: 0,
+        through: '2024-12-31',
+      });
+    }
+    // The federal placements are not this scope's givers.
+    expect(a.topics.map((t) => t.issueId).sort()).toEqual([issue(ISSUE_C), issue(ISSUE_D)].sort());
+  });
+
+  it('a state spending row never names a donor', async () => {
+    const spender = await insertDonorEntity(db, {
+      sourceKey: 'state:ZZ:fixture-zz-spender',
+      kind: 'organisation',
+      entityType: 'state_donor',
+      scope: 'ZZ',
+      fecCommitteeId: null,
+      nameAsFiled: 'FIXTURE ZZ SPENDER',
+    });
+    await insertMoneyReceipt(db, {
+      entity: { id: spender.id, sourceKey: spender.sourceKey, fecCommitteeId: null },
+      sourceKey: 'ZZ:2024:FIXTURE-ZZ-A:state:ZZ:fixture-zz-spender:state_ie:support',
+      scope: 'ZZ',
+      cycle: 2024,
+      channel: 'state_ie',
+      committeeId: null,
+      recipientCommitteeId: null,
+      stateFilerId: 'FIXTURE-ZZ-A',
+      recipientKind: null,
+      position: 'support',
+      electionYear: 2024,
+      amountNetCents: 900_000,
+      grossCents: 900_000,
+      count: null,
+      countKind: 'none',
+      builtFrom: 'state_file',
+      sourceFiles: null,
+      sourceUrl: 'https://cf.example.test/fixture-report/9',
+    });
+    await listState(spender, issue(ISSUE_C));
+    await liveState('ZZ');
+    await on();
+    const line = lineOf(await record(m.race.candidateA.id), issue(ISSUE_C));
+    expect(line.status).toBe('none');
+    expect(JSON.stringify(line)).not.toContain('FIXTURE ZZ SPENDER');
+  });
+
+  it('all topics or none on a state scope', async () => {
+    await listState(m.zzGuild, issue(ISSUE_C));
+    await listState(m.zzBuilders, issue(ISSUE_D));
+    await insertPersonQuote(db, { person: refOf(m.race.candidateA), issueId: issue(ISSUE_C) });
+    await liveState('ZZ');
+    await on();
+    const live = await record(m.race.candidateA.id);
+    expect(live.topics.map((t) => t.issueId).sort()).toEqual(
+      [issue(ISSUE_C), issue(ISSUE_D)].sort(),
+    );
+    expect(statuses(live).every((status) => status === 'names' || status === 'none')).toBe(true);
+    await liveState('ZZ', false);
+    const off = await record(m.race.candidateA.id);
+    expect(off.topics.map((t) => t.issueId)).toEqual([issue(ISSUE_C)]);
+    expect(statuses(off)).toEqual(['not_live']);
+  });
+
+  it('a state official with federal person-cycles uses the federal scope', async () => {
+    await insertCoveredCycle(db, refOf(m.waLegislator), { candidateIdsChecked: true });
+    await on();
+    const body = await record(m.waLegislator.id);
+    // The federal scope is live in this file; the WA scope is not.
+    expect(body.topics.map((t) => t.issueId).sort()).toEqual(
+      [issue(ISSUE_A), issue(ISSUE_B)].sort(),
+    );
+    expect(statuses(body)).not.toContain('not_live');
+  });
+
+  it('a state official with no state person-cycle gets not-live lines', async () => {
+    const official = await insertPerson(db);
+    await insertOfficeholder(db, { personId: official.id, officeId: m.waOfficeId });
+    const officialRef: PersonRef = { id: official.id, sourceKey: official.sourceKey };
+    await insertPersonQuote(db, { person: officialRef, issueId: issue(ISSUE_A) });
+    await liveState('WA');
     await on();
     const body = await record(official.id);
     expect(body.topics.map((topic) => topic.issueId)).toEqual([issue(ISSUE_A)]);

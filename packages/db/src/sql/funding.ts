@@ -368,11 +368,105 @@ export async function filingsFor(
   return rows.map((row) => ({ ...row, fileNumber: row.fileNumber }));
 }
 
+/** One money scope's row (its periods, hosts, state site and topic-line state), or null when it is not loaded. */
+export async function moneyScopeRow(db: Db | Tx, scope: string): Promise<MoneyScopeRow | null> {
+  // index: money_scopes_scope_key
+  const [row] = await db.select().from(moneyScopes).where(eq(moneyScopes.scope, scope));
+  return row ?? null;
+}
+
 /** The federal money scope, or null before a money bundle is loaded. */
 export async function federalScope(db: Db | Tx): Promise<MoneyScopeRow | null> {
-  // index: money_scopes_scope_key
-  const [row] = await db.select().from(moneyScopes).where(eq(moneyScopes.scope, 'federal'));
-  return row ?? null;
+  return moneyScopeRow(db, 'federal');
+}
+
+/** The money scopes in which a person has a person-cycle, each once, in text order. */
+export async function personScopes(db: Db | Tx, personId: string): Promise<string[]> {
+  // index: money_person_cycles_person_key (its person_id prefix)
+  const rows = await db.execute<{ scope: string }>(
+    sql`select distinct scope from money_person_cycles where person_id = ${personId}::uuid
+        order by scope`,
+    'objects',
+  );
+  return rows.map((row) => row.scope);
+}
+
+/** What stateReceiptsThroughLinks reads of a state filer link. */
+export type StateLinkReach = { linkKey: string; cycle: number; stateFilerId: string };
+
+/** A state money row as the funding reads use it: a ReceiptRow with the state columns. */
+export type StateReceiptRow = ReceiptRow & {
+  stateFilerId: string;
+  position: string | null;
+  sourceUrl: string;
+  matchedByName: boolean;
+};
+
+/**
+ * Every state money row of one scope reached through the given state filer links (D-582 item 1):
+ * a row of the link's own scope, state filer id and period, each with the key of the first link,
+ * by link key, it was found through. Never by name or by person.
+ */
+export async function stateReceiptsThroughLinks(
+  db: Db | Tx,
+  scope: string,
+  links: readonly StateLinkReach[],
+  channels?: readonly string[],
+): Promise<StateReceiptRow[]> {
+  if (links.length === 0 || channels?.length === 0) {
+    return [];
+  }
+  const channelList = channels === undefined ? null : [...channels];
+  // index: money_receipts_state_filer, donor_entities_pkey
+  const rows = await db.execute<
+    Omit<StateReceiptRow, 'sourceFiles' | 'amountNetCents'> & {
+      amountNetCents: number | string | null;
+      refundsCents: number | string | null;
+      voidsUnloadedCents: number | string | null;
+      noticeCents: number | string | null;
+      sourceFiles: Array<number | string> | null;
+    }
+  >(
+    sql`with l as (
+          select * from unnest(${sql.param(links.map((l) => l.linkKey))}::text[],
+                               ${sql.param(links.map((l) => l.cycle))}::int[],
+                               ${sql.param(links.map((l) => l.stateFilerId))}::text[])
+            as l(link_key, cycle, state_filer_id))
+        select distinct on (r.id)
+               r.id, r.source_key as "key", r.cycle, r.channel, r.election,
+               r.election_year as "electionYear", r.entity_id as "entityId",
+               e.source_key as "entityKey",
+               r.committee_id as "committeeId", r.recipient_committee_id as "recipientCommitteeId",
+               r.candidate_id as "candidateId", r.recipient_kind as "recipientKind",
+               r.via_committee_id as "viaCommitteeId", r.via_committee_name as "viaCommitteeName",
+               r.amount_net_cents::float8 as "amountNetCents",
+               r.refunds_cents::float8 as "refundsCents", r.refund_source as "refundSource",
+               r.voids_unloaded_cents::float8 as "voidsUnloadedCents", r.count,
+               r.count_kind as "countKind", r.small_group as "smallGroup",
+               r.built_from as "builtFrom", r.notice_cents::float8 as "noticeCents",
+               r.through::text as through, r.source_files::float8[] as "sourceFiles",
+               r.filer_status as "filerStatus", l.link_key as "linkKey",
+               r.state_filer_id as "stateFilerId", r.position, r.source_url as "sourceUrl",
+               r.matched_by_name as "matchedByName"
+        from l
+        join money_receipts r on r.scope = ${scope} and r.state_filer_id = l.state_filer_id
+          and r.cycle = l.cycle
+        join donor_entities e on e.id = r.entity_id
+        where (${channelList === null ? null : sql.param(channelList)}::text[] is null
+               or r.channel = any(${channelList === null ? null : sql.param(channelList)}::text[]))
+        order by r.id, l.link_key`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    ...row,
+    electionYear: num(row.electionYear),
+    count: num(row.count),
+    amountNetCents: num(row.amountNetCents),
+    refundsCents: num(row.refundsCents),
+    voidsUnloadedCents: num(row.voidsUnloadedCents),
+    noticeCents: num(row.noticeCents),
+    sourceFiles: row.sourceFiles === null ? null : row.sourceFiles.map(Number),
+  }));
 }
 
 /** An `unreconciled` committee of a period, with its key, name and line 23 figures. */

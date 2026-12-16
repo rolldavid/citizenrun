@@ -5,11 +5,19 @@ import {
   captureStatements,
   getTestDb,
   insertDonorEntity,
+  insertMoneyPersonCycle,
+  insertMoneyReceipt,
   insertMoneyScope,
   insertPerson,
   insertStateLobbyingRow,
 } from '../testing/index.ts';
-import { stateLobbyingForEntity, stateLobbyingForPerson } from './funding.ts';
+import type { PersonRef } from '../testing/index.ts';
+import {
+  personScopes,
+  stateLobbyingForEntity,
+  stateLobbyingForPerson,
+  stateReceiptsThroughLinks,
+} from './funding.ts';
 
 // The state lobbying reads (T-state_lobbying_rows): fixture rows in the made-up scopes ZZ and ZY,
 // employers named `Fixture Employer <n>`; no real lobbying record.
@@ -160,5 +168,121 @@ describe('stateLobbyingForEntity', () => {
     const db = getTestDb();
     const entity = await insertDonorEntity(db);
     expect(await stateLobbyingForEntity(db, entity.id)).toEqual([]);
+  });
+});
+
+/** A state donor of a scope and its state_direct row to a state filer in a period. */
+async function stateRow(
+  db: Db,
+  scope: string,
+  filerId: string,
+  cycle: number,
+  slug: string,
+): Promise<string> {
+  const entity = await insertDonorEntity(db, {
+    kind: 'organisation',
+    sourceKey: `state:${scope}:${slug}`,
+    entityType: 'state_donor',
+    scope,
+    nameAsFiled: `FIXTURE ${slug.toUpperCase()}`,
+  });
+  const sourceKey = `${scope}:${String(cycle)}:${filerId}:${entity.sourceKey}:state_direct`;
+  await insertMoneyReceipt(db, {
+    entity: { id: entity.id, sourceKey: entity.sourceKey, fecCommitteeId: null },
+    sourceKey,
+    scope,
+    cycle,
+    channel: 'state_direct',
+    committeeId: null,
+    recipientCommitteeId: null,
+    stateFilerId: filerId,
+    recipientKind: 'campaign',
+    builtFrom: 'state_file',
+    sourceFiles: null,
+    sourceUrl: 'https://data.example.test/fixture-report/1',
+  });
+  return sourceKey;
+}
+
+describe('personScopes', () => {
+  it("a person's scopes are listed once each", async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const ref: PersonRef = { id: person.id, sourceKey: person.sourceKey };
+    await insertMoneyPersonCycle(db, { person: ref, scope: 'federal', cycle: 2024 });
+    await insertMoneyPersonCycle(db, { person: ref, scope: 'federal', cycle: 2026 });
+    for (const cycle of [2025, 2026]) {
+      await insertMoneyPersonCycle(db, {
+        person: ref,
+        scope: 'ZZ',
+        cycle,
+        windowFirstCycle: 2025,
+        windowFrom: '2025-01-01',
+        windowTo: '2026-06-30',
+      });
+    }
+    const { result, statements } = await captureStatements(() => personScopes(db, person.id));
+    expect(result).toEqual(['ZZ', 'federal']);
+    expect(statements).toHaveLength(1);
+    expect(await personScopes(db, (await insertPerson(db)).id)).toEqual([]);
+  });
+});
+
+describe('stateReceiptsThroughLinks', () => {
+  it('state rows come through their state filer links only', async () => {
+    const db = getTestDb();
+    await stateScope(db, 'ZZ');
+    const mine = await stateRow(db, 'ZZ', 'FIXTURE-1', 2025, 'fixture-mine');
+    await stateRow(db, 'ZZ', 'FIXTURE-2', 2025, 'fixture-other-filer');
+    await stateRow(db, 'ZZ', 'FIXTURE-1', 2024, 'fixture-other-period');
+    const { result, statements } = await captureStatements(() =>
+      stateReceiptsThroughLinks(db, 'ZZ', [
+        { linkKey: 'link-b', cycle: 2025, stateFilerId: 'FIXTURE-1' },
+        { linkKey: 'link-a', cycle: 2025, stateFilerId: 'FIXTURE-1' },
+      ]),
+    );
+    expect(statements).toHaveLength(1);
+    expect(result.map((r) => [r.key, r.linkKey, r.stateFilerId, r.entityKey])).toEqual([
+      [mine, 'link-a', 'FIXTURE-1', 'state:ZZ:fixture-mine'],
+    ]);
+    expect(result[0]).toMatchObject({
+      channel: 'state_direct',
+      position: null,
+      sourceUrl: 'https://data.example.test/fixture-report/1',
+      matchedByName: false,
+      sourceFiles: null,
+    });
+    const none = await stateReceiptsThroughLinks(
+      db,
+      'ZZ',
+      [{ linkKey: 'link-a', cycle: 2025, stateFilerId: 'FIXTURE-1' }],
+      ['state_ie'],
+    );
+    expect(none).toEqual([]);
+  });
+
+  it('a state row of another scope is not found', async () => {
+    const db = getTestDb();
+    await stateScope(db, 'ZZ');
+    await stateScope(db, 'ZY');
+    await stateRow(db, 'ZY', 'FIXTURE-1', 2025, 'fixture-elsewhere');
+    expect(
+      await stateReceiptsThroughLinks(db, 'ZZ', [
+        { linkKey: 'link-a', cycle: 2025, stateFilerId: 'FIXTURE-1' },
+      ]),
+    ).toEqual([]);
+  });
+
+  it('an empty link list runs no statement', async () => {
+    const db = getTestDb();
+    const { result, statements } = await captureStatements(() =>
+      stateReceiptsThroughLinks(db, 'ZZ', []),
+    );
+    expect(result).toEqual([]);
+    expect(statements).toEqual([]);
+    const noChannel = await captureStatements(() =>
+      stateReceiptsThroughLinks(db, 'ZZ', [{ linkKey: 'a', cycle: 2025, stateFilerId: 'F' }], []),
+    );
+    expect(noChannel.statements).toEqual([]);
   });
 });

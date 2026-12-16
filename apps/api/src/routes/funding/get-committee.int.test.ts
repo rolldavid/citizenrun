@@ -36,6 +36,7 @@ import {
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
 import type { WorkedExamples } from '../../services/funding/testing/worked-examples.ts';
+import { insertM16FundingFixture } from '../../services/funding/testing/m16-funding-fixture.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestRequestOptions, TestResponse } from '../../testing/request.ts';
@@ -505,5 +506,42 @@ describe('GET /v1/committees/:fecId topics', () => {
     );
     await turnFundingOn(testApp);
     expect((await committeeOf('C99000003')).topics).toEqual([]);
+  });
+});
+
+describe('GET /v1/committees/:fecId registrant', () => {
+  it('a linked registrant shows its name and issue codes', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    await turnFundingOn(testApp);
+    expect((await committeeOf(m.registrantFecId)).registrant).toEqual({
+      name: 'Fixture Registrant Group',
+      issueCodes: ['DEF', 'FOR'],
+    });
+  });
+
+  it('a registrant whose issue codes are not read sends issueCodes null', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    await turnFundingOn(testApp);
+    expect((await committeeOf(m.unreadRegistrantFecId)).registrant).toEqual({
+      name: 'Fixture Registrant Unread',
+      issueCodes: null,
+    });
+  });
+
+  it('a committee with no registrant sends null', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    await turnFundingOn(testApp);
+    expect((await committeeOf(m.plainCommitteeFecId)).registrant).toBeNull();
+    expect((await committeeOf(w.committees.udp.fecCommitteeId ?? '')).registrant).toBeNull();
+  });
+
+  it('no key of the page names a lobbyist', async () => {
+    const m = await insertM16FundingFixture(testApp.deps.db);
+    await turnFundingOn(testApp);
+    for (const fecId of [m.registrantFecId, m.unreadRegistrantFecId]) {
+      const body = await okBody(await get(fecId));
+      expect([...keysOf(body)].filter((key) => key.toLowerCase().includes('lobbyist'))).toEqual([]);
+      expect(JSON.stringify(body)).not.toContain('400100');
+    }
   });
 });

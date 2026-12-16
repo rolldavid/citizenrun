@@ -7,6 +7,7 @@ import type {
   FinanceFilerLinkRow,
   MoneyFilerRow,
   ReceiptRow,
+  StateReceiptRow,
 } from '@citizenrun/db/records';
 import {
   ElectionCodeSchema,
@@ -25,12 +26,14 @@ import type {
 } from '@citizenrun/shared';
 import {
   applyMoneyChanges,
+  form3lFacts,
   groupOf,
   hasRowLine,
   invalidLinkParts,
   isListed,
   isMulticandidate,
   isSpendingChannel,
+  rowLineMissing,
   rowLines,
   rowLinks,
   rowRecipientKind,
@@ -46,10 +49,14 @@ import type {
 } from '@citizenrun/shared/funding';
 import { itemUrl } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
+import { stateScopeOf } from './scopes.ts';
+import type { ScopeFacts } from './scopes.ts';
 
 // The rows of one period of a person's Funding: the stored rows found through the person's finance
 // links (D-582 item 1), minus holds and overrides, each with its lines and receipt links. Every
-// lookup beside the rows is one statement for the whole period, whatever the number of rows.
+// lookup beside the rows is one statement for the whole period, whatever the number of rows. A
+// state period's rows come through the person's state filer links only and read no filer,
+// comparison or filing (a state row has none).
 
 /** The record context of a request, with its logger. */
 export type FundingReadContext = RecordContext & { log: Logger };
@@ -60,15 +67,21 @@ export type PeriodPerson = { id: string; key: string; name: string; slug: string
 /** One listed row of a period: the row as sent, its group and what its order and short list read. */
 export type PeriodRow = { row: MoneyRow; group: MoneyGroupName; order: ShortListRow };
 
+/** A row the period reads: a federal row, or a state row with its state columns. */
+export type PeriodReceipt = ReceiptRow | StateReceiptRow;
+
 type BuiltFrom = MoneyRowInput['builtFrom'];
-const BUILT_FROM: readonly BuiltFrom[] = [
+const FEDERAL_BUILT_FROM: readonly BuiltFrom[] = [
   'raw_filing',
   'bulk_pas2',
   'bulk_oth',
   'ie_file',
   'comm_cost_file',
   'ec_file',
+  'raw_form3l',
 ];
+const STATE_BUILT_FROM: readonly BuiltFrom[] = ['state_file'];
+const POSITIONS = ['support', 'oppose'] as const;
 const BULK_STATUSES = ['complete', 'lagging', 'over_itemised'] as const;
 type BulkStatus = (typeof BULK_STATUSES)[number];
 
@@ -134,10 +147,20 @@ type Lookups = {
 async function loadLookups(
   tx: Db | Tx,
   cycle: number,
-  receipts: readonly ReceiptRow[],
+  receipts: readonly PeriodReceipt[],
   linkByKey: ReadonlyMap<string, FinanceFilerLinkRow>,
+  isState: boolean,
 ): Promise<Lookups> {
   const entityIds = [...new Set(receipts.map((r) => r.entityId))];
+  if (isState) {
+    const entities = await entitiesByIds(tx, entityIds);
+    return {
+      entities: new Map(entities.map((e) => [e.id, e])),
+      filers: new Map(),
+      comparisons: new Map(),
+      filings: new Map(),
+    };
+  }
   const fileNumbers = [...new Set(receipts.flatMap((r) => r.sourceFiles ?? []))];
   const comparisonKeys = new Map<
     string,
@@ -173,23 +196,46 @@ async function loadLookups(
 
 type Prepared = MoneyRowInput & { entityId: string; noticeCents: number | null };
 
-/** The stored row as the money logic reads it; null for a row the federal Funding never shows. */
+function isStateRow(r: PeriodReceipt): r is StateReceiptRow {
+  return 'stateFilerId' in r;
+}
+
+/** The stored row as the money logic reads it; null for a row the period never shows. */
 function prepare(
   ctx: FundingReadContext,
-  r: ReceiptRow,
+  r: PeriodReceipt,
   entity: DonorEntityRow,
   link: FinanceFilerLinkRow | undefined,
   links: readonly FinanceFilerLinkRow[],
   electionsInCycle: number | null,
+  isState: boolean,
 ): Prepared | null {
   const channel = asChannel(r.channel);
   const filerStatus = asFilerStatus(r.filerStatus);
-  if (channel === null || filerStatus === null || !oneOf(r.builtFrom, BUILT_FROM)) {
+  const builtFrom = isState ? STATE_BUILT_FROM : FEDERAL_BUILT_FROM;
+  const stateChannel = channel === 'state_direct' || channel === 'state_ie';
+  if (
+    channel === null ||
+    filerStatus === null ||
+    !oneOf(r.builtFrom, builtFrom) ||
+    stateChannel !== isState ||
+    isStateRow(r) !== isState
+  ) {
     return null;
   }
   const spending = isSpendingChannel(channel);
   let recipientCommittee: MoneyRowInput['recipientCommittee'] = null;
-  if (!spending && r.recipientCommitteeId !== null) {
+  let position: MoneyRowInput['position'] = null;
+  let sourceUrl: string | null = null;
+  if (isStateRow(r)) {
+    // A state row's recipient is the state campaign account of the link it was found through.
+    if (link?.stateFilerId == null || link.committeeName === null) {
+      return null;
+    }
+    recipientCommittee = { fecId: link.stateFilerId, name: link.committeeName };
+    position = oneOf(r.position, POSITIONS) ? r.position : null;
+    sourceUrl = r.sourceUrl;
+  } else if (!spending && r.recipientCommitteeId !== null) {
     const named =
       link?.fecCommitteeId === r.recipientCommitteeId
         ? link
@@ -242,6 +288,8 @@ function prepare(
     through: r.through,
     filerStatus,
     electionsInCycle,
+    position,
+    sourceUrl,
     entityId: r.entityId,
     noticeCents: r.noticeCents,
   };
@@ -316,23 +364,29 @@ export async function buildPeriodRows(
     cycle: number;
     electionsInCycle: number | null;
     links: readonly FinanceFilerLinkRow[];
-    receipts: readonly ReceiptRow[];
+    receipts: readonly PeriodReceipt[];
     changes: MoneyChanges;
+    /** The period's money scope. */
+    scope: ScopeFacts;
+    /** A state period's person-cycle window_from and window_to; null for federal. */
+    stateWindow: { from: string; to: string } | null;
   },
 ): Promise<{ rows: PeriodRow[]; listedSpendingRows: number; heldSpendingRows: number }> {
   const { person, cycle, links, changes } = input;
+  const isState = input.scope.isState;
+  const stateScope = stateScopeOf(input.scope);
   const receipts = input.receipts.filter((r) => r.cycle === cycle);
   if (receipts.length === 0) {
     return { rows: [], listedSpendingRows: 0, heldSpendingRows: 0 };
   }
   const linkByKey = new Map(links.map((l) => [l.sourceKey, l]));
-  const lookups = await loadLookups(tx, cycle, receipts, linkByKey);
+  const lookups = await loadLookups(tx, cycle, receipts, linkByKey, isState);
   const prepared = receipts.flatMap((r) => {
     const entity = lookups.entities.get(r.entityId);
     const row =
       entity === undefined
         ? null
-        : prepare(ctx, r, entity, linkByKey.get(r.linkKey), links, input.electionsInCycle);
+        : prepare(ctx, r, entity, linkByKey.get(r.linkKey), links, input.electionsInCycle, isState);
     return row === null ? [] : [row];
   });
   const principal = principalCommittee(links);
@@ -360,7 +414,18 @@ export async function buildPeriodRows(
       spender: null,
       bulkFiler: bulkFilerOf(filer),
       held: r.held,
+      stateWindow: isState ? input.stateWindow : null,
     };
+    const { files, missing } = filesOf(r, lookups);
+    if (r.channel === 'bundled_3l') {
+      // L-money-lines: the period and threshold come from the row's Form 3L filings, all of them.
+      rowContext.form3l = missing.length === 0 ? form3lFacts(files) : null;
+    }
+    const lacking = rowLineMissing(r, rowContext);
+    if (lacking !== null) {
+      ctx.log.warn('funding.row_line_missing', { key: r.key, reason: lacking });
+      continue;
+    }
     if (r.channel === 'earmarked_through' && campaignGroup !== null) {
       const c = lookups.comparisons.get(comparisonKey(r.entityId, cycle, r.channel, campaignGroup));
       rowContext.comparison =
@@ -373,17 +438,17 @@ export async function buildPeriodRows(
     const lines = rowLines(r, rowContext);
     let receiptLinks: MoneyRow['links'] = [];
     if (!r.held) {
-      const { files, missing } = filesOf(r, lookups);
       receiptLinks = rowLinks(r, {
         files,
         candidateFecId: r.candidateFecId,
         itemisedThrough: filer?.itemisedThrough ?? null,
         builtFromNotices: r.noticeCents !== null && r.noticeCents > 0,
         personName: person.name,
+        stateScope,
       });
       const invalid = [
         ...missing,
-        ...invalidLinkParts(r, { files, candidateFecId: r.candidateFecId }),
+        ...invalidLinkParts(r, { files, candidateFecId: r.candidateFecId, stateScope }),
       ];
       if (invalid.length > 0) {
         ctx.log.warn('funding.link_invalid', { key: r.key, parts: invalid.join(',') });
@@ -413,7 +478,8 @@ export async function buildPeriodRows(
       through: r.through,
       links: receiptLinks,
       underReview: r.held,
-      matchedByName: false,
+      // From the method of the link the row was found through, never from the scope's code.
+      matchedByName: link?.method === 'name_match',
       itemUrl: itemUrl({
         targetType: 'money_row',
         targetKey: r.key,
@@ -429,6 +495,8 @@ export async function buildPeriodRows(
         committeeFecId: r.committee.fecId,
         election: r.election,
         key: r.key,
+        // L-money-row-order: state rows follow the reviewed donor name.
+        donorName: isState ? r.committee.name : null,
         recipientKind,
         amountNetCents: amount,
         smallGroup: r.smallGroup,

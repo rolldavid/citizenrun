@@ -1,5 +1,10 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { personLinks, receiptsThroughLinks } from '@citizenrun/db/records';
+import {
+  personCycles,
+  personLinks,
+  receiptsThroughLinks,
+  stateReceiptsThroughLinks,
+} from '@citizenrun/db/records';
 import { MoneyChannelSchema, RecipientKindSchema } from '@citizenrun/shared';
 import type { MoneyChannel, MoneyRow, MoneyRowPage, RecipientKind } from '@citizenrun/shared';
 import {
@@ -15,13 +20,16 @@ import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import {
   coverageOf,
-  federalCycles,
   loadChangesFor,
   reachOf,
   resolveMoneyPerson,
+  stateReachOf,
+  stateWindowOf,
 } from './person-money.ts';
+import { applyRaceRule } from './race.ts';
 import { buildPeriodRows } from './rows.ts';
-import type { FundingReadContext } from './rows.ts';
+import type { FundingReadContext, PeriodReceipt } from './rows.ts';
+import { answeredScope, logUnknownAgency, personMoneyScopes, scopeFacts } from './scopes.ts';
 
 // E-FND-02: every listed row of a person in one period, channel list and recipient kind, in the
 // published order, rows under the floor included. A person's rows of one period are at most a few
@@ -50,11 +58,14 @@ type MoneyRowCursor = z.infer<typeof MoneyRowCursorSchema>;
 
 function orderKeyOf(cursor: MoneyRowCursor): RowOrderKey {
   const channel = MONEY_CHANNELS[cursor.c] ?? 'direct';
+  // A cursor issued before the name key reads `n` as '': right for every federal row.
+  const donorName = cursor.n ?? '';
   return {
     channel,
     committeeFecId: cursor.f === '' ? null : cursor.f,
     election: cursor.e === -1 ? null : (ELECTION_ORDER[cursor.e] ?? null),
     key: cursor.k,
+    donorName: donorName === '' ? null : donorName,
   };
 }
 
@@ -62,6 +73,7 @@ function cursorOf(order: RowOrderKey): string {
   return encodeCursor(MoneyRowCursorSchema, {
     c: channelIndex(order.channel),
     f: order.committeeFecId ?? '',
+    n: order.donorName ?? '',
     e: order.election === null ? -1 : ELECTION_ORDER.indexOf(order.election),
     k: order.key,
   });
@@ -96,32 +108,49 @@ export async function buildMoneyRowPage(
   },
 ): Promise<MoneyRowPage | 'not_found'> {
   const after = query.cursor === null ? null : decodeCursor(MoneyRowCursorSchema, query.cursor);
-  if (!fundingShown(ctx, FEDERAL) || (query.scope !== undefined && query.scope !== FEDERAL)) {
+  if (!fundingShown(ctx, FEDERAL)) {
+    return 'not_found';
+  }
+  // The scope is not loaded.
+  if (query.scope !== undefined && !fundingShown(ctx, query.scope)) {
     return 'not_found';
   }
   const person = await resolveMoneyPerson(tx, personRef);
   if (person === null) {
     return 'not_found';
   }
-  const pc = (await federalCycles(tx, person.id)).find((c) => c.cycle === query.cycle);
+  const scope = answeredScope(await personMoneyScopes(tx, ctx, person.id), query.scope ?? null);
+  if (!fundingShown(ctx, scope)) {
+    return 'not_found';
+  }
+  const facts = await scopeFacts(tx, scope);
+  if (facts === null) {
+    return 'not_found';
+  }
+  const cycles = await applyRaceRule(tx, await personCycles(tx, person.id, scope));
+  const pc = cycles.find((c) => c.cycle === query.cycle);
   if (pc === undefined) {
     return 'not_found';
   }
   if (coverageOf(pc.coverage) !== 'covered') {
     return { items: [], nextCursor: null };
   }
-  const links = await personLinks(tx, person.id, FEDERAL, [pc.cycle]);
-  const receipts = (await receiptsThroughLinks(tx, reachOf(links), query.channels)).filter((r) =>
-    keptKind(r.channel, r.recipientKind, query.recipientKind),
-  );
+  logUnknownAgency(ctx.log, facts);
+  const links = await personLinks(tx, person.id, scope, [pc.cycle]);
+  const found: readonly PeriodReceipt[] = facts.isState
+    ? await stateReceiptsThroughLinks(tx, scope, stateReachOf(links), query.channels)
+    : await receiptsThroughLinks(tx, reachOf(links), query.channels);
+  const receipts = found.filter((r) => keptKind(r.channel, r.recipientKind, query.recipientKind));
   const changes = await loadChangesFor(tx, links, receipts, []);
   const built = await buildPeriodRows(tx, ctx, {
     person,
     cycle: pc.cycle,
-    electionsInCycle: pc.electionsInCycle,
+    electionsInCycle: facts.isState ? null : pc.electionsInCycle,
     links,
     receipts,
     changes,
+    scope: facts,
+    stateWindow: facts.isState ? stateWindowOf(pc) : null,
   });
   const committees = query.committees === null ? null : new Set(query.committees);
   const start = after === null ? null : orderKeyOf(after);

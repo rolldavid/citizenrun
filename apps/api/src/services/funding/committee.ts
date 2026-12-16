@@ -388,7 +388,11 @@ export async function buildCommitteeDetail(
             },
           ];
     }),
-    registrant: null,
+    // D-582 item 7: the reviewed LD-203 registrant; its issue codes as stored, null when not read.
+    registrant:
+      entity.ldaRegistrantName === null
+        ? null
+        : { name: entity.ldaRegistrantName, issueCodes: entity.ldaIssueCodes },
     sources: committeeSources(sourceRows, schemeOf(schemeRows), ctx.log),
     stateLobbying,
     links: FEC_ID.test(fecId)

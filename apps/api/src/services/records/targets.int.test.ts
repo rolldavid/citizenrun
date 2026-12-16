@@ -13,7 +13,7 @@ import {
   insertRecordOverride,
 } from '@citizenrun/db/testing';
 import type { EntityRef, PersonRef } from '@citizenrun/db/testing';
-import { FEC_HOSTS, topicLineKey } from '@citizenrun/shared/record';
+import { FEC_HOSTS, fundingNoneKey, hostAllowed, topicLineKey } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -26,6 +26,12 @@ import {
   resolveTarget,
 } from './targets.ts';
 import { insertRecordFixture } from './testing/record-fixture.ts';
+import { insertM16FundingFixture } from '../funding/testing/m16-funding-fixture.ts';
+import { turnFundingOn } from '../funding/testing/worked-examples.ts';
+import { earlyInMinute } from '../funding/testing/routes.ts';
+import { signIn } from '../../testing/auth.ts';
+import { insertUser } from '@citizenrun/db/testing';
+import { PersonMoneySchema } from '@citizenrun/shared';
 import type { RecordFixture } from './testing/record-fixture.ts';
 
 /** The record fields a money target carries empty. */
@@ -683,6 +689,12 @@ describe('resolveRecordTarget', () => {
 
   it("resolves a topic line to the person's line on the issue", async () => {
     const key = topicLineKey(f.member.key, f.issueId);
+    // A person whose lines read no money scope (no person-cycle) has no line to report.
+    expect(await record('topic_line', key)).toMatchObject({ exists: true, shows: false });
+    await insertMoneyPersonCycle(db, {
+      person: { id: f.member.id, sourceKey: f.member.key },
+      coverage: 'covered',
+    });
     expect(await record('topic_line', key)).toMatchObject({
       targetType: 'topic_line',
       targetId: null,
@@ -862,5 +874,119 @@ describe('resolveRecordTarget', () => {
     expect(
       await resolveItemUrl(db, RECORD_ON, `https://evil.test/?u=${ORIGIN}${path}`, ORIGIN),
     ).toBeNull();
+  });
+});
+
+describe('resolveMoneyTarget, state targets', () => {
+  const STATE_ON: RecordContext = {
+    switches: { fundingOn: true, recordsOn: true, topicLinesOn: true },
+    scopeRules: new Map([['WA', { lists: 'on', directions: 'off' }]]),
+    moneyScopes: new Map([
+      ['federal', { loadedCycles: [2024, 2026], topicLinesLive: false }],
+      ['WA', { loadedCycles: [2025, 2026], topicLinesLive: false }],
+      ['LA', { loadedCycles: [2024], topicLinesLive: false }],
+    ]),
+  };
+  const WA_HOSTS = [...FEC_HOSTS, 'data.wa.gov'];
+
+  it("a state row accepts its state's host and an FEC host and refuses another", async () => {
+    const m = await insertM16FundingFixture(db);
+    const row = await resolve('money_row', m.keys.waBuilders, STATE_ON);
+    expect(row).toMatchObject({
+      exists: true,
+      shows: true,
+      personIds: [m.waLegislator.id],
+      allowedHosts: WA_HOSTS,
+    });
+    const hosts = row?.allowedHosts ?? [];
+    expect(hostAllowed('https://data.wa.gov/fixture-report/1', hosts)).toBe(true);
+    expect(hostAllowed('https://www.fec.gov/data/', hosts)).toBe(true);
+    expect(hostAllowed('https://www.ethics.la.gov/fixture-report/1', hosts)).toBe(false);
+    // The row shows only while its own scope is loaded.
+    const federalOnly: RecordContext = {
+      ...STATE_ON,
+      moneyScopes: new Map([['federal', { loadedCycles: [2026], topicLinesLive: false }]]),
+    };
+    expect((await resolve('money_row', m.keys.waBuilders, federalOnly))?.shows).toBe(false);
+  });
+
+  it('a federal row refuses a state host', async () => {
+    const m = await insertM16FundingFixture(db);
+    const row = await resolve('money_row', m.keys.bundled, STATE_ON);
+    expect(row).toMatchObject({ exists: true, shows: true, allowedHosts: [...FEC_HOSTS] });
+    expect(hostAllowed('https://data.wa.gov/fixture-report/1', row?.allowedHosts ?? [])).toBe(
+      false,
+    );
+  });
+
+  it("a state finance link accepts its state's host", async () => {
+    const m = await insertM16FundingFixture(db);
+    expect(await resolve('finance_link', m.keys.waLink, STATE_ON)).toMatchObject({
+      exists: true,
+      shows: true,
+      personId: m.waLegislator.id,
+      allowedHosts: WA_HOSTS,
+    });
+    expect(await resolve('finance_link', m.keys.laLink, STATE_ON)).toMatchObject({
+      allowedHosts: [...FEC_HOSTS, 'www.ethics.la.gov'],
+    });
+  });
+
+  it('a none line on a state scope does not show', async () => {
+    const m = await insertM16FundingFixture(db);
+    const key = fundingNoneKey(m.waLegislator.key, 'WA', 2026, 'ie_none');
+    expect(await resolve('funding_none', key, STATE_ON)).toMatchObject({
+      shows: false,
+      allowedHosts: [...FEC_HOSTS],
+    });
+  });
+
+  it("a state official's topic line adds the state's hosts", async () => {
+    const m = await insertM16FundingFixture(db);
+    const key = topicLineKey(m.waLegislator.key, 'rent-housing');
+    const resolved = await resolveRecordTarget(db, STATE_ON, {
+      targetType: 'topic_line',
+      targetKey: key,
+    });
+    expect(resolved).toMatchObject({ exists: true, shows: false, allowedHosts: WA_HOSTS });
+  });
+
+  it("a state row's report holds the row and E-FND-01 shows it under review", async () => {
+    const m = await insertM16FundingFixture(db);
+    earlyInMinute(testApp);
+    await turnFundingOn(testApp);
+    const createdAt = new Date(testApp.deps.clock.now().getTime() - 30 * 24 * 60 * 60 * 1000);
+    const user = await insertUser(db, { createdAt, onboardedAt: createdAt });
+    const auth = await signIn(db, user, 'bearer');
+    const created = await testApp.request.post('/v1/record-reports', {
+      auth,
+      body: {
+        targetType: 'money_row',
+        targetKey: m.keys.waBuilders,
+        sourceUrl: 'https://data.wa.gov/fixture-report/1',
+        reason: 'wrong_value',
+        note: 'Fixture note.',
+      },
+    });
+    expect(created.status, await created.text()).toBe(201);
+    const refused = await testApp.request.post('/v1/record-reports', {
+      auth,
+      body: {
+        targetType: 'money_row',
+        targetKey: m.keys.waGuild,
+        sourceUrl: 'https://www.ethics.la.gov/fixture-report/1',
+        reason: 'wrong_value',
+        note: 'Fixture note.',
+      },
+    });
+    expect(refused.status).toBe(400);
+    const money = PersonMoneySchema.parse(
+      await (await testApp.request.get(`/v1/people/${m.waLegislator.id}/money`)).json(),
+    );
+    const rows = money.periods.flatMap((p) => p.groups.flatMap((g) => g.rows));
+    expect(rows.find((r) => r.key === m.keys.waBuilders)).toMatchObject({
+      underReview: true,
+      line: { template: 'money.under_review', values: {} },
+    });
   });
 });
