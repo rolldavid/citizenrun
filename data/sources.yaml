@@ -25083,7 +25083,7 @@
   attribution: null
   robots_checked_on: 2026-12-15
   ci_status: unknown
-  notes: 'Read through the fetcher on 2026-12-15: the robots.txt of one tenant, https://tuscolacounty.civicweb.net/robots.txt, has a * group with Disallow: /, a list of blocked bots, and groups for named search engines (msnbot, Slurp, Googlebot and others) that disallow /FileStorage/, /WorkSpace/ and the script paths, with Crawl-delay: 120. The tenant''s portal page links no terms of its own. Diligent''s Terms of Use (https://www.diligent.com/legal/terms-of-use, updated January 6th 2022) bar automated data gathering on diligent.com and its associated websites. Every host under civicweb.net is refused by the fetcher before any request; a body published there is recorded with its platform and never read.'
+  notes: "Read through the fetcher on 2026-12-15: the robots.txt of one tenant, https://tuscolacounty.civicweb.net/robots.txt, has a * group with Disallow: /, a list of blocked bots, and groups for named search engines (msnbot, Slurp, Googlebot and others) that disallow /FileStorage/, /WorkSpace/ and the script paths, with Crawl-delay: 120. The tenant's portal page links no terms of its own. Diligent's Terms of Use (https://www.diligent.com/legal/terms-of-use, updated January 6th 2022) bar automated data gathering on diligent.com and its associated websites. Every host under civicweb.net is refused by the fetcher before any request; a body published there is recorded with its platform and never read."
   hosts: [civicweb.net]
   forbidden: true
 
@@ -25094,7 +25094,7 @@
   url: https://www.civicclerk.com/
   terms_url: null
   terms_read_on: 2026-12-15
-  basis: 'Never fetched. The robots.txt of www.civicclerk.com and of a tenant portal disallow every path to named AI crawlers (ClaudeBot, anthropic-ai, Claude-Web, GPTBot and others) and state content signals (ai-train=no) as a condition of access; www.civicclerk.com and www.civicplus.com answered challenge pages, so the vendor''s terms could not be read.'
+  basis: "Never fetched. The robots.txt of www.civicclerk.com and of a tenant portal disallow every path to named AI crawlers (ClaudeBot, anthropic-ai, Claude-Web, GPTBot and others) and state content signals (ai-train=no) as a condition of access; www.civicclerk.com and www.civicplus.com answered challenge pages, so the vendor's terms could not be read."
   licence_spdx: null
   attribution: null
   robots_checked_on: 2026-12-15
