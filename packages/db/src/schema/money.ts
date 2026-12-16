@@ -19,10 +19,10 @@ import {
 } from 'drizzle-orm/pg-core';
 import { elections, offices } from './civic.ts';
 import { people } from './people.ts';
-import { issues } from './reference.ts';
+import { issues, officeTypes } from './reference.ts';
 
-// The funding tables (T-entity_groups to T-issue_money_lists, T-state_lobbying_rows, T-donor_categories
-// and T-money_category_breakdowns). Not re-exported by schema/index.ts:
+// The funding tables (T-entity_groups to T-issue_money_lists, T-state_lobbying_rows, T-donor_categories,
+// T-money_category_breakdowns and T-money_win_benchmarks). Not re-exported by schema/index.ts:
 // they are reached only through the records entry (CTL-109). Every table is loaded from a `money`
 // bundle; ids are civicId(table, source_key), except the composite-key `donor_entity_names` and
 // `money_filings`, keyed by the file number.
@@ -825,6 +825,8 @@ export const moneyPersonCycles = pgTable(
     lobbyistPacCents: bigint('lobbyist_pac_cents', { mode: 'number' }),
     individualItemisedCents: bigint('individual_itemised_cents', { mode: 'number' }),
     individualUnitemisedCents: bigint('individual_unitemised_cents', { mode: 'number' }),
+    candidateContributionsCents: bigint('candidate_contributions_cents', { mode: 'number' }),
+    candidateLoansCents: bigint('candidate_loans_cents', { mode: 'number' }),
     form3lLobbyistCount: integer('form3l_lobbyist_count'),
     form3lLobbyistCents: bigint('form3l_lobbyist_cents', { mode: 'number' }),
     platformTotals: jsonb('platform_totals').notNull().default([]),
@@ -883,6 +885,11 @@ export const moneyPersonCycles = pgTable(
     check(
       'money_person_cycles_candidate_ids_check',
       sql`candidate_ids <@ array[]::text[] or scope = 'federal'`,
+    ),
+    check(
+      'money_person_cycles_own_check',
+      sql`(candidate_contributions_cents is null or candidate_contributions_cents >= 0)
+    and (candidate_loans_cents is null or candidate_loans_cents >= 0)`,
     ),
     index('money_person_cycles_election')
       .on(table.electionId, table.cycle)
@@ -1263,3 +1270,49 @@ export const moneyCategoryBreakdowns = pgTable(
 
 export type MoneyCategoryBreakdownRow = typeof moneyCategoryBreakdowns.$inferSelect;
 export type NewMoneyCategoryBreakdownRow = typeof moneyCategoryBreakdowns.$inferInsert;
+
+/**
+ * What winners of an office type usually raise, per state or nationally (T-money_win_benchmarks,
+ * D-943): the median of the winners' own summary totals over the group's two newest cycles. A
+ * fact about many campaigns, never a rank (L-49); replaced by each money bundle.
+ */
+export const moneyWinBenchmarks = pgTable(
+  'money_win_benchmarks',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    scope: text('scope').notNull(),
+    officeTypeId: text('office_type_id').notNull(),
+    state: char('state', { length: 2 }),
+    level: text('level').notNull(),
+    cycles: integer('cycles').array().notNull(),
+    sample: integer('sample').notNull(),
+    medianReceiptsCents: bigint('median_receipts_cents', { mode: 'number' }),
+    groupLevel: text('group_level').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'money_win_benchmarks_office_type_id_fkey',
+      columns: [table.officeTypeId],
+      foreignColumns: [officeTypes.id],
+    }),
+    unique('money_win_benchmarks_source_key_key').on(table.sourceKey),
+    unique('money_win_benchmarks_group_key').on(table.scope, table.officeTypeId, table.state),
+    check('money_win_benchmarks_scope_check', sql`scope = 'federal' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'money_win_benchmarks_group_check',
+      sql`group_level in ('state', 'national') and ((group_level = 'national') = (state is null))`,
+    ),
+    check(
+      'money_win_benchmarks_median_check',
+      sql`(median_receipts_cents is null) = (sample < 5) and sample >= 0
+    and (median_receipts_cents is null or median_receipts_cents >= 0)`,
+    ),
+    check('money_win_benchmarks_cycles_check', sql`cardinality(cycles) between 1 and 2`),
+  ],
+);
+
+export type MoneyWinBenchmarkRow = typeof moneyWinBenchmarks.$inferSelect;
+export type NewMoneyWinBenchmarkRow = typeof moneyWinBenchmarks.$inferInsert;

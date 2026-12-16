@@ -1210,7 +1210,17 @@
                   ]
                 },
                 "filerAsOf": {
-                  "$ref": "#/components/schemas/RenderedLine"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/RenderedLine"
+                    },
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  ]
                 },
                 "notShown": {
                   "type": "boolean"
@@ -3255,7 +3265,17 @@
             }
           },
           "sideRule": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           }
         },
         "required": [
@@ -6293,7 +6313,17 @@
                   "format": "date-time"
                 },
                 "effect": {
-                  "$ref": "#/components/schemas/RenderedLine"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/RenderedLine"
+                    },
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  ]
                 },
                 "underReview": {
                   "type": "boolean"
@@ -6342,7 +6372,17 @@
                   "$ref": "#/components/schemas/RollCallKind"
                 },
                 "plainWords": {
-                  "$ref": "#/components/schemas/RenderedLine"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/RenderedLine"
+                    },
+                    {
+                      "type": [
+                        "object",
+                        "null"
+                      ]
+                    }
+                  ]
                 },
                 "contest": {
                   "$ref": "#/components/schemas/Contest"
@@ -6672,7 +6712,17 @@
             "$ref": "#/components/schemas/MoneyGroupName"
           },
           "heading": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "rows": {
             "type": "array",
@@ -7130,13 +7180,33 @@
             "type": "boolean"
           },
           "heading": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "coverage": {
             "$ref": "#/components/schemas/MoneyCoverage"
           },
           "coverageLine": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "role": {
             "type": "string",
@@ -7154,13 +7224,43 @@
             "format": "date"
           },
           "raised": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "noCommitteeMoney": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "typeBreakdown": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "typeBreakdownRows": {
             "type": "array",
@@ -7169,10 +7269,30 @@
             }
           },
           "registrantTotal": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "individualsTotal": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "sources": {
             "$ref": "#/components/schemas/MoneySources"
@@ -7184,7 +7304,17 @@
             }
           },
           "ieNone": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "noneItemUrls": {
             "type": "object",
@@ -7369,7 +7499,17 @@
             "$ref": "#/components/schemas/RenderedLine"
           },
           "sideLine": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "notes": {
             "type": "array",
@@ -7381,7 +7521,17 @@
             "$ref": "#/components/schemas/FilerStatus"
           },
           "filerAsOf": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "through": {
             "type": [
@@ -9215,6 +9365,9 @@
           "electoral": {
             "$ref": "#/components/schemas/ElectoralSummary"
           },
+          "winLine": {
+            "$ref": "#/components/schemas/OfficeWinLine"
+          },
           "fieldMeta": {
             "type": "object",
             "properties": {
@@ -10096,6 +10249,9 @@
               "$ref": "#/components/schemas/FinanceReportView"
             }
           },
+          "winPath": {
+            "$ref": "#/components/schemas/WinPath"
+          },
           "changedAt": {
             "type": "string",
             "format": "date-time"
@@ -10153,6 +10309,7 @@
           "openSeat",
           "lastResult",
           "electoral",
+          "winLine",
           "fieldMeta",
           "retiredAt",
           "viewer",
@@ -10190,6 +10347,7 @@
           "declaredRunners",
           "declaredRunnersCount",
           "financeReports",
+          "winPath",
           "changedAt"
         ]
       },
@@ -10829,6 +10987,9 @@
           "electoral": {
             "$ref": "#/components/schemas/ElectoralSummary"
           },
+          "winLine": {
+            "$ref": "#/components/schemas/OfficeWinLine"
+          },
           "fieldMeta": {
             "type": "object",
             "properties": {
@@ -10945,6 +11106,7 @@
           "openSeat",
           "lastResult",
           "electoral",
+          "winLine",
           "fieldMeta",
           "retiredAt",
           "viewer"
@@ -11031,6 +11193,320 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "OfficeWinLine": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "unopposed"
+                    ]
+                  },
+                  "year": {
+                    "type": "integer"
+                  },
+                  "certified": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "year",
+                  "certified"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "margin"
+                    ]
+                  },
+                  "year": {
+                    "type": "integer"
+                  },
+                  "marginVotes": {
+                    "type": "integer"
+                  },
+                  "marginPoints": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "seats": {
+                    "type": "integer"
+                  },
+                  "certified": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "year",
+                  "marginVotes",
+                  "marginPoints",
+                  "seats",
+                  "certified"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "retained",
+                      "not_retained",
+                      "retention"
+                    ]
+                  },
+                  "year": {
+                    "type": "integer"
+                  },
+                  "yesPoints": {
+                    "type": "number"
+                  },
+                  "certified": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "year",
+                  "yesPoints",
+                  "certified"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "turnout": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "rateBp": {
+                "type": "integer"
+              },
+              "baseKind": {
+                "type": "string",
+                "enum": [
+                  "registered",
+                  "adults"
+                ]
+              }
+            },
+            "required": [
+              "rateBp",
+              "baseKind"
+            ]
+          },
+          "votes": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "votesToWin": {
+                "type": "integer"
+              },
+              "estimated": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "votesToWin",
+              "estimated"
+            ]
+          },
+          "ballot": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "deadline": {
+                "$ref": "#/components/schemas/LocalDeadline"
+              },
+              "feeCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "signatures": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "deadline",
+              "feeCents",
+              "signatures"
+            ]
+          },
+          "money": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "personId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "cycle": {
+                "type": "integer"
+              },
+              "totalReceiptsCents": {
+                "type": "integer"
+              },
+              "largestKind": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "small_donors",
+                  "individuals",
+                  "committees",
+                  "party",
+                  "own",
+                  null
+                ]
+              },
+              "benchmarkCents": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "proof": {
+                "$ref": "#/components/schemas/WinProof"
+              }
+            },
+            "required": [
+              "personId",
+              "name",
+              "cycle",
+              "totalReceiptsCents",
+              "largestKind",
+              "benchmarkCents",
+              "proof"
+            ]
+          },
+          "record": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "personId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "issueId": {
+                "type": "string"
+              },
+              "topicName": {
+                "type": "string"
+              },
+              "listedCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "latest": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "vote",
+                      "sponsored"
+                    ]
+                  },
+                  "identifier": {
+                    "type": "string"
+                  },
+                  "option": {
+                    "$ref": "#/components/schemas/MemberVoteOption"
+                  },
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "itemUrl": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "identifier",
+                  "option",
+                  "date",
+                  "itemUrl"
+                ]
+              },
+              "proof": {
+                "$ref": "#/components/schemas/WinProof"
+              }
+            },
+            "required": [
+              "personId",
+              "name",
+              "issueId",
+              "topicName",
+              "listedCount",
+              "latest",
+              "proof"
+            ]
+          },
+          "notKnown": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "result",
+                "votes",
+                "ballot",
+                "money",
+                "record"
+              ]
+            }
+          }
+        },
+        "required": [
+          "result",
+          "turnout",
+          "votes",
+          "ballot",
+          "money",
+          "record",
+          "notKnown"
         ]
       },
       "OnboardingStep": {
@@ -11744,7 +12220,17 @@
             "$ref": "#/components/schemas/MoneyCoverage"
           },
           "coverageLine": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "seat": {
             "type": [
@@ -11806,10 +12292,30 @@
             }
           },
           "notShown": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "stateSummary": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "asFiled": {
             "type": "boolean"
@@ -11954,7 +12460,17 @@
             "$ref": "#/components/schemas/PersonRecordCoverage"
           },
           "coverageLine": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "minutesUrl": {
             "type": [
@@ -13343,7 +13859,17 @@
             "$ref": "#/components/schemas/RollCallKind"
           },
           "plainWords": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "option": {
             "$ref": "#/components/schemas/MemberVoteOption"
@@ -13455,7 +13981,17 @@
                 ]
               },
               "effect": {
-                "$ref": "#/components/schemas/RenderedLine"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RenderedLine"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
               }
             },
             "required": [
@@ -13489,7 +14025,17 @@
             "type": "boolean"
           },
           "localLine": {
-            "$ref": "#/components/schemas/RenderedLine"
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RenderedLine"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
           },
           "underReview": {
             "type": "boolean"
@@ -13606,10 +14152,7 @@
         ]
       },
       "RenderedLine": {
-        "type": [
-          "object",
-          "null"
-        ],
+        "type": "object",
         "properties": {
           "template": {
             "type": "string",
@@ -16474,6 +17017,932 @@
           "approximate",
           "outline",
           "labelPoint"
+        ]
+      },
+      "WinBallotPart": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/WinPartStatus"
+          },
+          "electionDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "electionKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ElectionKind"
+              },
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "deadline": {
+            "$ref": "#/components/schemas/LocalDeadline"
+          },
+          "filingStatus": {
+            "$ref": "#/components/schemas/FilingStatus"
+          },
+          "feeCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "signatures": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "whereToFile": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conflict": {
+            "type": "boolean"
+          },
+          "proof": {
+            "$ref": "#/components/schemas/WinProof"
+          },
+          "runPlanHref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "obligations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "dueOn": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "proof": {
+                  "$ref": "#/components/schemas/WinProof"
+                }
+              },
+              "required": [
+                "kind",
+                "dueOn",
+                "proof"
+              ]
+            }
+          },
+          "support": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "personId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "campaignUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "donateUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "volunteerUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "proof": {
+                  "$ref": "#/components/schemas/WinProof"
+                }
+              },
+              "required": [
+                "personId",
+                "name",
+                "campaignUrl",
+                "donateUrl",
+                "volunteerUrl",
+                "proof"
+              ]
+            }
+          },
+          "checkUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "electionDate",
+          "electionKind",
+          "deadline",
+          "filingStatus",
+          "feeCents",
+          "signatures",
+          "whereToFile",
+          "conflict",
+          "proof",
+          "runPlanHref",
+          "obligations",
+          "support",
+          "checkUrl"
+        ]
+      },
+      "WinBenchmark": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "medianReceiptsCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sample": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "groupLevel": {
+            "type": "string",
+            "enum": [
+              "state",
+              "national"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "medianReceiptsCents",
+          "sample",
+          "cycles",
+          "groupLevel",
+          "checkedAt"
+        ]
+      },
+      "WinMoneyHolder": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "cycle": {
+            "type": "integer"
+          },
+          "through": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/MoneyCoverage"
+          },
+          "kinds": {
+            "$ref": "#/components/schemas/WinMoneyKinds"
+          },
+          "cashOnHandCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "cashAsOf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "fundingHref": {
+            "type": "string"
+          },
+          "proof": {
+            "$ref": "#/components/schemas/WinProof"
+          }
+        },
+        "required": [
+          "personId",
+          "name",
+          "scope",
+          "cycle",
+          "through",
+          "coverage",
+          "kinds",
+          "cashOnHandCents",
+          "cashAsOf",
+          "fundingHref",
+          "proof"
+        ]
+      },
+      "WinMoneyKinds": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "totalReceiptsCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "smallDonorsCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "itemisedIndividualsCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "committees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fecKind": {
+                  "type": "string"
+                },
+                "cents": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "fecKind",
+                "cents"
+              ]
+            }
+          },
+          "partyCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "candidateContributionsCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "candidateLoansCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "outside": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "ie_support",
+                    "ie_oppose",
+                    "comm_cost_support",
+                    "comm_cost_oppose",
+                    "ec"
+                  ]
+                },
+                "cents": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "channel",
+                "cents"
+              ]
+            }
+          },
+          "industries": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "top": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "industry",
+                        "interest_group"
+                      ]
+                    },
+                    "shareBp": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "kind",
+                    "shareBp"
+                  ]
+                }
+              },
+              "classifiedShareBp": {
+                "type": "integer"
+              },
+              "proof": {
+                "$ref": "#/components/schemas/WinProof"
+              }
+            },
+            "required": [
+              "top",
+              "classifiedShareBp",
+              "proof"
+            ]
+          }
+        },
+        "required": [
+          "totalReceiptsCents",
+          "smallDonorsCents",
+          "itemisedIndividualsCents",
+          "committees",
+          "partyCents",
+          "candidateContributionsCents",
+          "candidateLoansCents",
+          "outside",
+          "industries"
+        ]
+      },
+      "WinMoneyPart": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/WinPartStatus"
+          },
+          "holders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WinMoneyHolder"
+            }
+          },
+          "benchmark": {
+            "$ref": "#/components/schemas/WinBenchmark"
+          },
+          "checkUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "holders",
+          "benchmark",
+          "checkUrl"
+        ]
+      },
+      "WinPartStatus": {
+        "type": "string",
+        "enum": [
+          "known",
+          "not_known",
+          "not_shown"
+        ]
+      },
+      "WinPath": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/WinResultPart"
+          },
+          "votes": {
+            "$ref": "#/components/schemas/WinVotesPart"
+          },
+          "money": {
+            "$ref": "#/components/schemas/WinMoneyPart"
+          },
+          "record": {
+            "$ref": "#/components/schemas/WinRecordPart"
+          },
+          "ballot": {
+            "$ref": "#/components/schemas/WinBallotPart"
+          }
+        },
+        "required": [
+          "result",
+          "votes",
+          "money",
+          "record",
+          "ballot"
+        ]
+      },
+      "WinProof": {
+        "type": "object",
+        "properties": {
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "sourceUrl",
+          "checkedAt"
+        ]
+      },
+      "WinRecordPart": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/WinPartStatus"
+          },
+          "personId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WinRecordTopic"
+            }
+          },
+          "recordHref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "personId",
+          "name",
+          "topics",
+          "recordHref",
+          "checkUrl"
+        ]
+      },
+      "WinRecordTopic": {
+        "type": "object",
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "topicName": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "directed"
+            ]
+          },
+          "counts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "familyId": {
+                  "type": "string"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RenderedLine"
+                  }
+                }
+              },
+              "required": [
+                "familyId",
+                "lines"
+              ]
+            }
+          },
+          "latest": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "vote",
+                    "sponsored",
+                    "executive",
+                    "local_vote"
+                  ]
+                },
+                "date": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "identifier": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "option": {
+                  "$ref": "#/components/schemas/MemberVoteOption"
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "host": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "url",
+                      "host"
+                    ]
+                  }
+                },
+                "itemUrl": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "date",
+                "identifier",
+                "title",
+                "option",
+                "links",
+                "itemUrl"
+              ]
+            }
+          },
+          "listedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ownWords": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "sourceUrl": {
+                "type": "string"
+              },
+              "sourceDomain": {
+                "type": "string"
+              },
+              "pageDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              }
+            },
+            "required": [
+              "quote",
+              "sourceUrl",
+              "sourceDomain",
+              "pageDate"
+            ]
+          },
+          "votesHref": {
+            "type": "string"
+          },
+          "positionSummary": {
+            "type": "null"
+          }
+        },
+        "required": [
+          "issueId",
+          "topicName",
+          "stage",
+          "counts",
+          "latest",
+          "listedCount",
+          "ownWords",
+          "votesHref",
+          "positionSummary"
+        ]
+      },
+      "WinResultPart": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/WinPartStatus"
+          },
+          "general": {
+            "$ref": "#/components/schemas/OfficeLastResult"
+          },
+          "retention": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "resultId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "electionDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "yesVotes": {
+                "type": "integer"
+              },
+              "noVotes": {
+                "type": "integer"
+              },
+              "yesPoints": {
+                "type": "number"
+              },
+              "certified": {
+                "type": "boolean"
+              },
+              "retained": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "proof": {
+                "$ref": "#/components/schemas/WinProof"
+              }
+            },
+            "required": [
+              "resultId",
+              "electionDate",
+              "yesVotes",
+              "noVotes",
+              "yesPoints",
+              "certified",
+              "retained",
+              "proof"
+            ]
+          },
+          "turnout": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "ballots": {
+                "type": "integer"
+              },
+              "base": {
+                "type": "integer"
+              },
+              "baseKind": {
+                "type": "string",
+                "enum": [
+                  "registered",
+                  "adults"
+                ]
+              },
+              "rateBp": {
+                "type": "integer"
+              },
+              "baseProof": {
+                "$ref": "#/components/schemas/WinProof"
+              }
+            },
+            "required": [
+              "ballots",
+              "base",
+              "baseKind",
+              "rateBp",
+              "baseProof"
+            ]
+          },
+          "conflict": {
+            "type": "boolean"
+          },
+          "checkUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "general",
+          "retention",
+          "turnout",
+          "conflict",
+          "checkUrl"
+        ]
+      },
+      "WinVotesPart": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/WinPartStatus"
+          },
+          "votesToWin": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "votesLow": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "votesHigh": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "estimated": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "basis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "results",
+              "estimate",
+              null
+            ]
+          },
+          "ease": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "easeConfidence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              null
+            ]
+          },
+          "decidedIn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "primary",
+              "general",
+              null
+            ]
+          },
+          "openSeat": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "vacant",
+              "term_limited",
+              "not_running",
+              null
+            ]
+          },
+          "electionDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "electionKind": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ElectionKind"
+              },
+              {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "proof": {
+            "$ref": "#/components/schemas/WinProof"
+          },
+          "checkUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "votesToWin",
+          "votesLow",
+          "votesHigh",
+          "estimated",
+          "basis",
+          "ease",
+          "easeConfidence",
+          "decidedIn",
+          "openSeat",
+          "electionDate",
+          "electionKind",
+          "proof",
+          "checkUrl"
         ]
       },
       "YesRelation": {

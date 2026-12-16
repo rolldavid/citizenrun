@@ -108,6 +108,7 @@ import {
 import {
   checkMoneyGates,
   gate15,
+  gate17,
   personalDataCheck,
   readerSelftestCheck,
   recomputeComparisons,
@@ -129,7 +130,9 @@ import { topicLabelChanges, topicLinesQueueOpen } from './topics.ts';
 import type { TopicQueueFile } from './topics.ts';
 import { CATEGORIES_STAGE, donorCategoryRows } from './categories/build.ts';
 import { StatusCacheSchema } from './types.ts';
-import type { FilingFact, RawCheckLine } from './types.ts';
+import type { BMoneyPersonCycle, FilingFact, RawCheckLine } from './types.ts';
+import { personCyclesByKey, refreshWinBenchmark } from './win-benchmarks.ts';
+import { BMoneyWinBenchmarkSchema } from '@citizenrun/shared/kinds';
 
 export { labelChanges } from './bundle-labels.ts';
 export type { ChangeCauses } from './bundle-labels.ts';
@@ -411,17 +414,52 @@ async function copyStateReports(
 type Encoded = { name: MoneyKindFileName; bytes: Uint8Array; sha256: string; rows: number };
 
 /**
- * Every file in B-kind-manifest's order; `state_lobbying_rows` only when `lobbying` is given, and
- * the two category files only when `categories` is, so a bundle with no such output, and none
- * before it, lists no such file.
+ * The build's win benchmarks recomputed over the person cycles the bundle carries after the
+ * overrides (D-943), in source key order; a row that does not parse is kept for money_gate_17 to
+ * name. Null when the build wrote none.
+ */
+function benchmarksOf(
+  built: readonly Record<string, unknown>[] | null,
+  personCycles: readonly BMoneyPersonCycle[],
+): unknown[] | null {
+  if (built === null) {
+    return null;
+  }
+  const cycles = personCyclesByKey(personCycles);
+  return built
+    .map((row) => {
+      const parsed = BMoneyWinBenchmarkSchema.safeParse(row);
+      return parsed.success ? refreshWinBenchmark(parsed.data, cycles) : row;
+    })
+    .sort((a, b) => {
+      const x = String(a.source_key);
+      const y = String(b.source_key);
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
+}
+
+/**
+ * Every file in B-kind-manifest's order; `state_lobbying_rows` only when `lobbying` is given, the
+ * two category files only when `categories` is, and `money_win_benchmarks` only when `benchmarks`
+ * is, so a bundle with no such output, and none before it, lists no such file.
  */
 function encodeAll(
   rows: MoneyRows,
   lobbying: readonly unknown[] | null,
   categories: CategoryRows | null,
+  benchmarks: readonly unknown[] | null,
 ): Encoded[] {
   const out: Encoded[] = [];
   for (const name of MONEY_KIND_FILES) {
+    if (name === 'money_win_benchmarks') {
+      if (benchmarks !== null) {
+        out.push({
+          name,
+          ...encodeFile(benchmarks as unknown[], MONEY_KIND_ROW_SCHEMAS[name], name),
+        });
+      }
+      continue;
+    }
     if (name === 'donor_categories' || name === 'money_category_breakdowns') {
       if (categories !== null) {
         out.push({
@@ -779,7 +817,13 @@ export async function runMoneyBundle(
     built,
     rows: prepared.rows,
   });
-  const checks = [...prepared.checks, ...category.checks];
+  // The winners' benchmark (D-943), over the person cycles the overrides left, and money_gate_17.
+  const benchmarks = benchmarksOf(funding.winBenchmarks, prepared.rows.money_person_cycles);
+  const checks = [
+    ...prepared.checks,
+    ...category.checks,
+    ...(benchmarks === null ? [] : [gate17(benchmarks, prepared.rows.money_person_cycles)]),
+  ];
 
   // 8. The reports and the topic queues, before the gates decide, so a refused bundle still
   // leaves them (PIPE-money-topics step 7).
@@ -812,7 +856,12 @@ export async function runMoneyBundle(
   let manifest: KindManifest;
   let attribution: string;
   try {
-    encoded = encodeAll(prepared.rows, lobbyingListed ? lobbyingRows : null, category.rows);
+    encoded = encodeAll(
+      prepared.rows,
+      lobbyingListed ? lobbyingRows : null,
+      category.rows,
+      benchmarks,
+    );
     const datasets = {
       ...(await moneyDatasets(ctx, fundingMeta, raw.meta, funding.facts, prepared.rows, lobbying)),
     };

@@ -3,7 +3,10 @@
  */
 import type { MoneyCoverage } from './moneyCoverage.ts';
 import type { MoneyPeriod } from './moneyPeriod.ts';
+import type { PersonMoneyCoverageLine } from './personMoneyCoverageLine.ts';
+import type { PersonMoneyNotShown } from './personMoneyNotShown.ts';
 import type { PersonMoneySeat } from './personMoneySeat.ts';
+import type { PersonMoneyStateSummary } from './personMoneyStateSummary.ts';
 import type { RenderedLine } from './renderedLine.ts';
 import type { StateLobbyingLine } from './stateLobbyingLine.ts';
 
@@ -15,7 +18,7 @@ export interface PersonMoney {
   /** @items.pattern ^(federal|[A-Z]{2})$ */
   scopes: string[];
   coverage: MoneyCoverage;
-  coverageLine: RenderedLine | null;
+  coverageLine: PersonMoneyCoverageLine;
   /** @nullable */
   seat: PersonMoneySeat;
   /**
@@ -25,12 +28,12 @@ export interface PersonMoney {
    */
   defaultCycle: number | null;
   periods: MoneyPeriod[];
-  notShown: RenderedLine | null;
-  stateSummary: RenderedLine | null;
+  notShown: PersonMoneyNotShown;
+  stateSummary: PersonMoneyStateSummary;
   asFiled: boolean;
   /** @nullable */
   stateSiteUrl: string | null;
   lobbying: StateLobbyingLine[];
-  footer: RenderedLine | null;
+  footer: RenderedLine;
   itemUrl: string;
 }

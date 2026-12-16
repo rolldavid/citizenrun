@@ -74,6 +74,7 @@ const CIVIC_FILES: Readonly<Partial<Record<MoneyKindFileName, CivicTable>>> = {
   issue_money_lists: 'issue_money_lists',
   state_lobbying_rows: 'state_lobbying_rows',
   money_category_breakdowns: 'money_category_breakdowns',
+  money_win_benchmarks: 'money_win_benchmarks',
   label_changes: 'label_changes',
 };
 
@@ -284,6 +285,9 @@ export function moneyRowKeyMatches(file: MoneyKindFileName, row: Row): boolean {
         return true;
       case 'money_category_breakdowns':
         // money_gate_16 names a key that is not categoryBreakdownKey of the row's fields.
+        return true;
+      case 'money_win_benchmarks':
+        // The row schema ties source_key to winBenchmarkKey of the row's fields (D-943).
         return true;
     }
   } catch {

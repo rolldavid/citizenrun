@@ -17,7 +17,7 @@ export interface RecordTopic {
   listedCount: number;
   /** @minimum 0 */
   largerCount: number;
-  lines: (RenderedLine | null)[];
+  lines: RenderedLine[];
   ownWords: PersonQuote | null;
   reply: PersonReply | null;
   moneyLine: TopicMoneyLine;

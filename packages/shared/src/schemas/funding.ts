@@ -3,6 +3,7 @@ import { DonorCategoryKindSchema } from '../bundle/money-schemas.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
 import { InstantSchema, pageSchema } from './common.ts';
 import { MoneySourcesSchema } from './funding-sources.ts';
+import { MoneyCoverageSchema } from './money-coverage.ts';
 import {
   CorrectionItemSchema,
   ReceiptLinkSchema,
@@ -62,18 +63,9 @@ export const FilerStatusSchema = z
   .meta({ id: 'FilerStatus' });
 export type FilerStatus = z.infer<typeof FilerStatusSchema>;
 
-export const MoneyCoverageSchema = z
-  .enum([
-    'covered',
-    'no_committee_link',
-    'no_registration',
-    'race_pending',
-    'window_gap',
-    'not_covered',
-    'no_data_source',
-  ])
-  .meta({ id: 'MoneyCoverage' });
-export type MoneyCoverage = z.infer<typeof MoneyCoverageSchema>;
+// Defined alone in its module so the civic shapes can embed it (D-974).
+export { MoneyCoverageSchema } from './money-coverage.ts';
+export type { MoneyCoverage } from './money-coverage.ts';
 
 export const MoneyGroupNameSchema = z
   .enum(['campaign', 'earmarked', 'others', 'leadership', 'jfc', 'bundled', 'state'])

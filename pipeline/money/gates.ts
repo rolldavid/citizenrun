@@ -6,9 +6,11 @@
 import { ISSUE_IDS, STATE_CODES, looksPersonal } from '@citizenrun/shared';
 import { isIdentityName } from '@citizenrun/shared/funding';
 import {
+  BMoneyWinBenchmarkSchema,
   BStateLobbyingRowSchema,
   MONEY_ROW_SCHEMAS,
   PlatformTotalsSchema,
+  winBenchmarkMedianCents,
 } from '@citizenrun/shared/kinds';
 import type { MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
@@ -946,4 +948,60 @@ export function gate15(
     }
   }
   return gate('money_gate_15', lobbying.length, failing);
+}
+
+/** The clause of money_gate_17 a win benchmark fails first, or null. */
+function benchmarkClause(
+  row: unknown,
+  cycles: ReadonlyMap<string, PersonCycleRow>,
+): { key: string; clause: string | null } {
+  const parsed = BMoneyWinBenchmarkSchema.safeParse(row);
+  if (!parsed.success) {
+    return { key: sourceKeyOf(row), clause: 'row does not parse' };
+  }
+  const benchmark = parsed.data;
+  const totals: number[] = [];
+  for (const key of benchmark.winner_person_cycles) {
+    const cycle = cycles.get(key);
+    if (cycle === undefined) {
+      return { key: benchmark.source_key, clause: 'a winner is no person cycle of the bundle' };
+    }
+    if (
+      cycle.coverage !== 'covered' ||
+      cycle.total_receipts_cents === null ||
+      cycle.scope !== benchmark.scope ||
+      !benchmark.cycles.includes(cycle.cycle)
+    ) {
+      return {
+        key: benchmark.source_key,
+        clause: 'a winner is not a covered total of its scope and cycles',
+      };
+    }
+    totals.push(cycle.total_receipts_cents);
+  }
+  if (benchmark.median_receipts_cents !== winBenchmarkMedianCents(totals)) {
+    return { key: benchmark.source_key, clause: 'the median does not recompute' };
+  }
+  return { key: benchmark.source_key, clause: null };
+}
+
+/**
+ * money_gate_17 `win_benchmarks` (D-943) on the bundle's money_win_benchmarks: every row parses
+ * (so its median is null exactly under five winners); each winner it names is a covered person
+ * cycle of the bundle in its scope and cycles; its median recomputes with the arithmetic of
+ * medianCents over their totals. The detail names benchmark keys, never a person or an amount.
+ */
+export function gate17(
+  benchmarks: readonly unknown[],
+  personCycles: readonly PersonCycleRow[],
+): GateResult {
+  const cycles = new Map(personCycles.map((cycle) => [cycle.source_key, cycle]));
+  const failing: string[] = [];
+  for (const row of benchmarks) {
+    const { key, clause } = benchmarkClause(row, cycles);
+    if (clause !== null) {
+      failing.push(`${key} (${clause})`);
+    }
+  }
+  return gate('money_gate_17', benchmarks.length, failing.sort());
 }
