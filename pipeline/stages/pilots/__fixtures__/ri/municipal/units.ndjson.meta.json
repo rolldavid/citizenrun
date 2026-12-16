@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "9ac52a9dc0a1bb95b848ecc1f9fa39363fedbfcf2aaf4b4ce92f535573fd13c3",
+  "contentType": "application/x-ndjson",
+  "description": "Rhode Island's city and township units of stage 1 (stage-out/s01-base/RI/jurisdictions, 39 rows) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "05a13ab7325df90011fe460a735053fd66ff0ffe",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}
