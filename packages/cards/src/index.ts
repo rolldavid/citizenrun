@@ -29,8 +29,18 @@ export { eligiblePhotoUrl, feedCardCanvases, planStickers } from './feed.ts';
 export type { CanvasPage, CardContext, FeedCanvasOptions } from './feed.ts';
 export { CardCanvas } from './templates/card-canvas.tsx';
 export { ThumbnailCanvas } from './templates/thumbnail.tsx';
-export { buildOfficeThumb } from './model/thumbnail.ts';
+export {
+  buildDeadlineThumb,
+  buildOfficeThumb,
+  buildPosterThumb,
+  buildStatementThumb,
+  buildStoryThumb,
+  buildTitleThumb,
+} from './model/thumbnail.ts';
 export type { ThumbModel } from './model/thumbnail.ts';
+export { buildShareModel } from './model/share.ts';
+export { buildPreviewElement } from './preview/build-preview.tsx';
+export type { PreviewInput, PreviewLink } from './preview/build-preview.tsx';
 export {
   altText as runAgainstAltText,
   altTextSentences as runAgainstAltTextSentences,

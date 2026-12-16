@@ -19,17 +19,15 @@ export type RunAgainstCanvasProps = { model: RunAgainstModel; colors: CanvasColo
 
 const VIEW_BOX = `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`;
 
-export function RunAgainstCanvas(props: RunAgainstCanvasProps): JSX.Element {
-  const { model, colors, width } = props;
+export type RunAgainstBodyProps = { model: RunAgainstModel; colors: CanvasColors };
+
+/** The Run-against canvas without its root Svg, in canvas units (1080 by 1350): the ground, then every region. */
+export function RunAgainstBody(props: RunAgainstBodyProps): JSX.Element {
+  const { model, colors } = props;
   const id = useCanvasId();
   const sticker = stickerPlacement(model);
   return (
-    <Svg
-      width={width}
-      height={round1((width * CANVAS.height) / CANVAS.width)}
-      viewBox={VIEW_BOX}
-      {...svgRootProps()}
-    >
+    <>
       <Rect x={0} y={0} width={CANVAS.width} height={CANVAS.height} fill={colors.surface} />
       <OfficeTopRegion
         model={model.top}
@@ -44,6 +42,20 @@ export function RunAgainstCanvas(props: RunAgainstCanvasProps): JSX.Element {
       <BigNumberRegion model={model.big} colors={colors} gradientId={`${id}w`} />
       <FactsRegion facts={model.facts} colors={colors} ground="paper" />
       <SourcesRegion lines={model.sources} colors={colors} ground="paper" />
+    </>
+  );
+}
+
+export function RunAgainstCanvas(props: RunAgainstCanvasProps): JSX.Element {
+  const { model, colors, width } = props;
+  return (
+    <Svg
+      width={width}
+      height={round1((width * CANVAS.height) / CANVAS.width)}
+      viewBox={VIEW_BOX}
+      {...svgRootProps()}
+    >
+      <RunAgainstBody model={model} colors={colors} />
     </Svg>
   );
 }

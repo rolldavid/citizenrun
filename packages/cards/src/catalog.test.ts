@@ -212,6 +212,7 @@ const FACES: readonly FaceRow[] = [
       'cards:scope.nation',
       'cards:location.paragraph',
       'cards:confirm.paragraph',
+      'cards:caution.shared',
     ],
     faces: ['regular'],
     upper: false,

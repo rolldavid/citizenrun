@@ -66,6 +66,10 @@ export const cards = {
     captionDays_other: 'days to file',
     daysDate_one: '{{count}} day · {{date}}',
     daysDate_other: '{{count}} days · {{date}}',
+    closes: 'Closes {{date}}',
+  },
+  caution: {
+    shared: 'Check filing details with your election office.',
   },
   fact: {
     pay: 'Pay',
