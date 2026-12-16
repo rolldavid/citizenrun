@@ -1,0 +1,1560 @@
+# Wyoming courts family (D-950): every justice and judge the governor appoints from the judicial
+# nominating commission's list stands for retention at the general election on a nonpartisan
+# judicial ballot (Wyo. Const. art. 5, sec. 4). The Supreme Court is retained statewide, the
+# chancery court statewide, the district and circuit courts by the electorate of their judicial
+# district (one county set per district, W.S. 5-3-101, 5-9-102), and a full-time circuit court
+# magistrate by the county where appointed (W.S. 5-9-207), as an extension entry of the county type.
+schema_version: 1
+state: 'WY'
+county_sets:
+  - id: 'court-judicial-district-1'
+    name: 'First Judicial District'
+    counties:
+      - '56021'
+    source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+    quote: '(i) The county of Laramie is the first judicial district;'
+    citation: 'W.S. 5-3-101(a)(i)'
+  - id: 'court-judicial-district-2'
+    name: 'Second Judicial District'
+    counties:
+      - '56001'
+      - '56007'
+    source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+    quote: '(ii) The counties of Albany and Carbon are the second judicial district;'
+    citation: 'W.S. 5-3-101(a)(ii)'
+  - id: 'court-judicial-district-3'
+    name: 'Third Judicial District'
+    counties:
+      - '56023'
+      - '56037'
+      - '56041'
+    source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+    quote: '(iii) The counties of Sweetwater, Lincoln and Uinta are the third judicial district;'
+    citation: 'W.S. 5-3-101(a)(iii)'
+  - id: 'court-judicial-district-4'
+    name: 'Fourth Judicial District'
+    counties:
+      - '56019'
+      - '56033'
+    source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+    quote: '(iv) The counties of Johnson and Sheridan are the fourth judicial district;'
+    citation: 'W.S. 5-3-101(a)(iv)'
+  - id: 'court-judicial-district-5'
+    name: 'Fifth Judicial District'
+    counties:
+      - '56003'
+      - '56017'
+      - '56029'
+      - '56043'
+    source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+    quote: '(v) The counties of Big Horn, Hot Springs, Park and Washakie are the fifth judicial district;'
+    citation: 'W.S. 5-3-101(a)(v)'
+  - id: 'court-judicial-district-6'
+    name: 'Sixth Judicial District'
+    counties:
+      - '56005'
+      - '56011'
+      - '56045'
+    source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+    quote: '(vi) The counties of Campbell, Crook and Weston are the sixth judicial district;'
+    citation: 'W.S. 5-3-101(a)(vi)'
+  - id: 'court-judicial-district-7'
+    name: 'Seventh Judicial District'
+    counties:
+      - '56025'
+    source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+    quote: '(vii) Natrona county is the seventh judicial district;'
+    citation: 'W.S. 5-3-101(a)(vii)'
+  - id: 'court-judicial-district-8'
+    name: 'Eighth Judicial District'
+    counties:
+      - '56009'
+      - '56015'
+      - '56027'
+      - '56031'
+    source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+    quote: '(viii) The counties of Converse, Platte, Goshen and Niobrara are the eighth judicial district;'
+    citation: 'W.S. 5-3-101(a)(viii)'
+  - id: 'court-judicial-district-9'
+    name: 'Ninth Judicial District'
+    counties:
+      - '56013'
+      - '56035'
+      - '56039'
+    source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+    quote: '(ix) The counties of Fremont, Teton and Sublette are the ninth judicial district.'
+    citation: 'W.S. 5-3-101(a)(ix)'
+statewide:
+  - key: 'supreme-court-justice'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Justice of the Wyoming Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'The supreme court of Wyoming shall consist of five (5) justices.'
+        citation: 'W.S. 5-2-102'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
+      citation: 'Wyo. Const. art. 5, § 4(f)'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+      citation: 'Wyo. Const. art. 5, § 4(h)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of justice of the supreme court unless he be learned in the law, have been in actual practice at least nine (9) years, or whose service on the bench of any court of record, when added to the time he may have practiced law, shall be equal to nine (9) years, be at least thirty years of age and a citizen of the United States, nor unless he shall have resided in this state or territory at least three years.'
+        citation: 'Wyo. Const. art. 5, § 8'
+      - kind: 'residency'
+        value: 'resided in Wyoming at least three years'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of justice of the supreme court unless he be learned in the law, have been in actual practice at least nine (9) years, or whose service on the bench of any court of record, when added to the time he may have practiced law, shall be equal to nine (9) years, be at least thirty years of age and a citizen of the United States, nor unless he shall have resided in this state or territory at least three years.'
+        citation: 'Wyo. Const. art. 5, § 8'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of justice of the supreme court unless he be learned in the law, have been in actual practice at least nine (9) years, or whose service on the bench of any court of record, when added to the time he may have practiced law, shall be equal to nine (9) years, be at least thirty years of age and a citizen of the United States, nor unless he shall have resided in this state or territory at least three years.'
+        citation: 'Wyo. Const. art. 5, § 8'
+      - kind: 'other'
+        value: 'learned in the law, with at least nine years of law practice, or of practice and service on the bench of a court of record together'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of justice of the supreme court unless he be learned in the law, have been in actual practice at least nine (9) years, or whose service on the bench of any court of record, when added to the time he may have practiced law, shall be equal to nine (9) years, be at least thirty years of age and a citizen of the United States, nor unless he shall have resided in this state or territory at least three years.'
+        citation: 'Wyo. Const. art. 5, § 8'
+      - kind: 'other'
+        value: 'practiced law in Wyoming at least one year immediately before election or appointment'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
+        citation: 'W.S. 5-1-101'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not act as attorney or counsellor at law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall act as attorney or counsellor at law.'
+        citation: 'Wyo. Const. art. 5, § 25'
+      - kind: 'resign_to_run'
+        value: 'may not be elected or appointed to any office other than a judicial office during the term'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall be elected or appointed to any other than judicial offices or be eligible thereto during the term for which he was elected or appointed such judge.'
+        citation: 'Wyo. Const. art. 5, § 27'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/supreme-court/'
+  - key: 'chancery-court-judge'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Chancery Court of the State of Wyoming'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf'
+        quote: '1 judge'
+        citation: 'Wyoming Judicial Branch, 2027-2028 Biennium Budget Request, p. iii: Chancery Court, 1 judge (W.S. 5-13-103 allows no more than three)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'The terms of chancery court judges shall be six (6) years.'
+      citation: 'W.S. 5-13-106'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Judges of the chancery court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4 of the Wyoming Constitution.'
+      citation: 'W.S. 5-13-107'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of the chancery court, a person shall be: (i) A qualified elector of the state; (ii) Authorized to practice law in Wyoming; and (iii) Experienced or knowledgeable in the subject matter jurisdiction of the chancery court.'
+        citation: 'W.S. 5-13-108(a)'
+      - kind: 'other'
+        value: 'authorized to practice law in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of the chancery court, a person shall be: (i) A qualified elector of the state; (ii) Authorized to practice law in Wyoming; and (iii) Experienced or knowledgeable in the subject matter jurisdiction of the chancery court.'
+        citation: 'W.S. 5-13-108(a)'
+      - kind: 'other'
+        value: 'experienced or knowledgeable in the subject matter jurisdiction of the chancery court'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of the chancery court, a person shall be: (i) A qualified elector of the state; (ii) Authorized to practice law in Wyoming; and (iii) Experienced or knowledgeable in the subject matter jurisdiction of the chancery court.'
+        citation: 'W.S. 5-13-108(a)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/chancery-court/'
+  - key: 'district-court-1'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, First Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) There shall be two (2) judges of the district court in the second, fourth, fifth and eighth judicial districts, three (3) judges of the district court in the ninth judicial district and four (4) judges of the district court in the first, third, sixth and seventh judicial districts.'
+        citation: 'W.S. 5-3-102(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
+      citation: 'Wyo. Const. art. 5, § 4(f)'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+      citation: 'Wyo. Const. art. 5, § 4(h)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '28'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'residency'
+        value: 'resided in Wyoming at least two years next preceding election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'practiced law in Wyoming at least one year immediately before election or appointment'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
+        citation: 'W.S. 5-1-101'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not act as attorney or counsellor at law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall act as attorney or counsellor at law.'
+        citation: 'Wyo. Const. art. 5, § 25'
+      - kind: 'resign_to_run'
+        value: 'may not be elected or appointed to any office other than a judicial office during the term'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall be elected or appointed to any other than judicial offices or be eligible thereto during the term for which he was elected or appointed such judge.'
+        citation: 'Wyo. Const. art. 5, § 27'
+    district:
+      county_union: 'court-judicial-district-1'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/district-court-1st-judicial-district-laramie-county/'
+  - key: 'district-court-2'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) There shall be two (2) judges of the district court in the second, fourth, fifth and eighth judicial districts, three (3) judges of the district court in the ninth judicial district and four (4) judges of the district court in the first, third, sixth and seventh judicial districts.'
+        citation: 'W.S. 5-3-102(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
+      citation: 'Wyo. Const. art. 5, § 4(f)'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+      citation: 'Wyo. Const. art. 5, § 4(h)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '28'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'residency'
+        value: 'resided in Wyoming at least two years next preceding election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'practiced law in Wyoming at least one year immediately before election or appointment'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
+        citation: 'W.S. 5-1-101'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not act as attorney or counsellor at law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall act as attorney or counsellor at law.'
+        citation: 'Wyo. Const. art. 5, § 25'
+      - kind: 'resign_to_run'
+        value: 'may not be elected or appointed to any office other than a judicial office during the term'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall be elected or appointed to any other than judicial offices or be eligible thereto during the term for which he was elected or appointed such judge.'
+        citation: 'Wyo. Const. art. 5, § 27'
+    district:
+      county_union: 'court-judicial-district-2'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/district-court-2nd-judicial-district-albany-county/'
+  - key: 'district-court-3'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) There shall be two (2) judges of the district court in the second, fourth, fifth and eighth judicial districts, three (3) judges of the district court in the ninth judicial district and four (4) judges of the district court in the first, third, sixth and seventh judicial districts.'
+        citation: 'W.S. 5-3-102(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
+      citation: 'Wyo. Const. art. 5, § 4(f)'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+      citation: 'Wyo. Const. art. 5, § 4(h)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '28'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'residency'
+        value: 'resided in Wyoming at least two years next preceding election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'practiced law in Wyoming at least one year immediately before election or appointment'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
+        citation: 'W.S. 5-1-101'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not act as attorney or counsellor at law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall act as attorney or counsellor at law.'
+        citation: 'Wyo. Const. art. 5, § 25'
+      - kind: 'resign_to_run'
+        value: 'may not be elected or appointed to any office other than a judicial office during the term'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall be elected or appointed to any other than judicial offices or be eligible thereto during the term for which he was elected or appointed such judge.'
+        citation: 'Wyo. Const. art. 5, § 27'
+    district:
+      county_union: 'court-judicial-district-3'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/district-court-3rd-judicial-district-sweetwater-county/'
+  - key: 'district-court-4'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Fourth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) There shall be two (2) judges of the district court in the second, fourth, fifth and eighth judicial districts, three (3) judges of the district court in the ninth judicial district and four (4) judges of the district court in the first, third, sixth and seventh judicial districts.'
+        citation: 'W.S. 5-3-102(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
+      citation: 'Wyo. Const. art. 5, § 4(f)'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+      citation: 'Wyo. Const. art. 5, § 4(h)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '28'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'residency'
+        value: 'resided in Wyoming at least two years next preceding election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'practiced law in Wyoming at least one year immediately before election or appointment'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
+        citation: 'W.S. 5-1-101'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not act as attorney or counsellor at law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall act as attorney or counsellor at law.'
+        citation: 'Wyo. Const. art. 5, § 25'
+      - kind: 'resign_to_run'
+        value: 'may not be elected or appointed to any office other than a judicial office during the term'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall be elected or appointed to any other than judicial offices or be eligible thereto during the term for which he was elected or appointed such judge.'
+        citation: 'Wyo. Const. art. 5, § 27'
+    district:
+      county_union: 'court-judicial-district-4'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/district-court-4th-judicial-district-sheridan-county/'
+  - key: 'district-court-5'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Fifth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) There shall be two (2) judges of the district court in the second, fourth, fifth and eighth judicial districts, three (3) judges of the district court in the ninth judicial district and four (4) judges of the district court in the first, third, sixth and seventh judicial districts.'
+        citation: 'W.S. 5-3-102(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
+      citation: 'Wyo. Const. art. 5, § 4(f)'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+      citation: 'Wyo. Const. art. 5, § 4(h)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '28'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'residency'
+        value: 'resided in Wyoming at least two years next preceding election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'practiced law in Wyoming at least one year immediately before election or appointment'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
+        citation: 'W.S. 5-1-101'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not act as attorney or counsellor at law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall act as attorney or counsellor at law.'
+        citation: 'Wyo. Const. art. 5, § 25'
+      - kind: 'resign_to_run'
+        value: 'may not be elected or appointed to any office other than a judicial office during the term'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall be elected or appointed to any other than judicial offices or be eligible thereto during the term for which he was elected or appointed such judge.'
+        citation: 'Wyo. Const. art. 5, § 27'
+    district:
+      county_union: 'court-judicial-district-5'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/district-court-5th-judicial-district-park-county/'
+  - key: 'district-court-6'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Sixth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) There shall be two (2) judges of the district court in the second, fourth, fifth and eighth judicial districts, three (3) judges of the district court in the ninth judicial district and four (4) judges of the district court in the first, third, sixth and seventh judicial districts.'
+        citation: 'W.S. 5-3-102(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
+      citation: 'Wyo. Const. art. 5, § 4(f)'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+      citation: 'Wyo. Const. art. 5, § 4(h)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '28'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'residency'
+        value: 'resided in Wyoming at least two years next preceding election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'practiced law in Wyoming at least one year immediately before election or appointment'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
+        citation: 'W.S. 5-1-101'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not act as attorney or counsellor at law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall act as attorney or counsellor at law.'
+        citation: 'Wyo. Const. art. 5, § 25'
+      - kind: 'resign_to_run'
+        value: 'may not be elected or appointed to any office other than a judicial office during the term'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall be elected or appointed to any other than judicial offices or be eligible thereto during the term for which he was elected or appointed such judge.'
+        citation: 'Wyo. Const. art. 5, § 27'
+    district:
+      county_union: 'court-judicial-district-6'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/district-court-6th-judicial-district-campbell-county/'
+  - key: 'district-court-7'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Seventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) There shall be two (2) judges of the district court in the second, fourth, fifth and eighth judicial districts, three (3) judges of the district court in the ninth judicial district and four (4) judges of the district court in the first, third, sixth and seventh judicial districts.'
+        citation: 'W.S. 5-3-102(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
+      citation: 'Wyo. Const. art. 5, § 4(f)'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+      citation: 'Wyo. Const. art. 5, § 4(h)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '28'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'residency'
+        value: 'resided in Wyoming at least two years next preceding election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'practiced law in Wyoming at least one year immediately before election or appointment'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
+        citation: 'W.S. 5-1-101'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not act as attorney or counsellor at law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall act as attorney or counsellor at law.'
+        citation: 'Wyo. Const. art. 5, § 25'
+      - kind: 'resign_to_run'
+        value: 'may not be elected or appointed to any office other than a judicial office during the term'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall be elected or appointed to any other than judicial offices or be eligible thereto during the term for which he was elected or appointed such judge.'
+        citation: 'Wyo. Const. art. 5, § 27'
+    district:
+      county_union: 'court-judicial-district-7'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/district-court-7th-judicial-district-natrona-county/'
+  - key: 'district-court-8'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Eighth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) There shall be two (2) judges of the district court in the second, fourth, fifth and eighth judicial districts, three (3) judges of the district court in the ninth judicial district and four (4) judges of the district court in the first, third, sixth and seventh judicial districts.'
+        citation: 'W.S. 5-3-102(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
+      citation: 'Wyo. Const. art. 5, § 4(f)'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+      citation: 'Wyo. Const. art. 5, § 4(h)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '28'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'residency'
+        value: 'resided in Wyoming at least two years next preceding election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'practiced law in Wyoming at least one year immediately before election or appointment'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
+        citation: 'W.S. 5-1-101'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not act as attorney or counsellor at law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall act as attorney or counsellor at law.'
+        citation: 'Wyo. Const. art. 5, § 25'
+      - kind: 'resign_to_run'
+        value: 'may not be elected or appointed to any office other than a judicial office during the term'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall be elected or appointed to any other than judicial offices or be eligible thereto during the term for which he was elected or appointed such judge.'
+        citation: 'Wyo. Const. art. 5, § 27'
+    district:
+      county_union: 'court-judicial-district-8'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/district-court-8th-judicial-district-converse-county/'
+  - key: 'district-court-9'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the District Court, Ninth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) There shall be two (2) judges of the district court in the second, fourth, fifth and eighth judicial districts, three (3) judges of the district court in the ninth judicial district and four (4) judges of the district court in the first, third, sixth and seventh judicial districts.'
+        citation: 'W.S. 5-3-102(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: '(f) The terms of supreme court justices shall be eight years and the terms of district court judges shall be six years.'
+      citation: 'Wyo. Const. art. 5, § 4(f)'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+      quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+      citation: 'Wyo. Const. art. 5, § 4(h)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '28'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'residency'
+        value: 'resided in Wyoming at least two years next preceding election'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'learned in the law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No person shall be eligible to the office of judge of the district court unless he be learned in the law, be at least twenty-eight years of age, and a citizen of the United States, nor unless he shall have resided within the State or Territory of Wyoming at least two years next preceding his election.'
+        citation: 'Wyo. Const. art. 5, § 12'
+      - kind: 'other'
+        value: 'practiced law in Wyoming at least one year immediately before election or appointment'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'No person shall be eligible for election or appointment to the office of justice of the supreme court, or to the office of judge of the district court, unless he shall possess the qualifications prescribed for such office by the constitution of the state of Wyoming and shall have practiced law in the state of Wyoming at least one (1) year immediately preceding his election or appointment.'
+        citation: 'W.S. 5-1-101'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not act as attorney or counsellor at law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall act as attorney or counsellor at law.'
+        citation: 'Wyo. Const. art. 5, § 25'
+      - kind: 'resign_to_run'
+        value: 'may not be elected or appointed to any office other than a judicial office during the term'
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'No judge of the supreme or district court shall be elected or appointed to any other than judicial offices or be eligible thereto during the term for which he was elected or appointed such judge.'
+        citation: 'Wyo. Const. art. 5, § 27'
+    district:
+      county_union: 'court-judicial-district-9'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/district-court-9th-judicial-district-fremont-county/'
+  - key: 'circuit-court-1'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, First Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf'
+        quote: 'The state circuit court system covers 23 counties with 24 circuit court judges and two full-time magistrates.'
+        citation: 'Wyoming Judicial Branch, 2027-2028 Biennium Budget Request, Circuit Courts, SC-32 (First Judicial District): three judges listed'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'The terms of circuit court judges shall be four (4) years.'
+      citation: 'W.S. 5-9-109'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
+      citation: 'W.S. 5-9-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+      - kind: 'other'
+        value: 'authorized to practice law in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the office and may not engage in the private practice of law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'A judge of a circuit court shall devote full time to the office and may not engage in the private practice of law.'
+        citation: 'W.S. 5-9-118'
+    district:
+      county_union: 'court-judicial-district-1'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/circuit-court-of-the-1st-judicial-district-laramie-county-state-of-wyoming-cheyenne/'
+  - key: 'circuit-court-2'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf'
+        quote: 'The state circuit court system covers 23 counties with 24 circuit court judges and two full-time magistrates.'
+        citation: 'Wyoming Judicial Branch, 2027-2028 Biennium Budget Request, Circuit Courts, SC-34 (Second Judicial District): two judges listed'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'The terms of circuit court judges shall be four (4) years.'
+      citation: 'W.S. 5-9-109'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
+      citation: 'W.S. 5-9-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+      - kind: 'other'
+        value: 'authorized to practice law in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the office and may not engage in the private practice of law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'A judge of a circuit court shall devote full time to the office and may not engage in the private practice of law.'
+        citation: 'W.S. 5-9-118'
+    district:
+      county_union: 'court-judicial-district-2'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/circuit-court-of-the-2nd-judicial-district-albany-county-state-of-wyoming-laramie/'
+  - key: 'circuit-court-3'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf'
+        quote: 'The state circuit court system covers 23 counties with 24 circuit court judges and two full-time magistrates.'
+        citation: 'Wyoming Judicial Branch, 2027-2028 Biennium Budget Request, Circuit Courts, SC-36 (Third Judicial District): four judges listed'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'The terms of circuit court judges shall be four (4) years.'
+      citation: 'W.S. 5-9-109'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
+      citation: 'W.S. 5-9-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+      - kind: 'other'
+        value: 'authorized to practice law in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the office and may not engage in the private practice of law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'A judge of a circuit court shall devote full time to the office and may not engage in the private practice of law.'
+        citation: 'W.S. 5-9-118'
+    district:
+      county_union: 'court-judicial-district-3'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/circuit-court-of-the-3rd-judicial-district-sweetwater-county-state-of-wyoming-rock-springs/'
+  - key: 'circuit-court-4'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Fourth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf'
+        quote: 'The state circuit court system covers 23 counties with 24 circuit court judges and two full-time magistrates.'
+        citation: 'Wyoming Judicial Branch, 2027-2028 Biennium Budget Request, Circuit Courts, SC-38 (Fourth Judicial District): one judge listed'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'The terms of circuit court judges shall be four (4) years.'
+      citation: 'W.S. 5-9-109'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
+      citation: 'W.S. 5-9-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+      - kind: 'other'
+        value: 'authorized to practice law in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the office and may not engage in the private practice of law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'A judge of a circuit court shall devote full time to the office and may not engage in the private practice of law.'
+        citation: 'W.S. 5-9-118'
+    district:
+      county_union: 'court-judicial-district-4'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/circuit-court-of-the-4th-judicial-district-sheridan-county-state-of-wyoming-sheridan/'
+  - key: 'circuit-court-5'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Fifth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf'
+        quote: 'The state circuit court system covers 23 counties with 24 circuit court judges and two full-time magistrates.'
+        citation: 'Wyoming Judicial Branch, 2027-2028 Biennium Budget Request, Circuit Courts, SC-40 (Fifth Judicial District): two judges listed'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'The terms of circuit court judges shall be four (4) years.'
+      citation: 'W.S. 5-9-109'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
+      citation: 'W.S. 5-9-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+      - kind: 'other'
+        value: 'authorized to practice law in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the office and may not engage in the private practice of law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'A judge of a circuit court shall devote full time to the office and may not engage in the private practice of law.'
+        citation: 'W.S. 5-9-118'
+    district:
+      county_union: 'court-judicial-district-5'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/circuit-court-of-the-5th-judicial-district-park-county-state-of-wyoming-cody/'
+  - key: 'circuit-court-6'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Sixth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf'
+        quote: 'The state circuit court system covers 23 counties with 24 circuit court judges and two full-time magistrates.'
+        citation: 'Wyoming Judicial Branch, 2027-2028 Biennium Budget Request, Circuit Courts, SC-42 (Sixth Judicial District): three judges listed'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'The terms of circuit court judges shall be four (4) years.'
+      citation: 'W.S. 5-9-109'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
+      citation: 'W.S. 5-9-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+      - kind: 'other'
+        value: 'authorized to practice law in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the office and may not engage in the private practice of law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'A judge of a circuit court shall devote full time to the office and may not engage in the private practice of law.'
+        citation: 'W.S. 5-9-118'
+    district:
+      county_union: 'court-judicial-district-6'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/circuit-court-of-the-6th-judicial-district-campbell-county-state-of-wyoming-gillette/'
+  - key: 'circuit-court-7'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Seventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf'
+        quote: 'The state circuit court system covers 23 counties with 24 circuit court judges and two full-time magistrates.'
+        citation: 'Wyoming Judicial Branch, 2027-2028 Biennium Budget Request, Circuit Courts, SC-44 (Seventh Judicial District): three judges listed'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'The terms of circuit court judges shall be four (4) years.'
+      citation: 'W.S. 5-9-109'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
+      citation: 'W.S. 5-9-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+      - kind: 'other'
+        value: 'authorized to practice law in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the office and may not engage in the private practice of law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'A judge of a circuit court shall devote full time to the office and may not engage in the private practice of law.'
+        citation: 'W.S. 5-9-118'
+    district:
+      county_union: 'court-judicial-district-7'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/circuit-court-of-the-7th-judicial-district-natrona-county-state-of-wyoming-casper/'
+  - key: 'circuit-court-8'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Eighth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf'
+        quote: 'The state circuit court system covers 23 counties with 24 circuit court judges and two full-time magistrates.'
+        citation: 'Wyoming Judicial Branch, 2027-2028 Biennium Budget Request, Circuit Courts, SC-46 (Eighth Judicial District): two judges listed'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'The terms of circuit court judges shall be four (4) years.'
+      citation: 'W.S. 5-9-109'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
+      citation: 'W.S. 5-9-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+      - kind: 'other'
+        value: 'authorized to practice law in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the office and may not engage in the private practice of law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'A judge of a circuit court shall devote full time to the office and may not engage in the private practice of law.'
+        citation: 'W.S. 5-9-118'
+    district:
+      county_union: 'court-judicial-district-8'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/circuit-court-of-the-8th-judicial-district-platte-county-state-of-wyoming-wheatland/'
+  - key: 'circuit-court-9'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the Circuit Court, Ninth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://www.wyocourts.gov/app/uploads/2025/11/Updated-WJB-Biennium-Budget-2027-2028.pdf'
+        quote: 'The state circuit court system covers 23 counties with 24 circuit court judges and two full-time magistrates.'
+        citation: 'Wyoming Judicial Branch, 2027-2028 Biennium Budget Request, Circuit Courts, SC-48 (Ninth Judicial District): four judges listed'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'The terms of circuit court judges shall be four (4) years.'
+      citation: 'W.S. 5-9-109'
+    term_limit_terms: null
+    term_start: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://wyoleg.gov/statutes/compress/title97.pdf'
+        quote: 'When such a declaration of intent is filed, the appropriate electorate shall vote upon a nonpartisan judicial ballot on the question of retention in or rejection from office of such justice or judge, and if a majority of those voting on the question vote affirmatively, the justice or judge shall be elected to serve the succeeding term prescribed by law.'
+        citation: 'Wyo. Const. art. 5, § 4(h)'
+      comparison: 'more_than'
+    schedule: 'wy_court_retention'
+    track_set: 'wy_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+      quote: 'Judges of the circuit court shall be nonpartisan, shall be nominated and appointed and retained as provided by article 5, section 4, of the Wyoming Constitution.'
+      citation: 'W.S. 5-9-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a qualified elector of the state'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+      - kind: 'other'
+        value: 'authorized to practice law in Wyoming'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: '(a) To be eligible for appointment to the office of judge of a circuit court, a person shall be: (i) A qualified elector of the state; and (ii) Authorized to practice law in Wyoming.'
+        citation: 'W.S. 5-9-111(a)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'devotes full time to the office and may not engage in the private practice of law'
+        source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+        quote: 'A judge of a circuit court shall devote full time to the office and may not engage in the private practice of law.'
+        citation: 'W.S. 5-9-118'
+    district:
+      county_union: 'court-judicial-district-9'
+    wikidata_position: null
+    roster_url: 'https://www.wyocourts.gov/court/circuit-court-of-the-9th-judicial-district-fremont-county-state-of-wyoming-lander/'
+government_types:
+  - key: 'county'
+    offices:
+      - key: 'circuit-court-magistrate'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^(Big Horn County|Niobrara County)$'
+          population_min: null
+          population_max: null
+        title: 'Full-time magistrate of the circuit court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+            quote: '(a) In every county receiving the services of a circuit court and wherein a circuit court judge does not reside, there may be one (1) full-time magistrate who shall meet the qualifications under W.S. 5-9-201.'
+            citation: 'W.S. 5-9-206(a)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+          quote: '(a) The term of office of each full-time magistrate selected under W.S. 5-9-206 and appointed under W.S. 5-9-202 shall be four (4) years.'
+          citation: 'W.S. 5-9-207(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wy_court_retention'
+        track_set: 'wy_court_magistrate'
+        partisan:
+          value: false
+          source_url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+          quote: '(iv) Retention of magistrates;'
+          citation: 'W.S. 22-6-125(a)(iv)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a qualified elector'
+            source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+            quote: '(a) A full-time magistrate of the circuit court under W.S. 5-9-206 shall be a qualified elector and a resident of the county for which appointed.'
+            citation: 'W.S. 5-9-201(a)'
+          - kind: 'residency'
+            value: 'a resident of the county for which appointed'
+            source_url: 'https://wyoleg.gov/statutes/compress/title05.pdf'
+            quote: '(a) A full-time magistrate of the circuit court under W.S. 5-9-206 shall be a qualified elector and a resident of the county for which appointed.'
+            citation: 'W.S. 5-9-201(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

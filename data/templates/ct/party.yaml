@@ -1,0 +1,75 @@
+# Connecticut: party offices and precinct seats, one fragment of the state template
+# (PIPE-template-schema, D-950). Each party selects a town committee in each town (Conn. Gen. Stat.
+# § 9-392). The party's caucus endorses its candidates (§ 9-390(c)); any other enrolled member may
+# oppose them by a primary petition (§§ 9-405, 9-406), and the primary is held on the first Tuesday
+# in March of the even years (§ 9-425) only when opponents numbering at least a quarter of the seats
+# file (§§ 9-411, 9-417); otherwise the endorsed candidates are elected without a primary. Each
+# party's rules set how many members the town elects, at large or by its political subdivisions
+# (§§ 9-390(e), 9-393), so the entry carries no count and covers every party jurisdiction (08
+# section 5.6 rule 2). Connecticut has no county government; the party jurisdictions stand on its
+# nine planning regions, the TIGER county-equivalents (PIPE-expand step 6). The state central
+# committee, the town chairman and the convention delegates are chosen under the parties' rules,
+# never on a ballot (§§ 9-374, 9-390(b), 9-393), so none has an entry. The town committee dates are
+# on the Secretary of the State's election calendar page the statewide fragment lists.
+schema_version: 1
+state: 'CT'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+    quote: 'The day for holding a primary for the election of town committee members shall be the first Tuesday in March in even-numbered years.'
+    citation: 'Conn. Gen. Stat. § 9-425'
+  unit: 'district'
+  seats_rule:
+    value: 'the town committee members each party elects in the town, at large or by its political subdivisions as the party rules provide; a primary is held only when opposing candidates numbering at least a quarter of the members to be elected file petitions'
+    source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+    quote: 'if within the time specified in section 9-405, no candidacy for nomination by a political party to a municipal office has been filed by or on behalf of a person other than a party-endorsed candidate or, in the case of election as member of the town committee of such party, by persons other than party-endorsed candidates numbering at least twenty-five per cent of the number of town committee members to be elected by such party either in the municipality or in the political subdivision, as the case may be, in conformity with the provisions of sections 9-405 to 9-412, inclusive, and 9-414, no primary shall be held by such party for such office or for town committee members'
+    citation: 'Conn. Gen. Stat. § 9-417(a)'
+  # No term is written: § 9-392 bounds the interval between selections at twenty-six months and
+  # starts the terms on the first Monday after the primary "unless otherwise provided in the party
+  # rules"; no section states a number of years.
+  term_years: null
+  # The major parties (§ 9-372(5)), the two whose primaries the Secretary of the State's calendars
+  # and 2026 sample primary ballots list.
+  parties: ['democratic', 'republican']
+  offices:
+    # The members of each party's town committee in each town of the planning region, elected at the
+    # town committee primary when one is held; each town's number is the party's own.
+    - key: 'town-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Town Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      # No term_start (O-D): the terms start on the first Monday following the primary, a day no
+      # month-and-day rule states, and the party rules may set another (§ 9-392).
+      term_start: null
+      schedule: 'ct_party_town_committee'
+      track_set: 'ct_party_town_committee'
+      partisan:
+        value: true
+        source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+        quote: 'A town committee shall be selected by each party in each town, in accordance with the provisions of sections 9-382 to 9-450, inclusive, not later than July 1, 1956, and thereafter at intervals not greater than twenty-six months.'
+        citation: 'Conn. Gen. Stat. § 9-392'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'on the last-completed enrollment list of the party in the town or the political subdivision the member is elected from'
+          source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
+          quote: 'A candidacy for nomination by a political party to a municipal office or a candidacy for election as a member of a town committee may be filed by or on behalf of any person whose name appears upon the last-completed enrollment list of such party within the senatorial district within which a person is to be nominated in the case of the municipal office of state senator, or the assembly district within which a person is to be nominated in the case of the municipal office of state representative, or the municipality or political subdivision within which a person is to be nominated in the case of a town committee member or for any other municipal office.'
+          citation: 'Conn. Gen. Stat. § 9-406'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

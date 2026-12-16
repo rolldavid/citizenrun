@@ -1,0 +1,16 @@
+{
+  "kind": "derived",
+  "sha256": "68703eb1411c3cfbfab8eb8b969d4e548e65673f11b40a9b3885a93c295fe4f6",
+  "contentType": "application/json",
+  "description": "New Hampshire's city and township units of stage 1 (stage-out/s01-base/NH/jurisdictions, sha256 473deda74b647430dceb29d83f180f7a7a400ac751c612bd37f047930287aed2, 234 rows) with key, kind and name, and the UNIT_TYPE, FUNCTION_NAME and POPULATION of the listing row of the same PID6",
+  "inputs": [
+    {
+      "dataset": "census-gus",
+      "edition": "2026"
+    }
+  ],
+  "tool": {
+    "commit": "4d3bd7419759c28161d613f799a6c317134b0a80",
+    "paths": ["pipeline/stages/s01-base.ts", "pipeline/stages/pilots/harness.ts"]
+  }
+}

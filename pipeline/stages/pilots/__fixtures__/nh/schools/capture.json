@@ -1,0 +1,26 @@
+{
+  "state": "NH",
+  "counties": [
+    "33001",
+    "33009",
+    "33013",
+    "33017"
+  ],
+  "captured_at": "2026-12-16T08:22:21.094Z",
+  "stage1_finished_at": "2026-12-14T05:03:10.602Z",
+  "stage2_finished_at": "2026-12-04T11:38:48.257Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 14,
+    "districts": 15,
+    "district_fallbacks": 1,
+    "geometry": 15,
+    "listing": 13,
+    "known_refs": 192
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 13 school units chosen by PID6 in the counties 33001, 33009, 33013, 33017.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

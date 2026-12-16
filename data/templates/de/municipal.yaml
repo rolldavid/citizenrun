@@ -1,0 +1,533 @@
+# Delaware: municipalities (the municipal fragment, D-950). Every Delaware municipality is a city
+# unit of the listing (UNIT_TYPE 2); the listing holds no township. No general law fixes a
+# municipality's elected offices: the date, the offices and their terms are each charter's
+# (15 Del. C. § 7550(h)). Wilmington elects its mayor, council and treasurer at the general election
+# under Title 15 (§ 7521). Dover, Middletown and Milford are written from their charters on the
+# Delaware Code's municipal charters site, with no computed contest (D-330); every other
+# municipality takes PIPE-expand step 3's placeholder office.
+schema_version: 1
+state: 'DE'
+calendar_pages:
+  - url: https://elections.delaware.gov/public/calendar/municipal.html
+    scope: city
+    notes: "The Department of Elections municipal elections calendar: each municipality's election date"
+  - url: https://elections.delaware.gov/municipality/index.html
+    scope: city
+    notes: 'Municipal election notices and candidate solicitations the Department posts for municipalities'
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes: [2]
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://delcode.delaware.gov/title15/c075/sc04/index.html
+      quote: 'The date and time of municipal elections, the offices up for election, and the terms of those offices shall be as provided in the municipality’s charter and/or ordinance'
+      citation: '15 Del. C. § 7550(h)'
+    offices:
+      - key: wilmington-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Wilmington city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
+            quote: "The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term."
+            citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
+          quote: "The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term."
+          citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
+          quote: "The City's Chief Executive and Administrative Officer is the Mayor, elected by citizens to a four-year term."
+          citation: 'City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal'
+        term_limit_terms: null
+        schedule: de_muni_wilmington
+        track_set: de_muni_wilmington
+        partisan:
+          value: true
+          source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wilmington-council-president
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Wilmington city$'
+          population_min: null
+          population_max: null
+        title: 'President of City Council, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
+            quote: 'Council shall consist of twelve (12) members, of whom eight (8) shall be elected from councilmanic districts and four (4) from the city at large, and the president of the council, who shall be elected by the people from the city at large.'
+            citation: 'Wilmington City Charter § 2-100'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
+          quote: 'The terms of council members shall be four (4) years'
+          citation: 'Wilmington City Charter § 2-100'
+        term_limit_terms: null
+        schedule: de_muni_wilmington
+        track_set: de_muni_wilmington
+        partisan:
+          value: true
+          source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wilmington-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Wilmington city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
+            quote: 'Council shall consist of twelve (12) members, of whom eight (8) shall be elected from councilmanic districts and four (4) from the city at large, and the president of the council, who shall be elected by the people from the city at large.'
+            citation: 'Wilmington City Charter § 2-100'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
+          quote: 'The terms of council members shall be four (4) years'
+          citation: 'Wilmington City Charter § 2-100'
+        term_limit_terms: null
+        schedule: de_muni_wilmington
+        track_set: de_muni_wilmington
+        partisan:
+          value: true
+          source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wilmington-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Wilmington city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction} {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
+            quote: 'Council shall consist of twelve (12) members, of whom eight (8) shall be elected from councilmanic districts and four (4) from the city at large, and the president of the council, who shall be elected by the people from the city at large.'
+            citation: 'Wilmington City Charter § 2-100'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2026/01/0161-A-Resolution-Requesting-DGA-Impose-Term-Limits-for-City-Council-Members-snd-3.pdf
+          quote: 'The terms of council members shall be four (4) years'
+          citation: 'Wilmington City Charter § 2-100'
+        term_limit_terms: null
+        schedule: de_muni_wilmington
+        track_set: de_muni_wilmington
+        partisan:
+          value: true
+          source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wilmington-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Wilmington city$'
+          population_min: null
+          population_max: null
+        title: 'City Treasurer, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://elections.delaware.gov/candidates/pdfs/Schedule_of_Elections_Table.pdf
+            quote: 'City of Wilmington 2026 2028 2030 2032 2034 Mayor ● ● City Treasurer ● ●'
+            citation: 'Department of Elections, Schedule of Elections (updated 6/12/2025)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: de_muni_wilmington
+        track_set: de_muni_wilmington
+        partisan:
+          value: true
+          source_url: https://delcode.delaware.gov/title15/c031/sc01/index.html
+          quote: 'The nominations of candidates by all major political parties for all offices to be decided at a general election shall be conducted by direct primary.'
+          citation: '15 Del. C. § 3101A'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: dover-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Dover city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'a mayor shall be elected by at-large voting by all voters of the city for a term of four years'
+            citation: 'Dover Charter § 6'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://charters.delaware.gov/dover.html
+          quote: 'a mayor shall be elected by at-large voting by all voters of the city for a term of four years'
+          citation: 'Dover Charter § 6'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://charters.delaware.gov/dover.html
+          quote: 'The term of mayor shall be for a period of four years'
+          citation: 'Dover Charter § 5'
+        term_limit_terms: null
+        schedule: de_muni_charter
+        track_set: de_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: dover-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Dover city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member at large, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'At alternating biennial regular municipal elections held on the third Tuesday in April, five councilmembers shall be elected for a term of four years, four of whom shall be elected by district voting from each of the districts as designated by council and one of whom shall be elected by at-large voting by all voters of the city'
+            citation: 'Dover Charter § 6'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://charters.delaware.gov/dover.html
+          quote: 'The council shall be the legislative body of the city and composed of nine (9) members nominated and elected as herein provided.'
+          citation: 'Dover Charter § 5'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://charters.delaware.gov/dover.html
+          quote: 'The terms of the councilmembers shall be for a period of four years'
+          citation: 'Dover Charter § 5'
+        term_limit_terms: null
+        schedule: de_muni_charter
+        track_set: de_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: dover-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Dover city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction} {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://charters.delaware.gov/dover.html
+            quote: 'The city shall be divided into four (4) election districts'
+            citation: 'Dover Charter § 5'
+          label_pattern: 'District {n}'
+          per_district: 2
+        body_size:
+          value: 9
+          source_url: https://charters.delaware.gov/dover.html
+          quote: 'The council shall be the legislative body of the city and composed of nine (9) members nominated and elected as herein provided.'
+          citation: 'Dover Charter § 5'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://charters.delaware.gov/dover.html
+          quote: 'The terms of the councilmembers shall be for a period of four years'
+          citation: 'Dover Charter § 5'
+        term_limit_terms: null
+        schedule: de_muni_charter
+        track_set: de_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: middletown-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Middletown town$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
+            citation: 'Middletown Charter § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://charters.delaware.gov/middletown.html
+          quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
+          citation: 'Middletown Charter § 2'
+        stagger:
+          - group: A
+            seats: 1
+            every: 2
+            first: 2027
+        term_years:
+          value: 2
+          source_url: https://charters.delaware.gov/middletown.html
+          quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
+          citation: 'Middletown Charter § 2'
+        term_limit_terms: null
+        schedule: de_muni_charter
+        track_set: de_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: middletown-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Middletown town$'
+          population_min: null
+          population_max: null
+        title: 'Town Council member, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://charters.delaware.gov/middletown.html
+            quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
+            citation: 'Middletown Charter § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://charters.delaware.gov/middletown.html
+          quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
+          citation: 'Middletown Charter § 2'
+        stagger:
+          - group: A
+            seats: 3
+            every: 2
+            first: 2027
+          - group: B
+            seats: 3
+            every: 2
+            first: 2026
+        term_years:
+          value: 2
+          source_url: https://charters.delaware.gov/middletown.html
+          quote: 'In March, 2008, the Council was expanded to comprise a Mayor and six Councilmembers. On the odd years, the Mayor shall be elected to serve for two years, and three Councilmembers shall be elected for two years, and the remaining three Council members shall be elected for two years during the even election years.'
+          citation: 'Middletown Charter § 2'
+        term_limit_terms: null
+        schedule: de_muni_charter
+        track_set: de_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: milford-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Milford city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor, {jurisdiction}'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://charters.delaware.gov/milford.html
+            quote: 'shall be vested in an elective body called the City Council, consisting of a Mayor and 8 Councilmembers.'
+            citation: 'Milford Charter § 4.01'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://charters.delaware.gov/milford.html
+          quote: 'shall be vested in an elective body called the City Council, consisting of a Mayor and 8 Councilmembers.'
+          citation: 'Milford Charter § 4.01'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://charters.delaware.gov/milford.html
+          quote: 'After January 1, 2026, any newly elected/appointed Mayor for the 2026 election, and for each election thereafter, shall serve for a term of 3 years.'
+          citation: 'Milford Charter § 4.01'
+        term_limit_terms: null
+        schedule: de_muni_charter
+        track_set: de_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: milford-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Milford city$'
+          population_min: null
+          population_max: null
+        title: 'City Council member, {jurisdiction} {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://charters.delaware.gov/milford.html
+            quote: 'There shall be 4 City Council districts to be known as Wards.'
+            citation: 'Milford Charter § 2.07(a)'
+          label_pattern: 'Ward {n}'
+          per_district: 2
+        body_size:
+          value: 8
+          source_url: https://charters.delaware.gov/milford.html
+          quote: 'Two of the members of the City Council shall reside in that portion of the City known and described as the First Ward, 2 in that portion known as the Second Ward, 2 in that portion known as the Third Ward and 2 in that portion known as the Fourth Ward.'
+          citation: 'Milford Charter § 4.01'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://charters.delaware.gov/milford.html
+          quote: 'After January 1, 2027, any newly elected/appointed Councilmember for the 2027 and 2028 elections respectively, and for each election thereafter, shall serve for a term of 3 years.'
+          citation: 'Milford Charter § 4.01'
+        term_limit_terms: null
+        schedule: de_muni_charter
+        track_set: de_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

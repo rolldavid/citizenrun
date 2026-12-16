@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'RI'
+name: 'Rhode Island'
+rules_module: 'ri'
+notes: null

@@ -1,0 +1,25 @@
+{
+  "state": "WY",
+  "counties": [
+    "56021",
+    "56027"
+  ],
+  "captured_at": "2026-12-16T03:57:34.008Z",
+  "stage1_finished_at": "2026-12-14T05:07:12.184Z",
+  "stage2_finished_at": "2026-12-04T11:39:34.799Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 0,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 56021, 56027 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut for the party family: kept the state's own jurisdiction and district and the 2 counties' tiger:county districts with their geometry rows.",
+    "Kept no listing row, fallback row or stage 2 office ref: party jurisdictions read none."
+  ]
+}
