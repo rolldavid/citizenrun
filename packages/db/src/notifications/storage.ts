@@ -132,8 +132,22 @@ export const ReportOutcomeTargetSchema = z
   .strict();
 export type ReportOutcomeTarget = z.infer<typeof ReportOutcomeTargetSchema>;
 
+/** A new candidacy on a followed or declared office. */
+export const NewFilingTargetSchema = z
+  .object({ type: z.literal('office'), id: Id, candidacy_id: Id, person_id: Id })
+  .strict();
+export type NewFilingTarget = z.infer<typeof NewFilingTargetSchema>;
+
+/** The "Is this you?" prompt about a filed person. */
+export const ClaimPromptTargetSchema = z
+  .object({ type: z.literal('person'), id: Id, office_id: Id, candidacy_id: Id })
+  .strict();
+export type ClaimPromptTarget = z.infer<typeof ClaimPromptTargetSchema>;
+
 /** The notification types whose rows these builders write. */
 export type StoredNotificationType =
+  | 'new_filing'
+  | 'claim_prompt'
   | 'like'
   | 'comment'
   | 'reply'
@@ -161,6 +175,8 @@ export type NotificationRowInput = {
  * below, and the API's hydration and the push loader parse through this map (D-432).
  */
 export const TARGET_SCHEMAS = {
+  new_filing: NewFilingTargetSchema,
+  claim_prompt: ClaimPromptTargetSchema,
   like: PostTargetSchema,
   comment: CommentTargetSchema,
   reply: ReplyTargetSchema,
@@ -301,6 +317,50 @@ export function reportOutcomeRow(input: {
     groupKey: null,
     dedupeKey: `report_outcome:${target.id}`,
     pinned: false,
+  };
+}
+
+/** The row a new candidacy gives a follower of its office or a declarer; no actor, not pinned. Throws on a bad id. */
+export function newFilingRow(input: {
+  candidacyId: string;
+  officeId: string;
+  personId: string;
+}): NotificationRowInput {
+  const target = NewFilingTargetSchema.parse({
+    type: 'office',
+    id: input.officeId,
+    candidacy_id: input.candidacyId,
+    person_id: input.personId,
+  });
+  return {
+    type: 'new_filing',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: `new_filing:${target.candidacy_id}`,
+    pinned: false,
+  };
+}
+
+/** The pinned "Is this you?" row a new candidacy gives a declarer (R-070); no actor. Throws on a bad id. */
+export function claimPromptRow(input: {
+  candidacyId: string;
+  officeId: string;
+  personId: string;
+}): NotificationRowInput {
+  const target = ClaimPromptTargetSchema.parse({
+    type: 'person',
+    id: input.personId,
+    office_id: input.officeId,
+    candidacy_id: input.candidacyId,
+  });
+  return {
+    type: 'claim_prompt',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: `claim_prompt:${target.candidacy_id}`,
+    pinned: true,
   };
 }
 

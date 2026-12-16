@@ -63,6 +63,18 @@ export const notifications = {
       "{{actor}} and {{count}} other people say they're running for offices you follow. Not verified.",
     generic: "Someone says they're running for an office you're running for. Not verified.",
   },
+  newFiling: {
+    single: 'Someone filed for {{office}}.',
+    grouped_one: '{{count}} person filed for {{office}}.',
+    grouped_other: '{{count}} people filed for {{office}}.',
+    pushMany_one: '{{count}} new filing in offices you follow.',
+    pushMany_other: '{{count}} new filings in offices you follow.',
+    generic: "Someone filed for an office you're running for.",
+  },
+  claimPrompt: {
+    body: 'Someone filed for {{office}}. Is this you?',
+    generic: "Someone filed for an office you're running for. Is this you?",
+  },
   deadlineReminder: {
     title: 'Filing deadline',
     body_one: 'Filing for {{office}} closes in {{count}} day.',
@@ -220,6 +232,14 @@ export const notifications = {
     bundleHeld: {
       subject: '[{{appName}} {{env}}] Bundle {{version}} waits for approval',
       body: 'Bundle {{version}} crossed a hold threshold. Approve or reject it in the Bundles screen.',
+    },
+    bundleBlocked: {
+      subject: '[{{appName}} {{env}}] Bundle loads are waiting',
+      body: "A bundle has waited more than 6 hours for an earlier bundle's filing match.",
+    },
+    filingsWithdrawalGate: {
+      subject: '[{{appName}} {{env}}] Filings of {{state}} skipped',
+      body: "More than 2% of the active candidacies of {{state}} would have become withdrawn in bundle {{bundleId}}, so that state's filings were skipped.",
     },
     costProjection: {
       subject: '[{{appName}} {{env}}] Cost projection over threshold: {{line}}',

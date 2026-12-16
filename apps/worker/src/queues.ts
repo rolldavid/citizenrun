@@ -9,6 +9,8 @@ import { accountDelete } from './jobs/account/delete.ts';
 import { accountExport } from './jobs/account/export.ts';
 import { aiLedgerSyncJob } from './jobs/ai/ledger-sync.ts';
 import { fieldReportsExport } from './jobs/bundle/field-reports-export.ts';
+import { filingsMatch } from './jobs/bundle/filings-match.ts';
+import { filingsPoll } from './jobs/bundle/filings-poll.ts';
 import { bundleLoad } from './jobs/bundle/load.ts';
 import { bundlePoll } from './jobs/bundle/poll.ts';
 import { bundleRevert } from './jobs/bundle/revert.ts';
@@ -106,6 +108,8 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   suggestionsBuildJob,
   affinityDecayJob,
   partitionsEnsureJob,
+  filingsPoll,
+  filingsMatch,
   moneyPoll,
   moneyLoad,
   recordReportsExport,
@@ -294,6 +298,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'once',
+  },
+  // Every 5 minutes: a filings-only bundle is read within minutes of its publication (R-001, D-083).
+  {
+    id: 'S-filings.poll',
+    queue: 'filings.poll',
+    cron: '*/5 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
   },
   // Hourly; a weekly money bundle is loaded within the hour of its publication.
   {

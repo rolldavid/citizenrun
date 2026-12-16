@@ -1,12 +1,14 @@
 import {
   accountNoticeRow,
   adminAlertRow,
+  claimPromptRow,
   commentRow,
   deadlineChangedRow,
   declarations,
   followRow,
   likeRow,
   likes,
+  newFilingRow,
   notifications,
   publicDeclarationRow,
   replyRow,
@@ -18,6 +20,8 @@ import {
   getTestDb,
   insertBlock,
   insertBookmark,
+  insertCandidacy,
+  insertClaim,
   insertComment,
   insertDataBundle,
   insertDataExport,
@@ -1633,5 +1637,240 @@ describe('J-notify.event social storage', () => {
     ]) {
       expect(text).not.toContain(forbidden);
     }
+  });
+});
+
+describe('J-notify.event new_candidacy', () => {
+  // pg-boss puts a next-slot job one second past the boundary; the database clock may lag a little.
+  const FILING_SLOT_MS = 60_000;
+  const SLOT_TOLERANCE = 3000;
+
+  async function filed(status = 'filed', bundleId: string | null = null) {
+    const db = getTestDb();
+    const jurisdiction = await insertJurisdiction(db, {
+      name: 'Fixture County',
+      state: 'ZZ',
+      timezone: 'America/New_York',
+    });
+    const officeRow = await insertOffice(db, { jurisdictionId: jurisdiction.id, state: 'ZZ' });
+    const election = await insertElection(db, { officeId: officeRow.id });
+    const person = await insertPerson(db, { name: 'Fixture Filer' });
+    const candidacy = await insertCandidacy(db, {
+      personId: person.id,
+      electionId: election.id,
+      status,
+    });
+    const event = {
+      event: 'new_candidacy',
+      candidacyId: candidacy.id,
+      bundleId,
+    } satisfies NotifyEvent;
+    return { officeId: officeRow.id, personId: person.id, candidacyId: candidacy.id, event };
+  }
+
+  async function follower(officeId: string, overrides: Record<string, unknown> = {}) {
+    const db = getTestDb();
+    const user = await insertUser(db, overrides);
+    await insertFollow(db, { followerId: user.id, targetType: 'office', targetId: officeId });
+    return user;
+  }
+
+  async function declarer(officeId: string, overrides: Record<string, unknown> = {}) {
+    const db = getTestDb();
+    const user = await insertUser(db, overrides);
+    await insertDeclaration(db, { userId: user.id, officeId });
+    return user;
+  }
+
+  function idsOf(subject: { officeId: string; personId: string; candidacyId: string }) {
+    return {
+      candidacyId: subject.candidacyId,
+      officeId: subject.officeId,
+      personId: subject.personId,
+    };
+  }
+
+  it('new filing reaches followers and declarers', async () => {
+    const subject = await filed();
+    const fan = await follower(subject.officeId);
+    // A declarer with a pending claim on the person is not asked again: new_filing.
+    const claimed = await declarer(subject.officeId);
+    await insertClaim(getTestDb(), {
+      userId: claimed.id,
+      personId: subject.personId,
+      status: 'pending',
+    });
+    await run(subject.event);
+    const expected = newFilingRow(idsOf(subject));
+    expect(expected.target).toEqual({
+      type: 'office',
+      id: subject.officeId,
+      candidacy_id: subject.candidacyId,
+      person_id: subject.personId,
+    });
+    expect(expected.dedupeKey).toBe(`new_filing:${subject.candidacyId}`);
+    expect(await rows()).toEqual(
+      [fan.id, claimed.id].sort().map((userId) => stored(expected, userId)),
+    );
+    expect(await peekQueue('notify.email')).toEqual([]);
+  });
+
+  it('a declarer with tools on and no claim gets claim_prompt only', async () => {
+    const subject = await filed();
+    const asked = await declarer(subject.officeId);
+    // Following the office too does not add a new_filing row.
+    await insertFollow(getTestDb(), {
+      followerId: asked.id,
+      targetType: 'office',
+      targetId: subject.officeId,
+    });
+    await run(subject.event);
+    const expected = claimPromptRow(idsOf(subject));
+    expect(expected.target).toEqual({
+      type: 'person',
+      id: subject.personId,
+      office_id: subject.officeId,
+      candidacy_id: subject.candidacyId,
+    });
+    expect(await rows()).toEqual([stored(expected, asked.id)]);
+  });
+
+  it('a claim prompt is pinned and a new filing is not', async () => {
+    const subject = await filed();
+    const fan = await follower(subject.officeId);
+    const asked = await declarer(subject.officeId);
+    await run(subject.event);
+    const [filing] = await rows(fan.id);
+    const [prompt] = await rows(asked.id);
+    expect(filing).toMatchObject({
+      type: 'new_filing',
+      pinned: false,
+      actorId: null,
+      groupKey: null,
+    });
+    expect(prompt).toMatchObject({
+      type: 'claim_prompt',
+      pinned: true,
+      actorId: null,
+      groupKey: null,
+    });
+  });
+
+  it('candidate tools off in the state turn the prompt into a new filing', async () => {
+    const subject = await filed();
+    const asked = await declarer(subject.officeId);
+    await getTestDb().execute(
+      sql`update state_rules set candidate_tools = false where state = 'ZZ'`,
+    );
+    await run(subject.event);
+    expect((await rows(asked.id)).map((row) => row.type)).toEqual(['new_filing']);
+  });
+
+  it('committee_registered, withdrawn, disqualified and a reported candidacy notify nobody', async () => {
+    for (const status of ['committee_registered', 'withdrawn', 'disqualified']) {
+      const subject = await filed(status);
+      await follower(subject.officeId);
+      await run(subject.event);
+    }
+    const reported = await filed();
+    await follower(reported.officeId);
+    await insertReport(getTestDb(), {
+      targetType: 'candidacy',
+      targetId: reported.candidacyId,
+      status: 'open',
+    });
+    await run(reported.event);
+    expect(await rows()).toEqual([]);
+    expect(logLines('notify.event.dropped').map((line) => line.reason)).toEqual([
+      'not_notifiable',
+      'not_notifiable',
+      'not_notifiable',
+      'reported',
+    ]);
+  });
+
+  it("a reverted bundle's notice is dropped", async () => {
+    const bundle = await insertDataBundle(getTestDb(), { status: 'reverted' });
+    const subject = await filed('filed', bundle.id);
+    await follower(subject.officeId);
+    await run(subject.event);
+    expect(await rows()).toEqual([]);
+    expect(logLines('notify.event.dropped').map((line) => line.reason)).toEqual([
+      'bundle_not_loaded',
+    ]);
+  });
+
+  it("a loaded bundle's notice is written", async () => {
+    const bundle = await insertDataBundle(getTestDb(), { status: 'loaded' });
+    const subject = await filed('filed', bundle.id);
+    const fan = await follower(subject.officeId);
+    await run(subject.event);
+    expect((await rows()).map((row) => row.userId)).toEqual([fan.id]);
+  });
+
+  it('a second run inserts nothing and enqueues nothing', async () => {
+    const subject = await filed();
+    await follower(subject.officeId);
+    await declarer(subject.officeId);
+    await run(subject.event);
+    const jobs = (await peekQueue('notify.push')).map((job) => job.id);
+    await run(subject.event, '2027-03-02T16:00:00.000Z');
+    expect(await rows()).toHaveLength(2);
+    expect((await peekQueue('notify.push')).map((job) => job.id)).toEqual(jobs);
+  });
+
+  it('new_filing pushes are debounced 60 seconds per user', async () => {
+    const first = await filed();
+    const fan = await follower(first.officeId);
+    await run(first.event);
+    // A second candidacy on the same office within the slot waits for the next one.
+    const db = getTestDb();
+    const election = await insertElection(db, { officeId: first.officeId });
+    const second = await insertCandidacy(db, { electionId: election.id, status: 'filed' });
+    await run({ event: 'new_candidacy', candidacyId: second.id, bundleId: null });
+    const jobs = (await peekQueue('notify.push')).filter(
+      (job) => job.singletonKey === `${fan.id}:new_filing`,
+    );
+    expect(jobs.map((job) => job.data)).toEqual([
+      { kind: 'group', userId: fan.id, type: 'new_filing', sessionIds: null },
+      { kind: 'group', userId: fan.id, type: 'new_filing', sessionIds: null },
+    ]);
+    const [now, next] = jobs;
+    expect(now?.startAfter.getTime()).toBeLessThanOrEqual(Date.now() + SLOT_TOLERANCE);
+    expect((next?.startAfter.getTime() ?? 0) % FILING_SLOT_MS).toBeLessThan(SLOT_TOLERANCE);
+    expect(next?.startAfter.getTime()).toBeLessThanOrEqual(
+      Date.now() + FILING_SLOT_MS + SLOT_TOLERANCE,
+    );
+  });
+
+  it('claim_prompt is pushed once per row', async () => {
+    const subject = await filed();
+    const asked = await declarer(subject.officeId);
+    await run(subject.event);
+    const [prompt] = await getTestDb()
+      .select({ id: notifications.id })
+      .from(notifications)
+      .where(eq(notifications.userId, asked.id));
+    expect((await peekQueue('notify.push')).map((job) => job.data)).toEqual([
+      { kind: 'notification', notificationId: prompt?.id, sessionIds: null },
+    ]);
+  });
+
+  it('a push setting turned off sends no push but keeps the row', async () => {
+    const subject = await filed();
+    const fan = await follower(subject.officeId, {
+      notificationSettings: { new_filing: { push: false, email: false } },
+    });
+    await run(subject.event);
+    expect((await rows(fan.id)).map((row) => row.type)).toEqual(['new_filing']);
+    expect(await peekQueue('notify.push')).toEqual([]);
+  });
+
+  it('a suspended recipient gets nothing', async () => {
+    const subject = await filed();
+    await follower(subject.officeId, SUSPENDED);
+    await declarer(subject.officeId, SUSPENDED);
+    await run(subject.event);
+    expect(await rows()).toEqual([]);
   });
 });

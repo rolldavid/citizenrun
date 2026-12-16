@@ -25,13 +25,13 @@ import { markFieldReportsFixed } from './field-reports.ts';
 import { applyForms } from './forms.ts';
 import { applyGeometry } from './geometry.ts';
 import { evaluateHolds } from './holds.ts';
-import { deferredCounts, prepareLoad, recordRejection } from './prepare.ts';
+import { deferredCounts, prepareLoad, recordRejection, stagedCounts } from './prepare.ts';
 import type { PreparedLoad } from './prepare.ts';
 import type { BundleReader } from './reader.ts';
 import { clearStaging } from './stage.ts';
 import { BundleStatsSchema, emptyStats } from './stats.ts';
 import type { BundleStats, GateResult } from './stats.ts';
-import { countKey, isFullFile } from './tables.ts';
+import { MATCH_FILES, isFullFile, needsMatch } from './tables.ts';
 import type { FullFile } from './tables.ts';
 import { applyUpsert } from './upsert.ts';
 
@@ -53,6 +53,8 @@ export type LoadResult = {
 };
 
 export { revertBundle } from './revert.ts';
+export type { RevertOutcome } from './revert.ts';
+export { BundleRestageError, restageForMatch } from './stage.ts';
 
 /** The zone whose calendar date is "today" for the holds: the last United States zone to change date. */
 const HOLD_TODAY_ZONE = 'Pacific/Pago_Pago';
@@ -172,7 +174,7 @@ async function applyParties(tx: Tx, bundleId: string): Promise<PartyCounts> {
 /** J-bundle.poll's insert: on conflict (version) do nothing; returns the new id or null. */
 export async function insertLoadingBundle(
   tx: Tx,
-  input: { version: string; kind: 'full' },
+  input: { version: string; kind: 'full' | 'filings' },
 ): Promise<string | null> {
   const [row] = await tx.execute<{ id: string }>(
     sql`insert into data_bundles (id, version, kind, status)
@@ -248,10 +250,7 @@ async function countChanges(
   prepared: PreparedLoad,
   parties: PartyCounts | null,
 ): Promise<BundleStats['counts']> {
-  const counts: BundleStats['counts'] = {};
-  for (const [file, rows] of Object.entries(prepared.rows)) {
-    counts[countKey(file)] = { rows, inserted: 0, updated: 0, retired: 0 };
-  }
+  const counts = stagedCounts(prepared.rows);
   Object.assign(counts, deferredCounts(prepared.deferred));
   // index: bundle_changes_bundle
   const rows = await tx.execute<{ table_name: string; op: string; n: number }>(
@@ -280,7 +279,11 @@ async function countChanges(
   return counts;
 }
 
-/** The record of PIPE-loader, in one transaction: the score.issues jobs, a full load's score.offices job, the stats and status, the staged rows dropped. */
+/**
+ * The record of PIPE-loader, in one transaction: the score.issues jobs, a full load's score.offices
+ * job, the filings.match job of a bundle with a filings or results file, the stats and status, the
+ * staged rows dropped but those J-filings.match reads (steps 9 to 11).
+ */
 async function record(
   db: Db,
   prepared: PreparedLoad,
@@ -329,9 +332,19 @@ async function record(
       ...(pendingLinks === null ? {} : { pending_links: pendingLinks }),
     };
     await writeStats(tx, prepared.bundleId, 'loaded', stats, opts.now);
+    const match = needsMatch(prepared.manifest);
+    if (match) {
+      // The match reads the staged filings, results and filing sources (PIPE-loader step 9).
+      await opts.enqueue(
+        'filings.match',
+        { bundleId: prepared.bundleId, approved: opts.approved },
+        { tx },
+      );
+    }
+    const kept = match ? sql` and file not in ${[...MATCH_FILES]}` : sql``;
     // index: bundle_rows pkey (bundle_id prefix)
     await tx.execute(
-      sql`delete from staging.bundle_rows where bundle_id = ${prepared.bundleId}::uuid`,
+      sql`delete from staging.bundle_rows where bundle_id = ${prepared.bundleId}::uuid${kept}`,
     );
     return stats;
   });
@@ -355,6 +368,12 @@ export async function loadBundle(
     return { status: 'rejected', stats: outcome.stats };
   }
   const { prepared } = outcome;
+  if (prepared.manifest.kind === 'filings') {
+    // The filing steps only (PIPE-loader, last paragraph): no geometry, hold, asset or civic
+    // table; the new-candidacy hold is J-filings.match's.
+    const stats = await record(db, prepared, opts, null, null);
+    return { status: 'loaded', stats };
+  }
   // Freshly staged rows have no planner statistics; without them the hold and upsert joins over
   // staging fall back to nested loops that scan the staged file once per row.
   await db.execute(sql`analyze staging.bundle_rows, staging.district_geometry`);

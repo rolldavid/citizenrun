@@ -1,0 +1,711 @@
+import { createFlagReader } from '@citizenrun/db';
+import type { Db } from '@citizenrun/db';
+import { BundleStatsSchema, insertLoadingBundle } from '@citizenrun/db/bundle';
+import {
+  captureLogs,
+  fixtureFilingRow,
+  fixtureFilingSource,
+  fixtureVersion,
+  getTestDb,
+  insertBundleChange,
+  insertClaim,
+  insertDataBundle,
+  insertDeclaration,
+  insertElection,
+  insertFilingTrack,
+  insertFollow,
+  insertJurisdiction,
+  insertOffice,
+  insertResult,
+  insertUser,
+  putTestObject,
+  resetStorage,
+  writeFixtureBundle,
+} from '@citizenrun/db/testing';
+import { civicId, personSlug } from '@citizenrun/shared';
+import type { BFiling, BundleManifest, JobPayload } from '@citizenrun/shared';
+import { FakeClock } from '@citizenrun/shared/testing';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { withCivicLock } from '../../lib/civic-lock.ts';
+import { peekQueue, runJob } from '../../testing/job.ts';
+import type { RunJobOverrides, RunJobResult } from '../../testing/job.ts';
+import { notifyEvent } from '../notify/event.ts';
+import { filingsMatch } from './filings-match.ts';
+import { bundleLoad } from './load.ts';
+
+// TEST-filings-match, the job half: filings-only bundles of the fixture state ZZ go through
+// J-bundle.load and this job, and the notices it queues through J-notify.event.
+
+const NOW = new Date('2027-01-15T18:00:00Z'); // 2027-01-15 in Pacific/Pago_Pago
+const TODAY = '2027-01-15';
+const ELECTION_DATE = '2027-11-02';
+const LIST_URL = 'https://example.test/zz-list';
+const NOTICE_DELAY_MS = 1800 * 1000;
+const TIME_TOLERANCE_MS = 60_000;
+
+type Seat = { jurisdictionId: string; officeId: string; officeSlug: string; electionId: string };
+type MatchPayload = JobPayload<'filings.match'>;
+
+let db: Db;
+let minute = 0;
+
+function datePlus(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** A ZZ office with a general election, its filing window open today unless `window` is 'none'. */
+async function seat(
+  options: { state?: string; jurisdiction?: string; window?: 'open' | 'none' } = {},
+): Promise<Seat> {
+  const state = options.state ?? 'ZZ';
+  const jurisdiction = await insertJurisdiction(db, {
+    state,
+    name: options.jurisdiction ?? 'Fixture County',
+  });
+  const office = await insertOffice(db, {
+    jurisdictionId: jurisdiction.id,
+    state,
+    title: 'Fixture Council',
+  });
+  const election = await insertElection(db, {
+    officeId: office.id,
+    electionDate: ELECTION_DATE,
+    kind: 'general',
+    party: null,
+  });
+  if ((options.window ?? 'open') === 'open') {
+    await insertFilingTrack(db, {
+      electionId: election.id,
+      opensOn: datePlus(TODAY, -10),
+      closesOn: datePlus(TODAY, 10),
+    });
+  }
+  return {
+    jurisdictionId: jurisdiction.id,
+    officeId: office.id,
+    officeSlug: office.slug,
+    electionId: election.id,
+  };
+}
+
+/** A filing for the seat, named `Fixture <last>`. */
+function filing(
+  target: Seat | null,
+  last: string,
+  overrides: { source?: string; state?: string; status?: BFiling['raw']['status'] } = {},
+): BFiling {
+  return fixtureFilingRow({
+    ...(overrides.source === undefined ? {} : { source: overrides.source }),
+    ...(overrides.state === undefined ? {} : { state: overrides.state }),
+    officeHint: target?.officeSlug ?? null,
+    raw: {
+      name: `Fixture ${last}`,
+      first_name: 'Fixture',
+      last_name: last,
+      source_url: LIST_URL,
+      ...(overrides.status === undefined ? {} : { status: overrides.status }),
+    },
+  });
+}
+
+/** Publishes a filings-only bundle with the rows and sources and inserts its `loading` row. */
+async function publish(
+  rows: readonly BFiling[],
+  sources?: BundleManifest['filing_sources'],
+): Promise<{ id: string; version: string }> {
+  minute += 1;
+  const version = fixtureVersion(`2027-01-15T07:${String(minute).padStart(2, '0')}:00Z`, 'filings');
+  await writeFixtureBundle({
+    version,
+    kind: 'filings',
+    files: { filings: [...rows] },
+    filingSources: sources ?? [fixtureFilingSource('zz-list', rows.length)],
+  });
+  const id = await db.transaction((tx) => insertLoadingBundle(tx, { version, kind: 'filings' }));
+  if (id === null) {
+    throw new Error('A bundle of this version already exists.');
+  }
+  return { id, version };
+}
+
+function clock(): FakeClock {
+  return new FakeClock(NOW);
+}
+
+async function match(
+  payload: MatchPayload,
+  overrides: RunJobOverrides = {},
+): Promise<RunJobResult> {
+  return runJob(filingsMatch, payload, { clock: clock(), ...overrides });
+}
+
+/** J-bundle.load, then this job with the payload the load queued. */
+async function loadAndMatch(
+  bundleId: string,
+  mode: 'new' | 'approved' = 'new',
+): Promise<RunJobResult> {
+  const loaded = await runJob(bundleLoad, { bundleId, mode }, { clock: clock() });
+  expect(loaded.outcome, String(loaded.error)).toBe('completed');
+  expect(await statusOf(bundleId)).toBe('loaded');
+  const queued = (await peekQueue('filings.match')).find(
+    (job) => (job.data as MatchPayload).bundleId === bundleId,
+  );
+  expect(queued).toBeDefined();
+  const result = await match(queued?.data as MatchPayload);
+  expect(result.outcome, String(result.error)).toBe('completed');
+  return result;
+}
+
+async function statusOf(bundleId: string): Promise<string | undefined> {
+  const [row] = await db.execute<{ status: string }>(
+    sql`select status from data_bundles where id = ${bundleId}::uuid`,
+    'objects',
+  );
+  return row?.status;
+}
+
+async function statsOf(bundleId: string) {
+  const [row] = await db.execute<{ stats: unknown }>(
+    sql`select stats from data_bundles where id = ${bundleId}::uuid`,
+    'objects',
+  );
+  return BundleStatsSchema.parse(row?.stats);
+}
+
+async function count(query: ReturnType<typeof sql>): Promise<number> {
+  const [row] = await db.execute<{ n: number }>(query, 'objects');
+  return row?.n ?? -1;
+}
+
+async function candidacyStatus(key: string): Promise<string | undefined> {
+  const [row] = await db.execute<{ status: string }>(
+    sql`select status from candidacies where id = ${civicId('candidacies', key)}::uuid`,
+    'objects',
+  );
+  return row?.status;
+}
+
+async function notices(): Promise<{ data: unknown; startAfter: Date }[]> {
+  return (await peekQueue('notify.event')).map((job) => ({
+    data: job.data,
+    startAfter: job.startAfter,
+  }));
+}
+
+async function alerts(kind: string): Promise<unknown[]> {
+  return (await peekQueue('ops.alert'))
+    .map((job) => job.data)
+    .filter((data) => (data as { kind: string }).kind === kind);
+}
+
+/** Inserts `n` live candidacies of source zz-list in the seat's election, keyed as filing() keys `Fixture Runner<i>`. */
+async function bulkCandidacies(target: Seat, n: number): Promise<BFiling[]> {
+  const rows = Array.from({ length: n }, (_, i) => filing(target, `Runner${String(i + 1)}`));
+  await db.execute(
+    sql`with src as (
+          select k.key, k.name, k.i from unnest(
+            ${sql.param(rows.map((row) => row.filing_key))}::text[],
+            ${sql.param(rows.map((row) => row.raw.name))}::text[]) with ordinality as k(key, name, i)
+        ), p as (
+          insert into people (id, source_key, slug, name, first_name, last_name)
+          select gen_random_uuid(), 'fixture:bulk:' || src.i, 'fixture-bulk-' || src.i, src.name,
+                 'Fixture', 'Runner' || src.i
+          from src
+          returning id, name
+        ), c as (
+          insert into candidacies (id, filing_key, source, person_id, election_id, status, raw_name, source_url)
+          select gen_random_uuid(), src.key, 'zz-list', p.id, ${target.electionId}::uuid, 'filed', p.name, ${LIST_URL}
+          from p join src on src.name = p.name
+          returning id, filing_key
+        )
+        insert into candidacy_filings (filing_key, candidacy_id, source, status, source_url, last_seen_at)
+        select filing_key, id, 'zz-list', 'filed', ${LIST_URL}, '2027-01-01T00:00:00Z' from c`,
+  );
+  return rows;
+}
+
+beforeEach(async () => {
+  db = getTestDb();
+  minute = 0;
+  await resetStorage();
+  await db.execute(sql`delete from staging.bundle_rows`);
+});
+
+describe('J-filings.match', () => {
+  it('a new filing becomes a profile and a notice', async () => {
+    const office = await seat();
+    const follower = await insertUser(db);
+    await insertFollow(db, {
+      followerId: follower.id,
+      targetType: 'office',
+      targetId: office.officeId,
+    });
+    const declarer = await insertUser(db);
+    await insertDeclaration(db, { userId: declarer.id, officeId: office.officeId });
+    const row = filing(office, 'Newcomer');
+    const bundle = await publish([row]);
+    const sentAt = Date.now();
+    await loadAndMatch(bundle.id);
+
+    const candidacyId = civicId('candidacies', row.filing_key);
+    const personId = civicId('people', `filing:${row.filing_key}`);
+    expect(await candidacyStatus(row.filing_key)).toBe('filed');
+    expect(
+      await count(sql`select count(*)::int as n from people where id = ${personId}::uuid`),
+    ).toBe(1);
+    const queued = await notices();
+    expect(queued.map((job) => job.data)).toEqual([
+      { event: 'new_candidacy', candidacyId, bundleId: bundle.id },
+    ]);
+    const delay = (queued[0]?.startAfter.getTime() ?? 0) - sentAt;
+    expect(delay).toBeGreaterThan(NOTICE_DELAY_MS - TIME_TOLERANCE_MS);
+    expect(delay).toBeLessThan(NOTICE_DELAY_MS + TIME_TOLERANCE_MS);
+    const stats = await statsOf(bundle.id);
+    expect(stats.matched_at).not.toBeNull();
+    expect(stats.match).toEqual({
+      known: 0,
+      matched: 0,
+      created: 1,
+      queued: 0,
+      gone: 0,
+      results_closed: 0,
+    });
+    expect(await count(sql`select count(*)::int as n from staging.bundle_rows`)).toBe(0);
+    const matched = captureLogs()
+      .lines.filter((line) => line.parsed.event === 'filings.matched')
+      .map((line) => line.parsed);
+    expect(matched).toEqual([
+      expect.objectContaining({ bundleId: bundle.id, status: 'matched', created: 1 }),
+    ]);
+    expect(JSON.stringify(matched)).not.toContain('Newcomer');
+
+    const event = await runJob(notifyEvent, queued[0]?.data as JobPayload<'notify.event'>, {
+      clock: clock(),
+    });
+    expect(event.outcome, String(event.error)).toBe('completed');
+    const written = await db.execute<{ user_id: string; type: string }>(
+      sql`select user_id, type from notifications order by type`,
+      'objects',
+    );
+    expect(written).toEqual([
+      { user_id: declarer.id, type: 'claim_prompt' },
+      { user_id: follower.id, type: 'new_filing' },
+    ]);
+  });
+
+  it('a known filing updates status only', async () => {
+    const office = await seat();
+    const row = filing(office, 'Known');
+    await loadAndMatch((await publish([row])).id);
+    const again = { ...row, raw: { ...row.raw, status: 'qualified' as const } };
+    const second = await publish([again]);
+    await loadAndMatch(second.id);
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
+    expect(await candidacyStatus(row.filing_key)).toBe('qualified');
+    expect(await notices()).toHaveLength(1);
+    expect((await statsOf(second.id)).match).toMatchObject({ known: 1, created: 0 });
+  });
+
+  it('one candidacy, several keys', async () => {
+    const office = await seat();
+    const first = filing(office, 'Twofold');
+    const other = filing(office, 'Twofold', { source: 'zz-other' });
+    await loadAndMatch((await publish([first])).id);
+    await loadAndMatch((await publish([other], [fixtureFilingSource('zz-other', 1)])).id);
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
+    expect(
+      await count(
+        sql`select count(*)::int as n from candidacy_filings
+            where candidacy_id = ${civicId('candidacies', first.filing_key)}::uuid`,
+      ),
+    ).toBe(2);
+  });
+
+  it('withdrawal by diff: a key gone from a full source withdraws the candidacy', async () => {
+    const office = await seat();
+    const stays = filing(office, 'Stays');
+    const leaves = filing(office, 'Leaves');
+    await loadAndMatch((await publish([stays, leaves])).id);
+    await loadAndMatch((await publish([stays])).id);
+    expect(await candidacyStatus(leaves.filing_key)).toBe('withdrawn');
+    expect(await candidacyStatus(stays.filing_key)).toBe('filed');
+  });
+
+  it(
+    'withdrawal behind a gate: 15 of 500 gone rolls that state back, and the other state commits',
+    { timeout: 180_000 },
+    async () => {
+      const office = await seat();
+      const other = await seat({ state: 'ZY', jurisdiction: 'Fixture Other County' });
+      const rows = await bulkCandidacies(office, 500);
+      const newcomer = filing(other, 'Elsewhere', { state: 'ZY' });
+      const bundle = await publish(
+        [...rows.slice(0, 485), newcomer],
+        [fixtureFilingSource('zz-list', 485), fixtureFilingSource('zz-list', 1, { state: 'ZY' })],
+      );
+      await loadAndMatch(bundle.id);
+      const stats = await statsOf(bundle.id);
+      expect(stats.gates.filter((gate) => !gate.passed)).toEqual([
+        { name: 'withdrawal:ZZ', passed: false, detail: null },
+      ]);
+      expect(stats.matched_at).not.toBeNull();
+      expect(
+        await count(sql`select count(*)::int as n from candidacies where status = 'withdrawn'`),
+      ).toBe(0);
+      expect(await candidacyStatus(newcomer.filing_key)).toBe('filed');
+      expect(await alerts('filings_withdrawal_gate')).toEqual([
+        { kind: 'filings_withdrawal_gate', values: { bundleId: bundle.id, state: 'ZZ' } },
+      ]);
+    },
+  );
+
+  it('a source marked none or absent sets nothing gone', async () => {
+    const office = await seat();
+    const stays = filing(office, 'Stays');
+    const leaves = filing(office, 'Leaves');
+    await loadAndMatch((await publish([stays, leaves])).id);
+    await loadAndMatch(
+      (await publish([stays], [fixtureFilingSource('zz-list', 1, { snapshot: 'none' })])).id,
+    );
+    await loadAndMatch(
+      (
+        await publish(
+          [filing(office, 'Third', { source: 'zz-other' })],
+          [fixtureFilingSource('zz-other', 1)],
+        )
+      ).id,
+    );
+    expect(await candidacyStatus(leaves.filing_key)).toBe('filed');
+  });
+
+  describe('results close races', () => {
+    /** A loaded full bundle whose only staged file is one result of the seat's election. */
+    async function resultBundle(
+      office: Seat,
+      certified: boolean,
+      candidates: { name: string; party: string | null; votes: number; winner: boolean }[],
+    ): Promise<string> {
+      minute += 1;
+      const version = fixtureVersion(
+        `2027-01-15T06:${String(minute).padStart(2, '0')}:00Z`,
+        'full',
+      );
+      const result = await insertResult(db, {
+        officeId: office.officeId,
+        electionId: office.electionId,
+        electionDate: ELECTION_DATE,
+        kind: 'general',
+        certified,
+        candidates,
+        sourceUrl: 'https://example.test/zz-results',
+      });
+      const data = {
+        source_key: result.sourceKey,
+        office_key: office.officeSlug,
+        election_date: ELECTION_DATE,
+        kind: 'general',
+        candidates,
+        certified,
+      };
+      // The manifest the job reads to count the staged rows: one results row.
+      await writeFixtureBundle({ version, files: { results: [data] } });
+      const bundle = await insertDataBundle(db, { version, status: 'loaded', loadedAt: NOW });
+      await db.execute(
+        sql`insert into staging.bundle_rows (bundle_id, file, line, id, source_key, data)
+            values (${bundle.id}::uuid, 'results', 1, ${result.id}::uuid, ${result.sourceKey},
+                    ${JSON.stringify(data)}::jsonb)`,
+      );
+      await insertBundleChange(db, {
+        bundleId: bundle.id,
+        tableName: 'results',
+        rowKey: { id: result.id },
+        op: 'insert',
+        before: null,
+      });
+      return bundle.id;
+    }
+
+    it('a certified result sets won and lost, an unofficial one does nothing, an unmatched name is queued', async () => {
+      const office = await seat({ window: 'none' });
+      const winner = filing(office, 'Winner');
+      const loser = filing(office, 'Loser');
+      await loadAndMatch((await publish([winner, loser])).id, 'approved');
+
+      const unofficial = await resultBundle(office, false, [
+        { name: 'Fixture Winner', party: null, votes: 10, winner: true },
+      ]);
+      expect((await match({ bundleId: unofficial, approved: false })).outcome).toBe('completed');
+      expect(await candidacyStatus(winner.filing_key)).toBe('filed');
+
+      const certified = await resultBundle(office, true, [
+        { name: 'Fixture Winner', party: null, votes: 10, winner: true },
+        { name: 'Fixture Loser', party: null, votes: 5, winner: false },
+        { name: 'Fixture Stranger', party: null, votes: 1, winner: false },
+      ]);
+      expect((await match({ bundleId: certified, approved: false })).outcome).toBe('completed');
+      expect(await candidacyStatus(winner.filing_key)).toBe('won');
+      expect(await candidacyStatus(loser.filing_key)).toBe('lost');
+      const [result] = await db.execute<{ filing_key: string; kind: string }>(
+        sql`select filing_key, kind from unmatched_filings`,
+        'objects',
+      );
+      expect(result?.kind).toBe('result');
+      expect(result?.filing_key).toMatch(/^result\|.+\|Fixture Stranger$/);
+      expect((await statsOf(certified)).match?.results_closed).toBe(2);
+    });
+  });
+
+  it('"Is this you?": once, then new_filing after a claim, and new_filing with tools off', async () => {
+    const office = await seat();
+    const declarer = await insertUser(db);
+    await insertDeclaration(db, { userId: declarer.id, officeId: office.officeId });
+    const flags = createFlagReader(db, clock());
+
+    const runNotices = async (): Promise<void> => {
+      for (const job of await peekQueue('notify.event')) {
+        const result = await runJob(notifyEvent, job.data as JobPayload<'notify.event'>, {
+          clock: clock(),
+          flags,
+        });
+        expect(result.outcome, String(result.error)).toBe('completed');
+        await db.execute(sql`delete from pgboss.job where id = ${job.id}::uuid`);
+      }
+    };
+    const typesFor = async (personKey: string): Promise<string[]> =>
+      (
+        await db.execute<{ type: string }>(
+          sql`select type from notifications
+              where user_id = ${declarer.id}::uuid
+                and (target ->> 'candidacy_id') = ${civicId('candidacies', personKey)}`,
+          'objects',
+        )
+      ).map((row) => row.type);
+
+    const first = filing(office, 'First');
+    await loadAndMatch((await publish([first])).id);
+    await runNotices();
+    expect(await typesFor(first.filing_key)).toEqual(['claim_prompt']);
+
+    // A pending claim on the next filer's person, made before its notice runs: no prompt for them.
+    const second = filing(office, 'Second');
+    await loadAndMatch((await publish([first, second])).id);
+    await insertClaim(db, {
+      userId: declarer.id,
+      personId: civicId('people', `filing:${second.filing_key}`),
+      status: 'pending',
+    });
+    await runNotices();
+    expect(await typesFor(second.filing_key)).toEqual(['new_filing']);
+
+    // Candidate tools off in the state, read through the flag helper with its cache cleared.
+    await db.execute(sql`update state_rules set candidate_tools = false where state = 'ZZ'`);
+    flags.invalidate();
+    const third = filing(office, 'Third');
+    await loadAndMatch((await publish([first, second, third])).id);
+    await runNotices();
+    expect(await typesFor(third.filing_key)).toEqual(['new_filing']);
+  });
+
+  it('the match steps', async () => {
+    const office = await seat();
+    // The jurisdiction by its exact name, case and accents aside, when no office hint is given.
+    const exact = fixtureFilingRow({
+      raw: {
+        name: 'Fixture Exact',
+        first_name: 'Fixture',
+        last_name: 'Exact',
+        jurisdiction_text: 'FIXTURE COUNTY',
+        office_text: 'Fixture Council',
+      },
+    });
+    // The jurisdiction by trigram, at 0.80 or more.
+    const near = fixtureFilingRow({
+      raw: {
+        name: 'Fixture Near',
+        first_name: 'Fixture',
+        last_name: 'Near',
+        jurisdiction_text: 'Fixture Countyy',
+        office_text: 'Fixture Council',
+      },
+    });
+    const [similar] = await db.execute<{ s: number }>(
+      sql`select similarity('Fixture County', 'Fixture Countyy')::float8 as s`,
+      'objects',
+    );
+    expect(similar?.s).toBeGreaterThanOrEqual(0.8);
+    const noJurisdiction = fixtureFilingRow({
+      raw: { name: 'Fixture Lost', jurisdiction_text: 'Fixture Nowhere At All' },
+    });
+    const noOffice = fixtureFilingRow({
+      raw: { name: 'Fixture Officeless', office_text: 'Fixture Harbor Commission Seat' },
+    });
+    const noElection = fixtureFilingRow({
+      officeHint: office.officeSlug,
+      raw: { name: 'Fixture Dateless', election_date: '2029-11-06' },
+    });
+    await loadAndMatch(
+      (await publish([exact, near, noJurisdiction, noOffice, noElection])).id,
+      'approved',
+    );
+    expect(await candidacyStatus(exact.filing_key)).toBe('filed');
+    expect(await candidacyStatus(near.filing_key)).toBe('filed');
+    const reasons = await db.execute<{ filing_key: string; reason: string }>(
+      sql`select filing_key, reason from unmatched_filings order by reason`,
+      'objects',
+    );
+    expect(reasons).toEqual([
+      { filing_key: noElection.filing_key, reason: 'no_election' },
+      { filing_key: noJurisdiction.filing_key, reason: 'no_jurisdiction' },
+      { filing_key: noOffice.filing_key, reason: 'no_office' },
+    ]);
+    const [person] = await db.execute<{ slug: string }>(
+      sql`select slug from people where id = ${civicId('people', `filing:${exact.filing_key}`)}::uuid`,
+      'objects',
+    );
+    expect(person?.slug).toBe(personSlug('Fixture Exact', `filing:${exact.filing_key}`));
+    expect(await peekQueue('score.offices')).toEqual([]);
+  });
+
+  it('a held bundle alerts and an approved run skips the hold', async () => {
+    const office = await seat({ window: 'none' });
+    const row = filing(office, 'Held');
+    const bundle = await publish([row]);
+    await loadAndMatch(bundle.id);
+    expect(await statusOf(bundle.id)).toBe('held');
+    expect((await statsOf(bundle.id)).holds).toEqual(['new_candidacies:ZZ']);
+    expect(await candidacyStatus(row.filing_key)).toBeUndefined();
+    expect(await alerts('bundle_held')).toEqual([
+      { kind: 'bundle_held', values: { bundleId: bundle.id, version: bundle.version } },
+    ]);
+    // E-ADM-04: the row back to loading and an approved load, then the approved match.
+    await db.execute(sql`update data_bundles set status = 'loading' where id = ${bundle.id}::uuid`);
+    await db.execute(sql`delete from pgboss.job where name = 'filings.match'`);
+    await loadAndMatch(bundle.id, 'approved');
+    expect(await statusOf(bundle.id)).toBe('loaded');
+    expect(await candidacyStatus(row.filing_key)).toBe('filed');
+  });
+
+  it('the job re-stages after a crash', async () => {
+    const office = await seat();
+    const row = filing(office, 'Restaged');
+    const bundle = await publish([row]);
+    const loaded = await runJob(
+      bundleLoad,
+      { bundleId: bundle.id, mode: 'new' },
+      { clock: clock() },
+    );
+    expect(loaded.outcome).toBe('completed');
+    await db.execute(sql`truncate staging.bundle_rows`);
+    const result = await match({ bundleId: bundle.id, approved: false });
+    expect(result.outcome, String(result.error)).toBe('completed');
+    expect(await candidacyStatus(row.filing_key)).toBe('filed');
+  });
+
+  it('a bundle whose files changed after the load is a permanent failure', async () => {
+    const office = await seat();
+    const bundle = await publish([filing(office, 'Changed')]);
+    await runJob(bundleLoad, { bundleId: bundle.id, mode: 'new' }, { clock: clock() });
+    await db.execute(sql`truncate staging.bundle_rows`);
+    await putTestObject(
+      'data',
+      `bundles/${bundle.version}/filings.ndjson.gz`,
+      Buffer.from('not the loaded bytes'),
+      'application/gzip',
+    );
+    expect((await match({ bundleId: bundle.id, approved: false })).outcome).toBe('permanent');
+  });
+
+  it('is idempotent', async () => {
+    const office = await seat();
+    const row = filing(office, 'Idempotent');
+    const bundle = await publish([row]);
+    await loadAndMatch(bundle.id);
+    const second = await match({ bundleId: bundle.id, approved: false });
+    expect(second.outcome).toBe('completed');
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
+    expect(await count(sql`select count(*)::int as n from candidacy_filings`)).toBe(1);
+    expect(await notices()).toHaveLength(1);
+  });
+
+  it('the same payload twice changes nothing', async () => {
+    const office = await seat();
+    const bundle = await publish([filing(office, 'Twice')]);
+    await loadAndMatch(bundle.id);
+    const before = await statsOf(bundle.id);
+    const again = await match({ bundleId: bundle.id, approved: false });
+    expect(again.outcome).toBe('completed');
+    expect(await statsOf(bundle.id)).toEqual(before);
+    expect(await notices()).toHaveLength(1);
+  });
+
+  it('a bundle not loaded or already matched is left alone', async () => {
+    const office = await seat();
+    const bundle = await publish([filing(office, 'Waiting')]);
+    const skipped = (): number =>
+      captureLogs().lines.filter((line) => line.parsed.event === 'filings.match.skipped').length;
+    // Still loading: nothing is matched.
+    expect((await match({ bundleId: bundle.id, approved: false })).outcome).toBe('completed');
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(0);
+    expect(skipped()).toBe(1);
+    // Matched already: left alone.
+    await loadAndMatch(bundle.id);
+    expect((await match({ bundleId: bundle.id, approved: false })).outcome).toBe('completed');
+    expect(skipped()).toBe(2);
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(1);
+  });
+
+  it('a busy civic lock re-sends after 120 seconds', async () => {
+    const office = await seat();
+    const bundle = await publish([filing(office, 'Locked')]);
+    await runJob(bundleLoad, { bundleId: bundle.id, mode: 'new' }, { clock: clock() });
+    await db.execute(sql`delete from pgboss.job where name = 'filings.match'`);
+    const sentAt = Date.now();
+    const held = await withCivicLock(db, () => match({ bundleId: bundle.id, approved: false }));
+    expect(held.ran).toBe(true);
+    const jobs = await peekQueue('filings.match');
+    expect(jobs.map((job) => job.data)).toEqual([{ bundleId: bundle.id, approved: false }]);
+    const delay = (jobs[0]?.startAfter.getTime() ?? 0) - sentAt;
+    expect(delay).toBeGreaterThan(100_000);
+    expect(delay).toBeLessThan(140_000);
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(0);
+  });
+
+  it('an older pending match makes the job re-send', async () => {
+    const office = await seat();
+    const older = await publish([filing(office, 'Older')]);
+    await runJob(bundleLoad, { bundleId: older.id, mode: 'new' }, { clock: clock() });
+    // The older bundle's match is still queued; the newer bundle loaded before it ran.
+    const newer = await publish([filing(office, 'Newer')]);
+    await db.execute(
+      sql`update data_bundles set status = 'loaded', stats = ${JSON.stringify({
+        ...(await statsOf(older.id)),
+      })}::jsonb where id = ${newer.id}::uuid`,
+    );
+    const result = await match({ bundleId: newer.id, approved: false });
+    expect(result.outcome).toBe('completed');
+    expect(
+      (await peekQueue('filings.match')).map((job) => (job.data as MatchPayload).bundleId),
+    ).toEqual([older.id, newer.id]);
+    expect(await count(sql`select count(*)::int as n from candidacies`)).toBe(0);
+  });
+
+  it('a database error is retried', async () => {
+    const office = await seat();
+    const bundle = await publish([filing(office, 'Retried')]);
+    await runJob(bundleLoad, { bundleId: bundle.id, mode: 'new' }, { clock: clock() });
+    // A database whose transactions fail, as a lost connection would make them.
+    const failing = new Proxy(db, {
+      get(target, property, receiver) {
+        if (property === 'transaction') {
+          return () => Promise.reject(new Error('fixture database failure'));
+        }
+        return Reflect.get(target, property, receiver) as unknown;
+      },
+    });
+    const result = await match({ bundleId: bundle.id, approved: false }, { db: failing });
+    expect(result.outcome).toBe('failed');
+    expect(await statusOf(bundle.id)).toBe('loaded');
+    expect((await statsOf(bundle.id)).matched_at).toBeNull();
+  });
+});

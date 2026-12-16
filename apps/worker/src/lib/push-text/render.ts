@@ -54,6 +54,22 @@ export type PushRow =
     }
   | { type: 'deadline_changed'; id: string; office: PushOfficeFacts; generic: boolean }
   | {
+      type: 'new_filing';
+      id: string;
+      office: PushOfficeFacts;
+      /** The filed person's current slug. */
+      personSlug: string;
+      generic: boolean;
+    }
+  | {
+      type: 'claim_prompt';
+      id: string;
+      candidacyId: string;
+      office: PushOfficeFacts;
+      personSlug: string;
+      generic: boolean;
+    }
+  | {
       type: 'account_notice';
       id: string;
       notice: PushedNotice;
@@ -78,6 +94,8 @@ type PublicDeclarationRow = Extract<PushRow, { type: 'public_declaration' }>;
 type DeadlineReminderRow = Extract<PushRow, { type: 'deadline_reminder' }>;
 type DeadlineChangedRow = Extract<PushRow, { type: 'deadline_changed' }>;
 type AccountNoticeRow = Extract<PushRow, { type: 'account_notice' }>;
+type NewFilingRow = Extract<PushRow, { type: 'new_filing' }>;
+type ClaimPromptRow = Extract<PushRow, { type: 'claim_prompt' }>;
 
 // Push text is plain text: i18next escapes nothing. Spread into each call's options, so the
 // catalog check reads only the interpolated values.
@@ -214,6 +232,52 @@ function deadlineChangedText(row: DeadlineChangedRow, t: NotificationsT): PushTe
     url: notificationDeepLink({
       type: 'deadline_changed',
       officeSlug: row.office.slug,
+      generic: row.generic,
+    }),
+  };
+}
+
+// A push group of new filings is the rows of one office (PC04-53); `count` is the rows. Any row
+// about a private declaration's office keeps the push generic and the link on the profile (R-113).
+function newFilingText(rows: readonly NewFilingRow[], t: NotificationsT): PushText {
+  const newest = rows[0];
+  if (newest === undefined) {
+    throw new RangeError('A push needs at least one row.');
+  }
+  const generic = rows.some((row) => row.generic);
+  const url = notificationDeepLink({
+    type: 'new_filing',
+    personSlug: newest.personSlug,
+    generic,
+  });
+  if (generic) {
+    return { title: null, body: t('notifications:newFiling.generic', PLAIN_TEXT), url };
+  }
+  const count = rows.length;
+  if (count === 1) {
+    return {
+      title: null,
+      body: t('notifications:newFiling.single', { office: newest.office.title, ...PLAIN_TEXT }),
+      url,
+    };
+  }
+  const offices = new Set(rows.map((row) => row.office.id)).size;
+  const body =
+    offices > 1
+      ? t('notifications:newFiling.pushMany', { count, ...PLAIN_TEXT })
+      : t('notifications:newFiling.grouped', { office: newest.office.title, count, ...PLAIN_TEXT });
+  return { title: null, body, url };
+}
+
+function claimPromptText(row: ClaimPromptRow, t: NotificationsT): PushText {
+  return {
+    title: null,
+    body: row.generic
+      ? t('notifications:claimPrompt.generic', PLAIN_TEXT)
+      : t('notifications:claimPrompt.body', { office: row.office.title, ...PLAIN_TEXT }),
+    url: notificationDeepLink({
+      type: 'claim_prompt',
+      personSlug: row.personSlug,
       generic: row.generic,
     }),
   };
@@ -454,6 +518,22 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
         newest.id,
         'n:public_declaration',
       );
+    case 'new_filing':
+      return finish(
+        newFilingText(sameType(rows, 'new_filing'), ctx.t),
+        newest.type,
+        newest.id,
+        'n:new_filing',
+      );
+    case 'claim_prompt': {
+      const row = onlyRow(sameType(rows, 'claim_prompt'));
+      return finish(
+        claimPromptText(row, ctx.t),
+        row.type,
+        row.id,
+        `n:claim_prompt:${row.candidacyId}`,
+      );
+    }
     case 'deadline_reminder': {
       const row = onlyRow(sameType(rows, 'deadline_reminder'));
       return finish(

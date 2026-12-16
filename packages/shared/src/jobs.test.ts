@@ -170,6 +170,8 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'suggestions.build': {},
   'affinity.decay': {},
   'partitions.ensure': {},
+  'filings.poll': {},
+  'filings.match': { bundleId: SAMPLE_ID, approved: false },
   'money.poll': {},
   'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
   'record-reports.export': {},
@@ -268,7 +270,7 @@ describe('the job list', () => {
 
   it('ops.alert refuses an unknown kind and an extra key', () => {
     const alert = JOB_PAYLOADS['ops.alert'];
-    expect(alert.safeParse({ kind: 'bundle_blocked', values: {} }).success).toBe(false);
+    expect(alert.safeParse({ kind: 'bundle_unknown', values: {} }).success).toBe(false);
     expect(alert.safeParse({ kind: 'job_failed', values: {}, extra: 1 }).success).toBe(false);
   });
 
@@ -682,6 +684,8 @@ describe('the job list', () => {
       'suggestions.build',
       'affinity.decay',
       'partitions.ensure',
+      'filings.poll',
+      'filings.match',
       'money.poll',
       'money.load',
       'record-reports.export',
@@ -814,6 +818,53 @@ describe('the job list', () => {
   });
 });
 
+describe('the filings jobs', () => {
+  it('filings.match takes a bundle id and the approval, and nothing else', () => {
+    const schema = JOB_PAYLOADS['filings.match'];
+    expect(schema.safeParse({ bundleId: SAMPLE_ID, approved: true }).success).toBe(true);
+    expect(schema.safeParse({ bundleId: SAMPLE_ID, approved: false }).success).toBe(true);
+    expect(schema.safeParse({ bundleId: SAMPLE_ID, approved: false, mode: 'new' }).success).toBe(
+      false,
+    );
+    expect(schema.safeParse({ bundleId: 'not-a-uuid', approved: false }).success).toBe(false);
+    expect(schema.safeParse({ bundleId: SAMPLE_ID }).success).toBe(false);
+  });
+
+  it('filings.poll accepts {} only', () => {
+    const schema = JOB_PAYLOADS['filings.poll'];
+    expect(schema.safeParse({}).success).toBe(true);
+    expect(schema.safeParse({ bundleId: SAMPLE_ID }).success).toBe(false);
+  });
+
+  it('both queues are singletons', () => {
+    expect(JOB_POLICIES['filings.poll']).toBe('singleton');
+    expect(JOB_POLICIES['filings.match']).toBe('singleton');
+    expect(JOB_NAMES).toEqual(expect.arrayContaining(['filings.poll', 'filings.match']));
+  });
+
+  it('a new_candidacy event names the candidacy and its bundle, or no bundle', () => {
+    const event = { event: 'new_candidacy', candidacyId: SAMPLE_ID, bundleId: SAMPLE_ID };
+    expect(NotifyEventSchema.safeParse(event).success).toBe(true);
+    expect(NotifyEventSchema.safeParse({ ...event, bundleId: null }).success).toBe(true);
+    expect(NotifyEventSchema.safeParse({ ...event, officeId: SAMPLE_ID }).success).toBe(false);
+    expect(
+      NotifyEventSchema.safeParse({ event: 'new_candidacy', candidacyId: SAMPLE_ID }).success,
+    ).toBe(false);
+  });
+
+  it('the bundle order and withdrawal gate alert kinds', () => {
+    for (const kind of ['bundle_blocked', 'filings_withdrawal_gate']) {
+      expect(OpsAlertKindSchema.safeParse(kind).success).toBe(true);
+    }
+    expect(
+      JOB_PAYLOADS['ops.alert'].safeParse({
+        kind: 'filings_withdrawal_gate',
+        values: { bundleId: SAMPLE_ID, state: 'WA' },
+      }).success,
+    ).toBe(true);
+  });
+});
+
 describe('the notification vocabularies', () => {
   it('notify schemas hold ids only', () => {
     const schemas = {
@@ -863,6 +914,7 @@ describe('the notification vocabularies', () => {
       'follow',
       'tag',
       'public_declaration',
+      'new_filing',
     ]);
     expect(DeadlineChangeSchema.shape.field.options).toHaveLength(11);
   });
@@ -980,6 +1032,7 @@ describe('the notification vocabularies', () => {
       'repost',
       'follow',
       'post_live',
+      'new_candidacy',
       'public_declaration',
       'deadline_changed',
       'report_decided',

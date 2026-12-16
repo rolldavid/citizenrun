@@ -48,6 +48,9 @@ export const JOB_NAMES = [
   'suggestions.build',
   'affinity.decay',
   'partitions.ensure',
+  // m8
+  'filings.poll',
+  'filings.match',
   // m14
   'money.poll',
   'money.load',
@@ -113,6 +116,8 @@ export const JOB_POLICIES = {
   'suggestions.build': 'stately',
   'affinity.decay': 'stately',
   'partitions.ensure': 'stately',
+  'filings.poll': 'singleton',
+  'filings.match': 'singleton',
   'money.poll': 'singleton',
   'money.load': 'singleton',
   'record-reports.export': 'stately',
@@ -137,6 +142,8 @@ export const OpsAlertKindSchema = z.enum([
   'bundle_stale',
   'bundle_rejected',
   'bundle_held',
+  'bundle_blocked',
+  'filings_withdrawal_gate',
   'push_credentials',
   'cost_projection',
   'legal_hold_expiring',
@@ -199,6 +206,7 @@ export const GroupedPushTypeSchema = z.enum([
   'follow',
   'tag',
   'public_declaration',
+  'new_filing',
 ]);
 export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
 
@@ -241,6 +249,9 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
     })
     .strict(),
   z.object({ event: z.literal('post_live'), postId: Id }).strict(),
+  z
+    .object({ event: z.literal('new_candidacy'), candidacyId: Id, bundleId: Id.nullable() })
+    .strict(),
   z.object({ event: z.literal('public_declaration'), declarationId: Id }).strict(),
   z
     .object({
@@ -459,6 +470,9 @@ export const JOB_PAYLOADS = {
   'suggestions.build': Empty,
   'affinity.decay': Empty,
   'partitions.ensure': Empty,
+  'filings.poll': Empty,
+  // approved: the bundle's load was approved by an admin, so the new-candidacy hold is skipped.
+  'filings.match': z.object({ bundleId: Id, approved: z.boolean() }).strict(),
   'money.poll': Empty,
   'money.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
   'record-reports.export': Empty,

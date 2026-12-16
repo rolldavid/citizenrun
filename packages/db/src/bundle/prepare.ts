@@ -56,15 +56,31 @@ export function deferredCounts(deferred: StageReport['deferred']): BundleStats['
   return counts;
 }
 
+/**
+ * The stats a filings bundle starts from (PIPE-loader step 11): its schema_version, no geometry,
+ * no datasets and no two-source fields; counts, gates and holds empty; nothing matched yet.
+ */
+export function filingsStats(manifest: BundleManifest): BundleStats {
+  return { ...emptyStats(), schema_version: manifest.schema_version, two_source_fields: 0 };
+}
+
+/** The stats.counts of staged files: every file but `filings`, whose rows no civic table upserts (J-filings.match counts them in stats.match). */
+export function stagedCounts(rows: StageReport['rows']): BundleStats['counts'] {
+  const counts: BundleStats['counts'] = {};
+  for (const [file, n] of Object.entries(rows)) {
+    if (file !== 'filings') {
+      counts[countKey(file)] = { rows: n, inserted: 0, updated: 0, retired: 0 };
+    }
+  }
+  return counts;
+}
+
 function withCounts(
   stats: BundleStats,
   report: StageReport,
   gates: readonly GateResult[],
 ): BundleStats {
-  const counts: BundleStats['counts'] = {};
-  for (const [file, rows] of Object.entries(report.rows)) {
-    counts[countKey(file)] = { rows, inserted: 0, updated: 0, retired: 0 };
-  }
+  const counts = stagedCounts(report.rows);
   Object.assign(counts, deferredCounts(report.deferred));
   return { ...stats, counts, gates: [...gates] };
 }
@@ -119,8 +135,9 @@ export async function prepareLoad(
     const gates = [{ name: 'schema_compatible', passed: false, detail: 'manifest invalid' }];
     return reject(db, bundleId, { ...emptyStats(), gates });
   }
-  const base = initialStats(manifest);
-  const gates: GateResult[] = [checkCompatibility(manifest, 'full')];
+  const filings = manifest.kind === 'filings';
+  const base = filings ? filingsStats(manifest) : initialStats(manifest);
+  const gates: GateResult[] = [checkCompatibility(manifest, filings ? 'filings' : 'full')];
   if (gates[0]?.passed === true) {
     gates.push(checkPipelineChecks(manifest));
   }
@@ -129,22 +146,24 @@ export async function prepareLoad(
   }
 
   await clearStaging(db);
-  const previous = await previousGeometryVersion(db);
   const report = await stageFullFiles(db, reader, manifest, bundleId);
-  let geometry: { staged: boolean; states: string[] };
-  try {
-    geometry = await stageGeometry(
-      db,
-      reader,
-      { bundleId, manifest, previousGeometryVersion: previous },
-      report,
-    );
-  } catch (error) {
-    if (!(error instanceof BundleGeometryManifestError)) {
-      throw error;
+  let geometry: { staged: boolean; states: string[] } = { staged: false, states: [] };
+  if (!filings) {
+    const previous = await previousGeometryVersion(db);
+    try {
+      geometry = await stageGeometry(
+        db,
+        reader,
+        { bundleId, manifest, previousGeometryVersion: previous },
+        report,
+      );
+    } catch (error) {
+      if (!(error instanceof BundleGeometryManifestError)) {
+        throw error;
+      }
+      gates[0] = error.gate;
+      return reject(db, bundleId, withCounts(base, report, gates));
     }
-    gates[0] = error.gate;
-    return reject(db, bundleId, withCounts(base, report, gates));
   }
 
   gates.push(...stagingGates(report));
@@ -156,11 +175,15 @@ export async function prepareLoad(
   // Freshly staged rows have no planner statistics; without them the reference gates' anti-joins
   // over staging run as nested loops that scan a staged file once per row of another.
   await db.execute(sql`analyze staging.bundle_rows, staging.district_geometry`);
-  gates.push(...(await sqlGates(db, bundleId, files, report)));
+  gates.push(...(await sqlGates(db, bundleId, files, report, filings ? 'filings' : 'full')));
   gates.push(personalDataGate(report));
-  gates.push(await geometryGate(db, bundleId));
-  const assets = await assetsGate(db, reader, manifest, bundleId, media);
-  gates.push(assets.gate);
+  let assets: { gate: GateResult; assets: AssetRef[] } | null = null;
+  if (!filings) {
+    // A filings bundle has no geometry and no asset (PIPE-loader, last paragraph).
+    gates.push(await geometryGate(db, bundleId));
+    assets = await assetsGate(db, reader, manifest, bundleId, media);
+    gates.push(assets.gate);
+  }
 
   const stats = withCounts(base, report, gates);
   if (gates.some((result) => !result.passed)) {
@@ -175,7 +198,7 @@ export async function prepareLoad(
       rows: report.rows,
       deferred: report.deferred,
       gates,
-      assets: assets.assets,
+      assets: assets?.assets ?? [],
       stats,
     },
   };

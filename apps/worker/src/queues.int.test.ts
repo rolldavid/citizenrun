@@ -239,6 +239,8 @@ describe('the queue registry', () => {
       'suggestions.build': ['stately', 600, 3600, 7200, 60],
       'affinity.decay': ['stately', 600, 3600, 3600, 60],
       'partitions.ensure': ['stately', 300, 3600, 300, null],
+      'filings.poll': ['singleton', 60, 900, 300, null],
+      'filings.match': ['singleton', 300, 3600, 7200, 60],
       'money.poll': ['singleton', 60, 900, 300, null],
       'money.load': ['singleton', 300, 3600, 14400, 60],
       'record-reports.export': ['stately', 300, 3600, 600, null],
@@ -659,6 +661,33 @@ describe('the queue registry', () => {
     expect(after ?? 0).toBeGreaterThan(before ?? Number.POSITIVE_INFINITY);
   });
 
+  it('the filings queues hold their work options and S-filings.poll its schedule', () => {
+    expect(QUEUE_OPTIONS['filings.poll'].work).toEqual({
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    });
+    expect(QUEUE_OPTIONS['filings.match'].work).toEqual({
+      localConcurrency: 1,
+      pollingIntervalSeconds: 5,
+    });
+    for (const name of ['filings.poll', 'filings.match'] as const) {
+      expect(QUEUE_OPTIONS[name].queue).toMatchObject({
+        retryLimit: 2,
+        retryBackoff: true,
+        deleteAfterSeconds: 86400,
+        deadLetter: 'ops.dead',
+      });
+    }
+    expect(SCHEDULE_REGISTRY.find((entry) => entry.id === 'S-filings.poll')).toEqual({
+      id: 'S-filings.poll',
+      queue: 'filings.poll',
+      cron: '*/5 * * * *',
+      data: {},
+      key: '',
+      missed: 'skip',
+    });
+  });
+
   it('every job name has a registry entry and every entry is a job name', () => {
     expect(QUEUE_REGISTRY.map((definition) => definition.name).sort()).toEqual(
       [...JOB_NAMES].sort(),
@@ -714,6 +743,7 @@ describe('the queue registry', () => {
         ['S-suggestions.build', '20 9 * * *', 'once'],
         ['S-affinity.decay', '25 10 * * *', 'once'],
         ['S-partitions.ensure', '35 6 * * *', 'once'],
+        ['S-filings.poll', '*/5 * * * *', 'skip'],
         ['S-money.poll', '45 * * * *', 'skip'],
         ['S-record-reports.export', '40 5 * * *', 'once'],
         ['S-record-overrides.export', '45 5 * * *', 'once'],

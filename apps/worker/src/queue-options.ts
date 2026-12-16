@@ -639,6 +639,40 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-partitions.ensure
     },
   },
+  'filings.poll': {
+    queue: {
+      policy: JOB_POLICIES['filings.poll'], // J-filings.poll
+      retryLimit: 2, // D-238
+      retryDelay: 60, // J-filings.poll
+      retryBackoff: true, // D-238
+      retryDelayMax: 900, // J-filings.poll
+      expireInSeconds: 300, // J-filings.poll
+      heartbeatSeconds: null, // J-filings.poll
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-filings.poll
+      pollingIntervalSeconds: 10, // J-filings.poll
+    },
+  },
+  'filings.match': {
+    queue: {
+      policy: JOB_POLICIES['filings.match'], // J-filings.match
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-filings.match
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-filings.match
+      expireInSeconds: 7200, // J-filings.match
+      heartbeatSeconds: 60, // J-filings.match
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-filings.match
+      pollingIntervalSeconds: 5, // J-filings.match
+    },
+  },
   'money.poll': {
     queue: {
       policy: JOB_POLICIES['money.poll'], // J-money.poll

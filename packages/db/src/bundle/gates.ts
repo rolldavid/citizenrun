@@ -84,7 +84,7 @@ function gate(name: string, entries: readonly string[]): GateResult {
 /** Bundle compatibility (B-manifest): the version, the revision, the kind, the files and the paths of a manifest. */
 export function checkCompatibility(
   manifest: BundleManifest,
-  kind: 'full' | 'geometry',
+  kind: 'full' | 'filings' | 'geometry',
 ): GateResult {
   const name = 'schema_compatible';
   // Read as a number: a manifest built for another version still reaches this check.
@@ -106,13 +106,18 @@ export function checkCompatibility(
     // stages before its own revision (forms, field_report_resolutions) is accepted at the loader's
     // revision. A deferred file (D-958) is accepted from its own revision on, checked and counted but
     // not loaded.
+    // A filings bundle carries the filings file only (B-filings-bundle).
     const allowed =
       kind === 'full'
         ? ((isFullFile(file.name) || isSideFile(file.name)) &&
             Math.min(FILE_FIRST_REVISION[file.name], LOADER_SCHEMA_REVISION) <=
               manifest.schema_revision) ||
           (isDeferredFile(file.name) && FILE_FIRST_REVISION[file.name] <= manifest.schema_revision)
-        : file.name === 'geometry' || file.name === 'zip_centroids';
+        : kind === 'filings'
+          ? file.name === 'filings' &&
+            Math.min(FILE_FIRST_REVISION.filings, LOADER_SCHEMA_REVISION) <=
+              manifest.schema_revision
+          : file.name === 'geometry' || file.name === 'zip_centroids';
     if (!allowed) {
       return failed(name, `file ${file.name} not supported`);
     }
@@ -498,7 +503,13 @@ export async function sqlGates(
     personalData: [],
     duplicateKeys: [],
   },
+  kind: 'full' | 'filings' = 'full',
 ): Promise<GateResult[]> {
+  if (kind === 'filings') {
+    // A filings bundle runs no shrink gate (R-001) and has no reference ids or tracks; its rows'
+    // only key-like field, office_hint, may name an unknown office (PIPE-loader-gates).
+    return [await referencesGate(db, bundleId, files, report)];
+  }
   return [
     ...(await shrinkGates(db, bundleId, files)),
     await referencesGate(db, bundleId, files, report),

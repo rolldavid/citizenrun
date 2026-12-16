@@ -36,6 +36,8 @@ type OpsAlertName =
   | 'bundleStale'
   | 'bundleRejected'
   | 'bundleHeld'
+  | 'bundleBlocked'
+  | 'filingsWithdrawalGate'
   | 'pushCredentials'
   | 'costProjection'
   | 'legalHoldExpiring'
@@ -125,6 +127,16 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.bundleHeld.subject', options),
         body: t('notifications:opsAlert.bundleHeld.body', options),
+      };
+    case 'bundle_blocked':
+      return {
+        subject: t('notifications:opsAlert.bundleBlocked.subject', options),
+        body: t('notifications:opsAlert.bundleBlocked.body', options),
+      };
+    case 'filings_withdrawal_gate':
+      return {
+        subject: t('notifications:opsAlert.filingsWithdrawalGate.subject', options),
+        body: t('notifications:opsAlert.filingsWithdrawalGate.body', options),
       };
     case 'push_credentials':
       return {
