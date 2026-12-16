@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-12-17 08:02:37.695729+00",
+      "2025-04-29 08:25:42.695071+00",
+      "{\"threshold\": \"2/3\"}",
+      "ocd-vote/99f61055-2e8b-43d3-b359-bc3b7f57b9b0",
+      "",
+      "HR 4 ESSAYLI Assembly Third Reading Motion to Lay on the Table By AGUIAR-CURRY",
+      "{passage}",
+      "2024-12-02T08:00:00+00:00",
+      "pass",
+      "ocd-bill/87958041-39d0-4705-983d-fd0ec04694d6",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260HR4#0"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "831bc9bc-77f2-495a-83eb-a0eb516ba80f",
+        "yes",
+        "58",
+        "ocd-vote/99f61055-2e8b-43d3-b359-bc3b7f57b9b0"
+      ],
+      [
+        "2a77f705-1988-43e7-bbed-3db011283e6b",
+        "no",
+        "19",
+        "ocd-vote/99f61055-2e8b-43d3-b359-bc3b7f57b9b0"
+      ],
+      [
+        "14d99326-06f5-4db2-81ea-ad2a282fc0fd",
+        "other",
+        "2",
+        "ocd-vote/99f61055-2e8b-43d3-b359-bc3b7f57b9b0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-12-03 18:39:51.990336+00",
+      "2026-03-17 20:41:27.40386+00",
+      "{\"tags\": [], \"impact_clause\": null}",
+      "ocd-bill/87958041-39d0-4705-983d-fd0ec04694d6",
+      "HR 4",
+      "Relative to the Standing Rules of the Assembly for the 2025–26 Regular Session.",
+      "{resolution}",
+      "{}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2024-12-02",
+      "2024-12-02",
+      "Motion carried. (Ayes 58. Noes 19. Page 14.).",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7e3b85aa-3155-43b2-8044-aa50bc4b3deb",
+        "HR4",
+        "",
+        "ocd-bill/87958041-39d0-4705-983d-fd0ec04694d6",
+        "{}",
+        ""
+      ],
+      [
+        "8acd1219-ba6c-4015-a5a6-414e6c402683",
+        "12/02/24 - Introduced",
+        "2024-12-02",
+        "ocd-bill/87958041-39d0-4705-983d-fd0ec04694d6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -22,12 +22,15 @@ import {
   documentsShown,
   fundingNoneKey,
   fundingShown,
+  isLocalItemKey,
   itemUrl,
+  localMemberVoteKey,
   memberVoteKey,
   ownWordsShown,
   parseClaimKey,
   parseFundingNoneKey,
   parseItemUrl,
+  parseLocalMemberVoteKey,
   parseMeasureKey,
   parseMemberVoteKey,
   parsePersonQuoteKey,
@@ -648,7 +651,8 @@ async function resolveMemberVote(
   ctx: RecordContext,
   targetKey: string,
 ): Promise<ResolvedTarget> {
-  const parts = parseMemberVoteKey(targetKey);
+  // A vote in a local body has its own key form (L-record-keys); it resolves as any other.
+  const parts = parseMemberVoteKey(targetKey) ?? parseLocalMemberVoteKey(targetKey);
   if (parts === null) {
     return recordMissing('member_vote', targetKey);
   }
@@ -728,7 +732,7 @@ async function resolveMeasureLabel(
   ctx: RecordContext,
   targetKey: string,
 ): Promise<ResolvedTarget> {
-  if (parseMeasureKey(targetKey) === null) {
+  if (parseMeasureKey(targetKey) === null && !isLocalItemKey(targetKey)) {
     return recordMissing('measure_label', targetKey);
   }
   // The measure's body is its own, else its newest roll call's.
@@ -1163,9 +1167,11 @@ async function personScopedKey(
         : fundingNoneKey(personKey, FEDERAL, parsed.none.cycle, parsed.none.line);
     }
     if (parsed.targetType === 'member_vote') {
-      return parsed.rollCallKey === null
-        ? null
-        : memberVoteKey({ rollCallKey: parsed.rollCallKey, personKey });
+      if (parsed.rollCallKey === null) {
+        return null;
+      }
+      const vote = { rollCallKey: parsed.rollCallKey, personKey };
+      return isLocalItemKey(parsed.rollCallKey) ? localMemberVoteKey(vote) : memberVoteKey(vote);
     }
     if (parsed.targetType === 'topic_line') {
       return parsed.issueId === null ? null : topicLineKey(personKey, parsed.issueId);

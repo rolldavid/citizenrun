@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-17 08:40:36.433024+00",
+      "2025-08-19 12:50:55.31605+00",
+      "{}",
+      "ocd-vote/6abeb540-0753-4cb8-8d5a-fbe06944884b",
+      "",
+      "Conference Committee Report",
+      "{passage}",
+      "2025-06-16T10:20:00-04:00",
+      "pass",
+      "ocd-bill/9844f9ca-d322-44df-81e4-5e08a5bc869c",
+      null,
+      "ed0d8c7a-c24a-4c0b-b43a-4b32c02d6f40",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "08f73308-1a82-407c-90a9-94e4ddaaa7c3",
+        "yes",
+        "25",
+        "ocd-vote/6abeb540-0753-4cb8-8d5a-fbe06944884b"
+      ],
+      [
+        "5b63a483-6378-4f7d-a7ab-d3caadc84567",
+        "no",
+        "9",
+        "ocd-vote/6abeb540-0753-4cb8-8d5a-fbe06944884b"
+      ],
+      [
+        "746da123-6970-4d58-bb05-d7ea13363348",
+        "not voting",
+        "5",
+        "ocd-vote/6abeb540-0753-4cb8-8d5a-fbe06944884b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-04-03 23:14:39.394637+00",
+      "2025-07-23 11:40:29.558741+00",
+      "{}",
+      "ocd-bill/9844f9ca-d322-44df-81e4-5e08a5bc869c",
+      "SB 2510",
+      "Prekindergarten Through Grade 12 Education",
+      "{bill}",
+      "{\"subject index\"}",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "ed0d8c7a-c24a-4c0b-b43a-4b32c02d6f40",
+      "2025-03-28",
+      "2025-07-03",
+      "Chapter No. 2025-203, companion bill(s) passed, see SB 2500 (Ch. 2025-198)",
+      "2025-06-16",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2024/402.22\", \"expires\": null, \"citation\": \"402.22\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1001.292\", \"expires\": null, \"citation\": \"1001.292\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1002.32\", \"expires\": null, \"citation\": \"1002.32\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1002.33\", \"expires\": null, \"citation\": \"1002.33\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1002.333\", \"expires\": null, \"citation\": \"1002.333\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1002.37\", \"expires\": null, \"citation\": \"1002.37\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1002.411\", \"expires\": null, \"citation\": \"1002.411\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1002.45\", \"expires\": null, \"citation\": \"1002.45\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1003.4201\", \"expires\": null, \"citation\": \"1003.4201\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1003.4203\", \"expires\": null, \"citation\": \"1003.4203\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1003.4935\", \"expires\": null, \"citation\": \"1003.4935\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1003.498\", \"expires\": null, \"citation\": \"1003.498\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1007.271\", \"expires\": null, \"citation\": \"1007.271\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1008.44\", \"expires\": null, \"citation\": \"1008.44\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1010.20\", \"expires\": null, \"citation\": \"1010.20\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1011.61\", \"expires\": null, \"citation\": \"1011.61\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1011.62\", \"expires\": null, \"citation\": \"1011.62\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"https://flsenate.gov/laws/statutes/2024/1011.65\", \"expires\": null, \"citation\": \"1011.65\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}, {\"url\": \"http://laws.flrules.org/2025/110\", \"expires\": null, \"citation\": \"2025-110\", \"effective\": null, \"publication\": \"Florida Chapter Law\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c35ee4f7-c7b8-4f25-a04a-6e8d39e97a5c",
+        "S 2510 pb",
+        "",
+        "ocd-bill/9844f9ca-d322-44df-81e4-5e08a5bc869c",
+        "{}",
+        ""
+      ],
+      [
+        "deec878a-d07a-47e2-b140-3137cfa3acee",
+        "S 2510 Filed",
+        "",
+        "ocd-bill/9844f9ca-d322-44df-81e4-5e08a5bc869c",
+        "{}",
+        ""
+      ],
+      [
+        "67cefa2c-8394-41d2-b6ab-eefe95064f8a",
+        "S 2510 e1",
+        "",
+        "ocd-bill/9844f9ca-d322-44df-81e4-5e08a5bc869c",
+        "{}",
+        ""
+      ],
+      [
+        "415da4e9-fb1d-48f6-bc5d-131cab79dd95",
+        "S 2510 er",
+        "",
+        "ocd-bill/9844f9ca-d322-44df-81e4-5e08a5bc869c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

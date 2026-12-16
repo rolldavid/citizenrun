@@ -1,0 +1,131 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-07-26 09:14:46.2068+00",
+      "2026-10-14 00:31:54.605125+00",
+      "{}",
+      "ocd-vote/010ba5a7-107a-4d2f-b62b-2317976af3e9",
+      "",
+      "Motion",
+      "{}",
+      "2025-02-26",
+      "pass",
+      "ocd-bill/294abe70-47fb-47d8-95e9-d089541f3ec3",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/senate/10400AM1030424_02262025_011012M.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c493d0a8-305f-4405-9504-63688e73adb7",
+        "yes",
+        "54",
+        "ocd-vote/010ba5a7-107a-4d2f-b62b-2317976af3e9"
+      ],
+      [
+        "87156d4e-33a6-40f4-8bbc-1d5c7015fe21",
+        "no",
+        "0",
+        "ocd-vote/010ba5a7-107a-4d2f-b62b-2317976af3e9"
+      ],
+      [
+        "422f6f4b-5656-40df-b183-c1ee8a8bb522",
+        "other",
+        "0",
+        "ocd-vote/010ba5a7-107a-4d2f-b62b-2317976af3e9"
+      ],
+      [
+        "6a151a1e-bebc-4b49-a010-e91a30a69078",
+        "excused",
+        "0",
+        "ocd-vote/010ba5a7-107a-4d2f-b62b-2317976af3e9"
+      ],
+      [
+        "d9e3ebdf-c0b3-43b0-add8-33c09b4353fc",
+        "absent",
+        "0",
+        "ocd-vote/010ba5a7-107a-4d2f-b62b-2317976af3e9"
+      ],
+      [
+        "cb6f1623-9711-4b77-a848-64660e30a140",
+        "not voting",
+        "4",
+        "ocd-vote/010ba5a7-107a-4d2f-b62b-2317976af3e9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-23 18:04:06.139736+00",
+      "2026-10-28 00:23:21.333719+00",
+      "{}",
+      "ocd-bill/294abe70-47fb-47d8-95e9-d089541f3ec3",
+      "AM 1030424",
+      "APPOINT-EILEEN CHIN",
+      "{appointment}",
+      "{}",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2025-01-23",
+      "2025-02-26",
+      "Appointment Confirmed",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

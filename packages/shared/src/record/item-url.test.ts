@@ -315,6 +315,33 @@ describe('the record targets', () => {
     });
   });
 
+  it('a vote in a local body round-trips; a local key that is not an event item is null', () => {
+    const local = 'legistar:fixture-city:91001';
+    const path = itemUrl({
+      ...PERSON,
+      targetType: 'member_vote',
+      targetKey: `${local}|${PERSON_KEY}`,
+      issueId: ISSUE,
+    });
+    expect(path).toBe(
+      '/c/fixture-person-1/record/defund-israel?vote=legistar%3Afixture-city%3A91001',
+    );
+    expect(parseItemUrl(ORIGIN + path, ORIGIN)).toEqual({
+      ...PARSED_PERSON,
+      targetType: 'member_vote',
+      targetKey: null,
+      rollCallKey: local,
+    });
+    const base = `${ORIGIN}/c/fixture-person-1/record/defund-israel`;
+    for (const vote of [
+      'legistar:fixture-city',
+      'legistar:fixture-city:9x',
+      'legistar:Fixture:1',
+    ]) {
+      expect(parseItemUrl(`${base}?vote=${encodeURIComponent(vote)}`, ORIGIN), vote).toBeNull();
+    }
+  });
+
   it('a person key holding a bar keeps its roll call', () => {
     const path = itemUrl({
       ...PERSON,

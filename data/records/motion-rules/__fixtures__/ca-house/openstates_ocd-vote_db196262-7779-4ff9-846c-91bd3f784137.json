@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-15 09:42:36.475158+00",
+      "2026-05-15 09:42:36.475189+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/db196262-7779-4ff9-846c-91bd3f784137",
+      "",
+      "Amend, and re-refer to the Committee on [Appropriations]",
+      "{}",
+      "2026-05-14T07:00:00+00:00",
+      "pass",
+      "ocd-bill/a977774c-d1a4-4170-8f6b-4af59d7f02b2",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260AB2729#1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "75d96794-9667-4e5c-b1a1-2befd493fb9f",
+        "yes",
+        "11",
+        "ocd-vote/db196262-7779-4ff9-846c-91bd3f784137"
+      ],
+      [
+        "045efc61-4708-4406-84c1-81b2a99fdaa4",
+        "no",
+        "4",
+        "ocd-vote/db196262-7779-4ff9-846c-91bd3f784137"
+      ],
+      [
+        "e63c0c6c-d36a-43cb-b0ef-799d580c3788",
+        "other",
+        "0",
+        "ocd-vote/db196262-7779-4ff9-846c-91bd3f784137"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-21 08:48:31.637247+00",
+      "2026-10-27 17:17:06.190025+00",
+      "{\"tags\": [\"fiscal committee\", \"urgency\"], \"impact_clause\": \"An act to add Section 14199.5 to the Welfare and Institutions Code, relating to Medi-Cal, making an appropriation therefor, and declaring the urgency thereof, to take effect immediately.\"}",
+      "ocd-bill/a977774c-d1a4-4170-8f6b-4af59d7f02b2",
+      "AB 2729",
+      "Medi-Cal: Employer Responsibility for Medi-Cal Trust Fund.",
+      "{bill,appropriation}",
+      "{EmployerResponsibilityforMedi-CalTrustFund,Medi-Cal}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2026-02-20",
+      "2026-05-19",
+      "Re-referred to Com. on APPR.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ba06f9c5-78c6-4161-b1fc-50c3bc56781c",
+        "AB2729",
+        "",
+        "ocd-bill/a977774c-d1a4-4170-8f6b-4af59d7f02b2",
+        "{}",
+        ""
+      ],
+      [
+        "cd7dc9ef-5195-4306-ac7f-4933703b5fec",
+        "02/20/26 - Introduced",
+        "2026-02-20",
+        "ocd-bill/a977774c-d1a4-4170-8f6b-4af59d7f02b2",
+        "{}",
+        ""
+      ],
+      [
+        "fa84567d-96c7-4545-a3ae-9cd69409d9cb",
+        "03/19/26 - Amended Assembly",
+        "2026-03-19",
+        "ocd-bill/a977774c-d1a4-4170-8f6b-4af59d7f02b2",
+        "{}",
+        ""
+      ],
+      [
+        "1a5b846e-2b89-4ded-bc3f-c5e6219a5cbd",
+        "05/18/26 - Amended Assembly",
+        "2026-05-18",
+        "ocd-bill/a977774c-d1a4-4170-8f6b-4af59d7f02b2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

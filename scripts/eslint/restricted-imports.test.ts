@@ -274,6 +274,18 @@ const CASES: Case[] = [
     fails: false,
   },
   {
+    row: 'mobile',
+    file: 'apps/mobile/src/lib/x.ts',
+    code: "import { renderCardPng } from '@citizenrun/cards/server';\nexport { renderCardPng };",
+    fails: true,
+  },
+  {
+    row: 'mobile',
+    file: 'apps/mobile/src/ui/x.tsx',
+    code: "import type { PreviewLink } from '@citizenrun/cards/server';\nexport type L = PreviewLink;",
+    fails: true,
+  },
+  {
     row: 'mobile-node',
     file: 'apps/mobile/src/lib/x.ts',
     code: "import 'node:path';",
@@ -397,6 +409,48 @@ const CASES: Case[] = [
     row: 'mobile-ui',
     file: 'apps/mobile/src/features/x/a.ts',
     code: "import '@/features/office';",
+    fails: false,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/view-models/use-x.ts',
+    code: "import '@/features/office/fixtures';",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/index.ts',
+    code: "export * as xFixtures from './view-models/x.fixtures';",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/screens/a.tsx',
+    code: "import '@/lib/view-models/__fixtures__/civic';",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/screens/a.tsx',
+    code: "import { HelloCard } from '@citizenrun/cards/hello';\nexport { HelloCard };",
+    fails: true,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/dev/screen-fixtures.ts',
+    code: "import '@/features/office/fixtures';",
+    fails: false,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/fixtures.ts',
+    code: "export * as xFixtures from './view-models/x.fixtures';",
+    fails: false,
+  },
+  {
+    row: 'mobile-fixtures',
+    file: 'apps/mobile/src/features/x/view-models/x.fixtures.ts',
+    code: "import '@/lib/view-models/__fixtures__/civic';",
     fails: false,
   },
   {
@@ -906,6 +960,9 @@ describe('restricted imports', () => {
       imports('feature-office'),
     );
     expect(reports(configs, file, "import '@/features/office/view-models/a';")).not.toContain(
+      imports('feature-office'),
+    );
+    expect(reports(configs, file, "import '@/features/explore/fixtures';")).not.toContain(
       imports('feature-office'),
     );
   });

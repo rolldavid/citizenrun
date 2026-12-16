@@ -21,7 +21,7 @@ import {
   setRecordScopeRule,
 } from '@citizenrun/db/testing';
 import type { FamilyRef, RecordRef } from '@citizenrun/db/testing';
-import { countClaim } from '@citizenrun/shared/record';
+import { countClaim, measureSlug, textVersionCode } from '@citizenrun/shared/record';
 import type { CountedVote, MemberVoteOption, YesMeans } from '@citizenrun/shared/record';
 import type { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -882,6 +882,147 @@ export async function insertM16RecordFixture(
     stateSenateOfficeId: senateOffice.id,
     localBodyId: local.id,
     localMeasures,
+  };
+}
+
+export type LocalRecordFixture = {
+  bodyId: string;
+  bodyKey: string;
+  /** The council's one official host, the host a dispute of its rows cites. */
+  officialHost: string;
+  member: Person;
+  other: Person;
+  issueId: string;
+  measure: { id: string; key: string; slug: string };
+  rollCallId: string;
+  rollCallKey: string;
+};
+
+const LOCAL_HOST = 'council.fixture.example.test';
+
+/**
+ * A local body beside the shared fixture: the fixture city's council in `ZZ`, keyed
+ * `legistar:fixture-city` (L-record-keys) and `listed`, with two members seated on its council
+ * office; one matter with a text version and a tag-only label, as a local body's matters are
+ * labelled; the council's contested vote on it with the first member's yes and the second's no;
+ * and both members' complete rows.
+ */
+export async function insertLocalRecordFixture(db: Db): Promise<LocalRecordFixture> {
+  const city = await insertJurisdiction(db, { kind: 'city', state: 'ZZ' });
+  const office = await insertOffice(db, {
+    jurisdictionId: city.id,
+    officeTypeId: 'city-council',
+    seats: 2,
+  });
+  const body = await insertRecordBody(db, {
+    sourceKey: LOCAL_BODY_KEY,
+    name: 'Fixture City Council',
+    tier: 'local',
+    scope: 'ZZ',
+    state: 'ZZ',
+    officeTypeIds: ['city-council'],
+    jurisdictionId: city.id,
+    legistarClient: 'fixture-city',
+    stage: 'listed',
+    listedOn: '2026-06-01',
+    windowFrom: WINDOW_FROM,
+    asOf: AS_OF,
+    officialHosts: [LOCAL_HOST],
+  });
+  const bodyRef: RecordRef = { id: body.id, sourceKey: body.sourceKey };
+  const member = personOf(
+    await insertPerson(db, {
+      name: 'Fixture Council Member A',
+      firstName: 'Fixture',
+      lastName: 'Council Member A',
+    }),
+  );
+  const other = personOf(
+    await insertPerson(db, {
+      name: 'Fixture Council Member B',
+      firstName: 'Fixture',
+      lastName: 'Council Member B',
+    }),
+  );
+  for (const person of [member, other]) {
+    await insertOfficeholder(db, { personId: person.id, officeId: office.id });
+  }
+
+  const measureKey = `${LOCAL_BODY_KEY}:81001`;
+  const measure = await insertMeasure(db, {
+    sourceKey: measureKey,
+    slug: measureSlug('ZZ', '2025', 'Ord 1', measureKey),
+    scope: 'ZZ',
+    bodyId: body.id,
+    session: '2025',
+    identifier: 'Ord 1',
+    measureType: 'local_matter',
+    title: 'Fixture ordinance 1',
+    sourceUrl: `https://${LOCAL_HOST}/matters/81001`,
+  });
+  const measureRef: RecordRef = { id: measure.id, sourceKey: measure.sourceKey };
+  const textSha256 = 'a'.repeat(64);
+  const version = await insertMeasureVersion(db, {
+    measure: measureRef,
+    versionCode: textVersionCode(textSha256),
+    textSha256,
+  });
+  const family = await insertIssueFamily(db, { issueId: FIXTURE_RECORD_ISSUE_ID });
+  await insertMeasureLabel(db, {
+    version: { id: version.id, sourceKey: version.sourceKey, measureId: measure.id },
+    family: { id: family.id, sourceKey: family.sourceKey, issueId: family.issueId },
+    sourceKey: `${version.sourceKey}|${FIXTURE_RECORD_ISSUE_ID}|`,
+    familyId: null,
+    yesMeans: null,
+    clean: null,
+    binding: null,
+    method: 'tag_only',
+    status: 'tagged',
+    rubricVersion: null,
+  });
+  const rollCall = await insertRollCall(db, {
+    body: bodyRef,
+    measure: measureRef,
+    version: { id: version.id, sourceKey: version.sourceKey },
+    sourceKey: `${LOCAL_BODY_KEY}:91001`,
+    session: '2025',
+    rollNumber: '91001',
+    voteDate: '2025-03-10',
+    motionText: 'Adopt the fixture ordinance',
+    yesCount: 5,
+    noCount: 2,
+    result: 'Adopted',
+    sourceUrl: `https://${LOCAL_HOST}/event-items/91001`,
+  });
+  for (const [person, option] of [
+    [member, 'yes'],
+    [other, 'no'],
+  ] as const) {
+    await insertMemberVote(db, {
+      rollCall: { id: rollCall.id, measureVersionId: null },
+      person: refOf(person),
+      option,
+    });
+    await insertRecordBodyMember(db, {
+      body: bodyRef,
+      person: refOf(person),
+      firstDay: WINDOW_FROM,
+      rollCallsInService: 1,
+      rollCallsLinked: 1,
+      complete: true,
+      votesCast: 1,
+    });
+  }
+  return {
+    bodyId: body.id,
+    bodyKey: LOCAL_BODY_KEY,
+    officialHost: LOCAL_HOST,
+    member,
+    other,
+    issueId: FIXTURE_RECORD_ISSUE_ID,
+    measure: { id: measure.id, key: measure.sourceKey, slug: measure.slug },
+    rollCallId: rollCall.id,
+    rollCallKey: rollCall.sourceKey,
   };
 }
 

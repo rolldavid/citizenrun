@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-01 03:36:51.173306+00",
+      "2023-03-01 03:36:51.173321+00",
+      "{}",
+      "ocd-vote/04d4c19e-3f60-4c1f-8dd3-a11d64615d99",
+      "",
+      "SB 390 - Messmer - 3rd Reading",
+      "{passage}",
+      "2023-02-28T15:03:44-05:00",
+      "pass",
+      "ocd-bill/9928f7ae-e51b-4da6-b8d0-ae4aec124dac",
+      null,
+      "8121d749-5356-4364-be42-9e9266a7c0c5",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ac68c8e8-2e79-46e1-bbcc-454a7e8b6c92",
+        "yes",
+        "36",
+        "ocd-vote/04d4c19e-3f60-4c1f-8dd3-a11d64615d99"
+      ],
+      [
+        "acad2af7-77d2-4e49-a08f-10f9c8993b6d",
+        "no",
+        "12",
+        "ocd-vote/04d4c19e-3f60-4c1f-8dd3-a11d64615d99"
+      ],
+      [
+        "68292f58-e047-4ee5-b75d-d4af9eba6e3a",
+        "excused",
+        "1",
+        "ocd-vote/04d4c19e-3f60-4c1f-8dd3-a11d64615d99"
+      ],
+      [
+        "c9790ab6-da00-4c5c-8329-23ee278b9f1b",
+        "not voting",
+        "1",
+        "ocd-vote/04d4c19e-3f60-4c1f-8dd3-a11d64615d99"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-19 05:47:15.553219+00",
+      "2023-11-19 09:28:30.121344+00",
+      "{}",
+      "ocd-bill/9928f7ae-e51b-4da6-b8d0-ae4aec124dac",
+      "SB 390",
+      "Commercial solar and wind energy ready communities.",
+      "{bill}",
+      "{\"BUDGETS AND APPROPRIATIONS\",\"ECONOMIC DEVELOPMENT CORPORATION, INDIANA\",ENERGY,\"ENVIRONMENT generally\",\"LOCAL GOVERNMENT\"}",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "8121d749-5356-4364-be42-9e9266a7c0c5",
+      "2023-01-19",
+      "2023-04-20",
+      "Public Law 50",
+      "2023-04-17",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c7fa38cb-614d-48a5-bf49-0a3e3f20631a",
+        "Enrolled Senate Bill (S)",
+        "2023-04-05",
+        "ocd-bill/9928f7ae-e51b-4da6-b8d0-ae4aec124dac",
+        "{}",
+        ""
+      ],
+      [
+        "7a17a5f2-a869-49bf-970f-40db2e43ab4e",
+        "Introduced Senate Bill (S)",
+        "2023-01-18",
+        "ocd-bill/9928f7ae-e51b-4da6-b8d0-ae4aec124dac",
+        "{}",
+        ""
+      ],
+      [
+        "19b640e7-e7b8-4464-bc37-b9c02e7d17e2",
+        "Senate Bill (S)",
+        "2023-02-23",
+        "ocd-bill/9928f7ae-e51b-4da6-b8d0-ae4aec124dac",
+        "{}",
+        ""
+      ],
+      [
+        "0ed491e0-7e43-480d-a87b-7372d5cad60d",
+        "Engrossed Senate Bill (S)",
+        "2023-02-27",
+        "ocd-bill/9928f7ae-e51b-4da6-b8d0-ae4aec124dac",
+        "{}",
+        ""
+      ],
+      [
+        "c8c4be00-bc6e-4420-bab5-422ce6492a61",
+        "Senate Bill (H)",
+        "2023-03-21",
+        "ocd-bill/9928f7ae-e51b-4da6-b8d0-ae4aec124dac",
+        "{}",
+        ""
+      ],
+      [
+        "6d84aced-caa7-43f8-8558-ddb096a305c1",
+        "Engrossed Senate Bill (H)",
+        "2023-03-27",
+        "ocd-bill/9928f7ae-e51b-4da6-b8d0-ae4aec124dac",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

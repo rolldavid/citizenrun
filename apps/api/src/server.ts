@@ -1,6 +1,7 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from '@hono/node-server';
+import { assertFontFiles } from '@citizenrun/cards/server';
 import { EnvError, createLogger } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { createApp } from './app.ts';
@@ -23,6 +24,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const defaultWebDistDir = resolve(here, '../../mobile/dist');
 // The legal documents, at the same relative path from src/server.ts and dist/server.js.
 const documentsDir = fileURLToPath(new URL('../assets/documents/', import.meta.url));
+// The card fonts, one folder below apps/api in src/ and dist/ alike; the image copies them to the
+// same place.
+const fontDir = fileURLToPath(new URL('../../../packages/cards/assets/fonts/', import.meta.url));
 
 function readEnv(): ApiEnv {
   try {
@@ -38,9 +42,16 @@ function readEnv(): ApiEnv {
 }
 
 async function start(env: ApiEnv, logger: Logger): Promise<void> {
+  // The share images render with these four files only; a missing or changed one stops the start.
+  try {
+    assertFontFiles(fontDir);
+  } catch (error) {
+    logger.error('api.fonts_invalid', { errorClass: errorClassOf(error) });
+    process.exit(1);
+  }
   let runtime: Awaited<ReturnType<typeof createDeps>>;
   try {
-    runtime = await createDeps(env, logger, { documentsDir });
+    runtime = await createDeps(env, logger, { documentsDir, fontDir });
   } catch (error) {
     if (error instanceof DocumentError) {
       // The reason and the file name only, never a document's text (E-WEB-06).

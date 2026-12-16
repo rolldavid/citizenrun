@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-08 01:27:23.835548+00",
+      "2024-09-30 12:05:04.485821+00",
+      "{}",
+      "ocd-vote/1401fe90-9da9-47cd-8682-5118636ce495",
+      "",
+      "Local Bills",
+      "{passage}",
+      "2024-03-07T11:36:00-05:00",
+      "pass",
+      "ocd-bill/acea19d9-11b4-4950-85ce-66025c061c9c",
+      null,
+      "f8d53096-2623-49df-a91d-614714a4ceef",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0f323c12-4238-4d8d-9b28-a2d21ab8a50d",
+        "yes",
+        "40",
+        "ocd-vote/1401fe90-9da9-47cd-8682-5118636ce495"
+      ],
+      [
+        "88eae89b-3127-471a-a295-716f9469b93e",
+        "no",
+        "0",
+        "ocd-vote/1401fe90-9da9-47cd-8682-5118636ce495"
+      ],
+      [
+        "f737c6c2-972b-48b3-85da-f22774f955d8",
+        "not voting",
+        "0",
+        "ocd-vote/1401fe90-9da9-47cd-8682-5118636ce495"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-03 17:50:51.221092+00",
+      "2024-07-03 07:21:24.71441+00",
+      "{}",
+      "ocd-bill/acea19d9-11b4-4950-85ce-66025c061c9c",
+      "HB 1117",
+      "City of North Port, Sarasota County",
+      "{bill}",
+      "{\"local bills\"}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "f8d53096-2623-49df-a91d-614714a4ceef",
+      "2024-01-03",
+      "2024-07-02",
+      "Chapter No. 2024-292",
+      "2024-03-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7541fc5c-4f53-4201-9b98-9b3e4f372a9e",
+        "H 1117 Filed",
+        "",
+        "ocd-bill/acea19d9-11b4-4950-85ce-66025c061c9c",
+        "{}",
+        ""
+      ],
+      [
+        "a1cc6087-781c-42ac-a3d7-0eae34f0b1ad",
+        "H 1117 er",
+        "",
+        "ocd-bill/acea19d9-11b4-4950-85ce-66025c061c9c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

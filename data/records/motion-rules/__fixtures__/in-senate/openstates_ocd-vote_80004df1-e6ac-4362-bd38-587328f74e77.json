@@ -1,0 +1,152 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-11 21:25:58.498339+00",
+      "2025-11-18 06:51:25.275651+00",
+      "{}",
+      "ocd-vote/80004df1-e6ac-4362-bd38-587328f74e77",
+      "",
+      "HB 1198 - Crider - 3rd Reading",
+      "{passage}",
+      "2025-03-11T14:27:51-04:00",
+      "pass",
+      "ocd-bill/788aaab1-aef0-4ccc-9d62-dafc476fc173",
+      null,
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "ocd-organization/b8946e05-f621-442a-8352-cc51db92980c",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "817d173d-6ca8-4016-ae60-8811e07d9ae2",
+        "yes",
+        "46",
+        "ocd-vote/80004df1-e6ac-4362-bd38-587328f74e77"
+      ],
+      [
+        "735ecc11-1a09-4dd5-9c1e-cb9bbeb37525",
+        "no",
+        "3",
+        "ocd-vote/80004df1-e6ac-4362-bd38-587328f74e77"
+      ],
+      [
+        "153774c8-2e5a-4906-a27e-872539e2f374",
+        "excused",
+        "0",
+        "ocd-vote/80004df1-e6ac-4362-bd38-587328f74e77"
+      ],
+      [
+        "16e7bc64-81bc-4cb5-86cd-3ee038ed002f",
+        "not voting",
+        "1",
+        "ocd-vote/80004df1-e6ac-4362-bd38-587328f74e77"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-08 16:35:49.699007+00",
+      "2025-10-08 06:46:14.99416+00",
+      "{}",
+      "ocd-bill/788aaab1-aef0-4ccc-9d62-dafc476fc173",
+      "HB 1198",
+      "Local public work projects.",
+      "{bill}",
+      "{\"BOARDS, COMMISSIONS, AND COUNCILS; Generally\",\"HEALTH CARE FACILITIES; Hospitals\",\"LABOR AND EMPLOYMENT; Unemployment\",\"STATE GOVERNMENT; Contracts, Procurements, and Purchases\",\"STATE GOVERNMENT; Public Works and Improvements\",\"TRANSPORTATION; Aircraft\",\"TRANSPORTATION; Infrastructure; Highways, Roads, and Streets\"}",
+      "ocd-organization/10bc85d1-df30-4bb9-a8d0-e158225b4431",
+      "6937904e-4c2a-40fc-be8f-dc482d67c87b",
+      "2025-01-08",
+      "2025-04-16",
+      "Signed by the Governor",
+      "2025-04-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c39641fb-c52f-4682-be47-003c8abe2d0c",
+        "Enrolled House Bill (H)",
+        "",
+        "ocd-bill/788aaab1-aef0-4ccc-9d62-dafc476fc173",
+        "{}",
+        ""
+      ],
+      [
+        "0594583e-8c86-43e8-8e1b-985700ef21ca",
+        "House Bill (H)",
+        "",
+        "ocd-bill/788aaab1-aef0-4ccc-9d62-dafc476fc173",
+        "{}",
+        ""
+      ],
+      [
+        "45c87440-02b1-40c2-89cc-782a6c62fde1",
+        "Engrossed House Bill (S)",
+        "",
+        "ocd-bill/788aaab1-aef0-4ccc-9d62-dafc476fc173",
+        "{}",
+        ""
+      ],
+      [
+        "7702bb51-750b-43f5-adb3-055ddac96655",
+        "Introduced House Bill (H)",
+        "",
+        "ocd-bill/788aaab1-aef0-4ccc-9d62-dafc476fc173",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

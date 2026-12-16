@@ -71,6 +71,7 @@ export type ResultsSourceId =
   | 'mi-sos-results'
   | 'mo-sos-results'
   | 'nd-results'
+  | 'nd-enr-results'
   | 'nh-sos-results'
   | 'nm-sos-results'
   | 'nv-sos-results'

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-26 01:34:44.202416+00",
+      "2024-08-29 18:34:15.235264+00",
+      "{}",
+      "ocd-vote/651925d0-142a-47ec-8175-6b4e5fc3c76f",
+      "",
+      "SM",
+      "{}",
+      "2023-03-07",
+      "pass",
+      "ocd-bill/b8e05f46-e9fe-41eb-b967-3ec62a9d9ae8",
+      null,
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "0",
+      "HB 1 in 152#54059#SM#lower#2023-03-07"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "293fd454-ab5d-41b7-8b6e-543f67f91fda",
+        "yes",
+        "28",
+        "ocd-vote/651925d0-142a-47ec-8175-6b4e5fc3c76f"
+      ],
+      [
+        "a8e32483-1bf6-4f5a-b56a-57fcb580b50d",
+        "no",
+        "13",
+        "ocd-vote/651925d0-142a-47ec-8175-6b4e5fc3c76f"
+      ],
+      [
+        "90db4dc0-0939-4bc2-a542-176d71b4952b",
+        "other",
+        "0",
+        "ocd-vote/651925d0-142a-47ec-8175-6b4e5fc3c76f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-21 00:06:15.557757+00",
+      "2024-11-07 16:30:51.019643+00",
+      "{}",
+      "ocd-bill/b8e05f46-e9fe-41eb-b967-3ec62a9d9ae8",
+      "HB 1",
+      "AN ACT TO AMEND TITLE 16 OF THE DELAWARE CODE RELATING TO MARIJUANA.",
+      "{bill}",
+      "{}",
+      "ocd-organization/378d45a3-b3f9-41d5-b4f1-6fcf2979666c",
+      "16340326-810e-4286-9895-a27fc3e23d4c",
+      "2023-01-20",
+      "2023-04-23",
+      "Enact w/o Sign by Governor",
+      "2023-03-28",
+      "[{\"url\": \"https://legis.delaware.gov/SessionLaws/Chapter/GetPdfDocument?fileAttachmentId=596656\", \"expires\": null, \"citation\": \"Volume 84 Chapter 15\", \"effective\": null, \"publication\": \"The Laws of Delaware\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "54d123b7-ac42-480c-b3c4-81ed8aa391a0",
+        "Bill Text",
+        "",
+        "ocd-bill/b8e05f46-e9fe-41eb-b967-3ec62a9d9ae8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

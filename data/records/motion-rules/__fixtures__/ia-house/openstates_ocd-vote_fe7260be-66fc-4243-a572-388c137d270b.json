@@ -1,0 +1,144 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 06:47:34.979441+00",
+      "2025-01-14 18:16:05.000274+00",
+      "{}",
+      "ocd-vote/fe7260be-66fc-4243-a572-388c137d270b",
+      "",
+      "Shall the bill pass?",
+      "{passage}",
+      "2023-01-26T05:00:00+00:00",
+      "pass",
+      "ocd-bill/a9968262-52d3-402d-999a-514874704f2a",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "373118c6-7010-406a-920b-b7ebda261f47",
+        "yes",
+        "95",
+        "ocd-vote/fe7260be-66fc-4243-a572-388c137d270b"
+      ],
+      [
+        "0c5a34d5-a13b-4777-a751-1d6212d84dbd",
+        "no",
+        "0",
+        "ocd-vote/fe7260be-66fc-4243-a572-388c137d270b"
+      ],
+      [
+        "f240c653-f9f0-4d2f-9800-d0c1cd9b222a",
+        "absent",
+        "5",
+        "ocd-vote/fe7260be-66fc-4243-a572-388c137d270b"
+      ],
+      [
+        "6dda0163-3523-4d00-801a-c3b37853b98c",
+        "abstain",
+        "0",
+        "ocd-vote/fe7260be-66fc-4243-a572-388c137d270b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-23 18:15:29.149873+00",
+      "2023-06-20 05:57:23.551771+00",
+      "{}",
+      "ocd-bill/a9968262-52d3-402d-999a-514874704f2a",
+      "HF 93",
+      "A bill for an act prohibiting specified provisions in agreements between employers and certain mental health professionals and including effective date provisions.",
+      "{bill}",
+      "{\"health-related professions\",\"labor and employment\",\"mental health\",\"salaries and wages\"}",
+      "ocd-organization/bd11534f-0c3b-4321-8d04-6a42f212bf77",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2023-01-23",
+      "2023-06-01",
+      "Signed by Governor.",
+      "2023-04-24",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/90.1/CH0120.pdf\", \"expires\": null, \"citation\": \"Chapter 120\", \"effective\": null, \"publication\": \"IA Acts, 2023-2024\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1e4620d4-4268-4c35-8127-609c0260a9d4",
+        "Enrolled",
+        "",
+        "ocd-bill/a9968262-52d3-402d-999a-514874704f2a",
+        "{}",
+        ""
+      ],
+      [
+        "11b0a7ab-4d58-4749-b034-0f4999603581",
+        "Introduced",
+        "",
+        "ocd-bill/a9968262-52d3-402d-999a-514874704f2a",
+        "{}",
+        ""
+      ],
+      [
+        "f66c4179-611c-4b58-acf1-dbc0f2c6f57a",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/a9968262-52d3-402d-999a-514874704f2a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

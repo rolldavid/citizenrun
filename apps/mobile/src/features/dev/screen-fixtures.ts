@@ -1,67 +1,66 @@
 import { createElement } from 'react';
 import type { ComponentType, ReactElement } from 'react';
 
-import { ActivityScreenView, activityFixtures } from '@/features/activity';
-import {
-  ReauthSheet,
-  SignInScreenView,
-  WelcomeScreenView,
-  reauthFixtures,
-  signInFixtures,
-  welcomeFixtures,
-} from '@/features/auth';
-import { ExploreScreenView, exploreFixtures } from '@/features/explore';
-import { HomeScreenView, homeFixtures } from '@/features/feed';
+import { ActivityScreenView } from '@/features/activity';
+import { activityFixtures } from '@/features/activity/fixtures';
+import { ReauthSheet, SignInScreenView, WelcomeScreenView } from '@/features/auth';
+import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import { ExploreScreenView } from '@/features/explore';
+import { exploreFixtures } from '@/features/explore/fixtures';
+import { HomeScreenView } from '@/features/feed';
+import { homeFixtures } from '@/features/feed/fixtures';
 import {
   CommitteeScreenView,
   FundingSectionScreenView,
   PersonFundingScreenView,
+} from '@/features/funding';
+import {
   committeeFixtures,
   fundingSectionFixtures,
   personFundingFixtures,
   personSectionFixtures,
-} from '@/features/funding';
-import {
-  CorrectionsScreenView,
-  HowWeCountScreenView,
-  correctionsFixtures,
-  howWeCountFixtures,
-} from '@/features/method';
-import { officeFixtures } from '@/features/office';
+} from '@/features/funding/fixtures';
+import { CorrectionsScreenView, HowWeCountScreenView } from '@/features/method';
+import { correctionsFixtures, howWeCountFixtures } from '@/features/method/fixtures';
+import { officeFixtures } from '@/features/office/fixtures';
 import { OfficeScreenView } from '@/features/office/preview';
-import { CreateScreenView, PostScreenView, createFixtures, postFixtures } from '@/features/post';
+import { CreateScreenView, PostScreenView } from '@/features/post';
+import { createFixtures, postFixtures } from '@/features/post/fixtures';
 import {
   OnboardingHandleScreenView,
   OnboardingIssuesScreenView,
   OnboardingLocationScreenView,
   OnboardingPhotoScreenView,
   OnboardingRevealScreenView,
+} from '@/features/onboarding';
+import {
   handleFixtures,
   issuesFixtures,
   locationFixtures,
   photoFixtures,
   revealFixtures,
-} from '@/features/onboarding';
+} from '@/features/onboarding/fixtures';
+import { OwnProfileScreenView, PersonScreenView, UserProfileScreenView } from '@/features/profile';
 import {
-  OwnProfileScreenView,
-  PersonScreenView,
-  UserProfileScreenView,
   ownProfileFixtures,
   personFixtures,
   userProfileFixtures,
-} from '@/features/profile';
+} from '@/features/profile/fixtures';
 import {
   MeasureScreenView,
   PersonRecordScreenView,
   RecordIssueScreenView,
   RecordSectionScreenView,
+} from '@/features/record';
+import {
   measureFixtures,
   personRecordFixtures,
   recordIssueFixtures,
   recordSectionFixtures,
-} from '@/features/record';
-import { RunPlanScreenView, runPlanFixtures } from '@/features/run';
-import { safetyFixtures } from '@/features/safety';
+} from '@/features/record/fixtures';
+import { RunPlanScreenView } from '@/features/run';
+import { runPlanFixtures } from '@/features/run/fixtures';
+import { safetyFixtures } from '@/features/safety/fixtures';
 import {
   SettingsAboutScreenView,
   SettingsAccountScreenView,
@@ -76,6 +75,8 @@ import {
   SettingsPrivacyScreenView,
   SettingsProfileScreenView,
   SettingsScreenView,
+} from '@/features/settings';
+import {
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
@@ -89,7 +90,7 @@ import {
   settingsNotificationsFixtures,
   settingsPrivacyFixtures,
   settingsProfileFixtures,
-} from '@/features/settings';
+} from '@/features/settings/fixtures';
 import {
   AdultsOnlyScreenView,
   AgreementsScreenView,
@@ -100,6 +101,8 @@ import {
   SystemErrorScreenView,
   SystemUpdateScreenView,
   UnavailableInStateScreenView,
+} from '@/features/system';
+import {
   adultsOnlyFixtures,
   agreementsFixtures,
   notFoundFixtures,
@@ -108,7 +111,7 @@ import {
   suspendedFixtures,
   systemErrorFixtures,
   systemUpdateFixtures,
-} from '@/features/system';
+} from '@/features/system/fixtures';
 import type { RootLayoutScreenViewProps, RootViewModel } from '@/features/system';
 import { NowOverrideContext } from '@/lib/now';
 import type { NavItemId } from '@/ui/shells/app-shell';

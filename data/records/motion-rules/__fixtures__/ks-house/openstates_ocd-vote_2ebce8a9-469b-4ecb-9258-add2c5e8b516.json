@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-27 07:20:46.3+00",
+      "2024-01-10 08:59:16.554333+00",
+      "{}",
+      "ocd-vote/2ebce8a9-469b-4ecb-9258-add2c5e8b516",
+      "",
+      "Final Action - Adopted;",
+      "{passage}",
+      "2023-01-26",
+      "pass",
+      "ocd-bill/6758c024-31b5-4267-ac1b-bb5093269965",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20230126111411_989791/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "375d088d-fafd-494f-9f7a-b4f80e62857f",
+        "yes",
+        "80",
+        "ocd-vote/2ebce8a9-469b-4ecb-9258-add2c5e8b516"
+      ],
+      [
+        "27c44ecf-89ff-4fac-8ca6-e43bd3656761",
+        "no",
+        "39",
+        "ocd-vote/2ebce8a9-469b-4ecb-9258-add2c5e8b516"
+      ],
+      [
+        "d960fd10-345d-4509-bb03-e5d5b77707a7",
+        "abstain",
+        "0",
+        "ocd-vote/2ebce8a9-469b-4ecb-9258-add2c5e8b516"
+      ],
+      [
+        "e260e120-8fb3-4c17-980e-aa0cf60a15f7",
+        "absent",
+        "6",
+        "ocd-vote/2ebce8a9-469b-4ecb-9258-add2c5e8b516"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 00:04:58.773473+00",
+      "2024-03-05 03:13:07.763788+00",
+      "{\"status\": \"introduced\"}",
+      "ocd-bill/6758c024-31b5-4267-ac1b-bb5093269965",
+      "HCR 5002",
+      "Providing for joint rules for the House of Representatives and the Senate for the 2023-2024 biennium.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/31d2e44e-f94c-4971-83ea-e1fe29613c73",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "2023-01-09",
+      "2023-02-09",
+      "Enrolled and presented to Secretary of State on Wednesday, February 8, 2023",
+      "2023-02-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

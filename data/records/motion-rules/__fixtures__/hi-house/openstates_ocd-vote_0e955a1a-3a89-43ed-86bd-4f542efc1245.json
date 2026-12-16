@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-31 07:30:37.105377+00",
+      "2026-10-31 07:30:37.105438+00",
+      "{}",
+      "ocd-vote/0e955a1a-3a89-43ed-86bd-4f542efc1245",
+      "",
+      "Passed Third Reading.",
+      "{passage}",
+      "2026-03-06",
+      "pass",
+      "ocd-bill/91e66697-ea80-43cf-a2d4-1b6c81cdabfa",
+      null,
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "0",
+      "41#HB2050#2026-03-06#Passed Third Reading with Representative(s) Matsumoto, Shimizu voting aye with reservations; Representative(s) Alcos, Garcia, Gedeon, Kitagawa, Lee, M., Muraoka, Pierick, Reyes Oda voting no (8) and Representative(s) Perruso, Quinlan, Sayama excused (3).  Transmitted to Senate."
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2ed974ad-45eb-4856-81fd-439b461fb214",
+        "yes",
+        "39",
+        "ocd-vote/0e955a1a-3a89-43ed-86bd-4f542efc1245"
+      ],
+      [
+        "dc66edfc-9f8c-435a-b2cf-ffe4fbe1507d",
+        "no",
+        "8",
+        "ocd-vote/0e955a1a-3a89-43ed-86bd-4f542efc1245"
+      ],
+      [
+        "d781eab0-842d-4a87-8d77-9715d6c72d64",
+        "not voting",
+        "3",
+        "ocd-vote/0e955a1a-3a89-43ed-86bd-4f542efc1245"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-24 13:19:27.282281+00",
+      "2026-11-26 06:50:12.69917+00",
+      "{\"current_referral\": \"JDC, WAM\"}",
+      "ocd-bill/91e66697-ea80-43cf-a2d4-1b6c81cdabfa",
+      "HB 2050",
+      "RELATING TO PARTIAL PUBLIC FINANCING OF ELECTIONS.",
+      "{bill}",
+      "{\"Appropriation ($)\",\"Campaign Spending Commission Package\",\"Partial Public Financing\"}",
+      "ocd-organization/52cba4e0-aaeb-4d15-944b-089d559e97b6",
+      "1c2b07a7-277e-43e3-8736-4b3bd0a8ce4f",
+      "2026-01-23",
+      "2026-06-24",
+      "Act 136, 06/24/2026 (Gov. Msg. No. 1237).",
+      "2026-05-06",
+      "[{\"url\": \"https://capitol.hawaii.gov/sessions/session2026/bills/GM1237_.PDF\", \"expires\": null, \"citation\": \"136\", \"effective\": null, \"publication\": \"Hawaii 2026 Acts\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4e4c2c30-a581-4d7a-9583-f953c9768840",
+        "HB2050_CD1",
+        "",
+        "ocd-bill/91e66697-ea80-43cf-a2d4-1b6c81cdabfa",
+        "{}",
+        ""
+      ],
+      [
+        "9dff897a-a510-4a6d-bb0f-99a001b1cff3",
+        "HB2050_SD1",
+        "",
+        "ocd-bill/91e66697-ea80-43cf-a2d4-1b6c81cdabfa",
+        "{}",
+        ""
+      ],
+      [
+        "4ad34d62-d525-4cac-9302-82aa2952fb22",
+        "HB2050_HD1",
+        "",
+        "ocd-bill/91e66697-ea80-43cf-a2d4-1b6c81cdabfa",
+        "{}",
+        ""
+      ],
+      [
+        "a1918243-449e-4675-adad-84397edef96c",
+        "HB2050",
+        "",
+        "ocd-bill/91e66697-ea80-43cf-a2d4-1b6c81cdabfa",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

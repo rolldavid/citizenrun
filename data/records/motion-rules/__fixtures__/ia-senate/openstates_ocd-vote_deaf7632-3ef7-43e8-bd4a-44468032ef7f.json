@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-25 00:43:37.398744+00",
+      "2026-11-29 07:46:25.27918+00",
+      "{}",
+      "ocd-vote/deaf7632-3ef7-43e8-bd4a-44468032ef7f",
+      "",
+      "Shall the bill be moved to the Unfinished Business Calendar?",
+      "{}",
+      "2026-03-24T05:00:00+00:00",
+      "pass",
+      "ocd-bill/f3e8d833-9428-4d98-bc4c-fd1c4600fafd",
+      null,
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9d2f4bd8-f91a-4274-b024-2261c3f5c85c",
+        "yes",
+        "31",
+        "ocd-vote/deaf7632-3ef7-43e8-bd4a-44468032ef7f"
+      ],
+      [
+        "7f326734-62a4-43d2-a524-5d192c65926a",
+        "no",
+        "15",
+        "ocd-vote/deaf7632-3ef7-43e8-bd4a-44468032ef7f"
+      ],
+      [
+        "16d2d5d6-4780-4712-98ab-ff4d33978689",
+        "absent",
+        "4",
+        "ocd-vote/deaf7632-3ef7-43e8-bd4a-44468032ef7f"
+      ],
+      [
+        "3c9bd9cf-f5c0-4903-a0fd-4c034d231202",
+        "abstain",
+        "0",
+        "ocd-vote/deaf7632-3ef7-43e8-bd4a-44468032ef7f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-05 10:16:30.848286+00",
+      "2026-10-31 16:59:35.690103+00",
+      "{}",
+      "ocd-bill/f3e8d833-9428-4d98-bc4c-fd1c4600fafd",
+      "SF 2464",
+      "A bill for an act relating to state finances by modifying the taxes imposed on health maintenance organizations, making transfers from the taxpayer relief fund, making and supplementing appropriations to the department of health and human services, and including effective date, contingent effective date, and retroactive applicability provisions.",
+      "{bill}",
+      "{\"administration and regulation appropriations\",appropriations,\"health and human services appropriations\",\"health and human services department\",\"health maintenance organizations\",\"insurance companies taxes\",\"insurance division\",relief,\"revenue department\",\"statute of limitations\",taxation}",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "fbb80d5c-c2fe-4886-ad7a-4fb5eed14326",
+      "2026-03-04",
+      "2026-03-24",
+      "Withdrawn.",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "dbda95f2-59bb-449d-a148-fd3fb7fb4082",
+        "Introduced",
+        "",
+        "ocd-bill/f3e8d833-9428-4d98-bc4c-fd1c4600fafd",
+        "{}",
+        ""
+      ],
+      [
+        "80f980c0-68bf-4c11-b45a-fda9726fd3bd",
+        "Amendment S-5125",
+        "",
+        "ocd-bill/f3e8d833-9428-4d98-bc4c-fd1c4600fafd",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

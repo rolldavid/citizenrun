@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-16 02:53:26.794518+00",
+      "2024-04-16 02:53:26.794545+00",
+      "{}",
+      "ocd-vote/521b7feb-6507-4697-87d5-aecedf29e1f8",
+      "",
+      "Senate Roll Call Vote",
+      "{passage}",
+      "2024-03-25",
+      "pass",
+      "ocd-bill/635c1a33-566b-4470-82b3-c543a3c987ef",
+      null,
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "0",
+      "https://www.cga.ct.gov/2024/vote/s/pdf/2024SV-00020-R00SR00007-SV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ebddae1a-e3f2-4ddc-b658-51c6887d98ee",
+        "yes",
+        "21",
+        "ocd-vote/521b7feb-6507-4697-87d5-aecedf29e1f8"
+      ],
+      [
+        "40e46201-f6a3-42be-b5c2-47b7c304d2d9",
+        "no",
+        "11",
+        "ocd-vote/521b7feb-6507-4697-87d5-aecedf29e1f8"
+      ],
+      [
+        "e3ebcc0e-35a9-43bd-a900-ee4dc33dc02d",
+        "absent",
+        "4",
+        "ocd-vote/521b7feb-6507-4697-87d5-aecedf29e1f8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-06 17:16:34.903753+00",
+      "2025-01-06 13:36:55.95477+00",
+      "{}",
+      "ocd-bill/635c1a33-566b-4470-82b3-c543a3c987ef",
+      "SR 7",
+      "RESOLUTION PROPOSING APPROVAL OF A MEMORANDUM OF AGREEMENT BETWEEN THE PCA WORKFORCE COUNCIL AND THE NEW ENGLAND HEALTH CARE EMPLOYEES UNION, DISTRICT 1199, SEIU.",
+      "{resolution}",
+      "{\"Collective bargaining\",\"Labor unions - Named\"}",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "4874a85f-c51f-4737-b743-cc000c4eedd8",
+      "2024-03-05",
+      "2024-03-25",
+      "ADOPTED, SENATE",
+      "2024-03-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f0ca2086-9cc6-4245-8697-dbba64d28d27",
+        "File No. 87",
+        "",
+        "ocd-bill/635c1a33-566b-4470-82b3-c543a3c987ef",
+        "{}",
+        ""
+      ],
+      [
+        "208dbb27-f594-488f-8a9a-82e27f0b6434",
+        "APP Senate Favorable Resolution",
+        "",
+        "ocd-bill/635c1a33-566b-4470-82b3-c543a3c987ef",
+        "{}",
+        ""
+      ],
+      [
+        "0a419ef4-04e5-4c7d-ae43-bb826de43532",
+        "Senate Resolution",
+        "",
+        "ocd-bill/635c1a33-566b-4470-82b3-c543a3c987ef",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,170 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-19 02:29:38.206861+00",
+      "2026-11-10 09:56:18.429706+00",
+      "{}",
+      "ocd-vote/04da3678-6d01-4a29-ab83-de89a7cefd41",
+      "",
+      "Adopt the first report of the first conference committee on SB 26-193.",
+      "{passage}",
+      "2026-05-13",
+      "pass",
+      "ocd-bill/fce65c9a-1640-4083-b635-4f44a4db4d9c",
+      null,
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "58eff9cf-086e-4c3a-92b5-3ffc5569654f",
+        "yes",
+        "5",
+        "ocd-vote/04da3678-6d01-4a29-ab83-de89a7cefd41"
+      ],
+      [
+        "f1dad804-d319-4551-b014-4108ca5e1d6e",
+        "no",
+        "1",
+        "ocd-vote/04da3678-6d01-4a29-ab83-de89a7cefd41"
+      ],
+      [
+        "562b4966-7a79-4555-a1a4-fcdc603ce955",
+        "other",
+        "0",
+        "ocd-vote/04da3678-6d01-4a29-ab83-de89a7cefd41"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-05-07 02:01:54.888019+00",
+      "2026-08-03 18:13:06.299387+00",
+      "{}",
+      "ocd-bill/fce65c9a-1640-4083-b635-4f44a4db4d9c",
+      "SB 193",
+      "Local Ordinances & State Employees",
+      "{bill}",
+      "{\"Labor & Employment\",\"State Government\"}",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "93c22b92-9ccf-4547-9a58-9f4bf14eae91",
+      "2026-05-06",
+      "2026-06-02",
+      "Governor Signed",
+      "2026-05-26",
+      "[{\"url\": \"https://leg.colorado.gov/laws/session-laws/SB26-193/317/download\", \"expires\": null, \"citation\": \"Chapter: 317 Local Ordinances & State Employees\", \"effective\": \"2026-06-02\", \"publication\": \"Colorado Session Laws of 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5a331c7f-5ebd-49a4-b431-b9f26e6727ed",
+        "Signed Act",
+        "2026-06-03",
+        "ocd-bill/fce65c9a-1640-4083-b635-4f44a4db4d9c",
+        "{}",
+        ""
+      ],
+      [
+        "b0137c0a-7ddd-42cd-9584-9458b836b24c",
+        "Final Act",
+        "2026-05-21",
+        "ocd-bill/fce65c9a-1640-4083-b635-4f44a4db4d9c",
+        "{}",
+        ""
+      ],
+      [
+        "ee571302-283c-41a6-af60-e30c83a87609",
+        "Rerevised",
+        "2026-05-11",
+        "ocd-bill/fce65c9a-1640-4083-b635-4f44a4db4d9c",
+        "{}",
+        ""
+      ],
+      [
+        "bfec532e-003d-41f0-9b0a-2b7ddb60b0a8",
+        "Revised",
+        "2026-05-09",
+        "ocd-bill/fce65c9a-1640-4083-b635-4f44a4db4d9c",
+        "{}",
+        ""
+      ],
+      [
+        "6e9637fe-99e3-4728-b3a0-b1411819d5d5",
+        "Reengrossed",
+        "2026-05-08",
+        "ocd-bill/fce65c9a-1640-4083-b635-4f44a4db4d9c",
+        "{}",
+        ""
+      ],
+      [
+        "0c9122b0-3ba3-4975-9b8b-7368075ed5df",
+        "Engrossed",
+        "2026-05-07",
+        "ocd-bill/fce65c9a-1640-4083-b635-4f44a4db4d9c",
+        "{}",
+        ""
+      ],
+      [
+        "c5a1bd5f-8bf8-4c1f-bfbb-bde13d9ad7e8",
+        "Introduced",
+        "2026-05-06",
+        "ocd-bill/fce65c9a-1640-4083-b635-4f44a4db4d9c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -979,6 +979,158 @@ export function addRollCallSix(w: RecordsFixtureWorld, rows: Rows, a: string | n
   }
 }
 
+// A local body ---------------------------------------------------------------------------------
+
+/** The fixture city's client slug, and its council's body key (12a section 1.3: `legistar:<client>`). */
+export const FIXTURE_LOCAL_CLIENT = 'fixture-city';
+export const FIXTURE_LOCAL_BODY = `legistar:${FIXTURE_LOCAL_CLIENT}`;
+/** The local body's matters and votes. */
+export const LOCAL_MEASURES = 2;
+
+/** The key of the fixture city's matter `n`: `legistar:<client>:<matter id>`. */
+export function localMeasureKeyOf(n: number): string {
+  return `${FIXTURE_LOCAL_BODY}:${String(81000 + n)}`;
+}
+/** The key of matter `n`'s one version: no source version code, so `t` and 12 hex. */
+export function localVersionKeyOf(n: number): string {
+  return `${localMeasureKeyOf(n)}@t${pad(n, 12)}`;
+}
+/** The key of the fixture city's event item `n`, the council's vote on matter `n`. */
+export function localRollCallKeyOf(n: number): string {
+  return `${FIXTURE_LOCAL_BODY}:${String(91000 + n)}`;
+}
+
+/** The fixture city's council: a listed local body of the fixture state in `jurisdictionKey`. */
+export function localBodyRow(
+  jurisdictionKey: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return bodyRow(FIXTURE_LOCAL_BODY, {
+    name: 'Fixture City Council',
+    tier: 'local',
+    office_type_ids: ['city-council'],
+    jurisdiction_key: jurisdictionKey,
+    legistar_client: FIXTURE_LOCAL_CLIENT,
+    sort: 30,
+    ...overrides,
+  });
+}
+
+export function localMeasureRow(n: number, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  const key = localMeasureKeyOf(n);
+  const identifier = `Ord ${String(n)}`;
+  return measureRow(n, {
+    source_key: key,
+    slug: measureSlug('ZZ', '2025', identifier, key),
+    body_key: FIXTURE_LOCAL_BODY,
+    identifier,
+    measure_type: 'local_matter',
+    title: `Fixture ordinance ${String(n)}`,
+    source_url: `https://${HOST}/matters/${String(n)}`,
+    ...overrides,
+  });
+}
+
+export function localVersionRow(n: number, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return versionRow(n, {
+    source_key: localVersionKeyOf(n),
+    measure_key: localMeasureKeyOf(n),
+    ...overrides,
+  });
+}
+
+/** Matter `n`'s tag-only label on `issueId`, the label a local body's matters take. */
+export function localLabelRow(
+  n: number,
+  issueId: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: `${localVersionKeyOf(n)}|${issueId}|`,
+    version_key: localVersionKeyOf(n),
+    measure_key: localMeasureKeyOf(n),
+    issue_id: issueId,
+    family_id: null,
+    country: null,
+    yes_means: null,
+    clean: null,
+    clean_quote: null,
+    binding: null,
+    quote: `Fixture ordinance text ${String(n)}`,
+    quote_source: 'text',
+    method: 'tag_only',
+    status: 'tagged',
+    rubric_version: null,
+    model: 'fixture-model',
+    audited_on: null,
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+    ...overrides,
+  };
+}
+
+/** The council's contested vote to adopt matter `n`, tied to its one version. */
+export function localRollCallRow(n: number, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return rollCallRow(n, {
+    source_key: localRollCallKeyOf(n),
+    body_key: FIXTURE_LOCAL_BODY,
+    measure_key: localMeasureKeyOf(n),
+    version_key: localVersionKeyOf(n),
+    motion_text: 'Adopt the fixture ordinance',
+    yes_count: 5,
+    no_count: 2,
+    result: 'Adopted',
+    source_url: `https://${HOST}/event-items/${String(n)}`,
+    ...overrides,
+  });
+}
+
+export function localMemberVoteRow(n: number, personKey: string, option: string): Record<string, unknown> {
+  const rollCall = localRollCallKeyOf(n);
+  return {
+    source_key: `${rollCall}|${personKey}`,
+    roll_call_key: rollCall,
+    person_key: personKey,
+    option,
+  };
+}
+
+/** A current, complete council member who cast both votes. */
+export function localMemberRow(personKey: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    ...memberRow(FIXTURE_HOUSE, personKey),
+    source_key: `${FIXTURE_LOCAL_BODY}|${personKey}`,
+    body_key: FIXTURE_LOCAL_BODY,
+    roll_calls_in_service: LOCAL_MEASURES,
+    roll_calls_linked: LOCAL_MEASURES,
+    votes_cast: LOCAL_MEASURES,
+    ...overrides,
+  };
+}
+
+/**
+ * The fixture city's council added to `rows` as the pipeline writes a local body: the body row,
+ * its matters with their versions and tag-only labels in the measure part `legistar:<client>`,
+ * and its votes, its members' votes and its members in its body part. No sponsor, claim or
+ * attendance row: a local body has none.
+ */
+export function addLocalBody(
+  rows: Rows,
+  p: { issueId: string; jurisdictionKey: string; members: readonly [string, string] },
+): void {
+  const local = (row: Record<string, unknown>): Entry => ({ part: FIXTURE_LOCAL_BODY, row });
+  const [yes, no] = p.members;
+  rows.record_bodies.push(none(localBodyRow(p.jurisdictionKey)));
+  for (let n = 1; n <= LOCAL_MEASURES; n += 1) {
+    rows.measures.push(local(localMeasureRow(n)));
+    rows.measure_versions.push(local(localVersionRow(n)));
+    rows.measure_labels.push(local(localLabelRow(n, p.issueId)));
+    rows.roll_calls.push(local(localRollCallRow(n)));
+    rows.member_votes.push(local(localMemberVoteRow(n, yes, 'yes')));
+    rows.member_votes.push(local(localMemberVoteRow(n, no, 'no')));
+  }
+  rows.record_body_members.push(local(localMemberRow(yes)), local(localMemberRow(no)));
+}
+
 // The gate cases -------------------------------------------------------------------------------
 
 export type RecordsGateCase = {

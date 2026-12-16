@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "ed946ab2-244d-407f-a2bb-d76c6c982b68",
+  "prevIds": [
+    "ffbc8a7d-9a41-4003-9fb8-e7f31440b606"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "notifications"
+      ],
+      "writes": [
+        "s|ck|public.notifications.notifications_type_check"
+      ],
+      "reads": [
+        "n|tbl|public.notifications",
+        "n|sch|public",
+        "n|col|public.notifications.type",
+        "e|col|public.notifications.type"
+      ],
+      "sqlHash": "da99d0330375d047"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"notifications\",\"notifications_type_check\"]",
+      "set": {
+        "value": "\"type\" in ('like', 'comment', 'reply', 'repost', 'follow', 'tag', 'help_offer', 'new_filing', 'public_declaration', 'claim_prompt', 'deadline_reminder', 'deadline_changed', 'claim_decision', 'report_outcome', 'account_notice', 'admin_alert', 'new_registration', 'new_vote', 'new_money')"
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+# DATA-records-daily (Illinois). Sessions: the row of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for the 104th General Assembly, read 2026-12-16; the dump holds
+# no row for the 105th. Own source: the General Assembly's bill listing, whose bills' vote history
+# pages link every floor and committee roll call of both chambers as a PDF, opened 2026-12-16.
+state: IL
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:il/government'
+  sessions:
+    - id: '104th'
+      name: '104th Regular Session'
+      start: 2025-01-08
+      end: 2027-01-12
+own_source:
+  host: ilga.gov
+  listing_url: 'https://ilga.gov/Legislation'
+  format: pdf
+  parser: null
+  reason: "no parser yet: each bill's vote history page links its roll calls of both chambers as PDF files, posted the day of the vote; the file repository at ftp.ilga.gov, which robots.txt asks automated systems to prefer, holds bill status XML with tallies only"
+chambers: [il-house, il-senate]

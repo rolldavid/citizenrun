@@ -1,0 +1,214 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-04-24 19:33:02.264027+00",
+      "2024-10-15 22:57:03.159917+00",
+      "{}",
+      "ocd-vote/47650f2d-1a12-42fb-9578-371d012c2886",
+      "",
+      "2024-04-24 09:58:51",
+      "{passage}",
+      "2024-04-24T06:00:00+00:00",
+      "pass",
+      "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+      null,
+      "a5f8fb7c-1ed6-4e45-91e6-153864bda7ea",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      "https://leg.colorado.gov/content/hb24-1051vote57c920"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c27e0f23-9ec5-4623-ba93-1881287abd03",
+        "yes",
+        "45",
+        "ocd-vote/47650f2d-1a12-42fb-9578-371d012c2886"
+      ],
+      [
+        "d1e1c926-50f1-4681-8846-9a2a0a1c3f80",
+        "no",
+        "16",
+        "ocd-vote/47650f2d-1a12-42fb-9578-371d012c2886"
+      ],
+      [
+        "09b2ff07-bb01-4eb4-a2ad-ff39da12a8a2",
+        "excused",
+        "4",
+        "ocd-vote/47650f2d-1a12-42fb-9578-371d012c2886"
+      ],
+      [
+        "979a0a72-c7b9-4aca-b060-e45d78f48ab3",
+        "absent",
+        "0",
+        "ocd-vote/47650f2d-1a12-42fb-9578-371d012c2886"
+      ],
+      [
+        "41ea99b9-3d24-483b-9985-6e4ad844744c",
+        "abstain",
+        "0",
+        "ocd-vote/47650f2d-1a12-42fb-9578-371d012c2886"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-01-10 20:13:25.684628+00",
+      "2024-07-18 22:41:04.905291+00",
+      "{}",
+      "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+      "HB 24-1051",
+      "Towing Carrier Regulation",
+      "{bill}",
+      "{}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "a5f8fb7c-1ed6-4e45-91e6-153864bda7ea",
+      "2024-01-10T07:00:00+00:00",
+      "2024-05-30T06:00:00+00:00",
+      "Governor Signed",
+      "2024-05-06T06:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3c83be5b-71d7-4bd8-8db4-ac51145cbf95",
+        "Signed Act (05/30/2024)",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ],
+      [
+        "710fd80b-6983-4c74-9abe-f4b985761ad6",
+        "Final Act (05/16/2024)",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ],
+      [
+        "a1aa7668-a4ab-4501-96a9-83993d02d8b2",
+        "Rerevised (05/06/2024)",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ],
+      [
+        "be8d5f06-9dae-4321-9acc-8cdb1e852ba5",
+        "Revised (05/04/2024)",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ],
+      [
+        "2a11f613-4d7c-4d1a-9d40-23f417d23cbd",
+        "Reengrossed (04/24/2024)",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ],
+      [
+        "861e4590-f114-4c98-96f4-d9b153717d00",
+        "Engrossed (04/23/2024)",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ],
+      [
+        "eb841d80-0835-4e93-9ffd-67d40b1a3a6a",
+        "Introduced (01/10/2024)",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ],
+      [
+        "c920d3b5-3210-4d82-8524-25034c980556",
+        "PA3 (04/19/2024)",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ],
+      [
+        "e857663e-fb09-4f48-bb07-dd26e4ee2bca",
+        "PA2 (03/26/2024)",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ],
+      [
+        "02a17361-7973-42ae-898a-27d42436e82b",
+        "PA1 (02/07/2024)",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ],
+      [
+        "94b49d21-8f11-4cb7-b96b-dcd4d3d995d4",
+        "Committee Amendment",
+        "",
+        "ocd-bill/532af7e2-dee4-4a42-a512-0eef9b6de051",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

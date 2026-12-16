@@ -1,0 +1,156 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-09 12:15:56.359342+00",
+      "2023-02-09 12:15:56.359358+00",
+      "{}",
+      "ocd-vote/13a03b99-234a-41bf-af2d-7dad02010020",
+      "",
+      "Passed",
+      "{passage}",
+      "2023-02-08",
+      "pass",
+      "ocd-bill/488e0fe2-7076-45a0-8b2b-459de632f31e",
+      null,
+      "0c2352b3-89d5-4794-b4f4-6ced3a818bf9",
+      "ocd-organization/c3d4c85b-888e-4188-b903-a251b957c162",
+      "0",
+      "https://apps.azleg.gov/api/BillStatusFloorAction?billStatusId=78066&billStatusActionId=215430&includeVotes=true1"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "3337c37c-e764-47f5-9715-c1fa6ea8108c",
+        "yes",
+        "0",
+        "ocd-vote/13a03b99-234a-41bf-af2d-7dad02010020"
+      ],
+      [
+        "7a935143-4a4e-4d8b-8b2c-37c09ea86d2e",
+        "no",
+        "0",
+        "ocd-vote/13a03b99-234a-41bf-af2d-7dad02010020"
+      ],
+      [
+        "e075b487-89ee-4b74-90b1-d24a3a6c584a",
+        "other",
+        "0",
+        "ocd-vote/13a03b99-234a-41bf-af2d-7dad02010020"
+      ],
+      [
+        "27d0349b-e318-4c12-a2e5-537dac913c36",
+        "absent",
+        "0",
+        "ocd-vote/13a03b99-234a-41bf-af2d-7dad02010020"
+      ],
+      [
+        "1a252df6-9a51-4706-a5c0-b8a4b89a2441",
+        "excused",
+        "0",
+        "ocd-vote/13a03b99-234a-41bf-af2d-7dad02010020"
+      ],
+      [
+        "a3e65f56-01eb-4151-8a57-a646484ff85f",
+        "not voting",
+        "0",
+        "ocd-vote/13a03b99-234a-41bf-af2d-7dad02010020"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-05 04:04:17.680617+00",
+      "2023-07-08 10:04:01.610933+00",
+      "{}",
+      "ocd-bill/488e0fe2-7076-45a0-8b2b-459de632f31e",
+      "HCR 2001",
+      "school district expenditures; authorization.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/b00585a8-0bd5-4a6b-bde1-1c96400f882f",
+      "0c2352b3-89d5-4794-b4f4-6ced3a818bf9",
+      "2023-01-04",
+      "2023-02-09",
+      "Transmit to Secretary of State",
+      "2023-02-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c9537631-aac5-44d7-bea3-3604c43ed9cc",
+        "Introduced Version",
+        "",
+        "ocd-bill/488e0fe2-7076-45a0-8b2b-459de632f31e",
+        "{}",
+        ""
+      ],
+      [
+        "64b934d0-235c-4ea5-ad48-f1ffd5991927",
+        "House Engrossed Version",
+        "",
+        "ocd-bill/488e0fe2-7076-45a0-8b2b-459de632f31e",
+        "{}",
+        ""
+      ],
+      [
+        "f6adb73b-4f0f-43d4-b34f-a5b68de6aaef",
+        "Transmitted to Secretary of State",
+        "",
+        "ocd-bill/488e0fe2-7076-45a0-8b2b-459de632f31e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

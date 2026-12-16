@@ -1,0 +1,184 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 18:08:46.072859+00",
+      "2025-01-14 18:19:37.275865+00",
+      "{}",
+      "ocd-vote/8fab4468-36e7-44f6-bb3d-9570788d2d74",
+      "",
+      "Shall the bill pass?",
+      "{passage}",
+      "2023-02-01T05:00:00+00:00",
+      "pass",
+      "ocd-bill/58e78cd9-b599-44a8-8796-b1eba7208e86",
+      null,
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "310954b4-9650-4ede-a84e-660dd2498061",
+        "yes",
+        "49",
+        "ocd-vote/8fab4468-36e7-44f6-bb3d-9570788d2d74"
+      ],
+      [
+        "4d39d941-af78-444c-9973-d79264556c46",
+        "no",
+        "0",
+        "ocd-vote/8fab4468-36e7-44f6-bb3d-9570788d2d74"
+      ],
+      [
+        "01f8edbe-3d20-4def-b99e-a9680a70fed2",
+        "absent",
+        "1",
+        "ocd-vote/8fab4468-36e7-44f6-bb3d-9570788d2d74"
+      ],
+      [
+        "743efd3e-c37b-4a96-9eb1-58cd5d3e7904",
+        "abstain",
+        "0",
+        "ocd-vote/8fab4468-36e7-44f6-bb3d-9570788d2d74"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-01 03:07:53.066331+00",
+      "2024-07-17 20:17:30.863112+00",
+      "{}",
+      "ocd-bill/58e78cd9-b599-44a8-8796-b1eba7208e86",
+      "SF 181",
+      "A bill for an act relating to property taxes and income taxes by modifying the calculation of assessment limitations for certain property, amending provisions relating to certain tax withholding requirements and tax credits, and including effective date and retroactive applicability provisions.",
+      "{bill}",
+      "{budgets,\"child care\",\"county assessors\",\"county government\",dividends,income,\"income taxes\",property,\"property taxes\",\"residential property\",retirement,\"tax credits\",taxation}",
+      "ocd-organization/a9ad8273-4a86-4544-9bed-09ccb48ebabc",
+      "5d370313-ccb9-44e1-addf-38da3b8d6367",
+      "2023-01-31",
+      "2023-05-16",
+      "Fiscal note.",
+      "2023-02-15",
+      "[{\"url\": \"https://www.legis.iowa.gov/docs/publications/iactc/90.1/CH0005.pdf\", \"expires\": null, \"citation\": \"Chapter 5\", \"effective\": null, \"publication\": \"IA Acts, 2023-2024\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1e7971f2-1e03-411b-a5b2-49447c98c98e",
+        "Enrolled",
+        "",
+        "ocd-bill/58e78cd9-b599-44a8-8796-b1eba7208e86",
+        "{}",
+        ""
+      ],
+      [
+        "7387ed02-11a2-4799-8f9c-5780d77b0a1d",
+        "Reprinted",
+        "",
+        "ocd-bill/58e78cd9-b599-44a8-8796-b1eba7208e86",
+        "{}",
+        ""
+      ],
+      [
+        "a51e9ad8-e246-4e8e-8e5c-8748aef24afe",
+        "Reprinted Marked Up",
+        "",
+        "ocd-bill/58e78cd9-b599-44a8-8796-b1eba7208e86",
+        "{}",
+        ""
+      ],
+      [
+        "c18aa4b9-8c49-4215-a980-220db2eb7c87",
+        "Introduced",
+        "",
+        "ocd-bill/58e78cd9-b599-44a8-8796-b1eba7208e86",
+        "{}",
+        ""
+      ],
+      [
+        "1db29324-3bd6-43a4-b91b-2c3fbc38a440",
+        "Amendment S-3008",
+        "",
+        "ocd-bill/58e78cd9-b599-44a8-8796-b1eba7208e86",
+        "{}",
+        ""
+      ],
+      [
+        "8390122f-dce5-49e5-94ad-4df69fec6149",
+        "Amendment S-3007",
+        "",
+        "ocd-bill/58e78cd9-b599-44a8-8796-b1eba7208e86",
+        "{}",
+        ""
+      ],
+      [
+        "75db7257-0ff2-4d23-911b-d293bc320699",
+        "Amendment H-1020",
+        "",
+        "ocd-bill/58e78cd9-b599-44a8-8796-b1eba7208e86",
+        "{}",
+        ""
+      ],
+      [
+        "fd1b2a68-72ca-4975-bd4d-346982aed83d",
+        "Signed Enrolled Bill (PDF)",
+        "",
+        "ocd-bill/58e78cd9-b599-44a8-8796-b1eba7208e86",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -71,6 +71,25 @@ export const notifications = {
     pushMany_other: '{{count}} new filings in offices you follow.',
     generic: "Someone filed for an office you're running for.",
   },
+  newRegistration: {
+    single: '{{person}} registered to run for {{office}}.',
+    grouped_one: '{{count}} candidate registered to run for {{office}}.',
+    grouped_other: '{{count}} candidates registered to run for {{office}}.',
+    generic: "Someone registered to run for an office you're running for.",
+  },
+  newVote: {
+    single: '{{person}} ({{office}}) voted {{option}} on {{measure}} on {{date}}.',
+    many: '{{person}} ({{office}}) cast {{count}} recorded votes on {{date}}, including {{option}} on {{measure}}.',
+    manyIssues:
+      '{{person}} ({{office}}) cast {{count}} recorded votes on {{date}} on {{issues}}, including {{option}} on {{measure}}.',
+    grouped_one: 'New recorded votes by {{count}} official you follow.',
+    grouped_other: 'New recorded votes by {{count}} officials you follow.',
+  },
+  newMoney: {
+    single: '{{person}} ({{office}}) has raised {{amount}} this cycle, as of {{date}}.',
+    grouped_one: 'New campaign money reports for {{count}} person in races you follow.',
+    grouped_other: 'New campaign money reports for {{count}} people in races you follow.',
+  },
   claimPrompt: {
     body: 'Someone filed for {{office}}. Is this you?',
     generic: "Someone filed for an office you're running for. Is this you?",

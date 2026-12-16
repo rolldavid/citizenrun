@@ -1,0 +1,206 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-24 13:23:42.231713+00",
+      "2023-05-23 06:34:31.334105+00",
+      "{}",
+      "ocd-vote/39d6f9fb-1eec-4917-9e3a-54222b9993d0",
+      "",
+      "2nd COMMITTEE",
+      "{passage}",
+      "2023-03-23T06:00:00+00:00",
+      "fail",
+      "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+      null,
+      "5792785a-3e4c-49a2-8ebc-baf2910ddb9b",
+      "ocd-organization/98d43d46-9571-4a40-9007-581d84d41bb8",
+      "0",
+      "https://leg.colorado.gov/content/hb23-1101vote5d0176"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b1d6d5e4-78f1-49bd-89b2-31b557682e52",
+        "yes",
+        "17",
+        "ocd-vote/39d6f9fb-1eec-4917-9e3a-54222b9993d0"
+      ],
+      [
+        "ee31717e-e5dc-499b-89f6-e370994d6c88",
+        "no",
+        "17",
+        "ocd-vote/39d6f9fb-1eec-4917-9e3a-54222b9993d0"
+      ],
+      [
+        "5bff2545-ec1d-499a-88dc-b0b51ade08e1",
+        "excused",
+        "1",
+        "ocd-vote/39d6f9fb-1eec-4917-9e3a-54222b9993d0"
+      ],
+      [
+        "aa3d33fa-bca7-4cef-b0a8-87abcb98bd0f",
+        "absent",
+        "0",
+        "ocd-vote/39d6f9fb-1eec-4917-9e3a-54222b9993d0"
+      ],
+      [
+        "8f73518d-1c79-4250-adfc-c33cefdb4bea",
+        "abstain",
+        "0",
+        "ocd-vote/39d6f9fb-1eec-4917-9e3a-54222b9993d0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-24 12:05:50.833265+00",
+      "2023-09-20 09:12:35.996317+00",
+      "{}",
+      "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+      "HB 23-1101",
+      "Ozone Season Transit Grant Program Flexibility",
+      "{bill}",
+      "{}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "5792785a-3e4c-49a2-8ebc-baf2910ddb9b",
+      "2023-01-23T07:00:00+00:00",
+      "2023-04-28T06:00:00+00:00",
+      "Governor Signed",
+      "2023-03-03T07:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2e8cba41-bf18-4d6e-9b8c-b0c9c1bf7c49",
+        "Signed Act (04/28/2023)",
+        "",
+        "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+        "{}",
+        ""
+      ],
+      [
+        "3a600c9a-0728-4fe2-88e4-4c54c2d4c184",
+        "Final Act (04/27/2023)",
+        "",
+        "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+        "{}",
+        ""
+      ],
+      [
+        "2f5b16a0-106c-4acc-9641-4c0f6154cf9f",
+        "Rerevised (03/03/2023)",
+        "",
+        "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+        "{}",
+        ""
+      ],
+      [
+        "fb6eeb29-fc33-42bf-ae78-b0d9031feffa",
+        "Revised (03/02/2023)",
+        "",
+        "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+        "{}",
+        ""
+      ],
+      [
+        "512f3e07-5d4c-4031-8d5d-1aabbaac0ee3",
+        "Reengrossed (02/09/2023)",
+        "",
+        "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+        "{}",
+        ""
+      ],
+      [
+        "03a01bc2-944c-49a1-8c93-49326d59d414",
+        "Engrossed (02/08/2023)",
+        "",
+        "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+        "{}",
+        ""
+      ],
+      [
+        "ffcb850b-9c79-434b-87ed-cbb9e26e83a0",
+        "Introduced (01/23/2023)",
+        "",
+        "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+        "{}",
+        ""
+      ],
+      [
+        "d8c2cc9e-b7c5-407f-b127-58b2f98c8645",
+        "PA2 (02/28/2023)",
+        "",
+        "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+        "{}",
+        ""
+      ],
+      [
+        "aa944976-5c85-4ea0-91d1-f224ff5bbda7",
+        "PA1 (02/03/2023)",
+        "",
+        "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+        "{}",
+        ""
+      ],
+      [
+        "1e355632-ce89-415b-8807-f4b1ad23d511",
+        "Committee Amendment",
+        "",
+        "ocd-bill/b5071f67-3dfa-4948-a8a5-4b319b523405",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

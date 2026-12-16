@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-09 21:40:16.91621+00",
+      "2023-04-26 02:24:24.53677+00",
+      "{}",
+      "ocd-vote/aea8fc00-8696-4a61-9462-d8af5d926241",
+      "",
+      "A - 079963, Adoption, Second Reading",
+      "{passage}",
+      "2023-02-09T04:22:00-05:00",
+      "fail",
+      "ocd-bill/56468ce6-c841-4b39-bcf9-9f8f7ad81798",
+      null,
+      "98a95b3c-9e28-4ad9-83a7-108d2439bd07",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c66d3df6-b223-4bd7-afe3-542b13ae98f1",
+        "yes",
+        "33",
+        "ocd-vote/aea8fc00-8696-4a61-9462-d8af5d926241"
+      ],
+      [
+        "4c9d490c-e35c-45c8-88c8-3e003f85fec3",
+        "no",
+        "81",
+        "ocd-vote/aea8fc00-8696-4a61-9462-d8af5d926241"
+      ],
+      [
+        "190f59f1-90b9-49d3-84d9-602bff686aa0",
+        "not voting",
+        "5",
+        "ocd-vote/aea8fc00-8696-4a61-9462-d8af5d926241"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-03 22:44:30.627231+00",
+      "2023-02-16 15:51:30.814313+00",
+      "{}",
+      "ocd-bill/56468ce6-c841-4b39-bcf9-9f8f7ad81798",
+      "SB 6B",
+      "Transportation of Inspected Unauthorized Aliens",
+      "{bill}",
+      "{appropriations}",
+      "ocd-organization/c540c1bb-d614-4174-86db-a146526169f8",
+      "98a95b3c-9e28-4ad9-83a7-108d2439bd07",
+      "2023-02-03",
+      "2023-02-16",
+      "Chapter No. 2023-3",
+      "2023-02-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eb55dc3a-3b0b-43e7-bbe4-0c0052cd8db8",
+        "S 6B Filed",
+        "",
+        "ocd-bill/56468ce6-c841-4b39-bcf9-9f8f7ad81798",
+        "{}",
+        ""
+      ],
+      [
+        "c3396924-1612-4206-9654-f7a01b853c26",
+        "S 6B er",
+        "",
+        "ocd-bill/56468ce6-c841-4b39-bcf9-9f8f7ad81798",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

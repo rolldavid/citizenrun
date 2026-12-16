@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-21 08:24:00.437606+00",
+      "2024-02-29 23:10:30.996188+00",
+      "{}",
+      "ocd-vote/aca14a16-0853-402a-9c2b-a253e5a6324f",
+      "",
+      "Cosponsorship, Third Reading",
+      "{passage}",
+      "2023-04-20T03:18:00-04:00",
+      "pass",
+      "ocd-bill/b6cc9cef-0c61-4f42-a6e6-77464c4e36a2",
+      null,
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "139325ca-7862-4062-afd8-a7a59693a740",
+        "yes",
+        "114",
+        "ocd-vote/aca14a16-0853-402a-9c2b-a253e5a6324f"
+      ],
+      [
+        "23c0ad79-b14c-45aa-80d3-0263c4867af4",
+        "no",
+        "0",
+        "ocd-vote/aca14a16-0853-402a-9c2b-a253e5a6324f"
+      ],
+      [
+        "2caa3fcf-cbac-44ec-98ff-f2281cd94d4d",
+        "not voting",
+        "5",
+        "ocd-vote/aca14a16-0853-402a-9c2b-a253e5a6324f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-20 13:46:05.809821+00",
+      "2024-03-01 04:24:45.176441+00",
+      "{}",
+      "ocd-bill/b6cc9cef-0c61-4f42-a6e6-77464c4e36a2",
+      "HB 269",
+      "Public Nuisances",
+      "{bill}",
+      "{\"subject index\"}",
+      "ocd-organization/8b0147dc-8942-4fd5-91c4-a72a92a8e1fe",
+      "478374b1-ded2-4c27-87da-9b1437bc77e2",
+      "2023-01-19",
+      "2023-05-02",
+      "Chapter No. 2023-24",
+      "2023-04-26",
+      "[{\"url\": \"https://flsenate.gov/laws/statutes/2022/403.413\", \"expires\": null, \"citation\": \"403.413\", \"effective\": null, \"publication\": \"Florida Statues\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bd8638b8-18fa-430f-b224-39c9b5803bba",
+        "H 269 Filed",
+        "",
+        "ocd-bill/b6cc9cef-0c61-4f42-a6e6-77464c4e36a2",
+        "{}",
+        ""
+      ],
+      [
+        "6400e738-f017-4830-b3ac-d1715b02b5d2",
+        "H 269 c1",
+        "",
+        "ocd-bill/b6cc9cef-0c61-4f42-a6e6-77464c4e36a2",
+        "{}",
+        ""
+      ],
+      [
+        "e230652b-9cce-407e-95d6-073f11db3e33",
+        "H 269 c2",
+        "",
+        "ocd-bill/b6cc9cef-0c61-4f42-a6e6-77464c4e36a2",
+        "{}",
+        ""
+      ],
+      [
+        "d51a8148-3398-4a58-8de8-6c0352e8898d",
+        "H 269 er",
+        "",
+        "ocd-bill/b6cc9cef-0c61-4f42-a6e6-77464c4e36a2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

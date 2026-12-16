@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-03 03:04:35.833093+00",
+      "2025-06-03 03:04:35.833117+00",
+      "{}",
+      "ocd-vote/586773fb-0f12-414f-ab3e-03e6b2089e9a",
+      "",
+      "Senate Roll Call Vote",
+      "{passage}",
+      "2025-06-02",
+      "pass",
+      "ocd-bill/7905cd09-3dde-4768-8baa-8fd86d738a36",
+      null,
+      "5665c392-e584-4583-b3f9-cf7c5ed8c34f",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "0",
+      "https://www.cga.ct.gov/2025/vote/s/pdf/2025SV-00330-R00SB01284-SV.PDF"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fa5579a5-753f-43c7-ad76-6e62bb0db890",
+        "yes",
+        "34",
+        "ocd-vote/586773fb-0f12-414f-ab3e-03e6b2089e9a"
+      ],
+      [
+        "0e8f72bf-93fa-4444-89fc-f2d428314105",
+        "no",
+        "2",
+        "ocd-vote/586773fb-0f12-414f-ab3e-03e6b2089e9a"
+      ],
+      [
+        "e27509e3-58a4-4bfc-9c7c-34391b6fd2fa",
+        "absent",
+        "0",
+        "ocd-vote/586773fb-0f12-414f-ab3e-03e6b2089e9a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-08 03:29:52.011588+00",
+      "2026-02-02 16:33:09.061439+00",
+      "{}",
+      "ocd-bill/7905cd09-3dde-4768-8baa-8fd86d738a36",
+      "SB 1284",
+      "AN ACT CONCERNING THE ILLEGAL USE OF CERTAIN VEHICLES AND STREET TAKEOVERS.",
+      "{bill}",
+      "{\"All-terrain vehicles\",\"Centralized Infractions Bureau\",Felonies,\"Fines (Penalties)\",Highways,Misdemeanors,\"Motor Vehicle Department\",\"Motor vehicle operator license suspension\",\"Motor vehicle seizure\",\"Municipal regulations\",Ordinances,\"Pocket bikes\",\"Traffic violations\"}",
+      "ocd-organization/46a37f5a-a01b-4905-b023-a443b5be41c6",
+      "5665c392-e584-4583-b3f9-cf7c5ed8c34f",
+      "2025-02-10",
+      "2025-06-23",
+      "SIGNED BY GOVERNOR",
+      "2025-06-02",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "0e37e52f-5f46-46d1-bf81-696dac81f922",
+        "Public Act No. 25-80",
+        "",
+        "ocd-bill/7905cd09-3dde-4768-8baa-8fd86d738a36",
+        "{}",
+        ""
+      ],
+      [
+        "bc99b8b0-57f3-4bfc-8226-37ddf08beb5e",
+        "File No. 981",
+        "",
+        "ocd-bill/7905cd09-3dde-4768-8baa-8fd86d738a36",
+        "{}",
+        ""
+      ],
+      [
+        "6ce3c7ca-58d8-4a52-a679-34ca0d002eeb",
+        "File No. 732",
+        "",
+        "ocd-bill/7905cd09-3dde-4768-8baa-8fd86d738a36",
+        "{}",
+        ""
+      ],
+      [
+        "28fa6d10-0cc9-4e6d-93e1-68556dc474fa",
+        "JUD Joint Favorable",
+        "",
+        "ocd-bill/7905cd09-3dde-4768-8baa-8fd86d738a36",
+        "{}",
+        ""
+      ],
+      [
+        "1fa4022e-96c3-445f-b9b3-db0964eccce8",
+        "Raised Bill",
+        "",
+        "ocd-bill/7905cd09-3dde-4768-8baa-8fd86d738a36",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

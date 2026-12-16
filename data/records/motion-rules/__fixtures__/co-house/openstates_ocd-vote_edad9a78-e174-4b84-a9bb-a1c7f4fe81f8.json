@@ -1,0 +1,151 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-11-22 00:12:30.409559+00",
+      "2025-11-22 00:12:30.409579+00",
+      "{}",
+      "ocd-vote/edad9a78-e174-4b84-a9bb-a1c7f4fe81f8",
+      "",
+      "COW * (S.001)",
+      "{passage}",
+      "2025-08-24",
+      "fail",
+      "ocd-bill/4fe5202a-d591-455c-8bde-1ceedabf156e",
+      null,
+      "39498fe2-613b-4ac9-b94a-587dc3a08d12",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": []
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-11-22 00:11:40.34106+00",
+      "2025-11-26 00:50:01.080623+00",
+      "{}",
+      "ocd-bill/4fe5202a-d591-455c-8bde-1ceedabf156e",
+      "HB 1001",
+      "Qualified Business Income Deduction Add-Back",
+      "{bill}",
+      "{\"Fiscal Policy & Taxes\"}",
+      "ocd-organization/e047d0e5-2c93-4e39-bea3-04c0d9d11b20",
+      "39498fe2-613b-4ac9-b94a-587dc3a08d12",
+      "2025-08-21",
+      "2025-08-28",
+      "Governor Signed",
+      "2025-08-26",
+      "[{\"url\": \"https://s3.us-west-2.amazonaws.com/beta.leg.colorado.gov/7f4253d91797fc606ac253ba87f9594a\", \"expires\": null, \"citation\": \"Chapter: 5 Qualified Bus Income Deduction Add-Back\", \"effective\": \"2025-08-28\", \"publication\": \"Colorado Session Laws of 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bcc984ec-e2da-491f-8135-3721c2e53eb5",
+        "Signed Act",
+        "2025-08-28",
+        "ocd-bill/4fe5202a-d591-455c-8bde-1ceedabf156e",
+        "{}",
+        ""
+      ],
+      [
+        "aa8c2a26-dc8a-4466-8492-812b77a5795b",
+        "Final Act",
+        "2025-08-26",
+        "ocd-bill/4fe5202a-d591-455c-8bde-1ceedabf156e",
+        "{}",
+        ""
+      ],
+      [
+        "d36312d1-37e7-4c32-9efa-a9ecee7a5723",
+        "Rerevised",
+        "2025-08-25",
+        "ocd-bill/4fe5202a-d591-455c-8bde-1ceedabf156e",
+        "{}",
+        ""
+      ],
+      [
+        "0c8e6fb4-0307-4684-b7f7-7ff42639490f",
+        "Revised",
+        "2025-08-24",
+        "ocd-bill/4fe5202a-d591-455c-8bde-1ceedabf156e",
+        "{}",
+        ""
+      ],
+      [
+        "328d29ff-bf59-4790-9b37-a70e325339bc",
+        "Reengrossed",
+        "2025-08-23",
+        "ocd-bill/4fe5202a-d591-455c-8bde-1ceedabf156e",
+        "{}",
+        ""
+      ],
+      [
+        "68d9d6c5-7fec-48fe-8184-2ebb9ca5dc29",
+        "Engrossed",
+        "2025-08-22",
+        "ocd-bill/4fe5202a-d591-455c-8bde-1ceedabf156e",
+        "{}",
+        ""
+      ],
+      [
+        "e7cba979-6be4-484e-a923-77ab8d2b920a",
+        "Introduced",
+        "2025-08-21",
+        "ocd-bill/4fe5202a-d591-455c-8bde-1ceedabf156e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

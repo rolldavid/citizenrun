@@ -1,0 +1,164 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-27 04:06:57.811733+00",
+      "2026-11-25 10:44:33.750162+00",
+      "{}",
+      "ocd-vote/09b7a80b-b038-420e-a964-f472a70544fe",
+      "",
+      "Third Reading",
+      "{}",
+      "2026-03-26",
+      "pass",
+      "ocd-bill/239a5de4-932c-4cff-b421-82dd5087a54d",
+      null,
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "0",
+      "https://ilga.gov/Documents/legislation/votehistory/104/senate/10400SB3706_03262026_010000T.pdf"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0f2645ae-2ba8-46d5-b88e-7c2d6e28bb00",
+        "yes",
+        "46",
+        "ocd-vote/09b7a80b-b038-420e-a964-f472a70544fe"
+      ],
+      [
+        "7eb4ca3d-5cc1-4eb6-8d3b-b9067ff36e56",
+        "no",
+        "0",
+        "ocd-vote/09b7a80b-b038-420e-a964-f472a70544fe"
+      ],
+      [
+        "d3bf4a53-90d6-4725-85e9-98657c0fd90d",
+        "other",
+        "0",
+        "ocd-vote/09b7a80b-b038-420e-a964-f472a70544fe"
+      ],
+      [
+        "f20bebd5-3553-499c-b8f6-ca605100aa1d",
+        "excused",
+        "0",
+        "ocd-vote/09b7a80b-b038-420e-a964-f472a70544fe"
+      ],
+      [
+        "fbb094cd-8ced-4cd9-8252-d8ac88612727",
+        "absent",
+        "0",
+        "ocd-vote/09b7a80b-b038-420e-a964-f472a70544fe"
+      ],
+      [
+        "6ea69e0a-2208-4ef6-bf3d-83ea34c500af",
+        "not voting",
+        "13",
+        "ocd-vote/09b7a80b-b038-420e-a964-f472a70544fe"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-11 12:51:25.854959+00",
+      "2026-10-28 10:24:16.56314+00",
+      "{}",
+      "ocd-bill/239a5de4-932c-4cff-b421-82dd5087a54d",
+      "SB 3706",
+      "ADOPTION-CONFIDENTIAL INTERMED",
+      "{bill}",
+      "{}",
+      "ocd-organization/20782ae5-cc22-4470-846b-fd9788ad3db7",
+      "b3e9a19c-a8f5-4ca0-8951-50ce22c4badf",
+      "2026-02-05",
+      "2026-07-31",
+      "Public Act . . . . . . . . . 104-0740",
+      "2026-05-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e2536ba7-519d-4ded-bd76-fd966bc5a740",
+        "Introduced",
+        "",
+        "ocd-bill/239a5de4-932c-4cff-b421-82dd5087a54d",
+        "{}",
+        ""
+      ],
+      [
+        "09092351-0ec0-42f5-8f6b-da8e719527ca",
+        "Engrossed",
+        "",
+        "ocd-bill/239a5de4-932c-4cff-b421-82dd5087a54d",
+        "{}",
+        ""
+      ],
+      [
+        "620af661-8001-4506-850a-6b9ce522fd20",
+        "Enrolled",
+        "",
+        "ocd-bill/239a5de4-932c-4cff-b421-82dd5087a54d",
+        "{}",
+        ""
+      ],
+      [
+        "a6f3bede-0aef-4d81-8189-5ebc5f66068a",
+        "Senate Amendment 001",
+        "",
+        "ocd-bill/239a5de4-932c-4cff-b421-82dd5087a54d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-30 02:16:02.580572+00",
+      "2024-01-10 08:59:34.457249+00",
+      "{}",
+      "ocd-vote/783ec6da-1661-487a-94a5-9568139adfd8",
+      "",
+      "Motion to concur offered. Substitute motion to nonconcur and appoint a conference failed.",
+      "{passage}",
+      "2023-03-29",
+      "fail",
+      "ocd-bill/55f1a135-f098-4cf9-877e-4bc4db29e67d",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20230329141437_062850/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "25066e7b-1fed-48e1-9964-e6ae3070dad5",
+        "yes",
+        "10",
+        "ocd-vote/783ec6da-1661-487a-94a5-9568139adfd8"
+      ],
+      [
+        "30d020f5-f981-434b-a467-1b7e3a43f9cb",
+        "no",
+        "30",
+        "ocd-vote/783ec6da-1661-487a-94a5-9568139adfd8"
+      ],
+      [
+        "a0326649-e764-4524-ace0-f370d9df3d18",
+        "abstain",
+        "0",
+        "ocd-vote/783ec6da-1661-487a-94a5-9568139adfd8"
+      ],
+      [
+        "bcf5c5cd-c150-4a5d-996d-d1b09ae472ba",
+        "absent",
+        "0",
+        "ocd-vote/783ec6da-1661-487a-94a5-9568139adfd8"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-09 10:55:43.836616+00",
+      "2024-09-05 09:21:57.380347+00",
+      "{\"status\": \"enacted\"}",
+      "ocd-bill/55f1a135-f098-4cf9-877e-4bc4db29e67d",
+      "SB 208",
+      "House Substitute for SB 208 by Committee on Elections - Amending provisions relating to the governmental ethics commission's authority to investigate and enforce the campaign finance act and limitations on the receipt and expenditure of contributions.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "2023-02-08",
+      "2023-04-24",
+      "Approved by Governor on Friday, April 14, 2023",
+      "2023-03-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e36d0fcb-4b43-4565-8c37-14bc6f0a29cf",
+        "As introduced",
+        "",
+        "ocd-bill/55f1a135-f098-4cf9-877e-4bc4db29e67d",
+        "{}",
+        ""
+      ],
+      [
+        "4b9fdd59-1ef0-49c2-8bfb-260984266434",
+        "As Amended by Senate Committee",
+        "",
+        "ocd-bill/55f1a135-f098-4cf9-877e-4bc4db29e67d",
+        "{}",
+        ""
+      ],
+      [
+        "81e18e2b-d606-4894-98b6-a378499fd683",
+        "{As Amended by Senate Committee of the Whole}",
+        "",
+        "ocd-bill/55f1a135-f098-4cf9-877e-4bc4db29e67d",
+        "{}",
+        ""
+      ],
+      [
+        "b211e0c4-d358-493f-b735-80582bad7f45",
+        "H Sub for",
+        "",
+        "ocd-bill/55f1a135-f098-4cf9-877e-4bc4db29e67d",
+        "{}",
+        ""
+      ],
+      [
+        "56b7dc0e-c68a-4f75-918a-19b6ff1fdf92",
+        "Enrolled",
+        "",
+        "ocd-bill/55f1a135-f098-4cf9-877e-4bc4db29e67d",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

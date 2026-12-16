@@ -1,0 +1,119 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-05 17:14:28.281547+00",
+      "2024-01-10 08:58:37.783793+00",
+      "{}",
+      "ocd-vote/74d7f94a-eee6-461f-9b4b-e4e8fc9251f5",
+      "",
+      "Motion to advance to EFA, subject to amendment, debate and roll call. Motion carried.",
+      "{passage}",
+      "2023-04-05",
+      "pass",
+      "ocd-bill/155719a2-a717-4f8f-8075-d24978360bbf",
+      null,
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "0",
+      "http://www.kslegislature.org/li/b2023_24/measures/vote_view/je_20230405105436_728623/"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ca45577b-7a3c-4e66-8a10-8a1790039002",
+        "yes",
+        "27",
+        "ocd-vote/74d7f94a-eee6-461f-9b4b-e4e8fc9251f5"
+      ],
+      [
+        "f3eb2b9c-7c25-4edb-8368-9abb6618b7b8",
+        "no",
+        "7",
+        "ocd-vote/74d7f94a-eee6-461f-9b4b-e4e8fc9251f5"
+      ],
+      [
+        "017dc3ca-aaed-4a09-8c9d-0118229d240d",
+        "abstain",
+        "0",
+        "ocd-vote/74d7f94a-eee6-461f-9b4b-e4e8fc9251f5"
+      ],
+      [
+        "3c665245-c107-46e1-b7cc-52c5f1a3a48a",
+        "absent",
+        "6",
+        "ocd-vote/74d7f94a-eee6-461f-9b4b-e4e8fc9251f5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-05 11:14:44.656574+00",
+      "2024-05-24 03:21:14.399113+00",
+      "{\"status\": \"dead\"}",
+      "ocd-bill/155719a2-a717-4f8f-8075-d24978360bbf",
+      "SCR 1611",
+      "Proposing to amend section 1 of article 11 of the constitution of the state of Kansas to limit property tax valuation increases for real property.",
+      "{\"concurrent resolution\"}",
+      "{}",
+      "ocd-organization/c1d465f9-fab5-4cc0-aded-270423bf31ba",
+      "aa645bbf-8714-432c-a186-18add6e971e1",
+      "2023-04-04",
+      "2024-04-30",
+      "Died in House Committee",
+      "2023-04-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-09-02 10:22:07.90795+00",
+      "2026-09-02 10:22:07.907995+00",
+      "{\"threshold\": \"1/2\"}",
+      "ocd-vote/51b81a1f-ec2b-464e-b8e8-5c934304270b",
+      "",
+      "AB 1349 BRYAN Concurrence in Senate Amendments Move The Previous Question By AGUIAR-CURRY",
+      "{}",
+      "2026-09-01T06:52:38+00:00",
+      "pass",
+      "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+      null,
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "0",
+      "http://leginfo.legislature.ca.gov/faces/billVotesClient.xhtml?bill_id=202520260AB1349#11"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "594e7a03-26a2-416e-9779-74f364752542",
+        "yes",
+        "59",
+        "ocd-vote/51b81a1f-ec2b-464e-b8e8-5c934304270b"
+      ],
+      [
+        "a9af6ae3-def6-4d33-abeb-f5b5eb29efcf",
+        "no",
+        "12",
+        "ocd-vote/51b81a1f-ec2b-464e-b8e8-5c934304270b"
+      ],
+      [
+        "e9740729-9d5b-4938-9d8f-8a9a57dba27c",
+        "other",
+        "8",
+        "ocd-vote/51b81a1f-ec2b-464e-b8e8-5c934304270b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-22 06:08:14.91301+00",
+      "2026-10-27 18:00:39.680734+00",
+      "{\"tags\": [\"fiscal committee\", \"local program\"], \"impact_clause\": \"An act to amend Section 22502.3 of, to add Section 22505.6 to, to repeal Section 22503.5 of, and to repeal and add Sections 22502.1, 22503, and 22505.5 of, the Business and Professions Code, relating to business.\"}",
+      "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+      "AB 1349",
+      "Consumer protection: ticket sellers.",
+      "{bill}",
+      "{Consumerprotection,ticketsellers}",
+      "ocd-organization/e70e812e-44d2-46b0-9eae-2f3b9a1d5150",
+      "b1b18a5d-b813-4a71-a55a-c3199dda4a68",
+      "2025-02-21",
+      "2026-09-27",
+      "Chaptered by Secretary of State - Chapter 474, Statutes of 2026.",
+      "2026-08-31",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "63ca080f-e5c3-43e0-8c43-08e57deb78a7",
+        "AB1349",
+        "",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ],
+      [
+        "a25a765f-9372-4609-bc1b-0d5dfa355ea6",
+        "02/21/25 - Introduced",
+        "2025-02-21",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ],
+      [
+        "5a44615c-e6ad-4902-8dff-9aab42866244",
+        "04/09/25 - Amended Assembly",
+        "2025-04-09",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ],
+      [
+        "9c16a14c-ca89-4fbe-b477-4bc53bd85704",
+        "04/28/25 - Amended Assembly",
+        "2025-04-28",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ],
+      [
+        "33a1b462-ad07-4ff0-8612-ca78a5227acf",
+        "05/05/25 - Amended Assembly",
+        "2025-05-05",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ],
+      [
+        "ad3e7ded-e658-4566-b28e-a9e09f7a07b4",
+        "06/24/26 - Amended Senate",
+        "2026-06-24",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ],
+      [
+        "102da3e0-d8bd-4a42-a882-88d763b41063",
+        "06/26/26 - Amended Senate",
+        "2026-06-26",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ],
+      [
+        "ad465073-bda5-4edc-bd99-38a3bd2aee91",
+        "07/02/26 - Amended Senate",
+        "2026-07-02",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ],
+      [
+        "1afd4f84-c24b-437f-abe0-b3b8ca522206",
+        "08/28/26 - Amended Senate",
+        "2026-08-28",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ],
+      [
+        "ee71ea64-6fc5-4fb0-ab1f-1303e61abd55",
+        "09/04/26 - Enrolled",
+        "2026-09-04",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ],
+      [
+        "61e01c8f-10ea-4d3c-9725-fc4b2ad53276",
+        "09/27/26 - Chaptered",
+        "2026-09-27",
+        "ocd-bill/011f2180-3d1e-453c-b7d4-731b6ce88ca1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

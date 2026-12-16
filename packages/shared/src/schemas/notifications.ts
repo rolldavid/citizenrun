@@ -26,6 +26,9 @@ export const NotificationTypeSchema = z
     'report_outcome',
     'account_notice',
     'admin_alert',
+    'new_registration',
+    'new_vote',
+    'new_money',
   ])
   .meta({ id: 'NotificationType' });
 
@@ -74,6 +77,15 @@ export const NotificationCommonSchema = z.object({
 });
 
 const DAYS_LEFT_MAX = 30;
+
+// The headline vote of a `new_vote` row: the measure's official number and title, the holder's
+// recorded option as the source prints it and the roll call's official link (D-948).
+const NotificationVoteSchema = z.object({
+  measureNumber: z.string(),
+  measureTitle: z.string(),
+  option: z.string(),
+  itemUrl: z.string(),
+});
 
 /**
  * One row of the Activity list: a group of notifications, by type. `admin_alert` has no variant: the
@@ -150,6 +162,35 @@ export const NotificationViewSchema = z
       notice: AccountNoticeKindSchema,
       subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person']),
       subjectId: z.uuid(),
+    }),
+    NotificationCommonSchema.extend({
+      type: z.literal('new_registration'),
+      office: ActivityOfficeRefSchema,
+      person: PersonSummarySchema,
+      candidacyId: z.uuid(),
+    }),
+    // `vote` is null when the headline vote was held after the row was written: the row shows the
+    // count only (D-414 rule 11).
+    NotificationCommonSchema.extend({
+      type: z.literal('new_vote'),
+      office: ActivityOfficeRefSchema,
+      person: PersonSummarySchema,
+      voteDate: z.iso.date(),
+      rollCallCount: z.number().int().min(1),
+      issueIds: z.array(z.string()),
+      vote: NotificationVoteSchema.nullable(),
+    }),
+    // The values are read when the row is listed, under the funding page's visibility: a later
+    // hold or the switch turned off nulls them.
+    NotificationCommonSchema.extend({
+      type: z.literal('new_money'),
+      office: ActivityOfficeRefSchema,
+      person: PersonSummarySchema,
+      scope: z.string().regex(/^(federal|[A-Z]{2})$/),
+      cycle: z.number().int().min(1976).max(2100),
+      totalReceiptsCents: z.number().int().nullable(),
+      asOf: z.iso.date().nullable(),
+      sourceUrl: z.string().nullable(),
     }),
   ])
   .meta({ id: 'NotificationView' });

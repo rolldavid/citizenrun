@@ -1,8 +1,8 @@
 import type { PersonDetail } from '@citizenrun/shared';
 
-import { personFixtures } from '@/features/profile';
+import { personFixtures } from '@/features/profile/fixtures';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile';
-import { recordSectionFixtures } from '@/features/record';
+import { recordSectionFixtures } from '@/features/record/fixtures';
 import type { RecordSectionModel } from '@/features/record';
 
 import * as fundingSectionFixtures from './funding-section.fixtures';
