@@ -1171,9 +1171,19 @@ describe('position summaries', () => {
     });
   }
 
-  it('summaries load and are replaced by the next bundle', async () => {
+  function loadVoteSummary(): Promise<RecordsLoadResult> {
+    return loaded(withSummary('Voted yes on the fixture measure.', [voteA(1)]));
+  }
+
+  function loadSponsoredSummary(sponsor: string): Promise<RecordsLoadResult> {
+    return loaded(
+      withSummary('Sponsored the fixture measure and voted yes on it.', [sponsor, voteA(1)], 2),
+    );
+  }
+
+  it('inserts a summary, skips unchanged content and updates a changed hash in place', async () => {
     await seatPersonA();
-    const first = await loaded(withSummary('Voted yes on the fixture measure.', [voteA(1)]));
+    const first = await loadVoteSummary();
     expect(first.stats.counts.position_summaries).toEqual({
       rows: 1,
       inserted: 1,
@@ -1198,12 +1208,10 @@ describe('position summaries', () => {
     });
 
     // The same content again writes nothing; a new hash replaces the row in place.
-    const same = await loaded(withSummary('Voted yes on the fixture measure.', [voteA(1)]));
+    const same = await loadVoteSummary();
     expect(same.stats.counts.position_summaries).toMatchObject({ inserted: 0, updated: 0 });
     const sponsor = measureSponsorKey({ measureKey: measureKeyOf(1), personKey: world.personA });
-    const next = await loaded(
-      withSummary('Sponsored the fixture measure and voted yes on it.', [sponsor, voteA(1)], 2),
-    );
+    const next = await loadSponsoredSummary(sponsor);
     expect(next.stats.counts.position_summaries).toMatchObject({ inserted: 0, updated: 1 });
     expect((await summaries()).map((stored) => [stored.input_hash, stored.sentences])).toEqual([
       [
@@ -1216,8 +1224,13 @@ describe('position summaries', () => {
         ],
       ],
     ]);
+  });
 
-    // A bundle whose file has no row for the pair, and a bundle with no file, leave no summary.
+  it('retires a summary on an empty file and reinserts it when the pair returns', async () => {
+    await seatPersonA();
+    await loadSponsoredSummary(
+      measureSponsorKey({ measureKey: measureKeyOf(1), personKey: world.personA }),
+    );
     const empty = await loaded(
       withRecordsChange(world, (rows) => {
         rows.position_summaries = [];
@@ -1225,7 +1238,14 @@ describe('position summaries', () => {
     );
     expect(empty.stats.counts.position_summaries).toMatchObject({ rows: 0, retired: 1 });
     expect(await summaries()).toEqual([]);
-    await loaded(withSummary('Voted yes on the fixture measure.', [voteA(1)]));
+    const restored = await loadVoteSummary();
+    expect(restored.stats.counts.position_summaries).toMatchObject({ inserted: 1, updated: 0 });
+    expect(await summaries()).toHaveLength(1);
+  });
+
+  it('retires a loaded summary when the next bundle omits the file', async () => {
+    await seatPersonA();
+    await loadVoteSummary();
     expect(await summaries()).toHaveLength(1);
     const without = await loaded(baseRecordsRows(world));
     expect(without.stats.counts.position_summaries).toMatchObject({ retired: 1 });
