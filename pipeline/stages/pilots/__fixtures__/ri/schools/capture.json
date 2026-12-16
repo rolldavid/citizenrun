@@ -1,0 +1,26 @@
+{
+  "state": "RI",
+  "counties": [
+    "44003",
+    "44005",
+    "44007",
+    "44009"
+  ],
+  "captured_at": "2026-12-16T10:52:41.480Z",
+  "stage1_finished_at": "2026-12-14T05:04:58.599Z",
+  "stage2_finished_at": "2026-12-04T11:39:09.131Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 7,
+    "districts": 7,
+    "district_fallbacks": 0,
+    "geometry": 7,
+    "listing": 6,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 6 school units chosen by key (Providence's and Central Falls's listing rows carry no county; the others lie in the counties listed).",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the school board offices read none."
+  ]
+}
