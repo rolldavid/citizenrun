@@ -101,6 +101,7 @@ export function localRecordsKeyMatches(file: RecordsLoadFileName, row: Row): boo
     case 'record_committees':
     case 'committee_seats':
     case 'executive_action_labels':
+    case 'position_summaries':
       // Their keys name no local body, matter or event item, or their checks already read one as
       // given (a label change's subject, an executive action's matter).
       return false;
