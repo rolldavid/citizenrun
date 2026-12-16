@@ -1,0 +1,30 @@
+# DATA-records-motion-rules
+# Patterns never use named groups. The source writes each roll call as the question the President
+# puts, as the Senate Journal prints it: "Shall the bill pass?" is the passage of a bill, on its
+# third reading or again after the Senate concurs in the House's amendments ("#2" marks a second
+# roll call on it the same day); "Shall the resolution be adopted?" is the adoption of a
+# resolution, joint, concurrent or simple; "Shall the motion to concur be adopted?" is a
+# concurrence. An amendment is numbered S-<n> or H-<n>; amendments to amendments name both
+# numbers. A vote to move a bill to the Unfinished Business Calendar is another floor motion.
+body: ia-senate
+version: '2026.1'
+rules:
+  - id: ia-senate-amendment-to-amendment
+    match: { question_pattern: '^Shall amendment [HS]-[0-9]+[A-Z]?,? to (the )?((committee|Senate|House) )?amendment [HS]-[0-9]+[A-Z]?,? be adopted\??$' }
+    kind: amendment
+  - id: ia-senate-amendment
+    match: { question_pattern: '^Shall amendment [HS]-[0-9]+[A-Z]?(, as amended,)? be adopted\??$' }
+    kind: amendment
+  - id: ia-senate-unfinished-business-calendar
+    match: { question: 'Shall the bill be moved to the Unfinished Business Calendar?' }
+    kind: procedure
+  - id: ia-senate-motion-to-concur
+    match: { question_pattern: '^Shall the motion to concur be adopted\??$' }
+    kind: passage
+  - id: ia-senate-bill-pass
+    match: { question_pattern: '^Shall the bill pass\?( #[0-9]+)?$' }
+    kind: passage
+  - id: ia-senate-resolution-adopted
+    match: { question: 'Shall the resolution be adopted?' }
+    kind: passage
+default: unknown
