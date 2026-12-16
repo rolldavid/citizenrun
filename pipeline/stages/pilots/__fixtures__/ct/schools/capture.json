@@ -1,22 +1,23 @@
 {
   "state": "CT",
   "counties": [
-    "09110"
+    "09110",
+    "09140"
   ],
-  "captured_at": "2026-12-16T05:11:10.357Z",
+  "captured_at": "2026-12-16T05:49:40.819Z",
   "stage1_finished_at": "2026-12-14T04:59:50.715Z",
   "stage2_finished_at": "2026-12-04T11:37:53.271Z",
   "census_gus_edition": "2026",
   "rows": {
-    "jurisdictions": 5,
-    "districts": 5,
+    "jurisdictions": 6,
+    "districts": 6,
     "district_fallbacks": 0,
-    "geometry": 5,
-    "listing": 4,
+    "geometry": 6,
+    "listing": 5,
     "known_refs": 0
   },
   "transformations": [
-    "Kept the state jurisdiction and district and 4 school units chosen by PID6 in the counties 09110.",
+    "Kept the state jurisdiction and district and 5 school units chosen by PID6 in the counties 09110, 09140.",
     "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
     "Kept no stage 2 office ref: the school board offices read none."
   ]

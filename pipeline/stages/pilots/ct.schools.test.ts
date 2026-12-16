@@ -1,5 +1,6 @@
 // Connecticut's school and education boards fragment (D-950, D-951): checked alone, and expanded
-// over saved units of the Capitol planning region (09110) with the family's rules part. Every
+// over saved units of the Capitol (09110) and Naugatuck Valley (09140) planning regions with the
+// family's rules part. Every
 // expected value below is written by hand from the fragment, the saved units and the cited
 // sections, never computed by the code under test. Only this family's offices are asserted on.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -30,12 +31,14 @@ const NOW = new Date('2026-12-15T12:00:00.000Z');
 /** This family's office keys. */
 const OWN_KEYS: ReadonlySet<string> = new Set([
   'hartford-board-of-education',
+  'waterbury-board-of-education',
   'town-board-of-education',
 ]);
 
 const HARTFORD = 'census:216840'; // Hartford School District, a city's dependent system
 const WEST_HARTFORD = 'census:160248'; // West Hartford School District, a town's dependent system
 const ANDOVER = 'census:116079'; // Andover School District, a town's elementary-only system
+const WATERBURY = 'census:116063'; // Waterbury School District, a city's dependent system
 const REGION_8 = 'census:210140'; // Regional School District 08, a secondary-only regional district
 
 type FragmentOffices = {
@@ -161,7 +164,7 @@ describe('CT school and education boards', () => {
     const types = (await mine()).government_types;
     expect(
       types.map((t) => [t.key, t.kind, t.unit_type_codes, t.elected.value, t.offices.length]),
-    ).toEqual([['school-district', 'school_district', null, true, 2]]);
+    ).toEqual([['school-district', 'school_district', null, true, 3]]);
     const keys = Object.keys(
       parseYaml(await readFile(FRAGMENT, 'utf8'), 'schools.yaml') as Record<string, unknown>,
     ).sort();
@@ -178,6 +181,17 @@ describe('CT school and education boards', () => {
     const office = onlyOffice(HARTFORD);
     // The term is two years for the members elected in 2025 and four from 2027: null.
     expect([office.body_size, office.term_years, office.partisan]).toEqual([9, null, true]);
+  });
+
+  it("Waterbury's board is elected in two groups", () => {
+    // Waterbury Charter § 8B-1(b): ten members elected at large (the Mayor sits ex officio);
+    // § 2B-2(b)(3): Group A from 2007 and Group B from 2009, each for four years.
+    expect(offices(WATERBURY)).toEqual([
+      ['school-board', 'Waterbury Board of Education', 10, false, 'tiger:unsd:0904830'],
+    ]);
+    expect(keysOf(WATERBURY)).toEqual(['waterbury-board-of-education']);
+    const office = onlyOffice(WATERBURY);
+    expect([office.body_size, office.term_years, office.partisan]).toEqual([10, 4, true]);
   });
 
   it("a town's board gets its placeholder office", () => {
@@ -233,6 +247,8 @@ describe('CT school and education boards', () => {
     ];
     expect(electionRows(WEST_HARTFORD)).toEqual(town);
     expect(electionRows(ANDOVER)).toEqual(town);
+    // Waterbury: every odd year, Group A in 2027 and Group B in 2029 (§ 2B-2(a), (b)(3)).
+    expect(electionRows(WATERBURY)).toEqual(town);
     // Hartford: 2027 and every fourth year (ch. III, § 4(b)(1)); none in 2029.
     expect(electionRows(HARTFORD)).toEqual(town.slice(0, 3));
   });
@@ -265,8 +281,8 @@ describe('CT school and education boards', () => {
 
   it('every unit gets an office or a placeholder', async () => {
     // The family's share of the full-state check over every school district of stage 1 (the
-    // compact fixture school-units.ndjson): each town's or city's system is named by Hartford's
-    // entry or the placeholder entry; each regional district matches no entry and takes PIPE-expand
+    // compact fixture school-units.ndjson): each town's or city's system is named by Hartford's or
+    // Waterbury's entry or by the placeholder entry; each regional district matches no entry and takes PIPE-expand
     // step 3's placeholder office.
     const text = await readFile(join(FIXTURE, 'school-units.ndjson'), 'utf8');
     const saved = text
@@ -301,7 +317,8 @@ describe('CT school and education boards', () => {
     expect(uncovered).toBe(0);
     expect(Object.fromEntries(counts)).toEqual({
       'hartford-board-of-education': 1,
-      'town-board-of-education': 148,
+      'waterbury-board-of-education': 1,
+      'town-board-of-education': 147,
       'step-3-placeholder': 17,
     });
   });
