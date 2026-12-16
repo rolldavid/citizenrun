@@ -31,6 +31,8 @@ const SAMPLES = {
     bundleId: '0195d2c4-0000-7000-8000-000000000002',
     version: '20270115T060000Z-full',
   },
+  bundle_blocked: { bundleId: '0195d2c4-0000-7000-8000-000000000002' },
+  filings_withdrawal_gate: { bundleId: '0195d2c4-0000-7000-8000-000000000002', state: 'WA' },
   model_rejected: { name: 'feed_engage', version: '20270104-aaaaaaa', reason: 'parity_failed' },
   push_credentials: {},
   cost_projection: { line: 'storage', value: 700_000_000_000, projected: 1050, threshold: 1000 },

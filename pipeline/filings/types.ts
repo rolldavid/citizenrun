@@ -116,7 +116,7 @@ export type ContestOfficeholder = {
   readonly until: string | null;
 };
 
-/** The state's offices and elections from s04-expand, tracks from s05-deadlines, holders from s09-people, and today. */
+/** The state's offices and elections from s04-expand and s02-known (D-1048), tracks from s05-deadlines, holders from s09-people, and today. */
 export type ParseContext = {
   readonly state: string;
   readonly today: string;

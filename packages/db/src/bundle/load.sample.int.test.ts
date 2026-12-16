@@ -39,6 +39,33 @@ async function rowsOf(file: string): Promise<number> {
   return count(file);
 }
 
+/** The bundle's rows of one file still in staging. */
+async function stagedRows(bundleId: string, file: string): Promise<number> {
+  const [row] = await getTestDb().execute<{ n: number }>(
+    sql`select count(*)::int as n from staging.bundle_rows
+        where bundle_id = ${bundleId}::uuid and file = ${file}`,
+    'objects',
+  );
+  return row?.n ?? -1;
+}
+
+/**
+ * Manifest counts against table rows, for the files a table loads; a `filings` file loads no table:
+ * its rows stay staged for J-filings.match (PIPE-loader step 9).
+ */
+async function expectLoaded(
+  bundleId: string,
+  files: readonly { name: string; rows: number }[],
+): Promise<void> {
+  for (const file of files) {
+    if (file.name === 'filings') {
+      expect(await stagedRows(bundleId, 'filings'), file.name).toBe(file.rows);
+    } else {
+      expect(await rowsOf(file.name), file.name).toBe(file.rows);
+    }
+  }
+}
+
 type PowerState = { id: string; phrases: string[]; search: string | null };
 let powersBefore: PowerState[] = [];
 
@@ -79,9 +106,18 @@ describe('the loader on the sample bundle', () => {
     });
     expect(result.status).toBe('loaded');
 
-    for (const file of manifest.files) {
-      expect(await rowsOf(file.name), file.name).toBe(file.rows);
+    await expectLoaded(bundleId, manifest.files);
+    // A bundle with a filings or a results file keeps those rows staged and queues one match.
+    const matchFiles = manifest.files.filter(
+      (file) => file.name === 'filings' || file.name === 'results',
+    );
+    for (const file of matchFiles) {
+      expect(await stagedRows(bundleId, file.name), file.name).toBe(file.rows);
     }
+    const matches = (await fixtureJobs(db, 'filings.match')).filter(
+      (data) => (data as { bundleId: string }).bundleId === bundleId,
+    );
+    expect(matches).toEqual(matchFiles.length === 0 ? [] : [{ bundleId, approved: false }]);
     const zip = geometry.files.find((file) => file.name === 'zip_centroids');
     expect(await count('zip_centroids')).toBe(zip?.rows);
 
@@ -141,9 +177,9 @@ describe('the loader on the sample bundle', () => {
     const db = getTestDb();
     const reader = diskReader(SAMPLE_MANIFEST_PATH);
     const manifest = await reader.readManifest('manifest.json');
-    // The sample's full folder stays at revision 2 until it is rebuilt from a bundle that carries
-    // filings; the loader accepts any revision up to its own (D-958).
-    expect(manifest.schema_revision).toBe(2);
+    // The sample's full folder is rebuilt from a bundle that carries filings; the loader accepts
+    // any revision up to its own (D-958).
+    expect(manifest.files.map((file) => file.name)).toContain('filings');
     expect(manifest.schema_revision).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const bundleId = await db.transaction((tx) =>
       insertLoadingBundle(tx, { version: manifest.version, kind: 'full' }),
@@ -159,9 +195,7 @@ describe('the loader on the sample bundle', () => {
     expect(result.status).toBe('loaded');
     const names = manifest.files.map((file) => file.name);
     expect(names).toEqual(expect.arrayContaining(['results', 'power_phrases', 'search_synonyms']));
-    for (const file of manifest.files) {
-      expect(await rowsOf(file.name), file.name).toBe(file.rows);
-    }
+    await expectLoaded(bundleId, manifest.files);
     const [searchable] = await db.execute<{ n: number; all: number }>(
       sql`select count(*) filter (where search is not null)::int as n, count(*)::int as all
           from powers`,

@@ -36,6 +36,44 @@
   fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: tiger-vtd20
+  kind: dataset
+  name: TIGER/Line Shapefiles 2020 Redistricting (P.L. 94-171), Voting Districts
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/geo/tiger/TIGER2020PL/LAYER/VTD/2020/
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: Listed through the fetcher on 2026-12-15. The folder holds one zip per state, tl_2020_<state FIPS>_vtd20.zip, which is read, and one per county, tl_2020_<county GEOID>_vtd20.zip (3,163 links in all); the state files are dated January and February 2021 (Last-Modified). Each zip holds the .shp, .shx, .dbf, .prj and .cpg members and two ISO metadata .xml files. The .dbf fields are STATEFP20, COUNTYFP20, VTDST20, GEOID20, VTDI20, NAME20, NAMELSAD20, LSAD20, MTFCC20, FUNCSTAT20, ALAND20, AWATER20, INTPTLAT20 and INTPTLON20; GEOID20 is STATEFP20, COUNTYFP20 and VTDST20 together, and VTDI20 is A for an actual voting district and P for a pseudo one. Oregon has no file, for the state or any county (tl_2020_41_vtd20.zip answers 404). The yearly base load lists the TIGER folders for a newer voting-district vintage. robots.txt of www2.census.gov allows the folder.
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  fields: [GEOID20, NAME20, VTDI20, STATEFP20, COUNTYFP20]
+
+- id: tiger-baf2020
+  kind: dataset
+  name: 2020 Census Block Assignment Files, Voting Districts
+  publisher: U.S. Census Bureau
+  url: https://www2.census.gov/geo/docs/maps-data/data/baf2020/
+  terms_url: https://www.census.gov/about/policies/citation.html
+  terms_read_on: 2026-12-15
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Census Bureau
+  robots_checked_on: 2026-12-15
+  ci_status: unknown
+  notes: Listed through the fetcher on 2026-12-15. The folder holds one zip per state, DC and Puerto Rico, BlockAssign_ST<state FIPS>_<ST>.zip (67 links in all), dated January and February 2021 (Last-Modified), with one pipe-delimited text file per geography. The voting district member is BlockAssign_ST<state FIPS>_<ST>_VTD.txt, with the header BLOCKID|COUNTYFP|DISTRICT; BLOCKID is the 15-digit 2020 block GEOID, COUNTYFP the county FIPS code and DISTRICT the voting district code (VTDST20 of tiger-vtd20), so the state FIPS code, COUNTYFP and DISTRICT make the voting district's GEOID20. In the 16 files read (AR, AZ, FL, ID, IL, IN, KS, MI, MT, NJ, NY, OH, PA, SD, TX, WA) the member was present with that header, every row had a DISTRICT, and the codes were exactly the voting districts of the tiger-vtd20 state file. The yearly base load lists the folder for a newer vintage. robots.txt of www2.census.gov allows the folder.
+  cadence: yearly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+  files:
+    - name: 'BlockAssign_ST<state FIPS>_<ST>_VTD.txt'
+      columns: ['BLOCKID', 'COUNTYFP', 'DISTRICT']
+
 - id: cb-state
   kind: dataset
   name: Cartographic Boundary File, States, 1:500,000, 2025
@@ -4282,11 +4320,12 @@
   attribution: 'Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/K7760H, version 49.0, released 2026-10-03, with no guestbook. One zipped shapefile per state named <state>_2020.zip (51 files, with .shp, .shx, .dbf, .prj and .cpg members), plus ky_2020_vtd_estimates.zip, nj_2020_vtd_estimates.zip and documentation.txt, which are not read. The access API redirects each download to dvn-cloud-iqss.s3.amazonaws.com, which has no robots.txt. The presidential votes are the one field starting G20PRED (Democratic) and the one starting G20PRER (Republican); in the District of Columbia file they are G20PREDBID and G20PRERTRU. No other field is read.
+  notes: DOI 10.7910/DVN/K7760H, version 49.0, released 2026-10-03, with no guestbook. One zipped shapefile per state named <state>_2020.zip (51 files, with .shp, .shx, .dbf, .prj and .cpg members), plus ky_2020_vtd_estimates.zip, nj_2020_vtd_estimates.zip and documentation.txt, which are not read. The access API redirects each download to dvn-cloud-iqss.s3.amazonaws.com, which has no robots.txt. The presidential votes are the one field starting G20PRED (Democratic) and the one starting G20PRER (Republican); in the District of Columbia file they are G20PREDBID and G20PRERTRU. No other field is read. The Dataverse versions API listed 49 released versions on 2026-12-15, from 1.0 (2020-12-28) to 49.0 (2026-10-03); the longest gap between two releases was 385 days and 9 hours (48.0 on 2025-09-12 to 49.0), so every_days is 386. The yearly base load checks for a new version.
   hosts: [doi.org, dataverse.harvard.edu]
-  cadence: yearly
+  cadence: on_publication
   fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: lean, cron: '23 6 20 10 *' }
+  publication: { name: 'A new version of the dataset on Harvard Dataverse', every_days: 386 }
 
 - id: medsl-county-president
   kind: dataset
@@ -5105,12 +5144,51 @@
         checked_on: 2026-12-14,
       }
   validators: { etag: false, last_modified: false, checked_on: 2026-12-14 }
-  notes: 'The Secretary of State''s Election Results page links each election on results.sos.nd.gov by eid: 2022 general vxUYQ0lrpP4., 2020 StuhWbgeuSk., 2018 bdXDzl1YpEQ., and 2024 the site''s default election; the June primaries 2024 OhimOTJtayc., 2022 Next2sICxjI., 2020 ae0__NBsfOw., 2018 YWxkP9oDgHk. (read 2026-12-16). The 2026 primary and general are on another site, resultsnd.sos.nd.gov (#election=346 and 348), not read yet. A primary''s export lists each party''s candidates for an office under one contest name with their party codes; the default election''s export gives each county''s rows (a County column and a trailing empty cell), whose sum is the statewide total. Each election''s Export Results page (ResultsExport.aspx?eid=...) is an ASP.NET form: a format choice (CSV, Excel, RSS, XML) and buttons All Contests, All Statewide, All Legislative, All Senate, All House, All Judicial, All County, All City, All School and per-region and per-county lists; the file comes back from the form''s postback in a browser session (a replay of the same fields through the fetcher, which sends no cookie, was answered with an error page on 2026-12-16), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (every listed election pressed on 2026-12-16). The 2022 FAQ page is headed "Official 2022 General Election Results" and says results are unofficial until the county canvassing boards (six days after the election) and the state canvassing board (no more than 17 days after) meet. Robots: results.sos.nd.gov answered 404; www.sos.nd.gov disallows only admin, search and user paths. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  notes: 'The Secretary of State''s Election Results page links each election on results.sos.nd.gov by eid: 2022 general vxUYQ0lrpP4., 2020 StuhWbgeuSk., 2018 bdXDzl1YpEQ., and 2024 the site''s default election; the June primaries 2024 OhimOTJtayc., 2022 Next2sICxjI., 2020 ae0__NBsfOw., 2018 YWxkP9oDgHk. (read 2026-12-16). The 2026 primary and general are on another site, resultsnd.sos.nd.gov (#election=346 and 348), read by nd-enr-results. A primary''s export lists each party''s candidates for an office under one contest name with their party codes; the default election''s export gives each county''s rows (a County column and a trailing empty cell), whose sum is the statewide total. Each election''s Export Results page (ResultsExport.aspx?eid=...) is an ASP.NET form: a format choice (CSV, Excel, RSS, XML) and buttons All Contests, All Statewide, All Legislative, All Senate, All House, All Judicial, All County, All City, All School and per-region and per-county lists; the file comes back from the form''s postback in a browser session (a replay of the same fields through the fetcher, which sends no cookie, was answered with an error page on 2026-12-16), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (every listed election pressed on 2026-12-16). The 2022 FAQ page is headed "Official 2022 General Election Results" and says results are unofficial until the county canvassing boards (six days after the election) and the state canvassing board (no more than 17 days after) meet. Robots: results.sos.nd.gov answered 404; www.sos.nd.gov disallows only admin, search and user paths. Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
   cadence: on_publication
   fetch_class: adapter
   mode: browser
   mode_reason: postback_export
   mode_checked_on: 2026-12-14
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Unofficial returns the morning after each election and the certified canvass',
+      every_days: 365,
+    }
+
+- id: nd-enr-results
+  kind: dataset
+  name: North Dakota election results (election night reporting site)
+  publisher: North Dakota Secretary of State
+  url: https://resultsnd.sos.nd.gov/
+  terms_url: https://www.sos.nd.gov/disclaimer
+  terms_read_on: 2026-12-16
+  basis: "Public records; the Secretary of State's disclaimer page states that the official copy of any information on the site is kept in the office's files, and no restriction on automated access or reuse."
+  licence_spdx: null
+  attribution: North Dakota Secretary of State
+  robots_checked_on: 2026-12-16
+  ci_status: unknown
+  hosts: [resultsnd.sos.nd.gov, api.resultsnd.sos.nd.gov]
+  results_host: true
+  state: ND
+  certified_label: '"IsOfficial":true'
+  export_control: Download Official Results of Full Election
+  robots_decisions:
+    - { url: 'https://resultsnd.sos.nd.gov/', decision: absent, rule: null, checked_on: 2026-12-16 }
+    - {
+        url: 'https://api.resultsnd.sos.nd.gov/',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-16,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-16 }
+  notes: 'From 2026 the Secretary of State''s results are on resultsnd.sos.nd.gov, a script-rendered application (index-1.6.2), one election per #election=<id>: 346 is the 2026 primary (2026-06-09) and 348 the 2026 general (2026-11-03), from the site''s election list (read 2026-12-16). A cookie banner covers the page until it is answered; the reader declines it. The menu''s visible control "Download Official Results of Full Election" ("Unofficial" before the canvass) offers the whole election as CSV or JSON; the JSON is one entry per contest with its statewide totals, each county''s and an IsOfficial flag, which is the certified label. A primary''s party contests are entries of their own, the party in the entry''s id and its name after the contest''s. The file gives no vote-for count. The application''s data calls (api.resultsnd.sos.nd.gov) are not read directly (crawl policy rule 2), so the export is pressed in a browser session, which the results workflow''s browser-exports job runs (both elections pressed on 2026-12-16). Robots: neither host has a robots.txt (2026-12-16). Read from 06:00 local on the day after each election, daily until certification and on the certification date.'
+  cadence: on_publication
+  fetch_class: adapter
+  mode: browser
+  mode_reason: json_app
+  mode_checked_on: 2026-12-16
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     {

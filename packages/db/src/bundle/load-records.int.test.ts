@@ -13,31 +13,40 @@ import {
   fixtureEnqueue,
   getTestDb,
   insertCandidacyFiling,
+  insertJurisdiction,
   insertOffice,
   insertOfficeholder,
   insertPerson,
 } from '../testing/index.ts';
 import {
+  BASE_MEASURES,
   FIXTURE_DOCUMENT_QUOTE,
   FIXTURE_DOCUMENT_TEXT,
   FIXTURE_HOUSE,
+  FIXTURE_MEASURE_PART,
+  FIXTURE_SENATE,
   baseClaimKey,
   baseRecordsRows,
+  bodyRow,
   claimRow,
   disclosureDocumentRow,
   ethicsDocumentRow,
   familyOf,
   labelKeyOf,
+  labelRow,
   measureKeyOf,
+  measureRow,
   memberRow,
   memberVoteRow,
   quoteRow,
   removeRecordsRows,
   replaceRecordsRow,
   rollCallKeyOf,
+  rollCallRow,
   summaryHashOf,
   summaryRow,
   versionKeyOf,
+  versionRow,
   withRecordsChange,
   withoutRollCall,
 } from './__fixtures__/records/build.ts';
@@ -692,6 +701,33 @@ describe('loadRecordsBundle', () => {
     expect(result.stats.gates).toHaveLength(20);
   });
 
+  it('a local body keyed legistar:<client> loads beside the state chambers', async () => {
+    const jurisdiction = await insertJurisdiction(db, { kind: 'city' });
+    const local = bodyRow('legistar:fixture-city', {
+      name: 'Fixture City Council',
+      tier: 'local',
+      office_type_ids: ['city-council'],
+      jurisdiction_key: jurisdiction.sourceKey,
+      legistar_client: 'fixture-city',
+      stage: 'off',
+      audit_status: 'none',
+      audited_on: null,
+      listed_on: null,
+      directed_on: null,
+      composition: null,
+      motion_rules: null,
+      motion_rules_version: null,
+    });
+    const rows = baseRecordsRows(world);
+    rows.record_bodies = [...rows.record_bodies, { part: '', row: local }];
+    await loaded(rows);
+    const body = await one<{ tier: string; jurisdiction_id: string | null; stage: string }>(
+      sql`select tier, jurisdiction_id, stage from record_bodies where source_key = 'legistar:fixture-city'`,
+    );
+    expect(body).toEqual({ tier: 'local', jurisdiction_id: jurisdiction.id, stage: 'off' });
+    expect(await countRows('record_bodies')).toBe(3);
+  });
+
   describe('person documents', () => {
     const ETHICS_KEY = 'doc:fixture-ethics:statement-1';
     const documents = (): DocumentEntries => [
@@ -1234,5 +1270,113 @@ describe('position summaries', () => {
     }
     await db.execute(sql`delete from people where id = ${id}::uuid`);
     expect(await summaries()).toEqual([]);
+  });
+});
+
+describe('new roll calls', () => {
+  // RECORDS_LOAD_NOW is 2026-06-01T12:00Z, 2026-06-01 in the fixture state's fallback zone, so a
+  // roll call dated 2026-05-30 or later is new and one dated 2026-05-29 is not.
+  const TODAY = '2026-06-01';
+
+  /** The base rows with a roll call in zz-house on each new measure 7, 8, ..., dated as given. */
+  function withRollCallsOn(dates: readonly string[]): RecordsFixtureRows {
+    return withRecordsChange(world, (rows) => {
+      const family = familyOf(world.issueId);
+      dates.forEach((date, i) => {
+        const n = BASE_MEASURES + 1 + i;
+        rows.measures.push({ part: FIXTURE_MEASURE_PART, row: measureRow(n) });
+        rows.measure_versions.push({ part: FIXTURE_MEASURE_PART, row: versionRow(n) });
+        rows.measure_labels.push({
+          part: FIXTURE_MEASURE_PART,
+          row: labelRow(n, world.issueId, family),
+        });
+        rows.roll_calls.push({ part: FIXTURE_HOUSE, row: rollCallRow(n, { vote_date: date }) });
+        rows.member_votes.push({
+          part: FIXTURE_HOUSE,
+          row: memberVoteRow(n, world.personA, 'yes'),
+        });
+      });
+    });
+  }
+
+  const rollCallId = (n: number): string => civicId('roll_calls', rollCallKeyOf(n));
+
+  async function noticeJobs(): Promise<{ data: unknown; delay: number }[]> {
+    return db.execute<{ data: unknown; delay: number }>(
+      sql`select data, round(extract(epoch from (start_after - created_on)))::int as delay
+          from pgboss.job where name = 'notify.event' order by created_on, id`,
+      'objects',
+    );
+  }
+
+  async function newRollCallsOf(bundleId: string) {
+    const row = await one<{ stats: unknown }>(
+      sql`select stats from data_bundles where id = ${bundleId}::uuid`,
+    );
+    return KindBundleStatsSchema.parse(row.stats).new_roll_calls;
+  }
+
+  it('a load adding three roll calls of today enqueues one new_votes for their body', async () => {
+    await loaded(baseRecordsRows(world));
+    const { bundleId, result } = await load(withRollCallsOn([TODAY, TODAY, TODAY]));
+    expect(firstFailedGate(result)).toBeNull();
+    expect(result.status).toBe('loaded');
+    const expected = [rollCallId(7), rollCallId(8), rollCallId(9)].sort();
+    expect([...(result.stats.new_roll_calls?.[FIXTURE_HOUSE] ?? [])].sort()).toEqual(expected);
+    const stored = await newRollCallsOf(bundleId);
+    expect([...(stored?.[FIXTURE_HOUSE] ?? [])].sort()).toEqual(expected);
+    expect(await noticeJobs()).toEqual([
+      { data: { event: 'new_votes', bundleId, bodyKey: FIXTURE_HOUSE }, delay: 1800 },
+    ]);
+  });
+
+  it("a body's first load enqueues nothing", async () => {
+    const { bundleId } = await load(withRollCallsOn([TODAY, TODAY, TODAY]));
+    expect(await newRollCallsOf(bundleId)).toEqual({ [FIXTURE_HOUSE]: [], [FIXTURE_SENATE]: [] });
+    expect(await noticeJobs()).toEqual([]);
+  });
+
+  it('a roll call of last month enqueues nothing', async () => {
+    await loaded(baseRecordsRows(world));
+    const { bundleId } = await load(withRollCallsOn(['2026-05-01']));
+    expect(await newRollCallsOf(bundleId)).toEqual({ [FIXTURE_HOUSE]: [] });
+    expect(await noticeJobs()).toEqual([]);
+  });
+
+  it('two days back is the earliest vote date that is news', async () => {
+    await loaded(baseRecordsRows(world));
+    const { bundleId } = await load(withRollCallsOn(['2026-05-29', '2026-05-30']));
+    expect(await newRollCallsOf(bundleId)).toEqual({ [FIXTURE_HOUSE]: [rollCallId(8)] });
+    expect(await noticeJobs()).toHaveLength(1);
+  });
+
+  it('a roll call already loaded is not news again', async () => {
+    await loaded(baseRecordsRows(world));
+    await loaded(withRollCallsOn([TODAY]));
+    const again = withRollCallsOn([TODAY]);
+    replaceRecordsRow(again, 'roll_calls', rollCallKeyOf(BASE_MEASURES + 1), (row) => ({
+      ...row,
+      yes_count: 61,
+    }));
+    const { bundleId } = await load(again);
+    expect(await newRollCallsOf(bundleId)).toEqual({ [FIXTURE_HOUSE]: [] });
+    expect(await noticeJobs()).toHaveLength(1);
+  });
+
+  it('a rejected load enqueues nothing', async () => {
+    await loaded(baseRecordsRows(world));
+    const before = await snapshotRecords(db);
+    const rows = withRollCallsOn([TODAY, TODAY, TODAY]);
+    replaceRecordsRow(rows, 'measure_labels', labelKeyOf(1, world.issueId, familyA()), (row) => ({
+      ...row,
+      status: 'tagged',
+      audited_on: null,
+    }));
+    const { bundleId, result } = await load(rows);
+    expect(result.status).toBe('rejected');
+    expect(firstFailedGate(result)).toBe('records_gate_04');
+    expect(await newRollCallsOf(bundleId)).toBeUndefined();
+    expect(await snapshotRecords(db)).toEqual(before);
+    expect(await noticeJobs()).toEqual([]);
   });
 });

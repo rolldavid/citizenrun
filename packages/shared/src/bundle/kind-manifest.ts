@@ -167,5 +167,9 @@ export const KindBundleStatsSchema = z.strictObject({
   overrides_retired: z.int().min(0).nullable(),
   report_resolutions: z.int().min(0).nullable(),
   holds_orphaned: z.int().min(0).nullable(),
+  // The roll calls a records load inserted per body key, and the people whose covered cycle total
+  // a money load changed per scope: what the new_votes and new_money events read (D-945, D-948).
+  new_roll_calls: z.record(z.string(), z.array(z.uuid()).max(500)).optional(),
+  new_money_people: z.record(z.string(), z.array(z.uuid()).max(2000)).optional(),
 });
 export type KindBundleStats = z.infer<typeof KindBundleStatsSchema>;

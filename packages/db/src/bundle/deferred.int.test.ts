@@ -9,6 +9,7 @@ import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   fixtureEnqueue,
+  fixtureJobs,
   fixtureVersion,
   getTestDb,
   putTestObject,
@@ -27,9 +28,9 @@ import { bucketReader } from './reader.ts';
 import { clearStaging } from './stage.ts';
 import { DEFERRED_FILES } from './tables.ts';
 
-// D-958: a full bundle may carry a file whose load step does not exist yet (filings). The loader
-// checks each line against its row schema, counts the valid ones as `deferred:<file>` and loads
-// nothing from it.
+// D-958: a full bundle may carry a file whose load step does not exist yet. Filings left that list
+// when their load step was built: a full bundle's filings are checked line by line and staged for
+// J-filings.match, and the load itself writes no filing (PIPE-loader step 9).
 
 const TODAY = '2027-01-15';
 const NOW = new Date('2027-01-15T06:00:00Z');
@@ -139,13 +140,22 @@ beforeEach(async () => {
   await clearStaging(getTestDb());
 });
 
-describe('deferred files', () => {
-  it('filings is the one deferred file, from its own revision, at or below the loader', () => {
-    expect([...DEFERRED_FILES]).toEqual(['filings']);
+async function stagedFilings(bundleId: string): Promise<number> {
+  const [row] = await getTestDb().execute<{ n: number }>(
+    sql`select count(*)::int as n from staging.bundle_rows
+        where bundle_id = ${bundleId}::uuid and file = 'filings'`,
+    'objects',
+  );
+  return row?.n ?? -1;
+}
+
+describe('filings in a full bundle', () => {
+  it('no file is deferred, and filings are read from their own revision, at or below the loader', () => {
+    expect([...DEFERRED_FILES]).toEqual([]);
     expect(FILE_FIRST_REVISION.filings).toBeLessThanOrEqual(LOADER_SCHEMA_REVISION);
   });
 
-  it('a bundle carrying filings loads, counts deferred:filings and loads no filing', async () => {
+  it('a bundle carrying filings loads, stages them for the match and loads no filing', async () => {
     const lines = [1, 2, 3].map((n) => JSON.stringify(filingRow(n)));
     const { bundleId, result } = await loadWithFilings(0, {
       revision: LOADER_SCHEMA_REVISION,
@@ -153,30 +163,24 @@ describe('deferred files', () => {
     });
     expect(failedGates(result)).toEqual([]);
     expect(result.status).toBe('loaded');
-    expect(result.stats.counts['deferred:filings']).toEqual({
-      rows: 3,
-      inserted: 0,
-      updated: 0,
-      retired: 0,
-    });
+    expect(result.stats.counts['deferred:filings']).toBeUndefined();
     expect(result.stats.counts.filings).toBeUndefined();
     expect(await filingChanges(bundleId)).toBe(0);
-    const [stored] = await getTestDb().execute<{ n: number }>(
-      sql`select (stats -> 'counts' -> 'deferred:filings' ->> 'rows')::int as n
-          from data_bundles where id = ${bundleId}::uuid`,
-      'objects',
+    expect(await stagedFilings(bundleId)).toBe(3);
+    const matches = (await fixtureJobs(getTestDb(), 'filings.match')).filter(
+      (data) => (data as { bundleId: string }).bundleId === bundleId,
     );
-    expect(stored?.n).toBe(3);
+    expect(matches).toEqual([{ bundleId, approved: false }]);
   });
 
   it('the bundle at the first revision of filings is accepted too', async () => {
-    const { result } = await loadWithFilings(1, {
+    const { bundleId, result } = await loadWithFilings(1, {
       revision: FILE_FIRST_REVISION.filings,
       lines: [JSON.stringify(filingRow(1))],
     });
     expect(failedGates(result)).toEqual([]);
     expect(result.status).toBe('loaded');
-    expect(result.stats.counts['deferred:filings']?.rows).toBe(1);
+    expect(await stagedFilings(bundleId)).toBe(1);
   });
 
   it('a filings line that fails its row schema fails schema_valid by file and line', async () => {

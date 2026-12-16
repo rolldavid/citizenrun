@@ -57,7 +57,7 @@ import {
 } from './base/districts.ts';
 import type { ApproxUnit } from './base/districts.ts';
 import { fallbackGeomHash } from './base/geometry.ts';
-import type { GeometryRow } from './base/geometry.ts';
+import type { GeometryRow, MultiPolygonCoords } from './base/geometry.ts';
 import { joinRateCheck } from './base/joins.ts';
 import type { JoinResult } from './base/joins.ts';
 import { stateJurisdictionRow, unitJurisdictionRow, unitTimezone } from './base/jurisdictions.ts';
@@ -79,9 +79,20 @@ import {
   runState,
   s01Base,
   stateGovernmentBudget,
+  votingDistrictLayer,
   withBudget,
   withRegistryDistricts,
 } from './s01-base.ts';
+import {
+  FIXTURE_BLOCKS,
+  bafZipBytes,
+  fixtureLayer,
+  vtdZipBytes,
+} from '../sources/__fixtures__/tiger-vtd/zz-vtd-zips.ts';
+import type { FixtureLayer } from '../sources/__fixtures__/tiger-vtd/zz-vtd-zips.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { BAF_ROOT, VTD_ROOT } from '../sources/tiger-vtd.ts';
+import type { VtdShape } from './base/vtd-compare.ts';
 
 const LISTING_SAMPLE = 'census-gus/govt-units-2026-first50.xlsx';
 const SCHOOL_SAMPLE = 'school-finance/elsec24t-first50.xlsx';
@@ -1520,5 +1531,207 @@ describe('stage 1: websites', () => {
       s01Base.run(ctx, 'US', { dryRun: false, out, part: 'websites' }),
     ).rejects.toBeInstanceOf(WebsiteRefreshError);
     expect(await readStageMeta(bucket, 's01-base', 'DE')).toBeNull();
+  });
+});
+
+describe('stage 1: voting districts', () => {
+  // The made-up VTD20 and block assignment files (fixture state FIPS 99) served as South Dakota's.
+  const BLOCKS_KEY = 'datasets/pl94171/2020/blocks-SD.ndjson.gz';
+  const PL_URL = 'https://example.test/pl94171/sd2020.pl.zip';
+  const MASK: MultiPolygonCoords = [
+    [
+      [
+        [-1, -1],
+        [3, -1],
+        [3, 3],
+        [-1, 3],
+        [-1, -1],
+      ],
+    ],
+  ];
+
+  async function run(rollout: readonly string[], vtdLayer?: FixtureLayer) {
+    const vtd = await vtdZipBytes(vtdLayer);
+    const baf = await bafZipBytes();
+    const listing =
+      '<html><body><a href="tl_2020_46_vtd20.zip">tl_2020_46_vtd20.zip</a></body></html>';
+    const { ctx, bucket, fetcher } = scriptedRun((url) => {
+      if (url === VTD_ROOT) return { kind: 'body', contentType: 'text/html', body: listing };
+      if (url === `${VTD_ROOT}tl_2020_46_vtd20.zip`) {
+        return { kind: 'body', contentType: 'application/zip', body: vtd };
+      }
+      if (url === `${BAF_ROOT}BlockAssign_ST46_SD.zip`) {
+        return { kind: 'body', contentType: 'application/zip', body: baf };
+      }
+      return undefined;
+    });
+    await bucket.putBytes(BLOCKS_KEY, encodeNdjsonGz([...FIXTURE_BLOCKS]), 'application/gzip');
+    const compared: VtdShape[][] = [];
+    const layer = await votingDistrictLayer(
+      ctx,
+      'SD',
+      {
+        rollout: new Set(rollout),
+        stateFips: '46',
+        mask: MASK,
+        blocksKey: BLOCKS_KEY,
+        plFileUrl: PL_URL,
+      },
+      {
+        compare: (_ctx, _state, vtds) => {
+          compared.push([...vtds]);
+          return Promise.resolve({
+            status: 'compared',
+            counters: { 'vtd:vest_agree': 2, 'vtd:vest_differ': 1 },
+            report: { key: 'reports/precincts/SD.ndjson.gz', rows: 1 },
+            edition: '2021-06-01',
+          });
+        },
+      },
+    );
+    return { layer, compared, requests: fetcher.requests.map((request) => request.url) };
+  }
+
+  it('a precinct state gets voting districts', async () => {
+    const { layer, compared } = await run(['SD']);
+    if (layer === null) throw new Error('SD is in the rollout');
+    expect(
+      layer.districts.map((d) => [
+        d.source_key,
+        d.jurisdiction_key,
+        d.name,
+        d.level,
+        d.geometry_quality,
+        d.population,
+        d.population_18,
+      ]),
+    ).toEqual([
+      [
+        'tiger:vtd:99001000001',
+        'state:SD',
+        'Precinct Fixture North (2020 map)',
+        'special',
+        'exact',
+        30,
+        23,
+      ],
+      [
+        'tiger:vtd:99001000002',
+        'state:SD',
+        'Precinct Fixture 1 (2020 map)',
+        'special',
+        'exact',
+        40,
+        30,
+      ],
+      [
+        'tiger:vtd:99003000001',
+        'state:SD',
+        'Precinct Fixture 1 (2020 map)',
+        'special',
+        'exact',
+        80,
+        60,
+      ],
+    ]);
+    // One exact geometry row per district, with its hash; the check passes.
+    expect(layer.geometry.map((g) => [g.source_key, g.geom_hash])).toEqual(
+      layer.districts.map((d) => [d.source_key, d.geom_hash]),
+    );
+    expect(layer.geometry.every((g) => g.lookup_wkb !== null && g.display_wkb !== null)).toBe(true);
+    expect(layer.check.passed).toBe(true);
+    // The pseudo district is counted, never written; its county is not all actual.
+    expect(layer.counties).toEqual([
+      { county_geoid: '99001', actual: 2, pseudo: 0 },
+      { county_geoid: '99003', actual: 1, pseudo: 1 },
+    ]);
+    expect(layer.counters).toEqual({
+      'vtd:actual': 3,
+      'vtd:pseudo': 1,
+      'vtd:counties_all_actual': 1,
+      'vtd:vest_agree': 2,
+      'vtd:vest_differ': 1,
+    });
+    // VEST is compared after geometry, with the shapes of the districts kept.
+    expect(compared).toHaveLength(1);
+    expect(compared[0]?.map((shape) => shape.geoid20)).toEqual([
+      '99001000001',
+      '99001000002',
+      '99003000001',
+    ]);
+    expect(compared[0]?.every((shape) => /^[0-9a-f]+$/.test(shape.wkbHex))).toBe(true);
+    expect(layer.used).toEqual([
+      ['tiger-vtd20', '2020'],
+      ['tiger-baf2020', '2020'],
+      ['vest', '2021-06-01'],
+    ]);
+  });
+
+  it('a voting district left without a shape holds the state back, not the bundle', async () => {
+    // Fixture Second County's actual district comes with no shape.
+    const shapeless = await fixtureLayer();
+    for (const feature of shapeless.features) {
+      if (feature.properties['GEOID20'] === '99003000001') feature.geometry = null;
+    }
+    const { layer, compared } = await run(['SD'], shapeless);
+    if (layer === null) throw new Error('SD is in the rollout');
+    expect(layer.districts).toEqual([]);
+    expect(layer.geometry).toEqual([]);
+    expect(layer.check.passed).toBe(true);
+    expect(layer.check.detail).toMatch(/^held: .*tiger:vtd:99003000001/);
+    expect(compared).toEqual([]);
+    // The file's counts stay; with no district, stage 4 keeps every county's stand-in.
+    expect(layer.counters).toEqual({
+      'vtd:actual': 3,
+      'vtd:pseudo': 1,
+      'vtd:counties_all_actual': 1,
+    });
+  });
+
+  it('a state outside the rollout does not', async () => {
+    const { layer, compared, requests } = await run(['MT']);
+    expect(layer).toBeNull();
+    expect(compared).toEqual([]);
+    expect(requests).toEqual([]);
+  });
+
+  it('a state without VEST keeps its districts and has no VEST counters', async () => {
+    const vtd = await vtdZipBytes();
+    const baf = await bafZipBytes();
+    const listing =
+      '<html><body><a href="tl_2020_46_vtd20.zip">tl_2020_46_vtd20.zip</a></body></html>';
+    const { ctx, bucket } = scriptedRun((url) => {
+      if (url === VTD_ROOT) return { kind: 'body', contentType: 'text/html', body: listing };
+      if (url === `${VTD_ROOT}tl_2020_46_vtd20.zip`) {
+        return { kind: 'body', contentType: 'application/zip', body: vtd };
+      }
+      if (url === `${BAF_ROOT}BlockAssign_ST46_SD.zip`) {
+        return { kind: 'body', contentType: 'application/zip', body: baf };
+      }
+      return undefined;
+    });
+    await bucket.putBytes(BLOCKS_KEY, encodeNdjsonGz([...FIXTURE_BLOCKS]), 'application/gzip');
+    const layer = await votingDistrictLayer(
+      ctx,
+      'SD',
+      {
+        rollout: new Set(['SD']),
+        stateFips: '46',
+        mask: MASK,
+        blocksKey: BLOCKS_KEY,
+        plFileUrl: PL_URL,
+      },
+      { compare: () => Promise.resolve({ status: 'no_vest', reason: 'missing:SD' }) },
+    );
+    expect(layer?.districts).toHaveLength(3);
+    expect(layer?.counters).toEqual({
+      'vtd:actual': 3,
+      'vtd:pseudo': 1,
+      'vtd:counties_all_actual': 1,
+    });
+    expect(layer?.used).toEqual([
+      ['tiger-vtd20', '2020'],
+      ['tiger-baf2020', '2020'],
+    ]);
   });
 });

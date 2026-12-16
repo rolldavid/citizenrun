@@ -7,7 +7,8 @@ import { filingParty } from '../../filings/status-map.ts';
 import { PartiesFileSchema, loadSources } from '../../lib/data-files.ts';
 import { dataDir } from '../../lib/paths.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
-import { contestRow } from './contest.ts';
+import { resolveOffice as resolveResultsOffice, scListRow } from './contest-maps/sc.ts';
+import { contestRow, resolveResultContest } from './contest.ts';
 import { carriesCertifiedLabel } from './history.ts';
 import {
   SC_CERTIFIED_LABEL,
@@ -171,5 +172,82 @@ describe('sc-results contest map', () => {
       const row = contestRow('SC', tally, '2026-11-03', EXPORT_URL);
       expect({ name, slug: resolveOffice(row, scParseContext) }).toEqual({ name, slug });
     }
+  });
+});
+
+describe('sc-results results contest map', () => {
+  function tally(name: string, county: string | null = null): ContestTally {
+    return {
+      contestName: name,
+      jurisdictionText: county,
+      districtText: null,
+      partyText: null,
+      electionLabel: '2022 Statewide General Elections',
+      magnitude: 1,
+      candidates: [{ name: 'Fixture Person', partyText: null, votes: 1, writeIn: false }],
+      writeInTotal: 0,
+    };
+  }
+
+  it('reads a county a contest names, or the one county holding its votes, as the list’s county', () => {
+    const row = (name: string, county: string | null = null) =>
+      scListRow(contestRow('SC', tally(name, county), '2022-11-08', EXPORT_URL));
+    expect(row('Greenville County School Board District 18')).toMatchObject({
+      office_text: 'School Board District 18',
+      jurisdiction_text: 'Greenville County',
+    });
+    expect(row('Board of Education District 5 Anderson County')).toMatchObject({
+      office_text: 'Board of Education District 5',
+      jurisdiction_text: 'Anderson County',
+    });
+    expect(row('Sheriff', 'Berkeley')).toMatchObject({
+      office_text: 'Sheriff',
+      jurisdiction_text: 'Berkeley County',
+    });
+    expect(row('State Senate, District 5')).toMatchObject({ jurisdiction_text: null });
+  });
+
+  it('places the statewide file’s contests on the stage offices', () => {
+    const cases: readonly [string, string | null, string | null][] = [
+      [
+        'State House of Representatives, District 2',
+        null,
+        'sc-south-carolina-state-house-district-2',
+      ],
+      ['Solicitor, Circuit 13', null, 'sc-south-carolina-solicitor-13th-judicial-circuit'],
+      ['Comptroller General', null, 'sc-south-carolina-comptroller-general'],
+      // An archived general with no Senate election in the stage outputs: the class up in 2022.
+      ['U.S. Senate', null, 'sc-south-carolina-u-s-senator-class-3'],
+      ['Sheriff', 'Berkeley', 'sc-berkeley-county-sheriff'],
+      [
+        'Berkeley County Board of Education District 1',
+        null,
+        'sc-berkeley-county-school-district-board-of-education-district-1',
+      ],
+      // A special election to the rest of a term, and offices of no stage output.
+      ['State Senate, District 20 (Unexpired Term)', null, null],
+      ['President and Vice President', null, null],
+      ['Rocky Creek Watershed Conservation District', null, null],
+    ];
+    for (const [name, county, slug] of cases) {
+      const row = contestRow('SC', tally(name, county), '2022-11-08', EXPORT_URL);
+      expect({ name, slug: resolveResultsOffice(row, scParseContext) }).toEqual({ name, slug });
+    }
+  });
+
+  it('places a contest through the state’s results contest map as a general', () => {
+    const placed = resolveResultContest(
+      'SC',
+      tally('State House of Representatives, District 2'),
+      '2022-11-08',
+      EXPORT_URL,
+      scParseContext,
+    );
+    expect(placed).toMatchObject({
+      officeSlug: 'sc-south-carolina-state-house-district-2',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
   });
 });

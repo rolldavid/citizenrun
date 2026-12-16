@@ -46,6 +46,11 @@ const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
   'tag',
   'report_outcome',
   'public_declaration',
+  'new_filing',
+  'claim_prompt',
+  'new_registration',
+  'new_vote',
+  'new_money',
   'deadline_reminder',
   'deadline_changed',
   'account_notice',
@@ -168,6 +173,7 @@ async function deliver(ctx: JobContext, delivery: Delivery, now: Date): Promise<
     t,
     now,
     supportEmail: BRAND.contacts.supportEmail,
+    locale: delivery.locale,
   });
   const messages: PushMessage[] = delivery.tokens.map((token) => ({
     to: token.token,
@@ -333,7 +339,7 @@ async function pushNotification(
     target: row.target,
     groupKey: row.group_key,
   };
-  const rows = await loadPushRows(ctx.db, recipient.id, [stored], ctx.log);
+  const rows = await loadPushRows(ctx.db, recipient.id, [stored], ctx.log, ctx.flags);
   if (rows.length === 0) {
     return;
   }
@@ -415,6 +421,7 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
       groupKey: row.group_key,
     })),
     ctx.log,
+    ctx.flags,
   );
   const newest = rows[0];
   if (newest === undefined) {

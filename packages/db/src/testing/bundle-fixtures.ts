@@ -9,6 +9,7 @@ import {
   countyApproxDistrictKey,
   districtFallbackKey,
   electionKey,
+  filingKey,
   filingTrackKey,
   givenNameAliasKey,
   officeholderKey,
@@ -19,7 +20,7 @@ import {
   tigerDistrictKey,
   zctaKey,
 } from '@citizenrun/shared';
-import type { BundleManifest } from '@citizenrun/shared';
+import type { AllowedFilingRow, BFiling, BundleManifest } from '@citizenrun/shared';
 import { JOB_PAYLOADS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { fromDrizzle } from 'pg-boss';
@@ -52,8 +53,12 @@ export type FixtureAsset = {
 };
 
 export type FixtureBundleInput = {
-  version: string; // '<YYYYMMDD>T<HHMMSS>Z-full'
+  version: string; // '<YYYYMMDD>T<HHMMSS>Z-full', or '-filings' for a filings bundle
+  /** 'full' (default), or 'filings': a filings-only bundle (B-filings-bundle), its geometry_version null. */
+  kind?: 'full' | 'filings';
   files: FixtureRows;
+  /** The manifest's filing_sources; default none. */
+  filingSources?: BundleManifest['filing_sources'];
   geometry?: {
     version: string;
     states: Record<string, Record<string, unknown>[]>;
@@ -63,7 +68,7 @@ export type FixtureBundleInput = {
   assets?: FixtureAsset[];
   manifest?: Partial<BundleManifest>; // applied last: schema_revision, checks, kind
   corrupt?: { file: FullFile; mode: 'flip_byte' | 'truncate' | 'missing' }; // applied after the manifest's sha256 is computed
-  pointer?: boolean; // also write bundles/index/full.json (BundlePointerSchema)
+  pointer?: boolean; // also write bundles/index/full.json, or filings.json for a filings bundle (BundlePointerSchema)
 };
 
 type ManifestFile = BundleManifest['files'][number];
@@ -117,12 +122,12 @@ function versionInstant(version: string): string {
 }
 
 /** fixtureVersion('2027-01-15T06:00:00Z', 'full') = '20270115T060000Z-full'. */
-export function fixtureVersion(at: string, kind: 'full' | 'geometry'): string {
+export function fixtureVersion(at: string, kind: 'full' | 'filings' | 'geometry'): string {
   const iso = new Date(at).toISOString();
   return `${iso.slice(0, 4)}${iso.slice(5, 7)}${iso.slice(8, 10)}T${iso.slice(11, 13)}${iso.slice(14, 16)}${iso.slice(17, 19)}Z-${kind}`;
 }
 
-function baseManifest(kind: 'full' | 'geometry', version: string): BundleManifest {
+function baseManifest(kind: 'full' | 'filings' | 'geometry', version: string): BundleManifest {
   return {
     format: 'citizenrun-bundle',
     kind,
@@ -263,18 +268,23 @@ export async function writeFixtureBundle(
   if (input.geometry !== undefined) {
     await writeGeometry(input.geometry);
   }
+  const kind = input.kind ?? 'full';
   const states = new Set<string>();
-  for (const row of input.files.jurisdictions ?? []) {
+  for (const row of [...(input.files.jurisdictions ?? []), ...(input.files.filings ?? [])]) {
     if (typeof row.state === 'string') {
       states.add(row.state);
     }
   }
+  for (const source of input.filingSources ?? []) {
+    states.add(source.state);
+  }
   const built: BundleManifest = {
-    ...baseManifest('full', input.version),
+    ...baseManifest(kind, input.version),
     states: states.size === 0 ? ['ZZ'] : [...states].sort(),
-    geometry_version: input.geometry?.version ?? null,
+    geometry_version: kind === 'filings' ? null : (input.geometry?.version ?? null),
     files,
     assets,
+    filing_sources: [...(input.filingSources ?? [])],
     ...input.manifest,
   };
   const checked = BundleManifestSchema.safeParse(built);
@@ -291,19 +301,84 @@ export async function writeFixtureBundle(
   );
   if (input.pointer === true) {
     const pointer = BundlePointerSchema.parse({
-      kind: 'full',
+      kind,
       version: input.version,
       manifest: manifestKey,
       published_at: manifest.created_at,
     });
     await putTestObject(
       'data',
-      'bundles/index/full.json',
+      `bundles/index/${kind}.json`,
       Buffer.from(JSON.stringify(pointer)),
       'application/json',
     );
   }
   return { manifestKey, manifest };
+}
+
+export type FixtureFilingInput = {
+  state?: string;
+  source?: string;
+  electionKind?: BFiling['election_kind'];
+  officeHint?: string | null;
+  raw?: Partial<AllowedFilingRow>;
+};
+
+/**
+ * A `filed` filings row (B-filings) of the state ZZ from the source `zz-list`, its key built by
+ * filingKey; every name starts "Fixture" and the link is on example.test.
+ */
+export function fixtureFilingRow(input: FixtureFilingInput = {}): BFiling {
+  const raw: AllowedFilingRow = {
+    name: 'Fixture Filer',
+    first_name: 'Fixture',
+    middle_name: null,
+    last_name: 'Filer',
+    suffix: null,
+    office_text: 'Fixture Council',
+    district_text: null,
+    jurisdiction_text: 'Fixture County',
+    party: null,
+    filed_on: null,
+    status: 'filed',
+    election_date: '2027-11-02',
+    source_url: 'https://example.test/zz-list',
+    ...input.raw,
+  };
+  const state = input.state ?? 'ZZ';
+  const source = input.source ?? 'zz-list';
+  const key = filingKey({
+    state,
+    source,
+    electionDate: raw.election_date,
+    officeText: raw.office_text,
+    rawName: raw.name,
+  });
+  return {
+    source_key: key,
+    filing_key: key,
+    source,
+    state,
+    election_kind: input.electionKind ?? 'general',
+    office_hint: input.officeHint ?? null,
+    raw,
+  };
+}
+
+/** A `full` entry of a manifest's filing_sources. */
+export function fixtureFilingSource(
+  source: string,
+  rows: number,
+  options: { state?: string; snapshot?: 'full' | 'none' } = {},
+): BundleManifest['filing_sources'][number] {
+  const snapshot = options.snapshot ?? 'full';
+  return {
+    source,
+    state: options.state ?? 'ZZ',
+    snapshot,
+    fetched_at: snapshot === 'full' ? '2027-01-15T05:00:00.000Z' : null,
+    rows,
+  };
 }
 
 // The ZZ fixture geography, shared by zzBundle and zzGeometry so their geom_hash values agree.
@@ -594,6 +669,7 @@ export function zzBundle(
   const rows: Required<
     Omit<
       FixtureRows,
+      | 'filings'
       | 'elector_contests'
       | 'district_registrations'
       | 'finance_report_deadlines'
@@ -941,7 +1017,7 @@ export async function loadFixture(
 ): Promise<{ bundleId: string; manifestKey: string; result: LoadResult }> {
   const { manifestKey } = await writeFixtureBundle(input);
   const bundleId = await db.transaction((tx) =>
-    insertLoadingBundle(tx, { version: input.version, kind: 'full' }),
+    insertLoadingBundle(tx, { version: input.version, kind: input.kind ?? 'full' }),
   );
   if (bundleId === null) {
     throw new Error('A bundle of this version already exists.');

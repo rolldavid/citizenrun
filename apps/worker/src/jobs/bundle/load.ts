@@ -15,6 +15,7 @@ import { PermanentJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { dataBucketClient, mediaObjectStore, touchingReader } from './io.ts';
 import { alertBundleRejected, rejectLoadFailed } from './load-failed.ts';
+import { olderFilingsLoading, pendingMatchesBefore, versionTime } from './match-order.ts';
 
 // J-bundle.load: the job around the load core (PIPE-loader). It settles the row, takes the civic
 // lock, rejects a superseded bundle, runs the core and sends the one alert of its outcome (D-490).
@@ -24,10 +25,16 @@ export const HEARTBEAT_TOUCH_MS = 30_000;
 
 const ALERT_WINDOW_SECONDS = 86_400; // J-ops.alert: bundle_held
 
+/** Seconds before a load that waits for an older bundle's match runs again (J-bundle.load step 3). */
+const ORDER_RETRY_SECONDS = 120;
+/** A load waiting this long past its row's created_at raises bundle_blocked (J-bundle.load step 3). */
+const BLOCKED_AFTER_MS = 6 * 60 * 60 * 1000;
+const BLOCKED_ALERT_SECONDS = 21_600; // J-ops.alert: bundle_blocked
+
 /** The root manifest, relative to the folder bucketReader resolves against. */
 const ROOT_MANIFEST = 'manifest.json';
 
-type BundleRow = { id: string; version: string; kind: string; status: string };
+type BundleRow = { id: string; version: string; kind: string; status: string; created_ms: number };
 type Payload = JobPayload<'bundle.load'>;
 
 /** The greatest version of the row's kind that is loaded and newer than the row, sample- versions left out (D-458). */
@@ -44,9 +51,33 @@ async function newerLoaded(ctx: JobContext, row: BundleRow): Promise<string | nu
   return found?.version ?? null;
 }
 
-/** Rejects the row with gate `superseded` when a newer bundle of its kind is loaded; true when it did. */
-async function supersede(ctx: JobContext, row: BundleRow): Promise<boolean> {
-  const newer = await newerLoaded(ctx, row);
+/**
+ * The newest loaded full bundle whose version time is not earlier than a filings bundle's: the
+ * nightly full bundle carries every source's latest snapshot (PC04-17). sample- versions are left out.
+ */
+async function fullCoversFilings(ctx: JobContext, row: BundleRow): Promise<string | null> {
+  if (row.kind !== 'filings') {
+    return null;
+  }
+  // index: data_bundles_loaded
+  const [found] = await ctx.db.execute<{ version: string }>(
+    sql`select version from data_bundles
+        where kind = 'full' and status = 'loaded' and version not like 'sample-%'
+          and left(version, 16) >= ${versionTime(row.version)}
+        order by version desc
+        limit 1`,
+    'objects',
+  );
+  return found?.version ?? null;
+}
+
+/**
+ * Rejects the row with gate `superseded` when a newer bundle of its kind is loaded, or, for a new
+ * or approved filings bundle, when a loaded full bundle is not older (step 4); true when it did.
+ */
+async function supersede(ctx: JobContext, row: BundleRow, mode: Payload['mode']): Promise<boolean> {
+  const newer =
+    (await newerLoaded(ctx, row)) ?? (mode === 'reload' ? null : await fullCoversFilings(ctx, row));
   if (newer === null) {
     return false;
   }
@@ -86,9 +117,37 @@ async function runCore(ctx: JobContext, row: BundleRow, payload: Payload): Promi
   }
 }
 
+/**
+ * Step 3: the load waits while an older bundle's filings match is pending, and a filings bundle
+ * also while an older filings bundle is still loading, so no staged row a match needs is cleared
+ * under it. True when the job was re-sent.
+ */
+async function waitForOrder(ctx: JobContext, row: BundleRow, payload: Payload): Promise<boolean> {
+  const pending = await pendingMatchesBefore(ctx.db, row);
+  const waits =
+    pending.length > 0 || (row.kind === 'filings' && (await olderFilingsLoading(ctx.db, row)));
+  if (!waits) {
+    return false;
+  }
+  await ctx.enqueue('bundle.load', payload, { startAfter: ORDER_RETRY_SECONDS });
+  if (ctx.now().getTime() - row.created_ms > BLOCKED_AFTER_MS) {
+    // A throttled send returns null; that is success.
+    await ctx.enqueue(
+      'ops.alert',
+      { kind: 'bundle_blocked', values: { bundleId: row.id } },
+      { throttle: { seconds: BLOCKED_ALERT_SECONDS, key: 'bundle_blocked' } },
+    );
+  }
+  ctx.log.info('bundle.load.waiting', { bundleId: row.id, pending: pending.length });
+  return true;
+}
+
 async function loadUnderLock(ctx: JobContext, row: BundleRow, payload: Payload): Promise<void> {
+  if (await waitForOrder(ctx, row, payload)) {
+    return;
+  }
   // Supersession of a new or approved load; a reload was checked at the settle step.
-  if (payload.mode !== 'reload' && (await supersede(ctx, row))) {
+  if (payload.mode !== 'reload' && (await supersede(ctx, row, payload.mode))) {
     return;
   }
   const result = await runCore(ctx, row, payload);
@@ -127,7 +186,9 @@ export const bundleLoad: JobDefinition<'bundle.load'> = {
   async handle(payload, ctx) {
     // Settle: every mode acts only on a `loading` row.
     const [row] = await ctx.db.execute<BundleRow>(
-      sql`select id, version, kind, status from data_bundles where id = ${payload.bundleId}::uuid`,
+      sql`select id, version, kind, status,
+                 (extract(epoch from created_at) * 1000)::float8 as created_ms
+          from data_bundles where id = ${payload.bundleId}::uuid`,
       'objects',
     );
     if (row === undefined) {
@@ -138,7 +199,7 @@ export const bundleLoad: JobDefinition<'bundle.load'> = {
       return;
     }
     try {
-      if (payload.mode === 'reload' && (await supersede(ctx, row))) {
+      if (payload.mode === 'reload' && (await supersede(ctx, row, payload.mode))) {
         return;
       }
       const locked = await withCivicLock(ctx.db, () => loadUnderLock(ctx, row, payload));

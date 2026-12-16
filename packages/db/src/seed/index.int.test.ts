@@ -61,9 +61,12 @@ const SEEDED_TABLES = [
   'user_issues',
   'users',
 ];
-// The tables only the loader writes (step 020), each holding rows once the sample is loaded.
+// The tables only the loader and its filing match write (step 020), each holding rows once the
+// sample is loaded.
 const CIVIC_TABLES = [
   'bundle_changes',
+  'candidacies',
+  'candidacy_filings',
   'data_bundles',
   'district_display',
   'district_fallbacks',
@@ -81,6 +84,7 @@ const CIVIC_TABLES = [
   'person_aliases',
   'results',
   'search_synonyms',
+  'unmatched_filings',
   'zip_centroids',
 ];
 // The tables only the money loader writes (step 090), empty while no sample money folder exists.

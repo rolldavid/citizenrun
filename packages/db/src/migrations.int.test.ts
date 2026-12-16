@@ -561,6 +561,10 @@ const EXPECTED_OBJECTS = {
     'user_affinities',
     'suggestions',
     'model_versions',
+    'claims',
+    'help_offers',
+    'person_merges',
+    'survey_counts',
     ...FEATURE_TABLES,
   ],
   indexes: [
@@ -800,6 +804,16 @@ const EXPECTED_OBJECTS = {
     'model_versions_pkey',
     'model_versions_name_version_key',
     'model_versions_one_active',
+    'claims_one_pending',
+    'claims_one_approved_user',
+    'claims_one_approved_person',
+    'claims_queue',
+    'claims_person',
+    'claims_user',
+    'help_offers_candidate',
+    'help_offers_user',
+    'person_merges_from',
+    'person_merges_to',
   ],
   constraints: [
     'client_errors_platform_check',
@@ -976,6 +990,12 @@ const EXPECTED_OBJECTS = {
     'suggestions_target_type_check',
     'suggestions_reason_check',
     'model_versions_status_check',
+    'claims_status_check',
+    'help_offers_not_self_check',
+    'person_merges_kind_check',
+    'person_merges_distinct_check',
+    'survey_counts_question_check',
+    'survey_counts_answer_check',
   ],
   // Primary keys and unique constraints, under PostgreSQL's names.
   keys: [
@@ -1112,6 +1132,10 @@ const EXPECTED_OBJECTS = {
     'suggestions_pkey',
     'model_versions_pkey',
     'model_versions_name_version_key',
+    'claims_pkey',
+    'help_offers_pkey',
+    'person_merges_pkey',
+    'survey_counts_pkey',
   ],
   functions: [
     'os_drop_month_partitions',
@@ -1247,6 +1271,14 @@ const EXPECTED_FOREIGN_KEYS: Readonly<Record<string, 'a' | 'c' | 'n'>> = {
   user_affinities_user_id_fkey: 'c',
   suggestions_user_id_fkey: 'c',
   model_versions_activated_by_fkey: 'n',
+  claims_user_id_fkey: 'c',
+  claims_person_id_fkey: 'a',
+  claims_decided_by_fkey: 'n',
+  help_offers_user_id_fkey: 'c',
+  help_offers_candidate_user_id_fkey: 'c',
+  person_merges_from_person_id_fkey: 'a',
+  person_merges_to_person_id_fkey: 'a',
+  person_merges_admin_id_fkey: 'n',
 };
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -2223,6 +2255,9 @@ describe('the run and notification tables', () => {
       'report_outcome',
       'account_notice',
       'admin_alert',
+      'new_registration',
+      'new_vote',
+      'new_money',
     ];
     for (const type of types) {
       const row = await insertNotification(db, {
@@ -4338,6 +4373,280 @@ describe('the office pay years migration', () => {
     });
     expect(result.status).toBe('rejected');
     expect(await rows(sql`select 1 from office_pay_years`)).toEqual([]);
+  });
+});
+
+describe('the candidate tables', () => {
+  async function failureOf(attempt: Promise<unknown>): Promise<unknown> {
+    return attempt.then(
+      () => null,
+      (caught: unknown) => caught,
+    );
+  }
+
+  async function expectViolation(
+    attempt: Promise<unknown>,
+    code: string,
+    constraint: string,
+  ): Promise<void> {
+    expect(databaseError(await failureOf(attempt))).toMatchObject({ code, constraint });
+  }
+
+  function insertClaimRow(
+    userId: string,
+    personId: string,
+    status = 'pending',
+    id: string = newId(),
+  ): Promise<unknown> {
+    return getTestDb().execute(
+      sql`insert into claims (id, user_id, person_id, website, sender_email, code, status)
+          values (${id}::uuid, ${userId}::uuid, ${personId}::uuid,
+                  'https://campaign.example.test', 'press@campaign.example.test', 'FIXT-2345',
+                  ${status})`,
+    );
+  }
+
+  function insertMerge(
+    fromPersonId: string,
+    toPersonId: string,
+    values: { id?: string; kind?: string; adminId?: string | null } = {},
+  ): Promise<unknown> {
+    return getTestDb().execute(
+      sql`insert into person_merges (id, kind, from_person_id, to_person_id, admin_id)
+          values (${values.id ?? newId()}::uuid, ${values.kind ?? 'merge'}, ${fromPersonId}::uuid,
+                  ${toPersonId}::uuid, ${values.adminId ?? null}::uuid)`,
+    );
+  }
+
+  it('the partial indexes keep their conditions and the merge row defaults its moved list', async () => {
+    const partial = await rows<{ name: string; indexdef: string }>(
+      sql`select indexname as name, indexdef from pg_indexes
+          where schemaname = 'public'
+            and indexname in ('claims_one_pending', 'claims_one_approved_user',
+                              'claims_one_approved_person', 'claims_queue', 'claims_user',
+                              'help_offers_candidate')
+          order by indexname`,
+    );
+    expect(partial.map((index) => [index.name, index.indexdef])).toEqual([
+      [
+        'claims_one_approved_person',
+        "CREATE UNIQUE INDEX claims_one_approved_person ON public.claims USING btree (person_id) WHERE (status = 'approved'::text)",
+      ],
+      [
+        'claims_one_approved_user',
+        "CREATE UNIQUE INDEX claims_one_approved_user ON public.claims USING btree (user_id) WHERE (status = 'approved'::text)",
+      ],
+      [
+        'claims_one_pending',
+        "CREATE UNIQUE INDEX claims_one_pending ON public.claims USING btree (user_id) WHERE (status = 'pending'::text)",
+      ],
+      [
+        'claims_queue',
+        "CREATE INDEX claims_queue ON public.claims USING btree (id) WHERE (status = 'pending'::text)",
+      ],
+      ['claims_user', 'CREATE INDEX claims_user ON public.claims USING btree (user_id, id DESC)'],
+      [
+        'help_offers_candidate',
+        'CREATE INDEX help_offers_candidate ON public.help_offers USING btree (candidate_user_id, created_at DESC)',
+      ],
+    ]);
+    const db = getTestDb();
+    const from = await insertPerson(db);
+    const to = await insertPerson(db);
+    const id = newId();
+    await insertMerge(from.id, to.id, { id });
+    const [merge] = await rows<{ moved: string }>(
+      sql`select moved::text as moved from person_merges where id = ${id}::uuid`,
+    );
+    expect(merge?.moved).toBe('{}');
+  });
+
+  it('claims enforce one pending claim per user', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const first = await insertPerson(db);
+    const second = await insertPerson(db);
+    await insertClaimRow(user.id, first.id);
+    await expectViolation(insertClaimRow(user.id, second.id), '23505', 'claims_one_pending');
+    // A decided claim does not hold the slot.
+    await insertClaimRow(user.id, second.id, 'rejected');
+  });
+
+  it('one approved claim per person', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const first = await insertUser(db);
+    const second = await insertUser(db);
+    await insertClaimRow(first.id, person.id, 'approved');
+    await expectViolation(
+      insertClaimRow(second.id, person.id, 'approved'),
+      '23505',
+      'claims_one_approved_person',
+    );
+    const other = await insertPerson(db);
+    await expectViolation(
+      insertClaimRow(first.id, other.id, 'approved'),
+      '23505',
+      'claims_one_approved_user',
+    );
+  });
+
+  it('claim status is checked', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const person = await insertPerson(db);
+    await expectViolation(
+      insertClaimRow(user.id, person.id, 'unknown'),
+      '23514',
+      'claims_status_check',
+    );
+    await insertClaimRow(user.id, person.id, 'revoked');
+  });
+
+  it('a claim needs its website, sender address and code', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const person = await insertPerson(db);
+    const withoutCode = failureOf(
+      db.execute(
+        sql`insert into claims (id, user_id, person_id, website, sender_email)
+            values (${newId()}::uuid, ${user.id}::uuid, ${person.id}::uuid,
+                    'https://campaign.example.test', 'press@campaign.example.test')`,
+      ),
+    );
+    expect(databaseError(await withoutCode)).toMatchObject({ code: '23502', column: 'code' });
+    const withoutWebsite = failureOf(
+      db.execute(
+        sql`insert into claims (id, user_id, person_id, sender_email, code)
+            values (${newId()}::uuid, ${user.id}::uuid, ${person.id}::uuid,
+                    'press@campaign.example.test', 'FIXT-2345')`,
+      ),
+    );
+    expect(databaseError(await withoutWebsite)).toMatchObject({ code: '23502', column: 'website' });
+    const withoutSender = failureOf(
+      db.execute(
+        sql`insert into claims (id, user_id, person_id, website, code)
+            values (${newId()}::uuid, ${user.id}::uuid, ${person.id}::uuid,
+                    'https://campaign.example.test', 'FIXT-2345')`,
+      ),
+    );
+    expect(databaseError(await withoutSender)).toMatchObject({
+      code: '23502',
+      column: 'sender_email',
+    });
+  });
+
+  it('a help offer to oneself fails', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await expectViolation(
+      db.execute(
+        sql`insert into help_offers (user_id, candidate_user_id)
+            values (${user.id}::uuid, ${user.id}::uuid)`,
+      ),
+      '23514',
+      'help_offers_not_self_check',
+    );
+  });
+
+  it('a merge of a person into itself fails', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    await expectViolation(
+      insertMerge(person.id, person.id),
+      '23514',
+      'person_merges_distinct_check',
+    );
+    const other = await insertPerson(db);
+    await expectViolation(
+      insertMerge(person.id, other.id, { kind: 'rename' }),
+      '23514',
+      'person_merges_kind_check',
+    );
+  });
+
+  it('deleting an admin keeps the merge row', async () => {
+    const db = getTestDb();
+    const admin = await insertUser(db, { role: 'admin' });
+    const from = await insertPerson(db);
+    const to = await insertPerson(db);
+    const id = newId();
+    await insertMerge(from.id, to.id, { id, kind: 'split', adminId: admin.id });
+    await db.execute(sql`delete from users where id = ${admin.id}::uuid`);
+    const merges = await rows<{ admin_id: string | null; kind: string }>(
+      sql`select admin_id::text, kind from person_merges where id = ${id}::uuid`,
+    );
+    expect(merges).toEqual([{ admin_id: null, kind: 'split' }]);
+  });
+
+  it('deleting a user removes their claims and help offers on both sides', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const other = await insertUser(db);
+    const third = await insertUser(db);
+    const admin = await insertUser(db, { role: 'admin' });
+    const person = await insertPerson(db);
+    const decidedClaim = newId();
+    await insertClaimRow(user.id, person.id);
+    await insertClaimRow(other.id, person.id, 'rejected', decidedClaim);
+    await db.execute(
+      sql`update claims set decided_by = ${admin.id}::uuid, decided_at = now()
+          where id = ${decidedClaim}::uuid`,
+    );
+    await db.execute(
+      sql`insert into help_offers (user_id, candidate_user_id)
+          values (${user.id}::uuid, ${other.id}::uuid), (${other.id}::uuid, ${user.id}::uuid),
+                 (${other.id}::uuid, ${third.id}::uuid)`,
+    );
+
+    await db.execute(sql`delete from users where id = ${user.id}::uuid`);
+    await db.execute(sql`delete from users where id = ${admin.id}::uuid`);
+
+    const claimsLeft = await rows<{ user_id: string; decided_by: string | null }>(
+      sql`select user_id::text, decided_by::text from claims`,
+    );
+    expect(claimsLeft).toEqual([{ user_id: other.id, decided_by: null }]);
+    const offersLeft = await rows<{ user_id: string; candidate_user_id: string }>(
+      sql`select user_id::text, candidate_user_id::text from help_offers`,
+    );
+    expect(offersLeft).toEqual([{ user_id: other.id, candidate_user_id: third.id }]);
+  });
+
+  it('survey counts accept only the one question and two answers', async () => {
+    const db = getTestDb();
+    await db.execute(
+      sql`insert into survey_counts (month, question, answer, n)
+          values ('2026-06-01', 'filed_using_app', 'yes', 1), ('2026-06-01', 'filed_using_app', 'no', 1)`,
+    );
+    await expectViolation(
+      db.execute(
+        sql`insert into survey_counts (month, question, answer, n)
+            values ('2026-06-01', 'job_class', 'yes', 1)`,
+      ),
+      '23514',
+      'survey_counts_question_check',
+    );
+    await expectViolation(
+      db.execute(
+        sql`insert into survey_counts (month, question, answer, n)
+            values ('2026-06-01', 'filed_using_app', 'maybe', 1)`,
+      ),
+      '23514',
+      'survey_counts_answer_check',
+    );
+    // The tally statement of T-survey_counts adds to the month's row.
+    await db.execute(
+      sql`insert into survey_counts (month, question, answer, n)
+          values ('2026-06-01', 'filed_using_app', 'yes', 1)
+          on conflict (month, question, answer) do update set n = survey_counts.n + 1`,
+    );
+    const counts = await rows<{ answer: string; n: number }>(
+      sql`select answer, n from survey_counts order by answer`,
+    );
+    expect(counts).toEqual([
+      { answer: 'no', n: 1 },
+      { answer: 'yes', n: 2 },
+    ]);
   });
 });
 

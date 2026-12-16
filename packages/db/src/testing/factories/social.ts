@@ -9,7 +9,9 @@ import type { Db } from '../../client.ts';
 import { users } from '../../schema/accounts.ts';
 import {
   blocks,
+  claims,
   comments,
+  helpOffers,
   likes,
   postMedia,
   postTags,
@@ -18,10 +20,14 @@ import {
 } from '../../schema/social.ts';
 import type {
   BlockRow,
+  ClaimRow,
   CommentRow,
+  HelpOfferRow,
   LikeRow,
   NewBlockRow,
+  NewClaimRow,
   NewCommentRow,
+  NewHelpOfferRow,
   NewLikeRow,
   NewPostMediaRow,
   NewPostRow,
@@ -536,6 +542,78 @@ export async function insertBlock(
     .returning();
   if (row === undefined) {
     throw new Error('The blocks insert returned no row.');
+  }
+  return row;
+}
+
+/**
+ * A pending claim with its proof: evidence `Fixture evidence <marker>`, website
+ * `https://campaign.example.test`, sender address `press.<marker>@campaign.example.test` and the
+ * code `FIXT-2345`, undecided. Without a `userId` or a `personId` the row names new ids;
+ * insertClaim then creates the user and the person.
+ */
+export function makeClaim(overrides: Partial<NewClaimRow> = {}): NewClaimRow {
+  return {
+    userId: newId(),
+    personId: newId(),
+    evidence: `Fixture evidence ${marker()}`,
+    website: 'https://campaign.example.test',
+    senderEmail: `press.${marker()}@campaign.example.test`,
+    code: 'FIXT-2345',
+    status: 'pending',
+    decidedBy: null,
+    decidedAt: null,
+    ...overrides,
+    id: userRowId(overrides.id, overrides.createdAt),
+  };
+}
+
+/** Writes makeClaim(overrides), creating its user and person when not given; returns the stored row. */
+export async function insertClaim(
+  db: Db,
+  overrides: Partial<NewClaimRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<ClaimRow> {
+  const userId = overrides.userId ?? (await insertUser(db, {}, ctx)).id;
+  const personId = overrides.personId ?? (await insertPerson(db)).id;
+  const [row] = await db
+    .insert(claims)
+    .values(makeClaim({ ...overrides, userId, personId }))
+    .returning();
+  if (row === undefined) {
+    throw new Error('The claims insert returned no row.');
+  }
+  return row;
+}
+
+/**
+ * A standing help offer, neither withdrawn nor notified. Without a `userId` or a
+ * `candidateUserId` the row names new ids; insertHelpOffer then creates two distinct users.
+ */
+export function makeHelpOffer(overrides: Partial<NewHelpOfferRow> = {}): NewHelpOfferRow {
+  return {
+    userId: newId(),
+    candidateUserId: newId(),
+    withdrawnAt: null,
+    notifiedAt: null,
+    ...overrides,
+  };
+}
+
+/** Writes makeHelpOffer(overrides), creating the two users when not given; returns the stored row. */
+export async function insertHelpOffer(
+  db: Db,
+  overrides: Partial<NewHelpOfferRow> = {},
+  ctx: FactoryContext = defaultFactoryContext(),
+): Promise<HelpOfferRow> {
+  const userId = overrides.userId ?? (await insertUser(db, {}, ctx)).id;
+  const candidateUserId = overrides.candidateUserId ?? (await insertUser(db, {}, ctx)).id;
+  const [row] = await db
+    .insert(helpOffers)
+    .values(makeHelpOffer({ ...overrides, userId, candidateUserId }))
+    .returning();
+  if (row === undefined) {
+    throw new Error('The help_offers insert returned no row.');
   }
   return row;
 }
