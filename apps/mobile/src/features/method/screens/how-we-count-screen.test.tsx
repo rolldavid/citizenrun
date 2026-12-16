@@ -396,48 +396,38 @@ describe('HowWeCountScreenView', () => {
       return count(row.count);
     };
 
-    // Wide: a table of five columns, the two counts in the last two.
-    setViewport(...EXPANDED);
-    draw(fixtures.howWeCountMoney);
-    expect(
-      within(section('status'))
-        .getAllByRole('columnheader')
-        .map((header) => header.textContent),
-    ).toEqual([
-      'Status',
-      'Meaning',
-      'Rows',
-      'Committees today, contributions',
-      'Committees today, spending',
-    ]);
-    const rows = tableRows('status');
-    expect(rows).toHaveLength(9);
-    rows.forEach((row, index) => {
-      const status = STATUS_ORDER[index] ?? 'reconciled';
-      const cells = within(row)
-        .getAllByRole('cell')
-        .map((cell) => cell.textContent);
-      expect(cells[0], status).toBe(STATUS_NAMES[index]);
-      expect(cells[3], status).toBe(countOf('line23', status));
-      expect(cells[4], status).toBe(countOf('spending', status));
-    });
-    // A status says how the app read a filing, in the catalog's words.
-    expect(rows[6]?.textContent).toContain(
-      'Our reading of its filings did not match the total it reported, so its rows are not shown.',
-    );
-    expect(rows[6]?.textContent).toContain('Rows not shown');
-
-    // On a phone each status is a block under its name, in the same order with the same counts.
-    setViewport(...COMPACT);
-    draw(fixtures.howWeCountMoney);
-    const blocks = tableRows('status');
-    expect(blocks).toHaveLength(9);
-    blocks.forEach((block, index) => {
-      const status = STATUS_ORDER[index] ?? 'reconciled';
-      expect(block.textContent.startsWith(STATUS_NAMES[index] ?? ''), status).toBe(true);
-      expect(block.textContent, status).toContain(countOf('line23', status));
-      expect(block.textContent, status).toContain(countOf('spending', status));
-    });
+    // Five columns leave no column of the page the room a count nobody knows needs, so at every
+    // width each status is a block under its name, in the same order with the same counts.
+    for (const viewport of [EXPANDED, COMPACT]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.howWeCountMoney);
+      const width = String(viewport[0]);
+      expect(within(section('status')).queryAllByRole('columnheader'), width).toHaveLength(0);
+      expect(within(section('status')).queryAllByRole('table'), width).toHaveLength(0);
+      const blocks = tableRows('status');
+      expect(blocks, width).toHaveLength(9);
+      blocks.forEach((block, index) => {
+        const status = STATUS_ORDER[index] ?? 'reconciled';
+        const name = `${status} ${width}`;
+        expect(block.textContent.startsWith(STATUS_NAMES[index] ?? ''), name).toBe(true);
+        // Each value stands beside the name of its column.
+        for (const header of [
+          'Meaning',
+          'Rows',
+          'Committees today, contributions',
+          'Committees today, spending',
+        ]) {
+          expect(within(block).getByText(header), name).toBeTruthy();
+        }
+        expect(block.textContent, name).toContain(countOf('line23', status));
+        expect(block.textContent, name).toContain(countOf('spending', status));
+      });
+      // A status says how the app read a filing, in the catalog's words.
+      expect(blocks[6]?.textContent, width).toContain(
+        'Our reading of its filings did not match the total it reported, so its rows are not shown.',
+      );
+      expect(blocks[6]?.textContent, width).toContain('Rows not shown');
+    }
 
     // The counts are those of the newest period that has any: an older period's are not drawn.
     const older: Money = {
@@ -484,9 +474,10 @@ describe('HowWeCountScreenView', () => {
     expect(rows.map((row) => within(row).queryAllByText(UNKNOWN).length)).toEqual([
       0, 0, 0, 0, 0, 0, 0, 1, 0,
     ]);
-    const held = within(rows[7] ?? document.body).getAllByRole('cell');
-    expect(held[3]?.textContent).toBe('5');
-    expect(held[4]?.textContent).toBe(UNKNOWN);
+    // The count that was sent stands beside its column's name, and the other is the tag alone.
+    const held = rows[7] ?? document.body;
+    expect(held.textContent).toContain('Committees today, contributions 5');
+    expect(held.textContent.endsWith(`Committees today, spending ${UNKNOWN}`)).toBe(true);
 
     // No platform sent: the section keeps its sentence and draws no table.
     draw(fixtures.howWeCountAllUnknown);

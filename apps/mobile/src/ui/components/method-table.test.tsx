@@ -202,9 +202,12 @@ describe('MethodTable', () => {
     }
     const name = within(root).getAllByText('2025-26')[0];
     expect(parseFloat(name?.style.fontSize ?? '0')).toBeCloseTo(14 * 1.3);
-    // On a wide window a cell of words wraps inside its column too.
+    // On a wide window a cell of words wraps inside its column too. Three columns keep the room
+    // the larger tag needs; the fourth would not.
     setViewport(...EXPANDED);
-    const wide = draw(STATES.ready, { textScale: 1.3 });
+    const three: MethodTableProps = { ...STATES.ready, columns: STATES.ready.columns.slice(0, 3) };
+    const wide = draw(three, { textScale: 1.3 });
+    expect(wide.getAttribute('role')).toBe('table');
     const words = within(wide).getByText('Independent spending, supporting');
     expect(words.style.cssText).not.toContain('line-clamp');
     expect(words.style.whiteSpace).not.toBe('nowrap');
@@ -244,6 +247,76 @@ describe('MethodTable', () => {
       expect(estimate.style.color, String(viewport[0])).toBe(written(color.light.text));
       expect(within(root).queryByText('61'), String(viewport[0])).toBeNull();
     }
+  });
+
+  it('draws five columns as blocks on a wide window, so no unknown tag is cut', () => {
+    setViewport(...EXPANDED);
+    // A committee's reported totals: a period, two amounts and the day each runs through.
+    const reported: MethodTableProps = {
+      caption: 'As the committee reported',
+      columns: [
+        { id: 'period', header: 'Period' },
+        { id: 'line23', header: 'Contributions to committees', numeric: true },
+        { id: 'through', header: 'Through' },
+        { id: 'independent', header: 'Independent spending', numeric: true },
+        { id: 'throughSpending', header: 'Spending through' },
+      ],
+      rows: [
+        {
+          id: '2026',
+          cells: {
+            period: { text: '2025-26', about: false },
+            line23: { text: '$1,845,000', about: false },
+            through: { text: 'Wednesday, September 30, 2026', about: false },
+            independent: { text: null, about: false },
+            throughSpending: { text: null, about: false },
+          },
+        },
+      ],
+      testID: 'gallery.method-table-reported',
+    };
+    // Five columns leave no column of a long-form page the room the unknown tag needs.
+    expect(reported.columns.length * (size.target * 3 + space.x4)).toBeGreaterThan(size.longForm);
+    const root = draw(reported);
+    expect(root.getAttribute('role')).toBe('list');
+    expect(root.getAttribute('aria-label')).toBe(reported.caption);
+    expect(within(root).queryAllByRole('table')).toHaveLength(0);
+    expect(within(root).queryAllByRole('columnheader')).toHaveLength(0);
+    const block = within(root).getByTestId('gallery.method-table-reported-2026');
+    // Each value stands beside its column's name, and each unknown one is a whole tag.
+    for (const header of reported.columns.slice(1).map((column) => column.header)) {
+      expect(within(block).getByText(header)).toBeTruthy();
+    }
+    expect(within(block).getByText('$1,845,000')).toBeTruthy();
+    expect(within(block).getByText('Wednesday, September 30, 2026')).toBeTruthy();
+    const tags = within(block).getAllByText(UNKNOWN);
+    expect(tags).toHaveLength(2);
+    for (const tag of tags) {
+      expect(tag.style.cssText).not.toContain('line-clamp: 2');
+      expect(tag.closest('[role="cell"]')).toBeNull();
+    }
+  });
+
+  it('keeps a table only where every column has room for the unknown tag', () => {
+    // Four columns fit a long-form column on a wide window.
+    setViewport(...EXPANDED);
+    expect(STATES.unknown.columns).toHaveLength(4);
+    expect(draw(STATES.unknown).getAttribute('role')).toBe('table');
+    // A window just past a phone's width leaves the column less room: the rows are blocks there.
+    setViewport(640, 900);
+    const narrow = draw(STATES.unknown);
+    expect(narrow.getAttribute('role')).toBe('list');
+    expect(within(narrow).getAllByText(UNKNOWN)).toHaveLength(2);
+    // Two columns are a table at every width.
+    expect(draw(STATES.withLinks).getAttribute('role')).toBe('table');
+    setViewport(...COMPACT);
+    expect(draw(STATES.withLinks).getAttribute('role')).toBe('table');
+    // The tag grows with the text: at 130% four columns no longer hold it on a wide window.
+    setViewport(...EXPANDED);
+    const large = draw(STATES.unknown, { textScale: 1.3 });
+    expect(large.getAttribute('role')).toBe('list');
+    expect(within(large).getAllByText(UNKNOWN)).toHaveLength(2);
+    expect(draw(STATES.unknown, { textScale: 1 }).getAttribute('role')).toBe('table');
   });
 
   it('blocks at compact', () => {
