@@ -19,6 +19,7 @@ import {
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertRecordBody,
   insertResult,
   insertUser,
   setOfficeIssues,
@@ -35,7 +36,7 @@ import {
 } from '@citizenrun/shared';
 import { civicPhotoKey } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { asc, eq, inArray, sql } from 'drizzle-orm';
 import type { OfficeWinLine } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -2184,6 +2185,32 @@ describe('the win line', () => {
     expect(emptyLine?.money).toBeNull();
     expect(emptyLine?.notKnown).toEqual(['result', 'votes', 'ballot', 'record']);
     expect(winLineNeedsNoStore(summaries.values())).toBe(true);
+  });
+
+  it("a live body's card keeps its holder for the win line's items (12c 13.1)", async () => {
+    const db = testApp.deps.db;
+    await insertRecordBody(db, { congress: 'us-house', stage: 'listed', listedOn: '2026-01-05' });
+    const office = await insertOffice(db, { officeTypeId: 'us-house', seats: 1, bodySize: null });
+    const holder = await insertPerson(db, { name: 'Fixture Holder' });
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: holder.id,
+      since: '2025-01-03',
+      until: null,
+    });
+    await db.execute(sql`update app_flags set enabled = true where key = 'records_on'`);
+    stubBuilders();
+    const summary = (
+      await loadOfficeSummaries(db, { ids: [office.id], viewerId: null, now: NOW, ctx: ctx() })
+    ).get(office.id);
+    // L-22 takes the portrait off the card; the win line still names the holder up next.
+    expect(summary?.featuredOfficeholder).toBeNull();
+    const moneyHolder = vi.mocked(buildWinLineMoney).mock.calls[0]?.[1].offices[0]?.holder;
+    expect(moneyHolder).toMatchObject({ personId: holder.id, name: 'Fixture Holder' });
+    expect(vi.mocked(buildWinLineRecord).mock.calls[0]?.[1].offices[0]?.holder).toEqual(
+      moneyHolder,
+    );
+    expect(summary?.winLine.money).toEqual(moneyItem(holder.id, 'Fixture Holder'));
   });
 
   it("the public page's winLine carries money and record as the logged-out read does", async () => {

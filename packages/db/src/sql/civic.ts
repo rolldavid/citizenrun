@@ -189,6 +189,16 @@ export type OfficeSummaryRow = {
   featuredHolderCashOnHandCents: number | null;
   /** officeholders.cash_as_of of the featured holder. */
   featuredHolderCashAsOf: string | null;
+  /**
+   * The featured holder as read, kept when step 8 removes a live body's featured officeholder: the
+   * holder up next the win line's money and record items name (12c 13.1: L-22 takes the portrait
+   * off the card, which still carries those items, D-948). Null with no featured holder.
+   */
+  winLineHolder: {
+    personId: string;
+    cashOnHandCents: number | null;
+    cashAsOf: string | null;
+  } | null;
   /** bool_or of term_limited over the current holders up next. */
   upNextTermLimited: boolean | null;
   /** bool_or of not_running over the current holders up next. */
@@ -391,6 +401,7 @@ type OfficeSummaryDbRow = Omit<
   | 'districtTileId'
   | 'districtOutlineBbox'
   | 'featuredHolderCashOnHandCents'
+  | 'winLineHolder'
   | 'lastResultConflict'
   | keyof TurnoutDenominator
   | 'retentionTurnoutBasis'
@@ -826,6 +837,10 @@ export async function officeSummaryRows(
       registrations: toTurnoutRegistrations(retentionRegistrations),
       ...adults,
     });
+    const featuredHolderCashOnHandCents = nullable(
+      row.featuredHolderCashOnHandCents,
+      toSafeInteger,
+    );
     return {
       ...row,
       ...turnoutDenominatorOf({
@@ -838,7 +853,15 @@ export async function officeSummaryRows(
       retentionTurnoutDenominator: retention.lastResultTurnoutDenominator,
       retentionTurnoutSourceUrl: retention.lastResultTurnoutSourceUrl,
       retentionTurnoutCheckedAt: retention.lastResultTurnoutCheckedAt,
-      featuredHolderCashOnHandCents: nullable(row.featuredHolderCashOnHandCents, toSafeInteger),
+      featuredHolderCashOnHandCents,
+      winLineHolder:
+        row.featuredPersonId === null
+          ? null
+          : {
+              personId: row.featuredPersonId,
+              cashOnHandCents: featuredHolderCashOnHandCents,
+              cashAsOf: row.featuredHolderCashAsOf,
+            },
       payAnnualCents: nullable(row.payAnnualCents, toSafeInteger),
       payAmountCents: nullable(row.payAmountCents, toSafeInteger),
       payMaxCents: nullable(row.payMaxCents, toSafeInteger),
@@ -863,7 +886,7 @@ export async function officeSummaryRows(
  * L-office-summary step 8 (L-22, D-591): an office whose body is live shows no featured
  * officeholder. Only offices that have one are looked up; the kill switch is read through a flag
  * reader made for this call, whose fixed clock reads no wall time, so every call reads it afresh.
- * The person is removed and nothing is put in its place.
+ * The person is removed and nothing is put in its place; `winLineHolder` stays (12c 13.1, D-948).
  */
 async function withoutLiveFeatured(
   db: Db | Tx,

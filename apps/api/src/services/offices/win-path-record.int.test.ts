@@ -372,6 +372,34 @@ describe('buildWinLineRecord', () => {
     expect(items.size).toBe(3);
   });
 
+  it('a holder whose listed votes on the issue are all held shows no item and is not "not known"', async () => {
+    const f = await fixture('listed');
+    await recordsOn();
+    const measures = await db.execute<{ id: string; source_key: string }>(
+      sql`select distinct m.id, m.source_key
+          from measures m
+          join measure_labels l on l.measure_id = m.id
+          where l.issue_id = ${f.issueId}`,
+      'objects',
+    );
+    expect(measures.length).toBeGreaterThan(0);
+    for (const measure of measures) {
+      await insertRecordHold(db, {
+        targetType: 'measure_label',
+        targetKey: measure.source_key,
+        measureId: measure.id,
+      });
+    }
+    const items = await buildWinLineRecord(testApp.deps, {
+      offices: [{ officeId: f.officeId, holder: holderOf(f.member, 'Fixture Member A') }],
+      viewerIssueIds: [f.issueId],
+      publicPage: false,
+      now: now(),
+    });
+    // Held, not unknown: the office is left out of the map, so its line lists no record (A1).
+    expect(items.has(f.officeId)).toBe(false);
+  });
+
   it('a held vote is absent from the card line and the part', async () => {
     const f = await fixture('listed');
     await recordsOn();

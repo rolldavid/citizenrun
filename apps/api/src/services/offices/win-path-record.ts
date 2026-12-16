@@ -538,22 +538,29 @@ export const buildWinLineRecord: BuildWinLineRecord = async (deps, input) => {
   const changes = await changesFor(db, rows);
   const topicNames = topicNamesOf(await issueFamilies(db));
   for (const { officeId, holder } of shownOffices) {
-    items.set(
-      officeId,
-      recordItemOf(holder, issueOf.get(officeId) ?? null, rows, changes, topicNames),
-    );
+    const item = recordItemOf(holder, issueOf.get(officeId) ?? null, rows, changes, topicNames);
+    // A held item shows nothing and is never "not known" (A1 notKnown, INV-82): out of the map.
+    if (item !== HELD) {
+      items.set(officeId, item);
+    }
   }
   return items;
 };
 
-/** One office's record item; null when nothing is listed for the holder on the issue. */
+/** The item of a holder whose listed votes on the issue are all held or withdrawn. */
+const HELD = 'held';
+
+/**
+ * One office's record item; null when nothing is listed for the holder on the issue; HELD when the
+ * holder has listed votes there and the holds and overrides in force leave no row.
+ */
 function recordItemOf(
   holder: HolderUpNextRef,
   issueId: string | null,
   rows: WinPathRecordRows,
   changes: RecordReadChanges,
   topicNames: ReadonlyMap<string, string>,
-): RecordItem | null {
+): RecordItem | typeof HELD | null {
   const topicName = issueId === null ? undefined : topicNames.get(issueId);
   if (issueId === null || topicName === undefined) {
     return null;
@@ -567,9 +574,14 @@ function recordItemOf(
       const kept = shownRow(row, changes);
       return kept === null ? [] : [kept];
     })[0];
-  const url = newest === undefined ? null : itemUrlOf(newest, holder.slug);
-  // An item is drawn with its latest row's receipt: none left after the holds, no item.
-  if (newest === undefined || url === null || newest.kind === 'executive') {
+  // The listed count keeps held votes (as the Record section counts them); the latest rows leave
+  // them out. Listed votes with no row left are held, not unknown.
+  if (newest === undefined) {
+    return listedCount > 0 ? HELD : null;
+  }
+  const url = itemUrlOf(newest, holder.slug);
+  // An item is drawn with its latest row's receipt: none, no item.
+  if (url === null || newest.kind === 'executive') {
     return null;
   }
   return {

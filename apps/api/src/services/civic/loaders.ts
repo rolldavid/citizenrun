@@ -72,6 +72,15 @@ export function civicReadContextOf(deps: Deps): CivicReadContext {
   return { media: deps.storage.media, log: deps.logger, deps };
 }
 
+/**
+ * The civic context of the feed and the suggestions: without `deps`, so their office summaries
+ * carry no win line money or record item and no read of those tables (12c 13.2: nothing from the
+ * record or money tables enters the feed or suggestions).
+ */
+export function feedReadContextOf(deps: Deps): CivicReadContext {
+  return { media: deps.storage.media, log: deps.logger };
+}
+
 // The one date a deadline prefilter takes: every deadline still open anywhere is on or after it.
 const PREFILTER_ZONE = 'Pacific/Pago_Pago';
 
@@ -635,21 +644,26 @@ type OfficeSummaryReadInput = {
   publicPage?: boolean;
 };
 
-/** The featured holder of a summary as the win line builders take it; null with none. */
-function featuredHolderRef(
-  summary: Omit<OfficeSummary, 'winLine'>,
+/**
+ * The holder up next of a summary as the win line builders take it: the featured holder as read,
+ * also where step 8 took the portrait off a live body's card (12c 13.1, D-948); null with none or
+ * when the person does not resolve.
+ */
+function winLineHolderRef(
   row: OfficeSummaryRow,
+  persons: ReadonlyMap<string, PersonSummary>,
 ): HolderUpNextRef | null {
-  const person = summary.featuredOfficeholder;
-  if (person === null) {
+  const holder = row.winLineHolder;
+  const person = holder === null ? undefined : persons.get(holder.personId);
+  if (holder === null || person === undefined) {
     return null;
   }
   return {
     personId: person.id,
     slug: person.slug,
     name: person.name,
-    cashOnHandCents: row.featuredHolderCashOnHandCents,
-    cashAsOf: row.featuredHolderCashAsOf,
+    cashOnHandCents: holder.cashOnHandCents,
+    cashAsOf: holder.cashAsOf,
   };
 }
 
@@ -678,21 +692,28 @@ export async function loadOfficeSummaryEntries(
     singleIssueId,
     todayPagoPago: localDateTimeIn(PREFILTER_ZONE, input.now).date,
   });
-  const featuredIds = rows.flatMap((row) =>
-    row.featuredPersonId === null ? [] : [row.featuredPersonId],
-  );
+  // The featured holders, and the win line's holders a live body's card keeps (step 8).
+  const personIds = rows.flatMap((row) => [
+    ...(row.featuredPersonId === null ? [] : [row.featuredPersonId]),
+    ...(row.winLineHolder === null ? [] : [row.winLineHolder.personId]),
+  ]);
   const persons =
-    featuredIds.length === 0
+    personIds.length === 0
       ? new Map<string, PersonSummary>()
       : await loadPersonSummaries(db, {
-          ids: featuredIds,
+          ids: [...new Set(personIds)],
           viewerId: input.viewerId,
           now: input.now,
           ctx: input.ctx,
         });
   const built = rows.map((row) => {
     const summary = toOfficeSummary(row, { now: input.now, ctx: input.ctx, persons });
-    return { row, summary, line: winLineOf(row, summary) };
+    return {
+      row,
+      summary,
+      line: winLineOf(row, summary),
+      holder: winLineHolderRef(row, persons),
+    };
   });
   const items = await winLineItems(built, input);
   const result = new Map<string, OfficeSummaryEntry>();
@@ -711,7 +732,7 @@ export async function loadOfficeSummaryEntries(
 
 /** The money and record items of a page of win lines: one call of each builder (D-948); none without the dependencies. */
 async function winLineItems(
-  built: ReadonlyArray<{ row: OfficeSummaryRow; summary: Omit<OfficeSummary, 'winLine'> }>,
+  built: ReadonlyArray<{ row: OfficeSummaryRow; holder: HolderUpNextRef | null }>,
   input: OfficeSummaryReadInput,
 ): Promise<{
   money: ReadonlyMap<string, OfficeWinLine['money']>;
@@ -724,11 +745,11 @@ async function winLineItems(
   const publicPage = input.publicPage ?? false;
   // The viewer's issues come with the summary statement (step 8c); a public page has no viewer.
   const viewerIssueIds = publicPage ? [] : (built[0]?.row.viewerIssueIds ?? []);
-  const offices = built.map(({ row, summary }) => ({
+  const offices = built.map(({ row, holder }) => ({
     officeId: row.id,
     state: row.state,
     officeTypeId: row.officeTypeId,
-    holder: featuredHolderRef(summary, row),
+    holder,
   }));
   const [money, record] = await Promise.all([
     buildWinLineMoney(deps, { offices, publicPage, now: input.now }),
