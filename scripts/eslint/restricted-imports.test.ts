@@ -572,6 +572,49 @@ const CASES: Case[] = [
     code: "import '@citizenrun/db/records';",
     fails: true,
   },
+  // J-score.offices' one money reader (CTL-109, D-949): its inputs file only.
+  {
+    row: 'records-db',
+    file: 'apps/worker/src/jobs/score/offices-inputs.ts',
+    code: "import { scoreBenchmarkRows } from '@citizenrun/db/records';",
+    fails: false,
+  },
+  {
+    row: 'records-db',
+    file: 'apps/worker/src/jobs/score/offices.ts',
+    code: "import { scoreBenchmarkRows } from '@citizenrun/db/records';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
+    file: 'apps/worker/src/jobs/score/issues.ts',
+    code: "import '@citizenrun/db/records';",
+    fails: true,
+  },
+  {
+    row: 'records-shared',
+    file: 'apps/worker/src/jobs/score/offices-inputs.ts',
+    code: "import '@citizenrun/shared/funding';",
+    fails: true,
+  },
+  {
+    row: 'records-db',
+    file: 'packages/db/src/bundle/load.ts',
+    code: "import '../sql/score-money.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db-sql-folder',
+    file: 'packages/db/src/sql/civic-ranked.ts',
+    code: "import './score-money.ts';",
+    fails: true,
+  },
+  {
+    row: 'records-db-civic',
+    file: 'packages/db/src/sql/civic.ts',
+    code: "import './score-money.ts';",
+    fails: true,
+  },
   {
     row: 'records-db',
     file: 'apps/worker/src/jobs/records/money-load.ts',

@@ -1,4 +1,6 @@
 import type { Tx } from '@citizenrun/db';
+import { scoreBenchmarkKey, scoreBenchmarkRows } from '@citizenrun/db/records';
+import type { ScoreBenchmarkGroup } from '@citizenrun/db/records';
 import { runPlanTemplate } from '@citizenrun/rules';
 import type { RunPlanTemplate } from '@citizenrun/rules';
 import {
@@ -9,28 +11,36 @@ import {
   fieldFamily,
   isElectoralOfficeType,
   localDateTimeIn,
+  roundDiv,
   targetElection,
   toFieldMeta,
 } from '@citizenrun/shared';
 import type {
+  CashBenchmark,
   EaseProofs,
+  FieldMeta,
   FreshnessTable,
+  MeasuredTurnout,
   OfficeScoringInput,
+  RelevancePower,
   ScoringElection,
   ScoringHolder,
   ScoringResult,
+  TurnoutClass,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 
-// The inputs of one J-score.offices batch, read in four set queries. Dates come back as
-// YYYY-MM-DD text, times as HH:MM, instants as ISO text and numeric or bigint values as float8,
-// so every row parses into the shapes the scoring package takes.
+// The inputs of one J-score.offices batch, read in six set queries: the offices, their elections,
+// results, holders and powers, and the one money read of their groups' win benchmarks (D-949).
+// Dates come back as YYYY-MM-DD text, times as HH:MM, instants as ISO text and numeric or bigint
+// values as float8, so every row parses into the shapes the scoring package takes.
 
 const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const TimeOfDay = z.string().regex(/^\d{2}:\d{2}$/);
 const IsoInstant = z.iso.datetime({ precision: 3 });
 const Count = z.number().int();
+const StateCode = z.string().regex(/^[A-Z]{2}$/);
 
 const OfficeRowSchema = z.strictObject({
   id: z.uuid(),
@@ -58,8 +68,18 @@ const OfficeRowSchema = z.strictObject({
   population18_meta: z.unknown(),
   jurisdiction_population: Count.nullable(),
   timezone: z.string().nullable(),
-  jurisdiction_state: z.string().regex(/^[A-Z]{2}$/),
+  jurisdiction_state: StateCode,
   electorate_kind: z.enum(['public', 'members', 'party']),
+  state: StateCode,
+  pay_annual_cents: z.number().nullable(),
+  pay_kind: z.string().nullable(),
+  pay_max_annual_cents: z.number().nullable(),
+  hours_per_week: z.number().nullable(),
+  record_activity: Count.nullable(),
+  pay_amount_meta: z.unknown(),
+  pay_annual_meta: z.unknown(),
+  pay_max_meta: z.unknown(),
+  registered_voters: Count.nullable(),
 });
 
 const ElectionRowSchema = z.strictObject({
@@ -110,8 +130,19 @@ const HolderRowSchema = z.strictObject({
   not_running_meta: z.unknown(),
 });
 
+const PowerRowSchema = z.strictObject({
+  office_id: z.uuid(),
+  relevance: Count,
+  quote: z.string().nullable(),
+  confidence: z.enum(['high', 'medium', 'low']),
+  issue_ids: z.array(z.string()),
+});
+
 export type OfficeRow = z.infer<typeof OfficeRowSchema>;
 type ElectionRow = z.infer<typeof ElectionRowSchema>;
+/** A results row as the batch reads it. */
+export type ResultRow = z.infer<typeof ResultRowSchema>;
+type PowerRow = z.infer<typeof PowerRowSchema>;
 
 /** What one office of a batch is scored from, with the stored values the snapshot step reads. */
 export type OfficeBatchEntry = {
@@ -129,13 +160,45 @@ export type ScoringBatch = {
 
 type Proof = { sourceUrl: string | null; checkedAt: string | null };
 
-/** One stored field_meta entry of `table.column` as a proof, through the one field-meta mapper; null when absent or unparsable. */
-function proofOf(stored: unknown, table: FreshnessTable, column: string, now: Date): Proof | null {
+/** A proof of a holder fact; `derived` is present, and true, only when the fact was worked out from a result or a list (D-942 O-A). */
+type HolderFactProof = Proof & { derived?: true };
+
+/** The FieldMeta of one stored field_meta entry of `table.column`; null when absent or unparsable. */
+function metaOf(
+  stored: unknown,
+  table: FreshnessTable,
+  column: string,
+  now: Date,
+): FieldMeta | null {
   if (stored === null || stored === undefined) {
     return null;
   }
-  const meta = toFieldMeta(stored, { family: fieldFamily(table, column), now });
+  return toFieldMeta(stored, { family: fieldFamily(table, column), now });
+}
+
+/** One stored field_meta entry of `table.column` as a proof, through the one field-meta mapper; null when absent or unparsable. */
+function proofOf(stored: unknown, table: FreshnessTable, column: string, now: Date): Proof | null {
+  const meta = metaOf(stored, table, column, now);
   return meta === null ? null : { sourceUrl: meta.sourceUrl, checkedAt: meta.checkedAt };
+}
+
+/** A holder fact's proof, marked derived when the stored entry carries a derived mark; null when absent. */
+function holderFactProofOf(stored: unknown, column: string, now: Date): HolderFactProof | null {
+  const meta = metaOf(stored, 'officeholders', column, now);
+  if (meta === null) {
+    return null;
+  }
+  return {
+    sourceUrl: meta.sourceUrl,
+    checkedAt: meta.checkedAt,
+    ...(meta.derived === undefined ? {} : { derived: true as const }),
+  };
+}
+
+/** Whether the stored entry of an offices column records a disagreement between sources (D-944). */
+function inConflict(stored: unknown, column: string, now: Date): boolean {
+  const meta = metaOf(stored, 'offices', column, now);
+  return meta !== null && meta.conflict !== null;
 }
 
 /** The headline track's proof of an election: its closes_on entry when stored, else the track's own source and check. */
@@ -175,7 +238,7 @@ function toElection(row: ElectionRow): ScoringElection {
   };
 }
 
-function toResult(row: z.infer<typeof ResultRowSchema>): ScoringResult {
+function toResult(row: ResultRow): ScoringResult {
   return {
     id: row.id,
     electionDate: row.election_date,
@@ -194,13 +257,13 @@ function toResult(row: z.infer<typeof ResultRowSchema>): ScoringResult {
 
 /** A holder as scoring reads it, with the proofs of its term_limited and not_running that the open_seat row cites when stored (L-ease-inputs); a key is absent when no proof is stored. */
 type HolderWithProofs = ScoringHolder & {
-  termLimitedProof?: Proof;
-  notRunningProof?: Proof;
+  termLimitedProof?: HolderFactProof;
+  notRunningProof?: HolderFactProof;
 };
 
 function toHolder(row: z.infer<typeof HolderRowSchema>, now: Date): HolderWithProofs {
-  const termLimitedProof = proofOf(row.term_limited_meta, 'officeholders', 'term_limited', now);
-  const notRunningProof = proofOf(row.not_running_meta, 'officeholders', 'not_running', now);
+  const termLimitedProof = holderFactProofOf(row.term_limited_meta, 'term_limited', now);
+  const notRunningProof = holderFactProofOf(row.not_running_meta, 'not_running', now);
   return {
     personId: row.person_id,
     since: row.since,
@@ -213,6 +276,113 @@ function toHolder(row: z.infer<typeof HolderRowSchema>, now: Date): HolderWithPr
     cashSourceUrl: row.cash_source_url,
     ...(termLimitedProof === null ? {} : { termLimitedProof }),
     ...(notRunningProof === null ? {} : { notRunningProof }),
+  };
+}
+
+function toPower(row: PowerRow): RelevancePower {
+  return {
+    relevance: row.relevance,
+    confidence: row.confidence,
+    quote: row.quote,
+    issueIds: row.issue_ids,
+  };
+}
+
+/** The newest dates of the target's class a measured rate may come from (L-votes-to-win rule 6a). */
+const MEASURED_ELECTIONS = 2;
+const BASIS_POINTS = 10_000;
+
+/** Newest first; within one date a general before a primary, then certified first, then by id. */
+function measuredOrder(a: ResultRow, b: ResultRow): number {
+  if (a.election_date !== b.election_date) {
+    return a.election_date > b.election_date ? -1 : 1;
+  }
+  if (a.kind !== b.kind) {
+    return a.kind === 'general' ? -1 : 1;
+  }
+  if (a.certified !== b.certified) {
+    return a.certified ? -1 : 1;
+  }
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+/**
+ * The newest measured turnout of the target's class (L-votes-to-win rule 6a): the office's own
+ * general or primary result of that class, from its two newest dates of that class, with total
+ * votes above 0, over its base read now: the district's registered voters when known, else its
+ * adults. A count above its base is no measurement. Null when none applies.
+ */
+export function measuredTurnoutOf(
+  results: readonly ResultRow[],
+  turnoutClass: TurnoutClass,
+  base: { registeredVoters: number | null; population18: number | null },
+): MeasuredTurnout | null {
+  let denominator: { count: number; kind: 'registered' | 'adults' } | null = null;
+  if (base.registeredVoters !== null && base.registeredVoters > 0) {
+    denominator = { count: base.registeredVoters, kind: 'registered' };
+  } else if (base.population18 !== null && base.population18 > 0) {
+    denominator = { count: base.population18, kind: 'adults' };
+  }
+  if (denominator === null) {
+    return null;
+  }
+  const ofClass = results
+    .filter(
+      (r) => (r.kind === 'general' || r.kind === 'primary') && r.turnout_class === turnoutClass,
+    )
+    .sort(measuredOrder);
+  const dates = new Set(
+    [...new Set(ofClass.map((r) => r.election_date))].slice(0, MEASURED_ELECTIONS),
+  );
+  for (const result of ofClass) {
+    if (!dates.has(result.election_date)) {
+      break;
+    }
+    const total = result.total_votes;
+    if (total === null || total <= 0 || total > denominator.count) {
+      continue;
+    }
+    return {
+      turnoutClass,
+      rateBp: roundDiv(total * BASIS_POINTS, denominator.count),
+      baseKind: denominator.kind,
+      electionDate: result.election_date,
+      sourceUrl: result.source_url,
+      checkedAt: result.checked_at,
+    };
+  }
+  return null;
+}
+
+/** The office types whose money scope is `federal` (D-949); every other office's scope is its state. */
+const FEDERAL_OFFICE_TYPES: ReadonlySet<string> = new Set(['us-house', 'us-senate']);
+
+/** The win benchmark group of an office (D-949): its money scope, its type and its state. */
+export function benchmarkGroupOf(office: {
+  office_type_id: string;
+  state: string;
+}): ScoreBenchmarkGroup {
+  return {
+    scope: FEDERAL_OFFICE_TYPES.has(office.office_type_id) ? 'federal' : office.state,
+    officeTypeId: office.office_type_id,
+    state: office.state,
+  };
+}
+
+/** The office's pay inputs. A value whose sources disagree (D-944) is not ranked on: it reads as not known. */
+function payInputsOf(
+  office: OfficeRow,
+  now: Date,
+): Pick<OfficeScoringInput, 'payAnnualCents' | 'payKind' | 'payMaxAnnualCents' | 'hoursPerWeek'> {
+  const payConflict =
+    inConflict(office.pay_amount_meta, 'pay_amount_cents', now) ||
+    inConflict(office.pay_annual_meta, 'pay_annual_cents', now);
+  const maxConflict = inConflict(office.pay_max_meta, 'pay_max_cents', now);
+  return {
+    payAnnualCents: payConflict ? null : office.pay_annual_cents,
+    payKind: payConflict ? null : office.pay_kind,
+    payMaxAnnualCents: maxConflict ? null : office.pay_max_annual_cents,
+    hoursPerWeek: office.hours_per_week,
   };
 }
 
@@ -245,7 +415,7 @@ export function primaryElectsNext(
 }
 
 async function readOffices(tx: Tx, afterId: string | null, limit: number): Promise<OfficeRow[]> {
-  // index: offices_pkey
+  // index: offices_pkey; district_registrations_district
   const rows = await tx.execute(
     sql`select o.id, o.office_type_id, o.partisan, o.placeholder, o.seats, o.body_size,
                o.seats_up_next, o.vacant_seats_up_next, o.term_years::float8 as term_years,
@@ -260,11 +430,26 @@ async function readOffices(tx: Tx, afterId: string | null, limit: number): Promi
                d.field_meta -> 'population_18' as population18_meta,
                j.population as jurisdiction_population, j.timezone,
                j.state as jurisdiction_state,
-               t.electorate as electorate_kind
+               t.electorate as electorate_kind,
+               o.state::text as state,
+               o.pay_annual_cents::float8 as pay_annual_cents, o.pay_kind,
+               o.pay_max_annual_cents::float8 as pay_max_annual_cents,
+               o.hours_per_week::float8 as hours_per_week, o.record_activity,
+               o.field_meta -> 'pay_amount_cents' as pay_amount_meta,
+               o.field_meta -> 'pay_annual_cents' as pay_annual_meta,
+               o.field_meta -> 'pay_max_cents' as pay_max_meta,
+               reg.registered as registered_voters
         from offices o
         join districts d on d.id = o.district_id
         join jurisdictions j on j.id = o.jurisdiction_id
         join office_types t on t.id = o.office_type_id
+        left join lateral (
+          select dr.registered
+          from district_registrations dr
+          where dr.district_id = o.district_id and dr.retired_at is null
+          order by dr.as_of desc, (dr.basis = 'state_statistics') desc
+          limit 1
+        ) reg on true
         where o.retired_at is null
           and (${afterId}::uuid is null or o.id > ${afterId}::uuid)
         order by o.id
@@ -302,10 +487,7 @@ async function readElections(tx: Tx, ids: readonly string[]): Promise<ElectionRo
   return rows.map((row) => ElectionRowSchema.parse(row));
 }
 
-async function readResults(
-  tx: Tx,
-  ids: readonly string[],
-): Promise<z.infer<typeof ResultRowSchema>[]> {
+async function readResults(tx: Tx, ids: readonly string[]): Promise<ResultRow[]> {
   // index: results_contest_key (office_id prefix)
   const rows = await tx.execute(
     sql`select r.id, r.office_id, to_char(r.election_date, 'YYYY-MM-DD') as election_date,
@@ -342,11 +524,28 @@ async function readHolders(
   return rows.map((row) => HolderRowSchema.parse(row));
 }
 
+async function readPowers(tx: Tx, ids: readonly string[]): Promise<PowerRow[]> {
+  // index: office_powers_pkey (office_id prefix); issue_powers_power
+  const rows = await tx.execute(
+    sql`select op.office_id, op.relevance, op.quote, op.confidence,
+               coalesce(array_agg(ip.issue_id order by ip.issue_id)
+                          filter (where ip.issue_id is not null), '{}') as issue_ids
+        from office_powers op
+        left join issue_powers ip on ip.power_id = op.power_id
+        where op.office_id = any(${sql.param([...ids])}::uuid[])
+        group by op.office_id, op.power_id, op.relevance, op.quote, op.confidence
+        order by op.office_id, op.power_id`,
+    'objects',
+  );
+  return rows.map((row) => PowerRowSchema.parse(row));
+}
+
 /**
  * The next `limit` non-retired offices after `afterId` in id order, each with the input
  * scoreOffice takes: its district, jurisdiction and office type, its live elections with the
  * headline track's proof, its results and its officeholders, with the notarization and required ad
- * costs of the state's run-plan template.
+ * costs of the state's run-plan template; its registered voters and measured turnout, its pay,
+ * its powers and record activity, and its group's win benchmarks (D-943 item 4, D-949).
  */
 export async function loadScoringBatch(
   tx: Tx,
@@ -361,6 +560,13 @@ export async function loadScoringBatch(
   const elections = groupByOffice(await readElections(tx, ids));
   const results = groupByOffice(await readResults(tx, ids));
   const holders = groupByOffice(await readHolders(tx, ids));
+  const powers = groupByOffice(await readPowers(tx, ids));
+  // The money input: one statement for the batch's groups (D-949). The national offices have no Ease.
+  const benchmarks = await scoreBenchmarkRows(tx, {
+    groups: offices
+      .filter((office) => !isElectoralOfficeType(office.office_type_id))
+      .map(benchmarkGroupOf),
+  });
   // One answer per state, office type and day for this call only: the function is pure (D-330).
   const templates = new Map<string, RunPlanTemplate | null>();
   const templateFor = (state: string, officeTypeId: string, today: string) => {
@@ -385,6 +591,7 @@ export async function loadScoringBatch(
     );
     const targetRow =
       target === null ? undefined : electionRows.find((row) => row.id === target.id);
+    const officeResults = results.get(office.id) ?? [];
     const population18 = proofOf(office.population18_meta, 'districts', 'population_18', args.now);
     const proofs: EaseProofs = {
       signatures: proofOf(office.signatures_meta, 'offices', 'signatures_required', args.now),
@@ -402,6 +609,16 @@ export async function loadScoringBatch(
     const template = electoral
       ? null
       : templateFor(office.jurisdiction_state, office.office_type_id, today);
+    const measuredTurnout =
+      electoral || target === null
+        ? null
+        : measuredTurnoutOf(officeResults, target.turnoutClass, {
+            registeredVoters: office.registered_voters,
+            population18: office.population_18,
+          });
+    const cashBenchmark: CashBenchmark | null = electoral
+      ? null
+      : (benchmarks.get(scoreBenchmarkKey(benchmarkGroupOf(office))) ?? null);
     const input: OfficeScoringInput = {
       officeTypeId: office.office_type_id,
       partisan: office.partisan,
@@ -426,10 +643,16 @@ export async function loadScoringBatch(
       elections: scoringElections,
       // Absent unless true, like the holder proofs: a key is set only when it says something.
       ...(primaryElects ? { primaryElects } : {}),
-      results: electoral ? [] : (results.get(office.id) ?? []).map(toResult),
+      results: electoral ? [] : officeResults.map(toResult),
       holders: (holders.get(office.id) ?? []).map((row) => toHolder(row, args.now)),
       zone,
       proofs,
+      registeredVoters: office.registered_voters,
+      measuredTurnout,
+      ...payInputsOf(office, args.now),
+      powers: (powers.get(office.id) ?? []).map(toPower),
+      recordActivity: office.record_activity,
+      cashBenchmark,
     };
     inputs.set(office.id, {
       input,
