@@ -11,6 +11,8 @@ import type { LocatedDump } from '../sources/openstates-dump/locate.ts';
 import { DumpCursorSchema } from './rows.ts';
 
 export type DumpCheckOptions = {
+  /** A manual retry checks only the listed Open States bodies. */
+  readonly scope?: string;
   /** `bodies.yaml`'s entries; the repository's when absent. */
   readonly bodies?: readonly RecordsBodyEntry[];
   /** Finds the dump; `locateDump` when absent. */
@@ -18,13 +20,18 @@ export type DumpCheckOptions = {
 };
 
 /** The distinct states of the Open States bodies, in body `sort` order. */
-export function openstatesStates(bodies: readonly RecordsBodyEntry[]): string[] {
+export function openstatesStates(bodies: readonly RecordsBodyEntry[], scope?: string): string[] {
   const out: string[] = [];
   for (const body of [...bodies].sort((a, b) => a.sort - b.sort)) {
     if (body.source !== 'openstates' || body.state === null) continue;
     if (!out.includes(body.state)) out.push(body.state);
   }
-  return out;
+  if (scope === undefined) return out;
+  const requested = scope.split(',');
+  const selected = out.filter((state) => requested.includes(state));
+  if (selected.length !== requested.length)
+    throw new RangeError('Unknown or duplicate Open States scope');
+  return selected;
 }
 
 /**
@@ -36,12 +43,16 @@ export async function runDumpCheck(
   ctx: RunContext,
   opts: DumpCheckOptions = {},
 ): Promise<{ isNew: boolean; states: string[] }> {
-  const states = openstatesStates(opts.bodies ?? loadRecordsFiles(repoRoot()).bodies ?? []);
+  const states = openstatesStates(
+    opts.bodies ?? loadRecordsFiles(repoRoot()).bodies ?? [],
+    opts.scope,
+  );
   let located: LocatedDump;
   try {
     located = await (opts.locate ?? locateDump)(ctx);
   } catch (error) {
-    if (!(error instanceof DumpNotFound)) throw error;
+    // A requested repair cannot succeed without a source. The weekly poll may find no release.
+    if (!(error instanceof DumpNotFound) || opts.scope !== undefined) throw error;
     ctx.log.warn('records.dump_not_found', {});
     return { isNew: false, states };
   }

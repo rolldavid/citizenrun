@@ -2569,7 +2569,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(help).toContain('  own-words [--state <ST>]\n      ');
     expect(help).toContain('  records-notice-list --body <key>\n      ');
     expect(help).toContain('  money-notice-list\n      ');
-    expect(help).toContain('  records-dump-check\n      ');
+    expect(help).toContain('  records-dump-check [--scope <ST[,ST...]>]\n      ');
     expect(help).toContain(
       '  records-executive --scope <US|ST[,ST...]|all> [--daily] [--checks-only] [--dry-run]\n      ',
     );
@@ -2627,6 +2627,9 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(await main(['own-words', '--state', 'all'], deps)).toBe(2);
     expect(await main(['money-notice-list', '--body', 'us-house'], deps)).toBe(2);
     expect(await main(['records-dump-check', '--state', 'NC'], deps)).toBe(2);
+    for (const scope of ['US', 'ZZ', 'AK,ZZ', 'AK,AK', 'ak', 'AK,', 'all']) {
+      expect(await main(['records-dump-check', '--scope', scope], deps)).toBe(2);
+    }
     expect(await main(['records-bundle', '--kind', 'records'], deps)).toBe(2);
     expect(bucketCalls.calls).toEqual([]);
   });

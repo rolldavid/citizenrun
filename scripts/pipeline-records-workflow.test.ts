@@ -217,7 +217,8 @@ describe('pipeline-records workflow', () => {
     expect(asMap(ingestRun?.env, 'env').STATE).toBe('${{ matrix.state }}');
     // The plan's two output lines reach $GITHUB_OUTPUT, the logger's lines do not.
     const plan = steps(job(RECORDS, 'states-plan')).find((step) => step.id === 'plan');
-    expect(runOf(plan ?? {})).toMatch(/^pnpm -s run pipeline records-dump-check \| grep -E /);
+    expect(asMap(plan?.env, 'env').SCOPE).toBe('${{ inputs.scope }}');
+    expect(runOf(plan ?? {})).toContain('pnpm -s run pipeline records-dump-check "${args[@]}"');
     expect(runOf(plan ?? {})).toContain('>> "$GITHUB_OUTPUT"');
   });
 
@@ -540,7 +541,7 @@ describe('pipeline-records workflow', () => {
       `\${{ ${STAGING_READY} && needs.states-plan.outputs.new == 'true' }}`,
     );
     expect(condition(job(RECORDS, 'states-build'))).toBe(
-      `\${{ !cancelled() && ${STAGING_READY} && needs.states-plan.outputs.new == 'true' && needs.reports-pull.result != 'failure' }}`,
+      `\${{ !cancelled() && ${STAGING_READY} && needs.states-plan.result == 'success' && needs.states-plan.outputs.new == 'true' && (inputs.scope == '' || needs.states-ingest.result == 'success') && needs.reports-pull.result != 'failure' }}`,
     );
     expect(job(RECORDS, 'weekly-words').needs).toBe('states-plan');
     expect(condition(job(RECORDS, 'weekly-words'))).toBe(
@@ -742,6 +743,7 @@ describe('pipeline-records workflow', () => {
       steps(job(RECORDS, 'states-build')).find((step) => runOf(step).includes('records-build')) ??
       {};
     const states = runOf(buildStep);
+    expect(asMap(buildStep.env, 'env').SCOPE).toBe('${{ inputs.scope }}');
     expect(states).toContain(
       'pnpm run pipeline records-executive --scope "$(IFS=,; echo "${rest[*]}")"',
     );

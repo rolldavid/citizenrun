@@ -43,7 +43,7 @@ on:
         type: boolean
         default: false
       scope:
-        description: Scope, US or state codes separated by commas (own-words, records-build, records-documents; empty runs every documents scope)
+        description: US or comma-separated states for own-words, records-build or records-documents. For records-states, list only states. Empty keeps the default.
         type: string
         default: ''
       environment:
@@ -177,7 +177,22 @@ jobs:
       - uses: ./.github/actions/setup
       # Standard output also carries the logger's lines; only the two output lines reach the output.
       - id: plan
-        run: pnpm -s run pipeline records-dump-check | grep -E '^(new=(true|false)|states=\[.*\])$' >> "$GITHUB_OUTPUT"
+        env:
+          SCOPE: ${{ inputs.scope }}
+        run: |
+          set -o pipefail
+          args=()
+          if [ -n "$SCOPE" ]; then
+            if ! [[ "$SCOPE" =~ ^[A-Z]{2}(,[A-Z]{2})*$ ]]; then echo "not a state list"; exit 1; fi
+            args+=(--scope "$SCOPE")
+          fi
+          plan=$(pnpm -s run pipeline records-dump-check "${args[@]}")
+          changed=$(grep -E '^new=(true|false)$' <<< "$plan")
+          states=$(grep -E '^states=\["[A-Z]{2}"(,"[A-Z]{2}")*\]$' <<< "$plan")
+          if [ -n "$SCOPE" ]; then
+            jq -e --arg scope "$SCOPE" 'sort == ($scope | split(",") | sort)' <<< "${states#states=}" >/dev/null
+          fi
+          printf '%s\n' "$changed" "$states" >> "$GITHUB_OUTPUT"
 
   states-ingest:
     needs: states-plan
@@ -212,9 +227,8 @@ jobs:
 
   states-build:
     needs: [states-plan, states-ingest, reports-pull]
-    # A failed or skipped matrix job must not skip this job: a state's build reads its last good
-    # ingest output.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.outputs.new == 'true' && needs.reports-pull.result != 'failure' }}
+    # The weekly build may reuse prior outputs. An explicit repair needs every selected ingest.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.result == 'success' && needs.states-plan.outputs.new == 'true' && (inputs.scope == '' || needs.states-ingest.result == 'success') && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
@@ -239,10 +253,12 @@ jobs:
           path: ${{ runner.temp }}/records-exports
       - env:
           STATES: ${{ needs.states-plan.outputs.states }}
+          SCOPE: ${{ inputs.scope }}
           EXECUTIVE_STATES: AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC
         run: |
           pattern='^[A-Z]{2}$'
-          list="$(jq -r '.[]' <<< "$STATES")"
+          list="$(jq -er '.[]' <<< "$STATES")"
+          if [ -z "$list" ]; then echo "missing states"; exit 1; fi
           for ST in $list; do
             if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
           done
@@ -251,7 +267,7 @@ jobs:
           for ST in $EXECUTIVE_STATES; do
             if ! grep -qx "$ST" <<< "$list"; then rest+=("$ST"); fi
           done
-          if [ "${#rest[@]}" -gt 0 ]; then
+          if [ -z "$SCOPE" ] && [ "${#rest[@]}" -gt 0 ]; then
             pnpm run pipeline records-executive --scope "$(IFS=,; echo "${rest[*]}")"
           fi
           for ST in $list; do

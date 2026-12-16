@@ -122,6 +122,26 @@ describe('records-dump-check', () => {
     expect((await check(bucket)).isNew).toBe(true);
   });
 
+  it('checks a retry against the requested cursors only, in body order', async () => {
+    const bucket = createMemoryBucket();
+    await cursor(bucket, { AK: entry(LOCATED.month, LOCATED.lastModified) });
+    const retry = (scope: string) =>
+      runDumpCheck(buildContext(bucket), { bodies, scope, locate: () => Promise.resolve(LOCATED) });
+    expect(await retry('AK')).toEqual({ isNew: false, states: ['AK'] });
+    expect(await retry('AK,NC')).toEqual({ isNew: true, states: ['NC', 'AK'] });
+    await expect(retry('AK,ZZ')).rejects.toThrow(RangeError);
+    await expect(retry('AK,AK')).rejects.toThrow(RangeError);
+  });
+
+  it('refuses a targeted repair with no bodies or no release', async () => {
+    const ctx = buildContext(createMemoryBucket());
+    const locate = () => Promise.reject(new DumpNotFound('no dump'));
+    await expect(runDumpCheck(ctx, { bodies: [], scope: 'AK', locate })).rejects.toThrow(
+      RangeError,
+    );
+    await expect(runDumpCheck(ctx, { bodies, scope: 'AK', locate })).rejects.toThrow(DumpNotFound);
+  });
+
   it('no dump this month or last is nothing new, and nothing is written', async () => {
     const bucket = createMemoryBucket();
     const result = await check(bucket, () => Promise.reject(new DumpNotFound('no dump')));
